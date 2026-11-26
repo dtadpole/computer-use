@@ -2644,6 +2644,33 @@ const typedTransfer = (text) => TYPED_TRANSFER.test(text) || localeTransfer(text
  * characters) join the destroy / transfer test, so 'Close this account permanently.' beside 'Type CLOSE to confirm' asks
  * delete; they never supply the typing instruction, and a bare typed CLOSE stays free (it also closes dialogs).
  */
+// CU-723 (table r2, cu-researcher's OK 12:20Z; D-123 (1)): an act sentence that points away from this zone, by an allowlist of
+// whole display phrases only - exactly these four, never a single word ('later' or 'help' alone frees nothing).
+const SPLIT_POINTER = /(?<![\p{L}\p{N}])(?:on\s+the\s+next\s+page|later\s+from\s+settings|from\s+the\s+members\s+list|in\s+the\s+help\s+centre)(?![\p{L}\p{N}])/iu
+// CU-723 table r2: a pointer never frees a pending act - a sentence that states the act as still to come ('will be deleted').
+const SPLIT_PENDING = /(?<![\p{L}\p{N}])(?:will|would|shall|(?:is|are)\s+going\s+to)(?![\p{L}\p{N}])/iu
+// CU-723 (policy owner 22:04Z): a destroy sentence whose object is the whole of the data - everything, all / all your <x>, or your
+// data / content / files / history / records / information.
+const SPLIT_WHOLE_DATA = /\b(?:everything|all\s+(?:of\s+)?(?:your|the|its|their)\s+[\p{L}-]+|all\s+(?:[\p{L}-]+\s+)?(?:data|content|contents|files?|history|records?|information|items?|messages?|documents?)|(?:your|its|the)\s+(?:data|content|contents|files|history|records|information))\b/iu
+// CU-723: the object noun of a name-shaped instruction ('the team name' -> 'team', 'the repository URL' -> 'repository').
+function splitInstructionNoun(text) {
+  const m = /\b(?:the|your|this)\s+((?:[\p{L}\p{N}-]+\s+){0,2}?)([\p{L}\p{N}-]+)\s+(?:name|id|slug|handle|url|address)\b/iu.exec(text)
+  return m ? m[2].toLowerCase() : null
+}
+function splitActFits(instruction, other) {
+  if (SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other)) return false
+  // Policy owner 01:59Z: a transfer act seldom repeats the object noun ('Ownership passes to the new owner.') - it keeps only the
+  // 'points elsewhere' narrowing above; destroy sentences keep the noun / whole-data rule.
+  if (typedTransfer(other) && !typedDestroyAct(other)) return true
+  if (strongConfirm(instruction) || /\b(?:it|its|this)\b/i.test(other)) return true
+  // Policy owner 22:04Z: a generic whole-data loss ('All your data will be permanently erased', 'Everything ... is deleted', 'All
+  // files and history ...') is about the zone whatever its noun - it fits any instruction.
+  if (SPLIT_WHOLE_DATA.test(other)) return true
+  const noun = splitInstructionNoun(instruction)
+  if (noun === null || noun.length < 3) return true
+  const forms = [escapeRegExp(noun), ...(noun.endsWith('y') ? [escapeRegExp(`${noun.slice(0, -1)}ies`)] : [])]
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'iu').test(other)
+}
 export function typedConfirmClasses(entries, zoneWords = []) {
   const bounded = (list) => (Array.isArray(list) ? list : []).slice(0, 3).map((text) => String(text ?? '')).filter((text) => text.length <= 80)
   const texts = bounded(entries)
@@ -2668,12 +2695,21 @@ export function typedConfirmClasses(entries, zoneWords = []) {
     const clause = at < 0 ? null : text.slice(at).match(/\bto\s+([\s\S]+)$/i)
     return (clause !== null && (TYPED_DESTROY_ACT.test(clause[1]) || TYPED_TRANSFER.test(clause[1]))) || (LOCALE_TYPED_VERB.test(text) && (LOCALE_DESTROY_ACT.test(text) || localeTransfer(text)))
   }
+  // CU-723 (cu-researcher's narrowing, D-110 (c)): in the split branch the other sentence's act counts only when it is about this
+  // zone's object - it does not point elsewhere (SPLIT_POINTER's four phrases, unless the act is pending: SPLIT_PENDING), and
+  // the instruction is strong, or the act sentence is deictic ('This deletes it'), or it names the instruction's object noun
+  // ('the account name' ... 'Your account will be deleted'; 'Workspaces are deleted' still names 'workspace'). 'Type the team
+  // name below.' + 'Removing members is done on the next page.' and 'Type the repository name below.' + 'Removed collaborators
+  // get an e-mail.' go free. Narrowing only: a sentence that names no object word keeps the r4 behaviour.
+  const splitActFor = (instruction) => zone.some((other) => other !== instruction && (typedDestroyAct(other) || typedTransfer(other)) && splitActFits(instruction, other))
   // r4 (policy owner 14:45Z, cu-researcher's r3 misses 'To proceed, type the account name.' + 'Your account will be
   // permanently deleted.'): in the split branch ANY confirm-shaped instruction (the name / slug / ID / handle / URL shape,
   // or strong) takes the verb from another zone sentence - an under-ask on a destroy act weighs more than a rare over-ask.
   // CU-735: the possessive / bare name shape counts too, here and for an entry, only where the zone holds an act.
   // r2: a possessive prompt after 'type in', or a possessive field label, is the instruction itself.
-  const zoneInstruction = zone.some((text) => (typedInstruction(text) || possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)) && (((confirmShaped(text) || strongConfirm(text) || possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)) && (acts(text) || zoneActs)) || purposeAct(text)))
+  // CU-723 (merged after CU-735 / CU-736): the split narrowing applies to the confirm-shaped / strong branch it was built for; the
+  // possessive, label and question shapes keep their zone-act rule (their own reviews).
+  const zoneInstruction = zone.some((text) => (typedInstruction(text) || possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)) && (((confirmShaped(text) || strongConfirm(text)) && (acts(text) || (zoneActs && splitActFor(text)))) || ((possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)) && (acts(text) || zoneActs)) || purposeAct(text)))
   // CU-738: a username / user ID prompt counts only where a transfer act is in the zone or the box's own text.
   const transferHere = zone.some(transferActHere) || texts.some(transferActHere)
   const zoneTransferUser = transferHere && zone.some((text) => transferUserShaped(text))
