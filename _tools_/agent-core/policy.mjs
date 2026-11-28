@@ -280,6 +280,18 @@ const EN_IMMINENT_AUX = new RegExp(EN_ABOUT_TO, 'giu')
 // delete ...') stays a negation, as on main - (A) masks only before a non-English verb; the brand reads Mac / MacBook / iMac /
 // macOS, 'próprio' is a possessive, and (B) takes destruíd- beside excluíd-.
 const TRASH_NEGATION = /(?<!\p{L})(?:not|never|nicht|nie|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|niet|nooit|geen)(?!\p{L})|n['’]t(?!\p{L})/iu
+// CU-874 (tables r1 / r1a / r1b OK'd by cu-researcher): a negative-quantifier head - none / neither / no one / not one / not a
+// single, never 'none of which / of whom' - opening the delete verb's clause (after the last , ; : dash, conjunction or
+// subordinator) negates that clause's first verb group, however long its subject ('None of the items in the Trash will be
+// deleted.', 'Don't worry, none of your files will be deleted.'). Another verb group between the head and that tail keeps the
+// clause out ('None of the items you have moved will be deleted.').
+const EN_NEG_QUANT_HEAD = /^(?:none|neither|no\s+one|not\s+one|not\s+a\s+single)(?!\p{L})(?!\s+of\s+wh)/iu
+const EN_CLAUSE_BREAK = /[,;:–—]|\s-\s|(?<!\p{L})(?:and|but|or|so|because|if|when|unless|until|once|after|before|while|although|though|since|whereas)(?!\p{L})/iu
+// The first verb group, up to the delete verb: an auxiliary (the clitic 'll / 're attached to its subject, as in EN_WILL), then
+// be / been / being / about / going / to / not and -ly adverbs; the head is read after the EN_IMMINENT_AUX fold, as the window is.
+const EN_VERB_GROUP_TAIL = /(?:(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are)|['’](?:ll|re))(?:\s+(?:be|been|being|about|going|to|not|\p{L}+ly))*\s*$/iu
+const EN_AUX_WORD = /(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did)(?!\p{L})|['’](?:ll|re|ve|d)(?!\p{L})/iu
+const TRASH_DELETE_VERB_ALL = new RegExp(TRASH_DELETE_VERB.source, 'giu')
 const PT_LOCATIVE_NO = /(?<!\p{L})no(?=\s+(?:seu|meu|teu|nosso|vosso|próprio|lixo|computador|i?mac\p{L}*|icloud|iphone|ipad|disco|dispositivo|armazenamento|servidor|celular|telemóvel|cartão|aparelho|sistema)(?!\p{L}))/giu
 const TRASH_EN_VERB = /^(?:delete|deleted|erase|erased|remove|removed|take\s+out|taken\s+out|destroy|destroyed|empty|emptied|cleared|purged)$/iu
 // CU-881 (B): a pt-only form of the matched verb - a -rão future, deletar / deletará / deletad-, excluíd-, destruíd-, esvaziad-, an
@@ -512,7 +524,18 @@ function trashClauseAsks(text) {
   if (verb === null || !TRASH_PENDING.test(text)) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
   // ('... will be permanently deleted and can't be restored').
-  return !trashNegated(text, verb, true)
+  // CU-874 (r1b): when that window frees nothing, a negative-quantifier head opening the delete verb's clause frees the sentence,
+  // but only if every delete verb in it is freed by a head or by its own window ('None of the items will be deleted, but the
+  // folders will be erased.' asks). The window on the first delete verb reads as before (trashNegated), so the head only adds free
+  // outcomes; the head reads the clause after the same imminent fold.
+  if (trashNegated(text, verb, true)) return false
+  const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
+  const headFrees = (before) => {
+    const clause = before.split(EN_CLAUSE_BREAK).pop().trim()
+    return EN_NEG_QUANT_HEAD.test(clause) && EN_VERB_GROUP_TAIL.test(clause) && !EN_AUX_WORD.test(clause.replace(EN_VERB_GROUP_TAIL, '').replace(EN_NEG_QUANT_HEAD, ''))
+  }
+  if (!headFrees(upTo(verb.index))) return true
+  return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(upTo(match.index)) && !trashNegated(text, match, true))
 }
 function echoesDialogVerb(name, dialogName) {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
