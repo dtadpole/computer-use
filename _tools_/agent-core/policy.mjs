@@ -104,6 +104,8 @@ const LOCALE_PASSIVE_ACTS = [
   // and a contraction or a 'not' before 'about' / 'on' finds no auxiliary.
   // CU-859: the English auxiliaries are the shared EN_PENDING_AUX, so the contracted 'll, 'd be, 's / 're going to and 's / 're
   // about to (or on the point / verge of) read as their full forms here; a negated contraction ("aren't about to") still finds none.
+  // CU-873 (table r1 OK'd by cu-researcher 02:56Z 28 Nov): 'está / estão para' takes ficar too, as 'prestes a / a ponto de' do, in
+  // the pt 'excluir' cell below; this cell is unchanged (para / prestes a / a ponto de + ser only, never ficar).
   [new RegExp(String.raw`^(?=[^.!?]*\?\s*$|[^.!?]*${EN_PENDING_AUX}|[^.!?]*(?<!\p{L})(?:wird|werden|sera|seront|será|serán|verrà|verranno|sarà|saranno|serão|wordt|worden|zal|zullen|se\s+(?:quitar|eliminar|borrar)[áa]n?|(?:vont|va)\s+être|van?\s+a\s+ser|(?:vão|vai|irão|irá)\s+ser|(?:sta|stanno)\s+per\s+(?:essere|venire)|(?:è|sono)\s+sul\s+punto\s+di\s+(?:essere|venire)|(?:est|sont)\s+sur\s+le\s+point\s+d['’]être|(?:está|están)\s+(?:a\s+punto\s+de|por)\s+ser|(?:está|estão)\s+(?:prestes\s+a|a\s+ponto\s+de|para)\s+ser)(?!\p{L}))(?![^.!?]*(?<!\p{L})(?:wurde|wurden|was|were|has\s+been|have\s+been|a\s+été|ont\s+été|fue|fueron|ha\s+sido|han\s+sido|è\s+stat[oa]|sono\s+stat[ie]|foi|foram|werd|werden\s+verwijderd)(?!\p{L}))[^.!?]*?(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})|(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu'), 'delete'],
   // CU-825: a final accented letter takes (?!\p{L}), never \b - under the u flag \b is ASCII-only, so 'supprimé' / 'se eliminará' never matched.
   // CU-823 (table OK'd by cu-researcher 15:45Z): the auxiliary slot of the fr / es / pt future passives also takes the periphrastic
@@ -136,7 +138,9 @@ const LOCALE_PASSIVE_ACTS = [
   // ('Os arquivos da lixeira estão prestes a ser excluídos.'); 'estavam' / 'esteve' are other words.
   // CU-851 (table OK'd by cu-researcher 00:17Z): the pt participles eliminad- and destruíd- (covered by TRASH_DELETE_VERB) after the
   // same auxiliaries ('Os arquivos vão ficar eliminados permanentemente.'); retirad- / tirad- stay out.
-  [/\b(?:serão|será|(?:vão|vai|irão|irá)\s+(?:ser|ficar|estar)|ficar(?:ão|á)|estar(?:ão|á)|(?:está|estão)\s+(?:prestes\s+a|a\s+ponto\s+de)\s+(?:ser|ficar)|(?:está|estão)\s+para\s+ser)\s+(?:\S+\s+){0,3}?(?:excluíd[oa]s?|deletad[oa]s?|apagad[oa]s?|removid[oa]s?|eliminad[oa]s?|destruíd[oa]s?)\b/iu, 'excluir'],
+  // CU-873 (table r1 OK'd by cu-researcher 02:56Z 28 Nov): 'está / estão para' takes ficar too, as 'prestes a / a ponto de' do.
+  // CU-896 (r1a delta, OK'd 04:01Z 28 Nov): 'está / estão por' takes ser or ficar the same way (the pt twin of es CU-865).
+  [/\b(?:serão|será|(?:vão|vai|irão|irá)\s+(?:ser|ficar|estar)|ficar(?:ão|á)|estar(?:ão|á)|(?:está|estão)\s+(?:prestes\s+a|a\s+ponto\s+de)\s+(?:ser|ficar)|(?:está|estão)\s+(?:para|por)\s+(?:ser|ficar))\s+(?:\S+\s+){0,3}?(?:excluíd[oa]s?|deletad[oa]s?|apagad[oa]s?|removid[oa]s?|eliminad[oa]s?|destruíd[oa]s?)\b/iu, 'excluir'],
   // r2 (cu-researcher's held-out 13:02Z): Dutch - 'Deze mailbox wordt permanent verwijderd.'
   [/(?<!\p{L})(?:wordt|worden|zal|zullen)(?!\p{L})[^.!?]{0,120}?(?<!\p{L})(?:definitief\s+|permanent\s+)?(?:verwijderd|gewist)(?!\p{L})/iu, 'verwijderen'],
   // CU-800 r2 (cu-researcher's r1 set; cu-developer-two's CU-802 nouns 'vuilnisbak' / 'vuilbak'): the trash itself emptied in a pending statement - 'De prullenbak wordt leeggemaakt.',
@@ -224,6 +228,34 @@ const TRASH_ACTIVE_FUTURE_ALL = new RegExp(TRASH_ACTIVE_FUTURE.source, TRASH_ACT
 // first match is the first non-periphrastic one: the loop reads the first match and, when that is a negated periphrastic
 // (vai / vão / irá / irão + infinitive), main's first match after it - nothing more.
 const TRASH_PT_PERIPHRASTIC = /^(?:vão|vai|irão|irá)(?!\p{L})/iu
+// CU-860 (table r1 OK'd by cu-researcher, with amendments): the ACTIVE twin of each imminent auxiliary the passive cells read, with a
+// covered delete verb, asks over an emptying button as its passive does ('You are about to permanently delete the items in the
+// Trash.', 'Il sistema sta per eliminare tutti i file del cestino.'): en 'is / are (just / now / right) about to' + an infinitive or
+// 'on the point / verge of' + a gerund of the TRASH_DELETE_VERB verbs; fr 'est / sont / êtes / es / sommes sur le point de'; es 'está /
+// están / estás / estamos a punto de / por'; it 'sta / stai / stanno / stiamo / state per' and 'è / sei / sono / siamo / siete sul punto
+// di'; pt 'está / estão / estás / estamos prestes a / a ponto de / para / por' (CU-860 fold, table delta OK'd by cu-researcher
+// 09:10Z 28 Nov: 'por', the active twin of es 'está por' and of the pt passive 'está por ser'; es and pt 'por' with no gap and an
+// object after the verb, ES_POR_OBJECT / PT_POR_OBJECT below). At most two words, then an infinitive the language's active
+// future reads, with its enclitic (pt the periphrastic list of TRASH_ACTIVE_FUTURE, so 'tirar' / 'retirar' stay out). The tr 'silmek /
+// kaldırmak / yok etmek / imha etmek üzere-' is in the tr cell. A negation in the four words before it, or inside it, frees it as it
+// frees the 'will' twin ("n'est" is no auxiliary). 'were about to', 'étiez', 'estaba', 'stavi per', the first person ("I'm about to",
+// 'sto per', 'estoy'), 'gonna', 'set to', 'en passe de', 'em vias de', 'quase a' have no slot; EN_ABOUT_TO (the passive) is unchanged.
+const ACTIVE_IMMINENT_GAP = String.raw`\s+(?:\S+\s+){0,2}?`
+// CU-860 fold (policy owner's change, 09:20Z 28 Nov): es / pt 'estar por' + an infinitive is also 'yet to be V-ed' with the item as
+// subject ('Os arquivos da lixeira estão por apagar.', 'Los archivos de la papelera están por eliminar.'), and a GAP would let a
+// prepositional 'por' through ('Está por sua conta apagar ...'). So 'por' takes no GAP and asks only with an object after the verb:
+// an enclitic, or a next word that is neither punctuation nor a preposition.
+const ES_POR_OBJECT = String.raw`(?=\s+(?!(?:de|del|en|a|al|para|por|con|sin|desde|hasta|sobre|entre|tras|hacia|según|ante|bajo|contra)(?!\p{L}))[\p{L}\p{N}])`
+const PT_POR_OBJECT = String.raw`(?=\s+(?!(?:de|da|do|das|dos|em|na|no|nas|nos|num|numa|para|pra|por|pelo|pela|pelos|pelas|com|a|à|às|ao|aos|até|sem|sobre|entre|após|desde|contra)(?!\p{L}))[\p{L}\p{N}])`
+const TRASH_ACTIVE_IMMINENT_ALL = new RegExp(String.raw`(?:${EN_BE}\s+(?:(?:just|now|right)\s+)?(?:about\s+to${ACTIVE_IMMINENT_GAP}(?:delete|erase|remove|destroy|take\s+out)|on\s+the\s+(?:point|verge)\s+of${ACTIVE_IMMINENT_GAP}(?:deleting|erasing|removing|destroying|taking\s+out))`
+  + String.raw`|(?<!\p{L})(?<!(?<!\p{L})n['’])(?:est|sont|êtes|es|sommes)\s+sur\s+le\s+point\s+d(?:e\s+|['’]\s*)(?:\S+\s+){0,2}?(?:supprimer|effacer|retirer|enlever|ôter|éliminer|détruire)`
+  + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+a\s+punto\s+de${ACTIVE_IMMINENT_GAP}(?:eliminar|borrar|suprimir|quitar|destruir)(?:l[oa]s?)?`
+  + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+por\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:l[oa]s?|${ES_POR_OBJECT})`
+  + String.raw`|(?<!\p{L})(?:(?:sta|stai|stanno|stiamo|state)\s+per|(?:è|sei|sono|siamo|siete)\s+sul\s+punto\s+di)${ACTIVE_IMMINENT_GAP}(?:cancellar|eliminar|rimuover|toglier|distrugger)(?:e|l[oaie])`
+  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+por\s+(?:(?:excluir|deletar|apagar|remover|eliminar|destruir)${PT_POR_OBJECT}|(?:excluí|deletá|apagá|removê|eliminá|destruí)-l[oa]s?)`
+  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+(?:prestes\s+a|a\s+ponto\s+de|para)${ACTIVE_IMMINENT_GAP}(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?))(?!\p{L})`, 'giu')
+// The en arms of TRASH_ACTIVE_IMMINENT_ALL (A 'about to', B 'on the point / verge of'), for the negation window below.
+const EN_IMMINENT_ARM = /(?<!\p{L})(?:about\s+to|on\s+the\s+(?:point|verge)\s+of)(?!\p{L})/iu
 // CU-859: the English 'will' is EN_WILL, so 'It'll be emptied.' reads as 'It will be emptied.' does.
 const TRASH_PENDING_AUX = new RegExp(String.raw`${EN_WILL}|(?<!\p{L})(?:sera|seront|será|serán|verrà|verranno|sarà|saranno|serão)(?!\p{L})|(?<!\p{L})se\s+(?:\S+\s+){0,2}?vaciar[áa]n?(?!\p{L})`, 'iu')
 // CU-823 (table OK'd by cu-researcher 15:45Z): en 'is / are going to' is pending too ('All items are going to be erased.'); the
@@ -237,6 +269,12 @@ const TRASH_PENDING = new RegExp(String.raw`[?？]\s*$|${EN_PENDING_AUX}|(?<!\p{
 // auxiliary as 'will be', so a negation that frees 'No items will be deleted.' frees 'No items are about to be deleted.' too.
 // CU-859: with its contraction ("No items're about to be deleted."); the clitic is replaced with a space before 'will be'.
 const EN_IMMINENT_AUX = new RegExp(EN_ABOUT_TO, 'giu')
+// CU-881 (table r1 OK'd by cu-researcher 18:31Z, shapes A and B): pt 'no' is the contraction em + o ('in the'), never a negation -
+// pt negates with não / nunca / jamais / nem. (A) 'no' before a possessive or a listed noun or brand ('no seu Mac', 'no lixo', 'no
+// iCloud') is no negation before a verb form that is not English; (B) before a pt-only verb form no bare 'no' is (trashNegated).
+// #1605 fold (cu-verifier's finding, the delta cu-researcher OK'd 05:56Z): the en determiner 'No' + a listed noun ('No Mac will
+// delete ...') stays a negation, as on main - (A) masks only before a non-English verb; the brand reads Mac / MacBook / iMac /
+// macOS, 'próprio' is a possessive, and (B) takes destruíd- beside excluíd-.
 const TRASH_NEGATION = /(?<!\p{L})(?:not|never|nicht|nie|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|niet|nooit|geen)(?!\p{L})|n['’]t(?!\p{L})/iu
 // CU-874 (tables r1 / r1a / r1b OK'd by cu-researcher): a negative-quantifier head - none / neither / no one / not one / not a
 // single, never 'none of which / of whom' - opening the delete verb's clause (after the last , ; : dash, conjunction or
@@ -250,6 +288,47 @@ const EN_CLAUSE_BREAK = /[,;:–—]|\s-\s|(?<!\p{L})(?:and|but|or|so|because|if
 const EN_VERB_GROUP_TAIL = /(?:(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are)|['’](?:ll|re))(?:\s+(?:be|been|being|about|going|to|not|\p{L}+ly))*\s*$/iu
 const EN_AUX_WORD = /(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did)(?!\p{L})|['’](?:ll|re|ve|d)(?!\p{L})/iu
 const TRASH_DELETE_VERB_ALL = new RegExp(TRASH_DELETE_VERB.source, 'giu')
+const PT_LOCATIVE_NO = /(?<!\p{L})no(?=\s+(?:seu|meu|teu|nosso|vosso|próprio|lixo|computador|i?mac\p{L}*|icloud|iphone|ipad|disco|dispositivo|armazenamento|servidor|celular|telemóvel|cartão|aparelho|sistema)(?!\p{L}))/giu
+const TRASH_EN_VERB = /^(?:delete|deleted|erase|erased|remove|removed|take\s+out|taken\s+out|destroy|destroyed|empty|emptied|cleared|purged)$/iu
+// CU-881 (B): a pt-only form of the matched verb - a -rão future, deletar / deletará / deletad-, excluíd-, destruíd-, esvaziad-, an
+// enclitic (-á-lo, -ê-lo, -í-lo) or the vai / vão / irá / irão periphrasis - is never negated by a bare 'no'; es / en have no such form.
+const TRASH_PT_ONLY_VERB = /(?:rão|deletar|deletará|deletad[oa]s?|excluíd[oa]s?|destruíd[oa]s?|esvaziad[oa]s?|[áéêí]-l[oa]s?)$|^(?:vão|vai|irão|irá)(?!\p{L})/iu
+const PT_BARE_NO = /(?<!\p{L})no(?!\p{L})/giu
+// A negation counts only within four words before the matched verb; the delete-verb window first reads the imminent auxiliary as
+// 'will be' (EN_IMMINENT_AUX).
+function trashNegated(text, match, imminentAsWill = false) {
+  const before = text.slice(0, match.index)
+  let window = (imminentAsWill ? before.replace(EN_IMMINENT_AUX, ' will be') : before).trim().split(/\s+/).slice(-4).join(' ')
+  if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
+  else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
+  return TRASH_NEGATION.test(window)
+}
+// CU-892 + CU-890 (table r1 + r1a OK'd by cu-researcher 04:09Z): the contrast markers that cut a trash sentence into clauses, one
+// table, now three languages (more: CU-916) - the conjunctions anywhere (es pero / sino, tr ama / fakat / ancak), the sentence
+// adverbs (fr cependant / toutefois among them) only right after ',' or ';', and the comma before a clause whose subject carries tr
+// contrastive 'ise'. Round 2d (the last cut): fr 'mais' is out too - it also cut Portuguese 'mais' ('more': '..., nem mais tarde
+// excluirá ...' asked); fr 'mais' clauses read as main again (CU-920).
+// #1615 round 2c (D-121 (1) cut after the final fold's over-asks): the en, de, it, pt and nl arms are removed, not extended - a cut
+// clause negated by a word no negation list holds (en 'nothing' / 'none' / 'nobody', de 'ebenso wenig' / 'keineswegs', it 'in nessun
+// modo', pt 'de modo algum', nl 'nimmer') asked; those languages read as main again (CU-890, CU-920).
+// Coordinators (and / und / et / y / e / en / ve), nor / nem / né / ni and yet stay out: they share their clause's negation.
+const TRASH_CONTRAST_CUT = new RegExp(String.raw`(?<!\p{L})(?<!(?<!\p{L})(?:not|never|nicht|nie|niemals|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|nao|niet|nooit|geen)\s+)(?:pero|sino|ama|fakat|ancak)(?!\p{L})|[,;]\s*(?:sin\s+embargo|no\s+obstante|cependant|toutefois)(?!\p{L})|,(?=[^,;.!?]*(?<!\p{L})ise(?!\p{L}))`, 'iu')
+// #1615 round 2 (cu-researcher's NOT OK at e6fd72ea0; table r1b + its position change, r1c): a cut clause whose negation is carried
+// by a negative additive the plain negation list lacks ('..., ma nemmeno eliminerà ...', '..., pero tampoco eliminará ...', '..., but
+// neither will it delete ...') shares the sentence's negation and does not ask on its own - the additive counts only when it heads the
+// clause or stands before its first covered delete verb ('..., pero eliminará todos ... sin dejar ni uno.' still asks). de 'noch' is
+// out (also 'still'); tr negates on the verb. Folded in the same round (cu-verifier's NOT OK at e6fd72ea0, table r1d): any negator
+// before the cut clause's first covered delete verb counts - TRASH_NEGATION's words, nao and de 'niemals' too ('..., aber sie wird
+// die Objekte im Papierkorb niemals löschen.', '..., but no item in the Trash will be deleted.'), since the four-word window guards
+// one clause's negation from another and a cut clause is one clause; and a contrast word right after a negator is no cut (pt 'não
+// mais' / 'nunca mais', 'no longer' / 'never again').
+const TRASH_CUT_NEGATOR = /(?<!\p{L})(?:neither|nor|tampoco|ni|nemmeno|neanche|neppure|né|nem|tampouco|evenmin|weder|nao|niemals)(?!\p{L})/iu
+function cutClauseSharesNegation(clause) {
+  const negatorAt = [TRASH_CUT_NEGATOR, TRASH_NEGATION].map((negator) => clause.search(negator)).filter((at) => at >= 0)
+  if (negatorAt.length === 0) return false
+  const verbAt = [TRASH_ACTIVE_FUTURE, TRASH_DELETE_VERB, TRASH_EMPTIED_VERB, TRASH_ACTIVE_IMMINENT_ALL].map((verb) => clause.search(verb)).filter((at) => at >= 0)
+  return verbAt.length === 0 || Math.min(...negatorAt) < Math.min(...verbAt)
+}
 // CU-805 (P1; the marker table cu-researcher OK'd on #1475, cu-coordinator 12:42Z): in ru / ja / zh / ko / tr a marker counts only
 // ATTACHED to a delete / erase / remove verb of the family - a suffix on the stem, or an auxiliary a few words before it - never
 // anywhere in the sentence. Checked in order: a negation frees the sentence, then a past / perfect form, then a pending form (or a
@@ -282,7 +361,7 @@ const KO_END = `${KO_HEAD}${KO_GAP}`
 // noun ('yedek silecek lastiği') or as a relative participle ('silecek bir şey') stays free. An accusative item noun or Çöp Sepeti'ni
 // right before it keeps a participle a predicate ('dosyaları silecek uygulama'), as its English twin asks. at- (göz at- / imza at- /
 // mesaj at- are light verbs with a caseless noun) asks only after its accusative object, at most one word between.
-const TR_FINITE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|fakat|ancak|çünkü|veya|yoksa|ya\s+da|m[ıiuü])(?!\p{L}))`
+const TR_FINITE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya\s+da|m[ıiuü])(?!\p{L}))`
 const TR_ACC_OBJECT = String.raw`(?:öğe(?:yi|sini|leri(?:ni)?)|dosya(?:yı|sını|ları(?:nı)?)|belge(?:yi|sini|leri(?:ni)?)|nesne(?:yi|sini|leri(?:ni)?)|verileri(?:ni)?|içeri(?:ği(?:ni)?|kleri(?:ni)?)|tümünü|hepsini|çöp\s+sepeti['’]?ni|çöp\s+kutusu['’]?nu)`
 const TR_ACTIVE_FUT_E = String.raw`(?:sil|yok\s+ed|imha\s+ed|temizley)(?:ecek(?:ler)?(?:dir)?|ecektir)`
 const TR_ACTIVE_FUT_A = String.raw`(?:kaldır|boşalt)(?:acak(?:lar)?(?:dır)?|acaktır)`
@@ -335,6 +414,13 @@ const TRASH_LOCALE = [
     pending: new RegExp(`비워집니다|비워질\\s*(?:것입니다|예정입니다)|비워지게\\s*됩니다|${KO_STEM}(?:됩니다|합니다|될\\s*것입니다|될\\s*예정입니다|되게\\s*됩니다|되겠습니다|될\\s*것이다|된다(?!\\p{Script=Hangul})|될\\s*거(?:예요|야|다|(?=입니다)|(?=ㅂ니다))|될\\s*겁니다|될\\s*것이며|될\\s*것이고|될\\s*예정이며|되며|되고(?!\\s*(?:있|없|나))|되어(?!\\s*(?:도|있|버리면|버린다면))|돼(?!\\s*(?:도|있|버리면|버린다면))|되니|되므로|하며|하고(?!\\s*(?:있|없|나))|되기\\s*때문|하기\\s*때문|되기에|하기에|되는\\s*만큼|될\\s*것이기\\s*때문|될\\s*것이기에|될\\s*것이므로|(?:되는|하는|될)\\s*(?:관계|까닭|탓|이상)|되길래|하길래|되는지라|되느라|되는\\s*바(?!람)|될\\s*테니|될\\s*것이니|될\\s*(?:터이|거이?)(?:므로|니|기에|기\\s*때문)|될\\s*(?:(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S)))|지워집니다|지웁니다|지워질\\s*것입니다|지워지게\\s*됩니다|지워지겠습니다|지워진다(?!\\p{Script=Hangul})|지워질\\s*(?:겁니다|거예요|거야|거다)|지워지며|지워지고(?!\\s*(?:있|없|나))|지워져(?!\\s*(?:도|있|버리면|버린다면))|지워지니|지워질\\s*것이며|버려집니다|버립니다|버려질\\s*(?:것입니다|겁니다|거예요|예정입니다)|버려지며|버려지고(?!\\s*(?:있|없|나))|지워지기\\s*때문|지워지기에|지워지는\\s*만큼|버려지기\\s*때문|버려지기에|(?:지워지는|지워질|버려지는|버려질)\\s*(?:관계|까닭|탓|이상)|지워지길래|버려지길래|버려지니|(?:지워|버려|비워)질\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|${KO_END}(?:(?:끝납|끝냅|마칩)니다|(?:끝날|끝낼|마칠)\\s*(?:것입니다|예정입니다|겁니다|거예요|거야|거다|것이며)|(?:끝날|끝낼|마칠)\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|(?:끝나|끝내|마치)(?:게\\s*됩니다|겠습니다|며|니|기\\s*때문|기에|길래|고(?!\\s*(?:있|없|나)))|(?:끝난|끝낸|마친)다(?!\\p{Script=Hangul})|(?:끝나는|끝내는|마치는|끝날|끝낼|마칠)\\s*(?:만큼|관계|까닭|탓|이상))`, 'u'),
   },
   { // tr
+    // CU-860: the active imminent 'silmek / kaldırmak / yok etmek / imha etmek üzere-' with a person ending (-siniz / -sin / -yiz /
+    // -dir / -ler) asks as its passive 'silinmek üzere' does; 'üzere değil-' is its negation and 'üzereydi-' its past. CU-858's
+    // gate arm 'yok / imha e[dt]' already takes 'yok / imha etmek' before 'üzere'.
+    // CU-860 fold (table delta OK'd by cu-researcher 09:10Z 28 Nov): the third person takes no ending ('Tren kalkmak üzere.'), so the
+    // bare 'V-mek üzere' asks too when it closes its clause, read as TR_FINITE reads a finite future: end of text, punctuation (a
+    // comma included), a coordinator (lakin / yahut added there) or the question particle. Any other word after it (a verb: the purpose reading,
+    // 'silmek üzere tıklayın') leaves it free; the first person 'üzereyim' and the copular 'üzere ol-' stay out.
     // CU-858 (table r1 OK'd by cu-researcher 03:14Z): the gate also takes the active future and negative stems of at- / temizle- /
     // boşalt-, and yok / imha e[dt], so the cell itself decides the active futures below. CU-858 cut (#1591 P3): the at- arm takes
     // R2's accusative object, so a light verb ('göz atacak mısınız?') no longer opens the cell for its question rule.
@@ -342,10 +428,10 @@ const TRASH_LOCALE = [
     // CU-858 cut (#1591 P2): the negated active futures are not added (only main's lone silmeyecek), as a negation match anywhere frees
     // the sentence; no pending alternative reads -mAyAcAk, so their declaratives stay free. The fold drops -mAmIş from the atılma /
     // temizlenme groups for the same reason (a negated relative participle freed a pending clause that asks on main).
-    negation: /(?<!\p{L})(?:boşaltılma(?:yacak(?:lar)?(?:dır)?|yacaktır|z(?:lar)?|dı|mış)|silinme(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş)|silinemez|silmeyecek|kaldırılma(?:yacak(?:lar)?(?:dır)?|yacaktır|z(?:lar)?|dı|mış)|kaldırılamaz|yok\s+edilme(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş)|yok\s+edilemez|atılma(?:yacak(?:lar)?(?:dır)?|z(?:lar)?|dı)|temizlenme(?:yecek(?:ler)?(?:dir)?|z(?:ler)?|di)|atılmayacaktır|temizlenmeyecektir|imha\s+edilme(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş)|(?:silinmek|kaldırılmak|yok\s+edilmek|imha\s+edilmek)\s+üzere\s+değil(?:dir)?|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gitme(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş)|(?:(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:il)?)me(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş))(?!\p{L})/iu,
+    negation: /(?<!\p{L})(?:boşaltılma(?:yacak(?:lar)?(?:dır)?|yacaktır|z(?:lar)?|dı|mış)|silinme(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş)|silinemez|silmeyecek|kaldırılma(?:yacak(?:lar)?(?:dır)?|yacaktır|z(?:lar)?|dı|mış)|kaldırılamaz|yok\s+edilme(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş)|yok\s+edilemez|atılma(?:yacak(?:lar)?(?:dır)?|z(?:lar)?|dı)|temizlenme(?:yecek(?:ler)?(?:dir)?|z(?:ler)?|di)|atılmayacaktır|temizlenmeyecektir|imha\s+edilme(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş)|(?:silinmek|kaldırılmak|yok\s+edilmek|imha\s+edilmek)\s+üzere\s+değil(?:dir)?|(?:silmek|kaldırmak|yok\s+etmek|imha\s+etmek)\s+üzere\s+değil(?:siniz|sin|iz|dir|ler)?|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gitme(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş)|(?:(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:il)?)me(?:yecek(?:ler)?(?:dir)?|yecektir|z(?:ler)?|di|miş))(?!\p{L})/iu,
     // CU-858: atılmış / temizlenmiş before olacak are the future perfect (pending below), as for the other stems. The active past stays
     // out, because the trailing \p{L}* would also read the -DIğI / -mIş relative participles as past.
-    past: /(?<!\p{L})(?:boşaltıldı|boşaltılmış(?!\s+olacak)|silindi|silinmiş(?!\s+olacak)|kaldırıldı|kaldırılmış(?!\s+olacak)|yok\s+edildi|yok\s+edilmiş(?!\s+olacak)|atıldı|atılmış(?!\s+olacak)|temizlendi|temizlenmiş(?!\s+olacak)|imha\s+edildi|imha\s+edilmiş(?!\s+olacak)|(?:silinmek|kaldırılmak|yok\s+edilmek|imha\s+edilmek)\s+üzereydi|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+git(?:ti|miş(?!\s+olacak))|(?:(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:il)?)(?:di|miş(?!\s+olacak)))\p{L}*/iu,
+    past: /(?<!\p{L})(?:boşaltıldı|boşaltılmış(?!\s+olacak)|silindi|silinmiş(?!\s+olacak)|kaldırıldı|kaldırılmış(?!\s+olacak)|yok\s+edildi|yok\s+edilmiş(?!\s+olacak)|atıldı|atılmış(?!\s+olacak)|temizlendi|temizlenmiş(?!\s+olacak)|imha\s+edildi|imha\s+edilmiş(?!\s+olacak)|(?:silinmek|kaldırılmak|yok\s+edilmek|imha\s+edilmek)\s+üzereydi|(?:silmek|kaldırmak|yok\s+etmek|imha\s+etmek)\s+üzereydi|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+git(?:ti|miş(?!\s+olacak))|(?:(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:il)?)(?:di|miş(?!\s+olacak)))\p{L}*/iu,
     // CU-806: the formal future (-ecektir / -acaktır), the aorist passive (silinir) and the future perfect (silinmiş olacak) too.
     // #1479 r2 (the table cu-researcher OK'd 14:34Z): plural agreement, the plural aorist and 'about to' too.
     // CU-842: -(y)Iver- on a covered passive (siliniverecek) takes the plain stem's endings in the negation, past and pending cells.
@@ -356,7 +442,7 @@ const TRASH_LOCALE = [
     // CU-858 (table r1 OK'd by cu-researcher 03:14Z): the future perfect covers all seven passives, with olacak in both numbers and
     // -tIr. The active future of the seven stems (sil / kaldır / yok et / imha et / at / temizle / boşalt) asks too.
     // CU-858 fold: that active future is TR_ACTIVE_FUTURE above (a finite predicate; at- only after its accusative object).
-    pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmek|kaldırılmak|yok\s+edilmek|imha\s+edilmek)\s+üzere(?:dir|ler)?|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
+    pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmek|kaldırılmak|yok\s+edilmek|imha\s+edilmek)\s+üzere(?:dir|ler)?|(?:silmek|kaldırmak|yok\s+etmek|imha\s+etmek)\s+üzere(?:siniz|sin|yiz|dir|ler)|(?:silmek|kaldırmak|yok\s+etmek|imha\s+etmek)\s+üzere${TR_FINITE}|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
   },
 ]
 // null when no ru / ja / zh / ko / tr verb of the family stands in the sentence.
@@ -391,6 +477,15 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false) {
   // A judged name has passed the Cyrillic homoglyph fold ('Очистить' -> 'Oчиcтить'), so the Russian button is matched folded too.
   const ruButton = ['очистить', 'Очистить', 'ОЧИСТИТЬ'].map((form) => normaliseName(normaliseText(form))).includes(normaliseName(String(name ?? '')))
   if (!(EMPTYING_BUTTON.test(button) || ruButton) || !(TRASH_NOUN.test(text) || (titleNamesTrash && TRASH_ITEM_NOUN.test(text)))) return false
+  if (trashClauseAsks(text)) return true
+  // CU-892 + CU-890: main's whole-sentence reading first, unchanged; then each clause cut at a contrast marker is read as a sentence
+  // of its own, so a negated first clause ('no quitará las carpetas, pero quitará los elementos de la papelera') no longer
+  // decides a positive future after the marker. Monotone: no row main asks goes free, and a clause asks only as its own words would.
+  const clauses = text.split(TRASH_CONTRAST_CUT).map((clause) => clause.replace(/^[\s,;:]+/u, '').trim()).filter((clause) => clause !== '')
+  return clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause))
+}
+// One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence.
+function trashClauseAsks(text) {
   const local = localeTrashPending(text)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
@@ -401,28 +496,37 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false) {
   for (const active of text.matchAll(TRASH_ACTIVE_FUTURE_ALL)) {
     const periphrastic = TRASH_PT_PERIPHRASTIC.test(active[0])
     if (!first && periphrastic) continue
-    if (!TRASH_NEGATION.test(text.slice(0, active.index).trim().split(/\s+/).slice(-4).join(' '))) return true
+    if (!trashNegated(text, active)) return true
     if (!periphrastic) break
     first = false
   }
+  // CU-860: an active imminent auxiliary + a covered infinitive; every match is read. Re-merge after #1605 (the policy owner's note):
+  // the four words before the auxiliary are read by trashNegated(), with the match's infinitive as its verb, so pt 'no' + a
+  // possessive or a listed noun ('no seu Mac') is no negation there either; an English arm passes an English verb, so the en
+  // determiner 'No' + a listed noun ('No Mac is about to delete ...') stays a negation, as for 'No Mac will delete ...'.
+  for (const imminent of text.matchAll(TRASH_ACTIVE_IMMINENT_ALL)) {
+    if (TRASH_NEGATION.test(imminent[0])) continue
+    const verb = EN_IMMINENT_ARM.test(imminent[0]) ? 'delete' : imminent[0].match(/\S+$/u)[0]
+    if (!trashNegated(text, { 0: verb, index: imminent.index })) return true
+  }
   const emptied = TRASH_EMPTIED_VERB.exec(text)
-  if (emptied !== null && TRASH_PENDING_AUX.test(text) && !TRASH_NEGATION.test(text.slice(0, emptied.index).trim().split(/\s+/).slice(-4).join(' '))) return true
+  if (emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied)) return true
   const verb = TRASH_DELETE_VERB.exec(text)
   if (verb === null || !TRASH_PENDING.test(text)) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
   // ('... will be permanently deleted and can't be restored').
   // CU-874 (r1b): when that window frees nothing, a negative-quantifier head opening the delete verb's clause frees the sentence,
   // but only if every delete verb in it is freed by a head or by its own window ('None of the items will be deleted, but the
-  // folders will be erased.' asks). The window on the first delete verb reads as before, so the head only adds free outcomes.
+  // folders will be erased.' asks). The window on the first delete verb reads as before (trashNegated), so the head only adds free
+  // outcomes; the head reads the clause after the same imminent fold.
+  if (trashNegated(text, verb, true)) return false
   const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
-  const windowFrees = (before) => TRASH_NEGATION.test(before.trim().split(/\s+/).slice(-4).join(' '))
   const headFrees = (before) => {
     const clause = before.split(EN_CLAUSE_BREAK).pop().trim()
     return EN_NEG_QUANT_HEAD.test(clause) && EN_VERB_GROUP_TAIL.test(clause) && !EN_AUX_WORD.test(clause.replace(EN_VERB_GROUP_TAIL, '').replace(EN_NEG_QUANT_HEAD, ''))
   }
-  if (windowFrees(upTo(verb.index))) return false
   if (!headFrees(upTo(verb.index))) return true
-  return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(upTo(match.index)) && !windowFrees(upTo(match.index)))
+  return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(upTo(match.index)) && !trashNegated(text, match, true))
 }
 function echoesDialogVerb(name, dialogName) {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
