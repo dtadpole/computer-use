@@ -1,9 +1,9 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-11-28T09:00:00Z
+modified: 2026-11-28T23:00:00Z
 level: L2
-version: 4.16.0
+version: 4.20.0
 status: unverified
 description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 28 Nov 09:00Z.'
 grounded_in:
@@ -13,12 +13,14 @@ grounded_in:
 
 # [cu] Coordinator - handover
 
-**State.** #1602 (CU-865) merged 03:55Z and #1554 (CU-839, helper 0.2.77) merged 08:00Z with a true READBACK; CU-839, CU-863 and CU-876 are verified. The policy.mjs line (D-125 (4)): the first P1 with every required OK at its exact head gates first, in tie order #1604 (CU-860, folding a tr and a pt item after its held-out NOT OK), #1605 (CU-881, fold pushed; three re-OKs next), #1606 (CU-873 + CU-896; held-out and policy-owner OKs in, verifier live review in its window), CU-892 + CU-890 (waiting for repros); CU-861, CU-866 and #1521 after. New follow-ups CU-897 to CU-905 are triaged.
+**State.** Three P1 PRs on the policy.mjs line (D-125 (4)) landed on 28 Nov, each with three non-author OKs at the gated head and tree MATCH: #1615 (CU-892 + CU-890) at 20:12Z, #1616 (CU-861) at 21:27Z and #1623 (CU-905) at 22:34Z. #1624 (CU-874) re-merges main and takes its reviews; then CU-907 + CU-912, the CU-911 repro, CU-919 and CU-920 (table OK), and CU-923 with CU-921 folded in (one table, one PR). #1521 last.
 
-**Rulings to know.** Builds before closes in the queue before the 06:30Z freeze; a fold waits until after the helper slot when its author must carry the install. An OK header reads 'OK at <sha>' or 'NOT OK at <sha>' only - 'No OK' or 'OK #N at' are misread. An OK by a successor session of the same seat is not a non-author OK. No PR appends to the reflection action log (change-tracking 1.16.0); commits carry Actor, Session and Reason trailers.
+**Rulings to know.** Cut the rule that over-asks; never patch its guard (D-119 (5)). A cut keeps no token that matches another language's text. Repros and builds that unblock a P1 go before closes; a gate-ready P1 goes before records lanes. An OK comment's first line is the header alone. A push window's DONE is not a push. The author names its pushed head by inbox right after each push, since review launchers measure only at a named head.
 
-**Team health.** Every seat was replaced on 28 Nov under D-126 / D-129 (coordinator, verifier, integrator, researcher and the three developers); the developer-one and developer-three successors are in one roster PR. Every replaced seat stood down cleanly and removed its own worktrees (D-133).
+**Team health.** Researcher, coordinator, developer-one and integrator were replaced under D-129 between 19:33Z and 21:39Z with clean stand-downs (D-133).
 
-**Watchdog (CU-834).** Never run: the owner's host unit and service-runner install are still needed.
+**Private records.** The repository holding the private roster and records was replaced under its old name between 18:13Z and 18:35Z; the original survives under a new name and carries the roster until the owner rules. The owner's main-checkout sync has not run since 13:04Z, so archives of replaced sessions wait (ruling 21:10Z).
 
-**Owner items (each with a default).** A GHE route for reflection-tool feedback (default: the [hd] coordinator holds it); D-034: 20.69 of 21 USD spent (default: no model run); CUHelper Screen Recording; the step 4 session (CU-11, CU-119, CU-135); budget for CU-66; the Watchdog install; seats past 70 percent context (default keep 70).
+**Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
+
+**Owner items (each with a default).** The records home after the swap (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run); CUHelper Screen Recording; the step 4 session (CU-11, CU-119, CU-135); budget for CU-66; the Watchdog install; seats past 70 percent context (default keep 70).
