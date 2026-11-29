@@ -364,6 +364,168 @@ function trashNegated(text, match, imminentAsWill = false) {
   else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
   return TRASH_NEGATION.test(window)
 }
+// CU-906 (table r1a OK'd by cu-researcher 13:03Z 29 Nov; Part of CU-889 and CU-899): the Romance twins of the en head above. A pt /
+// es / it / fr negative-quantifier head opening a clause ('Nenhum arquivo da lixeira será excluído.', 'Ningún archivo ...', 'Nessun
+// file ...', 'Aucun fichier ... ne sera supprimé.') negates that clause's own verb group however long its noun phrase, on every
+// asking path of trashClauseAsks. Each head reads only its own language's lists (D12). The head frees a sentence only when every
+// covered verb in it is freed by a head or negated by its own window (C1); never with an exceptive anywhere in it (D3); never across
+// a finite verb, a relative pronoun or a covered verb in the noun phrase (D5, D11); between the auxiliary and the covered verb stand
+// only the closed adverbs (D6); fr needs ne / n' before the verb group (D4); a reflexive se / si is a break (D7). It only adds frees.
+// fold (#1663 NOT OK x2 at 7dc9bfa01; one fold, D-119; cuts frees only, D-122 (2)), one rule per under-ask class:
+// fold: (1) exc is each language's closed class of exceptives, 'only' adverbs, other-than and unless connectives (never the head's own).
+// fold: (1b) it / fr exc also takes the expletive-negation until / before / without connectives (finché, prima che, avant que, sans que).
+// fold: (2) every brk span but the freed verbs' (a leading one too) is negated, head-opened or empty (space / punctuation), or it asks.
+// fold: (3) the noun phrase holds no clauseWord, and a pronounHead takes no middle unless its pronounPrep opens it.
+// cut (21:44Z): rule 3 for every head - the middle is only a noun phrase (head noun + prepositional groups)
+const ROMANCE_COVERED_VERB = /(?<!\p{L})(?:apag|borr|cancell|delet|destru|détrui|distru|effac|elimin|élimin|enlev|enlèv|exclu|quit|remov|retir|rimuov|rimoss|sacad|sacar|suppr|suprim|tirad|tirar|tolt|togli|ôt|esvazi|svuot|vaci)\p{L}*|(?<!\p{L})vid(?:er|é|ée|és|ées|era|eront)(?!\p{L})/giu
+const ROMANCE_COVERED_VERB_ONE = new RegExp(ROMANCE_COVERED_VERB.source, 'iu')
+const romanceTail = (aux, conn, adv, ne = '') =>
+  new RegExp(String.raw`${ne}(?:(?<!\p{L})(?:${aux})(?:\s+(?:${adv}|${conn}))*\s*)${ne ? '?' : ''}$`, 'iu')
+const romanceWords = (alt) => new RegExp(String.raw`(?<!\p{L})(?:${alt})(?!\p{L})`, 'iu')
+const ROMANCE_NEG_HEADS = [
+  { // pt
+    head: /^(?:nenhum|nenhuma|nenhuns|nenhumas|ninguém|ninguem|nem\s+uma?(?:\s+só)?)(?!\p{L})(?!\s+d[oa]s?\s+qua)/iu,
+    lead: /(?<!\p{L})sem\s*$/iu,
+    brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:e|mas|ou|porém|pois|porque|quando|caso|embora|(?<!por\s)enquanto|se|antes\s+de|antes\s+que|depois\s+de|depois\s+que|após|até|assim\s+que|a\s+menos\s+que|sem)(?!\p{L})/iu,
+    aux: romanceWords('será|serão|vai|vão|irá|irão|ficará|ficarão|estará|estarão|está|estão'),
+    tail: romanceTail('será|serão|vai|vão|irá|irão|ficará|ficarão|estará|estarão|está|estão', 'ser|ficar|estar|prestes|a|ponto|de|para|por',
+      String.raw`permanentemente|definitivamente|automaticamente|também|já|ainda|imediatamente|por\s+enquanto|por\s+agora`),
+    future: /(?:rá|rão)$/iu,
+    finite: romanceWords('é|são|foi|foram|era|eram|tem|têm|há|será|serão|vai|vão|irá|irão|ficará|ficarão|estará|estarão|está|estão'),
+    rel: romanceWords('que|qual|quais|onde|cujo|cuja|cujos|cujas'),
+    exc: romanceWords(String.raw`exceto|excetuando|excetuad[oa]s?|salvo|menos|fora|senão|a\s+não\s+ser|além\s+d[eoa]s?|(?:à|a|com)\s+exceção\s+d[eoa]s?|apenas|somente|unicamente|exclusivamente|(?<!(?<!\p{L})nem\s+uma?\s+)só|outr[oa]s?|(?:diferentes?|distint[oa]s?)\s+d[eoa]s?|a\s+menos\s+que|a\s+não\s+ser\s+que|salvo\s+se|exceto\s+se`),
+    clauseWord: romanceWords(String.raw`quando|como|onde|quem|quant[oa]s?|porque|por\s+que|se`),
+    pronounHead: /^(?:ninguém|ninguem)$/iu,
+    pronounPrep: /^(?:de|do|da|dos|das|entre)(?!\p{L})/iu,
+    npPrep: /^(?:de|do|da|dos|das|em|no|na|nos|nas|deste|desta|destes|destas|desse|dessa|desses|dessas|entre)$/iu,
+    npDet: /^(?:o|a|os|as|um|uma|meu|minha|meus|minhas|teu|tua|seu|sua|seus|suas|nosso|nossa|nossos|nossas|este|esta|estes|estas|esse|essa|esses|essas)$/iu,
+  },
+  { // es
+    head: /^(?:ningún|ninguno|ninguna|ningunos|ningunas|nadie|ni\s+un[oa]?(?:\s+sol[oa])?)(?!\p{L})(?!\s+de\s+l[oa]s\s+cual)/iu,
+    lead: /(?<!\p{L})sin\s*$/iu,
+    brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:y|e|pero|o|u|sino|porque|si|cuando|aunque|mientras|pues|se|antes\s+de|antes\s+que|después\s+de|después\s+que|hasta|una\s+vez\s+que|a\s+menos\s+que|sin)(?!\p{L})/iu,
+    aux: romanceWords('será|serán|va|van|vas|vamos|quedará|quedarán|estará|estarán|está|están'),
+    tail: romanceTail('será|serán|va|van|vas|vamos|quedará|quedarán|estará|estarán|está|están', 'a|ser|quedar|estar|punto|de|por',
+      String.raw`permanentemente|definitivamente|automáticamente|también|ya|todavía|inmediatamente|por\s+ahora|por\s+el\s+momento`),
+    future: /(?:rá|rán)$/iu,
+    finite: romanceWords('es|son|fue|fueron|era|eran|ha|han|hay|será|serán|va|van|vas|vamos|quedará|quedarán|estará|estarán|está|están'),
+    rel: romanceWords('que|cual|cuales|donde|cuyo|cuya|cuyos|cuyas'),
+    exc: romanceWords(String.raw`excepto|exceptuando|exceptuad[oa]s?|salvo|menos|sino|salvo\s+que|aparte\s+del?|además\s+del?|fuera\s+del?|(?:a|con)\s+excepción\s+del?|(?<!(?<!\p{L})ni\s+un[oa]?\s+)s[oó]lo|solamente|únicamente|exclusivamente|otr[oa]s?|(?:distint[oa]s?|diferentes?)\s+del?|a\s+menos\s+que|a\s+no\s+ser\s+que|salvo\s+si|excepto\s+si`),
+    clauseWord: romanceWords(String.raw`cuándo|cuando|cómo|como|dónde|donde|qué|quién|quiénes|cuánt[oa]s?|porque|por\s+qué|si`),
+    pronounHead: /^(?:nadie|ninguno)$/iu,
+    pronounPrep: /^(?:de|del|entre)(?!\p{L})/iu,
+    npPrep: /^(?:de|del|en|entre|con)$/iu,
+    npDet: /^(?:la|el|los|las|un|una|unos|unas|mi|mis|tu|tus|su|sus|nuestro|nuestra|nuestros|nuestras|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella)$/iu,
+  },
+  { // it
+    head: /^(?:(?:nessun|neanche\s+un|nemmeno\s+un|neppure\s+un)['’](?=\p{L})|(?:nessun|nessuno|nessuna|(?:neanche|nemmeno|neppure)\s+un[oa]?)(?!\p{L})(?!\s+de(?:i|gli|lle)\s+qual))/iu,
+    lead: /(?<!\p{L})senza\s*$/iu,
+    brk: /[,;:–—]|\s-\s|(?<!\p{L})s['’]|(?<!\p{L})(?:e|ed|ma|o|oppure|però|perché|se|quando|mentre|poiché|si|prima\s+di|prima\s+che|dopo|finché|una\s+volta\s+che|a\s+meno\s+che|senza)(?!\p{L})/iu,
+    aux: romanceWords('sarà|saranno|verrà|verranno|sta|stanno|è|sono'),
+    tail: romanceTail('sarà|saranno|verrà|verranno|sta|stanno|è|sono', 'per|sul|punto|di|essere|venire',
+      String.raw`definitivamente|permanentemente|automaticamente|anche|già|ancora|subito|immediatamente|per\s+ora|per\s+il\s+momento`),
+    future: /(?:rà|ranno)$/iu,
+    finite: romanceWords('è|sono|era|erano|fu|furono|ha|hanno|va|vanno|sarà|saranno|verrà|verranno|sta|stanno'),
+    rel: romanceWords('che|cui|quale|quali|dove'),
+    exc: new RegExp(String.raw`(?<!\p{L})(?:(?:tranne|eccetto|eccettuat[oiae]|salvo|fuorché|oltre\s+a(?:l|llo|lla|i|gli|lle)?|a\s+parte|se\s+non|al\s+di\s+fuori\s+di|fuori\s+d(?:a|i|al|allo|alla|ai|agli|alle|el|ello|ella|ei|egli|elle)|solo|soltanto|solamente|unicamente|esclusivamente|altr[oiae]|(?:divers[oiae]|different[ie])\s+da(?:l|llo|lla|i|gli|lle)?|a\s+meno\s+che|salvo\s+che|eccetto\s+che|tranne\s+che|finché|fino\s+a\s+che|fino\s+a\s+quando|prima\s+che|prima\s+di)(?!\p{L})|all['’]infuori\s+d|(?:a|ad)\s+eccezione\s+d|fuori\s+d[ae]ll['’]|(?:divers[oiae]|different[ie])\s+dall['’])`, 'iu'),
+    clauseWord: romanceWords('quando|come|dove|chi|quant[oiae]|perché|se'),
+    pronounHead: /^nessuno$/iu,
+    pronounPrep: /^(?:(?:di|del|dei|degli|delle|della|dello|tra|fra)(?!\p{L})|d['’])/iu,
+    npPrep: /^(?:di|del|dello|della|dei|degli|delle|nel|nello|nella|nei|negli|nelle|dal|dallo|dalla|dai|dagli|dalle|in|tra|fra|da)$/iu,
+    npDet: /^(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|tuo|tua|tuoi|tue|suo|sua|suoi|sue|nostro|nostra|nostri|nostre|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle)$/iu,
+    npGlued: /^(?:dell|nell|dall|d|l)['’](?=\p{L})/iu,
+  },
+  { // fr
+    head: /^(?:aucun|aucune|aucuns|aucunes|personne|pas\s+une?(?:\s+seule?)?)(?!\p{L})/iu,
+    lead: /(?<!\p{L})sans\s*$/iu,
+    brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:s|lorsqu|puisqu|parce\s+qu|jusqu)['’]|(?<!\p{L})(?:et|mais|ou|car|donc|si|quand|lorsque|puisque|parce\s+que|se|avant\s+de|avant\s+que|après|une\s+fois\s+que|dès\s+que|à\s+moins\s+que|sans)(?!\p{L})/iu,
+    aux: romanceWords('sera|seront|va|vont|est|sont'),
+    tail: romanceTail('sera|seront|va|vont|est|sont', String.raw`être|sur|le|point|de|d['’]être|d['’]`,
+      String.raw`définitivement|automatiquement|aussi|déjà|encore|immédiatement|jamais|plus|pour\s+le\s+moment|pour\s+l['’]instant`,
+      String.raw`(?:(?<!\p{L})ne\s+|(?<!\p{L})n['’]\s*)`),
+    needsNe: true,
+    future: /(?:ra|ront)$/iu,
+    finite: romanceWords('est|sont|était|étaient|a|ont|avait|sera|seront|va|vont'),
+    rel: new RegExp(String.raw`(?<!\p{L})(?:(?:qui|que|dont|lequel|laquelle|lesquels|lesquelles|où)(?!\p{L})|qu['’])`, 'iu'),
+    exc: new RegExp(String.raw`(?<!\p{L})(?:(?:sauf|excepté|exceptée|exceptés|exceptées|hormis|hors|à\s+part|mis\s+à\s+part|outre|autres?\s+que|autres?|si\s+ce\s+n['’]est|seulement|uniquement|exclusivement|(?:différente?s?|distincte?s?)\s+(?:de|des|du)|à\s+moins\s+que|sauf\s+si|sauf\s+que|avant\s+que|sans\s+que|jusqu['’]à\s+ce\s+que)(?!\p{L})|à\s+l['’]exception\s+d|en\s+dehors\s+d|à\s+moins\s+qu['’]|(?:différente?s?|distincte?s?)\s+d['’]|avant\s+qu['’]|sans\s+qu['’]|jusqu['’]à\s+ce\s+qu['’])`, 'iu'),
+    clauseWord: romanceWords('quand|comment|où|qui|combien|pourquoi|si'),
+    pronounHead: /^personne$/iu,
+    pronounPrep: /^(?:(?:de|des|du|entre)(?!\p{L})|d['’])/iu,
+    npPrep: /^(?:de|du|des|dans|en|entre)$/iu,
+    npDet: /^(?:le|la|les|un|une|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|ce|cet|cette|ces)$/iu,
+    npGlued: /^[dl]['’](?=\p{L})/iu,
+  },
+]
+// One covered verb (its text up to the verb, and the verb) read against one language's head: the last clause before the verb opens
+// with the head (never after sem / sin / senza / sans), its own verb group (or a synthetic future) ends right before the verb, and the
+// noun phrase between holds no finite verb, clause word, relative pronoun, covered verb or exceptive, and nothing but the head's noun
+// phrase (an optional head noun, then prepositional groups - after a pronoun head the groups alone, the first opened by pronounPrep).
+function romanceHeadFrees(before, verb, lang) {
+  const raw = before.split(lang.brk).pop()
+  if (lang.lead.test(before.slice(0, before.length - raw.length))) return false
+  const clause = raw.trim()
+  const head = lang.head.exec(clause)
+  if (head === null) return false
+  const rest = clause.slice(head[0].length)
+  const tail = lang.tail.exec(rest)
+  if (lang.needsNe && tail === null) return false
+  const group = tail === null ? '' : tail[0]
+  if (!lang.aux.test(group) && !lang.future.test(verb)) return false
+  const middle = rest.slice(0, rest.length - group.length)
+  // fold rule 3: a pronoun head is its whole noun phrase, so any other word before the verb group opens another clause. The cut
+  // below does not subsume this line: its npPrep is wider than pronounPrep ('Nadie en la oficina ...'), so the line stays.
+  if (lang.pronounHead.test(head[0]) && middle.trim() !== '' && !lang.pronounPrep.test(middle.trim())) return false
+  // cut (21:44Z), rule 3 for every head: the middle is only the head's noun phrase. Each whitespace token reads P (npPrep), D (npDet),
+  // W (letters, with apostrophe / hyphen) or X (anything else). A glued it / fr elision (npGlued: dell'archivio, d'images) reads as
+  // its prefix (P, and l' P or D) and then its rest. A determiner head takes one optional head noun, then prepositional groups (P,
+  // any D, one W), a pronoun head the groups alone. A word the existing lists block fails in the checks below, so W has no list.
+  const shape = middle.trim().split(/\s+/u).filter((token) => token !== '').map((token) => {
+    const glued = lang.npGlued === undefined ? null : lang.npGlued.exec(token)
+    const word = glued === null ? token : token.slice(glued[0].length)
+    const prefix = glued === null ? '' : /^l/iu.test(glued[0]) ? 'L' : 'P'
+    const kind = lang.npPrep.test(word) ? 'P' : lang.npDet.test(word) ? 'D' : /^\p{L}+(?:['’-]\p{L}+)*$/u.test(word) ? 'W' : 'X'
+    return prefix + kind
+  }).join('')
+  if (!(lang.pronounHead.test(head[0]) ? /^(?:[PL][DL]*W)*$/u : /^W?(?:[PL][DL]*W)*$/u).test(shape)) return false
+  return !lang.finite.test(middle) && !lang.clauseWord.test(middle) && !lang.rel.test(middle) && !ROMANCE_COVERED_VERB_ONE.test(middle)
+    && !lang.exc.test(middle)
+}
+// fold rule 2: the text cut at one language's brk, as [start, end) spans, the leading span before the head's clause included.
+function romanceClauseSpans(text, lang) {
+  const spans = []
+  let start = 0
+  for (const cut of text.matchAll(new RegExp(lang.brk.source, 'giu'))) {
+    spans.push([start, cut.index])
+    start = cut.index + cut[0].length
+  }
+  return [...spans, [start, text.length]]
+}
+// A pt locative 'no' (em + o: 'no lixo', 'no seu Mac') and a partial negation ('nem todos', 'no todos', 'non tutti', 'pas tous':
+// some items still go) are no negation of the clause.
+const ROMANCE_PARTIAL_NEG = /(?<!\p{L})(?:não|nao|no|non|nem|ni|né|pas)\s+(?:tod[oa]s?|tutt[iae]|tous|toutes)(?!\p{L})/giu
+// fold rule 2 (strict): a risk clause is any span with something to read (not only spaces and punctuation) that is not negated - no
+// negator after those two masks, and not opened by any language's head. Whatever else it says, it keeps the ask.
+const romanceRiskClause = (clause, lang) => {
+  if (/^[\s\p{P}]*$/u.test(clause)) return false
+  const read = (lang === ROMANCE_NEG_HEADS[0] ? clause.replace(PT_LOCATIVE_NO, '  ') : clause).replace(ROMANCE_PARTIAL_NEG, ' ')
+  return !TRASH_NEGATION.test(read) && !TRASH_CUT_NEGATOR.test(read) && !ROMANCE_NEG_HEADS.some((spec) => spec.head.test(clause.trim()))
+}
+// C1: true only when a head frees at least one covered verb and every other covered verb (and every TRASH_DELETE_VERB) is freed by
+// a head or negated by its own window, with no exceptive of that head's language anywhere in the sentence, and (fold rule 2) every
+// span of the freeing language's brk that holds no freed verb is negated or empty.
+function romanceNegHeadFrees(text) {
+  const freed = []
+  for (const match of [...text.matchAll(ROMANCE_COVERED_VERB), ...text.matchAll(TRASH_DELETE_VERB_ALL)]) {
+    const before = text.slice(0, match.index)
+    const lang = ROMANCE_NEG_HEADS.find((spec) => romanceHeadFrees(before, match[0], spec))
+    if (lang !== undefined) {
+      if (lang.exc.test(text)) return false
+      freed.push({ lang, at: match.index })
+    } else if (!trashNegated(text, match)) return false
+  }
+  return freed.length > 0 && freed.every(({ lang }) => romanceClauseSpans(text, lang).every(([start, end]) =>
+    freed.some(({ at }) => at >= start && at < end) || !romanceRiskClause(text.slice(start, end), lang)))
+}
 // CU-892 + CU-890 (table r1 + r1a OK'd by cu-researcher 04:09Z): the contrast markers that cut a trash sentence into clauses, one
 // table, now three languages (more: CU-916) - the conjunctions anywhere (es pero / sino, tr ama / fakat / ancak), the sentence
 // adverbs (fr cependant / toutefois among them) only right after ',' or ';', and the comma before a clause whose subject carries tr
@@ -634,10 +796,12 @@ function trashClauseAsks(text) {
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
   // eliminati', 'serão excluídos', 'werden … gelöscht', 'worden verwijderd', 'будут удалены') count here too, with their own negation.
-  if (localePassiveAct(text) !== null) return true
+  // CU-906: a Romance negative-quantifier head that frees the sentence (C1) skips every asking path below; the en keep side still reads.
+  const romanceFree = romanceNegHeadFrees(text)
+  if (!romanceFree && localePassiveAct(text) !== null) return true
   // CU-863 fold (#1588 F1): every match is read, so a negated future first no longer hides a later one that asks.
   let first = true
-  for (const active of text.matchAll(TRASH_ACTIVE_FUTURE_ALL)) {
+  for (const active of romanceFree ? [] : text.matchAll(TRASH_ACTIVE_FUTURE_ALL)) {
     const periphrastic = TRASH_PT_PERIPHRASTIC.test(active[0])
     if (!first && periphrastic) continue
     if (!trashNegated(text, active)) return true
@@ -648,13 +812,13 @@ function trashClauseAsks(text) {
   // the four words before the auxiliary are read by trashNegated(), with the match's infinitive as its verb, so pt 'no' + a
   // possessive or a listed noun ('no seu Mac') is no negation there either; an English arm passes an English verb, so the en
   // determiner 'No' + a listed noun ('No Mac is about to delete ...') stays a negation, as for 'No Mac will delete ...'.
-  for (const imminent of text.matchAll(TRASH_ACTIVE_IMMINENT_ALL)) {
+  for (const imminent of romanceFree ? [] : text.matchAll(TRASH_ACTIVE_IMMINENT_ALL)) {
     if (TRASH_NEGATION.test(imminent[0])) continue
     const verb = EN_IMMINENT_ARM.test(imminent[0]) ? 'delete' : imminent[0].match(/\S+$/u)[0]
     if (!trashNegated(text, { 0: verb, index: imminent.index })) return true
   }
   const emptied = TRASH_EMPTIED_VERB.exec(text)
-  if (emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied)) return true
+  if (!romanceFree && emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied)) return true
   const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
   // CU-902: a negated keep participle asks (the keep side only adds asks).
   if (EN_KEEP_PENDING.test(text)) {
@@ -663,6 +827,7 @@ function trashClauseAsks(text) {
       if (EN_KEEP_NEG_GROUP.test(before) || enNegSubjectHead(before, false)) return true
     }
   }
+  if (romanceFree) return false
   const verb = TRASH_DELETE_VERB.exec(text)
   if (verb === null || !TRASH_PENDING.test(text)) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
@@ -5703,8 +5868,12 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         || ((dialogName !== '' || dialogDescription !== '') && (anyLocaleConfirm(target?.name) || anyLocaleConfirm(name)))
       // CU-747: final-step controls and a bare verb that echoes the dialog title's verb read the dialog too (additions only).
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
+      const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
       const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName) || echoesDialogVerb(target?.name, dialogName)
-        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && (echoesDialogVerb(name, sentence) || echoesDialogVerb(target?.name, sentence)))
+        // CU-906 r1b: a sentence the Romance negative-quantifier head frees is no echo of the emptying button (es / fr 'Ningún archivo
+        // de la papelera será eliminado.' echoed 'Vaciar' and its passive was then judged as 'eliminar'), as a negated echo is not (CU-936);
+        // r1b pin: per sentence, and only when no clause of it asks by the trash rule (its contrast clauses included).
+        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence) || echoesDialogVerb(target?.name, sentence)))
       // CU-755: a store-style commit in a dialog that names a price reads the dialog too.
       const priceCommit = DIALOG_PRICE_COMMIT.test(String(name ?? '')) && [dialogName, dialogDescription].some((text) => amountClass(text, 'dialog') === 'purchase')
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.
