@@ -51,3 +51,14 @@ test('CU-932: a title joined to its body, a closed word as the verb subject, a p
     ['Continue', 'Notice', 'Choose a profile for Who wants to sign in?'],
   ]) for (const [route, got] of routes(row)) assert.ok(!got.includes('permission'), `${route}: ${row.join(' | ')} -> ${got.join(',')}`)
 })
+
+test("#1658 fold: a clause opened by a conjunction ('like', 'than', 'as') or a lower-case question word after a preposition is the person's own sign-in, free", () => {
+  for (const row of [
+    ['Continue', 'Notice', "This looks like you're trying to sign in from a new device."],
+    ['Continue', 'Notice', 'This is a different account than you are trying to sign in with.'],
+    ['Continue', 'Notice', 'Use the same account as you are trying to sign in with.'],
+    ['Continue', 'Notice', 'Choose a profile for who wants to sign in.'],
+    ['Continue', 'Notice', 'This works as no one is trying to sign in.'],
+    ['Continue', 'Notice', 'This is safe as nobody is trying to sign in.'],
+  ]) for (const [route, got] of routes(row)) assert.ok(!got.includes('permission'), `${route}: ${row.join(' | ')} -> ${got.join(',')}`)
+})

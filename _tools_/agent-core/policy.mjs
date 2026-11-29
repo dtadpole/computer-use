@@ -2884,9 +2884,14 @@ const SIGNIN_M3_VERB = String.raw`(?:(?:is|are)\s+(?:(?:still|now|currently|also
 // from you ...', the whole closed class of English prepositions) or opening a contact relative clause ('The phone no one recognises
 // is asking to join ...') keeps the real subject.
 const SIGNIN_TOKEN = String.raw`[\p{L}\d][\p{L}\d'’.-]*`
-const SIGNIN_PREPOSITIONS = 'about|above|across|after|against|along|alongside|amid|amidst|among|amongst|around|as|at|atop|before|behind|below|beneath|beside|besides|between|beyond|by|despite|down|during|except|for|from|in|inside|into|like|near|of|off|on|onto|opposite|out|outside|over|past|per|round|since|than|through|throughout|till|to|toward|towards|under|underneath|unlike|until|up|upon|via|with|within|without'
-const SIGNIN_AFTER_PREPOSITION = String.raw`(?<=(?<![\p{L}\d'’])(?:${SIGNIN_PREPOSITIONS})\s+)`
-const SIGNIN_LATER_TOKEN = String.raw`(?:${SIGNIN_AFTER_PREPOSITION}|${SIGNIN_NOT_CLOSED}|(?!${SIGNIN_TOKEN}\s+${SIGNIN_M3_VERB}))${SIGNIN_TOKEN}\s+`
+// #1658 fold (cu-verifier's NOT OK at 75f60c345): the words that also open a clause (after, as, before, except, like, since, than,
+// till, until) are out - 'This looks like you're trying to sign in ...' is the person's own sign-in - and right after a preposition
+// only an object can stand: 'no' / 'nobody' / 'nothing', or 'you' not followed by are / were ('near you is trying' keeps the
+// subject; 'for who wants ...' and '... you are trying ...' void it, in any case).
+const SIGNIN_PREPOSITIONS = 'about|above|across|against|along|alongside|amid|amidst|among|amongst|around|at|atop|behind|below|beneath|beside|besides|between|beyond|by|despite|down|during|for|from|in|inside|into|near|of|off|on|onto|opposite|out|outside|over|past|per|round|through|throughout|to|toward|towards|under|underneath|unlike|up|upon|via|with|within|without'
+const SIGNIN_AFTER_PREPOSITION = String.raw`(?<=(?<![\p{L}\d'’])(?:${SIGNIN_PREPOSITIONS})\s+)(?=(?:no|nobody|nothing)(?![\p{L}\d])|you(?![\p{L}\d])(?!\s+(?:are|were)(?![\p{L}\d])))`
+// The fold also reads 'no one' as one closed word before the verb group ('This works as no one is trying to sign in.' voids).
+const SIGNIN_LATER_TOKEN = String.raw`(?:${SIGNIN_AFTER_PREPOSITION}|${SIGNIN_NOT_CLOSED}|(?!(?:no\s+one|${SIGNIN_TOKEN})\s+${SIGNIN_M3_VERB}))${SIGNIN_TOKEN}\s+`
 // r1a pin (cu-researcher 12:38Z; rows r1b): a capitalized closed word right after a preposition begins a body joined to its title
 // ('Choose a profile for' | 'Who wants to sign in?'), so the subject stops at the preposition there.
 const SIGNIN_PREPOSITION_THEN_WORD = new RegExp(String.raw`(?<![\p{L}\d'’])(${SIGNIN_PREPOSITIONS})(\s+)([\p{L}\d]+)(?![\p{L}\d])`, 'giu')
