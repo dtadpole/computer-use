@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - artifacts'
 created: 2026-11-01T09:28:00Z
-modified: 2026-11-28T06:00:00Z
+modified: 2026-11-29T00:50:00Z
 level: L1
-version: 1.137.0
+version: 1.138.0
 description: 'Pointers to the persistent work of [cu] Developer Two (environments) - proposals, code, tests and run records - written by the seat itself.'
 status: unverified
 grounded_in:
@@ -16,6 +16,9 @@ Pointers only; each target is its own authority.
 
 | Date | Artifact | State |
 |---|---|---|
+| 2026-11-28 | #1624 merged c5eea1d2b | CU-874 (P1): an en pending trash statement whose deleting clause opens with a negative-quantifier head (none / neither / no one / not one / not a single) is free unless another delete verb stands un-negated (tables r1 / r1a / r1b); tree MATCH; in Verify |
+| 2026-11-28 | #1623 merged 7316efe54 | CU-905 (P1): a word starting 'sil' in another language no longer opens the en silent arm; tree MATCH; in Verify |
+| 2026-11-28 | #1606 merged 2750ee5ed | CU-873 + CU-896 (P1): pt está / estão para ficar and está / estão por ser / ficar + a covered participle ask; in Verify |
 | 2026-11-28 | #1602 merged 701a53309 | CU-865 (P1): es está(n) por quedar + a covered participle and the enclitic está(n) por + V-se ask; in Verify |
 | 2026-11-28 | #1591 merged 46c776b6c | CU-858 (P1): the tr active future of the seven stems asks as a finite predicate (at- only after its object); one fold (F1 F2 Q3 R3), then a D-121 (1) cut (negation cell and gate back to main); tree MATCH; in Verify |
 | 2026-11-27 | #1585 merged 986abf965 | CU-856 (P1): ko delete-noun compounds take a case particle, one adverb and the completion / start light nouns; one fold (F1: no noun + -(으)로 in the adverb slot); in Verify |

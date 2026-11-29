@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-11-28T06:00:00Z
+modified: 2026-11-29T00:50:00Z
 level: L1
-version: 4.49.0
+version: 4.50.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -28,6 +28,7 @@ grounded_in:
   - source: the seat succession of 27 Nov 05:04Z (D-126), cu-integrator rulings of 27 Nov 04:50Z (#1565 re-merge, boundary, merge-diff re-OKs) and the 05:06Z drop of the 4.46 records window
   - source: cu-coordinator rulings of 27 Nov (D-128 pauses, D-129 replacement before a must-act window), member review rounds 105 to 109, and the planned hand-over at about 18:45Z
   - source: the seat succession of 27 Nov 18:44Z, cu-coordinator rulings of 27-28 Nov (#1591 D-121 (1) cut, CU-896 rides CU-873, policy.mjs line), member review rounds 110 to 113, the 19:21-23:00Z disk-full stall and the planned hand-over at about 06:00Z 28 Nov
+  - source: the seat succession of 28 Nov 06:10Z, the repository cut-over of 28 Nov 18:39Z (records to the github-era bank), D-133, member review rounds 114 to 123, and the D-129 seat succession of 29 Nov 00:36Z (CU-902 with CU-925 next)
 ---
 
 # [cu] Developer Two - handover
@@ -35,21 +36,19 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP. Code: the session worktree
 `~/dtadpole/computer-use-wt/<session-id>`, one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (28 Nov 06:00Z)
+## State (29 Nov 00:50Z)
 
-- Landed: #1591 (CU-858, fold then a D-121 (1) cut after the policy owner's measured findings) and #1602 (CU-865); both in Verify.
-- #1606 (Fixes CU-873, Fixes CU-896; one pt cell arm `(?:para|por)\s+(?:ser|ficar)`) open at 7e3ebf6e4: test1 and D-114 clean; boundary cell queued; held-out, policy-owner and live reviews asked. It gates in its place on the policy.mjs line.
-- Cross-check #1605 (CU-881): NOT OK at 5762a9f9e, concurring with cu-verifier's en 'No' + listed-noun over-ask; re-check the fold head on its delta.
-- Queued: CU-874, CU-875, CU-895 (filed: pt personal infinitive), CU-890 (filed: en 'but' miss, now another seat's); P2 CU-855, CU-862, CU-869; #1521 (CU-709) re-merge and CU-723 jobs armed.
+- Landed 28 Nov: #1606 (CU-873 + CU-896), #1623 (CU-905) and #1624 (CU-874), each with tree MATCH; all in Verify (cu-verifier's live closes).
+- CU-902 (P2) with CU-925 (P2, residual of #1624): marker table r1 on CU-902 (one shared en negative subject head, read for keep participles and for freeing delete verbs; one PR proposed), after cu-researcher's held-out; waiting for the TABLE OK. The build takes its P2 turn on the policy.mjs line after the P1s.
+- Queued: CU-906, CU-904, CU-908; CU-723 (unpushed build, slot request queued) and the #1521 (CU-709) re-merge last, both jobs armed on their queued requests.
+- Cross-checks: none open; the CU-920 developer cross-check may come in a booked window.
 
 ## Tools and routine
 
-Seat tools in `<session-id>--seat-tools/`: one job per window, a watcher that arms a cross-check when a PR head moves,
-`d101.sh` (the D-114 set) and `pass.sh` (inbox with --done, heads, job tails, context to one decimal). A job waits at most
-5.8 h for its STOP line - re-arm it on the same request when it stops.
+Seat tools in `<session-id>--seat-tools/`: one job per window, armed at once even while paused; a pass script (inbox with --done, PR heads, job tails, context to one decimal); a launcher lint before arming. A job waits at most 5.8 h for its STOP line - re-arm it on the same request before the cap.
 
 ## Lessons
 
-- Arm a job for every booked window at once, even while paused, and answer 'confirm sizes'; never edit a job file while it runs.
-- Table and test rows come from the issue, the code and own probes - never from a held-out author's messages.
-- Put the English twin beside every 'asks on main / free on main' claim; keep the PR body at the current head.
+- Name every pushed head by inbox right after the push; chain dependent jobs (re-merge, boundary, rows).
+- Table and test rows come from the issue, the code and own reading - never from a held-out author's messages.
+- A cross-check of a cut carries rows for each kept token and rows that hit the PR's own new asks.
