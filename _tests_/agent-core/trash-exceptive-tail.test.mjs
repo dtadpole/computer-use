@@ -162,3 +162,15 @@ test('CU-935 it: the controls ask on main and on the fix (r1b it11, it12)', () =
     I('Nessuno cancellerà le foto del cestino, tranne te.'), // it12
   ])
 })
+
+// Pre-review fix (cu-coordinator 21:38Z): a counted complement names Trash content - an item noun, a counted pronoun opener or a
+// trash locative - so an excepted log entry adds no ask (p2-p4 asked at the head, free on main); p1 and the control stay free.
+test('CU-935 pre-review fix (cu-verifier 21:35Z p1-p4): an exceptive whose excepted item is not the Trash content adds no ask', () => {
+  free([
+    E('Nothing will be deleted except the log entry; the Trash stays as it is.'), // p1
+    E('Nothing will be deleted, apart from the log entry; the Trash stays as it is.'), // p2
+    F("Rien ne sera supprimé, sauf l'entrée du journal ; la corbeille reste telle quelle."), // p3
+    I("I file non verranno eliminati, tranne la voce del registro; il cestino resta com'è."), // p4
+    ['Empty', 'Downloads', 'Nothing will be deleted, apart from the log entry.'], // control: no trash noun, Downloads title
+  ])
+})

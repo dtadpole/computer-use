@@ -732,15 +732,22 @@ const IT_TAIL_RESTRICTIVE = new RegExp(String.raw`(?<!\p{L})non\s+(?:(?:sarà|sa
 const IT_TAIL_SE_NON_TWIN = new RegExp(String.raw`(?<!\p{L})se\s+non(?=\s+(?:${IT_SE_NON_OPENER}))`, 'giu')
 const itTailTwin = (segment) => segment.replace(IT_TAIL_SE_NON_TWIN, 'tranne')
   .replace(/(?<!\p{L})(?:non|mai|nessun[oa]?|(?:neanche|nemmeno|neppure)\s+un[oa]?)(?!\p{L})|(?<!\p{L})(?:nessun|(?:neanche|nemmeno|neppure)\s+un)['’](?=\p{L})/giu, ' ')
+// Trash content in a complement (tailCounted): an item noun of the closed list anywhere, or at its start a pronoun or free-relative
+// opener of the table's opener row (its pronoun forms; determiners, possessives and numerals left out); TRASH_NOUN is the locative.
+const EN_TAIL_CONTENT = new RegExp(String.raw`(?<!\p{L})(?:${EN_TAIL_NOUN})(?!\p{L})|^\s*(?:those|these|all|any|each|some|ones?|you|them|him|us|me|${EN_TAIL_FREE_RELATIVE})(?!\p{L})`, 'iu')
+const FR_TAIL_CONTENT = new RegExp(String.raw`(?<!\p{L})(?:${FR_TAIL_NOUN})(?!\p{L})|^\s*(?:(?:celui|celle|celles|ceux|tous|toutes|vous|toi|moi|lui|eux|elle|elles|nous|(?:tout\s+)?ce\s+(?:que|qui))(?!\p{L})|(?:tout\s+)?ce\s+qu['’](?=\p{L}))`, 'iu')
+const IT_TAIL_CONTENT = new RegExp(String.raw`(?<!\p{L})(?:${IT_TAIL_NOUN})(?!\p{L})|^\s*(?:quell[oaie]|quest[oaie]|tutti|tutte|te|tu|voi|lui|lei|loro|me|noi|quel\s+che|(?:tutto\s+)?ciò\s+che|tutto\s+quello\s+che|quanto)(?!\p{L})`, 'iu')
 const EXCEPTIVE_TAIL_LANGS = [
-  { marker: EN_TAIL_MARKER, opens: (marker) => (EN_TAIL_CLAUSE_CAPABLE.test(marker) ? EN_TAIL_NP : EN_TAIL_OPENS), postVerbal: /^but$/iu, restrictive: null, stop: EN_TAIL_STOP, participle: EN_TAIL_PARTICIPLE, twin: enTailTwin },
-  { marker: FR_TAIL_MARKER, opens: () => FR_TAIL_OPENS, postVerbal: null, restrictive: FR_TAIL_RESTRICTIVE, stop: FR_TAIL_STOP, participle: FR_TAIL_PARTICIPLE, twin: frTailTwin },
-  { marker: IT_TAIL_MARKER, opens: (marker) => (IT_TAIL_SE_NON.test(marker) ? IT_SE_NON_OPENS : IT_TAIL_OPENS), postVerbal: null, restrictive: IT_TAIL_RESTRICTIVE, stop: IT_TAIL_STOP, participle: IT_TAIL_PARTICIPLE, twin: itTailTwin },
+  { marker: EN_TAIL_MARKER, opens: (marker) => (EN_TAIL_CLAUSE_CAPABLE.test(marker) ? EN_TAIL_NP : EN_TAIL_OPENS), postVerbal: /^but$/iu, restrictive: null, stop: EN_TAIL_STOP, participle: EN_TAIL_PARTICIPLE, content: EN_TAIL_CONTENT, twin: enTailTwin },
+  { marker: FR_TAIL_MARKER, opens: () => FR_TAIL_OPENS, postVerbal: null, restrictive: FR_TAIL_RESTRICTIVE, stop: FR_TAIL_STOP, participle: FR_TAIL_PARTICIPLE, content: FR_TAIL_CONTENT, twin: frTailTwin },
+  { marker: IT_TAIL_MARKER, opens: (marker) => (IT_TAIL_SE_NON.test(marker) ? IT_SE_NON_OPENS : IT_TAIL_OPENS), postVerbal: null, restrictive: IT_TAIL_RESTRICTIVE, stop: IT_TAIL_STOP, participle: IT_TAIL_PARTICIPLE, content: IT_TAIL_CONTENT, twin: itTailTwin },
 ]
 // A tail's complement runs from its marker to the next comma, ';' or the end; it counts with no stop word in it and no perfective
 // covered participle lacking a trash locative right after it.
+// pre-review fix (cu-verifier's p2-p4, cu-coordinator 21:38Z): the excepted item must be Trash content - an item noun, a counted
+// pronoun opener or a trash locative.
 const tailComplement = (segment, from) => segment.slice(from).split(/[,;.!?]/u)[0]
-const tailCounted = (complement, lang) => !lang.stop.test(complement) && !lang.participle.test(complement)
+const tailCounted = (complement, lang) => !lang.stop.test(complement) && !lang.participle.test(complement) && (lang.content.test(complement) || TRASH_NOUN.test(complement))
 function exceptiveTailAsks(text) {
   return text.split(';').map((segment) => segment.trim()).some((segment) => {
     const verbAt = Math.min(...[EXCEPTIVE_COVERED_VERB, TRASH_DELETE_VERB, TRASH_ACTIVE_FUTURE].map((verb) => segment.search(verb)).filter((at) => at >= 0))
