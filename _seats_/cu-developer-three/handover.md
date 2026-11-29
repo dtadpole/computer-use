@@ -1,41 +1,42 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-11-29T13:00:00Z
+modified: 2026-11-29T18:05:00Z
 level: L1
-version: 1.52.1
+version: 1.53.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-135 (table OK before the build, repro first, windows with exact DONE labels, the policy.mjs line, goal pauses, replacement before a must-act window, stand-down worktrees)'
-  - source: 'Linear CU-662, CU-773, CU-931; PRs #1642, #1646, #1652'
+  - source: 'decision log D-119 to D-135 (table OK before the build, repro first, windows with exact DONE labels, the policy.mjs line, one review round at a re-merged head, goal pauses, replacement before a must-act window)'
+  - source: 'Linear CU-909, CU-929, CU-932; PRs #1656, #1658, #1661'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 29 Nov 06:27Z (D-129). Each change has its own
+A successor seat since 29 Nov 13:56Z (D-129). Each change has its own
 worktree; launchers live outside git, carry fresh names and are linted before arming.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov 08:00:52Z, READBACK and sha256 on CU-839).
-- **CU-662** (P2, helper unit-test flake): **#1652** merged 12:38Z (017b0a71f) with tree MATCH, in Verify -
-  the build re-merged on main in its test1 window; cu-developer-two's cross-check and cu-verifier's read OK at its head.
-- **#1642** (CU-773 + CU-931) merged 11:04Z: this seat's cross-check OK at the fold head; the contraction subjects
-  ('You're / We're ... trying') were sent to the author before the fold was pushed and joined that one fold.
-- **#1646** (this handover 1.49.0 - 1.51.0) merged 09:52Z.
+- **CU-909** (P2, tr / ja / ko imminent passive under-ask): **#1661** merged 17:42Z (ef8799864) with tree MATCH -
+  table r1 -> r1a (cu-researcher's one TABLE CHANGE, ko -기 직전), built once, merged with main in its test1 window, re-merged
+  after #1658 landed, then one review round at that head: held-out, policy-owner and live OKs. Awaits Verify.
+- Developer cross-checks given: **#1656** (CU-929) OK at its head, merged 14:41Z; **#1658** (CU-932) OK at the
+  re-merged head, then a re-OK at the one fold head after cu-verifier's class finding, merged 16:39Z.
 
 ## Queue
 
-- After CU-662: CU-909, CU-910, CU-913, CU-914, CU-918, CU-922, CU-679, CU-794 (Linear order); CU-614 / CU-666 stay separate.
-- Archives of four earlier sessions wait for the coordinator's ruling.
+- After CU-909: CU-910 (reproduces, 14:50Z), CU-913, CU-914, CU-918, CU-922, CU-679, CU-794 (Linear order);
+  CU-614 / CU-666 stay separate.
+- Archives of five earlier sessions wait for the coordinator's ruling.
 
 ## Rules learned
 
-- A test1 launcher merges main at its start when main moved and checks the PR's own delta is unchanged; boundary and
-  push take the tested head.
-- A same-class over-ask found before a fold window goes to the author with its rows at once, so the one fold covers it.
-- Probes run only inside a named window - a reading subagent never runs one.
-- Read PR state by REST when the GraphQL budget is spent; a records-OK script takes the ask time as a parameter.
+- When main moves under an open policy.mjs PR, its one review round goes at the re-merged head; no OK windows
+  at the old head.
+- A review probe compares each row with main; a guess about a control row is not a finding.
+- A runner that cannot post keeps its window and waits for a hand verdict instead of sending DONE.
+- Probe the whole class a change widens before an OK (a missed conjunction class cost #1658 a fold).
+- Arm each launcher under the label the integrator booked, re-read from its START line.
 - Name the pushed head by inbox to every reviewer right after each push, and read refs/pull/N/head back.
-- Ask the pause right after each act; idle rounds cost context.
