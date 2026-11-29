@@ -384,7 +384,7 @@ const ROMANCE_NEG_HEADS = [
     future: /(?:rá|rán)$/iu,
     finite: romanceWords('es|son|fue|fueron|era|eran|ha|han|hay|será|serán|va|van|vas|vamos|quedará|quedarán|estará|estarán|está|están'),
     rel: romanceWords('que|cual|cuales|donde|cuyo|cuya|cuyos|cuyas'),
-    exc: romanceWords(String.raw`excepto|salvo|menos|salvo\s+que|aparte\s+de|además\s+de|fuera\s+de|(?:a|con)\s+excepción\s+de`),
+    exc: romanceWords(String.raw`excepto|salvo|menos|salvo\s+que|aparte\s+del?|además\s+del?|fuera\s+del?|(?:a|con)\s+excepción\s+del?`),
   },
   { // it
     head: /^(?:(?:nessun|neanche\s+un|nemmeno\s+un|neppure\s+un)['’](?=\p{L})|(?:nessun|nessuno|nessuna|(?:neanche|nemmeno|neppure)\s+un[oa]?)(?!\p{L})(?!\s+de(?:i|gli|lle)\s+qual))/iu,
@@ -5766,8 +5766,12 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         || ((dialogName !== '' || dialogDescription !== '') && (anyLocaleConfirm(target?.name) || anyLocaleConfirm(name)))
       // CU-747: final-step controls and a bare verb that echoes the dialog title's verb read the dialog too (additions only).
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
+      const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
       const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName) || echoesDialogVerb(target?.name, dialogName)
-        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && (echoesDialogVerb(name, sentence) || echoesDialogVerb(target?.name, sentence)))
+        // CU-906 r1b: a sentence the Romance negative-quantifier head frees is no echo of the emptying button (es / fr 'Ningún archivo
+        // de la papelera será eliminado.' echoed 'Vaciar' and its passive was then judged as 'eliminar'), as a negated echo is not (CU-936);
+        // r1b pin: per sentence, and only when no clause of it asks by the trash rule (its contrast clauses included).
+        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence) || echoesDialogVerb(target?.name, sentence)))
       // CU-755: a store-style commit in a dialog that names a price reads the dialog too.
       const priceCommit = DIALOG_PRICE_COMMIT.test(String(name ?? '')) && [dialogName, dialogDescription].some((text) => amountClass(text, 'dialog') === 'purchase')
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.

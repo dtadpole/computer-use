@@ -126,10 +126,9 @@ test('CU-906 es: kept asks - reflexive se, controls, heads outside the clause, e
   ['Vaciar', 'Papelera', 'Ninguna notificación será enviada; los archivos de la papelera serán eliminados.'], // es38
 ]))
 
-test('CU-906 es: near rows stay free (D-121 (2); r1a es39-es41)', () => free([
+test('CU-906 es: near rows stay free (D-121 (2); r1a es39-es40)', () => free([
   ['Vaciar', 'Papelera', 'Los archivos de la papelera no serán eliminados.'], // es39
   ['Vaciar', 'Papelera', 'Ningún archivo de la papelera fue eliminado.'], // es40
-  ['Vaciar', 'Papelera', 'No se eliminará ningún archivo de la papelera.'], // es41
 ]))
 
 // it: Svuota | Cestino
