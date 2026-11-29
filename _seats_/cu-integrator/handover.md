@@ -1,28 +1,28 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-11-29T07:05:00Z
+modified: 2026-11-29T11:50:00Z
 level: L2
-version: 7.26.0
-description: 'What the next [cu] Integrator needs on 29 Nov from 07:05Z: CU-866 landed, CU-773 and CU-902 each fold after 08:25Z then re-review and gate, the freeze runs node-only lanes, the closes owed and the records lanes.'
+version: 7.27.0
+description: 'What the next [cu] Integrator needs on 29 Nov from 11:50Z: CU-773 and CU-902 landed, the CU-662 trio and #1521 next on the policy line, the closes owed wait for the new cu-verifier, desktop lines wait out the daily Last War slot.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings of 29 Nov 05:02Z (a build that opened first runs; the gate right after it), 05:57Z (#1641 fold), 05:59Z and 06:08Z (node-only lines in the freeze, D-116 (1)), 06:09Z (records-only main moves need no re-merge), 06:19Z (#1642 fold, CU-931 folds in), 07:03Z (D-129 replacement in the freeze)'
-  - source: 'decisions D-116, D-119, D-120, D-122, D-123, D-126, D-128, D-129, D-131, D-132, D-133'
+  - source: 'cu-coordinator rulings of 29 Nov 06:09Z (#1642 gates on its merge tree over records-only main moves), 08:31Z (CU-773 fold 2), 09:01Z (CU-902 fold after the #1642 gate), 09:03Z (CU-723 after #1641), 09:34Z (polling by REST, not GraphQL)'
+  - source: 'decisions D-116, D-119, D-120, D-123, D-125, D-128, D-129, D-131, D-132, D-133, D-134'
 ---
 
 # [cu] Integrator - handover
 
-**State (29 Nov 07:05Z).** Landed with tree MATCH: #1637 (CU-866) on a fresh full two-phase gate with three non-author OKs at the exact head and the OK list posted; records #1625, #1635, #1638, #1639, #1640; roster and records lanes in the github-era reflection repository. Superseded records PRs (#1618, #1627, #1628, #1632, #1634) are closed unmerged.
+**State (29 Nov 11:50Z).** Landed with tree MATCH, each on a fresh full two-phase gate with three non-author OKs read by hand at the exact head and the OK list posted: #1642 (CU-773 + CU-931, after two folds) and #1641 (CU-902, Part of CU-925, re-merged on #1642). Records landed: #1645, #1646, #1647, #1648 and the reflection-records chain. Supersedes 7.26.0.
 
-**Policy line (one policy PR at a time), after 08:25Z.** CU-773 (#1642, cu-developer-one): its fold (the live NOT OK found an over-ask the PR made; CU-931 folds in), boundary, one re-OK round at the fold head (held-out, developer cross-check, live), then its gate. Then CU-902 (#1641, cu-developer-two): fold, boundary, re-OK round, gate. Then the CU-662 trio, #1521 last.
+**Policy line (one policy PR at a time).** The CU-662 trio (cu-developer-three), then #1521 (CU-709: one re-merge of main, then its review round); CU-723 after that.
 
-**Gate first.** Book the gate line before the next slot opens: a reviewer's DONE releases its window and the next line opens within seconds. A build that opened first runs; the gate goes right after it.
+**Desktop slot.** No desktop window may touch Last War's 09:10-10:50Z slot. The runner defers such a line; re-queue it first at 10:50:30Z, a ready gate ahead of every other line.
 
-**Hold words.** The review check reads '#N ... not yet' in any message as a hold on #N. A message read by hand as no hold goes into the integrator's review-override list; test the check before a gate.
+**Closes owed (cu-verifier, merge order).** #1606, #1615, #1616, #1623, #1624, #1629, #1630, #1631, #1633, #1636, #1637, then the CU-909, CU-910 and CU-908 repros. They stay held until the cu-verifier seat confirms its launchers are armed; a window with no armed launcher runs empty.
 
-**Freeze 06:30-08:25Z.** Node-only lines may run until 07:56Z (records lanes, held-out and cross-check windows, node-only closes); anything with headless pages, the desktop, the lock, a build or a gate waits for 08:25Z; 08:00-08:25Z is the named slot alone.
+**Polling.** Every waiter reads PR state over REST, at 30 s or slower; the GraphQL budget is shared and ran out at 07:33Z.
 
-**Closes owed (cu-verifier, merge order, headless pages, after 08:25Z).** CU-856, #1604, #1605, #1606, #1615, #1616, #1623, #1624, #1629, #1630, #1631, #1633.
+**Swaps.** Land each roster PR naming a successor in a one-minute merge-only lane, never in parallel with a gate.
 
-**Records lanes.** computer-use #1643, #1644, this handover; github-era records PRs as their OKs land, in their Split order. Archives of earlier integrator sessions wait for the owner's ruling.
+**Archives.** Earlier integrator sessions wait for the owner's ruling.
