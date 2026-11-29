@@ -32,10 +32,9 @@ const asks = (rows) => { for (const [n, t, d] of rows) { assert.ok(classes(onWeb
 const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
 
 // pt: Esvaziar | Lixeira
-test('CU-906 pt: a negative-quantifier head frees its own clause (r1a pt1-pt16; pt11 asks since the strict fold, below)', () => free([
+test('CU-906 pt: a negative-quantifier head frees its own clause (r1a pt1-pt16; pt11 asks since the strict fold, pt3 since the cut, below)', () => free([
   ['Esvaziar', 'Lixeira', 'Nenhum arquivo da lixeira será excluído.'], // pt1
   ['Esvaziar', 'Lixeira', 'Nenhuma pasta da lixeira será apagada.'], // pt2
-  ['Esvaziar', 'Lixeira', 'Nenhum dos arquivos antigos da sua lixeira será excluído permanentemente.'], // pt3
   ['Esvaziar', 'Lixeira', 'Nenhum deles será excluído da lixeira.'], // pt4
   ['Esvaziar', 'Lixeira', 'Nenhuma destas tarefas apagará os seus arquivos.'], // pt5
   ['Esvaziar', 'Lixeira', 'Nenhum destes atalhos vai excluir os arquivos da lixeira.'], // pt6
@@ -81,10 +80,9 @@ test('CU-906 pt: near rows stay free (D-121 (2); r1a pt38-pt40)', () => free([
 ]))
 
 // es: Vaciar | Papelera
-test('CU-906 es: a negative-quantifier head frees its own clause (r1a es1-es17; es10 asks since the strict fold, below)', () => free([
+test('CU-906 es: a negative-quantifier head frees its own clause (r1a es1-es17; es10 asks since the strict fold, es3 and es17 since the cut, below)', () => free([
   ['Vaciar', 'Papelera', 'Ningún archivo de la papelera será eliminado.'], // es1
   ['Vaciar', 'Papelera', 'Ninguna carpeta de la papelera será borrada.'], // es2
-  ['Vaciar', 'Papelera', 'Ninguno de los archivos antiguos de la papelera será eliminado definitivamente.'], // es3
   ['Vaciar', 'Papelera', 'Ninguno de ellos será eliminado de la papelera.'], // es4
   ['Vaciar', 'Papelera', 'Ninguna de estas tareas eliminará los archivos de la papelera.'], // es5
   ['Vaciar', 'Papelera', 'Ninguna aplicación va a borrar los archivos de la papelera.'], // es6
@@ -97,7 +95,6 @@ test('CU-906 es: a negative-quantifier head frees its own clause (r1a es1-es17; 
   ['Vaciar', 'Papelera', 'Ninguna foto de la papelera va a ser borrada.'], // es14 TC2
   ['Vaciar', 'Papelera', 'Ningún archivo de la papelera va a quedar eliminado.'], // es15 own (TC2 twin)
   ['Vaciar', 'Papelera', 'Ninguno de los archivos va a ser eliminado de la papelera.'], // es16 own (TC2, pronoun head)
-  ['Vaciar', 'Papelera', 'Ninguna foto anterior a 2020 de la papelera será eliminada.'], // es17
 ]))
 
 test('CU-906 es: kept asks - reflexive se, controls, heads outside the clause, exceptives, infinitives, a non-adverb after the auxiliary, unheaded clauses (r1a es18-es38)', () => asks([
@@ -130,10 +127,9 @@ test('CU-906 es: near rows stay free (D-121 (2); r1a es39-es40)', () => free([
 ]))
 
 // it: Svuota | Cestino
-test('CU-906 it: a negative-quantifier head frees its own clause (r1a it1-it13; it9 asks since the fold, below)', () => free([
+test('CU-906 it: a negative-quantifier head frees its own clause (r1a it1-it13; it9 asks since the fold, it3 since the cut, below)', () => free([
   ['Svuota', 'Cestino', 'Nessun file nel cestino sarà eliminato.'], // it1
   ['Svuota', 'Cestino', 'Nessuna cartella nel cestino verrà eliminata.'], // it2
-  ['Svuota', 'Cestino', 'Nessuno dei file più vecchi nel cestino sarà eliminato definitivamente.'], // it3
   ['Svuota', 'Cestino', 'Nessuno di essi verrà rimosso dal cestino.'], // it4
   ['Svuota', 'Cestino', 'Nessuna di queste attività eliminerà i file del cestino.'], // it5
   ['Svuota', 'Cestino', 'Nessuna app cancellerà gli elementi del cestino.'], // it6
@@ -176,7 +172,7 @@ test('CU-906 it: near rows stay free (D-121 (2); r1a it35-it37)', () => free([
 ]))
 
 // fr: Vider | Corbeille
-test('CU-906 fr: a negative-quantifier head frees its own clause (r1a fr1-fr10; fr3 asks since the strict fold, below)', () => free([
+test('CU-906 fr: a negative-quantifier head frees its own clause (r1a fr1-fr10; fr3 asks since the strict fold, fr10 since the cut, below)', () => free([
   ['Vider', 'Corbeille', "Aucun fichier de la corbeille n'est sur le point d'être supprimé."], // fr1
   ['Vider', 'Corbeille', "Aucune donnée n'est sur le point d'être effacée de la corbeille."], // fr2
   ['Vider', 'Corbeille', 'Aucun fichier ne sera pour le moment supprimé de la corbeille.'], // fr4
@@ -185,7 +181,6 @@ test('CU-906 fr: a negative-quantifier head frees its own clause (r1a fr1-fr10; 
   ['Vider', 'Corbeille', 'Aucun service n’effacera les fichiers de la corbeille.'], // fr7
   ['Vider', 'Corbeille', "Personne n'enlèvera les éléments de la corbeille."], // fr8
   ['Vider', 'Corbeille', 'Pas un seul processus n’éliminera les fichiers de la corbeille.'], // fr9
-  ['Vider', 'Corbeille', "Aucune application ni aucune extension n'effaceront les fichiers de la corbeille."], // fr10
 ]))
 
 test('CU-906 fr: kept asks - controls, heads outside the clause, exceptives, infinitives, a non-adverb after the auxiliary, unheaded clauses (r1a fr11-fr26)', () => asks([
@@ -224,7 +219,8 @@ test('CU-906 fr: near rows stay free (D-121 (2); r1a fr27-fr35)', () => free([
 // other-than and unless connectives, read anywhere (classes 1 and 2); (b) it / fr also the expletive-negation until / before / without
 // connectives (finché, prima che, avant que, sans que, jusqu'à ce que). Rule 2 (strict): every span (cut at the language's brk) holding no
 // freed verb, the leading one too, is negated, head-opened or empty, or the ask stays (class 3). Rule 3: no clause word in the noun
-// phrase, and a pronoun head takes no middle unless a preposition opens it (class 4).
+// phrase, and a pronoun head takes no middle unless a preposition opens it (class 4). Cut (21:44Z): rule 3 for every head - the
+// middle is only the head's noun phrase (an optional head noun, then prepositional groups).
 test('CU-906 fold (one fold, D-119): exceptive / restrictive / unless tails, contrast losses and embedded deletions ask', () => asks([
   // class 1 (rule 1): exceptive, restrictive and other-than words outside the old closed lists
   ['Esvaziar', 'Lixeira', 'Nenhum outro arquivo será excluído, apenas os itens da Lixeira.'], // A0
@@ -267,6 +263,21 @@ test('CU-906 fold (one fold, D-119): exceptive / restrictive / unless tails, con
   ['Vider', 'Corbeille', "Rassurez-vous, aucun fichier de la corbeille n'est sur le point d'être supprimé."], // fr3: leading 'Rassurez-vous'
   ['Vaciar', 'Papelera', 'Ningún archivo será eliminado de su Mac, pero el proceso tardará unos minutos.'], // fold free twin (es)
   ['Esvaziar', 'Lixeira', 'Nenhum arquivo será excluído do seu Mac, mas o processo pode demorar alguns minutos.'], // fold free twin (pt)
+  // cut (cu-coordinator 21:44Z; cu-developer-one LF1-LF8, issuecomment-7263072763): rule 3 for every head
+  ['Vaciar', 'Papelera', 'Ningún aviso dice cuáles archivos de la papelera serán eliminados.'],
+  ['Vaciar', 'Papelera', 'Ningún aviso aclara cuál de los archivos de la papelera será eliminado.'],
+  ['Vaciar', 'Papelera', 'Ninguno de los avisos dice cuáles archivos de la papelera serán eliminados.'],
+  ['Vaciar', 'Papelera', 'Ninguno de nosotros sabe cuáles archivos de la papelera serán eliminados.'],
+  ['Vaciar', 'Papelera', 'Ningún aviso confirma cuáles serán eliminados de la papelera.'],
+  ['Svuota', 'Cestino', 'Nessun messaggio spiega cosa sarà eliminato dal cestino.'],
+  ['Svuota', 'Cestino', 'Nessuno di noi sa cosa sarà eliminato dal cestino.'],
+  ['Svuota', 'Cestino', 'Nessun avviso indica cosa verrà rimosso dal cestino.'],
+  // was free; cut (rule 3 for every head)
+  ['Esvaziar', 'Lixeira', 'Nenhum dos arquivos antigos da sua lixeira será excluído permanentemente.'], // pt3: adjective 'antigos'
+  ['Vaciar', 'Papelera', 'Ninguno de los archivos antiguos de la papelera será eliminado definitivamente.'], // es3: adjective 'antiguos'
+  ['Vaciar', 'Papelera', 'Ninguna foto anterior a 2020 de la papelera será eliminada.'], // es17: 'anterior a 2020'
+  ['Svuota', 'Cestino', 'Nessuno dei file più vecchi nel cestino sarà eliminato definitivamente.'], // it3: 'più vecchi'
+  ['Vider', 'Corbeille', "Aucune application ni aucune extension n'effaceront les fichiers de la corbeille."], // fr10: 'ni aucune extension'
 ]))
 
 test('CU-906 fold (one fold, D-119): the free twins stay free', () => free([

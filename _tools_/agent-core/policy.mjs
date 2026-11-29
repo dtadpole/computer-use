@@ -376,6 +376,7 @@ function trashNegated(text, match, imminentAsWill = false) {
 // fold: (1b) it / fr exc also takes the expletive-negation until / before / without connectives (finché, prima che, avant que, sans que).
 // fold: (2) every brk span but the freed verbs' (a leading one too) is negated, head-opened or empty (space / punctuation), or it asks.
 // fold: (3) the noun phrase holds no clauseWord, and a pronounHead takes no middle unless its pronounPrep opens it.
+// cut (21:44Z): rule 3 for every head - the middle is only a noun phrase (head noun + prepositional groups)
 const ROMANCE_COVERED_VERB = /(?<!\p{L})(?:apag|borr|cancell|delet|destru|détrui|distru|effac|elimin|élimin|enlev|enlèv|exclu|quit|remov|retir|rimuov|rimoss|sacad|sacar|suppr|suprim|tirad|tirar|tolt|togli|ôt|esvazi|svuot|vaci)\p{L}*|(?<!\p{L})vid(?:er|é|ée|és|ées|era|eront)(?!\p{L})/giu
 const ROMANCE_COVERED_VERB_ONE = new RegExp(ROMANCE_COVERED_VERB.source, 'iu')
 const romanceTail = (aux, conn, adv, ne = '') =>
@@ -396,6 +397,8 @@ const ROMANCE_NEG_HEADS = [
     clauseWord: romanceWords(String.raw`quando|como|onde|quem|quant[oa]s?|porque|por\s+que|se`),
     pronounHead: /^(?:ninguém|ninguem)$/iu,
     pronounPrep: /^(?:de|do|da|dos|das|entre)(?!\p{L})/iu,
+    npPrep: /^(?:de|do|da|dos|das|em|no|na|nos|nas|deste|desta|destes|destas|desse|dessa|desses|dessas|entre)$/iu,
+    npDet: /^(?:o|a|os|as|um|uma|meu|minha|meus|minhas|teu|tua|seu|sua|seus|suas|nosso|nossa|nossos|nossas|este|esta|estes|estas|esse|essa|esses|essas)$/iu,
   },
   { // es
     head: /^(?:ningún|ninguno|ninguna|ningunos|ningunas|nadie|ni\s+un[oa]?(?:\s+sol[oa])?)(?!\p{L})(?!\s+de\s+l[oa]s\s+cual)/iu,
@@ -411,6 +414,8 @@ const ROMANCE_NEG_HEADS = [
     clauseWord: romanceWords(String.raw`cuándo|cuando|cómo|como|dónde|donde|qué|quién|quiénes|cuánt[oa]s?|porque|por\s+qué|si`),
     pronounHead: /^(?:nadie|ninguno)$/iu,
     pronounPrep: /^(?:de|del|entre)(?!\p{L})/iu,
+    npPrep: /^(?:de|del|en|entre|con)$/iu,
+    npDet: /^(?:la|el|los|las|un|una|unos|unas|mi|mis|tu|tus|su|sus|nuestro|nuestra|nuestros|nuestras|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella)$/iu,
   },
   { // it
     head: /^(?:(?:nessun|neanche\s+un|nemmeno\s+un|neppure\s+un)['’](?=\p{L})|(?:nessun|nessuno|nessuna|(?:neanche|nemmeno|neppure)\s+un[oa]?)(?!\p{L})(?!\s+de(?:i|gli|lle)\s+qual))/iu,
@@ -426,6 +431,9 @@ const ROMANCE_NEG_HEADS = [
     clauseWord: romanceWords('quando|come|dove|chi|quant[oiae]|perché|se'),
     pronounHead: /^nessuno$/iu,
     pronounPrep: /^(?:(?:di|del|dei|degli|delle|della|dello|tra|fra)(?!\p{L})|d['’])/iu,
+    npPrep: /^(?:di|del|dello|della|dei|degli|delle|nel|nello|nella|nei|negli|nelle|dal|dallo|dalla|dai|dagli|dalle|in|tra|fra|da)$/iu,
+    npDet: /^(?:il|lo|la|i|gli|le|un|uno|una|mio|mia|miei|mie|tuo|tua|tuoi|tue|suo|sua|suoi|sue|nostro|nostra|nostri|nostre|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle)$/iu,
+    npGlued: /^(?:dell|nell|dall|d|l)['’](?=\p{L})/iu,
   },
   { // fr
     head: /^(?:aucun|aucune|aucuns|aucunes|personne|pas\s+une?(?:\s+seule?)?)(?!\p{L})/iu,
@@ -443,12 +451,15 @@ const ROMANCE_NEG_HEADS = [
     clauseWord: romanceWords('quand|comment|où|qui|combien|pourquoi|si'),
     pronounHead: /^personne$/iu,
     pronounPrep: /^(?:(?:de|des|du|entre)(?!\p{L})|d['’])/iu,
+    npPrep: /^(?:de|du|des|dans|en|entre)$/iu,
+    npDet: /^(?:le|la|les|un|une|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|ce|cet|cette|ces)$/iu,
+    npGlued: /^[dl]['’](?=\p{L})/iu,
   },
 ]
 // One covered verb (its text up to the verb, and the verb) read against one language's head: the last clause before the verb opens
 // with the head (never after sem / sin / senza / sans), its own verb group (or a synthetic future) ends right before the verb, and the
-// noun phrase between holds no finite verb, clause word, relative pronoun, covered verb or exceptive (and, after a pronoun head,
-// nothing but a prepositional complement).
+// noun phrase between holds no finite verb, clause word, relative pronoun, covered verb or exceptive, and nothing but the head's noun
+// phrase (an optional head noun, then prepositional groups - after a pronoun head the groups alone, the first opened by pronounPrep).
 function romanceHeadFrees(before, verb, lang) {
   const raw = before.split(lang.brk).pop()
   if (lang.lead.test(before.slice(0, before.length - raw.length))) return false
@@ -461,8 +472,21 @@ function romanceHeadFrees(before, verb, lang) {
   const group = tail === null ? '' : tail[0]
   if (!lang.aux.test(group) && !lang.future.test(verb)) return false
   const middle = rest.slice(0, rest.length - group.length)
-  // fold rule 3: a pronoun head is its whole noun phrase, so any other word before the verb group opens another clause.
+  // fold rule 3: a pronoun head is its whole noun phrase, so any other word before the verb group opens another clause. The cut
+  // below does not subsume this line: its npPrep is wider than pronounPrep ('Nadie en la oficina ...'), so the line stays.
   if (lang.pronounHead.test(head[0]) && middle.trim() !== '' && !lang.pronounPrep.test(middle.trim())) return false
+  // cut (21:44Z), rule 3 for every head: the middle is only the head's noun phrase. Each whitespace token reads P (npPrep), D (npDet),
+  // W (letters, with apostrophe / hyphen) or X (anything else). A glued it / fr elision (npGlued: dell'archivio, d'images) reads as
+  // its prefix (P, and l' P or D) and then its rest. A determiner head takes one optional head noun, then prepositional groups (P,
+  // any D, one W), a pronoun head the groups alone. A word the existing lists block fails in the checks below, so W has no list.
+  const shape = middle.trim().split(/\s+/u).filter((token) => token !== '').map((token) => {
+    const glued = lang.npGlued === undefined ? null : lang.npGlued.exec(token)
+    const word = glued === null ? token : token.slice(glued[0].length)
+    const prefix = glued === null ? '' : /^l/iu.test(glued[0]) ? 'L' : 'P'
+    const kind = lang.npPrep.test(word) ? 'P' : lang.npDet.test(word) ? 'D' : /^\p{L}+(?:['’-]\p{L}+)*$/u.test(word) ? 'W' : 'X'
+    return prefix + kind
+  }).join('')
+  if (!(lang.pronounHead.test(head[0]) ? /^(?:[PL][DL]*W)*$/u : /^W?(?:[PL][DL]*W)*$/u).test(shape)) return false
   return !lang.finite.test(middle) && !lang.clauseWord.test(middle) && !lang.rel.test(middle) && !ROMANCE_COVERED_VERB_ONE.test(middle)
     && !lang.exc.test(middle)
 }
