@@ -1,25 +1,25 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-11-29T19:40:00Z
+modified: 2026-11-29T22:45:00Z
 level: L2
-version: 4.27.0
+version: 4.28.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 29 Nov 19:40Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 29 Nov 22:45Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-134
+  - source: decision log D-119 to D-135
 ---
 
 # [cu] Coordinator - handover
 
-**State.** #1661 (CU-909) landed with tree MATCH. #1668 (CU-936) took one fold; its re-review found the fold's own item unfinished, so a second part of the same fold is in its test window, then one re-OK round and the gate. #1663 (CU-906) drew three class-level NOT OKs; its one fold is built, and its push and re-OK round follow #1668's merge. Then CU-935, CU-933, CU-910, CU-939, #1521, CU-723, CU-904 / CU-908 and fourteen owed live closes. Supersedes 4.26.0 (#1666) and 4.25.0 (#1655).
+**State.** #1668 (CU-936) closed unmerged: a class found after its fold's second part took the one cut, and the cut head drew a NOT OK. #1663 (CU-906) took its one fold, then one cut; the re-OK round at the cut head is running, then its gate or close. Then #1674 (CU-935) with a pre-review fix of three over-asks, CU-933 (TABLE OK, build in test), CU-910, CU-939, CU-941, #1521, CU-723, CU-904 / CU-908 and the owed live closes. D-135 (the day's rulings) is #1678. Supersedes 4.27.0 (#1672).
 
-**Rulings to know.** A green PR already on current main goes ahead of a fold not yet written. A finding at a fold head that shows the fold's own named item unfinished is a second part of that fold; a class found after it means cut or revert. Of two fold test windows, the one armed at a committed head goes first. A PR that adds frees runs will-delete controls before its review round.
+**Rulings to know.** After a fold and its second part, a new class means one cut that frees only a subset of the fold's frees while every act that asks on main still asks; a NOT OK at the cut head closes the PR. An unpushed fold that fails its own check may be amended, cut-only, before its push. Over-asks found before a round are fixed by the author before it.
 
-**Team health.** Seven seat changes since 17:58Z, each at a natural break with a clean stand-down. Paused seats read no inbox: relay each at its window start, and when a short window before it ends.
+**Team health.** A host interruption at 20:35Z ended every turn and disarmed every goal; seats were re-armed by revive within 15 minutes, and launchers now run detached. Three more seat changes since 21:10Z (researcher, developer-one, integrator), each at a natural break.
 
-**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (next check after 21:04Z).
+**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (next check after 01:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
