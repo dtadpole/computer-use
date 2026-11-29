@@ -892,8 +892,14 @@ func testCapture() {
   check(simulated["widthPx"] == 2400 && simulated["heightPx"] == 1800 && simulated["scale"] == 3 && simulated["sizePt"] == ["width": 800, "height": 600], "simulateScale renders at that scale; the points stay the display's")
   check(h.ask("watch", ["fps": 9])["code"] == "invalid_argument", "watch fps stops at 5")
   check(h.ask("watch", ["fps": 5, "maxSize": ["width": 80, "height": 60]])["ok"] == true, "watch starts")
-  Thread.sleep(forTimeInterval: 0.5)
-  let frames = h.recorder.take().filter { $0["event"] == "frame" }
+  // CU-662: poll for the first frame (up to 5 s) instead of a fixed 0.5 s sleep - under machine load a 5 fps watch can
+  // miss a 0.5 s window, and an empty list failed the size check before it looked at a size.
+  var frames: [JSON] = []
+  let firstFrameBy = Date().addingTimeInterval(5)
+  while frames.isEmpty && Date() < firstFrameBy {
+    Thread.sleep(forTimeInterval: 0.1)
+    frames = h.recorder.take().filter { $0["event"] == "frame" }
+  }
   check(!frames.isEmpty && frames.allSatisfy { $0["widthPx"] == 80 && $0["heightPx"] == 60 }, "frames at the asked size")
   check(frames.allSatisfy { $0["windows"]?.array?.compactMap { $0["bundleId"]?.string } == ["ai.reflection.cu.fixture"] }, "each frame lists its shown windows by owner, like a capture reply (CU-12)")
   check(h.ask("unwatch")["ok"] == true, "unwatch")
