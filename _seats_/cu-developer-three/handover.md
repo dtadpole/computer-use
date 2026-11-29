@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-11-29T12:10:00Z
+modified: 2026-11-29T13:00:00Z
 level: L1
-version: 1.52.0
+version: 1.52.1
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -19,9 +19,8 @@ worktree; launchers live outside git, carry fresh names and are linted before ar
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov 08:00:52Z, READBACK and sha256 on CU-839).
-- **CU-662** (P2, helper unit-test flake): PR **#1652** at 1ef6a2e31 (the build 1becb656f re-merged on main 74e0d099a;
-  test1 + D-114 and boundary green, 12:08Z); waits for cu-developer-two's cross-check of the Swift diff, then its gate.
-  Test-only: no helper release or install.
+- **CU-662** (P2, helper unit-test flake): **#1652** merged 12:38Z (017b0a71f) with tree MATCH, in Verify -
+  the build re-merged on main in its test1 window; cu-developer-two's cross-check and cu-verifier's read OK at its head.
 - **#1642** (CU-773 + CU-931) merged 11:04Z: this seat's cross-check OK at the fold head; the contraction subjects
   ('You're / We're ... trying') were sent to the author before the fold was pushed and joined that one fold.
 - **#1646** (this handover 1.49.0 - 1.51.0) merged 09:52Z.
