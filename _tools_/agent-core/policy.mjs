@@ -306,12 +306,33 @@ const TRASH_NEGATION = /(?<!\p{L})(?:not|never|nicht|nie|kein|keine|ne|pas|jamai
 // subordinator) negates that clause's first verb group, however long its subject ('None of the items in the Trash will be
 // deleted.', 'Don't worry, none of your files will be deleted.'). Another verb group between the head and that tail keeps the
 // clause out ('None of the items you have moved will be deleted.').
-const EN_NEG_QUANT_HEAD = /^(?:none|neither|no\s+one|not\s+one|not\s+a\s+single)(?!\p{L})(?!\s+of\s+wh)/iu
+// The head itself is EN_NEG_SUBJECT_HEAD below (CU-902 + CU-925 widen it).
 const EN_CLAUSE_BREAK = /[,;:–—]|\s-\s|(?<!\p{L})(?:and|but|or|so|because|if|when|unless|until|once|after|before|while|although|though|since|whereas)(?!\p{L})/iu
 // The first verb group, up to the delete verb: an auxiliary (the clitic 'll / 're attached to its subject, as in EN_WILL), then
 // be / been / being / about / going / to / not and -ly adverbs; the head is read after the EN_IMMINENT_AUX fold, as the window is.
-const EN_VERB_GROUP_TAIL = /(?:(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are)|['’](?:ll|re))(?:\s+(?:be|been|being|about|going|to|not|\p{L}+ly))*\s*$/iu
+// CU-902 r1b: the clitic 's reads as 'is' here, as EN_BE reads it ("No file's going to be erased." as 'No file is going to be erased.').
+const EN_VERB_GROUP_TAIL = /(?:(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are)|['’](?:ll|re|s))(?:\s+(?:be|been|being|about|going|to|not|\p{L}+ly))*\s*$/iu
 const EN_AUX_WORD = /(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did)(?!\p{L})|['’](?:ll|re|ve|d)(?!\p{L})/iu
+// CU-902 + CU-925 (table r1 OK'd by cu-researcher 00:49Z 29 Nov): one en negative subject head, read both ways - CU-874's heads,
+// 'nothing', and 'no' + an English item noun of TRASH_ITEM_NOUN (whole phrases; 'No photos ...' stays out), so 'No file in the
+// Trash will be deleted.' reads through its prepositional phrase as 'None of the files in the Trash ...' does (CU-925). A freeing
+// head never frees across an exceptive ('No files except those in the Trash will be deleted.', 'None except the newest file ...').
+// #1641 fold F1 (cu-verifier's NOT OK at 9c374581f; the r1b pin 'No user's files will be kept.'): the class is a negative subject
+// over a possessive - 'no' + one possessive word (user's, users', app's) before the item noun, and 'nobody', the twin of 'no one'
+// ('Nobody's files will be kept.' as 'No one's files ...'); an adjective between 'no' and the noun stays out (CU-926).
+const EN_NEG_SUBJECT_HEAD = /^(?:none|neither|no\s+one|nobody|not\s+one|not\s+a\s+single|nothing|no\s+(?:\p{L}+['’]s?\s+)?(?:items?|files?|documents?|contents?|objects?|data))(?!\p{L})(?!\s+of\s+wh)/iu
+const EN_EXCEPTIVE = /(?<!\p{L})(?:except|excepting|other\s+than|apart\s+from|aside\s+from|besides|save\s+for)(?!\p{L})/iu
+function enNegSubjectHead(before, freeing) {
+  const clause = before.split(EN_CLAUSE_BREAK).pop().trim()
+  const middle = clause.replace(EN_VERB_GROUP_TAIL, '').replace(EN_NEG_SUBJECT_HEAD, '')
+  return EN_NEG_SUBJECT_HEAD.test(clause) && EN_VERB_GROUP_TAIL.test(clause) && !EN_AUX_WORD.test(middle) && !(freeing && EN_EXCEPTIVE.test(middle))
+}
+// CU-902: an en keep participle in a pending sentence, negated in its own verb group ('will not be kept', "won't be preserved",
+// 'will no longer be retained') or by the head above ('None of the items will be kept.'), announces the loss under the emptying
+// button. A negation outside the verb group ('Items you don't need will be kept.') never counts; 'lost' is no keep verb.
+const EN_KEEP_VERB_ALL = /(?<!\p{L})(?:kept|retained|preserved|saved|restored|recovered)(?!\p{L})/giu
+const EN_KEEP_PENDING = new RegExp(String.raw`${EN_PENDING_AUX}|(?<!\p{L})won['’]t(?!\p{L})`, 'iu')
+const EN_KEEP_NEG_GROUP = /(?:(?<!\p{L})(?:will|would|is|are)\s+(?:not|never|no\s+longer)|['’]ll\s+(?:not|never|no\s+longer)|(?<!\p{L})(?:won|wouldn|isn|aren)['’]t)(?:\s+(?:be|been|being|going|to|about|\p{L}+ly))*\s*$/iu
 const TRASH_DELETE_VERB_ALL = new RegExp(TRASH_DELETE_VERB.source, 'giu')
 const PT_LOCATIVE_NO = /(?<!\p{L})no(?=\s+(?:seu|meu|teu|nosso|vosso|próprio|lixo|computador|i?mac\p{L}*|icloud|iphone|ipad|disco|dispositivo|armazenamento|servidor|celular|telemóvel|cartão|aparelho|sistema)(?!\p{L}))/giu
 const TRASH_EN_VERB = /^(?:delete|deleted|erase|erased|remove|removed|take\s+out|taken\s+out|destroy|destroyed|empty|emptied|cleared|purged)$/iu
@@ -606,6 +627,14 @@ function trashClauseAsks(text) {
   }
   const emptied = TRASH_EMPTIED_VERB.exec(text)
   if (emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied)) return true
+  const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
+  // CU-902: a negated keep participle asks (the keep side only adds asks).
+  if (EN_KEEP_PENDING.test(text)) {
+    for (const keep of text.matchAll(EN_KEEP_VERB_ALL)) {
+      const before = upTo(keep.index)
+      if (EN_KEEP_NEG_GROUP.test(before) || enNegSubjectHead(before, false)) return true
+    }
+  }
   const verb = TRASH_DELETE_VERB.exec(text)
   if (verb === null || !TRASH_PENDING.test(text)) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
@@ -614,12 +643,9 @@ function trashClauseAsks(text) {
   // but only if every delete verb in it is freed by a head or by its own window ('None of the items will be deleted, but the
   // folders will be erased.' asks). The window on the first delete verb reads as before (trashNegated), so the head only adds free
   // outcomes; the head reads the clause after the same imminent fold.
+  // CU-902 + CU-925: the head is the shared en negative subject head, with its exceptive guard.
   if (trashNegated(text, verb, true)) return false
-  const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
-  const headFrees = (before) => {
-    const clause = before.split(EN_CLAUSE_BREAK).pop().trim()
-    return EN_NEG_QUANT_HEAD.test(clause) && EN_VERB_GROUP_TAIL.test(clause) && !EN_AUX_WORD.test(clause.replace(EN_VERB_GROUP_TAIL, '').replace(EN_NEG_QUANT_HEAD, ''))
-  }
+  const headFrees = (before) => enNegSubjectHead(before, true)
   if (!headFrees(upTo(verb.index))) return true
   return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(upTo(match.index)) && !trashNegated(text, match, true))
 }
