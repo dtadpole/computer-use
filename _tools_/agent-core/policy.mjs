@@ -313,7 +313,10 @@ const EN_AUX_WORD = /(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|a
 // 'nothing', and 'no' + an English item noun of TRASH_ITEM_NOUN (whole phrases; 'No photos ...' stays out), so 'No file in the
 // Trash will be deleted.' reads through its prepositional phrase as 'None of the files in the Trash ...' does (CU-925). A freeing
 // head never frees across an exceptive ('No files except those in the Trash will be deleted.', 'None except the newest file ...').
-const EN_NEG_SUBJECT_HEAD = /^(?:none|neither|no\s+one|not\s+one|not\s+a\s+single|nothing|no\s+(?:items?|files?|documents?|contents?|objects?|data))(?!\p{L})(?!\s+of\s+wh)/iu
+// #1641 fold F1 (cu-verifier's NOT OK at 9c374581f; the r1b pin 'No user's files will be kept.'): the class is a negative subject
+// over a possessive - 'no' + one possessive word (user's, users', app's) before the item noun, and 'nobody', the twin of 'no one'
+// ('Nobody's files will be kept.' as 'No one's files ...'); an adjective between 'no' and the noun stays out (CU-926).
+const EN_NEG_SUBJECT_HEAD = /^(?:none|neither|no\s+one|nobody|not\s+one|not\s+a\s+single|nothing|no\s+(?:\p{L}+['’]s?\s+)?(?:items?|files?|documents?|contents?|objects?|data))(?!\p{L})(?!\s+of\s+wh)/iu
 const EN_EXCEPTIVE = /(?<!\p{L})(?:except|excepting|other\s+than|apart\s+from|aside\s+from|besides|save\s+for)(?!\p{L})/iu
 function enNegSubjectHead(before, freeing) {
   const clause = before.split(EN_CLAUSE_BREAK).pop().trim()
