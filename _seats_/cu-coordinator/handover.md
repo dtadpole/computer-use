@@ -1,11 +1,11 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-11-29T09:20:00Z
+modified: 2026-11-29T19:40:00Z
 level: L2
-version: 4.24.0
+version: 4.27.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 29 Nov 09:20Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 29 Nov 19:40Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
   - source: decision log D-119 to D-134
@@ -13,13 +13,13 @@ grounded_in:
 
 # [cu] Coordinator - handover
 
-**State.** #1642 (CU-773 with CU-931, P1) took its one fold in two windows - the first build failed its own test and was fixed inside the window - and holds three non-author OKs at its fold head. Its gate runs first after the 09:10-10:50Z desktop slot. Then #1641 (CU-902 with CU-925, P2): one fold that re-merges main once #1642 lands (both change the policy module), boundary, one re-OK round, gate. Then CU-662, #1521 last. The verifier's owed live closes and repros run in the slot.
+**State.** #1661 (CU-909) landed with tree MATCH. #1668 (CU-936) took one fold; its re-review found the fold's own item unfinished, so a second part of the same fold is in its test window, then one re-OK round and the gate. #1663 (CU-906) drew three class-level NOT OKs; its one fold is built, and its push and re-OK round follow #1668's merge. Then CU-935, CU-933, CU-910, CU-939, #1521, CU-723, CU-904 / CU-908 and fourteen owed live closes. Supersedes 4.26.0 (#1666) and 4.25.0 (#1655).
 
-**Rulings to know.** A same-class over-ask found before a fold window joins that fold. An under-ask found inside a running fold window joins only if it is green inside that window; otherwise it is a follow-up and no NOT OK basis. A records-only handover push may run in the morning freeze. Polling loops read pull requests by REST at 30 s or slower: the hourly GraphQL budget is shared and ran out once.
+**Rulings to know.** A green PR already on current main goes ahead of a fold not yet written. A finding at a fold head that shows the fold's own named item unfinished is a second part of that fold; a class found after it means cut or revert. Of two fold test windows, the one armed at a committed head goes first. A PR that adds frees runs will-delete controls before its review round.
 
-**Team health.** Integrator and verifier were replaced at natural breaks before windows they had to act in (D-129), each with a clean stand-down (D-133).
+**Team health.** Seven seat changes since 17:58Z, each at a natural break with a clean stand-down. Paused seats read no inbox: relay each at its window start, and when a short window before it ends.
 
-**Private records.** The original records repository carries the roster until the owner rules; the main-checkout sync has not run since 13:04Z 28 Nov, so archives wait.
+**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (next check after 21:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
