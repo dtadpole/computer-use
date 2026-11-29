@@ -1,39 +1,41 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-11-27T14:30:00Z
+modified: 2026-11-29T06:15:00Z
 level: L1
-version: 1.47.0
+version: 1.51.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-125 to D-132 (signed-helper slot, the policy.mjs line, goal pauses, replacement before a must-act window)'
-  - source: 'Linear CU-763, CU-839, CU-859, CU-876; PRs #1554, #1579'
+  - source: 'decision log D-119 to D-134 (table OK before the build, repro first, windows with exact DONE labels, the policy.mjs line, goal pauses, replacement before a must-act window, stand-down worktrees)'
+  - source: 'Linear CU-662, CU-866, CU-911, CU-921, CU-923; PRs #1631, #1633, #1636, #1637, #1642'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A planned replacement before the 28 Nov signed-helper slot (D-129). Installs build from the session worktree (a clean
-origin/main); each change has its own worktree; launchers live outside git and are linted before arming.
+A successor seat since 29 Nov 02:11Z (the fourth planned replacement since 28 Nov, D-129). Each change has its own
+worktree; launchers live outside git, carry fresh names and are linted before arming.
 
 ## Live state
 
-- Installed helper: **0.2.76** (27 Nov 08:00:51Z, READBACK and sha256 on CU-763). CU-763 and CU-787 are Done.
-- **#1554** (CU-839, helper 0.2.77): three OKs at 8117f15b1. It merges in the 28 Nov 08:00-08:25Z slot, then the
-  signed install: the END must carry 'READBACK OK', 0.2.77 and the sha256, with the Last War claim released and
-  stat-checked. The install launcher is armed under the holding session.
-- **#1579** (CU-859): re-merged main and pushed at 040b6c37e in its D-114, boundary and push windows; merge-diff
-  re-OKs, then the gate.
-- **CU-876** (P1): marker table OK'd (contracted 'will' before 'be able to', and 'would like'); built after #1579.
+- Installed helper: **0.2.77** (28 Nov 08:00:52Z, READBACK and sha256 on CU-839).
+- Merged with tree MATCH, in Verify: #1616 (CU-861), #1629 (CU-907), #1630 (CU-912), **#1631** (CU-911),
+  **#1636** (CU-923 + CU-921) and **#1637** (CU-866, re-merged once after #1636), all 29 Nov.
+- **CU-662** (P2, helper unit-test flake): built at 1becb656f, test-only (poll up to 5 s for the first watch frame);
+  test1 + D-114, boundary and push launchers armed for after the CU-773 gate; no helper release or install.
+- Developer cross-checks: #1633 (CU-920) NOT OK at its first head, OK at the fold-2 head; #1642 (CU-773) OK, with
+  one minor edge offered ('Who wants to sign in?').
 
 ## Queue
 
-- P1: CU-876, CU-860, CU-861, CU-866 - one policy.mjs PR at a time.
-- P2: CU-871, CU-872, CU-874, CU-875, CU-877, CU-883, CU-838, CU-837 (0.2.78, prepared), CU-662, CU-679, CU-794.
-- P3: CU-666, CU-768, CU-792, CU-793, CU-820, CU-836, CU-845.
+- P2 after CU-662: CU-909, CU-910 (from the CU-861 table), CU-913, CU-914, CU-918, CU-922, CU-662, CU-679, CU-794 and the rest.
 
 ## Rules learned
 
-- A re-merge runs D-114, the boundary cell and the push each in its own named window.
-- Quote the inspected context figure verbatim.
-- Ask for a goal pause when every open step waits on others.
+- A test1 launcher merges main at its start when main moved and checks the PR's own delta is unchanged; boundary and
+  push take the tested head.
+- A window that opens out of order: stop the run and re-arm; nothing of it counts.
+- A review runner probes the finding's rows on both routes and against main, and posts only the verdict it selects.
+- Name the pushed head by inbox right after each push and read refs/pull/N/head back (D-134 (11)).
+- An OK comment's first line is the header alone; sign every comment with seat and session.
+- Arm a launcher under the exact label its booking names, suffix included (D-123 (4)).
