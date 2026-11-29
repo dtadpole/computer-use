@@ -400,18 +400,29 @@ function cutClauseSharesNegation(clause, armNegator = null) {
 // pt, it and es. The landed arms (TRASH_CONTRAST_CUT) are unchanged.
 const trashWords = (words, tail = '') => new RegExp(String.raw`(?<!\p{L})(?:${words})(?!\p{L})${tail}`, 'iu')
 const TRASH_PLAIN_BEFORE = String.raw`(?<!(?<!\p{L})(?:not|never|nicht|nie|niemals|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|nao|niet|nooit|geen)\s+)`
-const trashCutArm = (anywhere, afterComma, negator, trigger = negator) => ({
+const trashCutArm = (anywhere, afterComma, negator, trigger = negator, fixesLanguage = null) => ({
   cut: new RegExp(String.raw`(?<!\p{L})${TRASH_PLAIN_BEFORE}(?:${anywhere})(?!\p{L})` + (afterComma ? String.raw`|[,;]\s*(?:${afterComma})(?!\p{L})` : ''), 'giu'),
   negator,
   trigger,
   // r1a: as no cut follows a plain negator (r1d), an arm's conjunction right after a word of its own list is no cut ('nada mas').
   rightAfter: new RegExp(String.raw`(?:${negator.source})\s+$`, 'iu'),
+  fixesLanguage,
 })
+// CU-929 (table r1b OK'd by cu-researcher): a cut clause of the pt arm is Portuguese when its cut word exists only in pt (porém /
+// contudo / no entanto) or the text before the cut holds a pt-only negator (not nunca / jamais / nada, which es shares).
+// In such a clause a bare 'no' is the contraction em + o, never a negator ('..., porém no domingo apagará os arquivos da lixeira.'
+// asks): it is masked before both readings of the clause - the shared negation and the clause's own ask, whose four-word window
+// reads the same 'no'. mas / entretanto / todavia (es todavía, 'still', typed without its accent) after only shared negators keep the
+// es-safe reading ('..., mas no se eliminarán ...').
+const PT_ONLY_CUT_WORD = /(?<!\p{L})(?:porém|contudo|no\s+entanto)$/iu
+const PT_ONLY_NEGATOR = trashWords(String.raw`não|nao|nem|tampouco|nenhum|nenhuma|nenhuns|nenhumas|ninguém|ninguem|(?:de|em|por)\s+(?:modo|maneira|forma|caso|hipótese|momento)\s+(?:algum|alguma)`)
+const ptClauseFixed = (cutWord, before) => PT_ONLY_CUT_WORD.test(cutWord) || PT_ONLY_NEGATOR.test(before)
+const TRASH_PT_ARM_NEGATOR = trashWords(String.raw`não|nao|nunca|jamais|nem|tampouco|nenhum|nenhuma|nenhuns|nenhumas|nada|ninguém|ninguem|(?:de|em|por)\s+(?:modo|maneira|forma|caso|hipótese|momento)\s+(?:algum|alguma)`)
 const TRASH_CUT_ARMS = [
   trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)),
   trashCutArm('sondern', 'aber|doch|jedoch', trashWords(String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`)),
   trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)),
-  trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, trashWords(String.raw`não|nao|nunca|jamais|nem|tampouco|nenhum|nenhuma|nenhuns|nenhumas|nada|ninguém|ninguem|(?:de|em|por)\s+(?:modo|maneira|forma|caso|hipótese|momento)\s+(?:algum|alguma)`)),
+  trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed),
   trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
   trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)),
 ]
@@ -423,7 +434,9 @@ function trashArmAsks(text, arm) {
     return arm.trigger.test(before) && (/^[,;]/u.test(cut[0]) || !arm.rightAfter.test(before))
   })
   return cuts.some((cut, i) => {
-    const clause = text.slice(cut.index + cut[0].length, i + 1 < cuts.length ? cuts[i + 1].index : undefined).replace(/^[\s,;:]+/u, '').trim()
+    let clause = text.slice(cut.index + cut[0].length, i + 1 < cuts.length ? cuts[i + 1].index : undefined).replace(/^[\s,;:]+/u, '').trim()
+    // CU-929: a clause the arm fixes as Portuguese reads a bare 'no' as em + o in both readings below.
+    if (arm.fixesLanguage !== null && arm.fixesLanguage(cut[0], text.slice(0, cut.index))) clause = clause.replace(PT_BARE_NO, '  ')
     return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && trashClauseAsks(clause)
   })
 }
