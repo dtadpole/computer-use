@@ -226,12 +226,16 @@ const TRASH_EMPTIED_VERB = /(?<!\p{L})(?:emptied|vidée?s?|vaciad[oa]s?|vaciar[�
 // CU-863 (table OK'd by cu-researcher 03:36Z): pt vai / vão / irá / irão + a covered infinitive ('vão se eliminar', 'vai excluí-los').
 // CU-863 fold (#1588 F2): not right after the word 'em', so the idiom 'em vão' (in vain) is no auxiliary;
 // and the European clitic on the auxiliary ('vão-se / vai-se' + a covered infinitive) is the same optional reflexive.
-const TRASH_ACTIVE_FUTURE = /(?<!\p{L})(?:cancellerà|cancelleranno|eliminerà|elimineranno|rimuoverà|rimuoveranno|apagará|apagarão|excluirá|excluirão|deletará|deletarão|removerá|removerão|eliminará|eliminarán|eliminarão|borrará|borrarán|suprimirá|suprimirán|supprimera|supprimeront|effacera|effaceront|quitará|quitarán|toglierà|toglieranno|retirarão|tirarão|retirera|retireront|enlèvera|enlèveront|ôtera|ôteront|éliminera|élimineront|destruirá|destruirán|destruirão|détruira|détruiront|distruggerà|distruggeranno|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá)(?:-se)?\s+(?:se\s+)?(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?))(?!\p{L})/iu
+// CU-866 (table r1 + r1a, TABLE OK by cu-researcher 02:42Z 29 Nov): es va / van / vas / vamos a + a covered infinitive, bare or with
+// its 'se' / object enclitic ('van a suprimir', 'va a borrarlos', 'van a quitarse'); 'voy' / 'vais', a word inside and 'iba(n) a' stay out.
+const TRASH_ACTIVE_FUTURE = /(?<!\p{L})(?:cancellerà|cancelleranno|eliminerà|elimineranno|rimuoverà|rimuoveranno|apagará|apagarão|excluirá|excluirão|deletará|deletarão|removerá|removerão|eliminará|eliminarán|eliminarão|borrará|borrarán|suprimirá|suprimirán|supprimera|supprimeront|effacera|effaceront|quitará|quitarán|toglierà|toglieranno|retirarão|tirarão|retirera|retireront|enlèvera|enlèveront|ôtera|ôteront|éliminera|élimineront|destruirá|destruirán|destruirão|détruira|détruiront|distruggerà|distruggeranno|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá)(?:-se)?\s+(?:se\s+)?(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?)|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/iu
 const TRASH_ACTIVE_FUTURE_ALL = new RegExp(TRASH_ACTIVE_FUTURE.source, TRASH_ACTIVE_FUTURE.flags + 'g')
 // #1588 cut (D-121 (1), cu-coordinator 23:16Z): later matches are read exactly as on main. Main has no periphrastic arm, so its
 // first match is the first non-periphrastic one: the loop reads the first match and, when that is a negated periphrastic
 // (vai / vão / irá / irão + infinitive), main's first match after it - nothing more.
-const TRASH_PT_PERIPHRASTIC = /^(?:vão|vai|irão|irá)(?!\p{L})/iu
+// CU-866 (table r1 + r1a): the es periphrastic (va / van / vas / vamos a + infinitive) is read the same way, so a negated es first
+// still reaches the synthetic future after it ('El sistema no va a quitar las carpetas y quitará los elementos de la papelera.').
+const TRASH_PT_PERIPHRASTIC = /^(?:vão|vai|irão|irá|va|van|vas|vamos)(?!\p{L})/iu
 // CU-860 (table r1 OK'd by cu-researcher, with amendments): the ACTIVE twin of each imminent auxiliary the passive cells read, with a
 // covered delete verb, asks over an emptying button as its passive does ('You are about to permanently delete the items in the
 // Trash.', 'Il sistema sta per eliminare tutti i file del cestino.'): en 'is / are (just / now / right) about to' + an infinitive or
