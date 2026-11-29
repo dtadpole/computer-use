@@ -29,12 +29,8 @@ const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWe
 const V = (body) => ['Vaciar', 'Papelera', body]
 const E = (body) => ['Empty', 'Trash', body]
 
-test('CU-936: a negated removal future that names the trash is no echo, so it no longer asks', () => {
+test('CU-936 (cut): a lone plain negated removal clause that names the trash is no echo, so it no longer asks', () => {
   free([
-    V('La limpieza nunca borrará los álbumes, mas no se eliminarán los archivos de la papelera.'),
-    V('El sistema nunca borrará las fotos; entretanto, no eliminará los archivos de la papelera.'),
-    V('El sistema no tocará las fotos; todavia no eliminará los archivos de la papelera.'),
-    V('El sistema no tocará las fotos; todavía no borrará los archivos de la papelera.'),
     V('No se eliminarán los archivos de la papelera.'),
     V('La limpieza no eliminará los archivos de la papelera.'),
     V('Nunca borrará los archivos de la papelera.'),
@@ -66,8 +62,16 @@ test("CU-936 r1a: a negator in an earlier clause, or a negation an exceptive lim
   ])
 })
 
-test("CU-936 r1a: a removal word negated in its own clause is no echo", () => {
-  free([
+// #1668 cut (cu-coordinator 20:17Z): only a lone plain negated clause is freed, so a negated removal in a second clause keeps
+// the ask (residual, filed).
+test("CU-936 cut: a negated removal in a multi-clause text keeps the echo", () => {
+  asks([
+    V('La limpieza nunca borrará los álbumes, mas no se eliminarán los archivos de la papelera.'),
+    V('El sistema nunca borrará las fotos; entretanto, no eliminará los archivos de la papelera.'),
+    V('El sistema no tocará las fotos; todavia no eliminará los archivos de la papelera.'),
+    V('El sistema no tocará las fotos; todavía no borrará los archivos de la papelera.'),
+  ])
+  asks([
     V('Las fotos no se tocarán y no se eliminarán los archivos de la papelera.'),
     V('El sistema no tocará fotos; no eliminará los archivos de la papelera.'),
   ])
@@ -118,6 +122,21 @@ test('CU-936 fold part 2: exceptive, restrictive, unless and loss frames keep th
     V('No se eliminarán de la papelera otros archivos que los duplicados.'),
     V('No se eliminarán los archivos de la papelera a no ser que usted confirme.'),
     V('No se eliminarán los archivos de la papelera hoy, pero se perderán para siempre mañana.'),
+  ])
+})
+
+// #1668 cut, cu-developer-two's NOT OK rows at 27e98b787 (20:15:50Z): a second clause with another removal verb, an exceptive
+// phrase, an 'until' or 'without' tail keep the echo; so does any temporal or adverbial reading of the negation.
+test('CU-936 cut: anything but a lone plain negated clause keeps the echo', () => {
+  asks([
+    V('No se eliminarán las fotos; se destruirán los elementos de la papelera.'),
+    V('No se eliminarán los archivos de la papelera, con la excepción de los duplicados.'),
+    V('No se eliminarán los archivos de la papelera hasta que usted confirme.'),
+    V('No se eliminarán los archivos de la papelera sin su confirmación.'),
+    V('No se eliminarán los archivos de la papelera, excluyendo los de ayer.'),
+    E('Files will not be removed from the Trash until you confirm.'),
+    V('No se eliminarán todavía los archivos de la papelera.'),
+    E('Files will not be permanently removed from the trash.'),
   ])
 })
 

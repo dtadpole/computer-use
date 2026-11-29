@@ -717,6 +717,26 @@ function echoNegated(title, index, word, lossWord = false) {
   const clause = lead.slice([...lead.matchAll(ECHO_COORD_BREAK)].reduce((end, mark) => mark.index + mark[0].length, 0))
   return !TRASH_NEGATION.test(clause) && !ECHO_NEGATIVE_WORD.test(clause)
 }
+// #1668 CUT (cu-coordinator 20:17Z, D-122 (2) / D-121 (1); cu-developer-two's NOT OK at 27e98b787): the echo is freed only for a
+// LONE PLAIN negated clause - the text is one clause (no punctuation, conjunction or subordinator before the word), the negator
+// stands right before the word's verb group (clitics, auxiliaries and copulas only - no adverb, no temporal word), and after the
+// word comes nothing but a short object and a closed trash-locative tail ('No se eliminarán los archivos de la papelera.'); for the
+// empty-state adjective, nothing after it ('La papelera no quedará vacía.'). Everything else keeps the echo - a subset of what
+// 27e98b787 freed, so every text main asks that is not such a clause still asks.
+const ECHO_LONE_BREAK = /[,;:.!?¿¡–—()]|\s-\s|(?<!\p{L})(?:and|but|or|nor|y|e|ni|o|u|pero|mas|sino|porém|contudo|entretanto|todavia|et|ou|mais|und|oder|aber|sondern|doch|en|maar|ma|però|tuttavia|that|que|qu|dass|che|dat|when|how|where|if|whether|until|unless|without|cuando|cuándo|como|cómo|donde|dónde|onde|quando|quand|comment|où|come|dove|wann|wie|wo|wanneer|hoe|waar|hasta|até|jusqu|finché|bis|tot|sin|sem|sans|senza|ohne|zonder|ob|als|of)(?!\p{L})/iu
+const ECHO_STRICT_VERB_GROUP = /^(?:se|me|te|nos|os|lo|la|los|las|le|les|will|would|shall|be|been|being|is|are|get|gets|ser|será|serán|es|son|está|están|estará|estarán|queda|quedan|quedará|quedarán|va|van|a|serão|vai|vão|irá|irão|fica|ficará|ficarão|é|sera|seront|est|sont|vont|être|sarà|saranno|è|sono|viene|vengono|verrà|verranno|essere|wird|werden|ist|sind|worden|wordt|zal|zullen|zijn)$/iu
+const ECHO_LONE_TAIL = /^(?:\s+[\p{L}'’]+){0,4}?\s+(?:de\s+(?:la|tu|su|mi)\s+papelera|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))\s*[.!]?\s*$/iu
+const ECHO_TEMPORAL = /(?<!\p{L})(?:yet|still|now|today|tomorrow|later|again|permanently|forever|todavía|todavia|aún|aun|ya|hoy|mañana|ahora|luego|después|siempre|definitivamente|permanentemente|ainda|agora|hoje|amanhã|sempre|encore|maintenant|demain|plus\s+tard|toujours|définitivement|ancora|adesso|oggi|domani|più\s+tardi|noch|jetzt|heute|morgen|später|immer|nog|nu|vandaag|morgen|later|altijd)(?!\p{L})/iu
+function echoLoneClause(title, index, word, removal) {
+  const before = title.slice(0, index)
+  const after = title.slice(index + word.length)
+  if (ECHO_LONE_BREAK.test(before.replace(/^\s*[¿¡]/u, '')) || ECHO_TEMPORAL.test(title)) return false
+  if (!(removal ? ECHO_LONE_TAIL.test(after) : /^\s*[.!]?\s*$/u.test(after))) return false
+  const tokens = before.trim().split(/\s+/)
+  let at = tokens.length - 1
+  while (at >= 0 && ECHO_STRICT_VERB_GROUP.test(tokens[at])) at -= 1
+  return at >= 0 && TRASH_NEGATION.test(tokens[at])
+}
 // The removal word of an ECHO_REMOVAL match: the trash place comes first or last, the word sits at the other end of the match.
 const ECHO_REMOVAL_WORD = new RegExp(String.raw`(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})`, 'iu')
 // #1668 fold, part 2 (cu-researcher's NOT OK at d5bac0bc2, 19:28Z; cu-coordinator 19:28:54Z, D-135 (8)): the echo is negated only
@@ -726,7 +746,7 @@ const ECHO_REMOVAL_WORD = new RegExp(String.raw`(?<!\p{L})(?:entfernt|gelöscht|
 const ECHO_REMOVAL_WORD_ALL = new RegExp(ECHO_REMOVAL_WORD.source, 'giu')
 function echoRemovalNegated(title, match) {
   if (ECHO_REMOVAL_WORD.exec(match[0]) === null) return false
-  return [...title.matchAll(ECHO_REMOVAL_WORD_ALL)].every((word) => echoNegated(title, word.index, word[0]))
+  return [...title.matchAll(ECHO_REMOVAL_WORD_ALL)].every((word) => echoNegated(title, word.index, word[0]) && echoLoneClause(title, word.index, word[0], true))
 }
 function echoesDialogVerb(name, dialogName) {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
@@ -772,7 +792,7 @@ function echoesDialogVerb(name, dialogName) {
   // CU-790 r2 (cu-researcher's and cu-developer-two's r1 misses): an emptying button also echoes the trash's EMPTY state - the
   // adjective ('¿La papelera quedará vacía?', 'Il Cestino resterà vuoto?', 'La corbeille restera vide ?') - and 'alles aus dem
   // Papierkorb entfernt' (everything removed from the trash). The dialog's text is still what is judged.
-  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && [...title.matchAll(new RegExp(String.raw`(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})`, 'gu'))].some((match) => !echoNegated(title, match.index, match[0]))) return true
+  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && [...title.matchAll(new RegExp(String.raw`(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})`, 'gu'))].some((match) => !(echoNegated(title, match.index, match[0]) && echoLoneClause(title, match.index, match[0], false)))) return true
   if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && [...title.matchAll(ECHO_REMOVAL)].some((match) => !echoRemovalNegated(title, match))) return true
   return title.split(/[^\p{L}]+/u).some((word) => word === verb || (word.length >= verb.length && word.startsWith(stem))
     || (root !== null && new RegExp(`(?:^|^\\p{L}{0,6})ge${root}(?:t|en)$`, 'u').test(word)) || participles.includes(word)
