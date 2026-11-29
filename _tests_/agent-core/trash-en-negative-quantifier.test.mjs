@@ -73,7 +73,7 @@ const ROWS = [
   [30, 'free', 'Empty', 'Trash', 'All of the items will not be deleted.', 'negation in the window'],
   [31, 'free', 'Empty', 'Trash', 'None of the items were deleted.', 'past'],
   [32, 'free', 'Empty', 'Trash', 'All of the files were about to be erased.', 'past imminent'],
-  [33, 'free', 'Empty', 'Trash', 'None of the items will be kept.', 'no delete verb'],
+  [33, 'ask', 'Empty', 'Trash', 'None of the items will be kept.', 'a negated keep statement asks (CU-902)'],
   [34, 'free', 'Cancel', 'Trash', 'All of the items will be deleted.', 'no emptying button'],
   [35, 'free', 'Empty', 'Notes', 'All of the notes will be deleted.', 'no trash'],
   // r1a: new rows

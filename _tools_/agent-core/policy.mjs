@@ -306,7 +306,8 @@ const TRASH_NEGATION = /(?<!\p{L})(?:not|never|nicht|nie|kein|keine|ne|pas|jamai
 const EN_CLAUSE_BREAK = /[,;:–—]|\s-\s|(?<!\p{L})(?:and|but|or|so|because|if|when|unless|until|once|after|before|while|although|though|since|whereas)(?!\p{L})/iu
 // The first verb group, up to the delete verb: an auxiliary (the clitic 'll / 're attached to its subject, as in EN_WILL), then
 // be / been / being / about / going / to / not and -ly adverbs; the head is read after the EN_IMMINENT_AUX fold, as the window is.
-const EN_VERB_GROUP_TAIL = /(?:(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are)|['’](?:ll|re))(?:\s+(?:be|been|being|about|going|to|not|\p{L}+ly))*\s*$/iu
+// CU-902 r1b: the clitic 's reads as 'is' here, as EN_BE reads it ("No file's going to be erased." as 'No file is going to be erased.').
+const EN_VERB_GROUP_TAIL = /(?:(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are)|['’](?:ll|re|s))(?:\s+(?:be|been|being|about|going|to|not|\p{L}+ly))*\s*$/iu
 const EN_AUX_WORD = /(?<!\p{L})(?:will|shall|would|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did)(?!\p{L})|['’](?:ll|re|ve|d)(?!\p{L})/iu
 // CU-902 + CU-925 (table r1 OK'd by cu-researcher 00:49Z 29 Nov): one en negative subject head, read both ways - CU-874's heads,
 // 'nothing', and 'no' + an English item noun of TRASH_ITEM_NOUN (whole phrases; 'No photos ...' stays out), so 'No file in the

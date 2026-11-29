@@ -56,6 +56,7 @@ const ROWS = [
   [13, 'ask', "After this, none of the items will be kept.", "head after the clause break"],
   [37, 'ask', "Nothing except the newest file will be kept.", "keep head takes no exceptive guard"],
   [39, 'ask', "Restored items will not be kept in the Trash.", "group, restored items"],
+  [42, 'ask', "No item's going to be kept.", "r1b: 'No item' + 's tail"],
   // keep rows that stay free
   [14, 'free', "All items in the Trash will be kept.", "positive keep"],
   [15, 'free', "None of the items will be deleted; they will be kept.", "keep un-negated, delete freed by the head"],
@@ -75,6 +76,7 @@ const ROWS = [
   [27, 'ask', "Nothing will be deleted from the Trash.", "residual: the emptying echo and the passive cell read no head"],
   [28, 'free', "No documents that you moved to the Trash will be erased.", "head + relative clause without an auxiliary"],
   [19, 'free', "Nothing will be deleted and every item will be kept.", "'Nothing' + positive keep"],
+  [43, 'free', "No file's going to be erased.", "r1b: 'No file' + 's tail, as its full form"],
   // controls that keep asking
   [29, 'ask', "Every file in the Trash will be deleted.", "positive quantifier"],
   [30, 'ask', "The files in the Trash will be deleted.", "plain subject"],
