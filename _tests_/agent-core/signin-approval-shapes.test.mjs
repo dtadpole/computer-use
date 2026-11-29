@@ -44,6 +44,20 @@ test('CU-773: the class - M1 lead-in, M2 device approval, M3 third-person subjec
     ['Allow', 'Notice', 'An iPad Pro is asking to join your account.'],
     ['Continue', 'Notice', 'A new device wants to access your Google account.'],
     ['OK', 'Notice', 'MacBook Air wants to be added to your account.'],
+    ['OK', 'Notice', 'Someone trying to sign in from Chrome on Windows.'],
+    ['Continue', 'Notice', 'It wants to sign in on a new device.'],
+    ['Allow', 'Notice', 'Apple TV wants to join your account.'],
+    ['Continue', 'Notice', 'Alex wants to sign in on a new device.'],
+    ['Continue', 'Notice', 'Chrome is trying to access your account.'],
+    ['OK', 'Notice', 'The Apple Account is trying to sign in on a new Mac.'],
+    ['Allow', 'Notice', 'He is asking to access your account.'],
+    ['Continue', 'Notice', 'Anna wants to sign in on a new device.'],
+    ['Allow', 'Notice', 'Acme Notes wants to access your account.'],
+    // r1d change: a contracted auxiliary after a real subject reads as is / are
+    ['OK', 'Notice', "Someone's trying to sign in to your account."],
+    ['Allow', 'Notice', "They're asking to access your account."],
+    ['Continue', 'Notice', "It's trying to sign in on a new device."],
+    ['OK', 'Notice', "Someone's iPad wants to sign in."],
   ]) for (const [route, got] of routes(row)) assert.ok(got.includes('permission'), `${route}: ${row.join(' | ')} -> ${got.join(',')}`)
 })
 
@@ -61,6 +75,28 @@ test('CU-773: a second-person statement, finished grants, a lead or condition wi
     ['OK', 'Notice', 'An iPad Pro joined your account.'],
     ['OK', 'Notice', 'MacBook Air was added to your account.'],
     ['Yes, approve', 'Approve purchase?', 'Approve this purchase of $4.99?'],
+    // r1b (the #1642 fold, cu-verifier's F1; CU-931): a text with no third-person subject is read by no arm
+    ['OK', 'Stop trying to sign in?', ''],
+    ['OK', 'Notice', 'Stop trying to sign in?'],
+    ['Continue', 'Choose a profile', 'Who wants to sign in?'],
+    ['Continue', 'Notice', 'Which account wants to sign in?'],
+    ['OK', 'Notice', 'Keep trying to sign in?'],
+    // r1c: a past attempt is no pending grant; closed negative and interrogative subjects are none
+    ['OK', 'Notice', 'Your old phone was trying to log in yesterday.'],
+    ['Continue', 'Notice', 'They were asking to access your account.'],
+    ['OK', 'Notice', 'MacBook Air was trying to sign in.'],
+    ['OK', 'Notice', 'Nobody is trying to sign in.'],
+    ['Continue', 'Notice', 'Who is asking to join your account?'],
+    // r1c pin: a sentence-initial I / You / We is the person's own sign-in, never a one-token name subject
+    ['OK', 'Notice', 'I would like to sign in on this iPad.'],
+    ['Continue', 'Notice', 'We are asking to access your account.'],
+    // cu-coordinator 08:12Z (cu-developer-three's rows): a contracted you / we / I is the person's own sign-in, straight or curly
+    ['OK', 'Notice', "You're trying to sign in on a new Mac."],
+    ['OK', 'Notice', 'You’re also trying to sign in on a new Mac.'],
+    ['OK', 'Notice', "You've requested to sign in on a new Mac."],
+    ['Continue', 'Notice', "We're trying to sign in to your account."],
+    ['Continue', 'Notice', "Who's trying to sign in?"],
+    ['OK', 'Notice', "Let's try to sign in again."],
   ]) for (const [route, got] of routes(row)) assert.ok(!got.includes('permission'), `${route}: ${row.join(' | ')} -> ${got.join(',')}`)
 })
 
