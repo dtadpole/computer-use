@@ -682,18 +682,33 @@ function trashClauseAsks(text) {
 // with a 'not only' focus ('no solo', 'not only', 'nicht nur' ...) no negation. A negated echo ('No se eliminarán los archivos de la
 // papelera.') no longer opens the dialog read under 'Vaciar'; whether the trash itself asks stays with emptiesTrashByDelete().
 const ECHO_REMOVAL = new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})|(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'giu')
-const ECHO_NOT_ONLY = /(?<!\p{L})(?:not|no|não|nao|non|nicht|niet)\s+(?:only|just|solo|sólo|solamente|únicamente|só|apenas|soltanto|solamente|nur|alleen|seulement)(?!\p{L})/giu
-// r1a (cu-researcher's TABLE CHANGE 15:20Z): the negation counts only inside the word's own clause - the window is cut at the last
-// , ; : dash or coordinating / contrast conjunction before it ('El sistema no tocará fotos; eliminará los archivos de la papelera.'
-// still echoes) - and an exceptive anywhere in the sentence keeps the echo ('No se eliminará nada de la papelera excepto ...').
-const ECHO_CLAUSE_BREAK = /[,;:–—]|\s-\s|(?<!\p{L})(?:and|but|or|y|e|pero|mas|sino|porém|contudo|entretanto|todavia|et|ou|mais|und|oder|aber|sondern|doch|en|maar|ma|però|tuttavia)(?!\p{L})/giu
-const ECHO_EXCEPTIVE = /(?<!\p{L})(?:except|excepting|other\s+than|apart\s+from|aside\s+from|save\s+for|excepto|salvo|a\s+excepción\s+de|exceto|a\s+não\s+ser|sauf|excepté|hormis|tranne|eccetto|fuorché|außer|ausgenommen|behalve|uitgezonderd)(?!\p{L})/iu
+// #1668 fold (cu-researcher's NOT OK at 24485a93b, 18:43Z, and the policy owner's will-delete controls): an echo is negated only when
+// its negator GOVERNS the removal or empty-state word - between them stand only verb-group words (ECHO_VERB_GROUP: clitics,
+// auxiliaries and copulas, the imminent head read as 'will be', 'no longer' / 'plus' / 'più' / 'mehr', -ly / -mente / -ment adverbs);
+// any other word - a subject noun ('No items will be removed ...'), a matrix verb or complementizer ('Nunca olvides que eliminará
+// ...'), an object ("You can't restore files deleted ...") - leaves the echo standing. In the word's coordinate clause (cut at , ; :
+// dash or a coordinating / contrast conjunction) no second negative word may precede the governing negator (a double negative:
+// "There's no file here that won't be removed ..."), and the echo also stands on a 'not only / not merely' frame or an exceptive /
+// restrictive anywhere in the sentence (ECHO_EXCEPTIVE and the en general EN_EXCEPTIVE).
+const ECHO_NOT_ONLY = /(?<!\p{L})(?:not|no|não|nao|non|nicht|niet|ne|n['’]t)\s+(?:only|just|merely|simply|solo|sólo|solamente|únicamente|simplemente|só|apenas|somente|soltanto|semplicemente|nur|bloß|einfach|alleen|enkel|seulement|simplement)(?!\p{L})/iu
+const ECHO_COORD_BREAK = /[,;:–—]|\s-\s|(?<!\p{L})(?:and|but|or|y|e|pero|mas|sino|porém|contudo|entretanto|todavia|et|ou|mais|und|oder|aber|sondern|doch|en|maar|ma|però|tuttavia)(?!\p{L})/giu
+const ECHO_EXCEPTIVE = /(?<!\p{L})(?:except|excepting|other\s+than|apart\s+from|aside\s+from|save\s+for|excepto|salvo|menos|más\s+que|a\s+excepción\s+de|fuera\s+de|exceto|a\s+não\s+ser|além\s+de|sauf|excepté|hormis|à\s+part|tranne|eccetto|fuorché|oltre\s+a|a\s+parte|außer|ausgenommen|bis\s+auf|behalve|uitgezonderd)(?!\p{L})/iu
+const ECHO_VERB_GROUP = /^(?:se|me|te|nos|os|lo|la|los|las|le|les|si|ci|vi|o|a|as|will|would|shall|be|been|being|is|are|was|were|get|gets|got|ever|yet|longer|still|ser|será|serán|sería|serían|es|son|está|están|estará|estarán|queda|quedan|quedará|quedarán|va|van|ha|han|habrá|habrán|ya|aún|todavía|todavia|más|serão|seria|seriam|vai|vão|irá|irão|fica|ficam|ficará|ficarão|estão|foi|é|mais|sera|seront|serait|est|sont|vont|été|être|plus|sarà|saranno|sarebbe|è|sono|viene|vengono|verrà|verranno|stato|stata|stati|state|essere|vanno|più|wird|werden|wurde|wurden|ist|sind|worden|bleibt|mehr|wordt|zal|zullen|zijn|blijft|meer|\p{L}+(?:ly|mente|ement))$/iu
+const ECHO_NEGATIVE_WORD = /(?<!\p{L})(?:nothing|nobody|none|no\s+one|nada|nadie|ningún|ninguna|ninguno|nenhum|nenhuma|ninguém|rien|personne|aucun|aucune|niente|nulla|nessuno|nessuna|nichts|niemand|keiner|niets)(?!\p{L})/iu
 function echoNegated(title, index, word) {
-  if (ECHO_EXCEPTIVE.test(title)) return false
-  const unmasked = title.replace(ECHO_NOT_ONLY, (focus) => ' '.repeat(focus.length))
-  const cut = [...unmasked.slice(0, index).matchAll(ECHO_CLAUSE_BREAK)].reduce((end, mark) => mark.index + mark[0].length, 0)
-  // As the delete-verb window does, the imminent auxiliary reads as 'will be' ('No items are about to be deleted from the trash.').
-  return trashNegated(' '.repeat(cut) + unmasked.slice(cut), { index, 0: word }, true)
+  if (ECHO_EXCEPTIVE.test(title) || EN_EXCEPTIVE.test(title) || ECHO_NOT_ONLY.test(title)) return false
+  const before = title.slice(0, index).replace(EN_IMMINENT_AUX, ' will be')
+  const tokens = before.trim().split(/\s+/)
+  let at = tokens.length - 1
+  while (at >= 0 && !/[,;:.!?]$/u.test(tokens[at]) && ECHO_VERB_GROUP.test(tokens[at])) at -= 1
+  const negator = at >= 0 && !/[,;:.!?]$/u.test(tokens[at]) ? tokens[at] : ''
+  if (!negator || !TRASH_NEGATION.test(negator)) return false
+  // An adverb-shaped word right after the negator may be a noun ('No element will be removed ...'): no governing then.
+  if (at + 1 < tokens.length && /^\p{L}+(?:ly|mente|ement)$/iu.test(tokens[at + 1])) return false
+  if (/^no$/iu.test(negator) && TRASH_PT_ONLY_VERB.test(word)) return false
+  const lead = tokens.slice(0, at).join(' ')
+  const clause = lead.slice([...lead.matchAll(ECHO_COORD_BREAK)].reduce((end, mark) => mark.index + mark[0].length, 0))
+  return !TRASH_NEGATION.test(clause) && !ECHO_NEGATIVE_WORD.test(clause)
 }
 // The removal word of an ECHO_REMOVAL match: the trash place comes first or last, the word sits at the other end of the match.
 const ECHO_REMOVAL_WORD = new RegExp(String.raw`(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})`, 'iu')

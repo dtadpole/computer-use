@@ -27,6 +27,7 @@ const asks = (rows) => { for (const [n, t, d] of rows) { assert.ok(classes(onWeb
 const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
 
 const V = (body) => ['Vaciar', 'Papelera', body]
+const E = (body) => ['Empty', 'Trash', body]
 
 test('CU-936: a negated removal future that names the trash is no echo, so it no longer asks', () => {
   free([
@@ -78,5 +79,21 @@ test('CU-936: rows main already frees stay free', () => {
     V('No se quitarán los archivos de la papelera.'),
     V('La limpieza no borrará los álbumes, pero no apagará los archivos de la papelera.'),
     V('Los archivos de la papelera se eliminaron.'),
+  ])
+})
+
+// #1668 fold (cu-researcher's NOT OK 18:43Z + the will-delete controls): the negator must govern the removal word itself - a
+// double negative, an exceptive or restrictive tail, a 'not merely' frame, a negator of another verb or of the matrix verb keeps
+// the echo, so each of these real deletions still asks.
+test('CU-936 fold: a negator that does not govern the removal word keeps the echo', () => {
+  asks([
+    E("There's no file here that won't be removed from the trash."),
+    V('No se borrará nada de la papelera menos los archivos duplicados.'),
+    V('No se eliminará nada más que los archivos de la papelera.'),
+    E('No items will be removed from the trash besides the oldest ones.'),
+    E("You can't restore files deleted from the trash."),
+    E('Files are not merely removed from the trash, they are erased for good.'),
+    V('Nunca olvides que eliminará los archivos de la papelera.'),
+    V('No olvides que se eliminarán los archivos de la papelera.'),
   ])
 })
