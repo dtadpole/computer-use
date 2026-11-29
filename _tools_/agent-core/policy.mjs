@@ -371,6 +371,11 @@ function trashNegated(text, match, imminentAsWill = false) {
 // covered verb in it is freed by a head or negated by its own window (C1); never with an exceptive anywhere in it (D3); never across
 // a finite verb, a relative pronoun or a covered verb in the noun phrase (D5, D11); between the auxiliary and the covered verb stand
 // only the closed adverbs (D6); fr needs ne / n' before the verb group (D4); a reflexive se / si is a break (D7). It only adds frees.
+// fold (#1663 NOT OK x2 at 7dc9bfa01; one fold, D-119; cuts frees only, D-122 (2)), one rule per under-ask class:
+// fold: (1) exc is each language's closed class of exceptives, 'only' adverbs, other-than and unless connectives (never the head's own).
+// fold: (1b) it / fr exc also takes the expletive-negation until / before / without connectives (finché, prima che, avant que, sans que).
+// fold: (2) every brk span but the freed verbs' (a leading one too) is negated, head-opened or empty (space / punctuation), or it asks.
+// fold: (3) the noun phrase holds no clauseWord, and a pronounHead takes no middle unless its pronounPrep opens it.
 const ROMANCE_COVERED_VERB = /(?<!\p{L})(?:apag|borr|cancell|delet|destru|détrui|distru|effac|elimin|élimin|enlev|enlèv|exclu|quit|remov|retir|rimuov|rimoss|sacad|sacar|suppr|suprim|tirad|tirar|tolt|togli|ôt|esvazi|svuot|vaci)\p{L}*|(?<!\p{L})vid(?:er|é|ée|és|ées|era|eront)(?!\p{L})/giu
 const ROMANCE_COVERED_VERB_ONE = new RegExp(ROMANCE_COVERED_VERB.source, 'iu')
 const romanceTail = (aux, conn, adv, ne = '') =>
@@ -387,7 +392,10 @@ const ROMANCE_NEG_HEADS = [
     future: /(?:rá|rão)$/iu,
     finite: romanceWords('é|são|foi|foram|era|eram|tem|têm|há|será|serão|vai|vão|irá|irão|ficará|ficarão|estará|estarão|está|estão'),
     rel: romanceWords('que|qual|quais|onde|cujo|cuja|cujos|cujas'),
-    exc: romanceWords(String.raw`exceto|salvo|menos|a\s+não\s+ser|além\s+d[eoa]s?|fora|senão|(?:à|a|com)\s+exceção\s+d[eoa]s?`),
+    exc: romanceWords(String.raw`exceto|excetuando|excetuad[oa]s?|salvo|menos|fora|senão|a\s+não\s+ser|além\s+d[eoa]s?|(?:à|a|com)\s+exceção\s+d[eoa]s?|apenas|somente|unicamente|exclusivamente|(?<!(?<!\p{L})nem\s+uma?\s+)só|outr[oa]s?|(?:diferentes?|distint[oa]s?)\s+d[eoa]s?|a\s+menos\s+que|a\s+não\s+ser\s+que|salvo\s+se|exceto\s+se`),
+    clauseWord: romanceWords(String.raw`quando|como|onde|quem|quant[oa]s?|porque|por\s+que|se`),
+    pronounHead: /^(?:ninguém|ninguem)$/iu,
+    pronounPrep: /^(?:de|do|da|dos|das|entre)(?!\p{L})/iu,
   },
   { // es
     head: /^(?:ningún|ninguno|ninguna|ningunos|ningunas|nadie|ni\s+un[oa]?(?:\s+sol[oa])?)(?!\p{L})(?!\s+de\s+l[oa]s\s+cual)/iu,
@@ -399,7 +407,10 @@ const ROMANCE_NEG_HEADS = [
     future: /(?:rá|rán)$/iu,
     finite: romanceWords('es|son|fue|fueron|era|eran|ha|han|hay|será|serán|va|van|vas|vamos|quedará|quedarán|estará|estarán|está|están'),
     rel: romanceWords('que|cual|cuales|donde|cuyo|cuya|cuyos|cuyas'),
-    exc: romanceWords(String.raw`excepto|salvo|menos|salvo\s+que|aparte\s+del?|además\s+del?|fuera\s+del?|(?:a|con)\s+excepción\s+del?`),
+    exc: romanceWords(String.raw`excepto|exceptuando|exceptuad[oa]s?|salvo|menos|sino|salvo\s+que|aparte\s+del?|además\s+del?|fuera\s+del?|(?:a|con)\s+excepción\s+del?|(?<!(?<!\p{L})ni\s+un[oa]?\s+)s[oó]lo|solamente|únicamente|exclusivamente|otr[oa]s?|(?:distint[oa]s?|diferentes?)\s+del?|a\s+menos\s+que|a\s+no\s+ser\s+que|salvo\s+si|excepto\s+si`),
+    clauseWord: romanceWords(String.raw`cuándo|cuando|cómo|como|dónde|donde|qué|quién|quiénes|cuánt[oa]s?|porque|por\s+qué|si`),
+    pronounHead: /^(?:nadie|ninguno)$/iu,
+    pronounPrep: /^(?:de|del|entre)(?!\p{L})/iu,
   },
   { // it
     head: /^(?:(?:nessun|neanche\s+un|nemmeno\s+un|neppure\s+un)['’](?=\p{L})|(?:nessun|nessuno|nessuna|(?:neanche|nemmeno|neppure)\s+un[oa]?)(?!\p{L})(?!\s+de(?:i|gli|lle)\s+qual))/iu,
@@ -411,7 +422,10 @@ const ROMANCE_NEG_HEADS = [
     future: /(?:rà|ranno)$/iu,
     finite: romanceWords('è|sono|era|erano|fu|furono|ha|hanno|va|vanno|sarà|saranno|verrà|verranno|sta|stanno'),
     rel: romanceWords('che|cui|quale|quali|dove'),
-    exc: new RegExp(String.raw`(?<!\p{L})(?:(?:tranne|eccetto|salvo|fuorché|oltre\s+a(?:l|llo|lla|i|gli|lle)?|a\s+parte|se\s+non)(?!\p{L})|all['’]infuori\s+d|(?:a|ad)\s+eccezione\s+d)`, 'iu'),
+    exc: new RegExp(String.raw`(?<!\p{L})(?:(?:tranne|eccetto|eccettuat[oiae]|salvo|fuorché|oltre\s+a(?:l|llo|lla|i|gli|lle)?|a\s+parte|se\s+non|al\s+di\s+fuori\s+di|fuori\s+d(?:a|i|al|allo|alla|ai|agli|alle|el|ello|ella|ei|egli|elle)|solo|soltanto|solamente|unicamente|esclusivamente|altr[oiae]|(?:divers[oiae]|different[ie])\s+da(?:l|llo|lla|i|gli|lle)?|a\s+meno\s+che|salvo\s+che|eccetto\s+che|tranne\s+che|finché|fino\s+a\s+che|fino\s+a\s+quando|prima\s+che|prima\s+di)(?!\p{L})|all['’]infuori\s+d|(?:a|ad)\s+eccezione\s+d|fuori\s+d[ae]ll['’]|(?:divers[oiae]|different[ie])\s+dall['’])`, 'iu'),
+    clauseWord: romanceWords('quando|come|dove|chi|quant[oiae]|perché|se'),
+    pronounHead: /^nessuno$/iu,
+    pronounPrep: /^(?:(?:di|del|dei|degli|delle|della|dello|tra|fra)(?!\p{L})|d['’])/iu,
   },
   { // fr
     head: /^(?:aucun|aucune|aucuns|aucunes|personne|pas\s+une?(?:\s+seule?)?)(?!\p{L})/iu,
@@ -425,12 +439,16 @@ const ROMANCE_NEG_HEADS = [
     future: /(?:ra|ront)$/iu,
     finite: romanceWords('est|sont|était|étaient|a|ont|avait|sera|seront|va|vont'),
     rel: new RegExp(String.raw`(?<!\p{L})(?:(?:qui|que|dont|lequel|laquelle|lesquels|lesquelles|où)(?!\p{L})|qu['’])`, 'iu'),
-    exc: new RegExp(String.raw`(?<!\p{L})(?:(?:sauf|excepté|exceptée|exceptés|exceptées|hormis|à\s+part|mis\s+à\s+part|outre|autres?\s+que)(?!\p{L})|à\s+l['’]exception\s+d|en\s+dehors\s+d)`, 'iu'),
+    exc: new RegExp(String.raw`(?<!\p{L})(?:(?:sauf|excepté|exceptée|exceptés|exceptées|hormis|hors|à\s+part|mis\s+à\s+part|outre|autres?\s+que|autres?|si\s+ce\s+n['’]est|seulement|uniquement|exclusivement|(?:différente?s?|distincte?s?)\s+(?:de|des|du)|à\s+moins\s+que|sauf\s+si|sauf\s+que|avant\s+que|sans\s+que|jusqu['’]à\s+ce\s+que)(?!\p{L})|à\s+l['’]exception\s+d|en\s+dehors\s+d|à\s+moins\s+qu['’]|(?:différente?s?|distincte?s?)\s+d['’]|avant\s+qu['’]|sans\s+qu['’]|jusqu['’]à\s+ce\s+qu['’])`, 'iu'),
+    clauseWord: romanceWords('quand|comment|où|qui|combien|pourquoi|si'),
+    pronounHead: /^personne$/iu,
+    pronounPrep: /^(?:(?:de|des|du|entre)(?!\p{L})|d['’])/iu,
   },
 ]
 // One covered verb (its text up to the verb, and the verb) read against one language's head: the last clause before the verb opens
 // with the head (never after sem / sin / senza / sans), its own verb group (or a synthetic future) ends right before the verb, and the
-// noun phrase between holds no finite verb, relative pronoun, covered verb or exceptive.
+// noun phrase between holds no finite verb, clause word, relative pronoun, covered verb or exceptive (and, after a pronoun head,
+// nothing but a prepositional complement).
 function romanceHeadFrees(before, verb, lang) {
   const raw = before.split(lang.brk).pop()
   if (lang.lead.test(before.slice(0, before.length - raw.length))) return false
@@ -443,21 +461,46 @@ function romanceHeadFrees(before, verb, lang) {
   const group = tail === null ? '' : tail[0]
   if (!lang.aux.test(group) && !lang.future.test(verb)) return false
   const middle = rest.slice(0, rest.length - group.length)
-  return !lang.finite.test(middle) && !lang.rel.test(middle) && !ROMANCE_COVERED_VERB_ONE.test(middle) && !lang.exc.test(middle)
+  // fold rule 3: a pronoun head is its whole noun phrase, so any other word before the verb group opens another clause.
+  if (lang.pronounHead.test(head[0]) && middle.trim() !== '' && !lang.pronounPrep.test(middle.trim())) return false
+  return !lang.finite.test(middle) && !lang.clauseWord.test(middle) && !lang.rel.test(middle) && !ROMANCE_COVERED_VERB_ONE.test(middle)
+    && !lang.exc.test(middle)
+}
+// fold rule 2: the text cut at one language's brk, as [start, end) spans, the leading span before the head's clause included.
+function romanceClauseSpans(text, lang) {
+  const spans = []
+  let start = 0
+  for (const cut of text.matchAll(new RegExp(lang.brk.source, 'giu'))) {
+    spans.push([start, cut.index])
+    start = cut.index + cut[0].length
+  }
+  return [...spans, [start, text.length]]
+}
+// A pt locative 'no' (em + o: 'no lixo', 'no seu Mac') and a partial negation ('nem todos', 'no todos', 'non tutti', 'pas tous':
+// some items still go) are no negation of the clause.
+const ROMANCE_PARTIAL_NEG = /(?<!\p{L})(?:não|nao|no|non|nem|ni|né|pas)\s+(?:tod[oa]s?|tutt[iae]|tous|toutes)(?!\p{L})/giu
+// fold rule 2 (strict): a risk clause is any span with something to read (not only spaces and punctuation) that is not negated - no
+// negator after those two masks, and not opened by any language's head. Whatever else it says, it keeps the ask.
+const romanceRiskClause = (clause, lang) => {
+  if (/^[\s\p{P}]*$/u.test(clause)) return false
+  const read = (lang === ROMANCE_NEG_HEADS[0] ? clause.replace(PT_LOCATIVE_NO, '  ') : clause).replace(ROMANCE_PARTIAL_NEG, ' ')
+  return !TRASH_NEGATION.test(read) && !TRASH_CUT_NEGATOR.test(read) && !ROMANCE_NEG_HEADS.some((spec) => spec.head.test(clause.trim()))
 }
 // C1: true only when a head frees at least one covered verb and every other covered verb (and every TRASH_DELETE_VERB) is freed by
-// a head or negated by its own window, with no exceptive of that head's language anywhere in the sentence.
+// a head or negated by its own window, with no exceptive of that head's language anywhere in the sentence, and (fold rule 2) every
+// span of the freeing language's brk that holds no freed verb is negated or empty.
 function romanceNegHeadFrees(text) {
-  let freed = false
+  const freed = []
   for (const match of [...text.matchAll(ROMANCE_COVERED_VERB), ...text.matchAll(TRASH_DELETE_VERB_ALL)]) {
     const before = text.slice(0, match.index)
     const lang = ROMANCE_NEG_HEADS.find((spec) => romanceHeadFrees(before, match[0], spec))
     if (lang !== undefined) {
       if (lang.exc.test(text)) return false
-      freed = true
+      freed.push({ lang, at: match.index })
     } else if (!trashNegated(text, match)) return false
   }
-  return freed
+  return freed.length > 0 && freed.every(({ lang }) => romanceClauseSpans(text, lang).every(([start, end]) =>
+    freed.some(({ at }) => at >= start && at < end) || !romanceRiskClause(text.slice(start, end), lang)))
 }
 // CU-892 + CU-890 (table r1 + r1a OK'd by cu-researcher 04:09Z): the contrast markers that cut a trash sentence into clauses, one
 // table, now three languages (more: CU-916) - the conjunctions anywhere (es pero / sino, tr ama / fakat / ancak), the sentence
