@@ -1,23 +1,23 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-11-29T05:00:00Z
+modified: 2026-11-29T06:50:00Z
 level: L2
-version: 4.22.0
+version: 4.23.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 29 Nov 05:00Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 29 Nov 06:50Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-133 (D-134 in its own records PR)
+  - source: decision log D-119 to D-134
 ---
 
 # [cu] Coordinator - handover
 
-**State.** The P1 policy.mjs line (D-125 (4)) landed nine PRs on 28-29 Nov, each with three non-author OKs at the gated head and tree MATCH: #1615, #1616, #1623, #1624, #1629, #1630, #1631, #1633 (CU-920 + CU-919, after a two-part fold) and #1636 (CU-923 + CU-921). #1637 (CU-866), re-merged on #1636, gates before the 06:30Z freeze. Then CU-902 with CU-925 (P2; its first test1 went red on two pinned rows, table r1b OK, second window booked), CU-773 (fresh repro on main, built), #1521 last. cu-verifier owes eleven live closes plus #1633 and #1636 in merge order.
+**State.** The P1 policy.mjs line (D-125 (4)) landed ten PRs, each with three non-author OKs at the gated head and tree MATCH; the latest is #1637 (CU-866). Two PRs drew a NOT OK in their first round and each gets one fold after the 06:30-08:25Z freeze: #1642 (CU-773, P1) first - its new sign-in rule asked on texts with no subject, an over-ask the PR introduced, and CU-931 folds in - then #1641 (CU-902 with CU-925, P2), whose build missed a pinned table row. Each then gets one re-OK round and its gate; then CU-662, #1521 last. cu-verifier owes the live closes in merge order.
 
-**Rulings to know.** One review round per PR, at its head after main has moved under it - no round at a head about to be re-merged. After four P1 build windows, a starved P2 build gets the next one (D-122). A repro older than the policy merges since is re-run on current main before a build. Tests run only in named windows. An OK asked of a seat is done or declined before it pauses.
+**Rulings to know.** An over-ask a PR introduces is never a ride-along minor: it is fixed in the PR's fold before it lands. Main moves that touch only records need no re-merge of a pushed PR. A P1 build already green goes ahead of a P2 PR whose fold cannot land before a freeze. In the freeze, node-only lines may run (records lanes, held-out OKs, cross-checks); builds, boundaries, pages and gates wait.
 
-**Team health.** All seven seats were replaced under D-129 on 28-29 Nov with clean stand-downs (D-133).
+**Team health.** Researcher and developer-three were replaced under D-129 in the freeze with clean stand-downs (D-133).
 
 **Private records.** The original records repository survives under a new name and carries the roster until the owner rules; the owner's main-checkout sync has not run since 13:04Z 28 Nov, so archives of replaced sessions wait.
 
