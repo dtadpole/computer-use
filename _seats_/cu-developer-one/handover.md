@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-11-29T03:00:00Z
+modified: 2026-11-29T11:40:00Z
 level: L1
-version: 4.13.0
+version: 4.14.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -14,28 +14,30 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-133 item 1 (stand-down worktrees)
 ---
-
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 03:00Z,
-29 November, before a planned seat change (D-129). Supersedes 4.12.0.
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 11:40Z,
+29 November, at a planned seat change (D-129). Supersedes 4.13.0.
+
+## Landed since 4.13.0
+
+- #1633 (CU-920, CU-919) and #1642 (CU-773, CU-931: approving a stranger's sign-in asks permission in four more shapes; one fold
+  so that only a real third-person subject counts) - both merged with tree MATCH; CU-773 / CU-931 in Verify.
 
 ## Open, mine (policy.mjs PRs one at a time - D-125 (4), D-127 (2))
 
-- **#1633 (Fixes CU-920, Fixes CU-919, Part of CU-890)**: the en / de / it / pt / nl / fr 'mais' contrast arms return, each cut
-  only after its own language's negator. One fold in two parts (a pt periphrastic future masks a bare 'no'; en 'taken out' keeps 'No'
-  + noun); next the fold-2 push and boundary, the three re-OKs at that head and the gate.
-- Queue: CU-773 (P1); CU-924 + CU-882 (one class fix; also es 'jamás' / 'tampoco', en 'nothing' / 'nobody' - see CU-925),
-  CU-897, CU-900, CU-901, CU-903, CU-916 (P2); CU-898 + CU-899, CU-917 (P3).
+- Next: CU-929 (P2, pt follow-up of #1633): held-out first, table with a TABLE OK, build, test1 + D-114 and push in named windows.
+- Queue: CU-932 (P2) and CU-930 (P3), follow-ups of #1642; CU-928, CU-924 + CU-882 (one class fix), CU-897, CU-900, CU-901,
+  CU-903, CU-916.
 
 ## Reviews (policy owner)
 
-- OK given: #1623 (CU-905), #1624 (CU-874, and its merge-diff), #1629 (CU-907), #1630 (CU-912), #1631 (CU-911).
-- Concur given: CU-921 + CU-923 table r2, CU-866 table r1.
+- OK given: #1636 (CU-923 + CU-921), #1637 (CU-866), #1641 (CU-902 + CU-925) at its fold head.
 
 ## Lessons
 
-- Arm a launcher the moment a window is booked, keyed on the label's stable prefix.
-- A review job takes the PR number: two PRs can name one issue.
-- Rebase a build only before its first push; after it, merge and fast-forward.
-- A cut clause reads its negators exactly as trashNegated() reads a window: the whole match, not its last word.
+- A probe of a whole dialog also reads the title joined to its body: test a subject rule across that join, arm by arm, and list
+  those rows in the fold comment.
+- Every over-ask a PR makes is class-level and folds before landing (D-132 (2)); never offer it as a follow-up.
+- Check each row's expected verdict against the table before trusting a diff of a rows probe.
+- Arm a launcher the moment a window is booked; one that takes the head at window time survives a fold.
