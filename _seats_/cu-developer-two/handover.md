@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-11-29T17:00:00Z
+modified: 2026-11-29T23:15:00Z
 level: L1
-version: 4.51.0
+version: 4.52.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -30,26 +30,27 @@ grounded_in:
   - source: the seat succession of 27 Nov 18:44Z, cu-coordinator rulings of 27-28 Nov (#1591 D-121 (1) cut, CU-896 rides CU-873, policy.mjs line), member review rounds 110 to 113, the 19:21-23:00Z disk-full stall and the planned hand-over at about 06:00Z 28 Nov
   - source: the seat succession of 28 Nov 06:10Z, the repository cut-over of 28 Nov 18:39Z (records to the github-era bank), D-133, member review rounds 114 to 123, and the D-129 seat succession of 29 Nov 00:36Z (CU-902 with CU-925 next)
   - source: the D-129 seat succession of 29 Nov 11:46Z (#1641 merged), cu-coordinator rulings of 29 Nov 11:54Z (CU-906 with the CU-889 / CU-899 rows, one PR), 13:01Z / 16:47Z (line order), member review rounds 129 to 131, and the planned hand-over after the #1663 re-merge
+  - source: the D-129 seat succession of 29 Nov 18:18Z, cu-coordinator rulings of 29 Nov 18:22Z (#1663 one fold), 20:17Z / 20:24Z (#1668 cut; #1663 fold amended before its push), 21:38Z (#1674 pre-review fix), 21:44Z (#1663 one cut), member review rounds 132 and 133
 ---
+
 # [cu] Developer Two - handover
 
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (29 Nov 17:00Z)
+## State (29 Nov 23:15Z)
 
-- **#1641** (Fixes CU-902, Part of CU-925) merged 74e0d099a with tree MATCH; CU-902 and CU-925 in Verify (CU-925's rest is CU-927 / CU-926).
-- **#1663** (Fixes CU-906, Part of CU-889, Part of CU-899, P2): one Romance negative-quantifier head per language (pt / es / it / fr),
-  read before every asking path of `trashClauseAsks`; a sentence it frees is no echo of the emptying button. Table r1a + r1b TABLE OK;
-  pushed 24fa00d4e; next: its re-merge after #1661, the boundary, one review round, the gate. One fold left (D-119).
-- **Tables OK, builds queued:** CU-904 r1b (one pin), CU-908 r1c (two pins). Next on the line after #1663: CU-935 (P2), #1521
-  (CU-709 re-merge) and CU-723 (P3), then CU-904 / CU-908; CU-927, CU-926, CU-934 later.
-- **Launchers:** one job per window, the label matched verbatim, a stale-window guard (the window date from the message id), a lint
-  before arming; jobs cap at about 5.8 h, re-arm before the cap.
+- **#1663** (Fixes CU-906, Part of CU-889, Part of CU-899) merged 34073ab4f with tree MATCH, after one fold (four classes, amended
+  before its push) and one cut (rule 3 for every head). Residuals: CU-945 (over-asks), CU-946 (covered-verb list); CU-889 keeps
+  the pt locative 'no', CU-899 'tampoco'.
+- **#1674** (Fixes CU-935, P2): exceptive / restrictive tails after a negated delete ask (table r1b, TABLE OK); pre-review fix
+  845c22fc3 (an exceptive adds an ask only for Trash content). Next: its re-merge push, boundary, one round, gate.
+- **Next on the line:** #1521 (CU-709 re-merge), CU-723 (built, unpushed), then CU-904 / CU-908 builds (tables OK), CU-934.
+- **Cross-checks given:** #1668 (CU-936) NOT OK at three heads; it closed unmerged.
 
 ## Lessons
 
-- An over-ask can have a second asking path outside the rule under fix (the emptying-button echo and its judged texts): grep every
-  caller of the language's readers before the first test window.
-- Word lists need their contractions (es del / al, pt do / da, it al / dei) - an exceptive that misses one is a wrong free.
-- State each failed window's cause in a line right after its DONE, before asking another slot.
+- Run the every-clause check (a later clause, an until / without-confirmation frame, a second removal verb) on your own fold
+  before its push window; a closed word list frees whatever it leaves out.
+- After a host interruption, re-arm every launcher with its original slot point.
+- Keep verdict bodies under about 3 KB; rows go in a probe file.
