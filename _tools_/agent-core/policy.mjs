@@ -355,7 +355,9 @@ function cutClauseSharesNegation(clause, armNegator = null) {
   let read = clause
   if (first !== null) {
     const word = EN_IMMINENT_ARM.test(first[0]) ? 'delete' : first[0].match(/\S+$/u)[0]
-    if (TRASH_PT_ONLY_VERB.test(word)) read = clause.replace(PT_BARE_NO, '  ')
+    // #1633 fold (cu-developer-three's NOT OK at 95ac8ee39): the whole match is tested as well, as trashNegated() tests match[0], so a pt
+    // periphrastic future ('..., mas no fim vai / vão / irá excluir ...') masks a bare 'no' too.
+    if (TRASH_PT_ONLY_VERB.test(first[0]) || TRASH_PT_ONLY_VERB.test(word)) read = clause.replace(PT_BARE_NO, '  ')
     else if (!TRASH_EN_VERB.test(word)) read = clause.replace(PT_LOCATIVE_NO, '  ')
   }
   const negatorAt = [TRASH_CUT_NEGATOR, TRASH_NEGATION, armNegator].filter(Boolean).map((negator) => read.search(negator)).filter((at) => at >= 0)

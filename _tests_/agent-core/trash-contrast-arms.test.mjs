@@ -43,8 +43,14 @@ test('CU-919: pt locative \'no\' (em + o) in a cut clause is no negator - the cl
   asks([
     ['Esvaziar', 'Lixeira', 'O app não apagará as pastas, mas o app no seu Mac excluirá os itens da lixeira.'],
     ['Esvaziar', 'Lixeira', 'Os apps não apagarão as pastas, mas no Mac excluirão os itens da lixeira.'],
+    // #1633 fold (cu-developer-three's X1 / X1b): a pt periphrastic future masks a bare 'no' before an unlisted noun, as alone
+    ['Esvaziar', 'Lixeira', 'O app não apagará as pastas, mas no fim vai excluir os itens da lixeira.'],
+    ['Esvaziar', 'Lixeira', 'Os apps não apagarão as pastas, mas no fim vão excluir os itens da lixeira.'],
   ])
-  free([['Esvaziar', 'Lixeira', 'O app não apagará as pastas, mas o app não excluirá os itens da lixeira.']])
+  free([
+    ['Esvaziar', 'Lixeira', 'O app não apagará as pastas, mas o app não excluirá os itens da lixeira.'],
+    ['Esvaziar', 'Lixeira', 'O app não apagará as pastas, mas no fim não vai excluir os itens da lixeira.'],
+  ])
 })
 
 test('CU-920: a cut clause negated by its own language\'s list stays free (the over-asks that forced the #1615 cut)', () => {
