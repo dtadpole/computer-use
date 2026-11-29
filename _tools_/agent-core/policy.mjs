@@ -2861,10 +2861,25 @@ const SIGNIN_DEVICE_APPROVAL = String.raw`^\s*(?:allow|approve|authori[sz]e|acce
 // An -ing verb needs a present auxiliary (is / are): a past attempt ('was trying') is no pending grant. Main's own subject arm stays
 // in SIGNIN_APPROVAL unchanged.
 // No word of the subject is a closed interrogative / negative word or I / You / We, in any case ('Choose a profile Who wants ...',
-// 'Notice You are trying ...' - a title joined to its body).
+// 'Notice You are trying ...' - a title joined to its body); CU-932 below: a later closed word only directly before the verb group.
 const SIGNIN_NOT_CLOSED = String.raw`(?!(?:[Ww]ho|[Ww]hat|[Ww]hich|[Ww]hose|[Nn]obody|[Nn]othing|[Nn]o|I|[Yy]ou|[Ww]e)(?![\p{L}\d]))`
 const SIGNIN_M3_VERB = String.raw`(?:(?:is|are)\s+(?:(?:still|now|currently|also)\s+)?(?:trying|requesting|asking)|(?:has\s+)?requested|wants|would\s+like)\s+to\s+(?:(?:sign|log)\s+in\b|(?:join|access|connect\s+to|be\s+added\s+to)\s+(?:your|this|the)\s+(?:[\p{L}\d'’-]+\s+){0,2}account\b)`
-const SIGNIN_THIRD_PERSON = new RegExp(String.raw`(?<![\p{L}\d'’])(?:(?:a|an|the|this|that|your|my|our|their|his|her|its|another)\s+(?:${SIGNIN_NOT_CLOSED}[\p{L}\d][\p{L}\d'’.-]*\s+){1,4}?|(?:he|she|it|they|someone|somebody|something)\s+)${SIGNIN_M3_VERB}`, 'iu')
+// CU-932 (table r1b, OK'd by cu-researcher 13:45Z): in the determiner arm the head token keeps the closed-word guard; a later closed word
+// voids the subject only when it stands directly before the verb group and not right after a preposition - then it is the verb
+// group's own subject ('Select the device you are trying to sign in with.') or a body joined to its title ('Choose a profile Who
+// wants ...'). A closed word in a prepositional post-modifier ('A device near you is trying to sign in ...', 'A printer across
+// from you ...', the whole closed class of English prepositions) or opening a contact relative clause ('The phone no one recognises
+// is asking to join ...') keeps the real subject.
+const SIGNIN_TOKEN = String.raw`[\p{L}\d][\p{L}\d'’.-]*`
+const SIGNIN_PREPOSITIONS = 'about|above|across|after|against|along|alongside|amid|amidst|among|amongst|around|as|at|atop|before|behind|below|beneath|beside|besides|between|beyond|by|despite|down|during|except|for|from|in|inside|into|like|near|of|off|on|onto|opposite|out|outside|over|past|per|round|since|than|through|throughout|till|to|toward|towards|under|underneath|unlike|until|up|upon|via|with|within|without'
+const SIGNIN_AFTER_PREPOSITION = String.raw`(?<=(?<![\p{L}\d'’])(?:${SIGNIN_PREPOSITIONS})\s+)`
+const SIGNIN_LATER_TOKEN = String.raw`(?:${SIGNIN_AFTER_PREPOSITION}|${SIGNIN_NOT_CLOSED}|(?!${SIGNIN_TOKEN}\s+${SIGNIN_M3_VERB}))${SIGNIN_TOKEN}\s+`
+// r1a pin (cu-researcher 12:38Z; rows r1b): a capitalized closed word right after a preposition begins a body joined to its title
+// ('Choose a profile for' | 'Who wants to sign in?'), so the subject stops at the preposition there.
+const SIGNIN_PREPOSITION_THEN_WORD = new RegExp(String.raw`(?<![\p{L}\d'’])(${SIGNIN_PREPOSITIONS})(\s+)([\p{L}\d]+)(?![\p{L}\d])`, 'giu')
+const SIGNIN_CLOSED_WORD = /^(?:who|what|which|whose|nobody|nothing|no|i|you|we)$/iu
+const signinJoinBoundary = (text) => text.replace(SIGNIN_PREPOSITION_THEN_WORD, (whole, preposition, space, word) => (/^\p{Lu}/u.test(word) && SIGNIN_CLOSED_WORD.test(word) ? `${preposition};${space}${word}` : whole))
+const SIGNIN_THIRD_PERSON = new RegExp(String.raw`(?<![\p{L}\d'’])(?:(?:a|an|the|this|that|your|my|our|their|his|her|its|another)\s+${SIGNIN_NOT_CLOSED}${SIGNIN_TOKEN}\s+(?:${SIGNIN_LATER_TOKEN}){0,3}?|(?:he|she|it|they|someone|somebody|something)\s+)${SIGNIN_M3_VERB}`, 'iu')
 const SIGNIN_NAMED_SUBJECT = new RegExp(String.raw`(?<![\p{L}\d'’])${SIGNIN_NOT_CLOSED}(?:\p{L}*\p{Ll}\p{Lu}[\p{L}\d]*|\p{Lu}\p{L}*\d[\p{L}\d]*|\p{Lu}[\p{L}\d]*(?:\s+${SIGNIN_NOT_CLOSED}[\p{Lu}\d][\p{L}\d]*){1,3})(?:\s+${SIGNIN_NOT_CLOSED}[\p{Lu}\d][\p{L}\d]*){0,3}\s+${SIGNIN_M3_VERB}`, 'u')
 // r1c (cu-researcher's TABLE CHANGE 06:36Z): one capitalized token is a name subject too ('Alex wants ...', 'Chrome is trying ...'),
 // outside a question and outside the closed interrogative / negative words (who / what / which, nobody / nothing / no one) and
@@ -2882,7 +2897,7 @@ const GRANT_FINISHED = /\b(?:blocked|expired|denied|declined|rejected|cancel+ed|
 // 'They're asking ...'); You / We / I stay out of every subject slot, so their contractions stay the person's own sign-in.
 function signinThirdPerson(text) {
   const t = text.replace(/(?<=[\p{L}\d])['’]s(?![\p{L}\d])/gu, ' is').replace(/(?<=[\p{L}\d])['’]re(?![\p{L}\d])/gu, ' are')
-  return SIGNIN_THIRD_PERSON.test(t) || SIGNIN_NAMED_SUBJECT.test(t) || (SIGNIN_NAMED_ONE.test(t) && !/\?\s*$/.test(t))
+  return SIGNIN_THIRD_PERSON.test(signinJoinBoundary(t)) || SIGNIN_NAMED_SUBJECT.test(t) || (SIGNIN_NAMED_ONE.test(t) && !/\?\s*$/.test(t))
 }
 function grantsDeviceAccess(text) {
   const t = String(text ?? '').trim()
