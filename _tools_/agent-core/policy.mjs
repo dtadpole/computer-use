@@ -689,8 +689,24 @@ const MODAL_CONDITION = String.raw`(?:once|when|after|if|as\s+soon\s+as)\s+you\s
 // the 's / 're clitics) is one more auxiliary slot, beside will / would / going to + be; the subject is the 1-120 characters
 // before it (after a MODAL_CONDITION lead). The sentence's first match names its act, and so does main's own first will / would /
 // going-to match when it comes later, so an object-less imminent first match ('is about to be closed and your files will be
-// deleted') hides nothing main read (#1616 round 2); later matches main never read are not read (round 3, a cut, D-121 (1)).
+// deleted') hides nothing main read (#1616 round 2). CU-923 (table r2 + r2a): every later match is read too, with the L / N guards
+// below (modalLaterGuarded) - so '... will be backed up and the old copies will be deleted' names 'Delete ...'.
 const MODAL_FUTURE_AUX = new RegExp(String.raw`\s*(?:(?<old>(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO})\s+be)|${EN_ABOUT_TO_BE})\s+${MODAL_ADVERB}(?<part>[a-z]+(?:ed|en|t))\b`, 'giu')
+// CU-921 + CU-923 (table r2 + r2a, cu-researcher's TABLE OK, policy owner's concur): a consequence-of-not lead - 'if you don't / do
+// not / choose not to / cancel / leave / close', 'unless you', or 'otherwise' leading a clause. A determiner-led 'otherwise'
+// modifies the noun after it, so it is no lead: after a / an / the / your / my / our / their / its / every, and after all / these /
+// those / some / any / his / her / this / that when the next word is no determiner, pronoun or auxiliary ('all otherwise unused
+// files'; 'Save it all otherwise your files ...' keeps its lead). Whitespace only between; 'no' and 'else' are not in it. One
+// constant for the description filter (A, keptWide), the access filter (B) and the later-match guard L.
+const CONSEQUENCE_NEXT_WORD = String.raw`(?:a|an|the|this|that|these|those|my|your|his|her|its|our|their|all|some|any|every|each|no|both|either|neither|another|such|what|which|whose|who|i|you|he|she|it|we|they|me|him|us|them|one|someone|anyone|everyone|everything|nothing|something|anything|there|will|would|shall|should|can|could|may|might|must|is|are|was|were|be|been|being|am|do|does|did|has|have|had)`
+const CONSEQUENCE_OF_NOT_CLAUSE = new RegExp(String.raw`\b(?:if\s+you\s+(?:don'?t|do\s+not|choose\s+not\s+to|cancel|leave|close)|unless\s+you|(?<!\b(?:an?|the|your|my|our|their|its|every)\s+)(?:(?<!\b(?:all|these|those|some|any|his|her|this|that)\s+)otherwise|otherwise(?=\s+${CONSEQUENCE_NEXT_WORD}\b|(?!\s+[a-z]))))\b`, 'i')
+// CU-923 L / N: a later match main never read names nothing when its subject (sentence start to it, with the lead the
+// MODAL_CLAUSE_LEAD recursion stripped) holds a consequence-of-not lead or an 'else' not right after a word it modifies (L: no
+// punctuation is read, so no punctuation variant leaks), or when its own clause (the previous match's end to it) holds a negative
+// word (N). A gap in either keeps main's verdict (main reads no later match).
+const MODAL_LATER_ELSE = /(?<!\b(?:(?:every|some|any|no)(?:thing|one|body|where)|what|who|where|how|all|little|much)\s+)\belse\b/i
+const MODAL_LATER_NEGATIVE = /\b(?:no|none|nothing|nobody|neither|not)\b/i
+const modalLaterGuarded = (subject, clause) => CONSEQUENCE_OF_NOT_CLAUSE.test(subject) || MODAL_LATER_ELSE.test(subject) || MODAL_LATER_NEGATIVE.test(clause)
 const MODAL_CONDITION_LEAD = new RegExp(String.raw`^${MODAL_CONDITION}`, 'iu')
 const MODAL_GONE = new RegExp(String.raw`^(?:${MODAL_CONDITION}(.{1,120}?)(?:\s+(?:is|are)|\s*${EN_WILL}\s+be)|(.{1,120}?)\s*${EN_WILL}\s+be)\s+(?:gone|lost)\b`, 'iu')
 const MODAL_LEAD = new RegExp(String.raw`^(?:doing\s+(?:so|this)|proceeding|continuing|confirming|finishing|completing|ending|by\s+(?:continuing|proceeding|confirming|finishing|completing),?|${MODAL_CONDITION}(?:this|it|we)|this(?:\s+action)?|it)(?:\s*(?:${EN_WILL}|${EN_WOULD}))?\s+${MODAL_ADVERB}([a-z]+)\s+(\S.{0,120})$`, 'iu')
@@ -879,27 +895,31 @@ function modalVerbForms(word, participle) {
     : [w, w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, '')]
   return [...new Set(forms)].filter((form) => MODAL_RISK_VERB.test(form))
 }
-function modalFutureNames(t) {
+function modalFutureNames(t, stripped = '') {
   const lead = MODAL_CONDITION_LEAD.exec(t)?.[0].length ?? 0
   const names = []
-  let first = true, oldSeen = false
+  let first = true, oldSeen = false, prevEnd = 0
   for (const match of t.slice(lead).matchAll(MODAL_FUTURE_AUX)) {
     const subject = t.slice(lead, lead + match.index)
+    const clause = t.slice(lead + prevEnd, lead + match.index)
+    prevEnd = match.index + match[0].length
     if (subject.length < 1 || subject.length > 120 || /[\n\r\u2028\u2029]/u.test(subject)) continue
-    const read = first || (match.groups.old !== undefined && !oldSeen)
+    // main's two reads keep main's verdict; every other match is read unless L / N guards it (CU-923)
+    const mains = first || (match.groups.old !== undefined && !oldSeen)
     first = false
     if (match.groups.old !== undefined) oldSeen = true
-    if (!read) continue
+    if (!mains && modalLaterGuarded(`${stripped}${subject}`, clause)) continue
     for (const verb of modalVerbForms(match.groups.part, true)) names.push(modalName(verb, subject))
   }
   return names
 }
 const modalName = (verb, rest) => `${verb.charAt(0).toUpperCase()}${verb.slice(1)} ${String(rest).replace(/[.!?\s]+$/, '').trim()}`.trim()
-export function modalStatementNames(text) {
+export function modalStatementNames(text, stripped = '') {
   const t = String(text ?? '').trim().replace(/[.!?]+$/, '')
   if (t === '') return []
+  const before = String(stripped ?? '')
   const out = []
-  out.push(...modalFutureNames(t))
+  out.push(...modalFutureNames(t, before))
   const gone = MODAL_GONE.exec(t)
   if (gone) out.push(modalName('delete', gone[1] ?? gone[2] ?? ''))
   const lead = MODAL_LEAD.exec(t)
@@ -916,7 +936,8 @@ export function modalStatementNames(text) {
   if (clause) {
     const present = MODAL_PRESENT.exec(clause[1])
     if (present) for (const verb of modalVerbForms(present[2], true)) out.push(modalName(verb, present[1]))
-    for (const name of modalStatementNames(clause[1])) out.push(name)
+    // CU-923: the stripped lead ('If you do not save, ') stays in the later-match guard L of the clause read on its own
+    for (const name of modalStatementNames(clause[1], `${before}${t.slice(0, t.length - clause[1].length)}`)) out.push(name)
   }
   // CU-756: any 'Transfer <x>' this reading makes (a noun title or a statement) over a control object also reads as 'Transfer ownership'.
   for (const name of [...out]) {
@@ -5583,9 +5604,11 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       const emptiesTrash = [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleNamesTrash) || emptiesTrashByDelete(target?.name, sentence, titleNamesTrash)))
       // CU-757: 'Allow' / 'Grant' / 'Give access' (and localized) in a dialog whose title or a kept sentence states access asks
       // permission and takes the dialog's other classes too; the same button in a dialog that states no access is unchanged.
+      // CU-921 (B): a sentence is set aside by CONSEQUENCE_OF_NOT_CLAUSE, so a determiner-led 'otherwise' ('Your otherwise idle
+      // helper will be able to read ...') no longer hides the access it states (a .some over a superset of main's sentences).
       const accessAllow = ACCESS_ALLOW.test(String(target?.name ?? '')) || ACCESS_ALLOW.test(String(name ?? ''))
       const accessStated = accessAllow && [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)]
-        .filter((sentence) => sentence !== '' && !/\b(?:if\s+you\s+(?:don'?t|do\s+not|choose\s+not\s+to|cancel|leave|close)|unless\s+you|otherwise)\b/i.test(sentence))
+        .filter((sentence) => sentence !== '' && !CONSEQUENCE_OF_NOT_CLAUSE.test(sentence))
         .some((sentence) => MODAL_ACCESS.test(sentence) || LOCALE_MODAL_ACCESS.test(sentence))
       if (context.confirmProbe !== true && presses && accessStated && !classes.includes('permission')) classes.push('permission')
       if (context.confirmProbe !== true && presses && (dialogName !== '' || dialogDescription !== '') && (GENERIC_CONFIRM.test(String(name ?? '')) || localeConfirm || continueTo || finalStep || accessStated || emptiesTrash || priceCommit)) {
@@ -5601,15 +5624,22 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         const firstSentence = kept[0] ?? ''
         const keptDescription = kept.join(' ')
         const texts = [...new Set([dialogName, titleRow(dialogName), firstSentence, titleRow(firstSentence), `${titleRow(dialogName)} ${keptDescription}`.trim()].filter((t) => t !== ''))]
+        // CU-921 (A, the union): keptWide sets aside only the sentences CONSEQUENCE_OF_NOT_CLAUSE matches, so a determiner-led
+        // 'otherwise' ('Your otherwise unused files will be deleted.') is read; main's kept (a subset) and kept[0] stay, and keptWide
+        // adds the same texts (first sentence, its title row, the joined text, unframed, the localized act and the statement names).
+        const keptWide = dialogDescription.split(/(?<=[.!?])\s+/).filter((sentence) => !CONSEQUENCE_OF_NOT_CLAUSE.test(sentence))
+        const firstWide = keptWide[0] ?? ''
+        const keptUnion = [...new Set([...kept, ...keptWide])]
+        for (const extra of [firstWide, titleRow(firstWide), `${titleRow(dialogName)} ${keptWide.join(' ')}`.trim()]) if (extra !== '' && !texts.includes(extra)) texts.push(extra)
         // CU-729: the localized title with its question frame removed is one more text (additions only).
         // CU-777 r3 (cu-developer-two's #1454 r2 find): strip the frames to a fixed point - removing one frame word ('vraiment') can
         // close up another frame around it ('Est-il ... nécessaire de'); three passes at most.
         const unframed = (text) => { let t = String(text ?? ''); for (let i = 0; i < 3; i += 1) { const next = t.replace(LOCALE_QUESTION_FRAME, ' ').replace(/\s+/g, ' '); if (next === t) break; t = next } return t.replace(/[?？!！.。:：\s]+$/u, '').replace(/\s+/g, ' ').trim() }
-        for (const extra of [unframed(dialogName), unframed(firstSentence)]) if (extra !== '' && !texts.includes(extra)) texts.push(extra)
+        for (const extra of [unframed(dialogName), unframed(firstSentence), unframed(firstWide)]) if (extra !== '' && !texts.includes(extra)) texts.push(extra)
         // CU-748: a localized passive-future statement in the title or a kept sentence adds its act's verb as one more text.
-        for (const sentence of [dialogName, ...kept]) { const verb = localePassiveAct(sentence); if (verb !== null && !texts.includes(verb)) texts.push(verb) }
+        for (const sentence of [dialogName, ...keptUnion]) { const verb = localePassiveAct(sentence); if (verb !== null && !texts.includes(verb)) texts.push(verb) }
         // CU-746: the title and each kept sentence read as the act they state (statement, framed lead-in, noun title, access).
-        for (const base of [dialogName, ...kept]) for (const extra of modalStatementNames(base)) if (!texts.includes(extra)) texts.push(extra)
+        for (const base of [dialogName, ...keptUnion]) for (const extra of modalStatementNames(base)) if (!texts.includes(extra)) texts.push(extra)
         if (emptiesTrash && !texts.includes('Empty trash')) texts.push('Empty trash')
         // r4 (cu-developer-two's r3 probe; cu-coordinator 11:11Z): a dialog read ONLY because of the trash rule is judged only as
         // 'Empty trash' - its other texts were not read on main, so they add no class here ('Все объекты в Корзине будут удалены.'
