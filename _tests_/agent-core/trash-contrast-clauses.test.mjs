@@ -14,7 +14,7 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // (es pero / sino, tr ama ..., the sentence adverbs after ',' or ';', tr contrastive 'ise') is read as a sentence of its own. A
 // negated or past second clause, a restore verb and a non-emptying button stay free. Round 2c (D-121 (1)) cut the en / de / it / pt /
 // nl arms, whose cut clauses over-asked when a word no negation list holds negated them; round 2d cut fr 'mais', which also cut
-// Portuguese 'mais' ('more') (CU-890, CU-920).
+// Portuguese 'mais' ('more'). CU-920 + CU-890 restore those arms with per-language negators (trash-contrast-arms.test.mjs).
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-892-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -29,7 +29,7 @@ const onDesktop = (name, dialogName, description) => desktop.classify(click, { f
 const asks = (rows) => { for (const [n, t, d] of rows) { assert.ok(classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
 const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
 
-test('CU-890 cut (#1615 round 2c, D-121 (1)): en has no contrast arm - a cut clause negated by a negative pronoun stays free, as on main', () => {
+test('CU-890 (#1615 round 2c rows): an en cut clause negated by a negative pronoun stays free, as on main', () => {
   free([
     // asked at 00c45d10a, free on main; the sentence states no pending delete (cu-coordinator's grade 16:43Z)
     ['Empty', 'Trash', 'The app will not delete the folders, but nothing in the Trash will be deleted.'],
@@ -111,7 +111,7 @@ test('#1615 round 2 (cu-verifier\'s classes, r1d): no cut right after a negator;
   ])
 })
 
-test('#1615 round 2c (D-121 (1) cut): de / it / pt / nl have no contrast arm - a clause negated by a word no list holds stays free, as on main (CU-920)', () => {
+test('#1615 round 2c rows: a de / it / pt / nl cut clause negated by its language\'s list stays free, as on main (CU-920)', () => {
   free([
     // cu-developer-two's F1 and its twins (free on main, asked at 00c45d10a)
     ['Leeren', 'Papierkorb', 'Die Ordner werden nicht gelöscht, aber ebenso wenig werden die Objekte gelöscht.'],
@@ -126,7 +126,7 @@ test('#1615 round 2c (D-121 (1) cut): de / it / pt / nl have no contrast arm - a
   ])
 })
 
-test('#1615 round 2d (the last cut): fr \'mais\' cuts nothing, so Portuguese \'mais\' (more) after a negator stays free, as on main', () => {
+test('#1615 round 2d rows: Portuguese \'mais\' (more) after a negator is no fr \'mais\' and stays free, as on main', () => {
   free([
     // cu-verifier's NOT OK at cb36b8f1e (18:25Z): asked there, free on main
     ['Esvaziar', 'Lixeira', 'O app não excluirá as pastas agora, nem mais tarde excluirá os itens da lixeira.'],

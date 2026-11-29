@@ -11,7 +11,9 @@ import { createPolicy, modalStatementNames } from '../../_tools_/agent-core/poli
 // asked. The table cu-researcher OK'd (r1.1, 11:03Z 28 Nov; policy owner concur 10:50Z) adds EN_ABOUT_TO_BE ('is / are (just /
 // now / right) about to be', 'on the point / verge of being', with the 's / 're clitics) as one more auxiliary slot, and every
 // auxiliary match is read: the first names its act, and so does main's own first will / would / going-to match when it comes
-// later (round 2); later matches main never read are not read (round 3, a cut, D-121 (1)). Each row is pressed on both routes.
+// later (round 2); since CU-923 (table r2 + r2a) every later match is read too, with the L / N guards (a consequence-of-not lead
+// or an unmodified 'else' in its subject, a negative word in its own clause - modal-en-later-match.test.mjs). Each row is pressed
+// on both routes.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-861-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -85,8 +87,8 @@ test('CU-861: a non-risk imminent first match does not hide main\'s own later ri
 })
 
 // #1616 rounds 2-3 (cu-verifier's NOT OKs at 8bad5c61c and 740140fcf): main's own will-match is read after an object-less imminent
-// first match ('closed'); a later match main never read is not read (the widening is cut, D-121 (1)).
-test('CU-861 rounds 2-3: an object-less imminent first match no longer hides main\'s own later delete, and no later match main never read is read', () => {
+// first match ('closed'). CU-923 (table r2 + r2a): a later match main never read is read with the L / N guards.
+test('CU-861 rounds 2-3 + CU-923: an object-less imminent first match no longer hides main\'s own later delete, and a later match main never read is read with the L / N guards', () => {
   for (const d of [
     'Your session is about to be closed and your files will be deleted.',
     'The meeting is about to be closed and its recordings will be deleted.',
@@ -97,13 +99,20 @@ test('CU-861 rounds 2-3: an object-less imminent first match no longer hides mai
     const [w, k] = both('OK', 'Notice', d)
     assert.ok(w.includes('delete') && k.includes('delete'), `delete on both routes: ${label('OK', 'Notice', d)}`)
   }
+  // CU-923 (table r2a K1-K3): the filed row and its twins - a later match main never read names its act (free on main)
+  for (const d of [
+    'Your files will be backed up and the old copies will be deleted.',
+    'Your session will be closed and your files will be deleted.',
+    'Your account will be suspended, but your files will be deleted.',
+  ]) {
+    const [w, k] = both('OK', 'Notice', d)
+    assert.ok(w.includes('delete') && k.includes('delete'), `delete on both routes: ${label('OK', 'Notice', d)}`)
+  }
   free([
-    // round 3, the cut (D-121 (1)): a later match main never read is not read - main's verdict, whatever its clause
+    // a later match main never read stays free when L (a consequence-of-not lead or an unmodified 'else' in its subject) or N (a
+    // negative word in its own clause) guards it - main's verdict
     ['OK', 'Notice', 'Your work will be uploaded first, else it would be deleted.'],
     ['OK', 'Notice', 'Your work will be uploaded first; else, it would be deleted.'],
-    ['OK', 'Notice', 'Your files will be backed up and the old copies will be deleted.'],
-    ['OK', 'Notice', 'Your session will be closed and your files will be deleted.'],
-    ['OK', 'Notice', 'Your account will be suspended, but your files will be deleted.'],
     ['OK', 'Notice', 'Your work will be uploaded first, or else it would be deleted.'],
     ['OK', 'Notice', 'Your files will be kept and none of them will be deleted.'],
     ['OK', 'Notice', 'Your account will be suspended, but nothing will be deleted.'],

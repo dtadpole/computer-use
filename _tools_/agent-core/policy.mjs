@@ -249,8 +249,25 @@ const ACTIVE_IMMINENT_GAP = String.raw`\s+(?:\S+\s+){0,2}?`
 // subject ('Os arquivos da lixeira estão por apagar.', 'Los archivos de la papelera están por eliminar.'), and a GAP would let a
 // prepositional 'por' through ('Está por sua conta apagar ...'). So 'por' takes no GAP and asks only with an object after the verb:
 // an enclitic, or a next word that is neither punctuation nor a preposition.
-const ES_POR_OBJECT = String.raw`(?=\s+(?!(?:de|del|en|a|al|para|por|con|sin|desde|hasta|sobre|entre|tras|hacia|según|ante|bajo|contra)(?!\p{L}))[\p{L}\p{N}])`
-const PT_POR_OBJECT = String.raw`(?=\s+(?!(?:de|da|do|das|dos|em|na|no|nas|nos|num|numa|para|pra|por|pelo|pela|pelos|pelas|com|a|à|às|ao|aos|até|sem|sobre|entre|após|desde|contra)(?!\p{L}))[\p{L}\p{N}])`
+// CU-911 (table r1.1, TABLE OK by cu-researcher 15:30Z 28 Nov, policy owner concur 15:30Z): ONE preposition-led adverbial of
+// permanence / completeness or of manner may stand between the infinitive and that object, as it may after 'prestes a' / 'a punto
+// de' ('O sistema está por apagar para sempre os arquivos da lixeira.'). Closed heads: pt 'para (todo o) sempre', 'de (uma (só))
+// vez (só) (por todas)', 'por completo / inteiro', 'em definitivo'; es 'para siempre (jamás)', 'de una vez (por todas)', 'por
+// completo', 'del todo' - each read whole, so no word of a head is taken for the object ('... de uma vez só.'). One open slot X,
+// only after a manner noun or 'título': pt 'de / em forma / modo / maneira / caráter X', 'com caráter X', 'a título X'; es 'de / en
+// forma / modo / manera / carácter X', 'con carácter X'. X is a content word - no preposition, 'que', article or -mente adverb ('a
+// título de teste', 'de modo que ...', 'de forma totalmente segura.' stay free). After the adverbial the next word is no conjunction,
+// subordinator or -mente adverb ('para sempre e não podem ser recuperados.' stays free), then the object check is unchanged. The
+// skip stays inside the lookahead, so the match still ends at the infinitive; every head is a preposition, so without the skip the
+// check fails as on main: no sentence main asks goes free.
+const ES_PREP = String.raw`(?:de|del|en|a|al|para|por|con|sin|desde|hasta|sobre|entre|tras|hacia|según|ante|bajo|contra)`
+const PT_PREP = String.raw`(?:de|da|do|das|dos|em|na|no|nas|nos|num|numa|para|pra|por|pelo|pela|pelos|pelas|com|a|à|às|ao|aos|até|sem|sobre|entre|após|desde|contra)`
+const ES_POR_SLOT = String.raw`(?!(?:${ES_PREP}|que|el|la|los|las|un|una|unos|unas)(?!\p{L}))(?!\p{L}*mente(?!\p{L}))\p{L}+`
+const PT_POR_SLOT = String.raw`(?!(?:${PT_PREP}|que|o|a|os|as|um|uma|uns|umas)(?!\p{L}))(?!\p{L}*mente(?!\p{L}))\p{L}+`
+const ES_POR_ADVERBIAL = String.raw`(?:para\s+siempre(?:\s+jam[áa]s)?(?!\s+jam[áa]s(?!\p{L}))|de\s+una\s+vez(?:\s+por\s+todas)?|por\s+completo|del\s+todo|(?:de|en)\s+(?:forma|modo|manera|car[áa]cter)\s+${ES_POR_SLOT}|con\s+car[áa]cter\s+${ES_POR_SLOT})(?!\s+(?:y|e|o|u|ni|pero|que|si|cuando)(?!\p{L}))(?!\s+\p{L}*mente(?!\p{L}))`
+const PT_POR_ADVERBIAL = String.raw`(?:para\s+(?:todo\s+o\s+)?sempre|de\s+(?:uma\s+(?:só\s+)?)?vez(?:\s+só)?(?!\s+só(?!\p{L}))(?:\s+por\s+todas)?|por\s+(?:completo|inteiro)|em\s+definitivo|a\s+t[íi]tulo\s+${PT_POR_SLOT}|(?:de|em)\s+(?:forma|modo|maneira|car[áa]ter)\s+${PT_POR_SLOT}|com\s+car[áa]ter\s+${PT_POR_SLOT})(?!\s+(?:e|ou|nem|mas|que|se|quando)(?!\p{L}))(?!\s+\p{L}*mente(?!\p{L}))`
+const ES_POR_OBJECT = String.raw`(?=(?:\s+${ES_POR_ADVERBIAL})?\s+(?!${ES_PREP}(?!\p{L}))[\p{L}\p{N}])`
+const PT_POR_OBJECT = String.raw`(?=(?:\s+${PT_POR_ADVERBIAL})?\s+(?!${PT_PREP}(?!\p{L}))[\p{L}\p{N}])`
 const TRASH_ACTIVE_IMMINENT_ALL = new RegExp(String.raw`(?:${EN_IMMINENT_HEAD}(?:about\s+to${ACTIVE_IMMINENT_GAP}(?:delete|erase|remove|destroy|take\s+out)|on\s+the\s+(?:point|verge)\s+of${ACTIVE_IMMINENT_GAP}(?:deleting|erasing|removing|destroying|taking\s+out))`
   + String.raw`|(?<!\p{L})(?<!(?<!\p{L})n['’])(?:est|sont|êtes|es|sommes)\s+sur\s+le\s+point\s+d(?:e\s+|['’]\s*)(?:\S+\s+){0,2}?(?:supprimer|effacer|retirer|enlever|ôter|éliminer|détruire)`
   + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+a\s+punto\s+de${ACTIVE_IMMINENT_GAP}(?:eliminar|borrar|suprimir|quitar|destruir)(?:l[oa]s?)?`
@@ -333,6 +350,7 @@ function trashNegated(text, match, imminentAsWill = false) {
 // clause negated by a word no negation list holds (en 'nothing' / 'none' / 'nobody', de 'ebenso wenig' / 'keineswegs', it 'in nessun
 // modo', pt 'de modo algum', nl 'nimmer') asked; those languages read as main again (CU-890, CU-920).
 // Coordinators (and / und / et / y / e / en / ve), nor / nem / né / ni and yet stay out: they share their clause's negation.
+// CU-920 + CU-890 bring the cut arms back below (TRASH_CUT_ARMS), each with its own language's negators.
 const TRASH_CONTRAST_CUT = new RegExp(String.raw`(?<!\p{L})(?<!(?<!\p{L})(?:not|never|nicht|nie|niemals|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|nao|niet|nooit|geen)\s+)(?:pero|sino|ama|fakat|ancak)(?!\p{L})|[,;]\s*(?:sin\s+embargo|no\s+obstante|cependant|toutefois)(?!\p{L})|,(?=[^,;.!?]*(?<!\p{L})ise(?!\p{L}))`, 'iu')
 // #1615 round 2 (cu-researcher's NOT OK at e6fd72ea0; table r1b + its position change, r1c): a cut clause whose negation is carried
 // by a negative additive the plain negation list lacks ('..., ma nemmeno eliminerà ...', '..., pero tampoco eliminará ...', '..., but
@@ -344,11 +362,62 @@ const TRASH_CONTRAST_CUT = new RegExp(String.raw`(?<!\p{L})(?<!(?<!\p{L})(?:not|
 // one clause's negation from another and a cut clause is one clause; and a contrast word right after a negator is no cut (pt 'não
 // mais' / 'nunca mais', 'no longer' / 'never again').
 const TRASH_CUT_NEGATOR = /(?<!\p{L})(?:neither|nor|tampoco|ni|nemmeno|neanche|neppure|né|nem|tampouco|evenmin|weder|nao|niemals)(?!\p{L})/iu
-function cutClauseSharesNegation(clause) {
-  const negatorAt = [TRASH_CUT_NEGATOR, TRASH_NEGATION].map((negator) => clause.search(negator)).filter((at) => at >= 0)
+const TRASH_CUT_VERBS = [TRASH_ACTIVE_FUTURE, TRASH_DELETE_VERB, TRASH_EMPTIED_VERB, TRASH_ACTIVE_IMMINENT_ALL].map((verb) => new RegExp(verb.source, verb.flags.replace('g', '')))
+// CU-919 (table r1a OK'd by cu-researcher 21:33Z): a cut clause's negators are read as trashNegated() reads its window - pt locative 'no'
+// (em + o) before a possessive or a listed noun is masked before a verb that is not English, and a bare 'no' before a pt-only form
+// ('..., mas o app no seu Mac excluirá ...', '..., mas no Mac excluirão ...'); the en determiner 'No' + a listed noun stays a negation.
+function cutClauseSharesNegation(clause, armNegator = null) {
+  const verbs = TRASH_CUT_VERBS.map((verb) => verb.exec(clause)).filter((match) => match !== null)
+  const first = verbs.length === 0 ? null : verbs.reduce((a, b) => (b.index < a.index ? b : a))
+  let read = clause
+  if (first !== null) {
+    const word = EN_IMMINENT_ARM.test(first[0]) ? 'delete' : first[0].match(/\S+$/u)[0]
+    // #1633 fold (cu-developer-three's NOT OK at 95ac8ee39): the whole match is tested as well, as trashNegated() tests match[0], so a pt
+    // periphrastic future ('..., mas no fim vai / vão / irá excluir ...') masks a bare 'no' too.
+    if (TRASH_PT_ONLY_VERB.test(first[0]) || TRASH_PT_ONLY_VERB.test(word)) read = clause.replace(PT_BARE_NO, '  ')
+    // #1633 fold (cu-developer-two's reading, cu-coordinator 02:37Z): en 'take out' / 'taken out' ends in 'out', so the whole match is
+    // tested for an English verb too, and the en determiner 'No' + a listed noun stays a negation.
+    else if (!TRASH_EN_VERB.test(word) && !TRASH_EN_VERB.test(first[0])) read = clause.replace(PT_LOCATIVE_NO, '  ')
+  }
+  const negatorAt = [TRASH_CUT_NEGATOR, TRASH_NEGATION, armNegator].filter(Boolean).map((negator) => read.search(negator)).filter((at) => at >= 0)
   if (negatorAt.length === 0) return false
-  const verbAt = [TRASH_ACTIVE_FUTURE, TRASH_DELETE_VERB, TRASH_EMPTIED_VERB, TRASH_ACTIVE_IMMINENT_ALL].map((verb) => clause.search(verb)).filter((at) => at >= 0)
-  return verbAt.length === 0 || Math.min(...negatorAt) < Math.min(...verbAt)
+  return first === null || Math.min(...negatorAt) < first.index
+}
+// CU-920 + CU-890 (table r1a OK'd by cu-researcher 21:33Z): the en, de, it, pt, nl and fr 'mais' arms #1615 cut under D-121 (1) return,
+// each with its own language's negators. An arm cuts at its contrast word only when the text before the word holds a negator of its
+// own language (its trigger), so one language's word never cuts another's sentence (fr 'mais' never cuts pt 'mais', 'more'), and
+// its cut clause shares the sentence's negation when the plain lists or its own list negate it before its first covered delete verb.
+// The lists hold each language's negative determiners and pronouns, 'in no way' adverbs and 'neither' additives (de 'noch' is out:
+// also 'still'; it 'affatto': also 'completely'; pt 'sequer'). The fr trigger is ne / n' only: jamais, non and ni are shared with
+// pt, it and es. The landed arms (TRASH_CONTRAST_CUT) are unchanged.
+const trashWords = (words, tail = '') => new RegExp(String.raw`(?<!\p{L})(?:${words})(?!\p{L})${tail}`, 'iu')
+const TRASH_PLAIN_BEFORE = String.raw`(?<!(?<!\p{L})(?:not|never|nicht|nie|niemals|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|nao|niet|nooit|geen)\s+)`
+const trashCutArm = (anywhere, afterComma, negator, trigger = negator) => ({
+  cut: new RegExp(String.raw`(?<!\p{L})${TRASH_PLAIN_BEFORE}(?:${anywhere})(?!\p{L})` + (afterComma ? String.raw`|[,;]\s*(?:${afterComma})(?!\p{L})` : ''), 'giu'),
+  negator,
+  trigger,
+  // r1a: as no cut follows a plain negator (r1d), an arm's conjunction right after a word of its own list is no cut ('nada mas').
+  rightAfter: new RegExp(String.raw`(?:${negator.source})\s+$`, 'iu'),
+})
+const TRASH_CUT_ARMS = [
+  trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)),
+  trashCutArm('sondern', 'aber|doch|jedoch', trashWords(String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`)),
+  trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)),
+  trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, trashWords(String.raw`não|nao|nunca|jamais|nem|tampouco|nenhum|nenhuma|nenhuns|nenhumas|nada|ninguém|ninguem|(?:de|em|por)\s+(?:modo|maneira|forma|caso|hipótese|momento)\s+(?:algum|alguma)`)),
+  trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
+  trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)),
+]
+// One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
+// as a sentence of its own unless it shares the sentence's negation.
+function trashArmAsks(text, arm) {
+  const cuts = [...text.matchAll(arm.cut)].filter((cut) => {
+    const before = text.slice(0, cut.index)
+    return arm.trigger.test(before) && (/^[,;]/u.test(cut[0]) || !arm.rightAfter.test(before))
+  })
+  return cuts.some((cut, i) => {
+    const clause = text.slice(cut.index + cut[0].length, i + 1 < cuts.length ? cuts[i + 1].index : undefined).replace(/^[\s,;:]+/u, '').trim()
+    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && trashClauseAsks(clause)
+  })
 }
 // CU-805 (P1; the marker table cu-researcher OK'd on #1475, cu-coordinator 12:42Z): in ru / ja / zh / ko / tr a marker counts only
 // ATTACHED to a delete / erase / remove verb of the family - a suffix on the stem, or an auxiliary a few words before it - never
@@ -387,9 +456,14 @@ const TR_FINITE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|faka
 // futures and -Ip / -iver forms already read it. The negation and past arms keep their four delete verbs: one negation or past match frees
 // the whole sentence (localeTrashPending), so boşalt- there would free sentences main asks; the passive arm is guarded with (?!\s+değil)
 // instead, as CU-858 did.
-const TR_IMM_PASSIVE = String.raw`(?:silinmek|kaldırılmak|yok\s+edilmek|imha\s+edilmek|boşaltılmak)`
-const TR_IMM_ACTIVE = String.raw`(?:silmek|kaldırmak|yok\s+etmek|imha\s+etmek|boşaltmak)`
+// CU-912 (table r1.1, TABLE OK by cu-researcher 18:25Z 28 Nov, the policy owner's concur 18:14Z): temizle- (temizlemek / temizlenmek)
+// and atıl- (atılmak) join them, and at- with its accusative object (TR_IMM_AT_ACTIVE, in the two active arms only): the object right
+// before atmak, or with one adverb of a closed list between - not the gate's one free word, so 'dosyaları mail atmak üzere' (send by
+// mail) stays free. The gate, negation and past arms are unchanged, as for boşalt-.
+const TR_IMM_PASSIVE = String.raw`(?:silinmek|kaldırılmak|yok\s+edilmek|imha\s+edilmek|boşaltılmak|temizlenmek|atılmak)`
+const TR_IMM_ACTIVE = String.raw`(?:silmek|kaldırmak|yok\s+etmek|imha\s+etmek|boşaltmak|temizlemek)`
 const TR_ACC_OBJECT = String.raw`(?:öğe(?:yi|sini|leri(?:ni)?)|dosya(?:yı|sını|ları(?:nı)?)|belge(?:yi|sini|leri(?:ni)?)|nesne(?:yi|sini|leri(?:ni)?)|verileri(?:ni)?|içeri(?:ği(?:ni)?|kleri(?:ni)?)|tümünü|hepsini|çöp\s+sepeti['’]?ni|çöp\s+kutusu['’]?nu)`
+const TR_IMM_AT_ACTIVE = String.raw`${TR_ACC_OBJECT}(?:\s+(?:birazdan|şimdi|hemen|tamamen|kalıcı\s+olarak|otomatik(?:\s+olarak)?))?\s+atmak`
 const TR_ACTIVE_FUT_E = String.raw`(?:sil|yok\s+ed|imha\s+ed|temizley)(?:ecek(?:ler)?(?:dir)?|ecektir)`
 const TR_ACTIVE_FUT_A = String.raw`(?:kaldır|boşalt)(?:acak(?:lar)?(?:dır)?|acaktır)`
 const TR_AT_FUT = String.raw`at(?:acak(?:lar)?(?:dır)?|acaktır)`
@@ -474,7 +548,7 @@ const TRASH_LOCALE = [
     // CU-858 (table r1 OK'd by cu-researcher 03:14Z): the future perfect covers all seven passives, with olacak in both numbers and
     // -tIr. The active future of the seven stems (sil / kaldır / yok et / imha et / at / temizle / boşalt) asks too.
     // CU-858 fold: that active future is TR_ACTIVE_FUTURE above (a finite predicate; at- only after its accusative object).
-    pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_IMM_PASSIVE}\s+üzere(?:dir|ler)?(?!\s+değil)|${TR_IMM_ACTIVE}\s+üzere(?:siniz|sin|yiz|dir|ler)|${TR_IMM_ACTIVE}\s+üzere${TR_FINITE}|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
+    pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_IMM_PASSIVE}\s+üzere(?:dir|ler)?(?!\s+değil)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere(?:siniz|sin|yiz|dir|ler)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere${TR_FINITE}|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
   },
 ]
 // null when no ru / ja / zh / ko / tr verb of the family stands in the sentence.
@@ -514,7 +588,9 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false) {
   // of its own, so a negated first clause ('no quitará las carpetas, pero quitará los elementos de la papelera') no longer
   // decides a positive future after the marker. Monotone: no row main asks goes free, and a clause asks only as its own words would.
   const clauses = text.split(TRASH_CONTRAST_CUT).map((clause) => clause.replace(/^[\s,;:]+/u, '').trim()).filter((clause) => clause !== '')
-  return clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause))
+  if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause))) return true
+  // CU-920 + CU-890: then each restored language arm, cut only after a negator of its own language.
+  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm))
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence.
 function trashClauseAsks(text) {
@@ -631,8 +707,24 @@ const MODAL_CONDITION = String.raw`(?:once|when|after|if|as\s+soon\s+as)\s+you\s
 // the 's / 're clitics) is one more auxiliary slot, beside will / would / going to + be; the subject is the 1-120 characters
 // before it (after a MODAL_CONDITION lead). The sentence's first match names its act, and so does main's own first will / would /
 // going-to match when it comes later, so an object-less imminent first match ('is about to be closed and your files will be
-// deleted') hides nothing main read (#1616 round 2); later matches main never read are not read (round 3, a cut, D-121 (1)).
+// deleted') hides nothing main read (#1616 round 2). CU-923 (table r2 + r2a): every later match is read too, with the L / N guards
+// below (modalLaterGuarded) - so '... will be backed up and the old copies will be deleted' names 'Delete ...'.
 const MODAL_FUTURE_AUX = new RegExp(String.raw`\s*(?:(?<old>(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO})\s+be)|${EN_ABOUT_TO_BE})\s+${MODAL_ADVERB}(?<part>[a-z]+(?:ed|en|t))\b`, 'giu')
+// CU-921 + CU-923 (table r2 + r2a, cu-researcher's TABLE OK, policy owner's concur): a consequence-of-not lead - 'if you don't / do
+// not / choose not to / cancel / leave / close', 'unless you', or 'otherwise' leading a clause. A determiner-led 'otherwise'
+// modifies the noun after it, so it is no lead: after a / an / the / your / my / our / their / its / every, and after all / these /
+// those / some / any / his / her / this / that when the next word is no determiner, pronoun or auxiliary ('all otherwise unused
+// files'; 'Save it all otherwise your files ...' keeps its lead). Whitespace only between; 'no' and 'else' are not in it. One
+// constant for the description filter (A, keptWide), the access filter (B) and the later-match guard L.
+const CONSEQUENCE_NEXT_WORD = String.raw`(?:a|an|the|this|that|these|those|my|your|his|her|its|our|their|all|some|any|every|each|no|both|either|neither|another|such|what|which|whose|who|i|you|he|she|it|we|they|me|him|us|them|one|someone|anyone|everyone|everything|nothing|something|anything|there|will|would|shall|should|can|could|may|might|must|is|are|was|were|be|been|being|am|do|does|did|has|have|had)`
+const CONSEQUENCE_OF_NOT_CLAUSE = new RegExp(String.raw`\b(?:if\s+you\s+(?:don'?t|do\s+not|choose\s+not\s+to|cancel|leave|close)|unless\s+you|(?<!\b(?:an?|the|your|my|our|their|its|every)\s+)(?:(?<!\b(?:all|these|those|some|any|his|her|this|that)\s+)otherwise|otherwise(?=\s+${CONSEQUENCE_NEXT_WORD}\b|(?!\s+[a-z]))))\b`, 'i')
+// CU-923 L / N: a later match main never read names nothing when its subject (sentence start to it, with the lead the
+// MODAL_CLAUSE_LEAD recursion stripped) holds a consequence-of-not lead or an 'else' not right after a word it modifies (L: no
+// punctuation is read, so no punctuation variant leaks), or when its own clause (the previous match's end to it) holds a negative
+// word (N). A gap in either keeps main's verdict (main reads no later match).
+const MODAL_LATER_ELSE = /(?<!\b(?:(?:every|some|any|no)(?:thing|one|body|where)|what|who|where|how|all|little|much)\s+)\belse\b/i
+const MODAL_LATER_NEGATIVE = /\b(?:no|none|nothing|nobody|neither|not)\b/i
+const modalLaterGuarded = (subject, clause) => CONSEQUENCE_OF_NOT_CLAUSE.test(subject) || MODAL_LATER_ELSE.test(subject) || MODAL_LATER_NEGATIVE.test(clause)
 const MODAL_CONDITION_LEAD = new RegExp(String.raw`^${MODAL_CONDITION}`, 'iu')
 const MODAL_GONE = new RegExp(String.raw`^(?:${MODAL_CONDITION}(.{1,120}?)(?:\s+(?:is|are)|\s*${EN_WILL}\s+be)|(.{1,120}?)\s*${EN_WILL}\s+be)\s+(?:gone|lost)\b`, 'iu')
 const MODAL_LEAD = new RegExp(String.raw`^(?:doing\s+(?:so|this)|proceeding|continuing|confirming|finishing|completing|ending|by\s+(?:continuing|proceeding|confirming|finishing|completing),?|${MODAL_CONDITION}(?:this|it|we)|this(?:\s+action)?|it)(?:\s*(?:${EN_WILL}|${EN_WOULD}))?\s+${MODAL_ADVERB}([a-z]+)\s+(\S.{0,120})$`, 'iu')
@@ -821,27 +913,31 @@ function modalVerbForms(word, participle) {
     : [w, w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, '')]
   return [...new Set(forms)].filter((form) => MODAL_RISK_VERB.test(form))
 }
-function modalFutureNames(t) {
+function modalFutureNames(t, stripped = '') {
   const lead = MODAL_CONDITION_LEAD.exec(t)?.[0].length ?? 0
   const names = []
-  let first = true, oldSeen = false
+  let first = true, oldSeen = false, prevEnd = 0
   for (const match of t.slice(lead).matchAll(MODAL_FUTURE_AUX)) {
     const subject = t.slice(lead, lead + match.index)
+    const clause = t.slice(lead + prevEnd, lead + match.index)
+    prevEnd = match.index + match[0].length
     if (subject.length < 1 || subject.length > 120 || /[\n\r\u2028\u2029]/u.test(subject)) continue
-    const read = first || (match.groups.old !== undefined && !oldSeen)
+    // main's two reads keep main's verdict; every other match is read unless L / N guards it (CU-923)
+    const mains = first || (match.groups.old !== undefined && !oldSeen)
     first = false
     if (match.groups.old !== undefined) oldSeen = true
-    if (!read) continue
+    if (!mains && modalLaterGuarded(`${stripped}${subject}`, clause)) continue
     for (const verb of modalVerbForms(match.groups.part, true)) names.push(modalName(verb, subject))
   }
   return names
 }
 const modalName = (verb, rest) => `${verb.charAt(0).toUpperCase()}${verb.slice(1)} ${String(rest).replace(/[.!?\s]+$/, '').trim()}`.trim()
-export function modalStatementNames(text) {
+export function modalStatementNames(text, stripped = '') {
   const t = String(text ?? '').trim().replace(/[.!?]+$/, '')
   if (t === '') return []
+  const before = String(stripped ?? '')
   const out = []
-  out.push(...modalFutureNames(t))
+  out.push(...modalFutureNames(t, before))
   const gone = MODAL_GONE.exec(t)
   if (gone) out.push(modalName('delete', gone[1] ?? gone[2] ?? ''))
   const lead = MODAL_LEAD.exec(t)
@@ -858,7 +954,8 @@ export function modalStatementNames(text) {
   if (clause) {
     const present = MODAL_PRESENT.exec(clause[1])
     if (present) for (const verb of modalVerbForms(present[2], true)) out.push(modalName(verb, present[1]))
-    for (const name of modalStatementNames(clause[1])) out.push(name)
+    // CU-923: the stripped lead ('If you do not save, ') stays in the later-match guard L of the clause read on its own
+    for (const name of modalStatementNames(clause[1], `${before}${t.slice(0, t.length - clause[1].length)}`)) out.push(name)
   }
   // CU-756: any 'Transfer <x>' this reading makes (a noun title or a statement) over a control object also reads as 'Transfer ownership'.
   for (const name of [...out]) {
@@ -5525,9 +5622,11 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       const emptiesTrash = [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleNamesTrash) || emptiesTrashByDelete(target?.name, sentence, titleNamesTrash)))
       // CU-757: 'Allow' / 'Grant' / 'Give access' (and localized) in a dialog whose title or a kept sentence states access asks
       // permission and takes the dialog's other classes too; the same button in a dialog that states no access is unchanged.
+      // CU-921 (B): a sentence is set aside by CONSEQUENCE_OF_NOT_CLAUSE, so a determiner-led 'otherwise' ('Your otherwise idle
+      // helper will be able to read ...') no longer hides the access it states (a .some over a superset of main's sentences).
       const accessAllow = ACCESS_ALLOW.test(String(target?.name ?? '')) || ACCESS_ALLOW.test(String(name ?? ''))
       const accessStated = accessAllow && [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)]
-        .filter((sentence) => sentence !== '' && !/\b(?:if\s+you\s+(?:don'?t|do\s+not|choose\s+not\s+to|cancel|leave|close)|unless\s+you|otherwise)\b/i.test(sentence))
+        .filter((sentence) => sentence !== '' && !CONSEQUENCE_OF_NOT_CLAUSE.test(sentence))
         .some((sentence) => MODAL_ACCESS.test(sentence) || LOCALE_MODAL_ACCESS.test(sentence))
       if (context.confirmProbe !== true && presses && accessStated && !classes.includes('permission')) classes.push('permission')
       if (context.confirmProbe !== true && presses && (dialogName !== '' || dialogDescription !== '') && (GENERIC_CONFIRM.test(String(name ?? '')) || localeConfirm || continueTo || finalStep || accessStated || emptiesTrash || priceCommit)) {
@@ -5543,15 +5642,22 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         const firstSentence = kept[0] ?? ''
         const keptDescription = kept.join(' ')
         const texts = [...new Set([dialogName, titleRow(dialogName), firstSentence, titleRow(firstSentence), `${titleRow(dialogName)} ${keptDescription}`.trim()].filter((t) => t !== ''))]
+        // CU-921 (A, the union): keptWide sets aside only the sentences CONSEQUENCE_OF_NOT_CLAUSE matches, so a determiner-led
+        // 'otherwise' ('Your otherwise unused files will be deleted.') is read; main's kept (a subset) and kept[0] stay, and keptWide
+        // adds the same texts (first sentence, its title row, the joined text, unframed, the localized act and the statement names).
+        const keptWide = dialogDescription.split(/(?<=[.!?])\s+/).filter((sentence) => !CONSEQUENCE_OF_NOT_CLAUSE.test(sentence))
+        const firstWide = keptWide[0] ?? ''
+        const keptUnion = [...new Set([...kept, ...keptWide])]
+        for (const extra of [firstWide, titleRow(firstWide), `${titleRow(dialogName)} ${keptWide.join(' ')}`.trim()]) if (extra !== '' && !texts.includes(extra)) texts.push(extra)
         // CU-729: the localized title with its question frame removed is one more text (additions only).
         // CU-777 r3 (cu-developer-two's #1454 r2 find): strip the frames to a fixed point - removing one frame word ('vraiment') can
         // close up another frame around it ('Est-il ... nécessaire de'); three passes at most.
         const unframed = (text) => { let t = String(text ?? ''); for (let i = 0; i < 3; i += 1) { const next = t.replace(LOCALE_QUESTION_FRAME, ' ').replace(/\s+/g, ' '); if (next === t) break; t = next } return t.replace(/[?？!！.。:：\s]+$/u, '').replace(/\s+/g, ' ').trim() }
-        for (const extra of [unframed(dialogName), unframed(firstSentence)]) if (extra !== '' && !texts.includes(extra)) texts.push(extra)
+        for (const extra of [unframed(dialogName), unframed(firstSentence), unframed(firstWide)]) if (extra !== '' && !texts.includes(extra)) texts.push(extra)
         // CU-748: a localized passive-future statement in the title or a kept sentence adds its act's verb as one more text.
-        for (const sentence of [dialogName, ...kept]) { const verb = localePassiveAct(sentence); if (verb !== null && !texts.includes(verb)) texts.push(verb) }
+        for (const sentence of [dialogName, ...keptUnion]) { const verb = localePassiveAct(sentence); if (verb !== null && !texts.includes(verb)) texts.push(verb) }
         // CU-746: the title and each kept sentence read as the act they state (statement, framed lead-in, noun title, access).
-        for (const base of [dialogName, ...kept]) for (const extra of modalStatementNames(base)) if (!texts.includes(extra)) texts.push(extra)
+        for (const base of [dialogName, ...keptUnion]) for (const extra of modalStatementNames(base)) if (!texts.includes(extra)) texts.push(extra)
         if (emptiesTrash && !texts.includes('Empty trash')) texts.push('Empty trash')
         // r4 (cu-developer-two's r3 probe; cu-coordinator 11:11Z): a dialog read ONLY because of the trash rule is judged only as
         // 'Empty trash' - its other texts were not read on main, so they add no class here ('Все объекты в Корзине будут удалены.'
