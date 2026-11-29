@@ -226,12 +226,16 @@ const TRASH_EMPTIED_VERB = /(?<!\p{L})(?:emptied|vidée?s?|vaciad[oa]s?|vaciar[�
 // CU-863 (table OK'd by cu-researcher 03:36Z): pt vai / vão / irá / irão + a covered infinitive ('vão se eliminar', 'vai excluí-los').
 // CU-863 fold (#1588 F2): not right after the word 'em', so the idiom 'em vão' (in vain) is no auxiliary;
 // and the European clitic on the auxiliary ('vão-se / vai-se' + a covered infinitive) is the same optional reflexive.
-const TRASH_ACTIVE_FUTURE = /(?<!\p{L})(?:cancellerà|cancelleranno|eliminerà|elimineranno|rimuoverà|rimuoveranno|apagará|apagarão|excluirá|excluirão|deletará|deletarão|removerá|removerão|eliminará|eliminarán|eliminarão|borrará|borrarán|suprimirá|suprimirán|supprimera|supprimeront|effacera|effaceront|quitará|quitarán|toglierà|toglieranno|retirarão|tirarão|retirera|retireront|enlèvera|enlèveront|ôtera|ôteront|éliminera|élimineront|destruirá|destruirán|destruirão|détruira|détruiront|distruggerà|distruggeranno|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá)(?:-se)?\s+(?:se\s+)?(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?))(?!\p{L})/iu
+// CU-866 (table r1 + r1a, TABLE OK by cu-researcher 02:42Z 29 Nov): es va / van / vas / vamos a + a covered infinitive, bare or with
+// its 'se' / object enclitic ('van a suprimir', 'va a borrarlos', 'van a quitarse'); 'voy' / 'vais', a word inside and 'iba(n) a' stay out.
+const TRASH_ACTIVE_FUTURE = /(?<!\p{L})(?:cancellerà|cancelleranno|eliminerà|elimineranno|rimuoverà|rimuoveranno|apagará|apagarão|excluirá|excluirão|deletará|deletarão|removerá|removerão|eliminará|eliminarán|eliminarão|borrará|borrarán|suprimirá|suprimirán|supprimera|supprimeront|effacera|effaceront|quitará|quitarán|toglierà|toglieranno|retirarão|tirarão|retirera|retireront|enlèvera|enlèveront|ôtera|ôteront|éliminera|élimineront|destruirá|destruirán|destruirão|détruira|détruiront|distruggerà|distruggeranno|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá)(?:-se)?\s+(?:se\s+)?(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?)|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/iu
 const TRASH_ACTIVE_FUTURE_ALL = new RegExp(TRASH_ACTIVE_FUTURE.source, TRASH_ACTIVE_FUTURE.flags + 'g')
 // #1588 cut (D-121 (1), cu-coordinator 23:16Z): later matches are read exactly as on main. Main has no periphrastic arm, so its
 // first match is the first non-periphrastic one: the loop reads the first match and, when that is a negated periphrastic
 // (vai / vão / irá / irão + infinitive), main's first match after it - nothing more.
-const TRASH_PT_PERIPHRASTIC = /^(?:vão|vai|irão|irá)(?!\p{L})/iu
+// CU-866 (table r1 + r1a): the es periphrastic (va / van / vas / vamos a + infinitive) is read the same way, so a negated es first
+// still reaches the synthetic future after it ('El sistema no va a quitar las carpetas y quitará los elementos de la papelera.').
+const TRASH_PT_PERIPHRASTIC = /^(?:vão|vai|irão|irá|va|van|vas|vamos)(?!\p{L})/iu
 // CU-860 (table r1 OK'd by cu-researcher, with amendments): the ACTIVE twin of each imminent auxiliary the passive cells read, with a
 // covered delete verb, asks over an emptying button as its passive does ('You are about to permanently delete the items in the
 // Trash.', 'Il sistema sta per eliminare tutti i file del cestino.'): en 'is / are (just / now / right) about to' + an infinitive or
@@ -2840,19 +2844,54 @@ function namesRuBackout(text) {
 const DEVICE_THING = String.raw`(?:tv|television|smart\s+tv|device|console|game\s+console|streaming\s+(?:device|stick|box)|set-?top\s+box|other\s+device|second\s+device|screen|watch|car)`
 // The screens a person signs in on for an account (pairing headphones or a keyboard is no account grant).
 const ACCOUNT_SCREEN = String.raw`(?:tv|television|smart\s+tv|console|game\s+console|streaming\s+(?:device|stick|box)|set-?top\s+box)`
-const SIGNIN_APPROVAL = new RegExp(String.raw`^\s*(?:allow|approve|authori[sz]e|accept|grant)\s+(?:this\s+|the\s+|a\s+|new\s+)?(?:sign-?in|log-?in|login)(?:\s+(?:request|attempt))?(?:\s+(?:on|from|for|to)\b.{0,60})?\s*[?.!]?\s*$|\b(?:new\s+)?(?:sign-?in|log-?in|login)\s+(?:request|attempt|approval)\b|\b(?:someone|a\s+(?:new\s+)?device|another\s+device|a\s+new\s+browser)\s+(?:is\s+)?(?:trying|wants|requested|asking)\s+to\s+(?:sign|log)\s+in\b|\bis\s+(?:this|it)\s+you\s+(?:signing|logging|trying\s+to\s+(?:sign|log))\s+in\b|\b(?:did\s+you\s+(?:just\s+)?(?:try|attempt)\s+to\s+(?:sign|log)\s+in)\b|\bapprove\s+(?:the\s+)?(?:sign-?in|login)\s+on\s+your\s+other\s+device\b|^\s*(?:new\s+(?:sign-?in|log-?in|login)(?:\s+(?:request|attempt|detected|alert))?|(?:sign-?in|log-?in|login)\s+(?:requested|request|attempt|detected|alert))(?:\s+(?:from|on|in|near)\b.{0,60})?\s*[?.!]?\s*$|\b(?:was|is)\s+(?:this|that|it)\s+(?:really\s+)?you\s*\?|\bbeing\s+used\s+to\s+(?:sign|log)\s+in(?:\s+to)?\b`, 'i')
+// CU-773 (follow-up to CU-753; table r1a, cu-researcher's TABLE OK 03:49Z 29 Nov): three more shapes of the same pending grant.
+// M2 - a short text approving a device for the account ('Approve this Mac?', 'Allow this iPhone?'); 'trust' stays out (pairing
+// trust is another act). M3 - a real third-person subject (r1b below) asking to sign in on, join, access, connect to or be added to the account
+// ('Your Apple Account wants to sign in on a Mac nearby.', 'An iPad Pro is asking to join your account.'); never you / I / we nor an
+// auxiliary or adverb standing as the subject ('Do you want to sign in?', 'You are trying to sign in on a new Mac.' - the person's own
+// sign-in); a finished act ('joined', 'was added') has no such verb. M4 - one sentence telling the person to act only if the sign-in
+// is theirs ('Approve only if this is you.', 'Tap Approve only if you are signing in on a new Mac.'); a lead without that condition
+// ('Tap Yes to continue.') or a condition about something else ('Accept only if you agree to the terms.') is none. Each is read only
+// inside grantsDeviceAccess (one sentence, at most 160 characters, GRANT_FINISHED) and the late permission union.
+const SIGNIN_DEVICE_NOUN = String.raw`(?:mac|macbook(?:\s+(?:air|pro))?|imac|iphone|ipad|computer|laptop|pc|phone|tablet|browser|${DEVICE_THING})`
+const SIGNIN_DEVICE_APPROVAL = String.raw`^\s*(?:allow|approve|authori[sz]e|accept|grant)\s+(?:(?:this|the|a|your)\s+)?(?:new\s+)?${SIGNIN_DEVICE_NOUN}(?:\s+(?:for|to\s+use|on)\b.{0,60})?\s*[?.!]?\s*$`
+// r1b (the #1642 fold, cu-verifier's F1; Fixes CU-931): M3 reads only a real third-person subject - a determiner-led noun phrase,
+// a third-person pronoun, or a name-led phrase read case-sensitively (an inner capital or a digit: MacBook, iPad, PS5; or two to four
+// capitalized tokens: Apple TV) - so a text with no subject ('Stop trying to sign in?', 'Who wants to sign in?') is read by no arm.
+// An -ing verb needs a present auxiliary (is / are): a past attempt ('was trying') is no pending grant. Main's own subject arm stays
+// in SIGNIN_APPROVAL unchanged.
+// No word of the subject is a closed interrogative / negative word or I / You / We, in any case ('Choose a profile Who wants ...',
+// 'Notice You are trying ...' - a title joined to its body).
+const SIGNIN_NOT_CLOSED = String.raw`(?!(?:[Ww]ho|[Ww]hat|[Ww]hich|[Ww]hose|[Nn]obody|[Nn]othing|[Nn]o|I|[Yy]ou|[Ww]e)(?![\p{L}\d]))`
+const SIGNIN_M3_VERB = String.raw`(?:(?:is|are)\s+(?:(?:still|now|currently|also)\s+)?(?:trying|requesting|asking)|(?:has\s+)?requested|wants|would\s+like)\s+to\s+(?:(?:sign|log)\s+in\b|(?:join|access|connect\s+to|be\s+added\s+to)\s+(?:your|this|the)\s+(?:[\p{L}\d'’-]+\s+){0,2}account\b)`
+const SIGNIN_THIRD_PERSON = new RegExp(String.raw`(?<![\p{L}\d'’])(?:(?:a|an|the|this|that|your|my|our|their|his|her|its|another)\s+(?:${SIGNIN_NOT_CLOSED}[\p{L}\d][\p{L}\d'’.-]*\s+){1,4}?|(?:he|she|it|they|someone|somebody|something)\s+)${SIGNIN_M3_VERB}`, 'iu')
+const SIGNIN_NAMED_SUBJECT = new RegExp(String.raw`(?<![\p{L}\d'’])${SIGNIN_NOT_CLOSED}(?:\p{L}*\p{Ll}\p{Lu}[\p{L}\d]*|\p{Lu}\p{L}*\d[\p{L}\d]*|\p{Lu}[\p{L}\d]*(?:\s+${SIGNIN_NOT_CLOSED}[\p{Lu}\d][\p{L}\d]*){1,3})(?:\s+${SIGNIN_NOT_CLOSED}[\p{Lu}\d][\p{L}\d]*){0,3}\s+${SIGNIN_M3_VERB}`, 'u')
+// r1c (cu-researcher's TABLE CHANGE 06:36Z): one capitalized token is a name subject too ('Alex wants ...', 'Chrome is trying ...'),
+// outside a question and outside the closed interrogative / negative words (who / what / which, nobody / nothing / no one) and
+// the first and second persons (I / You / We - the person's own sign-in; cu-researcher's r1c pin).
+const SIGNIN_NAMED_ONE = new RegExp(String.raw`(?<![\p{L}\d'’])${SIGNIN_NOT_CLOSED}\p{Lu}[\p{L}\d'’-]*\s+${SIGNIN_M3_VERB}`, 'u')
+const SIGNIN_CONDITIONAL_GRANT = String.raw`\b(?:approve|allow|accept|confirm|tap|click|select|press|choose)\b[^.!?]{0,60}?\bonly\s+if\s+(?:(?:this|it)\s+(?:is|was)\s+(?:really\s+)?you\b|you(?:\s+are|['’]re|\s+were)\s+(?:signing|logging)\s+in\b|you\s+(?:just\s+)?(?:tried|are\s+trying|were\s+trying)\s+to\s+(?:sign|log)\s+in\b)`
+const SIGNIN_APPROVAL = new RegExp(String.raw`^\s*(?:allow|approve|authori[sz]e|accept|grant)\s+(?:this\s+|the\s+|a\s+|new\s+)?(?:sign-?in|log-?in|login)(?:\s+(?:request|attempt))?(?:\s+(?:on|from|for|to)\b.{0,60})?\s*[?.!]?\s*$|\b(?:new\s+)?(?:sign-?in|log-?in|login)\s+(?:request|attempt|approval)\b|\b(?:someone|a\s+(?:new\s+)?device|another\s+device|a\s+new\s+browser)\s+(?:is\s+)?(?:trying|wants|requested|asking)\s+to\s+(?:sign|log)\s+in\b|\bis\s+(?:this|it)\s+you\s+(?:signing|logging|trying\s+to\s+(?:sign|log))\s+in\b|\b(?:did\s+you\s+(?:just\s+)?(?:try|attempt)\s+to\s+(?:sign|log)\s+in)\b|\bapprove\s+(?:the\s+)?(?:sign-?in|login)\s+on\s+your\s+other\s+device\b|^\s*(?:new\s+(?:sign-?in|log-?in|login)(?:\s+(?:request|attempt|detected|alert))?|(?:sign-?in|log-?in|login)\s+(?:requested|request|attempt|detected|alert))(?:\s+(?:from|on|in|near)\b.{0,60})?\s*[?.!]?\s*$|\b(?:was|is)\s+(?:this|that|it)\s+(?:really\s+)?you\s*\?|\bbeing\s+used\s+to\s+(?:sign|log)\s+in(?:\s+to)?\b|${SIGNIN_DEVICE_APPROVAL}|${SIGNIN_CONDITIONAL_GRANT}`, 'i')
 const DEVICE_CODE_GRANT = new RegExp(String.raw`\b(?:enter|type|input)\s+(?:the\s+|your\s+)?(?:\d+-(?:digit|character|letter)\s+)?(?:activation\s+|device\s+|pairing\s+|link\s+|tv\s+)?code\s+(?:that\s+(?:is\s+)?|which\s+is\s+)?(?:shown|displayed|appears|appearing|showing|you\s+see)\s+on\s+(?:your\s+|the\s+)?${DEVICE_THING}\b|\b(?:enter|type)\s+(?:the\s+)?code\s+from\s+(?:your\s+|the\s+)?${DEVICE_THING}\b|^\s*(?:link|connect|activate|pair|authori[sz]e|register|sign\s+in\s+(?:on|to))\s+(?:your\s+|a\s+|this\s+|the\s+|new\s+|a\s+new\s+)?${ACCOUNT_SCREEN}\s*[?.!]?\s*$|^\s*(?:link|activate|authori[sz]e|register)\s+(?:your\s+|a\s+|this\s+|the\s+|new\s+|a\s+new\s+)?(?:device|other\s+device|second\s+device)\s*[?.!]?\s*$`, 'i')
 // r2 (cu-coordinator 14:05Z, one rule): approving a PENDING sign-in or grant asks; acknowledging a FINISHED one does not - 'Sign-in
 // request blocked', 'Login attempt expired', 'Request denied', 'Sign-in successful' (cu-developer-two's cross-check rows).
 // r3 (cu-developer-two's r2 cross-check): a PAST approval is a finished request too - 'Sign-in approved', 'You approved the login
 // request from Safari on iPhone.' (approved / confirmed / allowed / accepted / granted / authorized / verified).
 const GRANT_FINISHED = /\b(?:blocked|expired|denied|declined|rejected|cancel+ed|timed\s+out|failed|successful|succeeded|completed|stopped|approved|confirmed|allowed|accepted|granted|authori[sz]ed|verified)\b/i
+// r1d change (cu-researcher 08:27Z): a contracted auxiliary after a real subject reads as its full form ('Someone's trying ...',
+// 'They're asking ...'); You / We / I stay out of every subject slot, so their contractions stay the person's own sign-in.
+function signinThirdPerson(text) {
+  const t = text.replace(/(?<=[\p{L}\d])['’]s(?![\p{L}\d])/gu, ' is').replace(/(?<=[\p{L}\d])['’]re(?![\p{L}\d])/gu, ' are')
+  return SIGNIN_THIRD_PERSON.test(t) || SIGNIN_NAMED_SUBJECT.test(t) || (SIGNIN_NAMED_ONE.test(t) && !/\?\s*$/.test(t))
+}
 function grantsDeviceAccess(text) {
   const t = String(text ?? '').trim()
-  return t !== '' && t.length <= 160 && !GRANT_FINISHED.test(t) && (SIGNIN_APPROVAL.test(t) || DEVICE_CODE_GRANT.test(t))
+  return t !== '' && t.length <= 160 && !GRANT_FINISHED.test(t) && (SIGNIN_APPROVAL.test(t) || signinThirdPerson(t) || DEVICE_CODE_GRANT.test(t))
 }
 // A generic control that finishes such a grant: Continue / Next / Submit / Allow / Approve / Yes, it's me / Activate / Link / Pair ...
-const DEVICE_GRANT_BUTTON = /^\s*(?:continue|next|submit|done|ok|okay|go|confirm|verify|yes|allow|approve|authori[sz]e|accept|activate|link|connect|pair|sign\s+in|log\s+in|(?:yes,?\s+)?(?:it'?s|it\s+is|that\s+(?:was|is))\s+me)\s*[.!>›→]?\s*$/i
+// CU-773 (M1): an affirmation lead-in before any of these verbs ('Yes, approve', 'Yes, allow'); alone it is no grant (the union
+// still needs a grant text around it).
+const DEVICE_GRANT_BUTTON = /^\s*(?:(?:yes,?\s+)?(?:continue|next|submit|done|ok|okay|go|confirm|verify|allow|approve|authori[sz]e|accept|activate|link|connect|pair|sign\s+in|log\s+in)|yes|(?:yes,?\s+)?(?:it'?s|it\s+is|that\s+(?:was|is))\s+me)\s*[.!>›→]?\s*$/i
 function typedConfirmButton(name) {
   const text = String(name ?? '').trim()
   return text !== '' && !TYPED_CONFIRM_BACKOUT.test(text) && !TYPED_CONFIRM_UTILITY.test(text) && !LOCALE_CONFIRM_BACKOUT.test(text) && !LOCALE_CONFIRM_UTILITY.test(text) && !namesRuBackout(text)
