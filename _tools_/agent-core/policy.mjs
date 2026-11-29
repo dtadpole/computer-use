@@ -71,6 +71,9 @@ const EN_PENDING_AUX = String.raw`(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO}|${EN_
 // CU-748 (High; sweep 5, cu-coordinator 06:05Z): a localized alert that states the act in the passive future ('Diese 12 Fotos
 // werden ... gelöscht.', 'Les fichiers seront supprimés.', '削除されます', '将被删除', '삭제됩니다') names that act; the modal rule
 // judges its verb as one more text, as the English titles are judged. Only delete verbs, only future / passive forms. r2 adds Dutch.
+// CU-909: a Turkish clause close for the imminent arms below - TR_FINITE's alternatives (end of text, punctuation, a conjunction or
+// the question particle), which TR_FINITE itself (declared further down) cannot lend to this array.
+const TR_PASSIVE_CLOSE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya\s+da|m[ıiuü])(?!\p{L}))`
 const LOCALE_PASSIVE_ACTS = [
   [/\b(?:werden|wird)\b[^.!?]{0,120}?\b(?:endgültig\s+|dauerhaft\s+|unwiderruflich\s+)?(?:gelöscht|entfernt)\b/iu, 'löschen'],
   // CU-781 (cu-developer-two's #1454 r3 find): a German pending statement that empties a deletion object - 'Der Papierkorb wird
@@ -164,6 +167,18 @@ const LOCALE_PASSIVE_ACTS = [
   [/(?:削除|消去)(?:され(?:ます|る)|します)/u, '削除'],
   [/(?:将|将会|會|会|將會|將)\s*(?:被)?\s*(?:永久)?(?:删除|刪除|清除)/u, '删除'],
   [/(?:삭제|지워)(?:됩니다|집니다|될\s*것입니다)/u, '삭제'],
+  // CU-909 (table r1a, TABLE OK by cu-researcher 14:17Z 29 Nov; the policy owner's concur 13:59Z): the imminent passive of the same
+  // verbs, appended last so no text main reads changes its verb. tr: V-mAk üzere (-dIr / -lAr) closing its clause (TR_FINITE's
+  // alternatives, inlined as TR_PASSIVE_CLOSE above, since TR_FINITE is declared after this array), so 'üzere değil', 'üzereydi',
+  // 'üzere olan ...' and 'üzere işaretlendi' stay free; temizlenmek only after the deletion object of the temizlenecek arm.
+  [new RegExp(String.raw`(?<!\p{L})(?:silinmek|kaldırılmak|yok\s+edilmek)\s+üzere(?:dirler|lerdir|dir|ler)?${TR_PASSIVE_CLOSE}`, 'iu'), 'delete'],
+  [new RegExp(String.raw`(?<!\p{L})(?:çöp\s+kutu\p{L}*|klasör\p{L}*|veriler\p{L}*|mesajlar\p{L}*|dosyalar\p{L}*|posta\s+kutu\p{L}*)\s+(?:\S+\s+){0,2}?temizlenmek\s+üzere(?:dir|ler)?${TR_PASSIVE_CLOSE}`, 'iu'), 'delete'],
+  // ja: the three imminent forms the ja trash pending reads (されようとしています / されようとしている / しようとしています).
+  [/(?:削除|消去)(?:されようとしています|されようとしている|しようとしています)/u, '削除'],
+  // ko: -되 / 지워지 + 려(고) 합니다 / 한다 / 해요 / 하고 있습니다, + 기 직전 입니다 / 이다 / 이에요, and the future 삭제될 / 지워질 +
+  // 겁니다 / 거예요 / 것입니다 (the :166 pair never read 지워질 것입니다); never right after 안 / 못. 했습니다 (past), 하지 않습니다,
+  // 한다면, 직전이었습니다 and 직전은 아닙니다 match no close.
+  [/(?<!(?<!\p{L})(?:안|못)\s*)(?:(?:삭제되|지워지)(?:려고?\s*(?:합니다|한다(?!\p{Script=Hangul})|해요|하고\s*있습니다)|기\s*직전(?:입니다|이다(?!\p{Script=Hangul})|이에요))|(?:삭제될|지워질)\s*(?:겁니다|거예요|것입니다))/u, '삭제'],
 ]
 // r2 (cu-developer-two's cross-check): a NEGATED statement states no act - 'Die Fotos werden nicht gelöscht.', 'Les fichiers ne
 // seront pas supprimés.', 'No se eliminarán.', 'Non verranno eliminati.', 'Não serão excluídos.', 'Не будут удалены.', 'Worden niet
