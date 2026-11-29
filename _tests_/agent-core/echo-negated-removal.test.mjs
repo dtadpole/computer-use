@@ -97,3 +97,27 @@ test('CU-936 fold: a negator that does not govern the removal word keeps the ech
     V('No olvides que se eliminarán los archivos de la papelera.'),
   ])
 })
+
+// #1668 fold, part 2 (cu-researcher's NOT OK at d5bac0bc2): the echo is negated only when every removal word is negated by its own
+// negator - an un-negated removal clause after ';', a contrast marker or 'instead' keeps the ask.
+test('CU-936 fold part 2: a negated removal clause followed by an un-negated one keeps the echo', () => {
+  asks([
+    ['Vaciar', 'Papelera de la biblioteca', 'Las carpetas no se eliminarán; en cambio, se borrarán las notas de su papelera.'],
+    V('Las carpetas no se eliminarán, pero se borrarán las notas de su papelera.'),
+    V('No se eliminarán las carpetas, sino que se borrarán las notas de la papelera.'),
+    E("The folders won't be removed; instead, the notes will be deleted from your trash."),
+  ])
+})
+
+// Part 2, cu-developer-two's cross-check rows (19:30:53Z): an exceptive gerund, a restrictive-only word or frame, an unless
+// connective and a later un-negated loss clause keep the echo.
+test('CU-936 fold part 2: exceptive, restrictive, unless and loss frames keep the echo', () => {
+  asks([
+    V('No se eliminarán los archivos de la papelera, exceptuando los de ayer.'),
+    V('No se eliminarán los archivos de la papelera, solo los duplicados.'),
+    V('No se eliminarán de la papelera otros archivos que los duplicados.'),
+    V('No se eliminarán los archivos de la papelera a no ser que usted confirme.'),
+    V('No se eliminarán los archivos de la papelera hoy, pero se perderán para siempre mañana.'),
+  ])
+})
+

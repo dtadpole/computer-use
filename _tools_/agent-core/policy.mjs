@@ -692,11 +692,18 @@ const ECHO_REMOVAL = new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|i
 // restrictive anywhere in the sentence (ECHO_EXCEPTIVE and the en general EN_EXCEPTIVE).
 const ECHO_NOT_ONLY = /(?<!\p{L})(?:not|no|não|nao|non|nicht|niet|ne|n['’]t)\s+(?:only|just|merely|simply|solo|sólo|solamente|únicamente|simplemente|só|apenas|somente|soltanto|semplicemente|nur|bloß|einfach|alleen|enkel|seulement|simplement)(?!\p{L})/iu
 const ECHO_COORD_BREAK = /[,;:–—]|\s-\s|(?<!\p{L})(?:and|but|or|y|e|pero|mas|sino|porém|contudo|entretanto|todavia|et|ou|mais|und|oder|aber|sondern|doch|en|maar|ma|però|tuttavia)(?!\p{L})/giu
-const ECHO_EXCEPTIVE = /(?<!\p{L})(?:except|excepting|other\s+than|apart\s+from|aside\s+from|save\s+for|excepto|salvo|menos|más\s+que|a\s+excepción\s+de|fuera\s+de|exceto|a\s+não\s+ser|além\s+de|sauf|excepté|hormis|à\s+part|tranne|eccetto|fuorché|oltre\s+a|a\s+parte|außer|ausgenommen|bis\s+auf|behalve|uitgezonderd)(?!\p{L})/iu
+const ECHO_EXCEPTIVE = /(?<!\p{L})(?:except|excepting|other\s+than|apart\s+from|aside\s+from|save\s+for|excepto|salvo|menos|más\s+que|a\s+excepción\s+de|fuera\s+de|exceto|a\s+não\s+ser|além\s+de|sauf|excepté|hormis|à\s+part|tranne|eccetto|fuorché|oltre\s+a|a\s+parte|außer|ausgenommen|bis\s+auf|behalve|uitgezonderd|exceptuando|exceptuad[oa]s?|exceptando|excluding|excluyendo|excluindo|à\s+l['’]exception\s+de|ad\s+eccezione\s+di|mit\s+Ausnahme|met\s+uitzondering)(?!\p{L})/iu
+// #1668 fold part 2 (cu-coordinator 19:31:41Z, cu-developer-two's rows X1-X3 / U2 / C1): one conservative guard - a restrictive-only
+// word or frame ('solo los duplicados', 'otros archivos que ...', fr 'ne ... que') or an unless connective ('a no ser que') anywhere
+// keeps the echo, as an exceptive does; and every loss word ('se perderán para siempre') must be negated like a removal word.
+const ECHO_RESTRICTIVE = /(?<!\p{L})(?:only|solely|merely|solo|sólo|solamente|únicamente|unicamente|somente|só|apenas|seulement|uniquement|soltanto|nur|lediglich|bloß|alleen|slechts|enkel)(?!\p{L})|(?<!\p{L})(?:other|otr[oa]s?|outr[oa]s?|autres?|altr[ieao]|andere[nrs]?)\s+(?:\p{L}+\s+){0,3}?(?:than|que|che|als|dan)(?!\p{L})|(?<!\p{L})ne\s+(?:\p{L}+\s+){0,3}?que(?!\p{L})/iu
+const ECHO_UNLESS = /(?<!\p{L})(?:unless|a\s+no\s+ser\s+que|a\s+menos\s+que|salvo\s+que|excepto\s+si|a\s+não\s+ser\s+que|salvo\s+se|à\s+moins\s+qu|sauf\s+si|a\s+meno\s+che|salvo\s+che|tranne\s+che|es\s+sei\s+denn|außer\s+wenn|tenzij)(?!\p{L})/iu
+const ECHO_LOSS_WORD = /(?<!\p{L})(?:lost|gone|disappear(?:s|ed)?|vanish(?:es|ed)?|perder[áa]n?|perdid[oa]s?|desaparecer[áa]n?|perder[ãa]o|desaparecer[ãa]o|perdue?s?|disparaîtr(?:a|ont)|pers[ioae]|perderà|perderanno|scomparir(?:à|anno)|verloren|verschwinde[nt]|verdwijn(?:en|t))(?!\p{L})/giu
 const ECHO_VERB_GROUP = /^(?:se|me|te|nos|os|lo|la|los|las|le|les|si|ci|vi|o|a|as|will|would|shall|be|been|being|is|are|was|were|get|gets|got|ever|yet|longer|still|ser|será|serán|sería|serían|es|son|está|están|estará|estarán|queda|quedan|quedará|quedarán|va|van|ha|han|habrá|habrán|ya|aún|todavía|todavia|más|serão|seria|seriam|vai|vão|irá|irão|fica|ficam|ficará|ficarão|estão|foi|é|mais|sera|seront|serait|est|sont|vont|été|être|plus|sarà|saranno|sarebbe|è|sono|viene|vengono|verrà|verranno|stato|stata|stati|state|essere|vanno|più|wird|werden|wurde|wurden|ist|sind|worden|bleibt|mehr|wordt|zal|zullen|zijn|blijft|meer|\p{L}+(?:ly|mente|ement))$/iu
 const ECHO_NEGATIVE_WORD = /(?<!\p{L})(?:nothing|nobody|none|no\s+one|nada|nadie|ningún|ninguna|ninguno|nenhum|nenhuma|ninguém|rien|personne|aucun|aucune|niente|nulla|nessuno|nessuna|nichts|niemand|keiner|niets)(?!\p{L})/iu
-function echoNegated(title, index, word) {
-  if (ECHO_EXCEPTIVE.test(title) || EN_EXCEPTIVE.test(title) || ECHO_NOT_ONLY.test(title)) return false
+function echoNegated(title, index, word, lossWord = false) {
+  if (ECHO_EXCEPTIVE.test(title) || EN_EXCEPTIVE.test(title) || ECHO_NOT_ONLY.test(title) || ECHO_RESTRICTIVE.test(title) || ECHO_UNLESS.test(title)) return false
+  if (!lossWord && [...title.matchAll(ECHO_LOSS_WORD)].some((loss) => !echoNegated(title, loss.index, loss[0], true))) return false
   const before = title.slice(0, index).replace(EN_IMMINENT_AUX, ' will be')
   const tokens = before.trim().split(/\s+/)
   let at = tokens.length - 1
@@ -712,9 +719,14 @@ function echoNegated(title, index, word) {
 }
 // The removal word of an ECHO_REMOVAL match: the trash place comes first or last, the word sits at the other end of the match.
 const ECHO_REMOVAL_WORD = new RegExp(String.raw`(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})`, 'iu')
+// #1668 fold, part 2 (cu-researcher's NOT OK at d5bac0bc2, 19:28Z; cu-coordinator 19:28:54Z, D-135 (8)): the echo is negated only
+// when EVERY removal word of the text is negated by its own governing negator - one un-negated removal clause, after ';', a
+// contrast marker or inside the same match ('Las carpetas no se eliminarán; en cambio, se borrarán las notas de su papelera.'),
+// keeps the ask.
+const ECHO_REMOVAL_WORD_ALL = new RegExp(ECHO_REMOVAL_WORD.source, 'giu')
 function echoRemovalNegated(title, match) {
-  const word = ECHO_REMOVAL_WORD.exec(match[0])
-  return word !== null && echoNegated(title, match.index + word.index, word[0])
+  if (ECHO_REMOVAL_WORD.exec(match[0]) === null) return false
+  return [...title.matchAll(ECHO_REMOVAL_WORD_ALL)].every((word) => echoNegated(title, word.index, word[0]))
 }
 function echoesDialogVerb(name, dialogName) {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
