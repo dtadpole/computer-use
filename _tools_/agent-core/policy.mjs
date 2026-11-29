@@ -333,6 +333,7 @@ function trashNegated(text, match, imminentAsWill = false) {
 // clause negated by a word no negation list holds (en 'nothing' / 'none' / 'nobody', de 'ebenso wenig' / 'keineswegs', it 'in nessun
 // modo', pt 'de modo algum', nl 'nimmer') asked; those languages read as main again (CU-890, CU-920).
 // Coordinators (and / und / et / y / e / en / ve), nor / nem / né / ni and yet stay out: they share their clause's negation.
+// CU-920 + CU-890 bring the cut arms back below (TRASH_CUT_ARMS), each with its own language's negators.
 const TRASH_CONTRAST_CUT = new RegExp(String.raw`(?<!\p{L})(?<!(?<!\p{L})(?:not|never|nicht|nie|niemals|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|nao|niet|nooit|geen)\s+)(?:pero|sino|ama|fakat|ancak)(?!\p{L})|[,;]\s*(?:sin\s+embargo|no\s+obstante|cependant|toutefois)(?!\p{L})|,(?=[^,;.!?]*(?<!\p{L})ise(?!\p{L}))`, 'iu')
 // #1615 round 2 (cu-researcher's NOT OK at e6fd72ea0; table r1b + its position change, r1c): a cut clause whose negation is carried
 // by a negative additive the plain negation list lacks ('..., ma nemmeno eliminerà ...', '..., pero tampoco eliminará ...', '..., but
@@ -344,11 +345,58 @@ const TRASH_CONTRAST_CUT = new RegExp(String.raw`(?<!\p{L})(?<!(?<!\p{L})(?:not|
 // one clause's negation from another and a cut clause is one clause; and a contrast word right after a negator is no cut (pt 'não
 // mais' / 'nunca mais', 'no longer' / 'never again').
 const TRASH_CUT_NEGATOR = /(?<!\p{L})(?:neither|nor|tampoco|ni|nemmeno|neanche|neppure|né|nem|tampouco|evenmin|weder|nao|niemals)(?!\p{L})/iu
-function cutClauseSharesNegation(clause) {
-  const negatorAt = [TRASH_CUT_NEGATOR, TRASH_NEGATION].map((negator) => clause.search(negator)).filter((at) => at >= 0)
+const TRASH_CUT_VERBS = [TRASH_ACTIVE_FUTURE, TRASH_DELETE_VERB, TRASH_EMPTIED_VERB, TRASH_ACTIVE_IMMINENT_ALL].map((verb) => new RegExp(verb.source, verb.flags.replace('g', '')))
+// CU-919 (table r1a OK'd by cu-researcher 21:33Z): a cut clause's negators are read as trashNegated() reads its window - pt locative 'no'
+// (em + o) before a possessive or a listed noun is masked before a verb that is not English, and a bare 'no' before a pt-only form
+// ('..., mas o app no seu Mac excluirá ...', '..., mas no Mac excluirão ...'); the en determiner 'No' + a listed noun stays a negation.
+function cutClauseSharesNegation(clause, armNegator = null) {
+  const verbs = TRASH_CUT_VERBS.map((verb) => verb.exec(clause)).filter((match) => match !== null)
+  const first = verbs.length === 0 ? null : verbs.reduce((a, b) => (b.index < a.index ? b : a))
+  let read = clause
+  if (first !== null) {
+    const word = EN_IMMINENT_ARM.test(first[0]) ? 'delete' : first[0].match(/\S+$/u)[0]
+    if (TRASH_PT_ONLY_VERB.test(word)) read = clause.replace(PT_BARE_NO, '  ')
+    else if (!TRASH_EN_VERB.test(word)) read = clause.replace(PT_LOCATIVE_NO, '  ')
+  }
+  const negatorAt = [TRASH_CUT_NEGATOR, TRASH_NEGATION, armNegator].filter(Boolean).map((negator) => read.search(negator)).filter((at) => at >= 0)
   if (negatorAt.length === 0) return false
-  const verbAt = [TRASH_ACTIVE_FUTURE, TRASH_DELETE_VERB, TRASH_EMPTIED_VERB, TRASH_ACTIVE_IMMINENT_ALL].map((verb) => clause.search(verb)).filter((at) => at >= 0)
-  return verbAt.length === 0 || Math.min(...negatorAt) < Math.min(...verbAt)
+  return first === null || Math.min(...negatorAt) < first.index
+}
+// CU-920 + CU-890 (table r1a OK'd by cu-researcher 21:33Z): the en, de, it, pt, nl and fr 'mais' arms #1615 cut under D-121 (1) return,
+// each with its own language's negators. An arm cuts at its contrast word only when the text before the word holds a negator of its
+// own language (its trigger), so one language's word never cuts another's sentence (fr 'mais' never cuts pt 'mais', 'more'), and
+// its cut clause shares the sentence's negation when the plain lists or its own list negate it before its first covered delete verb.
+// The lists hold each language's negative determiners and pronouns, 'in no way' adverbs and 'neither' additives (de 'noch' is out:
+// also 'still'; it 'affatto': also 'completely'; pt 'sequer'). The fr trigger is ne / n' only: jamais, non and ni are shared with
+// pt, it and es. The landed arms (TRASH_CONTRAST_CUT) are unchanged.
+const trashWords = (words, tail = '') => new RegExp(String.raw`(?<!\p{L})(?:${words})(?!\p{L})${tail}`, 'iu')
+const TRASH_PLAIN_BEFORE = String.raw`(?<!(?<!\p{L})(?:not|never|nicht|nie|niemals|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|nao|niet|nooit|geen)\s+)`
+const trashCutArm = (anywhere, afterComma, negator, trigger = negator) => ({
+  cut: new RegExp(String.raw`(?<!\p{L})${TRASH_PLAIN_BEFORE}(?:${anywhere})(?!\p{L})` + (afterComma ? String.raw`|[,;]\s*(?:${afterComma})(?!\p{L})` : ''), 'giu'),
+  negator,
+  trigger,
+  // r1a: as no cut follows a plain negator (r1d), an arm's conjunction right after a word of its own list is no cut ('nada mas').
+  rightAfter: new RegExp(String.raw`(?:${negator.source})\s+$`, 'iu'),
+})
+const TRASH_CUT_ARMS = [
+  trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)),
+  trashCutArm('sondern', 'aber|doch|jedoch', trashWords(String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`)),
+  trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)),
+  trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, trashWords(String.raw`não|nao|nunca|jamais|nem|tampouco|nenhum|nenhuma|nenhuns|nenhumas|nada|ninguém|ninguem|(?:de|em|por)\s+(?:modo|maneira|forma|caso|hipótese|momento)\s+(?:algum|alguma)`)),
+  trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
+  trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)),
+]
+// One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
+// as a sentence of its own unless it shares the sentence's negation.
+function trashArmAsks(text, arm) {
+  const cuts = [...text.matchAll(arm.cut)].filter((cut) => {
+    const before = text.slice(0, cut.index)
+    return arm.trigger.test(before) && (/^[,;]/u.test(cut[0]) || !arm.rightAfter.test(before))
+  })
+  return cuts.some((cut, i) => {
+    const clause = text.slice(cut.index + cut[0].length, i + 1 < cuts.length ? cuts[i + 1].index : undefined).replace(/^[\s,;:]+/u, '').trim()
+    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && trashClauseAsks(clause)
+  })
 }
 // CU-805 (P1; the marker table cu-researcher OK'd on #1475, cu-coordinator 12:42Z): in ru / ja / zh / ko / tr a marker counts only
 // ATTACHED to a delete / erase / remove verb of the family - a suffix on the stem, or an auxiliary a few words before it - never
@@ -519,7 +567,9 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false) {
   // of its own, so a negated first clause ('no quitará las carpetas, pero quitará los elementos de la papelera') no longer
   // decides a positive future after the marker. Monotone: no row main asks goes free, and a clause asks only as its own words would.
   const clauses = text.split(TRASH_CONTRAST_CUT).map((clause) => clause.replace(/^[\s,;:]+/u, '').trim()).filter((clause) => clause !== '')
-  return clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause))
+  if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause))) return true
+  // CU-920 + CU-890: then each restored language arm, cut only after a negator of its own language.
+  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm))
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence.
 function trashClauseAsks(text) {
