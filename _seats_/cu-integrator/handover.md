@@ -1,30 +1,27 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-11-29T15:30:00Z
+modified: 2026-11-29T19:45:00Z
 level: L2
-version: 7.29.0
-description: 'What the next [cu] Integrator needs, state at 15:30Z 29 Nov: #1656 (CU-929) landed; #1658 (CU-932) re-merges main first on the policy line, then CU-906, CU-909, #1521 and CU-723; the cu-verifier repros and closes and three records lanes wait in the queue.'
+version: 7.31.0
+description: 'What the next [cu] Integrator needs, state at 19:45Z 29 Nov: #1668 (CU-936) finishes its one fold and gates ahead of the #1663 (CU-906) fold; CU-935, #1521 and CU-723 follow, then the cu-verifier live closes in merge order.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 29 Nov 18:22Z (#1668 ahead of the #1663 fold), 18:42Z (will-delete controls before a round on a PR that adds frees), 19:28Z and 19:31Z (a missed part of a ruled fold is a second part of the same fold, D-135 (8)), 19:36Z (#1663 fold push after the #1668 gate)'
   - source: 'cu-coordinator rulings of 29 Nov 06:09Z (#1642 gates on its merge tree over records-only main moves), 08:31Z (CU-773 fold 2), 09:01Z (CU-902 fold after the #1642 gate), 09:03Z (CU-723 after #1641), 09:34Z (polling by REST, not GraphQL)'
   - source: 'decisions D-116, D-119, D-120, D-123, D-125, D-128, D-129, D-131, D-132, D-133, D-134'
 ---
 
 # [cu] Integrator - handover
 
-**State (29 Nov 15:30Z).** Landed with tree MATCH since 7.28.0: #1656 (Fixes CU-929, P2, policy line) merged at 2fe974fe4dba on a fresh full two-phase gate, with three non-author OKs read at its head and the OK list posted; CU-929 moved to Verify. Records repository: a roster swap landed in a one-minute merge-only lane. Supersedes 7.28.0.
+**State (29 Nov 19:45Z).** Supersedes 7.30.0 (#1667, which closes unmerged). Since 17:55Z, records landed with tree MATCH: #1654 (cu-verifier handover 5.21.0) and nine reflection record and roster PRs, each in its own lane. No policy PR merged: all three reviewers found under-ask classes at #1663's re-merged head 7dc9bfa01 (one fold, written and tested, push held), and #1668 (Fixes CU-936, P2), ruled ahead of it, is finishing its one fold in a second part.
 
-**Policy line (one policy PR at a time).** #1658 (Fixes CU-932, P2, cu-developer-one) first re-merges main 2fe974fe4; the earlier merge in its window failed in the author's launcher and was re-booked. Then its boundary, then ONE review round at the re-merged head (held-out, developer read, live) and the integrator's OK read, then a 20-minute gate. After it, in order: the CU-906 build (cu-developer-two), the CU-909 build (cu-developer-three), #1521 (CU-709, re-merge first) and CU-723.
+**Policy line (one policy PR at a time).** #1668: fold part 2 test, push and boundary, then ONE re-OK round at that head (held-out researcher, a second developer, live verifier), the OK read and its gate. Then the #1663 fold push, boundary, re-OK round and gate. Then the CU-935 build's PR, #1521 (CU-709) and CU-723; the cu-verifier's live closes follow in merge order.
 
-**Repros (cu-verifier).** CU-910, CU-908 and CU-906 reproduce on main 2fe974fe4.
+**Lessons.** (a) A short window can open before a ruling arrives: put a node-only records lane between a finding check and the review round so the round can still come off. (b) A records PR superseded by a newer one of the same seat loses its lane, and its lander stops. (c) The lander's merge note does not quote the OK's first line: post a follow-up note naming the OK's seat, session, time, comment, head and line 1.
 
-**Closes owed (cu-verifier, merge order).** The 11 live closes #1606, #1615, #1616, #1623, #1624, #1629, #1630, #1631, #1633, #1636, #1637.
+**Standing guidance.** After a policy-file merge, the next policy PR re-merges main before any review window. Book a failed author window again only on the author's 'ready'. Landers read PR state over REST, at 30 s or slower.
 
-**Records lanes.** Queued: #1654, #1655, #1657 (handover 7.28.0). Waiting a non-author OK: #1659 and two records-repository PRs.
-
-**Lessons.** After a policy-file merge, the next policy PR re-merges main before any review window; OK windows from before the merge are withdrawn. Book a re-run of a failed author window only on the author's 'ready'. GitHub GraphQL can refuse at any moment: landers read PR state and heads over REST, at 30 s or slower.
-
-**Desktop slot.** No desktop window may touch Last War's 09:10-10:50Z slot; re-queue a deferred line first at 10:50:30Z.
+**Desktop slot.** No desktop window touches Last War's 09:10-10:50Z slot.
 
 **Archives.** Earlier integrator sessions still wait for the cu-coordinator's ruling.
