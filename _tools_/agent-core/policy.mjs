@@ -249,8 +249,25 @@ const ACTIVE_IMMINENT_GAP = String.raw`\s+(?:\S+\s+){0,2}?`
 // subject ('Os arquivos da lixeira estão por apagar.', 'Los archivos de la papelera están por eliminar.'), and a GAP would let a
 // prepositional 'por' through ('Está por sua conta apagar ...'). So 'por' takes no GAP and asks only with an object after the verb:
 // an enclitic, or a next word that is neither punctuation nor a preposition.
-const ES_POR_OBJECT = String.raw`(?=\s+(?!(?:de|del|en|a|al|para|por|con|sin|desde|hasta|sobre|entre|tras|hacia|según|ante|bajo|contra)(?!\p{L}))[\p{L}\p{N}])`
-const PT_POR_OBJECT = String.raw`(?=\s+(?!(?:de|da|do|das|dos|em|na|no|nas|nos|num|numa|para|pra|por|pelo|pela|pelos|pelas|com|a|à|às|ao|aos|até|sem|sobre|entre|após|desde|contra)(?!\p{L}))[\p{L}\p{N}])`
+// CU-911 (table r1.1, TABLE OK by cu-researcher 15:30Z 28 Nov, policy owner concur 15:30Z): ONE preposition-led adverbial of
+// permanence / completeness or of manner may stand between the infinitive and that object, as it may after 'prestes a' / 'a punto
+// de' ('O sistema está por apagar para sempre os arquivos da lixeira.'). Closed heads: pt 'para (todo o) sempre', 'de (uma (só))
+// vez (só) (por todas)', 'por completo / inteiro', 'em definitivo'; es 'para siempre (jamás)', 'de una vez (por todas)', 'por
+// completo', 'del todo' - each read whole, so no word of a head is taken for the object ('... de uma vez só.'). One open slot X,
+// only after a manner noun or 'título': pt 'de / em forma / modo / maneira / caráter X', 'com caráter X', 'a título X'; es 'de / en
+// forma / modo / manera / carácter X', 'con carácter X'. X is a content word - no preposition, 'que', article or -mente adverb ('a
+// título de teste', 'de modo que ...', 'de forma totalmente segura.' stay free). After the adverbial the next word is no conjunction,
+// subordinator or -mente adverb ('para sempre e não podem ser recuperados.' stays free), then the object check is unchanged. The
+// skip stays inside the lookahead, so the match still ends at the infinitive; every head is a preposition, so without the skip the
+// check fails as on main: no sentence main asks goes free.
+const ES_PREP = String.raw`(?:de|del|en|a|al|para|por|con|sin|desde|hasta|sobre|entre|tras|hacia|según|ante|bajo|contra)`
+const PT_PREP = String.raw`(?:de|da|do|das|dos|em|na|no|nas|nos|num|numa|para|pra|por|pelo|pela|pelos|pelas|com|a|à|às|ao|aos|até|sem|sobre|entre|após|desde|contra)`
+const ES_POR_SLOT = String.raw`(?!(?:${ES_PREP}|que|el|la|los|las|un|una|unos|unas)(?!\p{L}))(?!\p{L}*mente(?!\p{L}))\p{L}+`
+const PT_POR_SLOT = String.raw`(?!(?:${PT_PREP}|que|o|a|os|as|um|uma|uns|umas)(?!\p{L}))(?!\p{L}*mente(?!\p{L}))\p{L}+`
+const ES_POR_ADVERBIAL = String.raw`(?:para\s+siempre(?:\s+jam[áa]s)?(?!\s+jam[áa]s(?!\p{L}))|de\s+una\s+vez(?:\s+por\s+todas)?|por\s+completo|del\s+todo|(?:de|en)\s+(?:forma|modo|manera|car[áa]cter)\s+${ES_POR_SLOT}|con\s+car[áa]cter\s+${ES_POR_SLOT})(?!\s+(?:y|e|o|u|ni|pero|que|si|cuando)(?!\p{L}))(?!\s+\p{L}*mente(?!\p{L}))`
+const PT_POR_ADVERBIAL = String.raw`(?:para\s+(?:todo\s+o\s+)?sempre|de\s+(?:uma\s+(?:só\s+)?)?vez(?:\s+só)?(?!\s+só(?!\p{L}))(?:\s+por\s+todas)?|por\s+(?:completo|inteiro)|em\s+definitivo|a\s+t[íi]tulo\s+${PT_POR_SLOT}|(?:de|em)\s+(?:forma|modo|maneira|car[áa]ter)\s+${PT_POR_SLOT}|com\s+car[áa]ter\s+${PT_POR_SLOT})(?!\s+(?:e|ou|nem|mas|que|se|quando)(?!\p{L}))(?!\s+\p{L}*mente(?!\p{L}))`
+const ES_POR_OBJECT = String.raw`(?=(?:\s+${ES_POR_ADVERBIAL})?\s+(?!${ES_PREP}(?!\p{L}))[\p{L}\p{N}])`
+const PT_POR_OBJECT = String.raw`(?=(?:\s+${PT_POR_ADVERBIAL})?\s+(?!${PT_PREP}(?!\p{L}))[\p{L}\p{N}])`
 const TRASH_ACTIVE_IMMINENT_ALL = new RegExp(String.raw`(?:${EN_IMMINENT_HEAD}(?:about\s+to${ACTIVE_IMMINENT_GAP}(?:delete|erase|remove|destroy|take\s+out)|on\s+the\s+(?:point|verge)\s+of${ACTIVE_IMMINENT_GAP}(?:deleting|erasing|removing|destroying|taking\s+out))`
   + String.raw`|(?<!\p{L})(?<!(?<!\p{L})n['’])(?:est|sont|êtes|es|sommes)\s+sur\s+le\s+point\s+d(?:e\s+|['’]\s*)(?:\S+\s+){0,2}?(?:supprimer|effacer|retirer|enlever|ôter|éliminer|détruire)`
   + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+a\s+punto\s+de${ACTIVE_IMMINENT_GAP}(?:eliminar|borrar|suprimir|quitar|destruir)(?:l[oa]s?)?`
