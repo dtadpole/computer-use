@@ -358,7 +358,9 @@ function cutClauseSharesNegation(clause, armNegator = null) {
     // #1633 fold (cu-developer-three's NOT OK at 95ac8ee39): the whole match is tested as well, as trashNegated() tests match[0], so a pt
     // periphrastic future ('..., mas no fim vai / vão / irá excluir ...') masks a bare 'no' too.
     if (TRASH_PT_ONLY_VERB.test(first[0]) || TRASH_PT_ONLY_VERB.test(word)) read = clause.replace(PT_BARE_NO, '  ')
-    else if (!TRASH_EN_VERB.test(word)) read = clause.replace(PT_LOCATIVE_NO, '  ')
+    // #1633 fold (cu-developer-two's reading, cu-coordinator 02:37Z): en 'take out' / 'taken out' ends in 'out', so the whole match is
+    // tested for an English verb too, and the en determiner 'No' + a listed noun stays a negation.
+    else if (!TRASH_EN_VERB.test(word) && !TRASH_EN_VERB.test(first[0])) read = clause.replace(PT_LOCATIVE_NO, '  ')
   }
   const negatorAt = [TRASH_CUT_NEGATOR, TRASH_NEGATION, armNegator].filter(Boolean).map((negator) => read.search(negator)).filter((at) => at >= 0)
   if (negatorAt.length === 0) return false

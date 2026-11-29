@@ -57,6 +57,8 @@ test('CU-920: a cut clause negated by its own language\'s list stays free (the o
   free([
     ['Empty', 'Trash', 'The app will not delete the folders, but nothing in the Trash will be deleted.'],
     ['Empty', 'Trash', 'The app will not delete the folders, but nobody will delete the items in the Trash.'],
+    // #1633 fold: an en 'taken out' clause keeps its determiner 'No' + a listed noun as a negation (free on main)
+    ['Empty', 'Trash', 'Items will not be deleted, but no iCloud copy will be taken out.'],
     ['Leeren', 'Papierkorb', 'Die App wird die Ordner nicht löschen, aber ebenso wenig wird sie die Objekte im Papierkorb löschen.'],
     ['Leeren', 'Papierkorb', 'Die App wird die Ordner nicht löschen, aber sie wird die Objekte im Papierkorb keineswegs löschen.'],
     ['Svuota', 'Cestino', "L'app non cancellerà le cartelle, ma in nessun modo cancellerà i file del cestino."],
