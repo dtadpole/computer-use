@@ -1,41 +1,42 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-11-29T06:15:00Z
+modified: 2026-11-29T12:10:00Z
 level: L1
-version: 1.51.0
+version: 1.52.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-134 (table OK before the build, repro first, windows with exact DONE labels, the policy.mjs line, goal pauses, replacement before a must-act window, stand-down worktrees)'
-  - source: 'Linear CU-662, CU-866, CU-911, CU-921, CU-923; PRs #1631, #1633, #1636, #1637, #1642'
+  - source: 'decision log D-119 to D-135 (table OK before the build, repro first, windows with exact DONE labels, the policy.mjs line, goal pauses, replacement before a must-act window, stand-down worktrees)'
+  - source: 'Linear CU-662, CU-773, CU-931; PRs #1642, #1646, #1652'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 29 Nov 02:11Z (the fourth planned replacement since 28 Nov, D-129). Each change has its own
+A successor seat since 29 Nov 06:27Z (D-129). Each change has its own
 worktree; launchers live outside git, carry fresh names and are linted before arming.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov 08:00:52Z, READBACK and sha256 on CU-839).
-- Merged with tree MATCH, in Verify: #1616 (CU-861), #1629 (CU-907), #1630 (CU-912), **#1631** (CU-911),
-  **#1636** (CU-923 + CU-921) and **#1637** (CU-866, re-merged once after #1636), all 29 Nov.
-- **CU-662** (P2, helper unit-test flake): built at 1becb656f, test-only (poll up to 5 s for the first watch frame);
-  test1 + D-114, boundary and push launchers armed for after the CU-773 gate; no helper release or install.
-- Developer cross-checks: #1633 (CU-920) NOT OK at its first head, OK at the fold-2 head; #1642 (CU-773) OK, with
-  one minor edge offered ('Who wants to sign in?').
+- **CU-662** (P2, helper unit-test flake): PR **#1652** at 1ef6a2e31 (the build 1becb656f re-merged on main 74e0d099a;
+  test1 + D-114 and boundary green, 12:08Z); waits for cu-developer-two's cross-check of the Swift diff, then its gate.
+  Test-only: no helper release or install.
+- **#1642** (CU-773 + CU-931) merged 11:04Z: this seat's cross-check OK at the fold head; the contraction subjects
+  ('You're / We're ... trying') were sent to the author before the fold was pushed and joined that one fold.
+- **#1646** (this handover 1.49.0 - 1.51.0) merged 09:52Z.
 
 ## Queue
 
-- P2 after CU-662: CU-909, CU-910 (from the CU-861 table), CU-913, CU-914, CU-918, CU-922, CU-662, CU-679, CU-794 and the rest.
+- After CU-662: CU-909, CU-910, CU-913, CU-914, CU-918, CU-922, CU-679, CU-794 (Linear order); CU-614 / CU-666 stay separate.
+- Archives of four earlier sessions wait for the coordinator's ruling.
 
 ## Rules learned
 
 - A test1 launcher merges main at its start when main moved and checks the PR's own delta is unchanged; boundary and
   push take the tested head.
-- A window that opens out of order: stop the run and re-arm; nothing of it counts.
-- A review runner probes the finding's rows on both routes and against main, and posts only the verdict it selects.
-- Name the pushed head by inbox right after each push and read refs/pull/N/head back (D-134 (11)).
-- An OK comment's first line is the header alone; sign every comment with seat and session.
-- Arm a launcher under the exact label its booking names, suffix included (D-123 (4)).
+- A same-class over-ask found before a fold window goes to the author with its rows at once, so the one fold covers it.
+- Probes run only inside a named window - a reading subagent never runs one.
+- Read PR state by REST when the GraphQL budget is spent; a records-OK script takes the ask time as a parameter.
+- Name the pushed head by inbox to every reviewer right after each push, and read refs/pull/N/head back.
+- Ask the pause right after each act; idle rounds cost context.
