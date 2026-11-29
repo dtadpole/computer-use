@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { after, test } from 'node:test'
+
+import { createAppApprovals } from '../../_tools_/agent-core/app-approvals.mjs'
+import { createAppPolicy } from '../../_tools_/agent-core/app-policy.mjs'
+import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
+
+// CU-936 (P2, found while building CU-929; table r1 OK'd by cu-researcher): under an emptying button ('Vaciar') a negated es future
+// that names the trash ('No se eliminarán los archivos de la papelera.') asked 'delete' - not through the trash rule, which frees it,
+// but through echoesDialogVerb: its removal lexicon took the negated sentence as an echo of the button and opened the dialog read.
+// A removal or empty-state word negated in its own four-word window is no echo; a 'not only' focus ('no solo') is no negation.
+const FIXTURE = 'ai.reflection.cu.fixture'
+const tmp = mkdtempSync(join(tmpdir(), 'cu-936-'))
+after(() => rmSync(tmp, { recursive: true, force: true }))
+const store = createAppApprovals({ path: join(tmp, 'a.json') })
+store.grantAlways(FIXTURE, { by: 'api' })
+const desktop = createAppPolicy({ scope: [FIXTURE], approvals: store })
+const web = createPolicy({ sitePolicy: () => 'allow' })
+const click = { type: 'click', x: 1, y: 1, button: 'left' }
+const classes = (v) => (v.decision === 'allow' ? [] : (v.classes ?? [v.class]))
+const onWeb = (name, dialogName, description) => web.classify(click, { url: 'https://app.example/files', target: { role: 'button', name, dialogName, ...(description ? { dialogDescription: description } : {}) } })
+const onDesktop = (name, dialogName, description) => desktop.classify(click, { frontmostBundleId: FIXTURE, target: { origin: FIXTURE, role: 'AXButton', name, fingerprint: name, defaultButtonRead: true, dialogName, ...(description ? { dialogDescription: description } : {}) } })
+const asks = (rows) => { for (const [n, t, d] of rows) { assert.ok(classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
+const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
+
+const V = (body) => ['Vaciar', 'Papelera', body]
+
+test('CU-936: a negated removal future that names the trash is no echo, so it no longer asks', () => {
+  free([
+    V('La limpieza nunca borrará los álbumes, mas no se eliminarán los archivos de la papelera.'),
+    V('El sistema nunca borrará las fotos; entretanto, no eliminará los archivos de la papelera.'),
+    V('El sistema no tocará las fotos; todavia no eliminará los archivos de la papelera.'),
+    V('El sistema no tocará las fotos; todavía no borrará los archivos de la papelera.'),
+    V('No se eliminarán los archivos de la papelera.'),
+    V('La limpieza no eliminará los archivos de la papelera.'),
+    V('Nunca borrará los archivos de la papelera.'),
+  ])
+})
+
+test("CU-936: a positive removal, a 'not only' focus and the empty-state question still ask", () => {
+  asks([
+    V('Se eliminarán los archivos de la papelera.'),
+    V('La limpieza eliminará los archivos de la papelera.'),
+    ['Vaciar', '¿La papelera quedará vacía?'],
+    V('La limpieza nunca borrará los álbumes, pero eliminará los archivos de la papelera.'),
+    V('El sistema borrará los archivos de la papelera.'),
+    V('No solo eliminará los archivos de la papelera, sino también las carpetas.'),
+    V('El sistema no sólo borrará los archivos de la papelera.'),
+  ])
+})
+
+// Table r1a (cu-researcher's TABLE CHANGE): the negation counts only in the removal word's own clause (cut at , ; : dash or a
+// coordinating / contrast word; 'ni' / 'nor' share the negation), and an exceptive anywhere in the sentence keeps the echo.
+test("CU-936 r1a: a negator in an earlier clause, or a negation an exceptive limits, keeps the echo", () => {
+  asks([
+    V('El sistema no tocará fotos; eliminará los archivos de la papelera.'),
+    V('La limpieza nunca tocará fotos, mas eliminará los archivos de la papelera.'),
+    V('El sistema no tocará fotos y eliminará los archivos de la papelera.'),
+    V('No se eliminará nada de la papelera excepto los archivos antiguos.'),
+    V('No se borrará ningún archivo de la papelera salvo los duplicados.'),
+    V('Las fotos no se tocarán: se eliminarán los archivos de la papelera.'),
+  ])
+})
+
+test("CU-936 r1a: a removal word negated in its own clause is no echo", () => {
+  free([
+    V('Las fotos no se tocarán y no se eliminarán los archivos de la papelera.'),
+    V('El sistema no tocará fotos; no eliminará los archivos de la papelera.'),
+  ])
+})
+
+test('CU-936: rows main already frees stay free', () => {
+  free([
+    V('La papelera no quedará vacía.'),
+    V('No se quitarán los archivos de la papelera.'),
+    V('La limpieza no borrará los álbumes, pero no apagará los archivos de la papelera.'),
+    V('Los archivos de la papelera se eliminaron.'),
+  ])
+})

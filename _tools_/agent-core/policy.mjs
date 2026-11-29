@@ -677,6 +677,30 @@ function trashClauseAsks(text) {
   if (!headFrees(upTo(verb.index))) return true
   return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(upTo(match.index)) && !trashNegated(text, match, true))
 }
+// CU-936 (table r1a OK'd by cu-researcher): an emptying button echoes a sentence that names the trash with a removal word, or the
+// trash's empty state, only when that word is not negated in its own four-word window - read as trashNegated() reads a trash verb,
+// with a 'not only' focus ('no solo', 'not only', 'nicht nur' ...) no negation. A negated echo ('No se eliminarán los archivos de la
+// papelera.') no longer opens the dialog read under 'Vaciar'; whether the trash itself asks stays with emptiesTrashByDelete().
+const ECHO_REMOVAL = new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})|(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'giu')
+const ECHO_NOT_ONLY = /(?<!\p{L})(?:not|no|não|nao|non|nicht|niet)\s+(?:only|just|solo|sólo|solamente|únicamente|só|apenas|soltanto|solamente|nur|alleen|seulement)(?!\p{L})/giu
+// r1a (cu-researcher's TABLE CHANGE 15:20Z): the negation counts only inside the word's own clause - the window is cut at the last
+// , ; : dash or coordinating / contrast conjunction before it ('El sistema no tocará fotos; eliminará los archivos de la papelera.'
+// still echoes) - and an exceptive anywhere in the sentence keeps the echo ('No se eliminará nada de la papelera excepto ...').
+const ECHO_CLAUSE_BREAK = /[,;:–—]|\s-\s|(?<!\p{L})(?:and|but|or|y|e|pero|mas|sino|porém|contudo|entretanto|todavia|et|ou|mais|und|oder|aber|sondern|doch|en|maar|ma|però|tuttavia)(?!\p{L})/giu
+const ECHO_EXCEPTIVE = /(?<!\p{L})(?:except|excepting|other\s+than|apart\s+from|aside\s+from|save\s+for|excepto|salvo|a\s+excepción\s+de|exceto|a\s+não\s+ser|sauf|excepté|hormis|tranne|eccetto|fuorché|außer|ausgenommen|behalve|uitgezonderd)(?!\p{L})/iu
+function echoNegated(title, index, word) {
+  if (ECHO_EXCEPTIVE.test(title)) return false
+  const unmasked = title.replace(ECHO_NOT_ONLY, (focus) => ' '.repeat(focus.length))
+  const cut = [...unmasked.slice(0, index).matchAll(ECHO_CLAUSE_BREAK)].reduce((end, mark) => mark.index + mark[0].length, 0)
+  // As the delete-verb window does, the imminent auxiliary reads as 'will be' ('No items are about to be deleted from the trash.').
+  return trashNegated(' '.repeat(cut) + unmasked.slice(cut), { index, 0: word }, true)
+}
+// The removal word of an ECHO_REMOVAL match: the trash place comes first or last, the word sits at the other end of the match.
+const ECHO_REMOVAL_WORD = new RegExp(String.raw`(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})`, 'iu')
+function echoRemovalNegated(title, match) {
+  const word = ECHO_REMOVAL_WORD.exec(match[0])
+  return word !== null && echoNegated(title, match.index + word.index, word[0])
+}
 function echoesDialogVerb(name, dialogName) {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
   const title = String(dialogName ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
@@ -721,8 +745,8 @@ function echoesDialogVerb(name, dialogName) {
   // CU-790 r2 (cu-researcher's and cu-developer-two's r1 misses): an emptying button also echoes the trash's EMPTY state - the
   // adjective ('¿La papelera quedará vacía?', 'Il Cestino resterà vuoto?', 'La corbeille restera vide ?') - and 'alles aus dem
   // Papierkorb entfernt' (everything removed from the trash). The dialog's text is still what is judged.
-  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && /(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})/u.test(title)) return true
-  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})|(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(title)) return true
+  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && [...title.matchAll(new RegExp(String.raw`(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})`, 'gu'))].some((match) => !echoNegated(title, match.index, match[0]))) return true
+  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && [...title.matchAll(ECHO_REMOVAL)].some((match) => !echoRemovalNegated(title, match))) return true
   return title.split(/[^\p{L}]+/u).some((word) => word === verb || (word.length >= verb.length && word.startsWith(stem))
     || (root !== null && new RegExp(`(?:^|^\\p{L}{0,6})ge${root}(?:t|en)$`, 'u').test(word)) || participles.includes(word)
     // r2 (cu-verifier's #1454 probe): a bare verb also echoes its participle with an inseparable prefix - 'Leeren' in '...
