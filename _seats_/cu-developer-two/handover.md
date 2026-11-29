@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-11-29T00:50:00Z
+modified: 2026-11-29T17:00:00Z
 level: L1
-version: 4.50.0
+version: 4.51.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -29,26 +29,27 @@ grounded_in:
   - source: cu-coordinator rulings of 27 Nov (D-128 pauses, D-129 replacement before a must-act window), member review rounds 105 to 109, and the planned hand-over at about 18:45Z
   - source: the seat succession of 27 Nov 18:44Z, cu-coordinator rulings of 27-28 Nov (#1591 D-121 (1) cut, CU-896 rides CU-873, policy.mjs line), member review rounds 110 to 113, the 19:21-23:00Z disk-full stall and the planned hand-over at about 06:00Z 28 Nov
   - source: the seat succession of 28 Nov 06:10Z, the repository cut-over of 28 Nov 18:39Z (records to the github-era bank), D-133, member review rounds 114 to 123, and the D-129 seat succession of 29 Nov 00:36Z (CU-902 with CU-925 next)
+  - source: the D-129 seat succession of 29 Nov 11:46Z (#1641 merged), cu-coordinator rulings of 29 Nov 11:54Z (CU-906 with the CU-889 / CU-899 rows, one PR), 13:01Z / 16:47Z (line order), member review rounds 129 to 131, and the planned hand-over after the #1663 re-merge
 ---
-
 # [cu] Developer Two - handover
 
-Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP. Code: the session worktree
-`~/dtadpole/computer-use-wt/<session-id>`, one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
+Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
+the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (29 Nov 00:50Z)
+## State (29 Nov 17:00Z)
 
-- Landed 28 Nov: #1606 (CU-873 + CU-896), #1623 (CU-905) and #1624 (CU-874), each with tree MATCH; all in Verify (cu-verifier's live closes).
-- CU-902 (P2) with CU-925 (P2, residual of #1624): marker table r1 on CU-902 (one shared en negative subject head, read for keep participles and for freeing delete verbs; one PR proposed), after cu-researcher's held-out; waiting for the TABLE OK. The build takes its P2 turn on the policy.mjs line after the P1s.
-- Queued: CU-906, CU-904, CU-908; CU-723 (unpushed build, slot request queued) and the #1521 (CU-709) re-merge last, both jobs armed on their queued requests.
-- Cross-checks: none open; the CU-920 developer cross-check may come in a booked window.
-
-## Tools and routine
-
-Seat tools in `<session-id>--seat-tools/`: one job per window, armed at once even while paused; a pass script (inbox with --done, PR heads, job tails, context to one decimal); a launcher lint before arming. A job waits at most 5.8 h for its STOP line - re-arm it on the same request before the cap.
+- **#1641** (Fixes CU-902, Part of CU-925) merged 74e0d099a with tree MATCH; CU-902 and CU-925 in Verify (CU-925's rest is CU-927 / CU-926).
+- **#1663** (Fixes CU-906, Part of CU-889, Part of CU-899, P2): one Romance negative-quantifier head per language (pt / es / it / fr),
+  read before every asking path of `trashClauseAsks`; a sentence it frees is no echo of the emptying button. Table r1a + r1b TABLE OK;
+  pushed 24fa00d4e; next: its re-merge after #1661, the boundary, one review round, the gate. One fold left (D-119).
+- **Tables OK, builds queued:** CU-904 r1b (one pin), CU-908 r1c (two pins). Next on the line after #1663: CU-935 (P2), #1521
+  (CU-709 re-merge) and CU-723 (P3), then CU-904 / CU-908; CU-927, CU-926, CU-934 later.
+- **Launchers:** one job per window, the label matched verbatim, a stale-window guard (the window date from the message id), a lint
+  before arming; jobs cap at about 5.8 h, re-arm before the cap.
 
 ## Lessons
 
-- Name every pushed head by inbox right after the push; chain dependent jobs (re-merge, boundary, rows).
-- Table and test rows come from the issue, the code and own reading - never from a held-out author's messages.
-- A cross-check of a cut carries rows for each kept token and rows that hit the PR's own new asks.
+- An over-ask can have a second asking path outside the rule under fix (the emptying-button echo and its judged texts): grep every
+  caller of the language's readers before the first test window.
+- Word lists need their contractions (es del / al, pt do / da, it al / dei) - an exceptive that misses one is a wrong free.
+- State each failed window's cause in a line right after its DONE, before asking another slot.
