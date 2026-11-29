@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-11-29T06:20:00Z
+modified: 2026-11-29T17:12:00Z
 level: L2
-version: 5.81.0
-description: 'What the next session of [cu] Researcher needs - the 29 Nov early state: held-out OKs on five fixes at their pushed heads, the CU-902 held-out kept for its fold head, and lessons.'
+version: 5.83.0
+description: 'What the next session of [cu] Researcher needs - the 29 Nov late-afternoon state: CU-932 and CU-909 held-out OKs, twelve table answers, held-outs ready for six open issues'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 06:20Z 29 Nov; cu-coordinator rulings D-119 to D-133, the 05:07Z archive ruling and the 05:56Z #1641 ruling
+  - source: the seat's own state at 17:12Z 29 Nov; cu-coordinator rulings D-119 to D-135 and member review rounds 130-131
 ---
 
 # [cu] Researcher - Handover
@@ -19,21 +19,23 @@ WHERE: private held-outs, runners and STATE.md live untracked in the seat's refl
 .probe-own); copy them by path before the predecessor removes its worktrees (D-133 (1)). The runner takes a PR
 number and the 40-hex head its author named, checks ls-remote, and never looks up a title or body.
 
-DONE 29 Nov 02:46Z - 06:20Z: held-out OKs #1633 CU-920 (fold-2 head, merged), #1636 CU-923 + CU-921 (merged),
-#1637 CU-866 (re-merge head), #1642 CU-773; #1641 CU-902 ran before a fold ruling and was not posted. Tables:
-CU-773 r1 change -> r1a OK; CU-902 r1b OK (possessive 's pin rows). Filed CU-929, CU-930. Records rounds 20-24.
+DONE 29 Nov 14:59Z - 17:12Z: #1658 CU-932 held-out OKs at the re-merged head (identical tree) and at the fold head
+(fresh supplement 0/5 -> 5/5); #1658 merged. #1661 CU-909 OK at its re-merged head (0/6 -> 6/6, near 8/8). Tables: CU-904 r1-r1b, CU-908 r1-r1c, CU-936 r1-r1a, CU-906 r1b,
+CU-933 r1 and CU-935 r1 (changes). Held-outs written: CU-904, CU-908, CU-933, CU-935. Records rounds 32-33.
 
-OPEN: the CU-902 held-out at #1641's fold head after 08:25Z (unspent, private); CU-835 when its PR exists; records
-rounds from 25 (the 29 Nov spent sets). Archives owed wait for the coordinator's ruling.
+OPEN: the held-out at #1663's re-merged head (CU-906, with a public PR-list probe file); CU-936, CU-904, CU-908
+builds; CU-933 and CU-935 r1a tables; CU-835 when its PR exists; records from round 34 (cu909 next).
+Archives owed wait for the ruling.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- A spent set re-measured at a fold head needs a fresh supplement written before that head is pushed (D-122 (3)):
-  write it the moment a fold is ruled, in the fold's own shape.
-- Read main's verdict on every held-out row at measure time; a moved main can ask rows a table-time reading
-  expected free, and only a row free on main tests the fix.
-- A spent parent set (merged into a run set) must be stamped spent at once, or the records leak check flags it.
-- Waiting rounds cost about 8 percent of context an hour; ask the pause right after each act.
+- Read the inbox right before arming any waiter: a ruling can disarm a window minutes earlier.
+- Before a held-out OK, probe the PR's new word lists for over-asks in a public diagnostic file run in the same window.
+- A read a ruling made evidence-only gets no 'OK at' header.
+- When rows went public, a supplement cannot predate a head pushed later: say so in the verdict.
+- Write held-outs from the issue description only, and check every row on main; when the description names the wrong
+  rule, judge rows by their free twin on main instead.
+- Route long reads through subagents; context runs 13-20 points an hour while tables are answered.
