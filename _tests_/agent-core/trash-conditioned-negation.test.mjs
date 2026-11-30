@@ -19,8 +19,9 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // future placing, an es 'no' before the consent word anywhere but after 'hasta que' - is not made to ask by this rule, and the rule
 // only adds asks (D-122 (2)). Placement-only 'unless' (U5 / U6) is in by the 06:00Z ruling. Each row runs on both routes: the
 // language's emptying button and Trash title, dialogDescription the phrase. Row ids are the table's. The N rows' main column is by
-// reading and is measured at test1 (r1a item 6); X1-X2 are the not-click controls that ask on main and keep asking, read here as
-// any ask.
+// reading and is measured at test1 (r1a item 6); X2 is the not-click control that asks on main and keeps asking, read here as
+// any ask. Table r1d (TABLE OK 15:26Z 30 Nov) moved N18 / N19 to those controls (they ask on main; CU-965 holds main's verdict)
+// and X1 to the free rows (free on main, the twin of N8).
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-941-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -124,19 +125,19 @@ test('CU-941 + CU-948: a condition the click does not meet stays free (N1-N4, N6
   ['Vider', 'Corbeille', "Les fichiers ne seront pas supprimés de la corbeille tant que vous n'aurez pas confirmé votre identité."], // N9, r1a (3)
 ]))
 
-test('CU-941 + CU-948 r1b + r1c: a backup, a first move, another button, a negating no, a sync or another pick stays free (N15-N19, N21)', () => free([
+test('CU-941 + CU-948 r1b + r1c + r1d: a first move, another button, another pick or a third-party approval stays free (N15-N17, N21, X1)', () => free([
   ['Empty', 'Trash', 'Files in the Trash are not deleted until you press Restore.'], // N15
   ['Vider', 'Corbeille', 'Aucun fichier ne sera supprimé de la corbeille à moins que vous ne touchiez Annuler.'], // N16
   ['Esvaziar', 'Lixeira', 'Os itens da lixeira não serão apagados até você pressionar Cancelar.'], // N17
-  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera a menos que no confirmes.'], // N18, the 'no' negates outside 'hasta que'
-  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera hasta que no termine la sincronización.'], // N19
   ['Empty', 'Trash', 'Files in the Trash are not deleted until you select a folder.'], // N21
+  ['Empty', 'Trash', 'No files will be deleted unless your team approves it.'], // X1, r1d (2): a third party, N8's twin
 ]))
 
 // N5, N10 (r1a), N11, N12, N13, N14 (r1b) and N20 (r1c) are not asserted here: their main verdict is unsure (cu-researcher measured N11 and N14 asking on
 // main), test1 measures them, and r1a item 6 makes any N row that asks on main a control.
 
-test('CU-941 + CU-948 r1a (6): the not-click controls that ask on main still ask (X1-X2)', () => asksAny([
-  ['Empty', 'Trash', 'No files will be deleted unless your team approves it.'], // X1
+test('CU-941 + CU-948 r1a (6) + r1d (1): the not-click controls that ask on main still ask (X2, N18-N19)', () => asksAny([
   ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera hasta que confirmes tu contraseña.'], // X2
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera a menos que no confirmes.'], // N18, asks on main (CU-965)
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera hasta que no termine la sincronización.'], // N19, asks on main (CU-965)
 ]))
