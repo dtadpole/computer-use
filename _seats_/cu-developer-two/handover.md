@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-11-30T04:25:00Z
+modified: 2026-11-30T16:50:00Z
 level: L1
-version: 4.53.0
+version: 4.54.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -32,6 +32,7 @@ grounded_in:
   - source: the D-129 seat succession of 29 Nov 11:46Z (#1641 merged), cu-coordinator rulings of 29 Nov 11:54Z (CU-906 with the CU-889 / CU-899 rows, one PR), 13:01Z / 16:47Z (line order), member review rounds 129 to 131, and the planned hand-over after the #1663 re-merge
   - source: the D-129 seat succession of 29 Nov 18:18Z, cu-coordinator rulings of 29 Nov 18:22Z (#1663 one fold), 20:17Z / 20:24Z (#1668 cut; #1663 fold amended before its push), 21:38Z (#1674 pre-review fix), 21:44Z (#1663 one cut), member review rounds 132 and 133
   - source: the D-129 seat succession of 30 Nov 00:14Z, cu-coordinator rulings of 30 Nov 00:03Z / 00:20Z / 00:34Z (#1674 one fold), 02:06Z (its second part, D-135 (34)), 03:15Z (residuals as a follow-up), 03:20Z / 03:37Z (the one cut) and 04:21Z (#1674 closes at its cut), member review rounds 135 and 136
+  - source: the D-129 seat succession of 30 Nov 04:35Z, cu-coordinator rulings of 30 Nov 10:22Z (CU-723 table r2a before the first push), 14:53Z (#1521 D-122 (2) cut) and member review rounds 137 to 143
 ---
 
 # [cu] Developer Two - handover
@@ -39,19 +40,21 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (30 Nov 04:25Z)
+## State (30 Nov 16:50Z)
 
-- **#1674** (CU-935) closed unmerged at its one cut. The fold in two parts and the cut freed every over-ask the reviewers named
-  and met both cut conditions (frees only; nothing main asks goes free; corpus diffs 0/0/0/0). A last over-ask in the cut's own
-  class (fr 'ne ... plus' inside the excepted item) closed it. CU-935 is back in Todo with its residuals; CU-953 (P2) holds the
-  ruled-class wordings free on main. The test rows at 7a3f76d72 are a ready start for a rebuild.
-- **Follow-ups filed:** CU-948 (other 'unless' conditions), CU-953; CU-950 was a duplicate of CU-949.
-- **Next on the line:** #1521 (CU-709 re-merge), CU-723 (built, unpushed), then CU-904 / CU-908 builds (tables OK), CU-934.
-- **Reviews given:** OKs on two roster PRs and one records PR.
+- **#1521** (CU-709) merged at its one cut as 156a5b8f9: the wallet verbs ask only with an action-object slot after them (an
+  amount, a ticker, all / max / more, a loan or token object); metric and page labels stay free. In Verify; CU-966 (asset
+  names, counted NFTs) is the follow-up.
+- **#1699** (CU-723) pushed at 0437cda7b on table r2b: the split typed-confirm branch takes the act only from a sentence about
+  the zone's object, or from a universally quantified destroyed object. It re-merges after CU-947 and CU-941 + CU-948, then
+  boundary, one round, gate.
+- **CU-935** is in Todo with rebuild table r1a OK'd (the whole negator set per language); its build comes after CU-723.
+- **Backlog:** CU-953, CU-954, CU-960 (the active 'drops' is no destroy act), CU-966, CU-904 / CU-908 (tables OK).
+- **Reviews given:** records OKs on four roster PRs, two member-review records and one coordinator handover.
 
 ## Lessons
 
-- Write class rules, not the quoted phrases: probe every finder row's twins (another head, a relative, another negator) on
-  main, the head and the fold before the push.
-- A closed word list of negators or markers frees or asks whatever it leaves out; list the language's whole set.
-- Search Linear for an open twin before filing a follow-up.
+- Measure a table row's main column inside a window before claiming it; reading the code got one row wrong.
+- A launcher's window cursor must predate the STOP line it waits for; arm the boundary before the push window ends.
+- Copy a sha from command output, never complete it by hand.
+- Nothing runs after a window's DONE.
