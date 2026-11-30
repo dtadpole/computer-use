@@ -691,17 +691,21 @@ const TRASH_PT_ARM_NEGATOR = trashWords(String.raw`não|nao|nunca|jamais|nem|tam
 // CU-947 (table r1 + r1a, TABLE OK by cu-researcher 14:00Z 30 Nov): after a negated removal and an arm's contrast word, a clause whose
 // subject names the Trash content and whose verb group is only a remnant of that removal takes the removal affirmatively ('Your
 // albums will not be erased, but every item now waiting in the Trash will be.', '..., mais ceux de la corbeille le sont.', '..., ma
-// gli elementi del cestino sì.', '..., mas os arquivos da lixeira sim.'), so it asks. The remnant is closed per arm and ends the
-// clause: en will / would / is or are going to (+ be), or is / are, + too / as well; fr le / l' + sera / seront / serait / seraient /
-// est / sont, + bien; it sì / si, with invece; pt sim, + também. The arm's trigger and its own-negation check still hold (a remnant
+// gli elementi del cestino sì.', '..., mas os arquivos da lixeira sim.'), so it asks. The remnant ends the clause and is
+// a class per arm language (the #1705 fold, below). The arm's trigger and its own-negation check still hold (a remnant
 // negated again stays free), the negated verb before the cut must be a removal ('Your albums will not be shared, but the items in
 // the Trash will be.' stays free) and the clause's subject must hold a Trash noun ('but the rest will be' stays free). Adds asks only.
 // es, de / nl and the non-arm contrast words (whereas, alors que, mentre) are CU-962, CU-963 and CU-964.
+// #1705 fold (cu-developer-one's NOT OK at a25cb6ad9; ruling 17:14Z, table r2): the remnant is a class per arm language, not a
+// phrase list - the future, conditional or present auxiliary or copula (fr le / l', it lo / l' as its object clitic), or the
+// affirmative particle (en yes, fr oui / si, it sì / si, pt sim), either followed by an additive (en too / as well / also, fr aussi /
+// également, it anche / pure, pt também; a comma allowed), or the additive alone (en, fr, it, pt; the en twin by the policy owner's ack, table r2a).
+const remnantTail = (core, additive, alone) => new RegExp(String.raw`(?<!\p{L})(?:(?:${core})(?:\s*,?\s*(?:${additive}))?${alone ? `|(?:${additive})` : ''})$`, 'iu')
 const TRASH_REMNANT_TAIL = {
-  en: /(?<!\p{L})(?:(?:will|would|(?:is|are)\s+going\s+to)(?:\s+be)?|is|are)(?:\s+(?:too|as\s+well))?$/iu,
-  fr: /(?<!\p{L})(?:le\s+|l['’]\s*)(?:sera|seront|serait|seraient|est|sont)(?:\s+bien)?$/iu,
-  it: /(?<!\p{L})(?:invece\s+)?(?:sì|si)(?:\s+invece)?$/iu,
-  pt: /(?<!\p{L})sim(?:\s+também)?$/iu,
+  en: remnantTail(String.raw`(?:will|would|shall|(?:is|are)\s+going\s+to)(?:\s+be)?|is|are|yes`, String.raw`too|as\s+well|also`, true),
+  fr: remnantTail(String.raw`(?:(?:le\s+|l['’]\s*)(?:sera|seront|serait|seraient|est|sont)|oui|si)(?:\s+bien)?`, String.raw`aussi|également`, true),
+  it: remnantTail(String.raw`(?:invece\s+)?(?:(?:lo\s+|l['’]\s*)(?:sarà|saranno|sarebbe|sarebbero|è|sono)|sì|si)(?:\s+invece)?`, String.raw`anche|pure`, true),
+  pt: remnantTail(String.raw`será|serão|seria|seriam|é|são|(?:vai|vão|irá|irão)(?:\s+ser)?|sim`, String.raw`também`, true),
 }
 const withRemnant = (arm, remnant) => ({ ...arm, remnant })
 const TRASH_CUT_ARMS = [
@@ -719,8 +723,11 @@ function trashRemnantAsks(clause, before, arm) {
   const head = clause.split(/[.!?…](?=\s|$)/u)[0].trim()
   const tail = arm.remnant.exec(head)
   if (tail === null) return false
-  const subject = head.slice(0, tail.index).trim()
-  if (subject === '' || !TRASH_NOUN.test(subject)) return false
+  const subject = head.slice(0, tail.index).replace(/[\s,;:]+$/u, '').trim()
+  const noun = TRASH_NOUN.exec(subject)
+  // #1705 fold: a comma, semicolon or colon before the Trash noun starts another clause ('..., but archived, and the items in the
+  // Trash will be too.' - the remnant there takes the non-removal verb), so the clause stays free.
+  if (subject === '' || noun === null || /[,;:]/u.test(subject.slice(0, noun.index))) return false
   return [...before.matchAll(TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
 }
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read

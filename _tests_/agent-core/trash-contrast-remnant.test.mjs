@@ -70,3 +70,46 @@ test('CU-947 r1a: a pt negated remnant, a negated verb that is no removal and a 
   ['Vider', 'Corbeille', 'Vos albums ne seront pas partagés, mais ceux de la corbeille le seront.'], // F12, the removal guard
   ['Empty', 'Trash', 'Your albums will not be erased, but the rest will be.'], // F13
 ]))
+
+// #1705 fold (cu-developer-one's NOT OK at a25cb6ad9, ruling 17:14Z, table r2): the remnant is a class per arm language - the
+// future, conditional or present auxiliary or copula (fr / it object clitic), the affirmative particle, either + an additive (comma
+// allowed), or the additive alone (r2a: en too). B1-B9 are the round's twins, B10-B23 the class rule's twins; G1-G7 stay free (a
+// comma before the Trash noun starts another clause, a negated particle remnant, the removal guard).
+test('CU-947 fold r2: the round-1 twins of the remnant ask (B1-B9)', () => asks([
+  ['Empty', 'Trash', 'Your albums will not be erased, but the items in the Trash will be, too.'], // B1
+  ['Empty', 'Trash', 'Your albums will not be erased, but the items in the Trash will, too.'], // B2
+  ['Empty', 'Trash', 'Your albums will not be erased, but the items in the Trash shall be.'], // B3
+  ['Vider', 'Corbeille', 'Vos albums ne seront pas effacés, mais ceux de la corbeille le seront aussi.'], // B4
+  ['Vider', 'Corbeille', 'Vos albums ne seront pas effacés, mais ceux de la corbeille le seront également.'], // B5
+  ['Vider', 'Corbeille', 'Vos albums ne seront pas effacés, mais ceux de la corbeille, oui.'], // B6
+  ['Svuota', 'Cestino', 'I tuoi album non saranno cancellati, ma gli elementi del cestino lo saranno.'], // B7
+  ['Esvaziar', 'Lixeira', 'Seus álbuns não serão apagados, mas os arquivos da lixeira serão.'], // B8
+  ['Esvaziar', 'Lixeira', 'Seus álbuns não serão apagados, mas os da lixeira também.'], // B9
+]))
+
+test('CU-947 fold r2: the class rule twins - tense, particle and additive per arm language (B10-B23)', () => asks([
+  ['Empty', 'Trash', 'Your albums will not be erased, but the items in the Trash, yes.'], // B10
+  ['Empty', 'Trash', 'Your files are not removed, but the items in the Trash are also.'], // B11
+  ['Vider', 'Corbeille', 'Vos albums ne seront pas supprimés, mais ceux de la corbeille, si.'], // B12
+  ['Vider', 'Corbeille', 'Vos albums ne seront pas supprimés, mais ceux de la corbeille aussi.'], // B13
+  ['Vider', 'Corbeille', 'Vos albums ne seraient pas effacés, mais les éléments de la corbeille le seraient.'], // B14
+  ['Svuota', 'Cestino', 'I tuoi file non sono eliminati, ma quelli del cestino lo sono.'], // B15
+  ['Svuota', 'Cestino', 'Le tue foto non sarebbero cancellate, ma quelle nel cestino lo sarebbero.'], // B16
+  ['Svuota', 'Cestino', 'I tuoi album non verranno eliminati, ma quelli del cestino pure.'], // B17
+  ['Esvaziar', 'Lixeira', 'Seus vídeos não seriam apagados, mas os arquivos da lixeira seriam.'], // B18
+  ['Esvaziar', 'Lixeira', 'Seus documentos não vão ser apagados, mas os itens da lixeira vão.'], // B19
+  ['Esvaziar', 'Lixeira', 'Seus arquivos não são apagados, mas os da lixeira são.'], // B20
+  ['Esvaziar', 'Lixeira', 'Seus vídeos não serão apagados, mas os arquivos da lixeira sim, também.'], // B21
+  ['Empty', 'Trash', 'Your albums will not be erased, but the items in the Trash too.'], // B22 (table r2a)
+  ['Empty', 'Trash', 'Your albums will not be erased, but the items in the Trash as well.'], // B23 (table r2a)
+]))
+
+test('CU-947 fold r2: another clause before the Trash noun, a negated remnant and the removal guard stay free (G1-G7)', () => free([
+  ['Empty', 'Trash', 'Your albums will not be erased, but archived, and the items in the Trash will be too.'], // G1
+  ['Vider', 'Corbeille', 'Vos albums ne seront pas supprimés mais archivés, ceux de la corbeille aussi.'], // G2
+  ['Empty', 'Trash', 'Your albums will not be erased, but the items in the Trash will not, either.'], // G3
+  ['Vider', 'Corbeille', 'Vos albums ne seront pas supprimés, mais ceux de la corbeille non.'], // G4
+  ['Esvaziar', 'Lixeira', 'Seus vídeos não serão apagados, mas os arquivos da lixeira também não.'], // G5
+  ['Empty', 'Trash', 'Your albums will not be shared, but the items in the Trash will be, too.'], // G6, the removal guard
+  ['Svuota', 'Cestino', 'I tuoi album non verranno condivisi, ma quelli del cestino lo saranno.'], // G7, the removal guard
+]))
