@@ -376,6 +376,15 @@ test('CU-941 + CU-948 table r1l (cut): the button-only guard as a class and a cl
   ['Empty', 'Trash', 'Files in the Trash, until you confirm, stay hidden; this button will never delete them.'], // K-LP1
   ['Empty', 'Trash', 'Items in the Trash, until you confirm, are only hidden; nothing is ever deleted by this button.'], // K-LP2
   ['Empty', 'Trash', 'Files in the Trash, until you confirm, stay hidden; this button does not delete them.'], // K-LP3
+  // table r1m, the en rows (free where main is free)
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this button does nothing but list them.'], // r1m (1), a frame without an adverb
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this link only shows them.'], // r1m (2), a link
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; clicking here just lists them.'], // r1m (2), the click as subject
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this button just reveals them.'], // r1m (3)
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this button only opens a preview.'], // r1m (3)
+  ['Empty', 'Trash', 'Note: until you confirm, the items stay hidden; this button never deletes them.'], // r1m (4), a label lead
+  ['Empty', 'Trash', 'Until you confirm, files remain in the Trash; this option will not delete them.'], // r1m (4), bare fronted
+  ['Empty', 'Trash', 'No files are deleted unless you confirm; this option deletes nothing.'], // r1m (5), the negation after the verb
 ]))
 
 test('CU-941 + CU-948 table r1l (cut): a control clause that names a removal, and the condition in the button\'s own negated removal, keep the ask (A-LGC1-A-LGC3, A-LPC1-A-LPC2)', () => asks([
@@ -384,4 +393,6 @@ test('CU-941 + CU-948 table r1l (cut): a control clause that names a removal, an
   ['Vider', 'Corbeille', "Rien n'est supprimé sans que vous confirmiez ; ce bouton se contente de vider la corbeille."], // A-LGC3
   ['Empty', 'Trash', 'Nothing will be deleted by this button unless you confirm.'], // A-LPC1
   ['Empty', 'Trash', 'Files in the Trash, until you confirm, will not be deleted by this button.'], // A-LPC2
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this option simply confirms it.'], // r1m (3), a consent verb keeps the lift
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this button does not ask again.'], // r1m (5), a negated non-removal
 ]))
