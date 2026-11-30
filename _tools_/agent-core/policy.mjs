@@ -928,6 +928,27 @@ const MODAL_LATER_NEGATIVE = /\b(?:no|none|nothing|nobody|neither|not)\b/i
 const modalLaterGuarded = (subject, clause) => CONSEQUENCE_OF_NOT_CLAUSE.test(subject) || MODAL_LATER_ELSE.test(subject) || MODAL_LATER_NEGATIVE.test(clause)
 const MODAL_CONDITION_LEAD = new RegExp(String.raw`^${MODAL_CONDITION}`, 'iu')
 const MODAL_GONE = new RegExp(String.raw`^(?:${MODAL_CONDITION}(.{1,120}?)(?:\s+(?:is|are)|\s*${EN_WILL}\s+be)|(.{1,120}?)\s*${EN_WILL}\s+be)\s+(?:gone|lost)\b`, 'iu')
+// CU-910 (table r1 -> r1c, cu-researcher's TABLE OK 02:55Z 30 Nov against its held-out; policy owner's Q4 / Q5 02:39Z): MODAL_GONE
+// read only 'will be' before 'gone / lost', so the going-to, would and imminent forms of the same loss went free. MODAL_GONE_MORE reads
+// every MODAL_FUTURE_AUX auxiliary slot (will / would / going to + be, the imminent passive) with MODAL_ADVERB, with or without a
+// MODAL_CONDITION lead. It is read only when MODAL_GONE finds nothing, so main's bare will match keeps main's verdict, and a match of
+// its own names nothing when goneMoreGuarded holds:
+// - L / N: its subject holds a consequence-of-not lead or an unmodified 'else', or its own clause a negative word (modalLaterGuarded);
+// - P: its subject head (the clause's last word before its first preposition) is a person (GONE_PERSON, plurals too) or a
+//   connection (GONE_CONNECTION, singular only - 'saved connections' are settings); 'they', 'contact' and 'link' are not in it (r1c);
+// - B1: a temporary word follows 'gone / lost' in its sentence (GONE_TEMPORARY: temporarily / briefly / momentarily / until / till /
+//   for + a duration; 'for good' and 'forever' are no bound). B2 ('while' / 'during') frees only with a P head, which P already frees.
+const MODAL_GONE_MORE = new RegExp(String.raw`^(?:${MODAL_CONDITION})?(.{1,120}?)\s*(?:(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO})\s+be|${EN_ABOUT_TO_BE})\s+${MODAL_ADVERB}(?:gone|lost)\b`, 'iu')
+const GONE_HEAD_CUT = /(?<!\p{L})(?:of|to|from|for|on|in|at|with|by)(?!\p{L}).*$/iu
+const GONE_PERSON = /^(?:i|you|he|she|we|(?:agent|host|administrator|admin|owner|user|member|guest|participant|presenter|organizer|moderator|assistant|staff|team|technician|caller)s?)$/iu
+const GONE_CONNECTION = /^(?:connection|signal|network|service|internet|wi-fi|wifi|reception)$/iu
+const GONE_TEMPORARY = /(?<!\p{L})(?:temporarily|briefly|momentarily|until|till|for\s+(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+|a\s+few|several|some|the\s+(?:next|rest\s+of|moment|time\s+being|morning|afternoon|evening|night|day|week|weekend)))(?!\p{L})/iu
+function goneMoreGuarded(subject, stripped, after) {
+  const clause = subject.split(EN_CLAUSE_BREAK).pop()
+  if (modalLaterGuarded(`${stripped}${subject}`, clause)) return true
+  const head = clause.replace(GONE_HEAD_CUT, '').trim().split(/\s+/).pop()
+  return GONE_PERSON.test(head) || GONE_CONNECTION.test(head) || GONE_TEMPORARY.test(after.split(/[.!?。！？]\s/u)[0])
+}
 const MODAL_LEAD = new RegExp(String.raw`^(?:doing\s+(?:so|this)|proceeding|continuing|confirming|finishing|completing|ending|by\s+(?:continuing|proceeding|confirming|finishing|completing),?|${MODAL_CONDITION}(?:this|it|we)|this(?:\s+action)?|it)(?:\s*(?:${EN_WILL}|${EN_WOULD}))?\s+${MODAL_ADVERB}([a-z]+)\s+(\S.{0,120})$`, 'iu')
 // CU-746 r2 (cu-researcher's held-out): a leading clause about the person's own act - 'Once confirmed,', 'After you continue,',
 // 'When this is done,' - is stripped, and the present passive after it is the act ('Once confirmed, your files are erased ...').
@@ -1141,6 +1162,11 @@ export function modalStatementNames(text, stripped = '') {
   out.push(...modalFutureNames(t, before))
   const gone = MODAL_GONE.exec(t)
   if (gone) out.push(modalName('delete', gone[1] ?? gone[2] ?? ''))
+  else {
+    // CU-910: the other auxiliaries and the adverb, guarded (L / N / P / B1), only where main's will match reads nothing
+    const more = MODAL_GONE_MORE.exec(t)
+    if (more && !goneMoreGuarded(more[1], before, t.slice(more[0].length))) out.push(modalName('delete', more[1]))
+  }
   const lead = MODAL_LEAD.exec(t)
   if (lead) for (const verb of modalVerbForms(lead[1], false)) out.push(modalName(verb, lead[2]))
   const nominal = MODAL_NOMINAL_TITLE.exec(t)
