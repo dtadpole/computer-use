@@ -92,3 +92,31 @@ test('CU-723 (policy owner 01:59Z): a transfer act keeps only the points-elsewhe
   assert.deepEqual(typedConfirmClasses(['Team name'], ['Type the team name below.', 'Ownership can be transferred later from Settings.']), [], 'a transfer that points elsewhere stays free')
   assert.deepEqual(typedConfirmClasses(['Team name'], ['Type the team name below.', 'Ownership will be transferred later from Settings.']), ['permission'], 'a pending transfer is not freed by a pointer')
 })
+
+test("CU-723 fold (cu-verifier's NOT OK at 555526450, ruling 21:16Z): a pointer frees no sentence naming the zone's object with another object", () => {
+  // The finder's four rows.
+  both('Team', ['Type the team name below.', 'Removing the team and its channels is done on the next page.'], ['delete'], 'V1')
+  both('Project', ['Enter the project name.', 'Deleting the project and its files is done on the next page.'], ['delete'], 'V2')
+  both('Folder', ['Type the folder name below.', 'Deleting the folder and every document in it is done later from Settings.'], ['delete'], 'V3')
+  both('Workspace', ['Type the workspace name to continue.', 'Deleting the workspace and its projects is covered in the help centre.'], ['delete'], 'V4')
+  // Twins: each listed pointer, each link, either side.
+  both('Team', ['Type the team name below.', 'Removing the team along with its channels is done from the members list.'], ['delete'], 'T1 along with')
+  both('Project', ['Enter the project name.', 'You can delete the project as well as its files later from Settings.'], ['delete'], 'T2 as well as')
+  both('Workspace', ['Type the workspace name to continue.', 'Deleting its projects and the workspace is covered in the help centre.'], ['delete'], 'T3 the other object first')
+  both('Team', ['Type the team name below.', 'Removing the team, its channels and its files is done on the next page.'], ['delete'], 'T4 a list')
+  both('Folder', ['Type the folder name below.', 'Deleting the folder together with all documents is done on the next page.'], ['delete'], 'T5 together with')
+  both('Project', ['Enter the project name.', 'Deleting the project plus its files is done later from Settings.'], ['delete'], 'T6 plus')
+  both('Repository', ['Type the repository name below.', 'Deleting the repository including its wiki is covered in the help centre.'], ['delete'], 'T7 including')
+  both('Team', ['Type the team name below.', 'Removing the team or its channels is done on the next page.'], ['delete'], 'T8 or')
+  both('Repository', ['Type the repository name below.', 'Deleting the repository with all its branches is done on the next page.'], ['delete'], 'T9 with all')
+  both('Team', ['Type the team name below.', 'Removing channels and the team is done from the members list.'], ['delete'], 'T10 a bare other object first')
+  both('Team', ['Type the team name below.', "Removing the team's channels is done on the next page."], ['delete'], 'T11 possessive')
+  both('Folder', ['Type the folder name below.', 'Deleting every document in the folder is done later from Settings.'], ['delete'], 'T12 in')
+  both('Project', ['Enter the project name.', 'Deleting the files of the project is covered in the help centre.'], ['delete'], 'T13 of')
+  both('Team', ['Type the team name below.', 'Removing members from the team is done on the next page.'], ['delete'], 'T14 from')
+  // Controls kept free: the zone's object alone, or another object alone.
+  both('Team', ['Type the team name below.', 'Deleting the team is done on the next page.'], [], 'C1 the zone object alone')
+  both('Team', ['Type the team name below.', 'Removing members is done on the next page.'], [], 'C2 another object alone')
+  both('Team', ['Type the team name below.', 'Removing the team is done from the members list.'], [], 'C3 the pointer names no object')
+  both('Team', ['Type the team name below.', 'Deleting the team in one step is done on the next page.'], [], 'C4 the zone object alone, a manner phrase')
+})

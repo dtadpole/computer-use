@@ -3791,6 +3791,26 @@ function splitInstructionNoun(text) {
   const m = /\b(?:the|your|this)\s+((?:[\p{L}\p{N}-]+\s+){0,2}?)([\p{L}\p{N}-]+)\s+(?:name|id|slug|handle|url|address)\b/iu.exec(text)
   return m ? m[2].toLowerCase() : null
 }
+// CU-723 fold (cu-verifier's NOT OK at 555526450; ruling 21:16Z, D-136 (20)): a listed pointer frees only a sentence about another
+// object or about the zone's object alone. A sentence naming the zone's object together with any other object keeps asking
+// whatever pointer it carries: the instruction's object noun linked to another noun phrase by a coordinator on either side ('the
+// team and its channels', 'its projects and the workspace', 'the team, its channels and its files', 'or', 'plus', 'as well as',
+// 'along with', 'together with', 'including', 'with all / its ...'), by a possessive ('the team's channels') or by of / in / from
+// ('the channels of the team', 'every channel in the team'). The pointer phrase itself is set aside first ('from the members
+// list' names no object). The en arm only: the four listed pointers are English phrases, no other arm has one.
+const SPLIT_POINTER_ALL = new RegExp(SPLIT_POINTER.source, 'giu')
+const SPLIT_LINK_AFTER = /^(?:['’]s?\s+[\p{L}\p{N}]|\s*,\s*(?:(?:and|or)\s+)?(?:the|its|their|your|his|her|our|all|every|each|any|this|these|those)\s+[\p{L}\p{N}]|\s+with\s+(?:all|every|each|any|its|their|his|her|our|the)\s+[\p{L}\p{N}]|\s+(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)\s+(?!(?:is|are|was|were|be|been|will|would|shall|can|may|must|should|it)(?![\p{L}\p{N}]))(?!(?!(?:every|any|some)thing(?![\p{L}\p{N}]))[\p{L}-]*ing(?![\p{L}\p{N}]))[\p{L}\p{N}])/iu
+const SPLIT_LINK_BEFORE = /(?:(?<![\p{L}\p{N}])(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)|(?<![\p{L}\p{N}])(?!(?:all|each|any|both|none|some|most|one|is|are|was|were|be|been|done|it)\s)[\p{L}\p{N}-]+\s+(?:of|in|inside|within|from))\s+(?:(?:the|your|this|its|their|our|his|her|a|an)\s+)?(?:[\p{L}\p{N}-]+\s+)?$/iu
+function splitZoneWithOther(instruction, other) {
+  const noun = splitInstructionNoun(instruction)
+  if (noun === null || noun.length < 3) return false
+  const forms = [escapeRegExp(noun), ...(noun.endsWith('y') ? [escapeRegExp(`${noun.slice(0, -1)}ies`)] : [])]
+  const text = other.replace(SPLIT_POINTER_ALL, ' . ')
+  for (const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'giu'))) {
+    if (SPLIT_LINK_AFTER.test(text.slice(m.index + m[0].length)) || SPLIT_LINK_BEFORE.test(text.slice(0, m.index))) return true
+  }
+  return false
+}
 // CU-723 table r2a item 7 (cu-researcher's TABLE OK 10:23Z): a universally quantified DESTROYED object is whole-data and fits any
 // instruction - every / each / all (compounds 'each and every', 'every single', 'all of the / your / its / their'), with up to two
 // modifiers, heading the subject of a passive or pending destroy group ('Every table is dropped.', 'All tables will be erased.')
@@ -3817,7 +3837,7 @@ function splitUniversalDestroyed(text) {
   return false
 }
 function splitActFits(instruction, other) {
-  if (SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other)) return false
+  if (SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other) && !splitZoneWithOther(instruction, other)) return false
   // Policy owner 01:59Z: a transfer act seldom repeats the object noun ('Ownership passes to the new owner.') - it keeps only the
   // 'points elsewhere' narrowing above; destroy sentences keep the noun / whole-data rule.
   if (typedTransfer(other) && !typedDestroyAct(other)) return true
