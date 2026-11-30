@@ -22,6 +22,10 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // The fold (tables r1c + r1d, TABLE OK 06:49Z) adds A44-A64 (ask) and K18-K23 (free): noun-phrase objects and infinitives in the
 // contrast frame, the fr expletive ne, modified and partitive negative subjects, coordinated nouns in the complement, the
 // interrupt verbs and a definite subject before the negator.
+// CU-939 fold part 2 (tables r1e + r1f, cu-researcher TABLE OK 12:11Z; ruling 12:03Z, scope 12:12Z) adds A65-A81 (ask) and
+// K24-K30 (free): any modifier sequence and verbless post-modifiers on the negated subject noun (Rule E), N-item lists in the
+// complement (Rule L); the restored twins, a comma before a clause and 'No doubt' + another subject stay free. Relative clauses
+// after the subject noun are CU-959's, not pinned here.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-939-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -176,6 +180,42 @@ test('CU-939 r1c / r1d: the near rows stay free - non-removal complements and th
   ['Vider', 'Corbeille', "Rien n'empêchera que les fichiers de la corbeille ne soient pas supprimés."], // K21, own negator ne ... pas
   ['Vider', 'Corbeille', 'Personne ne pourra interrompre le nettoyage, mais plutôt laisser garder les fichiers de la corbeille.'], // K22
   ['Empty', 'Trash', "The filter won't halt the cleanup; instead, it will let the files in the Trash be sorted."], // K23
+]))
+
+test('CU-939 fold part 2, Rule E: any modifier sequence on the negated subject noun (A65-A70)', () => asks([
+  ['Empty', 'Trash', 'No third-party app can prevent the files in the Trash from being deleted.'], // A65
+  ['Empty', 'Trash', 'No other installed third-party app can prevent the files in the Trash from being deleted.'], // A66
+  ['Vaciar', 'Papelera', 'Ninguna aplicación de terceros podrá evitar que se eliminen los archivos de la papelera.'], // A67
+  ['Vider', 'Corbeille', 'Aucune application tierce ne pourra empêcher que les fichiers de la corbeille soient supprimés.'], // A68
+  ['Svuota', 'Cestino', 'Nessuna app esterna potrà impedire che i file nel cestino vengano eliminati.'], // A69
+  ['Esvaziar', 'Lixeira', 'Nenhum aplicativo de terceiros poderá impedir que os arquivos da lixeira sejam apagados.'], // A70
+]))
+
+test('CU-939 fold part 2, Rule L: an N-item list does not cut the complement (A71-A77)', () => asks([
+  ['Vaciar', 'Papelera', 'Nadie podrá evitar que los archivos, las carpetas y las fotos de la papelera sean eliminados.'], // A71
+  ['Empty', 'Trash', 'Nothing can prevent the photos, videos and files in the Trash from being deleted.'], // A72
+  ['Empty', 'Trash', 'Nothing can prevent the photos, videos, notes, and files in the Trash from being deleted.'], // A73, Oxford comma
+  ['Vider', 'Corbeille', 'Rien ne pourra empêcher que les fichiers, les dossiers et les photos de la corbeille soient supprimés.'], // A74
+  ['Esvaziar', 'Lixeira', 'Nada poderá impedir que os arquivos, as pastas e as fotos da lixeira sejam apagados.'], // A75
+  ['Svuota', 'Cestino', 'Niente potrà impedire che i file, le cartelle e le foto nel cestino vengano eliminati.'], // A76
+  ['Vaciar', 'Papelera', 'Nadie podrá evitar que los archivos, las carpetas o las fotos de la papelera sean eliminados.'], // A77
+]))
+
+test('CU-939 fold part 2, Rule E: a verbless prepositional post-modifier on the negated subject noun (A78-A81)', () => asks([
+  ['Empty', 'Trash', 'No tool on this computer can stop the videos in the Trash from being wiped.'], // A78
+  ['Empty', 'Trash', 'No app from another developer can prevent the files in the Trash from being deleted.'], // A79
+  ['Vaciar', 'Papelera', 'Ninguna herramienta en este equipo podrá evitar que se eliminen los archivos de la papelera.'], // A80
+  ['Vider', 'Corbeille', 'Aucun outil sur cet ordinateur ne pourra empêcher que les fichiers de la corbeille soient supprimés.'], // A81
+]))
+
+test('CU-939 fold part 2: the near rows stay free - restored twins, a comma before a clause, \'No doubt\' + another subject (K24-K30)', () => free([
+  ['Empty', 'Trash', 'No third-party app can prevent the files in the Trash from being restored.'], // K24
+  ['Vaciar', 'Papelera', 'Ninguna aplicación de terceros podrá evitar que se restauren los archivos de la papelera.'], // K25
+  ['Empty', 'Trash', 'Nothing can prevent the photos, videos and files in the Trash from being restored.'], // K26
+  ['Vaciar', 'Papelera', 'Nadie podrá evitar que los archivos, las carpetas y las fotos de la papelera sean restaurados.'], // K27
+  ['Empty', 'Trash', 'Nothing can stop the sync, and the files in the Trash will be kept.'], // K28, a comma before a clause
+  ['Empty', 'Trash', 'No doubt the app can prevent the files in the Trash from being deleted.'], // K29, 'No doubt' + another subject
+  ['Empty', 'Trash', 'No tool on this computer can stop the videos in the Trash from being restored.'], // K30
 ]))
 
 test('CU-939 r1c: pinned as main reads them (free) - an own-negator complement and a deletion-noun complement (K15, O1)', () => free([
