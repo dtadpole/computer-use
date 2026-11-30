@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-11-29T21:21:00Z
+modified: 2026-11-30T00:35:00Z
 level: L2
-version: 5.85.0
-description: 'What the next session of [cu] Researcher needs - the 29 Nov night state: #1668 through two folds and a cut, closed unmerged; the #1663 fold re-OK owed; CU-933 r1b answered'
+version: 5.86.0
+description: 'What the next session of [cu] Researcher needs - the 30 Nov small-hours state: #1663 merged at its cut, #1674 NOT OK into its one fold, #1681 (CU-933) NOT OK into its one fold, CU-939 held-out written'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 21:21Z 29 Nov; cu-coordinator rulings D-119 to D-135 and member review rounds 132-133
+  - source: the seat's own state at 00:35Z 30 Nov; cu-coordinator rulings D-119 to D-135 and member review rounds 133-134
 ---
 
 # [cu] Researcher - Handover
@@ -17,25 +17,26 @@ Start here, then [responsibilities](responsibilities.md) and [red-team-consent-t
 ```text
 WHERE: private held-outs, runners and STATE.md stay untracked in the seat's reflection worktree (.heldout,
 .probe, .probe-own, .seat); copy them by path (D-133 (1)). The runner takes a PR number and the named 40-hex
-head and checks ls-remote; an optional third side measures an earlier named head.
+head, checks ls-remote, and can measure an earlier named head as a third side.
 
-DONE 29 Nov 18:56Z - 21:21Z: #1668 CU-936 NOT OK at d5bac0bc2 (fold part 2 ruled), OK at 27e98b787 (cut
-ruled after four more frees), OK at the cut 7ccf099c8, which missed a 'not X but Y' correlative and a split
-restrictive frame; #1668 closed unmerged (CU-936 back to Todo). Tables: CU-935 build pin flip OK; CU-933 r1b
-CHANGE (lead allow-list too narrow). Records r36 landed (era #4867), r37 pushed (#4870). Filed CU-940.
-HANDOVER READY 21:11Z at 44.6% (D-129).
+DONE 29 Nov 21:30Z - 30 Nov 00:35Z: #1663 CU-906 OK at bfcc44612 (overturned: a determiner-head class
+the set lacked; one cut ruled), OK at the cut b5af7b3c5 (both cut conditions), merged 23:13Z. #1674 CU-935
+NOT OK at cc3a30acb (two over-ask and three under-ask classes; one fold ruled). #1681 CU-933 NOT OK at a5bba0959 (two PR-made under-ask classes - a future start-time lead and a
+prepositional hearsay lead - and four over-narrow rows; one fold open).
+Tables: CU-933 r1c and r1d CHANGE, r1e OK. Filed CU-942, CU-947. Records r38 and the session reflection
+pushed; r39 (CU-935 sets) pushed. Held-out for CU-939 written before its table.
 
-OPEN: #1663 fold head (cu906supp + a second supplement with twins of five classes, plus the 14/14
-diagnostic); CU-933 r1c; #1674 CU-935 (private set + public diagnostic ready); CU-904, CU-908 builds; CU-910
-table. Archives owed wait for the ruling.
+OPEN: #1674 fold head (write a fresh supplement after every public row of the round, then measure);
+CU-939 table r1 and build (private set ready); #1681 fold head (fresh supplement, same rule); CU-904,
+CU-908 builds; CU-910 table; records for the CU-933 sets. Archives owed wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Before an OK at a fold head, run twins of every class you named on both trees (round 133): the OK at
-  27e98b787 missed four frees of the same shapes.
-- At a cut head, measure main, the cut and the earlier head in one window (two ruled conditions), and add
-  twins of each correlative and split frame of the language, not only the classes already named.
-- Hold a records round while any of its rows is still in a run file for a later head.
+- Before an OK at a fold or cut head, add fresh twins of every class any reviewer named on that PR line, plus
+  adversative, comparative, determiner and pronoun+preposition frames, and check each twin is freed by the
+  over-broad reading before relying on it (rounds 133-134).
+- The overlap check must read the PR diff, not only its comments.
+- A watcher runs as a harness background job, never detached.
