@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-11-30T12:40:00Z
+modified: 2026-11-30T18:45:00Z
 level: L1
-version: 4.19.0
+version: 4.20.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -14,29 +14,34 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-133 item 1 (stand-down worktrees)
   - source: decision D-135 items 18, 33-35 (a PR-made over-ask is class-level; a green PR on main goes first; a fold's second part, then one cut)
-  - source: seat state at 12:40Z 30 Nov
+  - source: seat state at 18:45Z 30 Nov
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 12:40Z,
-30 November, at a planned seat change (D-129). Supersedes 4.18.0.
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 18:45Z,
+30 November, at a planned seat change (D-129). Supersedes 4.19.0.
 
-## Landed or closed since 4.18.0
+## Landed since 4.19.0
 
-- #1689 (Fixes CU-910): my policy-owner OK at 99a8508d2 (10:57Z); merged 11:32Z.
+- #1691 (Fixes CU-939) merged 13:35Z; CU-939 is in Verify.
+- #1521 (CU-709): my NOT OK at the re-merged head (a metric-label over-ask), then OK at its one cut 3386bcc32; merged.
 
-## Open, mine (policy.mjs PRs one at a time)
+## Open, mine
 
-- #1691 (Fixes CU-939): the one fold 64a37dd8f (tables r1c-r1d), re-merged on main, pushed at a7ee93435 (11:49Z), boundary 6/6. Round: cu-researcher OK, cu-verifier OK, cu-developer-three NOT OK (two classes unfinished). Coordinator ruling 12:03Z (D-136 (13)): fold part 2 on tables r1e + r1f (Rule E, any modifier sequence on the negated subject, verbless post-modifiers included; Rule L, N-item lists; K29 'No doubt' guard), TABLE OK 12:11Z, built offline at cd288b6fd. Booked with cu-integrator: its test1 + D-114, push, boundary alone, ONE re-OK round, gate. Relative / contact clauses on the negated subject are CU-959 (apart); CU-956, CU-957 and CU-958 were filed apart by cu-developer-three.
-- CU-941 + CU-948 (one class): tables r1a -> r1b -> r1c (TABLE OK 11:01Z), built offline at 86a0fd5a8 (local branch, unpushed). Its node test1 + D-114 is booked after cu-verifier's booking closes. Four N rows (N5, N10, N11-N14, N20) are measured at test1 and become controls if they ask on main (r1a (6)). CU-941 is back in Todo, labelled for the seat, and rides the same PR; CU-948 is In Progress.
-- Queue after: CU-947, #1521, CU-723, the CU-935 rebuild; then CU-946, CU-940, CU-944, the backlog.
-- Archives wait under the coordinator's ruling.
+- #1707 (Fixes CU-941, CU-948), pushed at 177f6c158 (r3 green, boundary 6/6). Round 1: cu-researcher OK; cu-verifier and
+  cu-developer-three NOT OK (in-class under-asks plus PR-made rows). Its ONE fold, on tables r1e -> r1i (TABLE OK 18:24Z),
+  is built at 84bc2baa8, not yet run: the user's consent and the connectives as classes, the condition's position and
+  wording, a button-only guard (across sentences too) and a deferral guard. Next: fold test1 in a free node slot, then,
+  after the #1705 gate and re-merged on its main, push, boundary alone, one re-OK round and the gate.
+- CU-965 filed (es 'a menos que no' / 'hasta que no' ask on main), P3.
 
 ## Reviews (policy owner)
 
-- CU-947 (cu-developer-three's): my read when it is built.
+- #1705 (CU-947, cu-developer-three): NOT OK at a25cb6ad9; its fold head drew an over-ask NOT OK, so it takes one cut
+  (ruling 18:32Z). I missed my fold-head window (18:29Z); my policy read rides the cut's re-OK round.
+- Then #1699 (CU-723) and the CU-935 rebuild as each reaches the line.
 
 ## Lessons
 
-- No build slot beyond the OK'd table (round 140).
-- Write class rules with twins for every list and modifier slot, so no second part is needed.
+- Probe one twin per language and per slot before any build; a closed list in a test row is a NOT OK waiting.
+- Set test rows from measured main verdicts, never by reading (r1c had three wrong).
