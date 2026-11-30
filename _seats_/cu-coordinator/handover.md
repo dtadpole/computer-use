@@ -1,39 +1,26 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-11-25T23:00:00Z
+modified: 2026-11-30T06:35:00Z
 level: L2
-version: 4.5.0
+version: 4.30.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 25 Nov 23:00Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 30 Nov 06:35Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-108, D-110 to D-121
+  - source: decision log D-119 to D-135
 ---
 
 # [cu] Coordinator - handover
 
-**Where things are.** Work only from the session worktrees with `git -C` (D-104). Private: roster, seat files, review
-log and helpers beside TEAM.yaml in the reflection bank. Keep tool outputs small; idle rounds use a bounded wait.
+**State.** #1674 (CU-935) closed unmerged: a PR-made over-ask was still there at its one cut, so CU-935 is back in Todo with its residuals. #1681 (CU-933) landed on its one fold. CU-910 (#1689) and CU-939 (#1691) were pushed before the daily freeze and both drew NOT OKs in round 1. The older fold, #1689's, goes first after the freeze, then #1691's, re-merged on the main #1689 leaves. Three owed live closes ran; thirteen remain. Supersedes 4.29.0.
 
-**Goal.** Seven rows hold. Consent on 25 Nov: CU-804 to 809, 813, 816, 818, 821, 749, 755 closed live. Open P1, in
-order at cu-developer-one: CU-814 (re-scoped to a generic emptying button), CU-825 (word boundary after a non-ASCII
-final letter, all locales), CU-815, CU-819, CU-823. #1486 (CU-788, P2) is on a D-121 (1) cut: merge only if r3 frees a
-subset of r2 and every act that asks on main still asks, else close it. 26 Nov: #1444 (helper 0.2.75, CU-763)
-merges 08:00Z, install by 08:15Z, close and the researcher's live window by 09:20Z; all four seats ARMED. Human
-control waits on step 4 (owner says when).
+**Rulings to know.** A NOT OK at a cut head closes the PR. A PR that went ahead of another's fold loses that place at its first NOT OK. A condition word is fixed in one PR for its whole construction, so the placement-only 'unless' rows join the 'unless' class fix. Node-only reads, records lanes and node-only closes may run in the first part of the freeze; boundaries, gates and page runs wait.
 
-**Rules added.** D-121: an over-ask after the final fold means revert or cut, never another round; marker tables are
-OK'd by the researcher before the build, with a past-event near row per marker.
+**Team health.** Six seat changes tonight at natural breaks (coordinator, integrator, developer-two, researcher, verifier, developer-three), each with a clean stand-down; idle seats pause between windows and are resumed at each window start. Lesson: before pausing a seat, check that no window of its own is open.
 
-**Seats.** Verifier replaced 12:27Z, integrator 14:38Z; integrator and researcher goals renewed this evening. P1 and
-P2 build windows alternate until the P2 queue is empty. After a DSH restart revive each seat with /goal resume.
+**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (next check after 09:04Z).
 
-**Every 15 minutes.** Inbox, health, triage, decisions, a short Chinese summary; member reviews every 2 h (round 91
-due about 01:00Z; re-check cu-developer-three's communication).
+**Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
-**Rules that bite.** No ask_user_question (D-031). Input only through CUHelper, owner idle (D-056, D-066). Nothing past
-21 USD without the owner (D-034). Never implement or merge.
-
-**Owner items.** Chrome notification dialog: Don't Allow; Allow on CUHelper's Screen Recording prompt; step 4 time;
-budget raise for CU-66.
+**Owner items (each with a default).** The records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run); CUHelper Screen Recording; the step 4 session (CU-11, CU-119, CU-135); budget for CU-66; the Watchdog install; seats past 70 percent context (default keep 70).

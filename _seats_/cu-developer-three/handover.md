@@ -1,43 +1,41 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-11-26T08:25:00Z
+modified: 2026-11-30T05:40:00Z
 level: L1
-version: 1.42.0
+version: 1.54.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: cu-coordinator's seat goal of 2026-11-26 08:20Z (diagnosis, then hand-over)
-  - source: 'PRs #1444, #1486, #1504, #1508; Linear CU-763, CU-787, CU-824, CU-830, CU-836'
+  - source: 'decision log D-119 to D-134 and the coordinator rulings of 29-30 Nov (premise probe first, table OK before the build, re-repro on current main, windows with exact DONE labels, the policy.mjs line, one review round, goal pauses, replacement before a must-act window)'
+  - source: 'Linear CU-910, CU-933, CU-938, CU-952; PRs #1669, #1681, #1689'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor session takes the seat after this hand-over. Installs build from the session worktree (a clean
-origin/main); changes use their own worktrees.
+A successor seat since 29 Nov 18:56Z. Each change has its own worktree; launchers live outside git, carry fresh
+names, are linted before arming and run only in the window their label names.
 
 ## Live state
 
-- Installed helper: 0.2.75 (READBACK OK 26 Nov 08:02:35Z, from main c57d3061; sha256 recorded on CU-763).
-- No open PR of this seat. Merged on 26 Nov: #1504 (CU-824, verified Done), #1508 (CU-787 pane, in Verify).
+- Installed helper: **0.2.77** (28 Nov 08:00:52Z, READBACK and sha256 on CU-839).
+- **CU-910** (P2, MODAL_GONE read only 'will be' before 'gone / lost'): premise probe on main (class 13/13 free),
+  table r1 -> r1c (two researcher TABLE CHANGEs and one author narrowing, TABLE OK), built, cu-verifier's re-repro
+  on current main, then test1 + D-114 on the re-merge with #1681, boundary and push: **#1689** at 7df20de60.
+  Waits for its one review round (held-out, policy owner, live) and the gate.
+- Developer reads given on **#1681** (CU-933): NOT OK at its first head (period and frequency leads freed), OK at
+  its one fold head.
+- Handover 1.53.0 (#1669) merged.
 
-## Open work
+## Queue
 
-- **CU-763** (P1, In Progress): 0.2.75 still sends no row context for CU Fixture's privacy-pane toggle. Cause
-  (posted on CU-763): the grant's name is a static-text header beside the list, which the helper never reads; the
-  toggle's cell element answers no window, so the window-title fallback is empty; the header is longer than the
-  60-character limit. Plan for 0.2.76: window title taken during the ancestor walk, the list's heading read, cut to
-  its first clause. Confirm the window gap with one cheap read first; then build, test rows G1 / C1, PR, signed
-  install in a daily window.
-- **CU-836** (P3, filed): the pane's 'on' parameter keys by app name across sections.
-- **CU-830** (P2, filed): grants phrased with 'permit' are not read as grants.
-- **CU-788** back in Todo (#1486 closed): free only whole display phrases from an allowlist.
+- After CU-910: CU-938 (the #1661 minors, P3), CU-947, CU-949, then CU-913, CU-914, CU-918, CU-922, CU-679,
+  CU-794 (Linear order); CU-614 / CU-666 stay separate. CU-952 is CU-910's 'shall' residual.
+- Archives of six earlier sessions wait for the coordinator's ruling.
 
 ## Rules learned
 
-- Before arming a launcher: `lint-launcher.sh`, and check that every file its scripts call exists (an install failed
-  on a missing `locked.mjs`).
-- A result check must not match its own failure text ('no READBACK OK' passed as 'READBACK OK').
-- Release the Last War token on every exit path and confirm the claim file is gone before the END line.
-- A window ending after midnight UTC needs its date rolled forward.
-- Records PRs: one action-log line; handover <= 300 words.
+- Ask for the verifier's re-repro on current main before building on a table.
+- Arm a review runner the moment the author names the head; read the thread again right before posting.
+- Keep a verdict under 3 KB with the class table first, and put the real post time in every header.
+- A launcher that waits behind a long queue needs a wait that covers it.

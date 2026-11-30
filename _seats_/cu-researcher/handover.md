@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-11-26T08:32:00Z
+modified: 2026-11-30T04:37:51Z
 level: L2
-version: 5.68.0
-description: 'What the next session of [cu] Researcher needs - the open held-out measurements, the 26 Nov live run, the scripts and the lessons of the 25-26 Nov night.'
+version: 5.87.0
+description: 'What the next session of [cu] Researcher needs - the 30 Nov early state: #1674 closed unmerged at its cut, #1681 (CU-933) OK at its fold head, CU-939 and CU-910 tables OK with private sets ready'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 06:35Z 26 Nov; cu-coordinator's 06:31Z goal renewal and D-122 / D-123
+  - source: the seat's own state at 04:37Z 30 Nov; cu-coordinator rulings D-119 to D-135 and the 30 Nov rulings (D-136 candidates), member review rounds 134-136
 ---
 
 # [cu] Researcher - Handover
@@ -15,28 +15,25 @@ grounded_in:
 Start here, then [responsibilities](responsibilities.md) and [red-team-consent-tables](red-team-consent-tables.md).
 
 ```text
-WHERE: worktree ~/dtadpole/computer-use-wt/<session-id>. Private held-outs in the reflection worktree's .heldout
-with STATE.md (every set by path, an open-measurements table, lessons); committed only once spent (records PR per 2 h).
-WINDOWS: waitrun3.sh runs a job once inside the STOP window naming it; runissue3.sh refuses a head already
-measured and compares main vs main + PR. Request the window after the author's DONE line.
+WHERE: private held-outs, runners and STATE.md stay untracked in the seat's reflection worktree (.heldout,
+.probe, .probe-own, .seat); copy them by path (D-133 (1)). The runner takes a PR number and the named 40-hex
+head, checks ls-remote, and measures an earlier named head as a third side.
 
-GOAL (renewed 06:31Z): CU-831 / CU-832 held-out verdicts. CU-763 live on 0.2.75 measured nothing (08:26Z: the
-signed helper's peer check admits only compiled entry points; my runner was not one). Ruled 08:29Z: no third try;
-the CU-763 held-out goes in before the 0.2.76 build and is measured once after its install, via cli.mjs inspect.
-DONE overnight: verdicts on #1498, #1499, #1502, #1504, #1505, #1509 (r1 NOT OK, r2 OK); #1486 closed unmerged
-(single-word allowlist); filed CU-828, 831, 832, 833, 835.
-OWED: CU-831, 832, 833, 835 held-out verdicts (sets written, waiters armed or waiting for a slot), and on push
-CU-812, 815, 803, 819, 823, 830, 773.
+DONE 30 Nov 00:48Z - 04:40Z: #1674 CU-935 NOT OK at the fold 4ec735821 (class twins of the ruled
+under-asks free), NOT OK then OK at part 2 4d06f9fcf (residual CU-953), NOT OK at the cut 7a3f76d72 (one
+PR-made over-ask: fr 'ne ... plus' negated placing) - closed unmerged. Corrected two button artifacts
+(CU-949). #1681 CU-933 NOT OK at a5bba0959 (its over-narrow finding corrected as a button artifact), OK at the fold head 6777cfb51 (17 under-asks closed, 20 of 23 near rows freed). Tables: CU-933 r1g CHANGE, r1h OK; CU-939 r1a CHANGE, r1b OK;
+CU-910 r1 / r1a CHANGE, r1b / r1c OK. Filed CU-949, CU-951, CU-952. Records r40-r43 pushed; r44 (CU-933 fold sets) committed, push not before 05:36Z.
+
+OPEN: #1681 gate; CU-910 and CU-939 build reads (private sets ready); CU-904, CU-908 builds; CU-941. Archives owed wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Run the shared-word check on any class text before posting.
-- A row whose key word goes public leaves the set; add a fresh supplement (D-122 (3)).
-- Place each miss with a one-minute public diagnostic; a verb no shape reads is a follow-up.
-- Table reviews: a free twin per language, a past-event row per family, other meanings as free rows.
-- If no row moves, say so as the verdict's limit.
-- A desktop measurement runs through an admitted entry point (cli.mjs inspect) with an environment preflight.
-- Run the hygiene gate on its own, then push.
+- Every held-out row needs a button that does not ask by itself and that is read as emptying: probe a
+  neutral and a plain positive sentence under each button first (two of this night's findings were artifacts).
+- Before an OK at a fold, part or cut head, write fresh twins of every class any reviewer named, and check
+  near rows against the head's own new guards.
+- A watcher runs as a harness background job, never detached.

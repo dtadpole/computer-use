@@ -1,36 +1,29 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-11-26T08:25:00Z
+modified: 2026-11-30T04:25:00Z
 level: L2
-version: 7.15.0
-description: 'What the next [cu] Integrator needs to take over the landing lanes of dtadpole/computer-use during the 26 Nov helper 0.2.75 window.'
+version: 7.33.0
+description: 'What the next [cu] Integrator needs, state at 04:25Z 30 Nov: #1663 (CU-906) landed; #1674 (CU-935) closed unmerged at its one D-122 (2) cut; #1681 (CU-933) fold is next on the policy line; records lanes and the owed live closes in the gaps.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator plan of 26 Nov 06:27Z (seat swap in the 09:20-10:50Z no-desktop span, context past 70 percent)'
-  - source: 'decisions D-086, D-090, D-113, D-119, D-120, D-121, D-122, D-123'
+  - source: 'cu-coordinator rulings of 30 Nov 00:03Z, 00:34Z, 02:03Z, 02:06Z, 03:00Z, 03:05Z, 03:15Z, 03:20Z and 04:21Z (#1674 one fold, second part, the one cut, then closed unmerged; #1681 behind it; CU-910 and CU-939 test windows in free slots)'
+  - source: 'cu-coordinator rulings of 29 Nov 20:17Z and 21:16Z (#1668 one cut, then closed unmerged, D-122 (2)), 20:22Z (#1663 fold amended cut-only), 21:38Z (#1674 pre-review fix), 21:44Z (#1663 one cut), D-135 (24) (a window lost to an interruption is booked again)'
+  - source: 'cu-coordinator rulings of 29 Nov 18:22Z (#1668 ahead of the #1663 fold), 18:42Z (will-delete controls before a round on a PR that adds frees), 19:28Z and 19:31Z (a missed part of a ruled fold is a second part of the same fold, D-135 (8)), 19:36Z (#1663 fold push after the #1668 gate)'
+  - source: 'cu-coordinator rulings of 29 Nov 06:09Z (#1642 gates on its merge tree over records-only main moves), 08:31Z (CU-773 fold 2), 09:01Z (CU-902 fold after the #1642 gate), 09:03Z (CU-723 after #1641), 09:34Z (polling by REST, not GraphQL)'
+  - source: 'decisions D-116, D-119, D-120, D-123, D-125, D-128, D-129, D-131, D-132, D-133, D-134'
 ---
 
 # [cu] Integrator - handover
 
-**Goal.** Land reviewed PRs at their exact heads through the hygiene gate and the full two-phase gate with a fresh
-test run, P1 gates first; a P1 lands only on three non-author OKs at the exact head (D-120). Every job runs only in
-the window that names it, under the seat's own label.
+**State (30 Nov 04:25Z).** Since 22:10Z 29 Nov, landed with tree MATCH: #1663 (CU-906, its one cut, full two-phase gate), records #1675, #1671, #1679, #1677, and nine reflection roster and record PRs. #1672 closed unmerged, superseded by #1679.
 
-**Live state (26 Nov 08:25Z).** Overnight landed, tree MATCH: code #1489, #1498, #1499, #1500, #1502, #1504,
-#1505, #1508, #1509; records #1490, #1492 to #1497, #1501, #1503, #1506, #1507. Closed live overnight include
-CU-821, CU-824, CU-825, CU-828, CU-829. The 26 Nov window: #1444 (helper 0.2.75) passed its pre-run gate and
-merged at 08:00Z, tree MATCH; the first install failed with a false readback, the retry read back 0.2.75 at 08:02Z;
-CU-752 closed live, CU-763 stays open (a fixture toggle still acts unasked; its target carries no row context).
-Queued: the researcher's CU-763 measurement, records lanes for #1510 and #1511, CU-831 and CU-832 builds (P1),
-CU-709 resume, CU-723.
+**Policy line (one policy PR at a time).** #1674 (CU-935) closed unmerged: its one fold and the fold's second part each drew a NOT OK, and a PR-made over-ask was still there at its one D-122 (2) cut; CU-935 goes back with its residuals. Next: #1681 (CU-933) fold on the unchanged main - push, boundary, ONE re-OK round, gate; then CU-910 and CU-939 in that order.
 
-**Windows.** One named window at a time. A gate window enters the queue only once every required OK is at the
-head. A gate that outlasts its window opens a named continuation; a records lane stops at its window end and is
-re-queued longer with its partial results set aside. A log-only conflict is merged inside the gate's window
-(D-090). The verifier's repro runs before a developer's test1; a fold's changed table rows need the researcher's
-OK before its test1 (D-121).
+**Gaps.** Owed live closes take the first gaps between policy lines; CU-910 and CU-939 test windows run in free node slots; records lanes after them, held-out rounds in order.
 
-**Lessons.** Keep runners and state in the session worktree. A watcher with a lifetime is restarted before it
-ends. A window whose DONE uses another label runs to its end unless released by hand after the seat's DONE. Main
-moving makes the next gate re-run main's baseline, so size lanes and gates for it.
+**Lessons.** (a) A release watcher must match an exact DONE line: one matched 'DONE' at the end of an extension request and ended a running window early. (b) Book a short integrator window right after a push window, so the boundary and the round go in at the named head with nothing in between. (c) A desktop cell that overlapped another job re-runs alone before the gate.
+
+**Desktop slot.** No desktop window touches Last War's 09:10-10:50Z slot; nothing new starts in the 06:30-08:25Z freeze.
+
+**Archives.** Earlier integrator sessions still wait for the cu-coordinator's ruling.
