@@ -306,3 +306,16 @@ test('CU-935 fold part 2: their free twins stay free', () => {
     F('Aucun fichier ne sera supprimé, et Finder masque tout sauf les éléments de la corbeille.'), // its fr twin
   ])
 })
+
+// The cut (D-122 (2), D-135 (35); cu-coordinator ruling 03:20Z) on cu-developer-one's N26 at 4d06f9fcf (issuecomment-7267791693):
+// a negator inside the complement leaves the tail uncounted - it only frees rows that asked at 4d06f9fcf.
+test('CU-935 cut: a negated placing relative in the complement stays free (N26 and its twins)', () => {
+  free([
+    E('Nothing will be deleted except the files you never put in the Trash.'), // dev1 N26
+    E('No photos will be deleted, except the ones you did not move to the Trash.'), // twin
+    E('Nothing will be erased except those not in the Trash.'), // twin
+    F("Rien ne sera supprimé, sauf les fichiers que vous n'avez jamais mis dans la corbeille."), // fr twin
+    I('I file non verranno eliminati, tranne quelli che non hai mai messo nel cestino.'), // it twin ('Nulla' heads ask on main)
+    F("Rien ne sera supprimé, sauf ceux que vous n'avez jamais mis dans la corbeille."), // cu-verifier's fr twin (1977)
+  ])
+})
