@@ -113,3 +113,15 @@ test('CU-947 fold r2: another clause before the Trash noun, a negated remnant an
   ['Empty', 'Trash', 'Your albums will not be shared, but the items in the Trash will be, too.'], // G6, the removal guard
   ['Svuota', 'Cestino', 'I tuoi album non verranno condivisi, ma quelli del cestino lo saranno.'], // G7, the removal guard
 ]))
+
+// #1705 cut (cu-researcher's NOT OK at the fold head 34f6668b2, ruling 18:31Z, D-122 (2)): a non-removal participle between the
+// remnant's auxiliary and the additive leaves the clause free, as on main - the additive alone closes a remnant only after a bare
+// noun phrase. C1-C3 are the finder's rows, C4-C6 their twins; every A / B row above still asks.
+test('CU-947 cut: an auxiliary + non-removal participle + additive stays free (C1-C6)', () => free([
+  ['Empty', 'Trash', 'Your photos will not be erased, but the photos in the Trash will be restored too.'], // C1
+  ['Empty', 'Trash', 'Your files will not be erased, but the files in the Trash will be recovered as well.'], // C2
+  ['Esvaziar', 'Lixeira', 'Os seus álbuns não serão apagados, mas os da lixeira serão mantidos também.'], // C3
+  ['Vider', 'Corbeille', 'Vos albums ne seront pas supprimés, mais ceux de la corbeille seront restaurés aussi.'], // C4
+  ['Svuota', 'Cestino', 'I tuoi album non verranno eliminati, ma quelli del cestino saranno ripristinati anche.'], // C5
+  ['Empty', 'Trash', 'Your albums will not be erased, but the items in the Trash are kept too.'], // C6
+]))

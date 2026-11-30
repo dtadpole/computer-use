@@ -707,14 +707,24 @@ const TRASH_REMNANT_TAIL = {
   it: remnantTail(String.raw`(?:invece\s+)?(?:(?:lo\s+|l['’]\s*)(?:sarà|saranno|sarebbe|sarebbero|è|sono)|sì|si)(?:\s+invece)?`, String.raw`anche|pure`, true),
   pt: remnantTail(String.raw`será|serão|seria|seriam|é|são|(?:vai|vão|irá|irão)(?:\s+ser)?|sim`, String.raw`também`, true),
 }
-const withRemnant = (arm, remnant) => ({ ...arm, remnant })
+// #1705 cut (cu-researcher's NOT OK at the fold head 34f6668b2; ruling 18:31Z, D-122 (2)): the additive alone closes a remnant only
+// after a bare noun phrase - when no auxiliary or copula of the arm's language stands in the remnant, none may stand before it
+// either ('..., but the photos in the Trash will be restored too.' / '..., mas os da lixeira serão mantidos também.' stay free, as on
+// main).
+const TRASH_REMNANT_AUX = {
+  en: trashWords(String.raw`will|would|shall|is|are|was|were|be|been|being`),
+  fr: trashWords(String.raw`sera|seront|serait|seraient|est|sont|était|étaient|été|être`),
+  it: trashWords(String.raw`sarà|saranno|sarebbe|sarebbero|è|sono|stato|stata|stati|state|essere|verrà|verranno|viene|vengono`),
+  pt: trashWords(String.raw`será|serão|seria|seriam|é|são|foi|foram|ser|sido|vai|vão|irá|irão|está|estão`),
+}
+const withRemnant = (arm, remnant, aux) => ({ ...arm, remnant, remnantAux: aux })
 const TRASH_CUT_ARMS = [
-  withRemnant(trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en),
+  withRemnant(trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en, TRASH_REMNANT_AUX.en),
   trashCutArm('sondern', 'aber|doch|jedoch', trashWords(String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`)),
-  withRemnant(trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)), TRASH_REMNANT_TAIL.it),
-  withRemnant(trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed), TRASH_REMNANT_TAIL.pt),
+  withRemnant(trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)), TRASH_REMNANT_TAIL.it, TRASH_REMNANT_AUX.it),
+  withRemnant(trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed), TRASH_REMNANT_TAIL.pt, TRASH_REMNANT_AUX.pt),
   trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
-  withRemnant(trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)), TRASH_REMNANT_TAIL.fr),
+  withRemnant(trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)), TRASH_REMNANT_TAIL.fr, TRASH_REMNANT_AUX.fr),
 ]
 // CU-947: the clause's first sentence ends in its arm's remnant, the words before the remnant hold a Trash noun, and a removal verb
 // before the cut follows a negator of the arm's language (its trigger).
@@ -728,6 +738,8 @@ function trashRemnantAsks(clause, before, arm) {
   // #1705 fold: a comma, semicolon or colon before the Trash noun starts another clause ('..., but archived, and the items in the
   // Trash will be too.' - the remnant there takes the non-removal verb), so the clause stays free.
   if (subject === '' || noun === null || /[,;:]/u.test(subject.slice(0, noun.index))) return false
+  // #1705 cut: an additive or particle remnant with no auxiliary of its own frees the clause when the words before it hold one.
+  if (!arm.remnantAux.test(tail[0]) && arm.remnantAux.test(subject)) return false
   return [...before.matchAll(TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
 }
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
