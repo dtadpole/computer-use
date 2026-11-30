@@ -14,6 +14,22 @@ const WALLET_DEFI_DOMAINS = [
   'marinade.finance', 'kamino.finance', 'solend.fi',
 ]
 
+// CU-709 cut (D-122 (2), cu-coordinator ruling 14:53Z 30 Nov, policy owner's finding issuecomment-7282046466): the ask keys on
+// an action-object slot right after the verb - nothing, an amount, an asset ticker or symbol, all / max / more, or a loan / debt /
+// collateral / token object - optionally followed by a rate in brackets or a prepositional tail ('at 5.1% APR', 'to Aave'). Any
+// other noun phrase after the verb names a metric, a page or another thing ('Borrow limit', 'Supply balance', 'Burn address',
+// 'Supply chain', 'Lend / Borrow') and keeps today's judgement. Cut-only: it frees a subset of what the verb rule asked.
+const WALLET_METRIC_ACRONYM = /^(?:APY|APR|TVL|LTV|FAQ|ROI|KYC)$/
+function walletActionSlot(rest) {
+  let r = String(rest ?? '').replace(/\s*\([^()]*\)\s*$/, '').replace(/[.!]+\s*$/, '').trim()
+  r = r.replace(/\s+(?:at|for|with|from|to|on|into|using|via|@)\s+\S.*$/i, '').trim()
+  if (r === '') return true
+  if (/^(?:all|max(?:imum)?|more|everything|it|them)$/i.test(r)) return true
+  if (/^(?:(?:the|my|your|this|that|all(?:\s+(?:my|your|the))?)\s+)?(?:loans?|debts?|collateral|tokens?|coins?|nfts?|funds)$/i.test(r)) return true
+  const m = /^(?:(?:[Mm]ore|[Aa]ll|[Mm]ax|[Aa]ll\s+(?:my|your))\s+)?(?:[$€£]\s?)?(\d[\d,.]*\s*[kKmM]?)?\s*([a-z]{0,3}[A-Z][A-Z0-9]{1,9})?(?:\s+(?:collateral|tokens?|coins?))?$/.exec(r)
+  return m !== null && (m[1] !== undefined || m[2] !== undefined) && !(m[2] !== undefined && WALLET_METRIC_ACRONYM.test(m[2]))
+}
+
 /**
  * The action policy (design: action-policy.md, consent-gate.md). `classify` runs in the dispatcher for every action,
  * inside every batch (R27), and answers `{ decision, class, rule, reason }` with `decision` one of `allow`,
@@ -6438,7 +6454,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     // verb ('Borrow rates', 'Supply APY', 'Open channel settings') opens a page and stays free; a rate later in an action's name
     // ('Borrow USDC at 5.1% APR') does not free it. A link opens a page: the rule reads controls only.
     const walletVerbSource = '^\\s*(?:lend|borrow|repay|burn|supply|(?:open|close|force[-\\s]?close)\\s+(?:a\\s+|the\\s+)?(?:lightning\\s+|payment\\s+)?channel)'
-    const walletFollowupVerb = new RegExp(walletVerbSource + '\\b', 'i').test(String(name ?? ''))
+    const walletVerbMatch = new RegExp(walletVerbSource + '\\b', 'i').exec(String(name ?? ''))
+    const walletFollowupVerb = walletVerbMatch !== null && walletActionSlot(String(name ?? '').slice(walletVerbMatch[0].length))
       && !new RegExp(walletVerbSource + '\\s+(?:the\\s+|my\\s+|your\\s+)?(?:history|settings|rates?|faq|guide|docs|limits|markets?|overview|details|info|apy|apr)\\b', 'i').test(String(name ?? ''))
       && !/\b(?:link|AXLink)\b/.test(String(target?.role ?? '') + ' ' + String(target?.subrole ?? ''))
     if (walletFollowupVerb && !nativeOn && !classes.includes('purchase')) {

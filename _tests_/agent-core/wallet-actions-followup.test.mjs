@@ -68,3 +68,19 @@ test('CU-709 fold (cu-developer-one, cu-verifier on #1521): loans, look-alike ho
   assert.ok(!link('https://app.aave.com/', 'Borrow').includes('purchase'), 'link Borrow on Aave')
   assert.ok(!axLink('com.ledger.live', 'Lend').includes('purchase'), 'AXLink Lend in Ledger Live')
 })
+
+// CU-709 cut (D-122 (2), ruling 14:53Z): the ask keys on an action-object slot after the verb; a metric or navigation noun phrase
+// after it stays free. The policy owner's rows (issuecomment-7282046466) and their class twins.
+test('CU-709 cut: a metric, page or other noun after the verb keeps today\'s judgement', () => {
+  for (const name of ['Borrow limit', 'Supply balance', 'Borrow power', 'Supply caps', 'Supply list', 'Burn address', 'Lend / Borrow', 'Supply chain', 'Borrow capacity', 'Supply TVL', 'Repay schedule']) {
+    assert.ok(!web('https://app.aave.com/', name).includes('purchase'), name)
+  }
+  assert.ok(!desktop('com.ledger.live', 'Lend help').includes('purchase'), 'Lend help @ Ledger Live')
+})
+test('CU-709 cut: an action-object slot after the verb still asks purchase', () => {
+  for (const name of ['Borrow more', 'Repay all', 'Borrow ETH', 'Supply USDC', 'Lend 100 DAI', 'BORROW', 'Borrow 0.5 ETH', 'Supply $500', 'Repay max', 'Repay the loan', 'Supply collateral', 'Supply ETH collateral', 'Borrow more ETH', 'Supply ETH to Aave']) {
+    assert.ok(web('https://app.aave.com/', name).includes('purchase'), name)
+  }
+  assert.ok(web('https://example.org/wallet/', 'Burn tokens').includes('purchase'), 'Burn tokens on a wallet path')
+  assert.ok(desktop('com.ledger.live', 'Open a channel').includes('purchase'), 'Open a channel @ Ledger Live')
+})
