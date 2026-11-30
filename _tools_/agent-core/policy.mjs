@@ -1248,6 +1248,8 @@ function echoRemovalHeadFreed(title) {
 // verb, beside the other stop words. Restrictive: fr ne / n' and it non + at most one auxiliary + covered verb (+ D6's adverbs)
 // + que / (altro) che. A counted tail asks exactly when trashClauseAsks asks the segment's positive twin (negators and negative-
 // quantifier heads masked, won't / isn't / aren't as will / is / are, it 'se non' as 'tranne'). It only adds asks.
+// Rebuild on table r1a (cu-researcher's TABLE OK 06:40Z 30 Nov): item 6 replaces the cut's closed stop list (r1 step 5) with each
+// language's whole negator set read on the excepted item's placing, with traps T1-T5 and r1's other traps (negatedPlacing below).
 // #1663's covered-verb set (ROMANCE_COVERED_VERB), copied for CU-935 without its g flag; to be unified with ROMANCE_COVERED_VERB
 // when both have landed.
 const EXCEPTIVE_COVERED_VERB = /(?<!\p{L})(?:apag|borr|cancell|delet|destru|détrui|distru|effac|elimin|élimin|enlev|enlèv|exclu|quit|remov|retir|rimuov|rimoss|sacad|sacar|suppr|suprim|tirad|tirar|tolt|togli|ôt|esvazi|svuot|vaci)\p{L}*|(?<!\p{L})vid(?:er|é|ée|és|ées|era|eront)(?!\p{L})/iu
@@ -1278,9 +1280,9 @@ const EN_TAIL_CONTACT = String.raw`(?:you|we|they|i|he|she)\s+(?:\p{L}+\s+){0,2}
 const EN_TAIL_FREE_PLACED = String.raw`(?:${EN_TAIL_FREE_RELATIVE})(?:\s+(?:already|currently|still|now))?\s+(?:is|are|lies|lie|sits|sit|remains|remain)(?:\s+(?:already|currently|still|now))?\s+(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L})`
 const EN_TAIL_NP = new RegExp(String.raw`^\s*(?:(?:${EN_TAIL_OPENER})(?!\p{L})(?:\s+of\s+(?:the|your|those|these|my|our|their)(?!\p{L}))?(?:\s+${EN_TAIL_WORD}(?<![^s]s)(?<!ed)){0,3}?(?:\s+${EN_TAIL_WORD})?(?:\s+(?:${EN_TAIL_REDUCED})(?!\p{L}))*(?:\s+(?:${EN_TAIL_PLACE}|(?:in|from|inside|on)\s+(?:the|your)\s+folder(?!\p{L})|${EN_TAIL_PLACED}|${EN_TAIL_CONTACT}))?|${EN_TAIL_FREE_PLACED})\s*$`, 'iu')
 const EN_TAIL_UNLESS = /^\s*(?:they|those|these|the\s+(?:\p{L}+\s+){0,2}?\p{L}+)\s+(?:is|are)\s+(?:(?:already|currently|still|now)\s+)?(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)\s*$/iu
-// The cut (D-122 (2), ruling 03:20Z): a negator inside the complement ('the files you never put in the Trash', 'those not in the
-// Trash', fr 'que vous n'avez jamais mis', it 'che non sono') leaves the tail uncounted.
-const EN_TAIL_STOP = new RegExp(String.raw`(?<!\p{L})(?:never|not|no)(?!\p{L})|\p{L}n['’]t(?!\p{L})|(?<!\p{L})cannot(?!\p{L})|(?<!\p{L})that(?!\p{L})(?!\s+(?:is|are)\s+(?:(?:already|currently|still|now)\s+)?(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L}))|(?<!\p{L})(?:it|when|if|as|where|so)(?!\p{L})|(?<!\p{L})this(?!\p{L})(?!\s+(?:${EN_TAIL_NOUN}|one)(?!\p{L}))|(?<!\p{L})to(?!\p{L})(?!\s+(?:${EN_TAIL_OPENER}|${EN_TAIL_FREE_RELATIVE}|trash|bin)(?!\p{L}))`, 'iu')
+// The cut (D-122 (2), ruling 03:20Z) read a negator inside the complement as a stop word; r1a item 6 moves the negators out of the
+// stop lists into negatedPlacing (the language's whole set, read on the placing only, with the traps). The other stop words stay.
+const EN_TAIL_STOP = new RegExp(String.raw`(?<!\p{L})that(?!\p{L})(?!\s+(?:is|are)\s+(?:(?:already|currently|still|now)\s+)?(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L}))|(?<!\p{L})(?:it|when|if|as|where|so)(?!\p{L})|(?<!\p{L})this(?!\p{L})(?!\s+(?:${EN_TAIL_NOUN}|one)(?!\p{L}))|(?<!\p{L})to(?!\p{L})(?!\s+(?:${EN_TAIL_OPENER}|${EN_TAIL_FREE_RELATIVE}|trash|bin)(?!\p{L}))`, 'iu')
 const EN_TAIL_PARTICIPLE = /(?<!\p{L})(?:deleted|erased|removed|destroyed|emptied)(?!\p{L})(?!\s+(?:to|into|in)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L}))(?![^,;.]*?(?<!\p{L})ago(?!\p{L}))/iu
 const enTailTwin = (segment) => segment.replace(/(?<!\p{L})won['’]t(?!\p{L})/giu, 'will').replace(/(?<!\p{L})can['’]t(?!\p{L})/giu, 'can')
   .replace(/(?<!\p{L})shan['’]t(?!\p{L})/giu, 'shall').replace(/(?<=\p{L})n['’]t(?!\p{L})/giu, '')
@@ -1292,7 +1294,7 @@ const FR_TAIL_MARKER = new RegExp(String.raw`(?<=,\s*)(?:seulement|uniquement)(?
 const FR_TAIL_UNLESS = /^\s*(?:ils|elles)\s+(?:ne\s+)?(?:soient|sont|se\s+trouvent)\s+(?:déjà\s+)?dans\s+(?:la|votre|ta)\s+corbeille\s*$/iu
 const FR_TAIL_NOUN = String.raw`fichiers?|photos?|documents?|éléments?|dossiers?|apps?`
 const FR_TAIL_OPENS = new RegExp(String.raw`^\s*(?:(?:le|la|les|un|une|des|du|ces|cet|cette|celui|celle|celles|ceux|tous|toutes|deux|trois|quatre|cinq|dix|quelques|plusieurs|certains|certaines|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|vous|toi|moi|lui|eux|elle|elles|nous|(?:tout\s+)?ce\s+(?:que|qui)|\p{N}+|${FR_TAIL_NOUN})(?!\p{L})|(?:l|d|(?:tout\s+)?ce\s+qu)['’](?=\p{L})|ce(?=\s+\p{L}))`, 'iu')
-const FR_TAIL_STOP = /(?<!\p{L})(?:si|quand|lorsque|pour|cela|ça|ceci|pas|jamais)(?!\p{L})|(?<!\p{L})(?:le|du)\s+fait\s+qu(?:e(?!\p{L})|['’])|(?<!\p{L})(?:lorsqu['’]|s['’](?=ils?(?!\p{L})))/iu
+const FR_TAIL_STOP = /(?<!\p{L})(?:si|quand|lorsque|pour|cela|ça|ceci)(?!\p{L})|(?<!\p{L})(?:le|du)\s+fait\s+qu(?:e(?!\p{L})|['’])|(?<!\p{L})(?:lorsqu['’]|s['’](?=ils?(?!\p{L})))/iu
 const FR_TAIL_PARTICIPLE = new RegExp(String.raw`(?<!\p{L})${TAIL_COVERED_AHEAD}\p{L}*(?:é|u|it)(?:es?|s)?(?!\p{L})(?!\s+(?:dans|à|vers)\s+(?:la|ta|votre)\s+corbeille(?!\p{L}))(?![^,;.]*?(?<!\p{L})(?:il\s+y\s+a|depuis)(?!\p{L}))`, 'iu')
 const FR_TAIL_RESTRICTIVE = new RegExp(String.raw`(?<!\p{L})(?:ne\s+|n['’]\s*)(?:(?:sera|seront|va|vont|est|sont)\s+)?(?:être\s+)?(?:(?:définitivement|automatiquement|déjà|aussi|encore|immédiatement)\s+)?${TAIL_COVERED_AHEAD}\p{L}+(?:\s+(?:définitivement|automatiquement|aussi|déjà|encore|immédiatement|jamais|plus|pour\s+le\s+moment|pour\s+l['’]instant))*\s+qu(?:e(?!\p{L})|['’](?=\p{L}))`, 'giu')
 // Fold (res (2)(a)): the twin reads the periphrastic future as main's pending future (va / vont être -> sera / seront) and masks
@@ -1311,7 +1313,7 @@ const IT_TAIL_NOUN = String.raw`file|foto|document[oi]|element[oi]|cartell[ae]|a
 const IT_TAIL_OPENS = new RegExp(String.raw`^\s*(?:(?:il|lo|la|i|gli|le|un|uno|una|due|tre|quattro|cinque|dieci|alcuni|alcune|diversi|diverse|molti|molte|quel|quell[oaie]|quest[oaie]|tutti|tutte|mio|mia|miei|mie|tuo|tua|tuoi|tue|suo|sua|suoi|sue|nostr[oaie]|vostr[oaie]|loro|al|allo|alla|ai|agli|alle|del|dello|della|dei|degli|delle|te|tu|voi|lui|lei|me|noi|quello\s+che|quel\s+che|(?:tutto\s+)?ciò\s+che|tutto\s+quello\s+che|quanto|\p{N}+|${IT_TAIL_NOUN})(?!\p{L})|(?:l|un|quell|quest|all|dell)['’](?=\p{L}))`, 'iu')
 const IT_SE_NON_OPENER = String.raw`(?:il|i|gli|un|uno|una|quel|quell[oaie]|quest[oaie]|tu|te|voi|${IT_TAIL_NOUN})(?!\p{L})|(?:le|la|lo)\s+(?=(?:${IT_TAIL_NOUN}|più)(?!\p{L}))|(?:l|un|quell|quest)['’](?=\p{L})`
 const IT_SE_NON_OPENS = new RegExp(String.raw`^\s*(?:${IT_SE_NON_OPENER})`, 'iu')
-const IT_TAIL_STOP = new RegExp(String.raw`(?<!\p{L})(?:quando|per|non|mai)(?!\p{L})|(?<!\p{L})(?:il|del|dal)\s+fatto\s+che(?!\p{L})|(?<!\p{L})se(?!\p{L})(?!\s+non\s+(?:${IT_SE_NON_OPENER}))|(?<!\p{L})ciò(?!\p{L})(?!\s+che(?!\p{L}))|(?<!\p{L})quest[oa](?!\p{L})(?!\s+(?:${IT_TAIL_NOUN})(?!\p{L}))`, 'iu')
+const IT_TAIL_STOP = new RegExp(String.raw`(?<!\p{L})(?:quando|per)(?!\p{L})|(?<!\p{L})(?:il|del|dal)\s+fatto\s+che(?!\p{L})|(?<!\p{L})se(?!\p{L})(?!\s+non\s+(?:${IT_SE_NON_OPENER}))|(?<!\p{L})ciò(?!\p{L})(?!\s+che(?!\p{L}))|(?<!\p{L})quest[oa](?!\p{L})(?!\s+(?:${IT_TAIL_NOUN})(?!\p{L}))`, 'iu')
 const IT_TAIL_PARTICIPLE = new RegExp(String.raw`(?<!\p{L})${TAIL_COVERED_AHEAD}\p{L}*(?:at|ss|tt|lt|us)[oiae](?!\p{L})(?!\s+(?:nel|al|in)\s+cestino(?!\p{L}))(?![^,;.]*?(?<!\p{L})fa(?!\p{L}))`, 'iu')
 const IT_TAIL_RESTRICTIVE = new RegExp(String.raw`(?<!\p{L})non\s+(?:(?:sarà|saranno|verrà|verranno|sta|stanno|è|sono)\s+)?(?:(?:definitivamente|permanentemente|automaticamente|già|anche|ancora|subito|immediatamente)\s+)?${TAIL_COVERED_AHEAD}\p{L}+(?:\s+(?:definitivamente|permanentemente|automaticamente|anche|già|ancora|subito|immediatamente|per\s+ora|per\s+il\s+momento))*\s+(?:altro\s+)?che(?!\p{L})`, 'giu')
 const IT_TAIL_SE_NON_TWIN = new RegExp(String.raw`(?<!\p{L})se\s+non(?=\s+(?:${IT_SE_NON_OPENER}))`, 'giu')
@@ -1354,10 +1356,88 @@ const IT_TAIL_GROUP = /(?<!\p{L})(?:non|verrà|verranno|sarà|saranno|viene|veng
 const EN_TAIL_CHUNK = /^\s*(?:(?:and|or|but|then|so|which|who|whose|that|where|as|when|if|once|after|before|while|since|until|unless|because|although|though|in|on|at|for|from|with|without|by|of|to|into|within|the|a|an|this|these|those|you|we|they|it|he|she|i|please|too|again|now|today|forever|right|however|\p{L}+ly|\p{N}+)(?!\p{L})|$)/iu
 const FR_TAIL_CHUNK = /^\s*(?:(?:et|ou|mais|puis|donc|qui|que|dont|où|lequel|laquelle|lesquels|lesquelles|comme|quand|si|lorsque|après|avant|depuis|dès|parce|puisque|dans|à|au|aux|en|pour|avec|sans|par|de|du|des|sur|le|la|les|un|une|ce|cette|ces|vous|nous|ils|elles|il|elle|on|je|tu|toutefois|cependant|maintenant|encore|aussi|\p{L}+ment|\p{N}+)(?!\p{L})|(?:l|d|qu|s|j|lorsqu|puisqu|aujourd)['’]|$)/iu
 const IT_TAIL_CHUNK = /^\s*(?:(?:e|ed|o|ma|poi|quindi|che|cui|dove|come|quando|se|dopo|prima|mentre|finché|perché|poiché|sebbene|anche|in|a|al|allo|alla|ai|agli|alle|per|con|senza|da|dal|di|del|della|su|sul|nel|nella|il|lo|la|i|gli|le|un|uno|una|questo|questa|quel|quella|tu|voi|noi|lui|lei|loro|io|oggi|ora|ancora|però|tuttavia|\p{L}+mente|\p{N}+)(?!\p{L})|(?:l|un|all|dell|nell|sull|dall|c)['’]|$)/iu
+// Table r1a item 6 (as changed; it replaces r1 step 5, the cut's closed stop list): the negated placing reads the language's whole
+// negator set. The placing clause is the stretch of the excepted item's complement from the last relative or coordinator before its
+// Trash locative to the next one after the Trash noun (en that / which / who / and / or / but; fr qui / que / qu' / dont / où / et /
+// ou / mais; it che / cui / dove / e / o / ma); a negator of the set there (on the placing verb, its Trash locative, its subject or
+// object) makes the item not Trash content and leaves the tail uncounted. A complement with no Trash locative has no placing to
+// negate, so its negators keep nothing out. Each set is a class: en not, cannot, n't, never, no (no longer / no more / no one / no +
+// noun), no-one, none, nobody, nothing, nowhere, neither, nor; fr pas, jamais, nullement, aucunement, nulle part, aucun (with or
+// without ne), ne / n' + a later plus, point, rien, personne or ni, or a negative subject (personne, rien, nul) before ne / n'; it
+// non (alone or with its partners), and alone before the verb - opening the placing clause, after at most a subject pronoun - mai,
+// mica, neanche, nemmeno, neppure, nessuno, niente, nulla, né. Traps (each still asks), all classes:
+// T1 the approximate negators are in no set (hardly, scarcely, barely, rarely, seldom; ne ... guère, rarement; a malapena,
+//    raramente) and it 'quasi mai' (with a 'non' up to two words before it) is masked.
+// T2 a negated placing whose Trash locative is a SOURCE, read from its preposition (en out of / out from / from; fr de / hors de /
+//    depuis; it da / dal / dallo / fuori da) or a transitive exit verb right on the Trash (leave / exit, quitter, lasciare /
+//    abbandonare), keeps the item in the Trash; so does a negator before a negative-implicative verb + to / de / di (fail /
+//    forget / neglect / omit to; manquer / oublier / négliger / omettre de; mancare / dimenticare / trascurare / omettere di).
+// T3 the placing clause above: a negator on another verb (coordinated or a stacked relative) leaves the placing positive.
+// T4 the idioms that are no negators are masked before any reading (en no matter, no doubt, none other than, whether or not, a
+//    phrase-final 'or not'; fr à / pour jamais, plus que jamais, si jamais, sans aucun / nul, nul doute, ou non; it non c'è
+//    dubbio, o no / o meno, più che mai, se mai), and a comma-set T4 aside inside the complement is skipped (tailSpan).
+// T5 a restrictive or exceptive connector right before the Trash locative after a negator of its clause (nowhere but, not ...
+//    anywhere other / else than; ne ... (pas / plus) (ailleurs) que; non ... che / se non / altrove che) places the item only in
+//    the Trash; without such a negator the connector only opens the placing clause.
+// r1's other traps: 'not only / merely', non solo / soltanto / solamente / appena, it non after finché, fr expletive ne (à moins
+// / avant / de peur / de crainte / sans que ... ne; plus / moins / mieux / autre ... que ... ne), bare plus / più ('more', in no
+// set), mica the noun (after an article or preposition), and a privative compound off the locative ('the not-yet-synced files':
+// an en negator joined by a hyphen is no negator).
+const EN_TAIL_IDIOM = /(?<!\p{L})(?:no\s+matter(?:\s+(?:what|how|when|where|who|which|whether|if))?|no\s+doubt|none\s+other\s+than|whether\s+or\s+not|or\s+not(?=\s*$))(?!\p{L})/giu
+const FR_TAIL_IDIOM = /(?<!\p{L})(?:(?:à\s+(?:tout\s+)?|pour\s+|plus\s+que\s+)jamais|sans\s+(?:aucune?s?|nulle?s?)|nul\s+doute|ou\s+non)(?!\p{L})|(?<=(?<!\p{L})si\s+)jamais(?!\p{L})/giu
+const IT_TAIL_IDIOM = /(?<!\p{L})(?:non\s+c['’]\s*è\s+dubbio|o\s+(?:no|meno)|più\s+che\s+mai)(?!\p{L})|(?<=(?<!\p{L})se\s+)mai(?!\p{L})/giu
+const EN_TAIL_NON_NEGATOR = /(?<!\p{L})not\s+(?:only|merely)(?!\p{L})/giu
+const FR_TAIL_NON_NEGATOR = /(?<=(?<!\p{L})(?:(?:à\s+moins|avant|de\s+peur|de\s+crainte|sans)\s+|(?:plus|moins|mieux|pire|autrement|autre)(?:\s+[^\s,;.!?]+){0,4}?\s+)qu(?:e\s+|['’]\s*)(?:\p{L}+\s+)?)(?:ne(?!\p{L})|n['’])/giu
+const IT_TAIL_NON_NEGATOR = /(?<!\p{L})non\s+(?:solo|soltanto|solamente|appena)(?!\p{L})|(?<=(?<!\p{L})finché\s+)non(?!\p{L})|(?<!\p{L})(?:non\s+(?:\p{L}+\s+){0,2}?)?quasi\s+mai(?!\p{L})|(?<=(?<!\p{L})(?:la|una|della|di|nella|sulla|alla|dalla|con|in)\s+)mica(?!\p{L})/giu
+const EN_TAIL_NEGATOR = /(?<!\p{L})(?:not|cannot|never|no|none|nobody|nothing|nowhere|neither|nor)(?![\p{L}-])|(?<!\p{L})no-one(?!\p{L})|\p{L}n['’]t(?!\p{L})/iu
+const FR_TAIL_NEGATOR = /(?<!\p{L})(?:pas|jamais|nullement|aucunement|nulle\s+part|aucune?s?)(?!\p{L})|(?:(?<!\p{L})ne(?!\p{L})|(?<!\p{L})n['’])[\s\S]*?(?<!\p{L})(?:plus|point|rien|personne|ni)(?!\p{L})|(?<!\p{L})(?:personne|rien|nul(?:le)?s?)(?:\s+\p{L}+)?\s+(?:ne(?!\p{L})|n['’])/iu
+const IT_TAIL_NEGATOR = /(?<!\p{L})non(?!\p{L})|^\s*(?:(?:io|tu|lui|lei|noi|voi|loro|egli|essi|esse)\s+)?(?:(?:mai|mica|neanche|nemmeno|neppure|nessun[oa]?|niente|nulla|né)(?!\p{L})|(?:nessun|nient)['’])/iu
+const EN_TAIL_IMPLICATIVE = /(?<!\p{L})(?:fail|fails|failed|failing|forget|forgets|forgot|forgotten|forgetting|neglect|neglects|neglected|neglecting|omit|omits|omitted|omitting)\s+(?:\p{L}+\s+)?to(?!\p{L})/iu
+const FR_TAIL_IMPLICATIVE = /(?<!\p{L})(?:manqu|oubli|néglig|omet|omis)\p{L}*\s+(?:\p{L}+\s+)?(?:de(?!\p{L})|d['’])/iu
+const IT_TAIL_IMPLICATIVE = /(?<!\p{L})(?:manc|dimentic|trascur|omett|omess)\p{L}*\s+(?:\p{L}+\s+)?(?:di(?!\p{L})|d['’])/iu
+// The Trash locative, read backwards from the Trash noun: an optional T5 connector, then a preposition (a source one, or a
+// transitive exit verb, named) and a determiner; every part optional, so it always matches (at worst empty at the end).
+const EN_TAIL_LOCUS = /(?:(?<!\p{L})(?<conn>but|other\s+than|else\s+than|except(?:\s+for)?)\s+)?(?:(?<!\p{L})(?:(?<source>out\s+of|out\s+from|from)|(?<exit>leave|leaves|leaving|left|exit|exits|exited|exiting)|into|inside|in|onto|on|within|to|at|of)\s+)?(?:(?<!\p{L})(?:the|your|my|our|their|this|a)\s+)?$/iu
+const FR_TAIL_LOCUS = /(?:(?<!\p{L})(?<conn>qu(?:e\s+|['’]\s*)))?(?:(?<!\p{L})(?:(?<source>hors\s+de|depuis|de)|(?<exit>quitt\p{L}*)|dans|à|vers|sur|en)\s+)?(?:(?<!\p{L})(?:la|votre|ta|ma|notre|leur|cette|une)\s+)?$/iu
+const IT_TAIL_LOCUS = /(?:(?<!\p{L})(?<conn>che|se\s+non|fuorché|tranne|eccetto)\s+)?(?:(?<!\p{L})(?:(?<source>fuori\s+(?:dallo|dal|da)|dallo|dal|da)|(?<exit>lasci\p{L}*|abbandon\p{L}*)|nello|nel|in|allo|al|sul|dentro(?:\s+(?:il|al))?|dello|del|di)\s+)?(?:(?<!\p{L})(?:il|lo|tuo|mio|nostro|vostro|suo)\s+)?$/iu
+// T3: the relatives and coordinators that bound the placing clause (global: read with matchAll and search).
+const EN_TAIL_BOUND = /(?<!\p{L})(?:that|which|who|whom|whose|and|or|but)(?!\p{L})/giu
+const FR_TAIL_BOUND = /(?<!\p{L})(?:qui|que|dont|où|et|ou|mais|lequel|laquelle|lesquels|lesquelles)(?!\p{L})|(?<!\p{L})qu['’]/giu
+const IT_TAIL_BOUND = /(?<!\p{L})(?:che|cui|dove|e|ed|o|ma)(?!\p{L})/giu
+// T4's appositive: a comma-set chunk that is only a Trash locative (after the T4 mask) belongs to the complement ('i file, nel
+// cestino o meno').
+const EN_TAIL_PLACE_CHUNK = /^\s*(?:in|inside|within|on|from|out\s+of)\s+(?:the|your)\s+(?:trash|bin)\s*$/iu
+const FR_TAIL_PLACE_CHUNK = /^\s*(?:dans|sur|de|hors\s+de|depuis)\s+(?:la|votre|ta)\s+corbeille\s*$/iu
+const IT_TAIL_PLACE_CHUNK = /^\s*(?:nel|sul|dal|in|dentro\s+il|fuori\s+dal)\s+(?:(?:tuo|mio|nostro|vostro)\s+)?cestino\s*$/iu
+// The stop words read past two placing shapes that are no stops: en a relative 'that' after the item's head whose clause reaches
+// the Trash locative at the complement's end ('files nobody reads that are kept in the Trash'; never a complementizer 'that'
+// opening the complement or after fact / so / such ...), and it 'se non' right before the Trash locative (T5, not a condition).
+// The relative's clause may also end in a genitive Trash place, as EN_TAIL_PLACE's 'of' ('files that are not part of the Trash'), or
+// in a T2 exit verb right on the Trash ('files that have never left the Trash').
+const EN_TAIL_RELATIVE_THAT = /(?<=(?<!\p{L})(?!(?:fact|idea|news|so|such|now|given|provided|assuming)\s)\p{L}[\p{L}'’-]*\s+)that(?!\p{L})(?=(?:\s+[\p{L}'’-]+){1,6}?\s+(?:in|inside|into|to|onto|on|within|of|out\s+of|from|leave|leaves|leaving|left|exit|exits|exited|exiting)\s+(?:the|your)\s+(?:trash|bin)\s*$)/giu
+// T2 in a compound tense: an exit verb's participle with the Trash as its source (direct object or source preposition) after a
+// negated auxiliary ('n'a jamais quitté la corbeille', 'have never left the Trash', 'non è mai uscito dal cestino') is no
+// perfective participle of the excepted item, so the participle stop reads past it (fr quitté shares the covered stem 'quit');
+// every other participle stops as before.
+const EN_TAIL_NEGATED_EXIT = /(?<!\p{L})(?:(?:have|has|had|is|are|was|were)\s+(?:not|never|no\s+longer)|(?:haven|hasn|hadn|isn|aren|wasn|weren)['’]t)\s+(?:(?:ever|yet|once)\s+)?(?:left|exited|gotten\s+out|got\s+out|come\s+out|gone\s+out)(?=\s+(?:(?:of|from)\s+)?(?:the|your)\s+(?:trash|bin)(?!\p{L}))/giu
+const FR_TAIL_NEGATED_EXIT = /(?<!\p{L})(?:ne\s+|n['’]\s*)(?:a|as|ont|avait|avaient|aura|auront|est|es|sont|était|étaient|sera|seront)\s+(?:(?:jamais|pas|plus|point|guère|encore|toujours|nullement|aucunement)\s+){0,2}(?:quitt|sorti)\p{L}*(?=\s+(?:(?:de|hors\s+de|depuis)\s+)?(?:la|votre|ta|ma|notre|leur)\s+corbeille(?!\p{L}))/giu
+const IT_TAIL_NEGATED_EXIT = /(?<!\p{L})non\s+(?:è|sono|era|erano|sarà|saranno|sei|siamo|siete|ha|hanno|hai|ho|abbiamo|avete|aveva|avevano|avrà|avranno)\s+(?:(?:mai|ancora|più)\s+)?(?:uscit|lasciat|abbandonat)\p{L}*(?=\s+(?:(?:fuori\s+)?(?:dallo|dal|da)\s+(?:(?:tuo|mio|nostro|vostro)\s+)?|(?:il|lo|tuo|mio|nostro|vostro)\s+)cestino(?!\p{L}))/giu
+// T2's source reading never takes a copula or a membership construction: a source preposition right after be / être / essere
+// (with only negators or degree adverbs between) or after faire partie / far parte reads origin or membership ('files that are
+// not from the Trash', 'ce qui ne fait pas partie de la corbeille', 'ciò che non è dal cestino'), so a negator there negates the
+// placing. Exit and restore / recover-from verbs keep their source reading (a participle stands between). The membership 'be part
+// (of)' is read as a copula too, though 'of' (en) and 'di' (it 'far parte di') are genitives that the locus never takes as a source.
+const EN_TAIL_COPULA = /(?<!\p{L})(?:be|is|are|was|were|been|being|isn['’]t|aren['’]t|wasn['’]t|weren['’]t)(?:\s+(?:not|never|no|longer|ever|originally|really|actually|even|always|necessarily|all|entirely))*(?:\s+part)?\s*$/iu
+const FR_TAIL_COPULA = /(?<!\p{L})(?:est|sont|était|étaient|sera|seront|serait|seraient|être|été|soit|soient|es|suis|sommes|êtes|(?:fai|fon|fer|fis|fit)\p{L}*(?:\s+(?:pas|jamais|plus|point|nullement|aucunement|guère|vraiment|toujours|forcément|même))*\s+partie)(?:\s+(?:pas|jamais|plus|point|nullement|aucunement|guère|vraiment|toujours|forcément|même|tous|toutes))*\s*$/iu
+const IT_TAIL_COPULA = /(?<!\p{L})(?:è|sono|era|erano|sarà|saranno|sarebbe|sarebbero|essere|stato|stata|stati|state|sia|siano|sei|siamo|siete|fosse|fossero|(?:fa|fanno|faceva|facevano|farà|faranno|fare|far|fatto)(?:\s+(?:mai|più|affatto|davvero|sempre|proprio|mica|neanche|nemmeno|neppure))*\s+parte)(?:\s+(?:mai|più|affatto|davvero|sempre|necessariamente|proprio|mica|neanche|nemmeno|neppure|per\s+niente))*\s*$/iu
+const IT_TAIL_SE_NON_PLACE = /(?<!\p{L})se\s+non(?=\s+(?:nello|nel|in|dentro|allo|al|sul)\s+(?:(?:il|lo|tuo|mio|nostro|vostro)\s+)?cestino(?!\p{L}))/giu
 const EXCEPTIVE_TAIL_LANGS = [
-  { marker: EN_TAIL_MARKER, opens: (marker) => (/^unless$/iu.test(marker) ? EN_TAIL_UNLESS : EN_TAIL_CLAUSE_CAPABLE.test(marker) ? EN_TAIL_NP : EN_TAIL_OPENS), postVerbal: /^(?:but|only)$/iu, restrictive: null, stop: EN_TAIL_STOP, participle: EN_TAIL_PARTICIPLE, otherPlace: EN_TAIL_OTHER_PLACE, brk: EN_TAIL_BREAK, finite: EN_TAIL_FINITE, frame: EN_TAIL_FRAME, conj: EN_TAIL_CONJ, group: EN_TAIL_GROUP, chunk: EN_TAIL_CHUNK, twin: enTailTwin },
-  { marker: FR_TAIL_MARKER, opens: (marker) => (/^à\s+moins\s+qu/iu.test(marker) ? FR_TAIL_UNLESS : FR_TAIL_OPENS), postVerbal: /^(?:seulement|uniquement)$/iu, restrictive: FR_TAIL_RESTRICTIVE, stop: FR_TAIL_STOP, participle: FR_TAIL_PARTICIPLE, otherPlace: FR_TAIL_OTHER_PLACE, brk: FR_TAIL_BREAK, finite: FR_TAIL_FINITE, frame: FR_TAIL_FRAME, conj: FR_TAIL_CONJ, group: FR_TAIL_GROUP, chunk: FR_TAIL_CHUNK, twin: frTailTwin },
-  { marker: IT_TAIL_MARKER, opens: (marker) => (/^a\s+meno/iu.test(marker) ? IT_TAIL_UNLESS : IT_TAIL_SE_NON.test(marker) ? IT_SE_NON_OPENS : IT_TAIL_OPENS), postVerbal: /^(?:solo|soltanto|solamente|unicamente)$/iu, restrictive: IT_TAIL_RESTRICTIVE, stop: IT_TAIL_STOP, participle: IT_TAIL_PARTICIPLE, otherPlace: IT_TAIL_OTHER_PLACE, brk: IT_TAIL_BREAK, finite: IT_TAIL_FINITE, frame: IT_TAIL_FRAME, conj: IT_TAIL_CONJ, group: IT_TAIL_GROUP, chunk: IT_TAIL_CHUNK, twin: itTailTwin },
+  { marker: EN_TAIL_MARKER, opens: (marker) => (/^unless$/iu.test(marker) ? EN_TAIL_UNLESS : EN_TAIL_CLAUSE_CAPABLE.test(marker) ? EN_TAIL_NP : EN_TAIL_OPENS), postVerbal: /^(?:but|only)$/iu, restrictive: null, stop: EN_TAIL_STOP, participle: EN_TAIL_PARTICIPLE, otherPlace: EN_TAIL_OTHER_PLACE, brk: EN_TAIL_BREAK, finite: EN_TAIL_FINITE, frame: EN_TAIL_FRAME, conj: EN_TAIL_CONJ, group: EN_TAIL_GROUP, chunk: EN_TAIL_CHUNK, twin: enTailTwin,
+    idiom: EN_TAIL_IDIOM, nonNegator: EN_TAIL_NON_NEGATOR, negator: EN_TAIL_NEGATOR, implicative: EN_TAIL_IMPLICATIVE, locus: EN_TAIL_LOCUS, bound: EN_TAIL_BOUND, placeChunk: EN_TAIL_PLACE_CHUNK, negatedExit: EN_TAIL_NEGATED_EXIT, copula: EN_TAIL_COPULA, stopView: (view) => view.replace(EN_TAIL_RELATIVE_THAT, ' ') },
+  { marker: FR_TAIL_MARKER, opens: (marker) => (/^à\s+moins\s+qu/iu.test(marker) ? FR_TAIL_UNLESS : FR_TAIL_OPENS), postVerbal: /^(?:seulement|uniquement)$/iu, restrictive: FR_TAIL_RESTRICTIVE, stop: FR_TAIL_STOP, participle: FR_TAIL_PARTICIPLE, otherPlace: FR_TAIL_OTHER_PLACE, brk: FR_TAIL_BREAK, finite: FR_TAIL_FINITE, frame: FR_TAIL_FRAME, conj: FR_TAIL_CONJ, group: FR_TAIL_GROUP, chunk: FR_TAIL_CHUNK, twin: frTailTwin,
+    idiom: FR_TAIL_IDIOM, nonNegator: FR_TAIL_NON_NEGATOR, negator: FR_TAIL_NEGATOR, implicative: FR_TAIL_IMPLICATIVE, locus: FR_TAIL_LOCUS, bound: FR_TAIL_BOUND, placeChunk: FR_TAIL_PLACE_CHUNK, negatedExit: FR_TAIL_NEGATED_EXIT, copula: FR_TAIL_COPULA, stopView: (view) => view },
+  { marker: IT_TAIL_MARKER, opens: (marker) => (/^a\s+meno/iu.test(marker) ? IT_TAIL_UNLESS : IT_TAIL_SE_NON.test(marker) ? IT_SE_NON_OPENS : IT_TAIL_OPENS), postVerbal: /^(?:solo|soltanto|solamente|unicamente)$/iu, restrictive: IT_TAIL_RESTRICTIVE, stop: IT_TAIL_STOP, participle: IT_TAIL_PARTICIPLE, otherPlace: IT_TAIL_OTHER_PLACE, brk: IT_TAIL_BREAK, finite: IT_TAIL_FINITE, frame: IT_TAIL_FRAME, conj: IT_TAIL_CONJ, group: IT_TAIL_GROUP, chunk: IT_TAIL_CHUNK, twin: itTailTwin,
+    idiom: IT_TAIL_IDIOM, nonNegator: IT_TAIL_NON_NEGATOR, negator: IT_TAIL_NEGATOR, implicative: IT_TAIL_IMPLICATIVE, locus: IT_TAIL_LOCUS, bound: IT_TAIL_BOUND, placeChunk: IT_TAIL_PLACE_CHUNK, negatedExit: IT_TAIL_NEGATED_EXIT, copula: IT_TAIL_COPULA, stopView: (view) => view.replace(IT_TAIL_SE_NON_PLACE, ' ') },
 ]
 // A tail's complement runs from its marker to the next comma, ';' or sentence end (before its verb: to the verb group); it counts
 // with no stop word in it, no perfective covered participle lacking a trash locative right after it, and Trash content by place.
@@ -1376,10 +1456,65 @@ const tailClauseStart = (segment, at, lang) => {
   for (const brk of segment.slice(0, at).matchAll(new RegExp(lang.brk.source, 'giu'))) start = brk.index + brk[0].length
   return start
 }
+// r1a item 6: true when the complement's placing clause holds a negator of the language's set that no trap neutralizes (the
+// header above EN_TAIL_IDIOM). `view` is the complement with the T4 idioms already masked.
+const tailLastBound = (text, lang) => {
+  let at = 0
+  for (const bound of text.matchAll(lang.bound)) at = bound.index + bound[0].length
+  return at
+}
+function negatedPlacing(view, lang) {
+  const v = view.replace(lang.nonNegator, ' ')
+  const trash = TRASH_NOUN.exec(v)
+  // No Trash locative in the complement: no placing to negate (T3).
+  if (trash === null) return false
+  const locus = lang.locus.exec(v.slice(0, trash.index))
+  const at = locus === null ? trash.index : locus.index
+  let from = tailLastBound(v.slice(0, at), lang)
+  if (locus !== null && locus.groups.conn !== undefined) {
+    // T5: a negator before the connector, in its clause, makes the exception restrictive - the item is placed only in the Trash.
+    if (lang.negator.test(v.slice(from, at))) return false
+    from = at + locus.groups.conn.length
+  }
+  const end = trash.index + trash[0].length
+  const next = v.slice(end).search(lang.bound)
+  const placing = v.slice(from, next < 0 ? v.length : end + next)
+  if (!lang.negator.test(placing)) return false
+  // T2: a negated exit from the Trash (its locative a source, or an exit verb on it) keeps the item there; a source preposition
+  // right after a copula or faire partie / far parte (*_TAIL_COPULA) reads origin or membership, so its negator stays a negated placing.
+  const source = locus !== null && locus.groups.source !== undefined && !(locus.groups.conn === undefined && lang.copula.test(v.slice(from, at)))
+  if (source || (locus !== null && locus.groups.exit !== undefined)) return false
+  // T2: a negator over a negative-implicative verb places the item.
+  const implicative = lang.implicative.exec(placing)
+  return !(implicative !== null && lang.negator.test(placing.slice(0, implicative.index)))
+}
 // The participle stop holds in both readings; a trash locative right after the participle, or a time-ago phrase ('tranne quelle
-// cancellate più di 30 giorni fa'), lifts it.
-const tailCounted = (complement, lang, clause) => !lang.stop.test(complement) && !lang.participle.test(complement) &&
-  (TRASH_NOUN.test(complement) || (!lang.otherPlace.test(complement) && TRASH_NOUN.test(clause)))
+// cancellate più di 30 giorni fa'), lifts it. r1a: the stop words are read with the T4 idioms masked ('pour jamais' is no purpose
+// 'pour') and past the stop view's placing shapes; a negated placing (negatedPlacing) leaves the tail uncounted.
+const tailCounted = (complement, lang, clause) => {
+  const view = complement.replace(lang.idiom, ' ')
+  return !lang.stop.test(lang.stopView(view)) && !lang.participle.test(complement.replace(lang.negatedExit, ' ')) && !negatedPlacing(view, lang) &&
+    (TRASH_NOUN.test(complement) || (!lang.otherPlace.test(complement) && TRASH_NOUN.test(clause)))
+}
+// r1a T4: after its verb a complement runs past a comma-set aside that is only a T4 idiom ('files that, no matter what, end up in
+// the Trash') and takes a following comma-set chunk that is only a Trash locative ('i file, nel cestino o meno'); `text` drops the
+// skipped asides, `end` is the raw end in the segment.
+const TAIL_ASIDE = /^,([^,;.!?]*),([^,;.!?]*)/u
+const TAIL_PLACE_CHUNK = /^,([^,;.!?]*)/u
+function tailSpan(segment, from, lang) {
+  let text = tailComplement(segment, from)
+  let end = from + text.length
+  for (let aside = TAIL_ASIDE.exec(segment.slice(end)); aside !== null && aside[1].trim() !== '' && aside[1].replace(lang.idiom, ' ').trim() === ''; aside = TAIL_ASIDE.exec(segment.slice(end))) {
+    text += ` ${aside[2]}`
+    end += aside[0].length
+  }
+  const place = TAIL_PLACE_CHUNK.exec(segment.slice(end))
+  if (place !== null && lang.placeChunk.test(place[1].replace(lang.idiom, ' '))) {
+    text += ` ${place[1]}`
+    end += place[0].length
+  }
+  return { text, end }
+}
 // res (1)(b): the comma chunks after the complement, to the sentence end, open with closed openers only.
 const tailEndsClause = (segment, end, lang) => segment.slice(end).split(/[.!?]/u)[0].split(',').slice(1).every((chunk) => lang.chunk.test(chunk))
 // The counted tail's own clause (from its clause start to the end of its complement, or of the verb's clause), or null.
@@ -1392,10 +1527,10 @@ function exceptiveTailClause(segment, verbs, lang) {
       // After its verb: no clause break and no finite verb between them.
       const bridge = segment.slice(before.end, marker.index).replace(lang.frame, ' ')
       if (lang.brk.test(bridge) || lang.finite.test(bridge) || lang.conj.test(bridge)) continue
-      const complement = tailComplement(segment, from)
-      if (!tailEndsClause(segment, from + complement.length, lang)) continue
+      const span = tailSpan(segment, from, lang)
+      if (!tailEndsClause(segment, span.end, lang)) continue
       const start = tailClauseStart(segment, before.at, lang)
-      if (opens(complement) && tailCounted(complement, lang, segment.slice(start, marker.index))) return segment.slice(start, from + complement.length)
+      if (opens(span.text) && tailCounted(span.text, lang, segment.slice(start, marker.index))) return segment.slice(start, span.end)
       continue
     }
     if (lang.postVerbal !== null && lang.postVerbal.test(marker[0])) continue

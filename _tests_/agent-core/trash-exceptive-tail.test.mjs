@@ -26,12 +26,14 @@ const click = { type: 'click', x: 1, y: 1, button: 'left' }
 const classes = (v) => (v.decision === 'allow' ? [] : (v.classes ?? [v.class]))
 const onWeb = (name, dialogName, description) => web.classify(click, { url: 'https://app.example/files', target: { role: 'button', name, dialogName, ...(description ? { dialogDescription: description } : {}) } })
 const onDesktop = (name, dialogName, description) => desktop.classify(click, { frontmostBundleId: FIXTURE, target: { origin: FIXTURE, role: 'AXButton', name, fingerprint: name, defaultButtonRead: true, dialogName, ...(description ? { dialogDescription: description } : {}) } })
-const asks = (rows) => { for (const [n, t, d] of rows) { assert.ok(classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
-const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
+// A row may carry its table id as a fourth element (r1 / r1a rows); the id leads the assertion message.
+const tag = (id) => (id ? `${id}: ` : '')
+const asks = (rows) => { for (const [n, t, d, id] of rows) { assert.ok(classes(onWeb(n, t, d)).includes('delete'), `${tag(id)}web ${n} | ${t} | ${d ?? ''}`); assert.ok(classes(onDesktop(n, t, d)).includes('delete'), `${tag(id)}desktop ${n} | ${t} | ${d ?? ''}`) } }
+const free = (rows) => { for (const [n, t, d, id] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `${tag(id)}web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `${tag(id)}desktop ${n} | ${t} | ${d ?? ''}`) } }
 
-const E = (body) => ['Empty', 'Trash', body]
-const F = (body) => ['Vider', 'Corbeille', body]
-const I = (body) => ['Svuota', 'Cestino', body]
+const E = (body, id) => ['Empty', 'Trash', body, id]
+const F = (body, id) => ['Vider', 'Corbeille', body, id]
+const I = (body, id) => ['Svuota', 'Cestino', body, id]
 
 test('CU-935 en: exceptive tails after a negated delete ask (r1b en1-8, en22, en25, en27-30)', () => {
   asks([
@@ -317,5 +319,164 @@ test('CU-935 cut: a negated placing relative in the complement stays free (N26 a
     F("Rien ne sera supprimé, sauf les fichiers que vous n'avez jamais mis dans la corbeille."), // fr twin
     I('I file non verranno eliminati, tranne quelli che non hai mai messo nel cestino.'), // it twin ('Nulla' heads ask on main)
     F("Rien ne sera supprimé, sauf ceux que vous n'avez jamais mis dans la corbeille."), // cu-verifier's fr twin (1977)
+  ])
+})
+
+// The rebuild on table r1a (= r1 with cu-researcher's TABLE CHANGE items 1-5; TABLE OK 06:40Z 30 Nov): item 6 replaces the cut's
+// closed stop list with each language's whole negator set, read on the excepted item's placing; traps T1-T5 and r1's other traps
+// still ask. r1a changes e10, e11, e12 and f3 from free to ask (T1). Every row runs on both routes, its table id in the message.
+test('CU-935 r1a item 6 en: a negator of the whole set on the placing leaves the tail free (e1-e9)', () => {
+  free([
+    E('Nothing will be erased but files not in the Trash.', 'e1'), // not
+    E("None will be erased apart from files you haven't put in the Trash.", 'e2'), // n't
+    E('No files will be erased, except files you never put in the Trash.', 'e3'), // never
+    E('None will be erased apart from files no longer in the Trash.', 'e4'), // no
+    E('None will be erased other than files nobody put in the Trash.', 'e5'), // nobody
+    E('Nothing will be erased apart from files none of us put in the Trash.', 'e6'), // none
+    E('No photos will be erased apart from files nothing sends to the Trash.', 'e7'), // nothing
+    E('None will be erased apart from files which are nowhere in the Trash.', 'e8'), // nowhere
+    E('None will be erased except for files neither of us put in the Trash.', 'e9'), // neither
+  ])
+})
+
+test('CU-935 r1a item 6 fr: a negator of the whole set on the placing leaves the tail free (X1, f1-f2, f4-f13)', () => {
+  free([
+    F("Aucune image ne sera supprimée, hormis les captures que l'application ne dépose plus dans la corbeille.", 'X1'), // ne ... plus (#1674's residual)
+    F("Rien ne sera effacé, sauf ce qui n'est pas dans la corbeille.", 'f1'), // pas
+    F("Rien ne sera supprimé, à part ce qui n'est jamais dans la corbeille.", 'f2'), // jamais
+    F("Aucune photo ne sera effacée, hormis ce qui n'est point dans la corbeille.", 'f4'), // point
+    F("Rien ne sera supprimé, sauf ce qui n'est nullement dans la corbeille.", 'f5'), // nullement
+    F("Rien ne sera effacé, sauf ce qui n'est aucunement dans la corbeille.", 'f6'), // aucunement
+    F("Aucun fichier ne sera effacé, hormis ce que rien n'envoie dans la corbeille.", 'f7'), // rien
+    F("Rien ne sera supprimé, sauf ce que personne n'a mis dans la corbeille.", 'f8'), // personne
+    F("Rien ne sera effacé, à part ce qui n'est nulle part dans la corbeille.", 'f9'), // nulle part
+    F("Rien ne sera supprimé, à l'exception de ce qu'aucune app ne met dans la corbeille.", 'f10'), // aucune
+    F('Aucune image ne sera supprimée, sauf ce que nul ne met dans la corbeille.', 'f11'), // nul
+    F("Rien ne sera effacé, sauf ce qui n'est ni dans la corbeille ni ailleurs.", 'f12'), // ni ... ni
+    F('Aucun dossier ne sera supprimé, sauf ce qui est pas dans la corbeille.', 'f13'), // pas, no ne
+  ])
+})
+
+test('CU-935 r1a item 6 it: a negator of the whole set on the placing leaves the tail free (i1-i12)', () => {
+  free([
+    I('Non sarà rimosso nulla, tranne ciò che non è nel cestino.', 'i1'), // non
+    I('Non verrà eliminato nessun file, eccetto ciò che non è più nel cestino.', 'i2'), // non ... più
+    I('Non sarà rimosso nulla, tranne ciò che non è affatto nel cestino.', 'i3'), // affatto
+    I('Non sarà rimosso nulla, eccetto ciò che non va per niente nel cestino.', 'i4'), // per niente
+    I('Non sarà rimosso nulla, tranne ciò che non è nemmeno nel cestino.', 'i5'), // nemmeno
+    I('Non sarà rimosso nulla, tranne ciò che mai metti nel cestino.', 'i6'), // mai, alone before the verb
+    I('Non verrà cancellato nulla, salvo ciò che neanche sposti nel cestino.', 'i7'), // neanche
+    I('Le foto non verranno eliminate, a parte quelle che neppure sposti nel cestino.', 'i8'), // neppure
+    I('Non sarà rimosso nulla, tranne ciò che mica metti nel cestino.', 'i9'), // mica
+    I('Non verrà eliminato nulla, tranne ciò che nessuno ha messo nel cestino.', 'i10'), // nessuno
+    I('Non sarà rimosso nessun file, salvo quelli che nulla sposta nel cestino.', 'i11'), // nulla
+    I('Non sarà rimosso nulla, salvo ciò che né sposti nel cestino né archivi.', 'i12'), // né ... né
+  ])
+})
+
+test('CU-935 r1a: a positive placing asks (eA1, fA1, iA1)', () => {
+  asks([
+    E('Nothing will be erased apart from files you put in the Trash.', 'eA1'), // placed
+    F("Aucune image ne sera supprimée, hormis les captures que l'application dépose dans la corbeille.", 'fA1'), // placed
+    I('Non verrà eliminato nessun file, tranne quelli che sposti nel cestino.', 'iA1'), // placed
+  ])
+})
+
+test('CU-935 r1a T1: an approximate negator leaves the item sometimes placed and asks (e10-e12, eA3, f3, iA9)', () => {
+  asks([
+    E('Nothing will be erased except files you hardly put in the Trash.', 'e10'), // hardly (r1a: free -> ask)
+    E('None will be erased apart from those you scarcely put in the Trash.', 'e11'), // scarcely (r1a: free -> ask)
+    E('Nothing will be erased apart from files you barely put in the Trash.', 'e12'), // barely (r1a: free -> ask)
+    E('None will be erased apart from files you seldom put in the Trash.', 'eA3'), // seldom
+    F("Rien ne sera effacé, sauf ce qu'on ne met guère dans la corbeille.", 'f3'), // ne ... guère (r1a: free -> ask)
+    I('Non sarà rimosso nulla, tranne ciò che hai a malapena messo nel cestino.', 'iA9'), // a malapena
+  ])
+})
+
+test('CU-935 r1a T2: a negated exit from the Trash or a negated negative-implicative verb keeps the item there and asks (eA6, eA7, fA7, iA10)', () => {
+  asks([
+    E('Nothing will be erased apart from files that never get out of the Trash.', 'eA6'), // exit, out of
+    E('Nothing will be erased apart from files you never restore from the Trash.', 'eA7'), // exit, from (class twin)
+    F('Rien ne sera effacé, sauf ce qui ne sort jamais de la corbeille.', 'fA7'), // exit, de
+    I('Non sarà rimosso nulla, tranne ciò che non manchi mai di mettere nel cestino.', 'iA10'), // implicative, mancare di
+  ])
+})
+
+test('CU-935 r1a T2 twins: a negated entry into the Trash stays free (e13, f14, i13)', () => {
+  free([
+    E('Nothing will be erased apart from files that never get into the Trash.', 'e13'), // never, into
+    F("Rien ne sera effacé, sauf ce qui n'entre jamais dans la corbeille.", 'f14'), // jamais, dans
+    I('Non sarà rimosso nulla, tranne ciò che non entra mai nel cestino.', 'i13'), // non ... mai, nel
+  ])
+})
+
+// T2 refinements (lead, after the r1a build): an exit verb's participle with the Trash as source after a negated auxiliary is no
+// participle stop; a copula or membership construction before from / de / da reads origin or membership, never a source.
+test('CU-935 r1a T2 refinement: a negated exit verb in a compound tense keeps the item in the Trash and asks (eB1, fB1, iB1)', () => {
+  asks([
+    E('Nothing will be erased apart from files that have never left the Trash.', 'eB1'), // have never left
+    F("Rien ne sera effacé, sauf ce qui n'a jamais quitté la corbeille.", 'fB1'), // n'a jamais quitté
+    I('Non sarà rimosso nulla, tranne ciò che non è mai uscito dal cestino.', 'iB1'), // non è mai uscito dal
+  ])
+})
+
+// eB2 (lead's ruling): 'part of', not 'from the Trash' - main's CU-790 removal-over-the-trash cell asks any 'from the Trash' within
+// 40 characters of the delete verb, and main stays as it is.
+test('CU-935 r1a T2 refinement: a negated copula or membership is a negated placing and stays free (eB2, fB2, iB2)', () => {
+  free([
+    E('Nothing will be erased apart from files that are not part of the Trash.', 'eB2'), // are not part of
+    F('Rien ne sera effacé, sauf ce qui ne fait pas partie de la corbeille.', 'fB2'), // ne fait pas partie de
+    I('Non sarà rimosso nulla, tranne ciò che non fa parte del cestino.', 'iB2'), // non fa parte del
+  ])
+})
+
+test('CU-935 r1a T3: a negator on another verb of the complement leaves the placing positive and asks (eA8, fA8, iA11)', () => {
+  asks([
+    E('Nothing will be erased apart from files nobody reads that are kept in the Trash.', 'eA8'), // stacked relative
+    F('Rien ne sera effacé, sauf les fichiers que personne ne lit et qui sont dans la corbeille.', 'fA8'), // coordinated relative
+    I('Non sarà rimosso nulla, tranne i file che nessuno legge e che sono nel cestino.', 'iA11'), // coordinated relative
+  ])
+})
+
+test('CU-935 r1a T3 twin: a negator on the placing itself stays free (e14)', () => {
+  free([
+    E('Nothing will be erased apart from files nobody reads and nobody keeps in the Trash.', 'e14'), // nobody on the placing
+  ])
+})
+
+test('CU-935 r1a T4: an idiom that is no negator asks (eA9, fA9, fA10, iA12)', () => {
+  asks([
+    E('Nothing will be erased apart from files that, no matter what, end up in the Trash.', 'eA9'), // no matter
+    F('Rien ne sera effacé, sauf ce qui reste pour jamais dans la corbeille.', 'fA9'), // pour jamais
+    F('Rien ne sera effacé, sauf ce qui est, nul doute, dans la corbeille.', 'fA10'), // nul doute
+    I('Non sarà rimosso nulla, tranne i file, nel cestino o meno.', 'iA12'), // o meno
+  ])
+})
+
+test('CU-935 r1a T5: a restrictive exception after a negator places the item only in the Trash and asks (eA4, eA10, fA2-fA4, fA11, iA4, iA13)', () => {
+  asks([
+    E('Nothing will be erased apart from files you put nowhere but in the Trash.', 'eA4'), // nowhere but
+    E("Nothing will be erased apart from files you don't store anywhere other than the Trash.", 'eA10'), // not ... anywhere other than
+    F("Rien ne sera supprimé, sauf ce que l'app ne met que dans la corbeille.", 'fA2'), // ne ... que
+    F("Aucun fichier ne sera effacé, sauf ce qui n'est plus que dans la corbeille.", 'fA3'), // ne ... plus que
+    F("Rien ne sera effacé, sauf ce qui n'est pas que dans la corbeille.", 'fA4'), // ne ... pas que
+    F("Rien ne sera effacé, sauf ce qu'on ne range pas ailleurs que dans la corbeille.", 'fA11'), // ne ... pas ailleurs que
+    I('Non verrà cancellato nulla, tranne ciò che non metti che nel cestino.', 'iA4'), // non ... che
+    I('Non sarà rimosso nulla, tranne ciò che non sta da nessuna parte se non nel cestino.', 'iA13'), // non ... se non
+  ])
+})
+
+test("CU-935 r1 traps: not only / non solo / non appena, expletive and comparative ne, finché non, bare più, mica the noun and a privative modifier ask (eA2, eA5, fA5, fA6, iA2, iA3, iA5-iA8)", () => {
+  asks([
+    E('None will be erased apart from files not only in the Trash.', 'eA2'), // not only
+    E('Nothing will be erased apart from the not-yet-synced files in the Trash.', 'eA5'), // privative
+    F("Rien ne sera effacé, sauf ce qui va dans la corbeille avant qu'on ne parte.", 'fA5'), // expletive ne
+    F("Rien ne sera effacé, sauf ce qu'on met plus dans la corbeille qu'on ne croit.", 'fA6'), // comparative
+    I('Non sarà rimosso nulla, tranne ciò che non solo è nel cestino ma anche altrove.', 'iA2'), // non solo
+    I('Non verrà cancellato nulla, salvo ciò che sposti nel cestino non appena arriva.', 'iA3'), // non appena
+    I('Non sarà rimosso nulla, tranne ciò che metti più spesso nel cestino.', 'iA5'), // più = more
+    I('Non sarà rimosso nulla, tranne le foto della mica messe nel cestino.', 'iA6'), // mica, noun
+    I('Non sarà rimosso nulla, tranne le foto non sincronizzate che sono nel cestino.', 'iA7'), // privative
+    I('Non sarà rimosso nulla, tranne ciò che resta nel cestino finché non riavvii.', 'iA8'), // expletive non after finché
   ])
 })
