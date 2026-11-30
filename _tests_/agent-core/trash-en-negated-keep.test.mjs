@@ -16,8 +16,8 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // ('None of the items will be kept.' went free on main: no delete verb). A delete verb whose clause opens with the head is freed
 // across a prepositional phrase ('No file in the Trash will be deleted.' asked on main), never across an exceptive. Each row runs
 // on both routes: button Empty, dialogName 'Trash', dialogDescription the phrase. r1a: rows 13 and 21 are reworded (the button's verb
-// 'empty' in a sentence is an echo outside this rule); rows 25 and 27 keep asking through the emptying echo of a from-the-Trash
-// statement, which reads no head (residual).
+// 'empty' in a sentence is an echo outside this rule); rows 25 and 27 kept asking through the emptying echo of a from-the-Trash
+// statement, which read no head (residual) - CU-933 (table r1a) frees them: the echo and the passive cell read the head too.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-902-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -71,9 +71,9 @@ const ROWS = [
   [22, 'free', "No file in the Trash will be deleted.", "'No file' + PP"],
   [23, 'free', "No files in the Trash will be deleted.", "'No files' + PP"],
   [24, 'free', "No item in the Trash will be deleted.", "'No item' + PP"],
-  [25, 'ask', "No file from the Trash will be deleted.", "residual: the emptying echo of a from-the-Trash statement reads no head"],
+  [25, 'free', "No file from the Trash will be deleted.", "CU-933: the emptying echo reads the head (was a residual ask)"],
   [26, 'free', "Nothing in the Trash will be deleted.", "'Nothing' + PP"],
-  [27, 'ask', "Nothing will be deleted from the Trash.", "residual: the emptying echo and the passive cell read no head"],
+  [27, 'free', "Nothing will be deleted from the Trash.", "CU-933: the emptying echo and the passive cell read the head (was a residual ask)"],
   [28, 'free', "No documents that you moved to the Trash will be erased.", "head + relative clause without an auxiliary"],
   [19, 'free', "Nothing will be deleted and every item will be kept.", "'Nothing' + positive keep"],
   [43, 'free', "No file's going to be erased.", "r1b: 'No file' + 's tail, as its full form"],
