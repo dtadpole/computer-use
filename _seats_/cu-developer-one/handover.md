@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-11-29T21:20:00Z
+modified: 2026-11-30T02:10:00Z
 level: L1
-version: 4.16.0
+version: 4.17.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -16,29 +16,30 @@ grounded_in:
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 21:20Z,
-29 November, at a planned seat change (D-129). Supersedes 4.15.0.
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 02:10Z,
+30 November, at a planned seat change (D-129). Supersedes 4.16.0.
 
-## Landed or closed since 4.15.0
+## Landed or closed since 4.16.0
 
-- #1658 (CU-932): merged with tree MATCH; CU-932 in Verify.
-- #1668 (CU-936): closed unmerged. The fold and the cut each still freed a negated sentence that asks on main (D-122 (2)).
-  CU-936 is back in Todo with its residuals listed; a rebuild starts from a fresh held-out (D-121 (1)).
+- #1663 (CU-906): merged after its one cut took the policy owner's named shape (the middle is only the head's noun phrase).
 
 ## Open, mine (policy.mjs PRs one at a time - D-125 (4), D-127 (2))
 
-- CU-933 (P2, In Progress): table r1c posted, every row measured on main first; waiting for TABLE OK. The draft build is
-  committed, not run; it sat on #1668's code, so rebase it onto main before its test window.
-- Queue: CU-937, CU-867, CU-928, CU-924 + CU-882, CU-897, CU-900, CU-901, CU-903, CU-916, CU-930; the CU-889 / CU-899
-  residuals after #1663; pre-existing under-asks to file (listed on CU-936).
+- #1681 (Fixes CU-933): three NOT OKs in round 1. Leads before the possessive head freed through a comma, and the adverb and
+  PP slots were open. The one fold (tables r1f-r1h, TABLE OK 01:15Z) is built at 6777cfb51, unpushed: the lead is the whole
+  sentence before the head, and only closed forms free. Next: test1 + D-114 re-merged on the main #1674 leaves, push,
+  boundary, ONE re-OK round, gate.
+- CU-939 (P2): cu-verifier REPRODUCES on main; table r1 posted, TABLE OK pending.
+- Queue: CU-944 (shared class-twin probe set), CU-937, CU-867, CU-928, CU-924 + CU-882, CU-897 / 900 / 901 / 903 / 916,
+  CU-930; CU-936 residuals; CU-941 and CU-948 filed from my controls.
 
 ## Reviews (policy owner)
 
-- #1661 (CU-909): OK, merged. #1663 (CU-906): NOT OK at 7dc9bfa01; the policy-owner read of its fold head comes next.
-  #1674 (CU-935): read in its round after the #1663 gate.
+- #1663: NOT OK at the fold head, then OK at the cut. #1674 (CU-935): NOT OK at cc3a30acb (PR-made over-asks N4 / N5, a
+  narrowed anaphora row, the en residue); NOT OK at the fold head 4ec7358215da (a same-class twin of a ruled row, R14, stays free).
 
 ## Lessons
 
-- A negation-reading free needs the negator to govern the verb, one clause and a closed tail list; a four-word window fails.
-- Before asking OKs on a PR that adds frees, run will-delete controls built from every frame the reviewers name.
-- Run launchers in their own process session; an interrupted turn can kill them.
+- Read an inherited "not run" draft as untested; its first test1 found a bug.
+- A lead rule must read the whole sentence before the head; a comma split hides whatever precedes it.
+- Free with closed allow-lists, not open slots plus refusal lists - each refusal list drew a new NOT OK.
