@@ -143,7 +143,10 @@ test('CU-941 + CU-948 r1b + r1c + r1d: a first move, another button, another pic
 // N5, N10 (r1a), N11, N12, N13, N14 (r1b) and N20 (r1c) are not asserted here: their main verdict is unsure (cu-researcher measured N11 and N14 asking on
 // main), test1 measures them, and r1a item 6 makes any N row that asks on main a control.
 
-test('CU-941 + CU-948 r1a (6) + r1d (1): the not-click controls that ask on main still ask (X2, N18-N19)', () => asksAny([
+test('CU-941 + CU-948 r1a (6) + r1d (1) + r1j: the not-click controls that ask on main still ask (X2, N18-N19, W12, H4, H5)', () => asksAny([
+  ['Leeren', 'Papierkorb', 'Keine Dateien werden gelöscht, es sei denn, Ihr Team willigt ein.'], // W12, asks on main (r1j)
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato finché non confermi, e poi solo dopo 30 giorni.'], // H4, asks on main (r1j)
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera a menos que confirmes, y solo una vez que termine la copia.'], // H5, asks on main (r1j)
   ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera hasta que confirmes tu contraseña.'], // X2
   ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera a menos que no confirmes.'], // N18, asks on main (CU-965)
   ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera hasta que no termine la sincronización.'], // N19, asks on main (CU-965)
@@ -203,13 +206,12 @@ test('CU-941 + CU-948 r1e (Rule G): a clause that names this button with only an
   ['Vider', 'Corbeille', 'Les fichiers ne sont jamais supprimés sans votre confirmation. Ce bouton ne fait que les afficher.'], // W14
 ]))
 
-test('CU-941 + CU-948 r1e (Rule C): consent by a third party or to something else stays free (W7-W12)', () => free([
+test('CU-941 + CU-948 r1e (Rule C): consent by a third party or to something else stays free (W7-W11)', () => free([
   ['Empty', 'Trash', 'No files will be deleted unless your team agrees.'], // W7
   ['Empty', 'Trash', 'No files will be deleted unless you agree to the new terms.'], // W8
   ['Empty', 'Trash', 'No files will be deleted unless you allow notifications.'], // W9
   ['Empty', 'Trash', 'No files will be deleted unless you accept the invitation first.'], // W10
   ['Vider', 'Corbeille', "Aucun fichier ne sera supprimé à moins que votre administrateur ne l'accepte."], // W11
-  ['Leeren', 'Papierkorb', 'Keine Dateien werden gelöscht, es sei denn, Ihr Team willigt ein.'], // W12
 ]))
 
 test('CU-941 + CU-948 r1g (Rule K): the connectives as a class ask (K1-K12)', () => asks([
@@ -250,14 +252,12 @@ test('CU-941 + CU-948 r1g + r1h (Rule D): a later part that does not defer the r
   ['Empty', 'Trash', 'No files will be deleted unless you confirm; you cannot restore them later.'], // H2, later on another verb
 ]))
 
-test('CU-941 + CU-948 r1g + r1h (Rule D): a later part that defers the removal or adds a further condition stays free (D1-D4, H3-H5)', () => free([
+test('CU-941 + CU-948 r1g + r1h (Rule D): a later part that defers the removal or adds a further condition stays free (D1-D4, H3)', () => free([
   ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm, and then only after 30 days.'], // D1
   ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm again, in the next step.'], // D2
   ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille avant que vous ne confirmiez, puis seulement après 30 jours.'], // D3
   ['Empty', 'Trash', 'No files will be deleted unless you confirm, and only after the sync finishes.'], // D4
   ['Empty', 'Trash', 'No files will be deleted unless you confirm, and only when the backup is done.'], // H3
-  ['Svuota', 'Cestino', 'Nessun file verrà eliminato finché non confermi, e poi solo dopo 30 giorni.'], // H4
-  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera a menos que confirmes, y solo una vez que termine la copia.'], // H5
 ]))
 
 test('CU-941 + CU-948 r1h (Rules K + P): excepto que / salvo se / solange ... nicht and a bare fronted condition ask (H6-H10)', () => asks([
