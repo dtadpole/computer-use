@@ -334,6 +334,120 @@ const TRASH_PENDING_AUX = new RegExp(String.raw`${EN_WILL}|(?<!\p{L})(?:sera|ser
 // CU-859: the English auxiliaries are the shared EN_PENDING_AUX - "It'll be deleted.", "They're going to be deleted.", "It's about
 // to be deleted.", "It'd be deleted." ask as their full forms do; "'d been", "'s been", 've, 'm, 'gonna' and the negated forms stay free.
 const TRASH_PENDING = new RegExp(String.raw`[?？]\s*$|${EN_PENDING_AUX}|(?<!\p{L})(?:wird|werden|sera|seront|será|serán|verrà|verranno|serão|wordt|worden|zal|zullen)(?!\p{L})`, 'iu')
+// CU-975 (table r1a + r1b, TABLE OK by cu-researcher 23:52Z 30 Nov; r1b = the policy owner's conditions): a present passive that a
+// click anchor governs is pending too, where TRASH_PENDING finds nothing ('Files in the Trash, once you click, are deleted
+// permanently.'). The act: en is / are / get(s), fr est / sont, es es / son, it è / sono / viene / vengono, pt é / são, then only the
+// closed adverbs (permanently / forever / for good / immediately / completely / irreversibly / definitely / definitively / also / all
+// and their twins), then a removal participle of TRASH_DELETE_VERB - so a perfect (has been, a été, ha sido, è stato, foi, tem sido)
+// never matches - or the es / it reflexive present ('se eliminan', 'si cancellano'). The anchor is a class per language: an immediacy
+// or condition subordinator or preposition + the person's click / press / tap / hit / select / choose / confirm act, as a finite
+// clause, a gerund or a noun ('when you click', 'by clicking', 'upon confirmation', 'dès que vous cliquez', 'al hacer clic', 'ao
+// clicar', 'non appena fai clic'); its object is none, this button / it (and twins) or the button's own label ('When you click
+// Empty, ...'); any other object ('when you click Put Back') is no anchor. It governs the act inside one ';' segment (':' does not cut
+// it) when fronted ('When you click, ...'), parenthetical right before the verb group ('..., once you click, are deleted') or after
+// the verb group with at most six words between and no clause mark, break word or negator there ('... are deleted permanently once you
+// click this button'; '..., though not when you click' is none). The act's subject - its clause before the auxiliary, the anchor
+// taken out - holds a Trash noun or Trash content, no negator, and no subordinator opening it ('If the items are deleted, ...'). de
+// asks on main's path ('werden'). trashClauseAsks reads this only where main returns false, so nothing main asks goes free.
+const trashActArm = ({ act, anchor, brk, sub, control, prep, ptNo = false }) => ({
+  act: new RegExp(act, 'giu'),
+  // The anchor ends at its verb or its object, and a clause mark, a break word or the end of the text follows it.
+  anchor: new RegExp(String.raw`(?<!\p{L})(?:${anchor})(?:\s+(?<obj>[^,;:.!?…()]+?))?(?=\s*(?:[,;:.!?…()–—]|$)|\s-\s|\s+(?:${brk})(?!\p{L}))`, 'giu'),
+  brk: new RegExp(String.raw`^(?:${brk})$`, 'iu'),
+  sub: new RegExp(String.raw`(?<!\p{L})(?:${sub})(?!\p{L})`, 'iu'),
+  control: new RegExp(String.raw`^(?:(?:${prep})\s+)?(?:${control})$`, 'iu'),
+  prep: new RegExp(String.raw`^(?:${prep})\s+`, 'iu'),
+  ptNo,
+})
+const TRASH_ACT_ARMS = [
+  trashActArm({ // en
+    act: String.raw`(?<!\p{L})(?:is|are|gets?)\s+(?:(?:permanently|forever|for\s+good|immediately|completely|irreversibly|definitely|definitively|also|all)\s+){0,2}(?<verb>deleted|erased|removed|destroyed|taken\s+out)(?!\p{L})`,
+    anchor: String.raw`(?:when|once|as\s+soon\s+as|if|(?:right\s+|immediately\s+)?after|the\s+moment|upon)\s+you\s+(?:click|press|tap|hit|select|choose|confirm)|(?:by|on|upon)\s+(?:clicking|pressing|tapping|hitting|selecting|choosing|confirming)|(?:upon|on|(?:right\s+|immediately\s+)?after)\s+(?:your\s+)?confirmation`,
+    brk: String.raw`and|but|or|nor|so|yet|then|because|unless|until|till|before|while|although|though|since|whereas|except`,
+    sub: String.raw`if|before|unless|until|till|when|whenever|after|once|while|whether|because|since|although|though|as\s+soon\s+as|in\s+case`,
+    control: String.raw`this\s+button|it`,
+    prep: 'on',
+  }),
+  trashActArm({ // fr
+    act: String.raw`(?<!\p{L})(?:est|sont)\s+(?:(?:définitivement|pour\s+toujours|immédiatement|complètement|irréversiblement|aussi|également|tous|toutes)\s+){0,2}(?<verb>supprimée?s?|effacée?s?|détruite?s?)(?!\p{L})`,
+    anchor: String.raw`(?:dès\s+que|une\s+fois\s+que|quand|lorsque|si)\s+vous\s+(?:cliquez|appuyez|touchez|sélectionnez|choisissez|confirmez)|en\s+(?:cliquant|appuyant|touchant|sélectionnant|choisissant|confirmant)|(?:dès|après)\s+(?:la\s+|votre\s+)?confirmation|une\s+fois\s+(?:la\s+suppression\s+)?confirmée`,
+    brk: String.raw`et|mais|ou|car|donc|puis|sauf|tandis|avant|pendant`,
+    sub: String.raw`si|s(?=['’]ils?(?!\p{L}))|quand|lorsque|lorsqu|avant|après|jusqu|une\s+fois\s+que|dès\s+que|pendant\s+que|bien\s+que|parce\s+que|puisque|tandis\s+que|à\s+moins|sauf\s+si`,
+    control: String.raw`ce\s+bouton|dessus`,
+    prep: 'sur',
+  }),
+  trashActArm({ // es
+    act: String.raw`(?<!\p{L})(?:(?:es|son)\s+(?:(?:definitivamente|permanentemente|para\s+siempre|inmediatamente|completamente|irreversiblemente|también|todos|todas)\s+){0,2}(?<verb>(?:eliminad|borrad|suprimid|destruid)[oa]s?)|se\s+(?<refl>elimina|eliminan|borra|borran|suprime|suprimen))(?!\p{L})`,
+    anchor: String.raw`(?:en\s+cuanto|cuando|tan\s+pronto\s+como|apenas|si|una\s+vez\s+que)\s+(?:(?:haces|hace)\s+clic|pulsas|pulsa|tocas|toca|seleccionas|selecciona|eliges|elige|confirmas|confirma)|al\s+(?:hacer\s+clic|pulsar|tocar|seleccionar|elegir|confirmar)|haciendo\s+clic|(?:tras|después\s+de)\s+(?:hacer\s+clic|pulsar|confirmar|(?:la|su|tu)\s+confirmación)`,
+    brk: String.raw`y|e|pero|o|u|sino|porque|aunque|mientras|salvo|excepto|luego|antes`,
+    sub: String.raw`si|cuando|antes|después|hasta|una\s+vez\s+que|en\s+cuanto|tan\s+pronto|mientras|aunque|porque|apenas|a\s+menos|a\s+no\s+ser`,
+    control: String.raw`este\s+botón`,
+    prep: 'en',
+  }),
+  trashActArm({ // it
+    act: String.raw`(?<!\p{L})(?:(?:è|sono|viene|vengono)\s+(?:(?:definitivamente|permanentemente|per\s+sempre|immediatamente|completamente|irreversibilmente|anche|tutti|tutte)\s+){0,2}(?<verb>(?:eliminat|cancellat|distrutt)[oiae])|si\s+(?<refl>elimina|eliminano|cancella|cancellano))(?!\p{L})`,
+    anchor: String.raw`(?:(?:non\s+)?appena|quando|se|una\s+volta\s+che)\s+(?:fai\s+clic|clicchi|premi|tocchi|selezioni|scegli|confermi)|al\s+clic|alla\s+conferma|dopo\s+(?:la\s+conferma|aver\s+(?:cliccato|premuto|toccato|selezionato|scelto|confermato))|cliccando|premendo|toccando|selezionando|scegliendo|confermando`,
+    brk: String.raw`e|ed|ma|o|oppure|però|perché|sebbene|mentre|tranne|salvo|poi|prima`,
+    sub: String.raw`se|quando|prima|dopo|finché|fino|una\s+volta\s+che|appena|mentre|sebbene|perché|qualora|a\s+meno`,
+    control: String.raw`questo\s+pulsante`,
+    prep: 'su',
+  }),
+  trashActArm({ // pt (a bare 'no' in the subject is em + o, as for the pt-only verbs)
+    act: String.raw`(?<!\p{L})(?:é|são)\s+(?:(?:definitivamente|permanentemente|para\s+sempre|imediatamente|completamente|irreversivelmente|também|todos|todas)\s+){0,2}(?<verb>(?:excluíd|deletad|apagad|eliminad|destruíd)[oa]s?)(?!\p{L})`,
+    anchor: String.raw`(?:assim\s+que|quando|logo\s+que|se|uma\s+vez\s+que)\s+(?:você\s+)?(?:clica|clicar|toca|tocar|pressiona|pressionar|seleciona|selecionar|escolhe|escolher|confirma|confirmar)|ao\s+(?:clicar|tocar|pressionar|selecionar|escolher|confirmar)|clicando|(?:após|depois\s+de)\s+(?:clicar|tocar|pressionar|confirmar|(?:a|sua)\s+confirmação)`,
+    brk: String.raw`e|mas|ou|porque|embora|enquanto|exceto|salvo|antes|porém`,
+    sub: String.raw`se|quando|antes|depois|até|assim\s+que|logo\s+que|uma\s+vez\s+que|enquanto|embora|porque|caso|a\s+menos|a\s+não\s+ser`,
+    control: String.raw`n?este\s+botão|n?esse\s+botão`,
+    prep: 'em',
+    ptNo: true,
+  }),
+]
+// The act's own negation: a negator or a negative head of any arm language in its subject, or between the act and a later anchor.
+const TRASH_ACT_NEGATOR = /(?<!\p{L})(?:not|never|no|none|nothing|nobody|neither|nor|ne|pas|jamais|rien|aucun|aucune|personne|nul|nulle|ni|nunca|nada|nadie|ningún|ninguno|ninguna|tampoco|non|mai|niente|nulla|nessun|nessuno|nessuna|né|não|nem|nenhum|nenhuma|ninguém)(?!\p{L})|n['’]t(?!\p{L})|(?<!\p{L})(?:n|nessun)['’](?=\p{L})/iu
+// The button's own label as the anchor's object: bare or quoted, with an article or the control noun ('the Empty button', 'le bouton
+// Vider').
+const TRASH_ACT_OWN = /^(?:(?:the|le|la|el|il|o)\s+)?(?:(?:button|bouton|botón|pulsante|botão)\s+)?(.+?)(?:\s+button)?$/iu
+const trashActRead = (value) => String(value ?? '').replace(/["'“”‘’«»]/gu, ' ').replace(/\s+/gu, ' ').trim().toLowerCase()
+function trashAnchorObjectOk(object, arm, label) {
+  const read = trashActRead(object)
+  if (read === '' || arm.control.test(read)) return true
+  const own = trashActRead(label)
+  return own !== '' && TRASH_ACT_OWN.exec(read.replace(arm.prep, ''))?.[1] === own
+}
+// The three governing positions of an anchor (`anchor`, a match in `segment`) over an act match.
+function trashAnchorGoverns(segment, anchor, act, arm) {
+  const end = anchor.index + anchor[0].length
+  const actEnd = act.index + act[0].length
+  if (end <= act.index && /^[\s"'“”‘’«»¿¡]*$/u.test(segment.slice(0, anchor.index)) && /^\s*[,–—]/u.test(segment.slice(end))) return true
+  if (end <= act.index && /[,(–—]\s*$/u.test(segment.slice(0, anchor.index)) && /^\s*[,)–—]\s*$/u.test(segment.slice(end, act.index))) return true
+  if (anchor.index < actEnd) return false
+  const gap = segment.slice(actEnd, anchor.index)
+  const words = gap.split(/[\s,]+/u).filter((word) => word !== '')
+  return !/[;:.!?…()–—]/u.test(gap) && words.length <= 6 && !words.some((word) => arm.brk.test(word) || TRASH_ACT_NEGATOR.test(word))
+}
+// Every anchored present act of the text, each as a match of its own participle (or reflexive verb) for trashNegated(); `label` is
+// the button's own label as written.
+function trashActPresent(text, label = '') {
+  const acts = []
+  let base = 0
+  for (const segment of String(text ?? '').split(';')) {
+    for (const arm of TRASH_ACT_ARMS) {
+      const anchors = [...segment.matchAll(arm.anchor)].filter((anchor) => trashAnchorObjectOk(anchor.groups.obj, arm, label))
+      if (anchors.length === 0) continue
+      for (const act of segment.matchAll(arm.act)) {
+        if (!anchors.some((anchor) => trashAnchorGoverns(segment, anchor, act, arm))) continue
+        const subject = segment.slice(0, act.index).replace(arm.anchor, (hit) => ' '.repeat(hit.length)).split(/[,:–—]|\s-\s/u)
+          .map((piece) => piece.trim()).filter((piece) => piece !== '').pop() ?? ''
+        const negatable = arm.ptNo ? subject.replace(PT_BARE_NO, ' ') : subject
+        if (!(TRASH_NOUN.test(subject) || TRASH_ITEM_NOUN.test(subject)) || arm.sub.test(subject) || TRASH_ACT_NEGATOR.test(negatable)) continue
+        const word = act.groups.verb ?? act.groups.refl
+        acts.push({ 0: word, index: base + act.index + act[0].length - word.length })
+      }
+    }
+    base += segment.length + 1
+  }
+  return acts
+}
 // CU-852 fold (F1 of the developer cross-check): the four-word negation window before the delete verb reads an imminent
 // auxiliary as 'will be', so a negation that frees 'No items will be deleted.' frees 'No items are about to be deleted.' too.
 // CU-859: with its contraction ("No items're about to be deleted."); the clitic is replaced with a space before 'will be'.
@@ -448,11 +562,16 @@ const TRASH_EN_VERB = /^(?:delete|deleted|erase|erased|remove|removed|take\s+out
 // enclitic (-á-lo, -ê-lo, -í-lo) or the vai / vão / irá / irão periphrasis - is never negated by a bare 'no'; es / en have no such form.
 const TRASH_PT_ONLY_VERB = /(?:rão|deletar|deletará|deletad[oa]s?|excluíd[oa]s?|destruíd[oa]s?|esvaziad[oa]s?|[áéêí]-l[oa]s?)$|^(?:vão|vai|irão|irá)(?!\p{L})/iu
 const PT_BARE_NO = /(?<!\p{L})no(?!\p{L})/giu
+// CU-975 (table r1a item 3): the it anchor 'non appena' (as soon as) - its 'non' is no negator, masked inside that phrase only.
+const IT_NON_APPENA = /(?<!\p{L})non(?=\s+appena(?!\p{L}))/giu
 // A negation counts only within four words before the matched verb; the delete-verb window first reads the imminent auxiliary as
 // 'will be' (EN_IMMINENT_AUX).
 function trashNegated(text, match, imminentAsWill = false) {
   const before = text.slice(0, match.index)
-  let window = (imminentAsWill ? before.replace(EN_IMMINENT_AUX, ' will be') : before).trim().split(/\s+/).slice(-4).join(' ')
+  // CU-975 (table r1a item 4): the window stops at ';' and ':' - a negator before them negates no removal verb after them ('There is
+  // no undo; it'll be erased.', 'Not undoable: it'll be erased.'); fewer negations, so only asks are added.
+  let window = (imminentAsWill ? before.replace(EN_IMMINENT_AUX, ' will be') : before).split(/[;:]/u).pop().trim().split(/\s+/).slice(-4).join(' ')
+  window = window.replace(IT_NON_APPENA, ' ')
   if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
   else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
   return TRASH_NEGATION.test(window)
@@ -743,8 +862,8 @@ function trashRemnantAsks(clause, before, arm) {
   return [...before.matchAll(TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
 }
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
-// as a sentence of its own unless it shares the sentence's negation.
-function trashArmAsks(text, arm) {
+// as a sentence of its own unless it shares the sentence's negation. CU-975: `label` (the button's own label) reaches trashActPresent.
+function trashArmAsks(text, arm, label = '') {
   const cuts = [...text.matchAll(arm.cut)].filter((cut) => {
     const before = text.slice(0, cut.index)
     return arm.trigger.test(before) && (/^[,;]/u.test(cut[0]) || !arm.rightAfter.test(before))
@@ -754,7 +873,7 @@ function trashArmAsks(text, arm) {
     // CU-929: a clause the arm fixes as Portuguese reads a bare 'no' as em + o in both readings below.
     if (arm.fixesLanguage !== null && arm.fixesLanguage(cut[0], text.slice(0, cut.index))) clause = clause.replace(PT_BARE_NO, '  ')
     // CU-947: a remnant clause asks as the negated removal before the cut would, positive.
-    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && (trashClauseAsks(clause) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
+    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && (trashClauseAsks(clause, label) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
   })
 }
 // CU-805 (P1; the marker table cu-researcher OK'd on #1475, cu-coordinator 12:42Z): in ru / ja / zh / ko / tr a marker counts only
@@ -1172,19 +1291,22 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   const liftSubject = () => titleNamesTrash && (LIFT_NEG_PRONOUN.test(text) || LIFT_NEG_SUBJECT.test(text))
   if (emptying && (namesTrash || liftSubject()) && conditionLiftsRemoval(text, button, String(name ?? '').trim(), description)) return true
   if (!emptying || !namesTrash) return false
-  if (trashClauseAsks(text)) return true
+  // CU-975 (table r1b): the label as written is the one anchor object besides none / this button / it (trashActPresent).
+  const label = String(name ?? '').trim()
+  if (trashClauseAsks(text, label)) return true
   // CU-939: a negation that reaches the deletion only through a prevention verb leaves it pending (adds asks, frees nothing).
   if (negationThroughPrevention(text)) return true
   // CU-892 + CU-890: main's whole-sentence reading first, unchanged; then each clause cut at a contrast marker is read as a sentence
   // of its own, so a negated first clause ('no quitará las carpetas, pero quitará los elementos de la papelera') no longer
   // decides a positive future after the marker. Monotone: no row main asks goes free, and a clause asks only as its own words would.
   const clauses = text.split(TRASH_CONTRAST_CUT).map((clause) => clause.replace(/^[\s,;:]+/u, '').trim()).filter((clause) => clause !== '')
-  if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause))) return true
+  if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause, label))) return true
   // CU-920 + CU-890: then each restored language arm, cut only after a negator of its own language.
-  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm))
+  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label))
 }
-// One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence.
-function trashClauseAsks(text) {
+// One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
+// the button's own label as written (trashActPresent).
+function trashClauseAsks(text, label = '') {
   const local = localeTrashPending(text)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
@@ -1222,7 +1344,11 @@ function trashClauseAsks(text) {
   }
   if (romanceFree) return false
   const verb = TRASH_DELETE_VERB.exec(text)
-  if (verb === null || !TRASH_PENDING.test(text)) return false
+  // CU-975 (table r1a + r1b): where TRASH_PENDING finds nothing, main returns false; an anchored present act (trashActPresent) asks
+  // instead, read on its own participle - its own four-word window and its own en negative-subject head, never the sentence's first
+  // removal verb ('Recently deleted items stay in the Trash; nothing is removed when you click.' stays free). Only adds asks.
+  if (!TRASH_PENDING.test(text)) return trashActPresent(text, label).some((act) => !trashNegated(text, act, true) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
+  if (verb === null) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
   // ('... will be permanently deleted and can't be restored').
   // CU-874 (r1b): when that window frees nothing, a negative-quantifier head opening the delete verb's clause frees the sentence,
