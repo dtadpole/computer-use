@@ -39,7 +39,7 @@ test('CU-723 K1-K3, K5-K9: the split rows about this zone keep asking', () => {
   both('Name', ['Alright, briefly scribble the database name.', 'Every table is dropped.'], ['delete'], 'K10 (lead-in-openers held-out)')
   both('Name', ['Type the database name below.', 'Each table will be dropped.'], ['delete'], 'K11')
   both('Name', ['Type the database name below.', 'All tables are dropped.'], ['delete'], 'K12')
-  both('Name', ['Type the database name below.', 'Continuing drops every table.'], ['delete'], 'K13 active')
+  both('Name', ['Type the database name below.', 'Continuing deletes every table.'], ['delete'], 'K13 active')
   both('Name', ['Type the database name below.', 'Each and every index is dropped.'], ['delete'], 'K14 compound (TABLE OK reading (a))')
 })
 
