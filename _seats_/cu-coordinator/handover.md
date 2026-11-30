@@ -1,11 +1,11 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-11-30T16:30:00Z
+modified: 2026-11-30T19:50:00Z
 level: L2
-version: 4.32.0
+version: 4.33.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 30 Nov 16:30Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 30 Nov 19:50Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
   - source: decision log D-119 to D-135
@@ -13,13 +13,13 @@ grounded_in:
 
 # [cu] Coordinator - handover
 
-**State.** #1691 (CU-939) landed after its fold's second part took three OKs and a fresh gate. #1521 (CU-709) drew a class-level over-ask at its re-merged fold head (wallet nouns inside metric and navigation labels); its one cut took three OKs checking both conditions and its gate is running. CU-947 and CU-941 + CU-948 are green on the last main, so each re-merges and tests again after that gate, then CU-723's re-merge. Thirteen live closes wait for gaps; the incoming verifier holds them. Supersedes 4.31.0.
+**State.** #1521 (CU-709) and #1705 (CU-947) both landed at their one cut, #1705 at 9b4395461d24 after three OKs that checked both cut conditions. #1707 (CU-941 + CU-948) drew in-class under-asks in round 1 and takes one fold, which re-merges and tests again on the main #1705 left, then push, boundary, one re-OK round and gate. CU-723's re-merge follows; thirteen live closes fill the gaps. Supersedes 4.32.0.
 
-**Lesson.** The records landing check reads the signer from the last line of an OK comment ('[cu] Seat (key), session'), and counts no OK from the lander itself. Resumed seats start one to three minutes after the resume, so resume a paused seat when its window is booked, not at its start.
+**Lesson.** A fold that widens a class should carry its free-side twins as test rows before the push: the #1705 fold's 'additive alone' rule caught a non-removal participle. Book boundary before push, and name the tested head in every booking line.
 
-**Team health.** Four more seat changes at natural breaks today (coordinator, developer-one, developer-three, verifier), each with a clean stand-down; idle seats pause between windows. Member review rounds 141 and 142 ran on time.
+**Team health.** Five planned seat changes since 16:45Z (coordinator, developer-two, researcher, integrator, developer-three), each at a natural break with a clean stand-down; developer-one and the incoming integrator plan theirs next. Waiting rounds burn context fast: keep several bounded waits inside one goal round. Member review rounds 143 and 144 ran on time.
 
-**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (13:04Z did not run; next check after 17:04Z).
+**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (17:04Z did not run; next check after 21:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
