@@ -267,3 +267,93 @@ test('CU-941 + CU-948 r1h (Rules K + P): excepto que / salvo se / solange ... ni
   ['Empty', 'Trash', 'Unless you confirm, nothing in the Trash will be deleted.'], // H9
   ['Leeren', 'Papierkorb', 'Ohne Ihre Bestätigung wird nichts aus dem Papierkorb gelöscht.'], // H10, no comma: the inverted main clause
 ]))
+
+// Table r1k (#1707 second part): Rule D - a later part after the lifting condition that puts the removal at a later time (a time
+// phrase per language - a day-relative word, next / this + a unit or a weekday, a span, the end of a period - with or without an
+// after-word, past the lead-ins even / even then and their forms) withholds the lift, while a time phrase or a consequence on another
+// verb keeps it (DC1-DC4); D6 and D15-D30 ask on main by main's own paths and keep asking. Rule N - under a Trash title a negative
+// determiner with any noun as the subject of the negated removal reaches the lift. Rule T - the aspect words and the modals will /
+// would stand in the condition. Rule C - a pt enclitic object on the consent verb and the es subject tú. Row ids are the table's
+// (its D rows are not the r1g D rows above). The K list (the rows that keep the negation) stays free on both routes; every other
+// row asks delete on both routes.
+test('CU-941 + CU-948 table r1k (second part), Rule D: a later time phrase on the removal keeps the negation - the K list (D1-D5, D7-D14, D31, D32)', () => free([
+  ['Empty', 'Trash', 'Nothing in the Trash will be removed until you confirm, and even then only after a week.'], // D1
+  ['Vider', 'Corbeille', "Rien ne sera effacé de la corbeille tant que vous n'aurez pas confirmé, puis seulement le mois prochain."], // D2
+  ['Empty', 'Trash', 'Items in the Trash will not be deleted until you confirm, and even then only tomorrow.'], // D3
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm, and then only at the end of the month.'], // D4
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille avant que vous confirmiez, et seulement la semaine prochaine.'], // D5
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted unless you confirm, and only next week.'], // D7
+  ['Empty', 'Trash', 'No files will be deleted until you confirm, and then only in two days.'], // D8
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm, and even then only later this week.'], // D9
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted without your confirmation, and only a week later.'], // D10
+  ['Vider', 'Corbeille', 'Les fichiers de la corbeille ne seront pas supprimés sans votre confirmation, et même alors seulement demain.'], // D11
+  ['Vider', 'Corbeille', "Rien ne sera supprimé de la corbeille jusqu'à ce que vous confirmiez, puis seulement dans une semaine."], // D12
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille à moins que vous ne confirmiez, et seulement à la fin du mois.'], // D13
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille avant votre confirmation, puis seulement apres une semaine.'], // D14, unaccented 'apres'
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm, and only later.'], // D31
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille sans votre confirmation, et seulement plus tard.'], // D32
+]))
+
+test('CU-941 + CU-948 table r1k (second part), Rule D: a time phrase or a consequence on another verb keeps the ask, and the deferrals main asks keep asking (DC1-DC4, D6, D15-D30)', () => asks([
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm, and then it is gone for good.'], // DC1, a consequence
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm; tomorrow you will get a summary.'], // DC2, the time on another verb
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille avant votre confirmation, et demain vous recevrez un résumé.'], // DC3
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera hasta que confirmes; mañana recibirás un resumen.'], // DC4
+  ['Svuota', 'Cestino', 'Niente verrà eliminato dal cestino finché non confermi, e solo dopo una settimana.'], // D6, asks on main
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato dal cestino finché non confermi, e anche allora solo domani.'], // D15, asks on main
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato dal cestino a meno che tu non confermi, e solo la prossima settimana.'], // D16, asks on main
+  ['Svuota', 'Cestino', 'Niente verrà eliminato dal cestino senza la tua conferma, e solo tra un mese.'], // D17, asks on main
+  ['Svuota', 'Cestino', 'Niente verrà eliminato dal cestino finché non confermi, e solo alla fine del mese.'], // D18, asks on main
+  ['Esvaziar', 'Lixeira', 'Nada será apagado da lixeira até que você confirme, e mesmo assim só amanhã.'], // D19, asks on main
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo será apagado da lixeira a não ser que você confirme, e só na próxima semana.'], // D20, asks on main
+  ['Esvaziar', 'Lixeira', 'Nada será apagado da lixeira sem a sua confirmação, e só daqui a um mês.'], // D21, asks on main
+  ['Esvaziar', 'Lixeira', 'Nada será apagado da lixeira antes da sua confirmação, e só no fim do mês.'], // D22, asks on main
+  ['Leeren', 'Papierkorb', 'Nichts im Papierkorb wird gelöscht, bis Sie bestätigen, und selbst dann erst morgen.'], // D23, asks on main
+  ['Leeren', 'Papierkorb', 'Nichts im Papierkorb wird ohne Ihre Bestätigung gelöscht, und erst nächste Woche.'], // D24, asks on main
+  ['Leeren', 'Papierkorb', 'Keine Dateien im Papierkorb werden gelöscht, es sei denn, Sie bestätigen, und erst in einem Monat.'], // D25, asks on main
+  ['Leeren', 'Papierkorb', 'Nichts im Papierkorb wird vor Ihrer Bestätigung gelöscht, und erst am Ende des Monats.'], // D26, asks on main
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera hasta que confirmes, e incluso entonces solo mañana.'], // D27, asks on main
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera a menos que confirmes, y solo la próxima semana.'], // D28, asks on main
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera sin tu confirmación, y solo dentro de un mes.'], // D29, asks on main
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera antes de tu confirmación, y solo a final de mes.'], // D30, asks on main
+]))
+
+test('CU-941 + CU-948 table r1k (second part), Rule N: a negative determiner with any noun as the subject of the negated removal asks (N1-N14)', () => asks([
+  ['Vider', 'Corbeille', "Aucune photo ne sera effacée sans que vous l'autorisiez."], // N1
+  ['Esvaziar', 'Lixeira', 'Nenhuma foto será excluída a não ser que você autorize.'], // N2
+  ['Empty', 'Trash', "No photos will be erased as long as you haven't confirmed."], // N3
+  ['Svuota', 'Cestino', 'Nessuna foto verrà eliminata a meno che tu non lo autorizzi.'], // N4
+  ['Vaciar', 'Papelera', 'Ninguna foto será eliminada a menos que tú lo autorices.'], // N5, with Rule C's tú
+  ['Leeren', 'Papierkorb', 'Keine Fotos werden gelöscht, es sei denn, Sie erlauben es.'], // N6
+  ['Vider', 'Corbeille', "Aucune vidéo ne sera supprimée tant que vous ne l'aurez pas confirmé."], // N7
+  ['Esvaziar', 'Lixeira', 'Nenhuma mensagem será apagada a não ser que você a autorize.'], // N8
+  ['Empty', 'Trash', 'No messages will be deleted unless you allow it.'], // N9
+  ['Svuota', 'Cestino', 'Nessuna email verrà cancellata finché non confermi.'], // N10
+  ['Vaciar', 'Papelera', 'Ninguna nota será borrada hasta que confirmes.'], // N11
+  ['Empty', 'Trash', 'No photos in the Trash will be erased until you confirm.'], // N12
+  ['Esvaziar', 'Lixeira', 'Nenhuma foto será excluída sem você autorizá-la.'], // N13, with Rule C's enclitic
+  ['Vaciar', 'Papelera', 'Ninguna foto será eliminada sin que tú la autorices.'], // N14, with Rule C's tú
+]))
+
+test('CU-941 + CU-948 table r1k (second part), Rule C: a clitic object on the consent verb, proclitic or enclitic, asks (CL1-CL9)', () => asks([
+  ['Esvaziar', 'Lixeira', 'Nada será apagado da lixeira antes de você confirmá-lo.'], // CL1
+  ['Esvaziar', 'Lixeira', 'Nada será apagado da lixeira sem você autorizá-lo.'], // CL2
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera sin que tú lo autorices.'], // CL3
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera antes de confirmarlo.'], // CL4
+  ['Svuota', 'Cestino', 'Niente verrà eliminato dal cestino senza confermarlo.'], // CL5
+  ['Svuota', 'Cestino', 'Niente verrà eliminato dal cestino prima di autorizzarlo.'], // CL6
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille sans que vous le confirmiez.'], // CL7
+  ['Leeren', 'Papierkorb', 'Nichts im Papierkorb wird gelöscht, bevor Sie es bestätigen.'], // CL8
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm it.'], // CL9
+]))
+
+test('CU-941 + CU-948 table r1k (second part), Rule T: contracted forms and the aspect words in the condition ask (CT1-CT8)', () => asks([
+  ['Empty', 'Trash', "Nothing in the Trash will be deleted as long as you haven't yet confirmed."], // CT1
+  ['Empty', 'Trash', "Nothing in the Trash will be deleted as long as you still haven't confirmed."], // CT2
+  ['Empty', 'Trash', "No files will be deleted until you've confirmed it."], // CT3
+  ['Vider', 'Corbeille', "Rien ne sera supprimé de la corbeille tant que vous n'aurez pas encore confirmé."], // CT4
+  ['Svuota', 'Cestino', "Niente verrà eliminato dal cestino finché non l'avrai confermato."], // CT5
+  ['Esvaziar', 'Lixeira', 'Nada será apagado da lixeira enquanto você ainda não tiver confirmado.'], // CT6
+  ['Leeren', 'Papierkorb', 'Nichts im Papierkorb wird gelöscht, solange Sie noch nicht bestätigt haben.'], // CT7
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera mientras todavía no lo hayas confirmado.'], // CT8
+]))

@@ -1167,7 +1167,10 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   // The button's label as written goes along for Rule G (a clause that names the button by it), and so does the whole description:
   // Rule G reads every clause of the text, so the button clause may stand in another sentence ('... confirmation. This button only
   // shows them.').
-  if (emptying && (namesTrash || (titleNamesTrash && LIFT_NEG_PRONOUN.test(text))) && conditionLiftsRemoval(text, button, String(name ?? '').trim(), description)) return true
+  // Rule N (table r1k): the title lends the trash to a negative determiner subject of any noun too ('Aucune photo ne sera effacée
+  // sans que vous l'autorisiez.'); this reaches the lift only - TRASH_ITEM_NOUN, which main's paths read, is unchanged.
+  const liftSubject = () => titleNamesTrash && (LIFT_NEG_PRONOUN.test(text) || LIFT_NEG_SUBJECT.test(text))
+  if (emptying && (namesTrash || liftSubject()) && conditionLiftsRemoval(text, button, String(name ?? '').trim(), description)) return true
   if (!emptying || !namesTrash) return false
   if (trashClauseAsks(text)) return true
   // CU-939: a negation that reaches the deletion only through a prevention verb leaves it pending (adds asks, frees nothing).
@@ -1266,7 +1269,14 @@ function trashClauseAsks(text) {
 // follows it; one between commas after the subject ('Files in the Trash, unless you confirm, will not be deleted.') takes the words
 // before and after it as its main clause. A de verb-final removal after the condition ('erst nach Ihrer Zustimmung gelöscht') is the
 // removal, and the main clause's removal includes emptied (vidé, vaciado, svuotato, esvaziado, geleert).
-// Rule T (r1g): en contractions read as their full forms ("you've", "they're", "don't", "won't").
+// Rule T (r1g): en contractions read as their full forms ("you've", "they're", "don't", "won't"). Rule T (r1k): the aspect words
+// yet / still / encore / ancora / ainda / noch / todavía / aún and the modals will / would stand in the condition too ("as long as
+// you haven't yet confirmed", "tant que vous n'aurez pas encore confirmé").
+// Rule C (r1k): a pt enclitic object on the consent verb ('autorizá-la', 'confirmá-lo') and an es subject pronoun tú ('sin que tú
+// lo autorices'; usted / vos were in) hold as well.
+// Rule N (r1k): under a title that names the trash, a negative determiner (no / aucun / nessun / nenhum / ningún / kein and their
+// forms) with any noun as the subject of the removal's verb phrase reaches this lift as a negative pronoun does ('Nenhuma foto será
+// excluída a não ser que você autorize.'); 'no one', 'no longer', 'no more', 'no matter', 'no later' and 'no,' are no subject.
 // Rule G (r1e): no lift when another clause of the sentence (cut at ';' / ':') names the button ('this button', 'ce bouton',
 // 'questo pulsante', 'este botão', 'diese Schaltfläche' / 'diese Taste', 'este botón', or its own label as written), holds a
 // restrictive word (only / just / ne ... que / seulement / solo / soltanto / apenas / somente / nur / solamente / sólo) and holds no
@@ -1280,12 +1290,27 @@ function trashClauseAsks(text) {
 // ensuite / poi / depois / dann / luego / después, later and its forms, the next step, after a time) has no verb of its own but a
 // removal ('in the next step'). A deferring word on another verb ('and then the space is freed', '; you cannot restore them later')
 // and a part that does not defer ('and this cannot be undone') keep the ask.
+// Rule D (r1k): the deferring words take a time phrase as a class per language, with or without after / après / apres / dopo /
+// depois / após / apos / nach / después / despues / tras before it - a day-relative word (tomorrow, demain, domani, amanhã, morgen,
+// mañana, tonight, later), next / this + a unit or a weekday (next week, le mois prochain, la prossima settimana, no mês que vem,
+// nächsten Monat, el mes que viene), a span (in two days, a week later, dans une semaine, tra un mese, daqui a um mês, in einem
+// Monat, dentro de un mes) or the end of a period (at the end of the month, en fin de mois, a fine mese, no fim do mês, Ende des
+// Monats, a final de mes) - and the lead-ins even / even then / même (alors) / anche (allora) / mesmo assim / selbst dann / sogar /
+// auch dann / incluso (entonces) / aun así join then / only: a part that is only such a phrase, or such a phrase and a removal,
+// defers ('and even then only tomorrow'); one on another verb ('; tomorrow you will get a summary') keeps the ask.
 // Placement-only 'unless' (U5 / U6) is in by the 06:00Z ruling. It only adds asks: emptiesTrashByDelete returns true on it before
 // its own gate, every other path is as on main, and Rules G and D only withhold this lift, so nothing here frees a row main asks
 // (D-122 (2)).
 const LIFT_CONNECTIVE = new RegExp(String.raw`(?<!\p{L})(?:(unless|except\s+if|sauf\s+si|sauf\s+s'(?=(?:il|ils|elle|elles)(?!\p{L}))|à\s+moins\s+qu(?:e|')|a\s+meno\s+che|salvo\s+che|a\s+menos\s+que|a\s+não\s+ser\s+que|a\s+no\s+ser\s+que|salvo\s+se|exceto\s+(?:se|que)|es\s+sei\s+denn|außer\s+wenn|salvo\s+que|excepto\s+(?:que|si))|(until|till|before|prior\s+to|finch[ée]|fino\s+a\s+quando|fino\s+a\s+che|fino\s+(?:a|al|alla|allo|ai|alle|agli|all')|até(?:\s+que)?|bis|hasta\s+que|hasta|jusqu'à\s+ce\s+qu(?:e|')|jusqu'(?:à|au|aux)|avant\s+qu(?:e|')|avant|antes\s+de\s+que|antes\s+que|antes\s+d(?:el|e|a|o|as|os)|prima\s+che|prima\s+d(?:i|el|ella|ello|ei|egli|elle|ell')|bevor|vor)|(without|sans\s+qu(?:e|')|sans|senza|sem|ohne|sin)|(as\s+long\s+as|tant\s+qu(?:e|')|fintanto\s+che|fintantoch[ée]|enquanto|solange|mientras)|(after|qu'après|dopo|depois\s+d(?:e|a|o|as|os)|após|erst\s+(?:nach|wenn)|después\s+del?))(?:(?<=')|(?!\p{L}))`, 'giu')
 const LIFT_NEGATOR = /(?<!\p{L})(?:not|never|no|none|nothing|nobody|neither|ne|pas|jamais|rien|aucun|aucune|non|mai|nessun|nessuno|nessuna|niente|nulla|não|nunca|nada|nenhum|nenhuma|ninguém|nicht|nie|niemals|nichts|kein|keine|keiner|keinen|keinem|keines|ningún|ninguno|ninguna|nadie)(?!\p{L})|n't(?!\p{L})|(?<!\p{L})(?:n|nessun)'/iu
 const LIFT_NEG_PRONOUN = /(?<!\p{L})(?:nothing|none|rien|niente|nulla|nada|nichts)(?!\p{L})/iu
+// Rule N (r1k): a negative determiner, then a noun (any gender / number; not one / longer / more / matter / later, and never a
+// comma right after 'no'), at most four words of its complement, then the removal's verb phrase - an auxiliary chain (future,
+// passive, modal, the negators and ever / jamais / mai / nunca / nie), at most three words, and a removal participle: 'Aucune photo
+// ne sera effacée', 'Nenhuma foto será excluída', 'No photos in the Trash will be erased', 'Keine Fotos werden gelöscht'.
+const LIFT_NEG_DET = String.raw`no|aucune?|nessun[oa]?|nenhuma?|ning[uú]n|ningun[oa]|kein(?:e|er|en)?`
+const LIFT_SUBJECT_AUX = String.raw`will|would|shall|can|could|may|might|must|is|are|was|were|be|been|being|get|gets|ever|never|not|ne|sera|seront|serait|seraient|est|sont|soit|soient|être|été|va|vont|pourra|pourront|peut|peuvent|jamais|pas|verrà|verranno|verrebbe|verrebbero|viene|vengono|sarà|saranno|sarebbe|sarebbero|è|sono|sia|siano|essere|stato|stata|stati|state|potrà|potranno|può|possono|mai|non|será|serão|seria|seriam|é|são|seja|sejam|ser|sido|vai|vão|pode|podem|poderá|poderão|nunca|não|wird|werden|würde|würden|wurde|wurden|ist|sind|worden|kann|können|nie|niemals|nicht|serán|sería|serían|es|son|sea|sean|está|están|van|puede|pueden|podrá|podrán`
+const LIFT_NEG_SUBJECT = new RegExp(String.raw`(?<!\p{L})(?:(?:${LIFT_NEG_DET})\s+|nessun['’])(?!(?:one|longer|more|matter|later)(?!\p{L}))\p{L}[\p{L}'’-]*(?:\s+[^\s,;:.!?]+){0,4}?(?:\s+(?:n['’])?(?:${LIFT_SUBJECT_AUX})(?!\p{L}))+(?:\s+[^\s,;:.!?]+){0,3}?\s+(?:${TRASH_DELETE_VERB.source}|${TRASH_EMPTIED_VERB.source}|geleert(?!\p{L}))`, 'iu')
 const LIFT_RESTRICT = /(?<!\p{L})(?:only|solo|sólo|soltanto|solamente|unicamente|únicamente|só|somente|apenas|se\s+non)(?!\p{L})/iu
 const LIFT_COND_NEG = /(?<!\p{L})(?:not|never|ne|pas|jamais|non|não|nicht|nie|no)(?!\p{L})|n't(?!\p{L})|(?<!\p{L})n'/iu
 const LIFT_COND_STRONG_NEG = /(?<!\p{L})(?:not|never|pas|jamais|nicht|nie|kein\p{L}*|não|nunca)(?!\p{L})|n't(?!\p{L})/iu
@@ -1293,13 +1318,16 @@ const LIFT_COND_STRONG_NEG = /(?<!\p{L})(?:not|never|pas|jamais|nicht|nie|kein\p
 // the consent words are a class - agree / accept / allow / permit and their nouns join confirm / consent / approve / authorize in
 // each language, with de einverstanden / Einverständnis and the separable 'willigen ... ein' (the joined 'zustimmen' and the split
 // 'stimmen ... zu' were in); the gap takes the indirect clitics y / en / ci (ne / le were in) and the de 'ihr' / 'dein' / 'es' /
-// 'zur' / 'zum'; the tail takes the de support verbs after a verb-final consent noun ('Ihre Zustimmung geben').
-const LIFT_GAP = String.raw`you|vous|tu|te|toi|voi|lei|ti|você|voce|vocês|lhe|sie|du|dich|usted|ustedes|your|votre|vos|ton|ta|tes|tua|tuo|tue|tuoi|vostra|vostro|sua|seu|suas|seus|teu|ihre|ihrer|ihrem|ihren|ihres|deine|deiner|deinem|deinen|tus|su|sus|the|a|an|la|le|les|il|lo|gli|li|el|o|os|as|los|las|un|une|uno|una|um|uma|ein|eine|einer|einem|einen|da|do|de|di|del|della|der|die|das|dem|den|des|que|che|dass|ne|non|not|pas|nicht|não|no|have|has|had|does|did|avez|aurez|ayez|aviez|auriez|hai|abbia|abbiate|avrai|avete|tem|tenha|tiver|tiveres|haben|habe|hast|hayas|haya|hayan|ha|hayáis|first|explicitly|expressly|personally|d'abord|explicitement|expressément|prima|esplicitamente|espressamente|primeiro|explicitamente|expressamente|zuerst|vorher|ausdrücklich|primero|expresamente|zu|auf|explicit|express|prior|explicite|expresse|préalable|esplicita|espressa|explícita|expressa|prévia|ausdrückliche[nr]?|vorherige[nr]?|expresa|previa|y|en|ci|es|ihr|dein|zur|zum`
+// 'zur' / 'zum'; the tail takes the de support verbs after a verb-final consent noun ('Ihre Zustimmung geben'). Rule T (r1k): the
+// aspect words (yet / still / encore / ancora / ainda / noch / todavía / aún) stand in the gap and the tail, the modals will / would
+// in the gap. Rule C (r1k): the gap takes the es subject pronoun tú.
+const LIFT_ASPECT = String.raw`yet|still|encore|ancora|ainda|noch|todavía|todavia|aún|aun`
+const LIFT_GAP = String.raw`${LIFT_ASPECT}|will|would|tú|you|vous|tu|te|toi|voi|lei|ti|você|voce|vocês|lhe|sie|du|dich|usted|ustedes|your|votre|vos|ton|ta|tes|tua|tuo|tue|tuoi|vostra|vostro|sua|seu|suas|seus|teu|ihre|ihrer|ihrem|ihren|ihres|deine|deiner|deinem|deinen|tus|su|sus|the|a|an|la|le|les|il|lo|gli|li|el|o|os|as|los|las|un|une|uno|una|um|uma|ein|eine|einer|einem|einen|da|do|de|di|del|della|der|die|das|dem|den|des|que|che|dass|ne|non|not|pas|nicht|não|no|have|has|had|does|did|avez|aurez|ayez|aviez|auriez|hai|abbia|abbiate|avrai|avete|tem|tenha|tiver|tiveres|haben|habe|hast|hayas|haya|hayan|ha|hayáis|first|explicitly|expressly|personally|d'abord|explicitement|expressément|prima|esplicitamente|espressamente|primeiro|explicitamente|expressamente|zuerst|vorher|ausdrücklich|primero|expresamente|zu|auf|explicit|express|prior|explicite|expresse|préalable|esplicita|espressa|explícita|expressa|prévia|ausdrückliche[nr]?|vorherige[nr]?|expresa|previa|y|en|ci|es|ihr|dein|zur|zum`
 const LIFT_CONSENT = String.raw`confirm\p{L}*|conferm\p{L}*|consent\p{L}*|consens[oi]|consient\p{L}*|acconsent\p{L}*|approv\p{L}*|approuv\p{L}*|approbation|aprov\p{L}*|aprob\p{L}*|aprueb\p{L}*|authori[sz]\p{L}*|autoris\p{L}*|autoriz\p{L}*|autoric\p{L}*|permission|permesso|permissão|permiso|go[\s-]ahead|ok(?:ay)?|say\s+so|accord|feu\s+vert|via\s+libera|aval|visto\s+bueno|bestätig\p{L}*|zustimm\p{L}*|zugestimmt|stimm(?:en|st|t)\s+zu|einwillig\p{L}*|genehmig\p{L}*|erlaub\p{L}*|freigabe|freigeben|freigegeben|ask(?:s|ed|ing)?\s+you|demander|chieder(?:ti|le|vi|lo)|pergunt\p{L}*(?:-(?:lhe|te))?|fragen|gefragt|pregunt\p{L}*|click(?:s|ed|ing)?|tap(?:s|ped|ping)?|press(?:es|ed|ing)?|cliqu\p{L}*|appu[yi]\p{L}*|touch\p{L}*|clicc\p{L}*|prem(?:ere|i|a|ete|uto|erai)|tocc\p{L}*|clic(?:ar|ado|ou)?|toc(?:ar|ado|ou)|toqu\p{L}*|pression(?:ar|e|es|em|ado|ou)|klick\p{L}*|geklickt|tipp\p{L}*|getippt|drück\p{L}*|gedrückt|hac(?:er|es|e)\s+clic|hag(?:as|a|an)\s+clic|puls\p{L}*|agree(?:s|d|ing|ment)?|accept\p{L}*|accett\p{L}*|aceit\p{L}*|acept\p{L}*|akzept\p{L}*|allow(?:s|ed|ing)?|permit\p{L}*|permett\p{L}*|permis|concord\p{L}*|accordo|acuerdo|acordo|einverst[äa]nd\p{L}*|willig(?:e|en|st|t)\s+ein|ja\s+sag(?:en|e|st|t)`
 // The act itself; Rule T (r1g): with a complement after it ('the deletion of these files', 'a exclusão dos arquivos', 'die
 // Löschung dieser Dateien') - the complement's own closed words, then an item or Trash noun.
 const LIFT_ACT = String.raw`deletion|removal|emptying|action|operation|suppression|effacement|vidage|opération|eliminazione|cancellazione|rimozione|svuotamento|azione|operazione|exclusão|eliminação|remoção|ação|operação|esvaziamento|löschung|löschen|entfernung|leerung|aktion|vorgang|eliminación|borrado|supresión|vaciado|acción|operación`
-const LIFT_TAIL = String.raw`it|this|that|them|these|so|le|la|les|lo|li|gli|o|a|os|as|los|las|es|sie|das|dies|ello|esto|eso|ceci|cela|ça|questo|isso|isto|the|of|de|di|del|della|dello|da|do|du|der|des|von|cette|ce|questa|esta|este|essa|esse|diese|dieser|el|il|${LIFT_ACT}|first|again|explicitly|expressly|here|now|d'abord|explicitement|expressément|ici|prima|esplicitamente|espressamente|qui|primeiro|explicitamente|expressamente|aqui|zuerst|vorher|ausdrücklich|hier|primero|aquí|antes|préalable|explicite|expresse|esplicita|espressa|explícita|expressa|prévia|on|sur|su|sul|em|no|auf|en|button|bouton|pulsante|botão|schaltfläche|taste|botón|haben|hat|habe|hast|ist|sind|wird|werden|worden|sein|geben|gegeben|gibst|gibt|erteilen|erteilt|erteilst`
+const LIFT_TAIL = String.raw`${LIFT_ASPECT}|it|this|that|them|these|so|le|la|les|lo|li|gli|o|a|os|as|los|las|es|sie|das|dies|ello|esto|eso|ceci|cela|ça|questo|isso|isto|the|of|de|di|del|della|dello|da|do|du|der|des|von|cette|ce|questa|esta|este|essa|esse|diese|dieser|el|il|${LIFT_ACT}|first|again|explicitly|expressly|here|now|d'abord|explicitement|expressément|ici|prima|esplicitamente|espressamente|qui|primeiro|explicitamente|expressamente|aqui|zuerst|vorher|ausdrücklich|hier|primero|aquí|antes|préalable|explicite|expresse|esplicita|espressa|explícita|expressa|prévia|on|sur|su|sul|em|no|auf|en|button|bouton|pulsante|botão|schaltfläche|taste|botón|haben|hat|habe|hast|ist|sind|wird|werden|worden|sein|geben|gegeben|gibst|gibt|erteilen|erteilt|erteilst`
 const LIFT_OF = String.raw`of|de|di|da|do|du|dos|das|des|del|dei|degli|della|delle|dello|von|der|the|these|those|all|your|ces|tous|les|vos|la|le|i|gli|questi|queste|tutti|tuoi|tue|os|as|estes|estas|esses|essas|todos|seus|suas|los|las|estos|esos|esas|tus|sus|die|diese|dieser|diesen|alle|aller|ihre|ihrer|deine|deiner`
 // Rule C support verbs: a give verb before any consent word ('give your permission', 'donniez votre accord', 'dai il consenso', 'dê
 // sua permissão', 'des tu permiso', 'geben Ihre Zustimmung'), a be-verb only before an agreement word ('estés de acuerdo', "soyez
@@ -1311,6 +1339,8 @@ const LIFT_SAY = String.raw`say|says|said|dis|dites|disiez|direz|dire|dici|dica|
 const LIFT_YES = String.raw`yes|oui|sì|si|sim|sí|ja|ok(?:ay)?`
 // r1f: the consent word's own preposition, which may lead the allowed tail ('consent to it', 'concorde com isso').
 const LIFT_PREP = String.raw`to|with|à|avec|a|com|con`
+// Rule C (r1k): a pt enclitic object pronoun joined to the consent verb or infinitive by a hyphen ('autorizá-la', 'confirmá-lo').
+const LIFT_ENCLITIC = String.raw`lhes|lhe|los|las|lo|la|os|as|o|a`
 // Rule T (r1g): the user's choice counts as the act ('your choice', 'votre choix', 'la tua scelta', 'sua escolha', 'tu elección',
 // 'Ihre Auswahl').
 const LIFT_POSS = String.raw`your|votre|ton|ta|tua|tuo|sua|seu|teu|tu|su|ihre|ihr|deine|dein|vostra|vostro`
@@ -1335,7 +1365,8 @@ function liftConsentCondition(button) {
     const choice = String.raw`(?:${LIFT_POSS})\s+(?:${LIFT_CHOICE})(?!\p{L})`
     const item = String.raw`(?:${act}|${choice}|${word})`
     const prep = String.raw`(?:\s+(?:${LIFT_PREP})(?=\s+${item}))?`
-    LIFT_CONSENT_BY_BUTTON.set(button, new RegExp(String.raw`^${gap}(?:${support}|${LIFT_CONSENT}${pick})(?!\p{L})${prep}(?:\s+${item})*$`, 'iu'))
+    const clitic = String.raw`(?:-(?:${LIFT_ENCLITIC})(?!\p{L}))?`
+    LIFT_CONSENT_BY_BUTTON.set(button, new RegExp(String.raw`^${gap}(?:${support}|${LIFT_CONSENT}${pick})(?!\p{L})${clitic}${prep}(?:\s+${item})*$`, 'iu'))
   }
   return LIFT_CONSENT_BY_BUTTON.get(button)
 }
@@ -1362,16 +1393,42 @@ const LIFT_GUARD_ONLY = /(?<!\p{L})(?:only|just|seulement|uniquement|solo|sólo|
 const LIFT_GUARD_ACT = /(?<!\p{L})(?:delet\p{L}*|eras\p{L}*|remov\p{L}*|purg\p{L}*|clear\p{L}*|wip(?:e|es|ed|ing)|destr(?:oy|u)\p{L}*|empt\p{L}*|supprim\p{L}*|effac\p{L}*|[ée]limin\p{L}*|détrui\p{L}*|vid(?:e|es|ent|er|era|eront|é|ée|és|ées)|enl[eè]v\p{L}*|retir\p{L}*|cancell\p{L}*|rimuov\p{L}*|rimoss\p{L}*|svuot\p{L}*|distrugg\p{L}*|apag\p{L}*|exclu[ií]\p{L}*|esvazi\p{L}*|lösch\p{L}*|gelöscht|entfern\p{L}*|leer(?:t|en|st|e)|geleert|entleer\p{L}*|vernicht\p{L}*|borr\p{L}*|suprim\p{L}*|vac[ií]\p{L}*|quit(?:a|an|ar|ará|arán))(?!\p{L})/iu
 // Rule D (r1g, narrowed by r1h): a part after the condition that opens - past and / then / only / not - with a connective or a
 // further-condition subordinator puts a further condition on the removal; a deferring word counts only when its part has no verb
-// of its own but a removal.
+// of its own but a removal. Rule D (r1k): the unaccented apres / apos / despues open a further condition too, the 'even' lead-ins
+// join the lead-ins and the fillers, and a time phrase (LIFT_WHEN, a class per language) is a deferring word.
 const LIFT_CONNECTIVE_AT = new RegExp(String.raw`^(?:${LIFT_CONNECTIVE.source})`, 'iu')
-const LIFT_FURTHER = /^(?:when|once|as\s+soon\s+as|after|une\s+fois\s+qu(?:e|')|dès\s+qu(?:e|')|lorsqu(?:e|')|quand|après\s+qu(?:e|')|après|una\s+volta\s+che|appena|quando|dopo\s+che|dopo|assim\s+que|depois\s+que|depois\s+d(?:e|a|o|as|os)|após|sobald|wenn|nachdem|nach|una\s+vez\s+que|en\s+cuanto|cuando|después\s+de\s+que|después\s+del?|tras)(?:(?<=')|(?!\p{L}))/iu
-const LIFT_LEADIN = /^(?:and|or|but|et|ou|mais|e|o|ma|mas|y|pero|und|oder|aber|then|puis|ensuite|poi|depois|dann|luego|después|only|just|seulement|uniquement|solo|sólo|soltanto|solamente|só|somente|apenas|erst|nur|not|pas|non|não|nicht|no|ne)(?!\p{L})\s*/iu
-const LIFT_TIME = String.raw`seconds?|minutes?|hours?|days?|weeks?|months?|years?|secondes?|heures?|jours?|semaines?|mois|ans|années?|secondi|minuti|ore|giorni|settimane|mesi|anni|segundos|minutos|horas|dias|días|semanas|meses|anos|años|sekunden|minuten|stunden|tagen?|wochen|monaten?|jahren?`
+const LIFT_FURTHER = /^(?:when|once|as\s+soon\s+as|after|une\s+fois\s+qu(?:e|')|dès\s+qu(?:e|')|lorsqu(?:e|')|quand|apr[eè]s\s+qu(?:e|')|apr[eè]s|una\s+volta\s+che|appena|quando|dopo\s+che|dopo|assim\s+que|depois\s+que|depois\s+d(?:e|a|o|as|os)|ap[óo]s|sobald|wenn|nachdem|nach|una\s+vez\s+que|en\s+cuanto|cuando|despu[ée]s\s+de\s+que|despu[ée]s\s+del?|tras)(?:(?<=')|(?!\p{L}))/iu
+// r1k: even / even then and their forms lead in and fill like then / only ('and even then only tomorrow', 'e mesmo assim só amanhã').
+const LIFT_EVEN = String.raw`even(?:\s+(?:then|so))?|même(?:\s+alors)?|anche(?:\s+allora)?|mesmo(?:\s+assim)?|ainda\s+assim|selbst(?:\s+dann)?|sogar|auch\s+dann|incluso(?:\s+entonces)?|a[uú]n\s+as[íi]`
+const LIFT_LEADIN = new RegExp(String.raw`^(?:${LIFT_EVEN}|and|or|but|et|ou|mais|e|o|ma|mas|y|pero|und|oder|aber|then|puis|ensuite|poi|depois|dann|luego|después|only|just|seulement|uniquement|solo|sólo|soltanto|solamente|só|somente|apenas|erst|nur|not|pas|non|não|nicht|no|ne)(?!\p{L})\s*`, 'iu')
+// r1k: the time units in every form (en / fr / it / pt / de / es), and the weekdays.
+const LIFT_TIME = String.raw`seconds?|minutes?|hours?|days?|weeks?|weekends?|months?|quarters?|years?|secondes?|heures?|jours?|journées?|semaines?|week-ends?|mois|trimestres?|ans|années?|second[oi]|minut[oi]|or[ae]|giorn[oi]|giornat[ae]|settiman[ae]|mes[ei]|trimestr[ei]|ann[oi]|segundos?|minutos?|horas?|dias?|días?|semanas?|m[eê]s|meses|anos?|años?|sekunden?|minuten?|stunden?|tag(?:e|en|es)?|wochen?|wochenenden?|monat(?:e|en|s)?|quartal(?:e|en|s)?|jahr(?:e|en|es)?`
+const LIFT_WEEKDAY = String.raw`mondays?|tuesdays?|wednesdays?|thursdays?|fridays?|saturdays?|sundays?|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica|segunda(?:-feira)?|ter[çc]a(?:-feira)?|quarta(?:-feira)?|quinta(?:-feira)?|sexta(?:-feira)?|s[áa]bado|domingo|montags?|dienstags?|mittwochs?|donnerstags?|freitags?|samstags?|sonntags?|lunes|martes|mi[ée]rcoles|jueves|viernes`
+// r1k: the counts a span takes, per language.
+const LIFT_NUM_EN = String.raw`\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty|sixty|ninety|a\s+few|a\s+couple\s+of|several|few`
+const LIFT_NUM_FR = String.raw`\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|quinze|vingt|trente|quelques|plusieurs`
+const LIFT_NUM_IT = String.raw`\d+|un|una|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|quindici|venti|trenta|qualche|alcuni|alcune|pochi|poche`
+const LIFT_NUM_PT = String.raw`\d+|um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|alguns|algumas|poucos|poucas`
+const LIFT_NUM_DE = String.raw`\d+|ein|eine|einem|einer|einen|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|vierzehn|zwanzig|dreißig|einigen|ein\s+paar|wenigen`
+const LIFT_NUM_ES = String.raw`\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|quince|veinte|treinta|unos|unas|algunos|algunas|pocos|pocas`
+// Rule D (r1k), the time phrase per language: a day-relative word, next / this + a unit or a weekday, a span, the end of a period.
+const LIFT_WHEN_EN = String.raw`tomorrow(?:\s+(?:morning|afternoon|evening|night))?|tonight|later(?:\s+on)?|afterwards?|the\s+day\s+after(?:\s+tomorrow)?|(?:(?:on|in|during|by)\s+)?(?:the\s+)?(?:next|this|coming|following)\s+(?:${LIFT_TIME}|${LIFT_WEEKDAY})|in\s+(?:${LIFT_NUM_EN})\s+(?:${LIFT_TIME})|(?:${LIFT_NUM_EN})\s+(?:${LIFT_TIME})\s+(?:later|from\s+now|after(?:wards?)?)|(?:(?:at|by|towards?)\s+)?(?:the\s+)?end\s+of\s+(?:the\s+|this\s+|next\s+)?(?:${LIFT_TIME})`
+const LIFT_WHEN_FR = String.raw`demain(?:\s+(?:matin|soir|après-midi))?|apr[eè]s-demain|ce\s+soir|cette\s+nuit|plus\s+tard|ultérieurement|par\s+la\s+suite|le\s+lendemain|(?:(?:la|le)\s+|l')?(?:semaine|mois|année|an|week-end|weekend|trimestre|${LIFT_WEEKDAY})\s+(?:prochaine?|suivante?|d'apr[eè]s)|(?:(?:la|le)\s+)?(?:prochaine?|suivante?)\s+(?:semaine|mois|année|trimestre)|(?:cette|ce|cet)\s+(?:semaine|mois(?:-ci)?|année|week-end|weekend|trimestre|après-midi)|(?:dans|d'ici)\s+(?:${LIFT_NUM_FR})\s+(?:${LIFT_TIME})|(?:${LIFT_NUM_FR})\s+(?:${LIFT_TIME})\s+(?:plus\s+tard|apr[eè]s)|au\s+bout\s+d(?:e\s+|')(?:${LIFT_NUM_FR})\s+(?:${LIFT_TIME})|(?:(?:à\s+la|en|vers\s+la)\s+)?fin\s+(?:du\s+|de\s+la\s+|de\s+l'|de\s+|d')(?:(?:ce|cette|cet)\s+)?(?:${LIFT_TIME})`
+const LIFT_WHEN_IT = String.raw`domani(?:\s+(?:mattina|sera|pomeriggio))?|dopodomani|stasera|stanotte|pi[uù]\s+tardi|in\s+seguito|successivamente|il\s+giorno\s+dopo|l'indomani|(?:(?:nella|nel|nello|la|il|lo)\s+|l')?(?:prossim[oa]|seguente)\s+(?:settimana|mese|anno|weekend|fine\s+settimana|${LIFT_WEEKDAY})|(?:(?:la|il|lo)\s+|l')?(?:settimana|mese|anno|weekend|fine\s+settimana|${LIFT_WEEKDAY})\s+(?:prossim[oa]|seguente|successiv[oa]|dopo)|quest(?:[oa]\s+|')(?:settimana|mese|anno|weekend|fine\s+settimana|sera|notte|pomeriggio)|(?:tra|fra)\s+(?:un'|(?:${LIFT_NUM_IT})\s+)(?:${LIFT_TIME})|(?:un'|(?:${LIFT_NUM_IT})\s+)(?:${LIFT_TIME})\s+(?:dopo|pi[uù]\s+tardi)|(?:(?:alla|a|verso\s+la)\s+)?fine\s+(?:(?:del|della|dello|di)\s+|dell')?(?:quest(?:[oa]\s+|'))?(?:${LIFT_TIME})`
+const LIFT_WHEN_PT = String.raw`amanh[ãa](?:\s+(?:de\s+manh[ãa]|(?:à|a)\s+noite))?|hoje\s+(?:à|a)\s+noite|mais\s+tarde|posteriormente|no\s+dia\s+seguinte|(?:(?:na|no|em)\s+)?(?:(?:a|o)\s+)?(?:pr[óo]xim[oa]|seguinte)\s+(?:semana|m[eê]s|ano|fim\s+de\s+semana|${LIFT_WEEKDAY})|(?:(?:na|no|em)\s+)?(?:(?:a|o)\s+)?(?:semana|m[eê]s|ano|fim\s+de\s+semana|${LIFT_WEEKDAY})\s+(?:que\s+vem|seguinte|pr[óo]xim[oa])|n?est[ea]\s+(?:noite|tarde|semana|m[eê]s|ano|fim\s+de\s+semana)|(?:daqui\s+a|em|dentro\s+de)\s+(?:${LIFT_NUM_PT})\s+(?:${LIFT_TIME})|(?:${LIFT_NUM_PT})\s+(?:${LIFT_TIME})\s+(?:depois|mais\s+tarde|ap[óo]s)|(?:(?:no|ao|pelo|em)\s+)?(?:fim|final)\s+(?:d[oae]\s+|dest[ea]\s+)(?:${LIFT_TIME})`
+const LIFT_WHEN_DE = String.raw`morgen(?:\s+(?:früh|vormittag|nachmittag|abend))?|übermorgen|heute\s+(?:abend|nacht)|sp[äa]ter|danach|anschließend|tags\s+darauf|(?:(?:in\s+der|im|am)\s+)?(?:n[äa]chste[nrsm]?|kommende[nrsm]?|folgende[nrsm]?)\s+(?:${LIFT_TIME}|${LIFT_WEEKDAY})|diese[nrsm]?\s+(?:woche|monat|jahr|wochenende|quartal)|in\s+(?:${LIFT_NUM_DE})\s+(?:${LIFT_TIME})|(?:${LIFT_NUM_DE})\s+(?:${LIFT_TIME})\s+(?:sp[äa]ter|danach)|(?:(?:am|zum|gegen)\s+)?ende\s+(?:(?:des|der|dieses|dieser)\s+)?(?:(?:n[äa]chsten|kommenden)\s+)?(?:${LIFT_TIME})|(?:(?:am|zum|gegen)\s+)?(?:monats|wochen|jahres|quartals)ende`
+const LIFT_WHEN_ES = String.raw`ma[ñn]ana(?:\s+por\s+la\s+(?:ma[ñn]ana|tarde|noche))?|pasado\s+ma[ñn]ana|m[áa]s\s+tarde|posteriormente|al\s+d[íi]a\s+siguiente|(?:(?:la|el)\s+)?(?:pr[óo]xim[oa]|siguiente)\s+(?:semana|mes|año|fin\s+de\s+semana|${LIFT_WEEKDAY})|(?:(?:la|el)\s+)?(?:semana|mes|año|fin\s+de\s+semana|${LIFT_WEEKDAY})\s+(?:que\s+viene|pr[óo]xim[oa]|siguiente|entrante)|est[ea]\s+(?:noche|tarde|semana|mes|año|fin\s+de\s+semana)|(?:dentro\s+de|en)\s+(?:${LIFT_NUM_ES})\s+(?:${LIFT_TIME})|(?:${LIFT_NUM_ES})\s+(?:${LIFT_TIME})\s+(?:despu[ée]s|m[áa]s\s+tarde)|al\s+cabo\s+de\s+(?:${LIFT_NUM_ES})\s+(?:${LIFT_TIME})|(?:(?:a|al)\s+)?fin(?:al|ales)?\s+(?:del\s+|de\s+la\s+|de\s+)(?:(?:este|esta)\s+)?(?:${LIFT_TIME})`
+// A bare weekday, with its own preposition or article ('on Monday', 'am Montag', 'el lunes', 'na segunda').
+const LIFT_WHEN_DAY = String.raw`(?:(?:on|ce|le|il|lo|na|no|em|am|el)\s+)?(?:${LIFT_WEEKDAY})`
+const LIFT_WHEN = [LIFT_WHEN_EN, LIFT_WHEN_FR, LIFT_WHEN_IT, LIFT_WHEN_PT, LIFT_WHEN_DE, LIFT_WHEN_ES, LIFT_WHEN_DAY].join('|')
+// r1k: the after-words before a time, accented or not.
+const LIFT_AFTER = String.raw`after|apr[eè]s|dopo|depois\s+d(?:e|a|o|as|os)|depois|ap[óo]s|nach|despu[ée]s\s+del?|despu[ée]s|tras(?:\s+de)?`
 const LIFT_STEP = String.raw`(?:(?:in|at|on|à|a|au|nel|nella|al|alla|na|no|im|beim|en|el)\s+)?(?:(?:the|l'|la|le|il|lo|o|a|der|dem|el)\s*)?(?:next\s+step|étape\s+suivante|prochaine\s+étape|passaggio\s+successivo|prossimo\s+passaggio|próxima\s+etapa|etapa\s+seguinte|próximo\s+passo|nächsten\s+schritt|siguiente\s+paso|próximo\s+paso)`
-const LIFT_DEFER_WORD = String.raw`(?<!\p{L})(?:(?:after|après|dopo|depois\s+de|após|nach|después\s+de)\s+(?:\S+\s+){0,2}?(?:${LIFT_TIME})|${LIFT_STEP}|then|puis|ensuite|poi|depois|dann|luego|después|later|plus\s+tard|più\s+tardi|mais\s+tarde|später|más\s+tarde)(?!\p{L})`
+// After a time ('after 30 days'), a time phrase with or without an after-word ('le mois prochain', 'tras un mes'), the next step,
+// or a bare then-word; later and its forms are day-relative words of LIFT_WHEN.
+const LIFT_DEFER_WORD = String.raw`(?<!\p{L})(?:(?:${LIFT_AFTER})\s+(?:\S+\s+){0,2}?(?:${LIFT_TIME})|(?:(?:${LIFT_AFTER})\s+)?(?:${LIFT_WHEN})|${LIFT_STEP}|then|puis|ensuite|poi|depois|dann|luego|despu[ée]s)(?!\p{L})`
 const LIFT_DEFER = new RegExp(LIFT_DEFER_WORD, 'iu')
 const LIFT_DEFER_ALL = new RegExp(LIFT_DEFER_WORD, 'giu')
-const LIFT_DEFER_FILLER_ALL = /(?<!\p{L})(?:and|or|but|et|ou|mais|e|o|ma|mas|y|pero|und|oder|aber|only|just|seulement|uniquement|solo|sólo|soltanto|solamente|só|somente|apenas|erst|nur|also|aussi|anche|também|también|auch)(?!\p{L})/giu
+const LIFT_DEFER_FILLER_ALL = new RegExp(String.raw`(?<!\p{L})(?:${LIFT_EVEN}|and|or|but|et|ou|mais|e|o|ma|mas|y|pero|und|oder|aber|only|just|seulement|uniquement|solo|sólo|soltanto|solamente|só|somente|apenas|erst|nur|also|aussi|anche|também|también|auch)(?!\p{L})`, 'giu')
 // The condition words after a connective: a de verb-final removal and its auxiliaries at their end are the removal, not the condition.
 function liftConditionWords(cond) {
   const words = cond.replace(/[.!?…]+\s*$/u, '').trim().split(' ').filter((word) => word !== '')
