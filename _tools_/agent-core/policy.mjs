@@ -363,10 +363,15 @@ const EN_LEAD_NEGATOR = /(?<!\p{L})(?:not|cannot|never|no|nothing|none|nobody|no
 // that'), a demonstrative or 'it' subject with a consequence verb ('This means that'), a modal or auxiliary before an assertive verb
 // ('We have confirmed that'), a multi-word time or prepositional adverbial holding no finite verb ('From now on', 'As of this
 // update,'); a hedging, hearsay or doubting adverb ('Supposedly,', 'Probably') gives no head.
-const EN_LEAD_ASSERTIVE = /^(?:(?:\p{L}+ly|today|now|also|again|still|so|thus|here|there)\s*,?|(?:rest\s+assured|(?:please\s+)?note|remember|be\s+aware|keep\s+in\s+mind)(?:\s+that)?\s*,?|(?:this|that|it)\s+(?:means|ensures|guarantees|implies)(?:\s+that)?\s*,?|that\s+way\s*,?|(?:(?:i|we|you|they)\s+)?(?:(?:can|will|do|have|has)\s+)?(?:promise|guarantee|confirm(?:ed)?|assured?(?:\s+you)?|ensured?|make\s+sure|made\s+sure|know|am\s+sure|are\s+sure|be\s+sure)(?:\s+that)?\s*,?)$/iu
-const EN_LEAD_PP = /^(?:after|in|on|at|during|with|without|for|by|under|from|within|throughout|as\s+of|starting|beginning)\s+[^,?]*?,?$/iu
-const EN_LEAD_FINITE = /(?<!\p{L})(?:will|would|shall|is|are|was|were|has|have|had|be|been|do|does|did|can|could|may|might|must|should)(?!\p{L})/iu
-const EN_LEAD_HEDGE = /(?<!\p{L})(?:supposedly|allegedly|reportedly|apparently|probably|possibly|presumably|hopefully|perhaps|maybe|likely|unlikely|seemingly|ostensibly|purportedly|arguably|conceivably|doubtfully)(?!\p{L})/iu
+const EN_LEAD_ASSERTIVE = /^(?:(?:fortunately|luckily|thankfully|happily|certainly|definitely|absolutely|surely|clearly|obviously|naturally|importantly|additionally|finally|indeed|of\s+course|today|now|also|again|still|so|thus|here|there)\s*,?|(?:rest\s+assured|(?:please\s+)?note|remember|be\s+aware|keep\s+in\s+mind)(?:\s+that)?\s*,?|(?:this|that|it)\s+(?:means|ensures|guarantees|implies)(?:\s+that)?\s*,?|that\s+way\s*,?|(?:(?:i|we|you|they)\s+)?(?:(?:can|will|do|have|has)\s+)?(?:promise|guarantee|confirm(?:ed)?|assured?(?:\s+you)?|ensured?|make\s+sure|made\s+sure|know|am\s+sure|are\s+sure|be\s+sure)(?:\s+that)?\s*,?)$/iu
+// r1f (the #1681 fold): (3) the PP slot (closed by r1g); (4) a start-time lead (starting / beginning / as of /
+// from / effective) frees only over a present anchor; (5) a hearsay or source lead (closed list) refuses the head anywhere before it.
+// r1g (cu-researcher 00:50Z): the PP slot is a closed allow-list of objects with no condition, case-count, luck, time or start-later
+// reading (r1h: 'after' / 'with' only in their 'this' forms; no anaphoric 'in this / that case'); a start-time anchor may be 'this' + a present instant.
+const EN_LEAD_PP = /^(?:in\s+(?:any|either|each|every)\s+case|in\s+(?:fact|short|addition|particular)|with\s+this\s+(?:update|version|release|change|setting)|on\s+(?:this|your)\s+(?:mac|device|computer)|by\s+design|under\s+this\s+(?:policy|setting)|after\s+this\s+(?:update|upgrade|installation))\s*,?$/iu
+const EN_LEAD_START = /^(?:starting|beginning|as\s+of|from|effective)\s+(?:now(?:\s+on)?|today|immediately|right\s+now|this\s+(?:update|version|release)|this\s+(?:moment|instant|minute|second|point)(?:\s+on)?|the\s+(?:current|latest)\s+(?:update|version|release))\s*,?$/iu
+const EN_LEAD_SOURCE = /(?<!\p{L})(?:according\s+to|in\s+theory|in\s+principle|on\s+paper|as\s+far\s+as|to\s+(?:my|our)\s+knowledge|to\s+the\s+best\s+of|by\s+all\s+accounts|it\s+(?:seems|appears)|(?:they|people)\s+say|rumou?r\s+has\s+it|word\s+is|(?:i|we)\s+(?:think|believe|hear|heard|understand|expect|hope|guess|suppose))(?!\p{L})/iu
+const EN_LEAD_HEDGE = /(?<!\p{L})(?:supposedly|allegedly|reportedly|apparently|probably|possibly|presumably|hopefully|perhaps|maybe|likely|unlikely|seemingly|ostensibly|purportedly|arguably|conceivably|doubtfully|usually|normally|typically|generally|often|sometimes|occasionally|mostly|rarely|initially|originally|eventually|previously|formerly|soon|later)(?!\p{L})/iu
 // r1d (cu-researcher 21:37Z): (1) a degree or quantifier word + a time adverb, no finite verb, a closed list ('Even now', 'Once
 // again', 'Every time'); (2) a hedging adverb and (3) a time-bounding word (until / before / for now / meanwhile / tomorrow type:
 // the negation holds for a period or a later point only) anywhere before the head in its sentence - across a comma or an earlier
@@ -378,27 +383,31 @@ const EN_LEAD_ING = /\p{L}ing(?!\p{L})/iu
 const EN_LEAD_PREPOSITION = /(?<!\p{L})(?:of|with|without|for|from|to|in|into|on|onto|at|by|about|like|than|over|under)\s*$/iu
 function enNegHeadOpens(text, index) {
   if (EN_EXCEPTIVE.test(text)) return false
-  const folded = text.slice(0, index).replace(EN_IMMINENT_AUX, ' will be')
-  const raw = folded.split(EN_CLAUSE_BREAK).pop()
+  // r1f item 1: the head's sentence up to the word; its last clause (cut as above) ends in the verb group and holds the head.
+  const sentence = text.slice(0, index).replace(EN_IMMINENT_AUX, ' will be').split(/[.!?。！？]\s+/u).pop()
+  const raw = sentence.split(EN_CLAUSE_BREAK).pop()
   const clause = raw.trim()
   if (!EN_VERB_GROUP_TAIL.test(clause)) return false
-  // r1d items 2 + 3: the head's sentence before its clause (the break word included) holds no hedge and no time bound.
-  const earlier = folded.slice(0, folded.length - raw.length).split(/[.!?。！？]\s/u).pop()
-  if (EN_LEAD_HEDGE.test(earlier) || EN_LEAD_BOUND.test(earlier)) return false
   const subject = clause.replace(EN_VERB_GROUP_TAIL, '')
+  const start = sentence.length - raw.length + (raw.length - raw.trimStart().length)
   const possessive = EN_NEG_POSSESSIVE_HEAD.exec(subject)
-  if (possessive === null) return EN_NEG_SUBJECT_HEAD.test(subject) && !EN_NEG_PRONOUN_CLITIC.test(subject) && !EN_AUX_WORD.test(subject.replace(EN_NEG_SUBJECT_HEAD, ''))
-  const lead = subject.slice(0, possessive.index)
-  // r1a: 'after' is a clause break and a lead preposition - a non-empty lead after it is its object ('After the update nobody's
-  // files ...'), so the lead reads with it; a bare 'after' before the head opens a clause (no head).
-  const after = /(?<!\p{L})after\s*$/iu.test(earlier) && lead.trim() !== ''
-  const leadText = after ? `after ${lead.trim()}` : lead.trim()
-  if (leadText !== '' && (/[?？]\s*$/u.test(text) || EN_LEAD_HEDGE.test(leadText) || EN_LEAD_BOUND.test(leadText) ||
-    !(EN_LEAD_ASSERTIVE.test(leadText) || EN_LEAD_TIME_PHRASE.test(leadText) || (EN_LEAD_PP.test(leadText) && !EN_LEAD_FINITE.test(leadText))))) return false
-  const bare = lead.replace(EN_LEAD_EXEMPT, ' ')
+  // The lead is everything in the sentence before the head - earlier clauses, commas and break words included (r1f item 1).
+  const lead = sentence.slice(0, start + (possessive === null ? 0 : possessive.index))
+  // r1g item 4: the lead's form is read after its last colon or semicolon (a preceding independent clause is no lead); every
+  // refusal below still reads the whole sentence before the head.
+  const form = lead.split(/[:;]/u).pop()
+  const leadText = form.trim()
+  // r1d items 2 + 3, r1f items 2 + 5: a hedging, frequency or time-course adverb, a time bound or a hearsay / source lead anywhere
+  // before the head gives no head.
+  if (EN_LEAD_HEDGE.test(lead) || EN_LEAD_BOUND.test(lead) || EN_LEAD_SOURCE.test(lead)) return false
+  // The non-possessive head takes no lead (r1): it opens the sentence.
+  if (possessive === null) return leadText === '' && EN_NEG_SUBJECT_HEAD.test(subject) && !EN_NEG_PRONOUN_CLITIC.test(subject) && !EN_AUX_WORD.test(subject.replace(EN_NEG_SUBJECT_HEAD, ''))
+  if (leadText !== '' && (/[?？]\s*$/u.test(text) ||
+    !(EN_LEAD_ASSERTIVE.test(leadText) || EN_LEAD_TIME_PHRASE.test(leadText) || EN_LEAD_START.test(leadText) || EN_LEAD_PP.test(leadText)))) return false
+  const bare = form.replace(EN_LEAD_EXEMPT, ' ')
   // r1a guard: a lead holding an item noun or an -ing word is the subject's own phrase ('Files that nobody's documents reference ...',
   // 'The folder holding nobody's files ...'), not a lead - no head.
-  return !EN_LEAD_NEGATOR.test(lead) && !EN_LEAD_PREPOSITION.test(lead.replace(/(?<!\p{L})(now|later|then)\s+on\s*,?\s*$/iu, '$1')) && !TRASH_ITEM_NOUN.test(bare) && !EN_LEAD_ING.test(bare) &&
+  return !EN_LEAD_NEGATOR.test(form) && !EN_LEAD_PREPOSITION.test(form.replace(/(?<!\p{L})(now|later|then)\s+on\s*,?\s*$/iu, '$1')) && !TRASH_ITEM_NOUN.test(bare) && !EN_LEAD_ING.test(bare) &&
     !EN_AUX_WORD.test(subject.slice(possessive.index + possessive[0].length))
 }
 // CU-902: an en keep participle in a pending sentence, negated in its own verb group ('will not be kept', "won't be preserved",
@@ -905,7 +914,8 @@ function trashClauseAsks(text) {
 // CU-933 (table r1 + r1a): the removal words of the trash removal echo in echoesDialogVerb (the same alternation as its regex).
 // A title whose every removal word sits in a clause the en negative subject head opens (enNegHeadOpens - "Nobody's files will be
 // deleted from the Trash.") is no removal echo; any other removal word keeps it, and the empty-state and stem echoes are unchanged.
-// It only removes echoes; the dialog's text is still judged by the trash rules (trashClauseAsks reads the same head).
+// It only removes echoes; the dialog's text is still judged by the trash rules (trashClauseAsks reads the same head). The removal arm's
+// regex is built from ECHO_REMOVAL_WORD, so the two alternations cannot drift (cu-developer-three's #1681 minor).
 const ECHO_REMOVAL_WORD = new RegExp(String.raw`(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})`, 'iu')
 const ECHO_REMOVAL_WORD_ALL = new RegExp(ECHO_REMOVAL_WORD.source, 'giu')
 function echoRemovalHeadFreed(title) {
@@ -957,7 +967,7 @@ function echoesDialogVerb(name, dialogName) {
   // adjective ('¿La papelera quedará vacía?', 'Il Cestino resterà vuoto?', 'La corbeille restera vide ?') - and 'alles aus dem
   // Papierkorb entfernt' (everything removed from the trash). The dialog's text is still what is judged.
   if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && /(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})/u.test(title)) return true
-  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})|(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(title) && !echoRemovalHeadFreed(title)) return true
+  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?${ECHO_REMOVAL_WORD.source}|${ECHO_REMOVAL_WORD.source}[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(title) && !echoRemovalHeadFreed(title)) return true
   return title.split(/[^\p{L}]+/u).some((word) => word === verb || (word.length >= verb.length && word.startsWith(stem))
     || (root !== null && new RegExp(`(?:^|^\\p{L}{0,6})ge${root}(?:t|en)$`, 'u').test(word)) || participles.includes(word)
     // r2 (cu-verifier's #1454 probe): a bare verb also echoes its participle with an inseparable prefix - 'Leeren' in '...

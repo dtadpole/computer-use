@@ -55,8 +55,6 @@ test('CU-933 r1a: after a lead, spelled no-one, or with one word before the clit
   free([
     E("Today nobody's files will be erased from the Trash."),
     E("Today, nobody's files will be erased from the Trash."),
-    E("After the update nobody's files will be erased from the Trash."),
-    E("In this case nobody's files are going to be erased from the Trash."),
     E("I promise that nobody's files will be erased from the Trash."),
     E("We guarantee nobody's files will be erased from the Trash."),
     E("We guarantee no one's files will be deleted from the Trash."),
@@ -206,5 +204,93 @@ test('CU-933 r1d + r1e: twins, a hedge or a time bound anywhere before the head,
     E("Nobody can confirm that nobody's files will be erased from the Trash."),
     E("No one will promise that no one's files will be deleted from the Trash."),
     E("Nobody has confirmed that nobody's files will be erased from the Trash."),
+  ])
+})
+
+test('CU-933 r1f: a comma-free or comma lead of the r1c classes and a listed evaluative adverb free the possessive head', () => {
+  free([
+    E("That implies no one's files will be erased from the Trash."),
+    E("We have made sure nobody's files will be deleted from the Trash."),
+    E("Fortunately, no one's files will be erased from the Trash."),
+    E("Be aware, nobody's files will be deleted from the Trash."),
+  ])
+})
+
+test('CU-933 r1f: period, duration, frequency, time-course, future start and hearsay leads - before a comma too - keep asking', () => {
+  asks([
+    E("Fortunately, everybody's files will be erased from the Trash."),
+    E("For 30 days, nobody's files will be erased from the Trash."),
+    E("For the next 30 days, no one's files will be deleted from the Trash."),
+    E("During the trial, nobody's files will be erased from the Trash."),
+    E("Initially, nobody's files will be erased from the Trash."),
+    E("At first, no one's files will be deleted from the Trash."),
+    E("Within the first week, nobody's files will be erased from the Trash."),
+    E("In the first 30 days, nobody's files will be erased from the Trash."),
+    E("For 30 days nobody's files will be erased from the Trash."),
+    E("For 30 days, nothing will be deleted from the Trash."),
+    E("During the trial, no file will be deleted from the Trash."),
+    E("Usually, nobody's files will be erased from the Trash."),
+    E("Normally nobody's files will be erased from the Trash."),
+    E("Typically, no one's files will be deleted from the Trash."),
+    E("Generally, nobody's files will be erased from the Trash."),
+    E("Beginning next month, no one's documents will be removed from your Trash."),
+    E("According to the changelog, nobody's files will be deleted from the Trash."),
+  ])
+})
+
+test('CU-933 r1g: a closed PP object, a present-instant start anchor and a lead after a colon or semicolon free the possessive head', () => {
+  free([
+    E("With this update, nobody's files will be erased from the Trash."),
+    E("As of this moment, nobody's files will be erased from the Trash."),
+    E("Your photos are safe; nobody's files will be erased from the Trash."),
+  ])
+})
+
+test('CU-933 r1g: twins, condition / case / luck / default PPs, an upcoming after-event and a hedge before a colon keep asking', () => {
+  asks([
+    E("That implies everybody's files will be erased from the Trash."),
+    E("We have made sure everybody's files will be deleted from the Trash."),
+    E("Be aware, everybody's files will be deleted from the Trash."),
+    E("Under normal conditions, nobody's files will be erased from the Trash."),
+    E("In most cases, no one's files will be deleted from the Trash."),
+    E("With some luck, nobody's files will be erased from the Trash."),
+    E("By default, nobody's files will be deleted from the Trash."),
+    E("With this update, everybody's files will be erased from the Trash."),
+    E("After the next restart, nobody's files will be erased from the Trash."),
+    E("After you restart, no one's files will be deleted from the Trash."),
+    E("As of this moment, everybody's files will be erased from the Trash."),
+    E("Your photos are safe; everybody's files will be erased from the Trash."),
+    E("Probably not today: nobody's files will be erased from the Trash."),
+  ])
+})
+
+test('CU-933 r1h: only the this-forms of after / with free; an anaphoric case PP and an update still to come keep asking', () => {
+  free([
+    E("After this update, nobody's files will be erased from the Trash."),
+    E("In any case, nobody's files will be erased from the Trash."),
+  ])
+  asks([
+    E("After the update nobody's files will be erased from the Trash."),
+    E("In this case nobody's files are going to be erased from the Trash."),
+    E("After this update, everybody's files will be erased from the Trash."),
+    E("With the latest update, nobody's files will be erased from the Trash."),
+  ])
+})
+
+test('CU-933 r1h: cu-verifier\'s round-1 leads (future start, hearsay, period, frequency and stance) keep asking, plain head too', () => {
+  asks([
+    E("As of next week, nobody's files will be erased from the Trash."),
+    E("Starting next Monday nobody's files will be erased from the Trash."),
+    E("In theory, nobody's files will be erased from the Trash."),
+    E("For a limited time, nobody's files will be erased from the Trash."),
+    E("Throughout the trial nobody's files will be erased from the Trash."),
+    E("Over the next two weeks, nobody's files will be erased from the Trash."),
+    E("Mostly, nobody's files will be erased from the Trash."),
+    E("Ideally, nobody's files will be erased from the Trash."),
+    E("Theoretically nobody's files will be erased from the Trash."),
+    E("Beginning next month, nothing will be deleted from the Trash."),
+    E("According to the changelog, nothing will be deleted from the Trash."),
+    E("Usually, nothing will be deleted from the Trash."),
+    E("In any case, everybody's files will be erased from the Trash."),
   ])
 })
