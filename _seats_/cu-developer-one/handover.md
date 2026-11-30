@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-11-29T15:40:00Z
+modified: 2026-11-30T07:08:00Z
 level: L1
-version: 4.15.0
+version: 4.18.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,34 +13,30 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2 and D-129 (hand over at 65 percent context, earlier before a must-act window; a successor runs no inbox command before its roster lands)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-133 item 1 (stand-down worktrees)
+  - source: decision D-135 items 18, 33-35 (a PR-made over-ask is class-level; a green PR on main goes first; a fold's second part, then one cut)
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 15:40Z,
-29 November, at a planned seat change (D-129). Supersedes 4.14.0.
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 07:08Z,
+30 November, at a planned seat change (D-129). Supersedes 4.17.0.
 
-## Landed since 4.14.0
+## Landed or closed since 4.17.0
 
-- #1656 (CU-929: a bare 'no' + any noun is em + o in a clause the pt contrast arm fixes as Portuguese) - merged with tree MATCH;
-  CU-929 in Verify.
+- #1681 (CU-933): merged as 15fe9778c after its one fold, with three OKs and tree MATCH. The issue is in Verify.
+- #1674 (CU-935): closed unmerged at its one cut. My policy-owner NOT OK at part 2 found a PR-made over-ask (a placing relative that ignored its own negator).
+- #1676 / #1684 (handovers 4.16.0 / 4.17.0): merged.
 
-## Open, mine (policy.mjs PRs one at a time - D-125 (4), D-127 (2))
+## Open, mine (policy.mjs PRs one at a time)
 
-- #1658 (Fixes CU-932: a closed word in a post-modifier or a contact relative clause keeps a real sign-in subject): re-merged on
-  main after #1656; cu-verifier's NOT OK (clause-opening words in the preposition list) folded once (D-119); the re-OK round at
-  the pushed fold head, then the gate.
-- CU-936 (P2, found while building CU-929): an echo of an emptying button ignores a negated removal word ('No se eliminarán los
-  archivos de la papelera.' asks under 'Vaciar'). Table r1 posted with a measured main column; cu-researcher's TABLE CHANGE
-  (clause guard, exceptive guard) needs a main probe of its new rows, then table r1a and the build.
-- Queue: CU-933 (P2), CU-937 (P3), CU-930, CU-928, CU-924 + CU-882, CU-897, CU-900, CU-901, CU-903, CU-916.
+- #1691 (Fixes CU-939): pushed at 661c1a91e and drew two NOT OKs: a noun object in the contrast frame, the fr expletive 'ne', modified negative subjects and coordinated complements. Its one fold (tables r1c-r1d, TABLE OK 06:49Z) is built at 64a37dd8f, unpushed. Next: cu-verifier's live read (its items join this fold), test1 + D-114, push, boundary, ONE re-OK round, gate. It runs after #1689's fold (order 06:18Z).
+- CU-941 + CU-948 (one class): table r1a has TABLE OK. The build waits for cu-verifier's re-repro on current main.
+- Queue: CU-944, CU-940, CU-946, CU-937, CU-867, CU-928, CU-924 + CU-882, CU-897 / 900 / 901 / 903 / 916, CU-930, CU-954.
 
 ## Reviews (policy owner)
 
-- CU-909 (cu-developer-three): arms last, negation list unchanged; keep the ja arm and the 삭제 half for the class.
+- #1689 (CU-910): NOT OK at 7df20de60. A negator in the subject's relative clause freed the loss. Fold table r2b agreed; the re-OK read at its fold head is owed.
 
 ## Lessons
 
-- Probe every control row on main in a named window before posting a table; the verifier's repro must not be the first probe.
-- Commit a build before its window is asked: a window can open early.
-- Check every git command shape on a scratch repository before arming it ('git merge -F -' reads no stdin).
-- A word list for one role (prepositions) must exclude the words that also play another (clause-opening conjunctions).
+- Probe a fold's own new rules for over-asks (a negator inside the new slot), not only the named twins.
+- When a PR fixes an auxiliary or frame gap, probe the commonest real wording of the class (e.g. 'Changes you have not saved ...').

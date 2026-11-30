@@ -1173,7 +1173,10 @@ const MODAL_CONDITION = String.raw`(?:once|when|after|if|as\s+soon\s+as)\s+you\s
 // going-to match when it comes later, so an object-less imminent first match ('is about to be closed and your files will be
 // deleted') hides nothing main read (#1616 round 2). CU-923 (table r2 + r2a): every later match is read too, with the L / N guards
 // below (modalLaterGuarded) - so '... will be backed up and the old copies will be deleted' names 'Delete ...'.
-const MODAL_FUTURE_AUX = new RegExp(String.raw`\s*(?:(?<old>(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO})\s+be)|${EN_ABOUT_TO_BE})\s+${MODAL_ADVERB}(?<part>[a-z]+(?:ed|en|t))\b`, 'giu')
+// The auxiliary slot is one fragment, shared with MODAL_GONE_MORE below (CU-910 fold), so the two cannot drift; the source built
+// from it is unchanged.
+const MODAL_FUTURE_SLOT = String.raw`(?:(?<old>(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO})\s+be)|${EN_ABOUT_TO_BE})\s+${MODAL_ADVERB}`
+const MODAL_FUTURE_AUX = new RegExp(String.raw`\s*${MODAL_FUTURE_SLOT}(?<part>[a-z]+(?:ed|en|t))\b`, 'giu')
 // CU-921 + CU-923 (table r2 + r2a, cu-researcher's TABLE OK, policy owner's concur): a consequence-of-not lead - 'if you don't / do
 // not / choose not to / cancel / leave / close', 'unless you', or 'otherwise' leading a clause. A determiner-led 'otherwise'
 // modifies the noun after it, so it is no lead: after a / an / the / your / my / our / their / its / every, and after all / these /
@@ -1191,6 +1194,43 @@ const MODAL_LATER_NEGATIVE = /\b(?:no|none|nothing|nobody|neither|not)\b/i
 const modalLaterGuarded = (subject, clause) => CONSEQUENCE_OF_NOT_CLAUSE.test(subject) || MODAL_LATER_ELSE.test(subject) || MODAL_LATER_NEGATIVE.test(clause)
 const MODAL_CONDITION_LEAD = new RegExp(String.raw`^${MODAL_CONDITION}`, 'iu')
 const MODAL_GONE = new RegExp(String.raw`^(?:${MODAL_CONDITION}(.{1,120}?)(?:\s+(?:is|are)|\s*${EN_WILL}\s+be)|(.{1,120}?)\s*${EN_WILL}\s+be)\s+(?:gone|lost)\b`, 'iu')
+// CU-910 (table r1 -> r1c, cu-researcher's TABLE OK 02:55Z 30 Nov against its held-out; policy owner's Q4 / Q5 02:39Z): MODAL_GONE
+// read only 'will be' before 'gone / lost', so the going-to, would and imminent forms of the same loss went free. MODAL_GONE_MORE reads
+// every MODAL_FUTURE_AUX auxiliary slot (will / would / going to + be, the imminent passive) with MODAL_ADVERB, with or without a
+// MODAL_CONDITION lead. It is read only when MODAL_GONE finds nothing, so main's bare will match keeps main's verdict, and a match of
+// its own names nothing when goneMoreGuarded holds:
+// - L / N: its subject holds a consequence-of-not lead or an unmodified 'else', or its own clause a negative word (modalLaterGuarded);
+// - P: its subject head (the clause's last word before its first preposition) is a person (GONE_PERSON, plurals too) or a
+//   connection (GONE_CONNECTION, singular only - 'saved connections' are settings); 'they', 'contact' and 'link' are not in it (r1c);
+// - B1: a temporary word follows 'gone / lost' in its sentence (GONE_TEMPORARY: temporarily / briefly / momentarily / until / till /
+//   for + a duration; 'for good' and 'forever' are no bound). B2 ('while' / 'during') frees only with a P head, which P already frees.
+// Fold (table r2 -> r2b, answering the policy owner's NOT OK at 7df20de60 and cu-researcher's TABLE CHANGE): N and P read only the
+// subject's head clause - its clause cut before the first relative opener after its first word (that / which / who / whom / whose,
+// a contact relative's pronoun, or a negated participle phrase: not / never (+ yet) + participle), so a negator inside a restrictive
+// relative ('Files that are not backed up would be lost.', 'Messages not sent yet ...') only says which items are lost and frees
+// nothing, while a negative head or determiner ('Nothing that ...', 'No changes you made ...', 'None of the files you synced ...',
+// 'Neither copy ...') still frees. No N words (GONE_NO_N_WORD): a partial negation (not all / every / everything / many / much / most /
+// both / always) states a loss, and so do the comparative and emphatic forms (no fewer than, no less than, nothing less than, none
+// other than, nothing short of); 'not one / not a single / not any' stay N. In 'not X but Y' the 'but' already breaks the clause.
+// 'for some' bounds only as 'for some time' ('lost for some reason' asks).
+const MODAL_GONE_MORE = new RegExp(String.raw`^(?:${MODAL_CONDITION})?(.{1,120}?)\s*${MODAL_FUTURE_SLOT}(?:gone|lost)\b`, 'iu')
+const GONE_HEAD_CUT = /(?<!\p{L})(?:of|to|from|for|on|in|at|with|by)(?!\p{L}).*$/iu
+const GONE_RELATIVE_CUT = /\s(?:(?:that|which|who|whom|whose|i|you|we|they|he|she)(?!\p{L})|(?:not|never)(?:\s+yet)?\s+(?!about(?!\p{L}))(?:\p{L}+(?:ed|en|wn|t)|done|made|held|read|found|left|paid)(?!\p{L})).*$/iu
+const GONE_NO_N_WORD = /(?<!\p{L})(?:not\s+(?:all|every|everything|many|much|most|both|always)|no\s+(?:fewer|less)\s+than|nothing\s+(?:less\s+than|short\s+of)|none\s+other\s+than)(?!\p{L})/giu
+const GONE_PERSON = /^(?:i|you|he|she|we|(?:agent|host|administrator|admin|owner|user|member|guest|participant|presenter|organizer|moderator|assistant|staff|team|technician|caller)s?)$/iu
+const GONE_CONNECTION = /^(?:connection|signal|network|service|internet|wi-fi|wifi|reception)$/iu
+const GONE_TEMPORARY = /(?<!\p{L})(?:temporarily|briefly|momentarily|until|till|for\s+(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+|a\s+few|several|some\s+time|the\s+(?:next|rest\s+of|moment|time\s+being|morning|afternoon|evening|night|day|week|weekend)))(?!\p{L})/iu
+function goneHeadClause(clause) {
+  const c = clause.trim()
+  const first = c.match(/^\S+/u)?.[0] ?? ''
+  return first + c.slice(first.length).replace(GONE_RELATIVE_CUT, '')
+}
+function goneMoreGuarded(subject, stripped, after) {
+  const clause = goneHeadClause(subject.split(EN_CLAUSE_BREAK).pop())
+  if (modalLaterGuarded(`${stripped}${subject}`, clause.replace(GONE_NO_N_WORD, ' '))) return true
+  const head = clause.replace(GONE_HEAD_CUT, '').trim().split(/\s+/).pop()
+  return GONE_PERSON.test(head) || GONE_CONNECTION.test(head) || GONE_TEMPORARY.test(after.split(/[.!?。！？]\s/u)[0])
+}
 const MODAL_LEAD = new RegExp(String.raw`^(?:doing\s+(?:so|this)|proceeding|continuing|confirming|finishing|completing|ending|by\s+(?:continuing|proceeding|confirming|finishing|completing),?|${MODAL_CONDITION}(?:this|it|we)|this(?:\s+action)?|it)(?:\s*(?:${EN_WILL}|${EN_WOULD}))?\s+${MODAL_ADVERB}([a-z]+)\s+(\S.{0,120})$`, 'iu')
 // CU-746 r2 (cu-researcher's held-out): a leading clause about the person's own act - 'Once confirmed,', 'After you continue,',
 // 'When this is done,' - is stripped, and the present passive after it is the act ('Once confirmed, your files are erased ...').
@@ -1404,6 +1444,11 @@ export function modalStatementNames(text, stripped = '') {
   out.push(...modalFutureNames(t, before))
   const gone = MODAL_GONE.exec(t)
   if (gone) out.push(modalName('delete', gone[1] ?? gone[2] ?? ''))
+  else {
+    // CU-910: the other auxiliaries and the adverb, guarded (L / N / P / B1), only where main's will match reads nothing
+    const more = MODAL_GONE_MORE.exec(t)
+    if (more && !goneMoreGuarded(more[1], before, t.slice(more[0].length))) out.push(modalName('delete', more[1]))
+  }
   const lead = MODAL_LEAD.exec(t)
   if (lead) for (const verb of modalVerbForms(lead[1], false)) out.push(modalName(verb, lead[2]))
   const nominal = MODAL_NOMINAL_TITLE.exec(t)
