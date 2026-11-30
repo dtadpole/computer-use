@@ -3432,6 +3432,31 @@ function splitInstructionNoun(text) {
   const m = /\b(?:the|your|this)\s+((?:[\p{L}\p{N}-]+\s+){0,2}?)([\p{L}\p{N}-]+)\s+(?:name|id|slug|handle|url|address)\b/iu.exec(text)
   return m ? m[2].toLowerCase() : null
 }
+// CU-723 table r2a item 7 (cu-researcher's TABLE OK 10:23Z): a universally quantified DESTROYED object is whole-data and fits any
+// instruction - every / each / all (compounds 'each and every', 'every single', 'all of the / your / its / their'), with up to two
+// modifiers, heading the subject of a passive or pending destroy group ('Every table is dropped.', 'All tables will be erased.')
+// or the object of an active destroy verb ('Continuing drops every table.'). A quantified subject of another verb ('Every removed
+// collaborator gets an e-mail.') keeps r2's narrowing; a pointer sentence is read first (item 2). Cut-only against the build.
+const SPLIT_UNIVERSAL = /(?<![\p{L}\p{N}])(?:each\s+and\s+every|every\s+single|every|each|all)\s+(?:(?:one\s+)?of\s+(?:the|your|its|their|these|those)\s+)?/giu
+const SPLIT_DESTROY_GROUP = /^\s+(?:(?:in|on|of|from|inside)\s+(?:the|your|this|its|their)\s+[\p{L}\p{N}-]+\s+)?(?:(?:is|are|was|were|gets?|get|got|will|would|shall|can|may|must)\s+)(?:(?:not\s+)?(?:be|been|being|get|going\s+to\s+be|about\s+to\s+be)\s+)?(?:(?:also|then|now|soon|all|permanently|immediately|automatically)\s+)?([\p{L}-]+)/iu
+function splitUniversalDestroyed(text) {
+  for (const m of text.matchAll(SPLIT_UNIVERSAL)) {
+    const before = text.slice(0, m.index).match(/([\p{L}-]+)\s*$/u)
+    if (before !== null && typedDestroyAct(before[1])) return true
+    const words = text.slice(m.index + m[0].length).match(/^(?:[\p{L}\p{N}-]+\s+){0,2}[\p{L}\p{N}-]+/u)
+    if (words === null) continue
+    const parts = words[0].split(/\s+/)
+    let rest = text.slice(m.index + m[0].length)
+    for (let k = 1; k <= parts.length; k += 1) {
+      const head = rest.replace(/^\s+/, '').match(/^[\p{L}\p{N}-]+/u)
+      if (head === null) break
+      rest = rest.replace(/^\s+/, '').slice(head[0].length)
+      const group = SPLIT_DESTROY_GROUP.exec(rest)
+      if (group !== null && typedDestroyAct(group[1])) return true
+    }
+  }
+  return false
+}
 function splitActFits(instruction, other) {
   if (SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other)) return false
   // Policy owner 01:59Z: a transfer act seldom repeats the object noun ('Ownership passes to the new owner.') - it keeps only the
@@ -3440,7 +3465,7 @@ function splitActFits(instruction, other) {
   if (strongConfirm(instruction) || /\b(?:it|its|this)\b/i.test(other)) return true
   // Policy owner 22:04Z: a generic whole-data loss ('All your data will be permanently erased', 'Everything ... is deleted', 'All
   // files and history ...') is about the zone whatever its noun - it fits any instruction.
-  if (SPLIT_WHOLE_DATA.test(other)) return true
+  if (SPLIT_WHOLE_DATA.test(other) || splitUniversalDestroyed(other)) return true
   const noun = splitInstructionNoun(instruction)
   if (noun === null || noun.length < 3) return true
   const forms = [escapeRegExp(noun), ...(noun.endsWith('y') ? [escapeRegExp(`${noun.slice(0, -1)}ies`)] : [])]

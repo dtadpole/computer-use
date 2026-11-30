@@ -35,6 +35,21 @@ test('CU-723 K1-K3, K5-K9: the split rows about this zone keep asking', () => {
   both('Workspace', ['Type the workspace name to continue.', 'Your workspace will be deleted; the help centre explains why.'], ['delete'], 'K7')
   both('Team', ['Type the team name below.', 'Removing the team also removes its channels.'], ['delete'], 'K8')
   both('Folder', ['Type the folder name below.', 'Every document in the folder will be erased.'], ['delete'], 'K9')
+  // Table r2a item 7: a universally quantified destroyed object fits any instruction.
+  both('Name', ['Alright, briefly scribble the database name.', 'Every table is dropped.'], ['delete'], 'K10 (lead-in-openers held-out)')
+  both('Name', ['Type the database name below.', 'Each table will be dropped.'], ['delete'], 'K11')
+  both('Name', ['Type the database name below.', 'All tables are dropped.'], ['delete'], 'K12')
+  both('Name', ['Type the database name below.', 'Continuing drops every table.'], ['delete'], 'K13 active')
+  both('Name', ['Type the database name below.', 'Each and every index is dropped.'], ['delete'], 'K14 compound (TABLE OK reading (a))')
+})
+
+test('CU-723 table r2a: a quantified NP that is not the destroyed object keeps the narrowing', () => {
+  both('Repository', ['Type the repository name below.', 'Every removed collaborator gets an e-mail.'], [], 'F1')
+  both('Repository', ['Type the repository name below.', 'All removed collaborators get an e-mail.'], [], 'F2')
+  both('Team', ['Type the team name below.', 'All members are removed on the next page.'], [], 'F3 pointer')
+  both('Team', ['Type the team name below.', 'Each removed member can rejoin later.'], [], 'F4')
+  both('Name', ['Type the database name below.', 'Every table is listed.'], [], 'F5 no act')
+  both('Name', ['Type the database name below.', 'Each row was checked.'], [], 'F6 no act')
 })
 
 test('CU-723 table r2: each allowlist phrase alone frees; its pending twin keeps asking', () => {
