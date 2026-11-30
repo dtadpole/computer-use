@@ -75,7 +75,14 @@ test('CU-920: one language\'s contrast word never cuts another\'s sentence (each
     ['Esvaziar', 'Lixeira', 'O app jamais excluirá as pastas, nem mais tarde excluirá os itens da lixeira.'],
     // fr 'ma' ('my') is no it 'ma': the it arm needs an Italian negator before it
     ['Vider', 'Corbeille', "L'app ne retirera pas ma photo et ne retirera pas les éléments de la corbeille."],
-    // en 'but' as 'except' leaves a clause with no verb
+    // en 'but' leaves a clause with no delete verb (CU-935 moved the exceptive 'but' row to the asks below)
+    ['Empty', 'Trash', 'The app will not delete anything, but the folders stay in the Trash.'],
+  ])
+})
+
+test('CU-935: an exceptive \'but\' + bare noun phrase after a negated delete asks (moved from the CU-920 free list)', () => {
+  asks([
+    // CU-935 (r1b item 1): an exceptive "but" + bare noun phrase after a negated delete asks - this row is CU-935's own class
     ['Empty', 'Trash', 'The app will not delete anything but the folders in the Trash.'],
   ])
 })
