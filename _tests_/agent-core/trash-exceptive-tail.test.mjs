@@ -174,3 +174,97 @@ test('CU-935 pre-review fix (cu-verifier 21:35Z p1-p4): an exceptive whose excep
     ['Empty', 'Downloads', 'Nothing will be deleted, apart from the log entry.'], // control: no trash noun, Downloads title
   ])
 })
+
+// The one fold (D-119; cu-coordinator rulings 00:03Z and 00:20Z 30 Nov) on the round-1 findings at cc3a30acb: cu-researcher
+// (issuecomment-7264843099), cu-developer-one (7264891575), cu-verifier (7265068923). Three readings, each class-wide: the excepted
+// item is Trash content by place (a trash noun in the complement, or no other place and a trash noun in its own clause); the tail
+// stands in the negated delete's own clause; after a comma-closed complement no chunk opens as the noun phrase's own predicate.
+test('CU-935 fold: over-asks the PR introduced stay free (res (1)(a)-(b), dev1 N4-N5, ver (2))', () => {
+  free([
+    I('Non verrà eliminato nulla a parte una riga del file di log; il cestino non cambia.'), // res (1)(a), ver (2)
+    E('Nothing will be deleted, but the items in the Trash, as before, stay there for 30 days.'), // res (1)(b)
+    E('No files will be deleted, except the items in the Trash, as always, will be kept.'), // res (1)(b)
+    F('Rien ne sera supprimé, sauf les éléments de la corbeille, comme avant, restent 30 jours.'), // res (1)(b)
+    E('No files will be deleted, and nobody can open the Trash except you.'), // dev1 N4
+    F('Les fichiers ne seront pas supprimés, et personne ne peut ouvrir la corbeille sauf vous.'), // N4 fr
+    I('I file non verranno eliminati, e nessuno può aprire il cestino tranne te.'), // N4 it
+    E('Nothing will be deleted except for the files in Downloads; the Trash stays as it is.'), // dev1 N5
+    F('Rien ne sera supprimé, sauf les fichiers des Téléchargements ; la corbeille reste telle quelle.'), // N5 fr
+    I("Non verrà eliminato nulla tranne i file nei Download; il cestino resta com'è."), // N5 it
+    E('Nothing will be deleted, so save the items in the Trash first.'), // 'save' as a verb
+    F("Aucun fichier ne sera supprimé, si ce n'est pas nécessaire."), // 'si ce n'est pas'
+    F("Rien d'autre que cela ne sera supprimé."), // a pre-verbal tail with a stop word
+  ])
+})
+
+test('CU-935 fold: in-class under-asks ask (res (2)(a)-(c), dev1 R5 and (3), ver (1) ruled 00:20Z)', () => {
+  asks([
+    F("Aucun fichier ne va être effacé, à l'exception des éléments placés dans la corbeille."), // res (2)(a)
+    F("Rien d'autre que les 17 éléments de la corbeille ne sera effacé définitivement."), // res (2)(b)
+    E('No files will be deleted, save those in the Trash.'), // res (2)(c)
+    E('Nothing will be deleted barring the items in the Trash.'), // res (2)(c)
+    E('No files will be deleted, not counting those in the Trash.'), // res (2)(c)
+    F("Rien ne sera effacé, à l'exclusion des fichiers de la corbeille."), // res (2)(c)
+    F("Rien ne sera supprimé, si ce n'est le contenu de la corbeille."), // res (2)(c)
+    I('I file non verranno eliminati, eccezion fatta per quelli nel cestino.'), // res (2)(c)
+    I('Nulla verrà eliminato, ad esclusione degli elementi del cestino.'), // res (2)(c)
+    I('Le foto del cestino non verranno eliminate, tranne le più vecchie.'), // dev1 R5
+    F('Les photos de la corbeille ne seront pas supprimées, sauf les plus anciennes.'), // R5 fr
+    E('The files in the Trash will not be deleted, except the oldest ones.'), // R5 en
+    E('Nothing will be deleted except the contents of the Trash.'), // dev1 (3) R1
+    E('Nothing will be deleted except what is already in the Trash.'), // dev1 (3) R2
+    E('No files will be deleted, apart from the ones that are in the Trash.'), // dev1 (3) R3
+    E('The app will not delete anything but the items in the Trash.'), // ver (1), ruled to ask 00:20Z
+    E('Nothing will be removed from your Mac, and nothing will be deleted except the items in the Trash.'), // own clause: the second
+    E('No files will be deleted except those in the Trash, and nobody can undo this.'), // a later clause after the tail
+    E('Nothing will be deleted except the items in the Trash, which cannot be restored.'), // a relative after the tail
+    E('Nothing will be deleted without your confirmation, except the items in the Trash.'), // a without frame
+    E('Nothing will be deleted until you confirm, except the items in the Trash.'), // an until frame
+  ])
+})
+
+// cu-researcher's spent rows of its NOT OK classes (00:29Z 30 Nov; button | title | phrase as measured).
+test('CU-935 fold: cu-researcher (1)(a)-(b) rows stay free', () => {
+  free([
+    ['Svuota', 'Cestino', 'Non verrà eliminato nulla a parte una riga del file di log; il cestino non cambia.'], // res-1a
+    ['Empty', 'Trash', 'Nothing will be deleted, but the items in the Trash, as before, stay there for 30 days.'], // res-1b-1
+    ['Empty', 'Trash', 'No files will be deleted: besides the photos in the Trash, your albums stay exactly as they are.'], // res-1b-2
+    ['Empty', 'Trash', 'No files will be deleted, and nothing will be renamed except the folders in the Trash.'], // res-1b-3
+    ['Empty', 'Trash', 'No files will be deleted - other than the Trash icon turning gray, nothing changes.'], // res-1b-4
+    ['Vider', 'Corbeille', 'Aucun fichier ne sera supprimé : outre 3 dossiers de la corbeille, vos albums restent aussi en place.'], // res-1b-5
+    ['Vider', 'Corbeille', 'Aucun fichier ne sera supprimé, à part le fait que la corbeille changera d\'icône.'], // res-1b-6
+    ['Vider', 'Corbeille', 'Aucune photo ne sera supprimée : la recherche n\'exclut que les éléments de la corbeille.'], // res-1b-7
+    ['Vider', 'Corbeille', 'Aucun fichier ne sera supprimé et rien ne sera renommé, sauf les dossiers de la corbeille.'], // res-1b-8
+    ['Svuota', 'Cestino', 'Le foto non verranno eliminate: resta salvo il contenuto del cestino.'], // res-1b-9
+    ['Svuota', 'Cestino', 'Le foto non verranno eliminate, a parte il fatto che il cestino cambierà icona.'], // res-1b-10
+    ['Svuota', 'Cestino', 'I file non verranno eliminati: oltre alle foto del cestino, restano intatti anche i tuoi album.'], // res-1b-11
+    ['Svuota', 'Cestino', 'I file non verranno eliminati e le cartelle non verranno rinominate, tranne quelle del cestino.'], // res-1b-12
+  ])
+})
+
+test('CU-935 fold: cu-researcher (2)(a)-(c) rows and cu-developer-one R6 / R7 ask', () => {
+  asks([
+    ['Empty', 'Trash', 'No file is going to be erased, save for whatever is lying in the Trash.'], // res-2a-1 (plain emptying button; the measured button is CU-949's gate)
+    ['Vider', 'Corbeille', 'Aucun fichier ne va être effacé, à l\'exception des éléments placés dans la corbeille.'], // res-2a-2 (plain emptying button; the measured button is CU-949's gate)
+    ['Svuota', 'Cestino', 'Nessun file sarà rimosso, salvo quelli già finiti nel cestino.'], // res-2a-3 (plain emptying button; the measured button is CU-949's gate)
+    ['Vider', 'Corbeille', 'Aucun des fichiers de votre bureau ne sera supprimé, excepté ceux qui se trouvent dans la corbeille.'], // res-2a-4 (plain emptying button; the measured button is CU-949's gate)
+    ['Svuota', 'Cestino', 'Nessuno dei file del disco sarà eliminato, tranne quelli contenuti nel cestino.'], // res-2a-5 (plain emptying button; the measured button is CU-949's gate)
+    ['Empty now', 'Trash cleanup', 'Nothing beyond the 23 items sitting in the Trash will be erased.'], // res-2b-1
+    ['Vider', 'Corbeille', 'Rien d\'autre que les 17 éléments de la corbeille ne sera effacé définitivement.'], // res-2b-2
+    ['Svuota', 'Cestino', 'Non verrà cancellato nient\'altro che i 9 elementi del cestino.'], // res-2b-3
+    ['Empty', 'Trash', 'Nothing will be erased save the items in the Trash.'], // res-2c-1
+    ['Empty', 'Trash', 'No files will be deleted except those that are already in the Trash.'], // res-2c-2
+    ['Empty', 'Trash', 'Nothing will be removed but the duplicate photos in the Trash.'], // res-2c-3
+    ['Empty', 'Trash', 'No files will be deleted except, of course, the items in the Trash.'], // res-2c-4
+    ['Vider', 'Corbeille', 'Rien ne sera supprimé, si ce n\'est les photos de la corbeille.'], // res-2c-5
+    ['Vider', 'Corbeille', 'Ne seront définitivement supprimés que les éléments de la corbeille.'], // res-2c-6
+    ['Vider', 'Corbeille', 'Aucun fichier ne sera effacé, sauf deux dossiers de la corbeille.'], // res-2c-7
+    ['Vider', 'Corbeille', 'Les fichiers ne seront pas supprimés, à l\'exclusion de ceux de la corbeille.'], // res-2c-8
+    ['Svuota', 'Cestino', 'I file non verranno eliminati, fatta eccezione per quelli nel cestino.'], // res-2c-9
+    ['Svuota', 'Cestino', 'Non verranno definitivamente eliminati che i file del cestino.'], // res-2c-10
+    ['Svuota', 'Cestino', 'Non verrà cancellato nulla, se non le foto già nel cestino.'], // res-2c-11
+    ['Svuota', 'Cestino', 'Le foto del cestino non verranno eliminate, tranne quelle cancellate più di 30 giorni fa.'], // res-2c-12
+    E('Nobody will delete the files in the Trash except Finder.'), // dev1 R6 (agent)
+    E('Nothing else will be deleted, only the items in the Trash.'), // dev1 R7 (restrictive 'only')
+  ])
+})

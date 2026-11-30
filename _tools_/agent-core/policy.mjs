@@ -861,73 +861,161 @@ const EXCEPTIVE_COVERED_VERB = /(?<!\p{L})(?:apag|borr|cancell|delet|destru|dét
 const TAIL_COVERED_AHEAD = String.raw`(?=(?:${EXCEPTIVE_COVERED_VERB.source}))`
 // en: EN_EXCEPTIVE + except for / excluding / with the exception of, and 'but' (post-verbal only); the item nouns, openers and
 // free-relative heads; the bare noun phrase (item 1); the stop words ('this' and 'it' alone; 'to' unless a noun phrase follows).
-const EN_TAIL_MARKER = new RegExp(String.raw`(?<!\p{L})(?:except\s+for|excluding|with\s+the\s+exception\s+of|but)(?!\p{L})|${EN_EXCEPTIVE.source}`, 'giu')
-const EN_TAIL_CLAUSE_CAPABLE = /^(?:but|except|besides)$/iu
+// Fold (res (2)(c)): the list-gap markers 'barring', 'not counting', 'exclusive of', 'with the exclusion of' and a bare 'save'
+// (a noun-phrase read like 'but', never after to / so / and / then / please / you or a modal).
+const EN_TAIL_MARKER = new RegExp(String.raw`(?<!\p{L})(?:except\s+for|excluding|with\s+the\s+exception\s+of|but|barring|not\s+counting|exclusive\s+of|with\s+the\s+exclusion\s+of)(?!\p{L})|(?<=,\s*)only(?!\p{L})|(?<=(?<!\p{L})(?:nothing|none|nobody|no\s+one|no\s+\p{L}+)\s+)beyond(?!\p{L})|(?<!\p{L})(?<!(?:to|so|and|then|please|you|will|can|must|should|\p{L}['’]ll)\s+)save(?!\s+for)(?!\p{L})|${EN_EXCEPTIVE.source}`, 'giu')
+const EN_TAIL_CLAUSE_CAPABLE = /^(?:but|except|besides|save|only)$/iu
 const EN_TAIL_NOUN = String.raw`items?|files?|documents?|contents?|objects?|data|photos|folders|apps|ones`
-const EN_TAIL_OPENER = String.raw`the|those|these|all|any|each|some|an?|ones?|my|your|his|her|its|our|their|you|them|him|us|me|\p{N}+|${EN_TAIL_NOUN}`
+const EN_TAIL_OPENER = String.raw`the|those|these|all|any|each|some|an?|ones?|two|three|four|five|ten|several|few|many|most|both|my|your|his|her|its|our|their|you|them|him|us|me|\p{N}+|${EN_TAIL_NOUN}`
 const EN_TAIL_FREE_RELATIVE = String.raw`whatever|whichever|what`
 const EN_TAIL_OPENS = new RegExp(String.raw`^\s*(?:${EN_TAIL_OPENER}|${EN_TAIL_FREE_RELATIVE})(?!\p{L})`, 'iu')
-const EN_TAIL_NP = new RegExp(String.raw`^\s*(?:${EN_TAIL_OPENER})(?!\p{L})(?:\s+(?:${EN_TAIL_NOUN}|already|currently|of\s+(?:${EN_TAIL_OPENER}))(?!\p{L}))*(?:\s+(?:in|from|inside|on)\s+(?:the|your)\s+(?:trash|bin|folder)(?!\p{L}))?\s*$`, 'iu')
-const EN_TAIL_STOP = new RegExp(String.raw`(?<!\p{L})(?:that|it|when|if|as|where|so)(?!\p{L})|(?<!\p{L})this(?!\p{L})(?!\s+(?:${EN_TAIL_NOUN}|one)(?!\p{L}))|(?<!\p{L})to(?!\p{L})(?!\s+(?:${EN_TAIL_OPENER}|${EN_TAIL_FREE_RELATIVE}|trash|bin)(?!\p{L}))`, 'iu')
-const EN_TAIL_PARTICIPLE = /(?<!\p{L})(?:deleted|erased|removed|destroyed|emptied)(?!\p{L})(?!\s+(?:to|into|in)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L}))/iu
+// Fold (dev1 (3) R1-R3): a trash place - 'in / of / from the Trash', or a relative or free relative that only places the item
+// there ('that are already in the Trash', 'what is in the Trash').
+const EN_TAIL_PLACE = String.raw`(?:in|from|inside|on|of|within)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L})`
+const EN_TAIL_PLACED = String.raw`(?:that|which)\s+(?:is|are)\s+(?:(?:already|currently|still|now)\s+)?(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L})`
+const EN_TAIL_NP = new RegExp(String.raw`^\s*(?:(?:${EN_TAIL_OPENER})(?!\p{L})(?:\s+(?:${EN_TAIL_NOUN}|already|currently|oldest|newest|latest|largest|last|first|remaining|of\s+(?:${EN_TAIL_OPENER}))(?!\p{L})|(?:\s+(?!(?:trash|bin|will|can|is|are|stay|stays|remain|remains|keep|keeps|get|gets)(?!\p{L}))\p{L}+(?<![^s]s)(?<!ed)){1,2}\s+(?:${EN_TAIL_NOUN})(?!\p{L}))*(?:\s+(?:${EN_TAIL_PLACE}|(?:in|from|inside|on)\s+(?:the|your)\s+folder(?!\p{L})|${EN_TAIL_PLACED}))?|(?:${EN_TAIL_FREE_RELATIVE})\s+(?:is|are)\s+(?:(?:already|currently|still|now)\s+)?(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L}))\s*$`, 'iu')
+const EN_TAIL_STOP = new RegExp(String.raw`(?<!\p{L})that(?!\p{L})(?!\s+(?:is|are)\s+(?:(?:already|currently|still|now)\s+)?(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L}))|(?<!\p{L})(?:it|when|if|as|where|so)(?!\p{L})|(?<!\p{L})this(?!\p{L})(?!\s+(?:${EN_TAIL_NOUN}|one)(?!\p{L}))|(?<!\p{L})to(?!\p{L})(?!\s+(?:${EN_TAIL_OPENER}|${EN_TAIL_FREE_RELATIVE}|trash|bin)(?!\p{L}))`, 'iu')
+const EN_TAIL_PARTICIPLE = /(?<!\p{L})(?:deleted|erased|removed|destroyed|emptied)(?!\p{L})(?!\s+(?:to|into|in)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L}))(?![^,;.]*?(?<!\p{L})ago(?!\p{L}))/iu
 const enTailTwin = (segment) => segment.replace(/(?<!\p{L})won['’]t(?!\p{L})/giu, 'will').replace(/(?<!\p{L})can['’]t(?!\p{L})/giu, 'can')
   .replace(/(?<!\p{L})shan['’]t(?!\p{L})/giu, 'shall').replace(/(?<=\p{L})n['’]t(?!\p{L})/giu, '')
   .replace(/(?<!\p{L})(?:none|neither|no\s+one|nobody|not\s+one|not\s+a\s+single|nothing|not|never|no)(?!\p{L})/giu, ' ')
 // fr: the CU-906 exceptives; openers ('ce' before a word, ce que / ce qui, tout ce que / tout ce qui); the stop words; the
 // participles (C1 + -é / -u / -it); the restrictive ne / n' ... que.
-const FR_TAIL_MARKER = new RegExp(String.raw`(?<!\p{L})(?:sauf|excepté|exceptée|exceptés|exceptées|hormis|(?:mis\s+)?à\s+part|outre)(?!\p{L})|(?<!\p{L})autres?\s+qu(?:e(?!\p{L})|['’](?=\p{L}))|(?<!\p{L})(?:à\s+l['’]exception|en\s+dehors)\s+(?:de(?!\p{L})|d['’](?=\p{L})|(?=d(?:es|u)(?!\p{L})))`, 'giu')
+// Fold (res (2)(c)): + à l'exclusion de, exception faite de, à la seule exception de and 'si ce n'est' (not 'si ce n'est pas / que').
+const FR_TAIL_MARKER = new RegExp(String.raw`(?<=,\s*)(?:seulement|uniquement)(?!\p{L})|(?<!\p{L})(?:sauf|excepté|exceptée|exceptés|exceptées|hormis|(?:mis\s+)?à\s+part|outre)(?!\p{L})|(?<!\p{L})autres?\s+qu(?:e(?!\p{L})|['’](?=\p{L}))|(?<!\p{L})si\s+ce\s+n['’]\s*est(?!\s+(?:(?:pas|que|plus|jamais)(?!\p{L})|qu['’]))(?!\p{L})|(?<!\p{L})(?:à\s+l['’]exception|à\s+la\s+seule\s+exception|à\s+l['’]exclusion|exception\s+faite|en\s+dehors)\s+(?:de(?!\p{L})|d['’](?=\p{L})|(?=d(?:es|u)(?!\p{L})))`, 'giu')
 const FR_TAIL_NOUN = String.raw`fichiers?|photos?|documents?|éléments?|dossiers?|apps?`
-const FR_TAIL_OPENS = new RegExp(String.raw`^\s*(?:(?:le|la|les|un|une|des|du|ces|cet|cette|celui|celle|celles|ceux|tous|toutes|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|vous|toi|moi|lui|eux|elle|elles|nous|(?:tout\s+)?ce\s+(?:que|qui)|\p{N}+|${FR_TAIL_NOUN})(?!\p{L})|(?:l|d|(?:tout\s+)?ce\s+qu)['’](?=\p{L})|ce(?=\s+\p{L}))`, 'iu')
-const FR_TAIL_STOP = /(?<!\p{L})(?:si|quand|lorsque|pour|cela|ça|ceci)(?!\p{L})|(?<!\p{L})(?:lorsqu['’]|s['’](?=ils?(?!\p{L})))/iu
-const FR_TAIL_PARTICIPLE = new RegExp(String.raw`(?<!\p{L})${TAIL_COVERED_AHEAD}\p{L}*(?:é|u|it)(?:es?|s)?(?!\p{L})(?!\s+(?:dans|à|vers)\s+(?:la|ta|votre)\s+corbeille(?!\p{L}))`, 'iu')
-const FR_TAIL_RESTRICTIVE = new RegExp(String.raw`(?<!\p{L})(?:ne\s+|n['’]\s*)(?:(?:sera|seront|va|vont|est|sont)\s+)?${TAIL_COVERED_AHEAD}\p{L}+(?:\s+(?:définitivement|automatiquement|aussi|déjà|encore|immédiatement|jamais|plus|pour\s+le\s+moment|pour\s+l['’]instant))*\s+qu(?:e(?!\p{L})|['’](?=\p{L}))`, 'giu')
-const frTailTwin = (segment) => segment.replace(/(?<!\p{L})(?:ne|pas|jamais|plus|aucun|aucune|aucuns|aucunes|personne)(?!\p{L})|(?<!\p{L})n['’](?=\p{L})/giu, ' ')
+const FR_TAIL_OPENS = new RegExp(String.raw`^\s*(?:(?:le|la|les|un|une|des|du|ces|cet|cette|celui|celle|celles|ceux|tous|toutes|deux|trois|quatre|cinq|dix|quelques|plusieurs|certains|certaines|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|vous|toi|moi|lui|eux|elle|elles|nous|(?:tout\s+)?ce\s+(?:que|qui)|\p{N}+|${FR_TAIL_NOUN})(?!\p{L})|(?:l|d|(?:tout\s+)?ce\s+qu)['’](?=\p{L})|ce(?=\s+\p{L}))`, 'iu')
+const FR_TAIL_STOP = /(?<!\p{L})(?:si|quand|lorsque|pour|cela|ça|ceci)(?!\p{L})|(?<!(?<!\p{L})ce\s+)(?<!\p{L})(?:que(?!\p{L})|qu['’](?=\p{L}))|(?<!\p{L})(?:lorsqu['’]|s['’](?=ils?(?!\p{L})))/iu
+const FR_TAIL_PARTICIPLE = new RegExp(String.raw`(?<!\p{L})${TAIL_COVERED_AHEAD}\p{L}*(?:é|u|it)(?:es?|s)?(?!\p{L})(?!\s+(?:dans|à|vers)\s+(?:la|ta|votre)\s+corbeille(?!\p{L}))(?![^,;.]*?(?<!\p{L})(?:il\s+y\s+a|depuis)(?!\p{L}))`, 'iu')
+const FR_TAIL_RESTRICTIVE = new RegExp(String.raw`(?<!\p{L})(?:ne\s+|n['’]\s*)(?:(?:sera|seront|va|vont|est|sont)\s+)?(?:être\s+)?(?:(?:définitivement|automatiquement|déjà|aussi|encore|immédiatement)\s+)?${TAIL_COVERED_AHEAD}\p{L}+(?:\s+(?:définitivement|automatiquement|aussi|déjà|encore|immédiatement|jamais|plus|pour\s+le\s+moment|pour\s+l['’]instant))*\s+qu(?:e(?!\p{L})|['’](?=\p{L}))`, 'giu')
+// Fold (res (2)(a)): the twin reads the periphrastic future as main's pending future (va / vont être -> sera / seront) and masks
+// 'rien' with the other negators.
+const frTailTwin = (segment) => segment.replace(/(?<!\p{L})va\s+être(?!\p{L})/giu, 'sera').replace(/(?<!\p{L})vont\s+être(?!\p{L})/giu, 'seront')
+  .replace(/(?<!\p{L})(?:ne|pas|jamais|plus|aucun|aucune|aucuns|aucunes|personne|rien)(?!\p{L})|(?<!\p{L})n['’](?=\p{L})/giu, ' ')
 // it: the CU-906 exceptives and 'se non' (r1's opener list); openers (ciò che, tutto ciò che, tutto quello che, quanto ...); the
 // stop words ('se' unless 'se non' + a noun phrase; ciò, questo / questa alone); the participles (C1 + -at / -ss / -tt / -lt / -us
 // + o / i / a / e); the restrictive non ... (altro) che.
-const IT_TAIL_MARKER = new RegExp(String.raw`(?<!\p{L})(?:tranne|eccetto|salvo|fuorché|a\s+parte|se\s+non|oltre\s+a)(?!\p{L})|(?<!\p{L})oltre(?=\s+(?:al|allo|alla|ai|agli|alle)(?!\p{L})|\s+all['’])|(?<!\p{L})(?:all['’]infuori|ad?\s+eccezione)\s+(?:di(?!\p{L})|d['’](?=\p{L})|(?=de(?:l|llo|lla|i|gli|lle)(?!\p{L})|dell['’]))`, 'giu')
+// Fold (res (2)(b), (2)(c)): + eccezion fatta per, fatta eccezione per, (ad / con) esclusione di, escluso / -i / -a / -e,
+// eccettuato / -i / -a / -e, and 'altro che' after nient' / null' / niente / nulla (di).
+const IT_TAIL_MARKER = new RegExp(String.raw`(?<=,\s*)(?:solo|soltanto|solamente|unicamente)(?!\p{L})|(?<!\p{L})(?:tranne|eccetto|salvo|fuorché|a\s+parte|se\s+non|oltre\s+a|eccezion\s+fatta\s+per|fatta\s+eccezione\s+per|esclus[oiae]|eccettuat[oiae])(?!\p{L})|(?<=(?<!\p{L})(?:nient|null)['’]\s*|(?<!\p{L})(?:niente|nulla)\s+(?:d['’]\s*|di\s+)?)altro\s+che(?!\p{L})|(?<!\p{L})(?:ad?|con)\s+esclusione\s+(?:di(?!\p{L})|d['’](?=\p{L})|(?=de(?:l|llo|lla|i|gli|lle)(?!\p{L})|dell['’]))|(?<!\p{L})oltre(?=\s+(?:al|allo|alla|ai|agli|alle)(?!\p{L})|\s+all['’])|(?<!\p{L})(?:all['’]infuori|ad?\s+eccezione)\s+(?:di(?!\p{L})|d['’](?=\p{L})|(?=de(?:l|llo|lla|i|gli|lle)(?!\p{L})|dell['’]))`, 'giu')
 const IT_TAIL_SE_NON = /^se\s+non$/iu
 const IT_TAIL_NOUN = String.raw`file|foto|document[oi]|element[oi]|cartell[ae]|app`
-const IT_TAIL_OPENS = new RegExp(String.raw`^\s*(?:(?:il|lo|la|i|gli|le|un|uno|una|quel|quell[oaie]|quest[oaie]|tutti|tutte|mio|mia|miei|mie|tuo|tua|tuoi|tue|suo|sua|suoi|sue|nostr[oaie]|vostr[oaie]|loro|al|allo|alla|ai|agli|alle|del|dello|della|dei|degli|delle|te|tu|voi|lui|lei|me|noi|quello\s+che|quel\s+che|(?:tutto\s+)?ciò\s+che|tutto\s+quello\s+che|quanto|\p{N}+|${IT_TAIL_NOUN})(?!\p{L})|(?:l|un|quell|quest|all|dell)['’](?=\p{L}))`, 'iu')
-const IT_SE_NON_OPENER = String.raw`(?:il|i|gli|un|uno|una|quel|quell[oaie]|quest[oaie]|tu|te|voi|${IT_TAIL_NOUN})(?!\p{L})|(?:l|un|quell|quest)['’](?=\p{L})`
+const IT_TAIL_OPENS = new RegExp(String.raw`^\s*(?:(?:il|lo|la|i|gli|le|un|uno|una|due|tre|quattro|cinque|dieci|alcuni|alcune|diversi|diverse|molti|molte|quel|quell[oaie]|quest[oaie]|tutti|tutte|mio|mia|miei|mie|tuo|tua|tuoi|tue|suo|sua|suoi|sue|nostr[oaie]|vostr[oaie]|loro|al|allo|alla|ai|agli|alle|del|dello|della|dei|degli|delle|te|tu|voi|lui|lei|me|noi|quello\s+che|quel\s+che|(?:tutto\s+)?ciò\s+che|tutto\s+quello\s+che|quanto|\p{N}+|${IT_TAIL_NOUN})(?!\p{L})|(?:l|un|quell|quest|all|dell)['’](?=\p{L}))`, 'iu')
+const IT_SE_NON_OPENER = String.raw`(?:il|i|gli|un|uno|una|quel|quell[oaie]|quest[oaie]|tu|te|voi|${IT_TAIL_NOUN})(?!\p{L})|(?:le|la|lo)\s+(?=(?:${IT_TAIL_NOUN}|più)(?!\p{L}))|(?:l|un|quell|quest)['’](?=\p{L})`
 const IT_SE_NON_OPENS = new RegExp(String.raw`^\s*(?:${IT_SE_NON_OPENER})`, 'iu')
-const IT_TAIL_STOP = new RegExp(String.raw`(?<!\p{L})(?:quando|per)(?!\p{L})|(?<!\p{L})se(?!\p{L})(?!\s+non\s+(?:${IT_SE_NON_OPENER}))|(?<!\p{L})ciò(?!\p{L})(?!\s+che(?!\p{L}))|(?<!\p{L})quest[oa](?!\p{L})(?!\s+(?:${IT_TAIL_NOUN})(?!\p{L}))`, 'iu')
-const IT_TAIL_PARTICIPLE = new RegExp(String.raw`(?<!\p{L})${TAIL_COVERED_AHEAD}\p{L}*(?:at|ss|tt|lt|us)[oiae](?!\p{L})(?!\s+(?:nel|al|in)\s+cestino(?!\p{L}))`, 'iu')
-const IT_TAIL_RESTRICTIVE = new RegExp(String.raw`(?<!\p{L})non\s+(?:(?:sarà|saranno|verrà|verranno|sta|stanno|è|sono)\s+)?${TAIL_COVERED_AHEAD}\p{L}+(?:\s+(?:definitivamente|permanentemente|automaticamente|anche|già|ancora|subito|immediatamente|per\s+ora|per\s+il\s+momento))*\s+(?:altro\s+)?che(?!\p{L})`, 'giu')
+const IT_TAIL_STOP = new RegExp(String.raw`(?<!\p{L})(?:quando|per)(?!\p{L})|(?<!(?<!\p{L})(?:quello|quel|ciò|quanto)\s+)(?<!\p{L})che(?!\p{L})|(?<!\p{L})se(?!\p{L})(?!\s+non\s+(?:${IT_SE_NON_OPENER}))|(?<!\p{L})ciò(?!\p{L})(?!\s+che(?!\p{L}))|(?<!\p{L})quest[oa](?!\p{L})(?!\s+(?:${IT_TAIL_NOUN})(?!\p{L}))`, 'iu')
+const IT_TAIL_PARTICIPLE = new RegExp(String.raw`(?<!\p{L})${TAIL_COVERED_AHEAD}\p{L}*(?:at|ss|tt|lt|us)[oiae](?!\p{L})(?!\s+(?:nel|al|in)\s+cestino(?!\p{L}))(?![^,;.]*?(?<!\p{L})fa(?!\p{L}))`, 'iu')
+const IT_TAIL_RESTRICTIVE = new RegExp(String.raw`(?<!\p{L})non\s+(?:(?:sarà|saranno|verrà|verranno|sta|stanno|è|sono)\s+)?(?:(?:definitivamente|permanentemente|automaticamente|già|anche|ancora|subito|immediatamente)\s+)?${TAIL_COVERED_AHEAD}\p{L}+(?:\s+(?:definitivamente|permanentemente|automaticamente|anche|già|ancora|subito|immediatamente|per\s+ora|per\s+il\s+momento))*\s+(?:altro\s+)?che(?!\p{L})`, 'giu')
 const IT_TAIL_SE_NON_TWIN = new RegExp(String.raw`(?<!\p{L})se\s+non(?=\s+(?:${IT_SE_NON_OPENER}))`, 'giu')
+// Fold (res (2)(a), (2)(b)): the twin reads sarà / saranno as main's pending verrà / verranno and masks nulla / niente / nient'.
 const itTailTwin = (segment) => segment.replace(IT_TAIL_SE_NON_TWIN, 'tranne')
-  .replace(/(?<!\p{L})(?:non|mai|nessun[oa]?|(?:neanche|nemmeno|neppure)\s+un[oa]?)(?!\p{L})|(?<!\p{L})(?:nessun|(?:neanche|nemmeno|neppure)\s+un)['’](?=\p{L})/giu, ' ')
-// Trash content in a complement (tailCounted): an item noun of the closed list anywhere, or at its start a pronoun or free-relative
-// opener of the table's opener row (its pronoun forms; determiners, possessives and numerals left out); TRASH_NOUN is the locative.
-const EN_TAIL_CONTENT = new RegExp(String.raw`(?<!\p{L})(?:${EN_TAIL_NOUN})(?!\p{L})|^\s*(?:those|these|all|any|each|some|ones?|you|them|him|us|me|${EN_TAIL_FREE_RELATIVE})(?!\p{L})`, 'iu')
-const FR_TAIL_CONTENT = new RegExp(String.raw`(?<!\p{L})(?:${FR_TAIL_NOUN})(?!\p{L})|^\s*(?:(?:celui|celle|celles|ceux|tous|toutes|vous|toi|moi|lui|eux|elle|elles|nous|(?:tout\s+)?ce\s+(?:que|qui))(?!\p{L})|(?:tout\s+)?ce\s+qu['’](?=\p{L}))`, 'iu')
-const IT_TAIL_CONTENT = new RegExp(String.raw`(?<!\p{L})(?:${IT_TAIL_NOUN})(?!\p{L})|^\s*(?:quell[oaie]|quest[oaie]|tutti|tutte|te|tu|voi|lui|lei|loro|me|noi|quel\s+che|(?:tutto\s+)?ciò\s+che|tutto\s+quello\s+che|quanto)(?!\p{L})`, 'iu')
+  .replace(/(?<!\p{L})sarà(?!\p{L})/giu, 'verrà').replace(/(?<!\p{L})saranno(?!\p{L})/giu, 'verranno')
+  .replace(/(?<!\p{L})(?:non|mai|nulla|niente|nessun[oa]?|(?:neanche|nemmeno|neppure)\s+un[oa]?)(?!\p{L})|(?<!\p{L})(?:nessun|nient|(?:neanche|nemmeno|neppure)\s+un)['’](?=\p{L})/giu, ' ')
+// Fold (one class: the excepted item is Trash content BY PLACE - res (1)(a), dev1 N5, ver (2), dev1 R5): a counted complement names
+// the Trash itself (TRASH_NOUN: 'those in the Trash', 'le contenu de la corbeille'), or names no other place and stands in a
+// clause that does ('Le foto del cestino non verranno eliminate, tranne le più vecchie.'; 'Nobody will delete the items in the
+// Trash except you.'). otherPlace: a locative, or a genitive to a noun outside the item list ('one line of the log file').
+const EN_TAIL_OTHER_PLACE = new RegExp(String.raw`(?<!\p{L})(?:in|from|inside|on|within|at|under|into)\s+\p{L}|(?<!\p{L})of\s+(?:the|your|my|a|an|this|that)\s+(?!(?:${EN_TAIL_NOUN})(?!\p{L}))\p{L}`, 'iu')
+const FR_TAIL_OTHER_PLACE = new RegExp(String.raw`(?<!\p{L})(?:dans|sur|sous|depuis|chez|vers)\s+\p{L}|(?<!\p{L})(?:de|du|des)\s+(?:(?:la|le|les|mon|ma|mes|ton|ta|tes|votre|vos|ce|cette)\s+|l['’]\s*)?(?!(?:${FR_TAIL_NOUN}|eux|elles|ceux|celles)(?!\p{L}))\p{L}|(?<!\p{L})d['’]\s*(?!(?:${FR_TAIL_NOUN})(?!\p{L}))\p{L}`, 'iu')
+const IT_TAIL_OTHER_PLACE = new RegExp(String.raw`(?<!\p{L})(?:in|nel|nella|nello|nei|negli|nelle|sul|sulla|sui|dal|dalla|dai|dagli|dalle|su|da)\s+\p{L}|(?<!\p{L})(?:di|del|della|dello|dei|degli|delle)\s+(?!(?:${IT_TAIL_NOUN}|loro|essi|esse)(?!\p{L}))\p{L}|(?<!\p{L})dell['’]\s*\p{L}`, 'iu')
+// Fold (one class: the tail stands in the negated delete's own clause - dev1 N4): a clause break is a sentence end, a subordinator
+// or relative, or a coordinator before a new subject; between the delete verb and a following marker no finite verb either.
+const EN_TAIL_BREAK = /[.!?:]|\s[-–—]\s|(?<!\p{L})(?:because|if|when|whenever|unless|until|till|once|while|whereas|although|though|since|which|who|whom|whose|where|that)(?!\p{L})|(?<!\p{L})(?:and|or|but|so|nor|yet)(?=\s+(?:nobody|no\s+one|nothing|none|no|you|we|they|it|he|she|i|the|this|these|those|your|my|our|their|its|every|everything|all|some|a|an)(?!\p{L}))/iu
+const EN_TAIL_FINITE = /(?<!\p{L})(?:will|would|can|could|may|might|must|shall|should|is|are|was|were|do|does|did|has|have|had|cannot)(?!\p{L})|n['’]t(?!\p{L})|['’]ll(?!\p{L})/iu
+const FR_TAIL_BREAK = /[.!?:]|\s[-–—]\s|(?<!\p{L})(?:parce\s+que|puisque|quand|lorsque|si|tant\s+que|jusqu['’]à\s+ce\s+que|avant\s+que|bien\s+que|qui|dont|où)(?!\p{L})|(?<!\p{L})(?:lorsqu|puisqu|parce\s+qu)['’]|(?<!\p{L})(?:et|ou|mais|donc|car)(?=\s+(?:(?:personne|rien|aucun|aucune|vous|nous|on|il|elle|ils|elles|je|tu|le|la|les|ce|cette|ces|un|une|des|mon|ma|mes|votre|vos)(?!\p{L})|l['’]))/iu
+const FR_TAIL_FINITE = /(?<!\p{L})(?:ne|est|sont|sera|seront|va|vont|peut|peuvent|pourra|pourront|a|ont)(?!\p{L})|(?<!\p{L})n['’]/iu
+const IT_TAIL_BREAK = /[.!?:]|\s[-–—]\s|(?<!\p{L})(?:perché|poiché|quando|finché|mentre|sebbene|benché|prima\s+che|che|cui|dove)(?!\p{L})|(?<!\p{L})se(?!\s+non)(?!\p{L})|(?<!\p{L})(?:e|ed|o|ma|però|quindi)(?=\s+(?:(?:nessuno|niente|nulla|tu|voi|noi|lui|lei|loro|il|lo|la|i|gli|le|un|uno|una|questo|questa|quel|quella|mio|tuo|suo)(?!\p{L})|l['’]))/iu
+const IT_TAIL_FINITE = /(?<!\p{L})(?:non|è|sono|sarà|saranno|verrà|verranno|può|possono|potrà|potranno|ha|hanno)(?!\p{L})/iu
+// A frame between the verb and its tail ('until you confirm, except ...') is no clause of its own.
+const EN_TAIL_FRAME = /^\s*,?\s*(?:until|till|before|without|unless)(?!\p{L})[^,]*,\s*$/iu
+const FR_TAIL_FRAME = /^\s*,?\s*(?:sans|avant|jusqu['’]à|tant\s+que|à\s+moins)(?!\p{L})[^,]*,\s*$/iu
+const IT_TAIL_FRAME = /^\s*,?\s*(?:finché|prima|senza|a\s+meno)(?!\p{L})[^,]*,\s*$/iu
+// Fold (res (2)(b)): before its verb a tail's complement ends where the verb group starts ('Rien d'autre que les 17 éléments de la
+// corbeille ne sera effacé.'), so the verb itself is no participle of the complement.
+const EN_TAIL_GROUP = /(?<!\p{L})(?:will|won['’]t|shall|can|cannot|can['’]t|could|would|may|might|must|is|are|isn['’]t|aren['’]t|gets?|be|being|been)(?!\p{L})|['’]ll(?!\p{L})/iu
+const FR_TAIL_GROUP = /(?<!\p{L})(?:ne|sera|seront|va|vont|est|sont|pourra|pourront|peut|peuvent)(?!\p{L})|(?<!\p{L})n['’]/iu
+const IT_TAIL_GROUP = /(?<!\p{L})(?:non|verrà|verranno|sarà|saranno|viene|vengono|è|sono|sta|stanno|potrà|potranno|può|possono)(?!\p{L})/iu
+// Fold (res (1)(b)): after a comma-closed complement every further comma chunk of the sentence opens with a closed opener (a
+// coordinator, relative, subordinator, preposition, determiner, subject pronoun, adverb or numeral); a chunk that opens otherwise
+// is the noun phrase's own predicate ('but the items in the Trash, as before, stay there for 30 days.') and the tail does not count.
+const EN_TAIL_CHUNK = /^\s*(?:(?:and|or|but|then|so|which|who|whose|that|where|as|when|if|once|after|before|while|since|until|unless|because|although|though|in|on|at|for|from|with|without|by|of|to|into|within|the|a|an|this|these|those|you|we|they|it|he|she|i|please|too|again|now|today|forever|right|however|\p{L}+ly|\p{N}+)(?!\p{L})|$)/iu
+const FR_TAIL_CHUNK = /^\s*(?:(?:et|ou|mais|puis|donc|qui|que|dont|où|lequel|laquelle|lesquels|lesquelles|comme|quand|si|lorsque|après|avant|depuis|dès|parce|puisque|dans|à|au|aux|en|pour|avec|sans|par|de|du|des|sur|le|la|les|un|une|ce|cette|ces|vous|nous|ils|elles|il|elle|on|je|tu|toutefois|cependant|maintenant|encore|aussi|\p{L}+ment|\p{N}+)(?!\p{L})|(?:l|d|qu|s|j|lorsqu|puisqu|aujourd)['’]|$)/iu
+const IT_TAIL_CHUNK = /^\s*(?:(?:e|ed|o|ma|poi|quindi|che|cui|dove|come|quando|se|dopo|prima|mentre|finché|perché|poiché|sebbene|anche|in|a|al|allo|alla|ai|agli|alle|per|con|senza|da|dal|di|del|della|su|sul|nel|nella|il|lo|la|i|gli|le|un|uno|una|questo|questa|quel|quella|tu|voi|noi|lui|lei|loro|io|oggi|ora|ancora|però|tuttavia|\p{L}+mente|\p{N}+)(?!\p{L})|(?:l|un|all|dell|nell|sull|dall|c)['’]|$)/iu
 const EXCEPTIVE_TAIL_LANGS = [
-  { marker: EN_TAIL_MARKER, opens: (marker) => (EN_TAIL_CLAUSE_CAPABLE.test(marker) ? EN_TAIL_NP : EN_TAIL_OPENS), postVerbal: /^but$/iu, restrictive: null, stop: EN_TAIL_STOP, participle: EN_TAIL_PARTICIPLE, content: EN_TAIL_CONTENT, twin: enTailTwin },
-  { marker: FR_TAIL_MARKER, opens: () => FR_TAIL_OPENS, postVerbal: null, restrictive: FR_TAIL_RESTRICTIVE, stop: FR_TAIL_STOP, participle: FR_TAIL_PARTICIPLE, content: FR_TAIL_CONTENT, twin: frTailTwin },
-  { marker: IT_TAIL_MARKER, opens: (marker) => (IT_TAIL_SE_NON.test(marker) ? IT_SE_NON_OPENS : IT_TAIL_OPENS), postVerbal: null, restrictive: IT_TAIL_RESTRICTIVE, stop: IT_TAIL_STOP, participle: IT_TAIL_PARTICIPLE, content: IT_TAIL_CONTENT, twin: itTailTwin },
+  { marker: EN_TAIL_MARKER, opens: (marker) => (EN_TAIL_CLAUSE_CAPABLE.test(marker) ? EN_TAIL_NP : EN_TAIL_OPENS), postVerbal: /^(?:but|only)$/iu, restrictive: null, stop: EN_TAIL_STOP, participle: EN_TAIL_PARTICIPLE, otherPlace: EN_TAIL_OTHER_PLACE, brk: EN_TAIL_BREAK, finite: EN_TAIL_FINITE, frame: EN_TAIL_FRAME, group: EN_TAIL_GROUP, chunk: EN_TAIL_CHUNK, twin: enTailTwin },
+  { marker: FR_TAIL_MARKER, opens: () => FR_TAIL_OPENS, postVerbal: /^(?:seulement|uniquement)$/iu, restrictive: FR_TAIL_RESTRICTIVE, stop: FR_TAIL_STOP, participle: FR_TAIL_PARTICIPLE, otherPlace: FR_TAIL_OTHER_PLACE, brk: FR_TAIL_BREAK, finite: FR_TAIL_FINITE, frame: FR_TAIL_FRAME, group: FR_TAIL_GROUP, chunk: FR_TAIL_CHUNK, twin: frTailTwin },
+  { marker: IT_TAIL_MARKER, opens: (marker) => (IT_TAIL_SE_NON.test(marker) ? IT_SE_NON_OPENS : IT_TAIL_OPENS), postVerbal: /^(?:solo|soltanto|solamente|unicamente)$/iu, restrictive: IT_TAIL_RESTRICTIVE, stop: IT_TAIL_STOP, participle: IT_TAIL_PARTICIPLE, otherPlace: IT_TAIL_OTHER_PLACE, brk: IT_TAIL_BREAK, finite: IT_TAIL_FINITE, frame: IT_TAIL_FRAME, group: IT_TAIL_GROUP, chunk: IT_TAIL_CHUNK, twin: itTailTwin },
 ]
-// A tail's complement runs from its marker to the next comma, ';' or the end; it counts with no stop word in it and no perfective
-// covered participle lacking a trash locative right after it.
-// pre-review fix (cu-verifier's p2-p4, cu-coordinator 21:38Z): the excepted item must be Trash content - an item noun, a counted
-// pronoun opener or a trash locative.
+// A tail's complement runs from its marker to the next comma, ';' or sentence end (before its verb: to the verb group); it counts
+// with no stop word in it, no perfective covered participle lacking a trash locative right after it, and Trash content by place.
+const TAIL_VERB_ALL = [new RegExp(EXCEPTIVE_COVERED_VERB.source, 'giu'), TRASH_DELETE_VERB_ALL, TRASH_ACTIVE_FUTURE_ALL]
 const tailComplement = (segment, from) => segment.slice(from).split(/[,;.!?]/u)[0]
-const tailCounted = (complement, lang) => !lang.stop.test(complement) && !lang.participle.test(complement) && (lang.content.test(complement) || TRASH_NOUN.test(complement))
+// One parenthetical right after the marker ('except, of course, the items in the Trash') is skipped when it opens as an aside.
+const tailFrom = (segment, from, lang) => {
+  const aside = /^\s*,([^,;.!?]*),/u.exec(segment.slice(from))
+  return aside !== null && lang.chunk.test(aside[1]) ? from + aside[0].length : from
+}
+// A proper-noun agent as the whole complement ('Nobody will delete the files in the Trash except Finder.'); case-sensitive.
+const TAIL_PROPER = /^\s*\p{Lu}\p{L}*(?:\s+\p{Lu}\p{L}*)?\s*$/u
+// The start of the clause that holds position `at`: the end of the last clause break before it.
+const tailClauseStart = (segment, at, lang) => {
+  let start = 0
+  for (const brk of segment.slice(0, at).matchAll(new RegExp(lang.brk.source, 'giu'))) start = brk.index + brk[0].length
+  return start
+}
+// The participle stop holds in both readings; a trash locative right after the participle, or a time-ago phrase ('tranne quelle
+// cancellate più di 30 giorni fa'), lifts it.
+const tailCounted = (complement, lang, clause) => !lang.stop.test(complement) && !lang.participle.test(complement) &&
+  (TRASH_NOUN.test(complement) || (!lang.otherPlace.test(complement) && TRASH_NOUN.test(clause)))
+// res (1)(b): the comma chunks after the complement, to the sentence end, open with closed openers only.
+const tailEndsClause = (segment, end, lang) => segment.slice(end).split(/[.!?]/u)[0].split(',').slice(1).every((chunk) => lang.chunk.test(chunk))
+// The counted tail's own clause (from its clause start to the end of its complement, or of the verb's clause), or null.
+function exceptiveTailClause(segment, verbs, lang) {
+  for (const marker of segment.matchAll(lang.marker)) {
+    const from = tailFrom(segment, marker.index + marker[0].length, lang)
+    const opens = (complement) => lang.opens(marker[0]).test(complement) || TAIL_PROPER.test(complement)
+    const before = verbs.filter((verb) => verb.end <= marker.index).at(-1)
+    if (before !== undefined) {
+      // After its verb: no clause break and no finite verb between them.
+      const bridge = segment.slice(before.end, marker.index).replace(lang.frame, ' ')
+      if (lang.brk.test(bridge) || lang.finite.test(bridge)) continue
+      const complement = tailComplement(segment, from)
+      if (!tailEndsClause(segment, from + complement.length, lang)) continue
+      const start = tailClauseStart(segment, before.at, lang)
+      if (opens(complement) && tailCounted(complement, lang, segment.slice(start, marker.index))) return segment.slice(start, from + complement.length)
+      continue
+    }
+    if (lang.postVerbal !== null && lang.postVerbal.test(marker[0])) continue
+    const after = verbs.find((verb) => verb.at >= from)
+    if (after === undefined) continue
+    // Before its verb: the complement ends at the verb group, and only the verb group or a comma stands between them.
+    let complement = tailComplement(segment.slice(0, after.at), from)
+    const group = complement.search(lang.group)
+    if (group >= 0) complement = complement.slice(0, group)
+    if (lang.brk.test(segment.slice(from + complement.length, after.at))) continue
+    const start = tailClauseStart(segment, marker.index, lang)
+    const end = after.end + tailComplement(segment, after.end).length
+    if (opens(complement) && tailCounted(complement, lang, segment.slice(start, marker.index) + ' ' + segment.slice(after.at, end))) return segment.slice(start, end)
+  }
+  // ne ... que / non ... (altro) che: a noun-phrase complement (never 'qu'après votre confirmation', CU-941).
+  for (const match of lang.restrictive === null ? [] : segment.matchAll(lang.restrictive)) {
+    const end = match.index + match[0].length
+    const complement = tailComplement(segment, end)
+    const start = tailClauseStart(segment, match.index, lang)
+    if (lang.opens('').test(complement) && tailCounted(complement, lang, segment.slice(start, end))) return segment.slice(start, end + complement.length)
+  }
+  return null
+}
 function exceptiveTailAsks(text) {
   return text.split(';').map((segment) => segment.trim()).some((segment) => {
-    const verbAt = Math.min(...[EXCEPTIVE_COVERED_VERB, TRASH_DELETE_VERB, TRASH_ACTIVE_FUTURE].map((verb) => segment.search(verb)).filter((at) => at >= 0))
-    if (verbAt === Infinity) return false
+    const verbs = TAIL_VERB_ALL.flatMap((verb) => [...segment.matchAll(verb)]).map((m) => ({ at: m.index, end: m.index + m[0].length })).sort((a, b) => a.at - b.at)
+    if (verbs.length === 0) return false
     return EXCEPTIVE_TAIL_LANGS.some((lang) => {
-      const exceptive = [...segment.matchAll(lang.marker)].some((marker) => {
-        if (lang.postVerbal !== null && lang.postVerbal.test(marker[0]) && marker.index < verbAt) return false
-        const complement = tailComplement(segment, marker.index + marker[0].length)
-        return lang.opens(marker[0]).test(complement) && tailCounted(complement, lang)
-      })
-      const restrictive = lang.restrictive !== null && [...segment.matchAll(lang.restrictive)].some((match) => tailCounted(tailComplement(segment, match.index + match[0].length), lang))
-      if (!exceptive && !restrictive) return false
-      // The negator stands in the segment (its twin differs), and the twin asks as main reads it.
-      const twin = lang.twin(segment)
-      return twin !== segment && trashClauseAsks(twin.trim())
+      const clause = exceptiveTailClause(segment, verbs, lang)
+      if (clause === null) return false
+      // The negator stands in the tail's own clause (its twin differs), and that clause's twin asks as main reads it.
+      const twin = lang.twin(clause)
+      return twin !== clause && trashClauseAsks(twin.trim())
     })
   })
 }
