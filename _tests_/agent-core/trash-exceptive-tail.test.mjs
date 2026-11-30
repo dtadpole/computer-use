@@ -296,10 +296,15 @@ test('CU-935 fold part 2: the five named classes ask, with their twins', () => {
   ])
 })
 
+test("CU-935 rebuild: main asks 'unless you confirm' since #1707 (83b112469, the user's consent condition) - the rebuild keeps main's ask", () => {
+  asks([
+    E('Nothing will be deleted unless you confirm.'), // was a free twin before #1707; every act asking on main still asks
+  ])
+})
+
 test('CU-935 fold part 2: their free twins stay free', () => {
   free([
     E('The menu bar will not be removed, and nothing will be deleted.'), // 'bar' as a noun
-    E('Nothing will be deleted unless you confirm.'), // 'unless' with a condition, not a placement
     E('No files will be deleted, unless the Trash is full.'), // the Trash in the condition
     E('Nothing will be deleted, except the old screenshots stay in your Trash.'), // a clause after 'except'
     E('No photo will be erased, except the shots you keep outside the Trash.'), // no trash place
@@ -427,6 +432,23 @@ test('CU-935 r1a T2 refinement: a negated copula or membership is a negated plac
     E('Nothing will be erased apart from files that are not part of the Trash.', 'eB2'), // are not part of
     F('Rien ne sera effacé, sauf ce qui ne fait pas partie de la corbeille.', 'fB2'), // ne fait pas partie de
     I('Non sarà rimosso nulla, tranne ciò che non fa parte del cestino.', 'iB2'), // non fa parte del
+  ])
+})
+
+// r1b controls (cu-researcher's TABLE CHANGE): the rebuild equals main on each - a control main asks still asks, one main frees stays
+// free. Each expectation is main's result BY READING, to be confirmed by the in-window probe (probe935rb.mjs, main column).
+const control = ([n, t, d, id]) => [n, t, d, `${id} (control: expectation = main's result by reading, to be confirmed by the in-window probe)`]
+test("CU-935 r1b controls: a control that asks on main still asks (eC1 - main's CU-790 removal-over-the-trash cell)", () => {
+  asks([
+    control(E('Nothing will be erased apart from files that are not from the Trash.', 'eC1')), // main: 'erased' ... 'from the Trash' within 40 characters, 'not' is no LOCALE_PASSIVE_NEGATION word
+  ])
+})
+
+test('CU-935 r1b controls: a control that main frees stays free (eC2, fC1, iC1 - copula / origin verb before the plain source)', () => {
+  free([
+    control(E('Nothing will be erased apart from files that were never part of the Trash.', 'eC2')), // membership, 'of'
+    control(F('Rien ne sera effacé, sauf ce qui ne vient pas de la corbeille.', 'fC1')), // origin venir de
+    control(I('Non sarà rimosso nulla, tranne ciò che non viene dal cestino.', 'iC1')), // origin venire da
   ])
 })
 

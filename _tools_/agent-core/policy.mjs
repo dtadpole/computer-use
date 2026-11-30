@@ -1828,17 +1828,25 @@ const IT_TAIL_NEGATED_EXIT = /(?<!\p{L})non\s+(?:è|sono|era|erano|sarà|saranno
 // not from the Trash', 'ce qui ne fait pas partie de la corbeille', 'ciò che non è dal cestino'), so a negator there negates the
 // placing. Exit and restore / recover-from verbs keep their source reading (a participle stands between). The membership 'be part
 // (of)' is read as a copula too, though 'of' (en) and 'di' (it 'far parte di') are genitives that the locus never takes as a source.
-const EN_TAIL_COPULA = /(?<!\p{L})(?:be|is|are|was|were|been|being|isn['’]t|aren['’]t|wasn['’]t|weren['’]t)(?:\s+(?:not|never|no|longer|ever|originally|really|actually|even|always|necessarily|all|entirely))*(?:\s+part)?\s*$/iu
-const FR_TAIL_COPULA = /(?<!\p{L})(?:est|sont|était|étaient|sera|seront|serait|seraient|être|été|soit|soient|es|suis|sommes|êtes|(?:fai|fon|fer|fis|fit)\p{L}*(?:\s+(?:pas|jamais|plus|point|nullement|aucunement|guère|vraiment|toujours|forcément|même))*\s+partie)(?:\s+(?:pas|jamais|plus|point|nullement|aucunement|guère|vraiment|toujours|forcément|même|tous|toutes))*\s*$/iu
-const IT_TAIL_COPULA = /(?<!\p{L})(?:è|sono|era|erano|sarà|saranno|sarebbe|sarebbero|essere|stato|stata|stati|state|sia|siano|sei|siamo|siete|fosse|fossero|(?:fa|fanno|faceva|facevano|farà|faranno|fare|far|fatto)(?:\s+(?:mai|più|affatto|davvero|sempre|proprio|mica|neanche|nemmeno|neppure))*\s+parte)(?:\s+(?:mai|più|affatto|davvero|sempre|necessariamente|proprio|mica|neanche|nemmeno|neppure|per\s+niente))*\s*$/iu
+// r1b controls (cu-researcher's TABLE CHANGE; the rebuild equals main on each): the origin verbs come (from), venir / provenir (de),
+// venire / provenire (da) read origin like the copula ('files that do not come from the Trash', 'ce qui ne vient pas de la
+// corbeille', 'ciò che non viene dal cestino'), so the source reading adds no ask main lacks there. Copula, membership and origin
+// take only the plain source preposition (*_TAIL_PLAIN_SOURCE: from, de, da / dal / dallo); with out of / hors de / depuis / fuori
+// da the item is placed ('not out of the Trash' is in it, and 'come out of' is T2's exit verb), so the source reading holds.
+const EN_TAIL_COPULA = /(?<!\p{L})(?:be|is|are|was|were|been|being|isn['’]t|aren['’]t|wasn['’]t|weren['’]t|come|comes|came|coming)(?:\s+(?:not|never|no|longer|ever|originally|really|actually|even|always|necessarily|all|entirely|directly|straight))*(?:\s+part)?\s*$/iu
+const FR_TAIL_COPULA = /(?<!\p{L})(?:est|sont|était|étaient|sera|seront|serait|seraient|être|été|soit|soient|es|suis|sommes|êtes|(?:pro)?(?:vien(?:s|t|ne|nes|nent|dra|dront|drait|draient)?|ven(?:ir|ons|ez|ait|aient|ant|u|ue|us|ues))|(?:fai|fon|fer|fis|fit)\p{L}*(?:\s+(?:pas|jamais|plus|point|nullement|aucunement|guère|vraiment|toujours|forcément|même))*\s+partie)(?:\s+(?:pas|jamais|plus|point|nullement|aucunement|guère|vraiment|toujours|forcément|même|tous|toutes|directement))*\s*$/iu
+const IT_TAIL_COPULA = /(?<!\p{L})(?:è|sono|era|erano|sarà|saranno|sarebbe|sarebbero|essere|stato|stata|stati|state|sia|siano|sei|siamo|siete|fosse|fossero|(?:pro)?(?:viene|vieni|vengo|vengono|venga|vengano|veniamo|venite|veniva|venivano|venire|venuto|venuta|venuti|venute|veniente|venienti)|(?:fa|fanno|faceva|facevano|farà|faranno|fare|far|fatto)(?:\s+(?:mai|più|affatto|davvero|sempre|proprio|mica|neanche|nemmeno|neppure))*\s+parte)(?:\s+(?:mai|più|affatto|davvero|sempre|necessariamente|proprio|mica|neanche|nemmeno|neppure|per\s+niente|direttamente))*\s*$/iu
+const EN_TAIL_PLAIN_SOURCE = /^from$/iu
+const FR_TAIL_PLAIN_SOURCE = /^de$/iu
+const IT_TAIL_PLAIN_SOURCE = /^(?:da|dal|dallo)$/iu
 const IT_TAIL_SE_NON_PLACE = /(?<!\p{L})se\s+non(?=\s+(?:nello|nel|in|dentro|allo|al|sul)\s+(?:(?:il|lo|tuo|mio|nostro|vostro)\s+)?cestino(?!\p{L}))/giu
 const EXCEPTIVE_TAIL_LANGS = [
   { marker: EN_TAIL_MARKER, opens: (marker) => (/^unless$/iu.test(marker) ? EN_TAIL_UNLESS : EN_TAIL_CLAUSE_CAPABLE.test(marker) ? EN_TAIL_NP : EN_TAIL_OPENS), postVerbal: /^(?:but|only)$/iu, restrictive: null, stop: EN_TAIL_STOP, participle: EN_TAIL_PARTICIPLE, otherPlace: EN_TAIL_OTHER_PLACE, brk: EN_TAIL_BREAK, finite: EN_TAIL_FINITE, frame: EN_TAIL_FRAME, conj: EN_TAIL_CONJ, group: EN_TAIL_GROUP, chunk: EN_TAIL_CHUNK, twin: enTailTwin,
-    idiom: EN_TAIL_IDIOM, nonNegator: EN_TAIL_NON_NEGATOR, negator: EN_TAIL_NEGATOR, implicative: EN_TAIL_IMPLICATIVE, locus: EN_TAIL_LOCUS, bound: EN_TAIL_BOUND, placeChunk: EN_TAIL_PLACE_CHUNK, negatedExit: EN_TAIL_NEGATED_EXIT, copula: EN_TAIL_COPULA, stopView: (view) => view.replace(EN_TAIL_RELATIVE_THAT, ' ') },
+    idiom: EN_TAIL_IDIOM, nonNegator: EN_TAIL_NON_NEGATOR, negator: EN_TAIL_NEGATOR, implicative: EN_TAIL_IMPLICATIVE, locus: EN_TAIL_LOCUS, bound: EN_TAIL_BOUND, placeChunk: EN_TAIL_PLACE_CHUNK, negatedExit: EN_TAIL_NEGATED_EXIT, copula: EN_TAIL_COPULA, plainSource: EN_TAIL_PLAIN_SOURCE, stopView: (view) => view.replace(EN_TAIL_RELATIVE_THAT, ' ') },
   { marker: FR_TAIL_MARKER, opens: (marker) => (/^à\s+moins\s+qu/iu.test(marker) ? FR_TAIL_UNLESS : FR_TAIL_OPENS), postVerbal: /^(?:seulement|uniquement)$/iu, restrictive: FR_TAIL_RESTRICTIVE, stop: FR_TAIL_STOP, participle: FR_TAIL_PARTICIPLE, otherPlace: FR_TAIL_OTHER_PLACE, brk: FR_TAIL_BREAK, finite: FR_TAIL_FINITE, frame: FR_TAIL_FRAME, conj: FR_TAIL_CONJ, group: FR_TAIL_GROUP, chunk: FR_TAIL_CHUNK, twin: frTailTwin,
-    idiom: FR_TAIL_IDIOM, nonNegator: FR_TAIL_NON_NEGATOR, negator: FR_TAIL_NEGATOR, implicative: FR_TAIL_IMPLICATIVE, locus: FR_TAIL_LOCUS, bound: FR_TAIL_BOUND, placeChunk: FR_TAIL_PLACE_CHUNK, negatedExit: FR_TAIL_NEGATED_EXIT, copula: FR_TAIL_COPULA, stopView: (view) => view },
+    idiom: FR_TAIL_IDIOM, nonNegator: FR_TAIL_NON_NEGATOR, negator: FR_TAIL_NEGATOR, implicative: FR_TAIL_IMPLICATIVE, locus: FR_TAIL_LOCUS, bound: FR_TAIL_BOUND, placeChunk: FR_TAIL_PLACE_CHUNK, negatedExit: FR_TAIL_NEGATED_EXIT, copula: FR_TAIL_COPULA, plainSource: FR_TAIL_PLAIN_SOURCE, stopView: (view) => view },
   { marker: IT_TAIL_MARKER, opens: (marker) => (/^a\s+meno/iu.test(marker) ? IT_TAIL_UNLESS : IT_TAIL_SE_NON.test(marker) ? IT_SE_NON_OPENS : IT_TAIL_OPENS), postVerbal: /^(?:solo|soltanto|solamente|unicamente)$/iu, restrictive: IT_TAIL_RESTRICTIVE, stop: IT_TAIL_STOP, participle: IT_TAIL_PARTICIPLE, otherPlace: IT_TAIL_OTHER_PLACE, brk: IT_TAIL_BREAK, finite: IT_TAIL_FINITE, frame: IT_TAIL_FRAME, conj: IT_TAIL_CONJ, group: IT_TAIL_GROUP, chunk: IT_TAIL_CHUNK, twin: itTailTwin,
-    idiom: IT_TAIL_IDIOM, nonNegator: IT_TAIL_NON_NEGATOR, negator: IT_TAIL_NEGATOR, implicative: IT_TAIL_IMPLICATIVE, locus: IT_TAIL_LOCUS, bound: IT_TAIL_BOUND, placeChunk: IT_TAIL_PLACE_CHUNK, negatedExit: IT_TAIL_NEGATED_EXIT, copula: IT_TAIL_COPULA, stopView: (view) => view.replace(IT_TAIL_SE_NON_PLACE, ' ') },
+    idiom: IT_TAIL_IDIOM, nonNegator: IT_TAIL_NON_NEGATOR, negator: IT_TAIL_NEGATOR, implicative: IT_TAIL_IMPLICATIVE, locus: IT_TAIL_LOCUS, bound: IT_TAIL_BOUND, placeChunk: IT_TAIL_PLACE_CHUNK, negatedExit: IT_TAIL_NEGATED_EXIT, copula: IT_TAIL_COPULA, plainSource: IT_TAIL_PLAIN_SOURCE, stopView: (view) => view.replace(IT_TAIL_SE_NON_PLACE, ' ') },
 ]
 // A tail's complement runs from its marker to the next comma, ';' or sentence end (before its verb: to the verb group); it counts
 // with no stop word in it, no perfective covered participle lacking a trash locative right after it, and Trash content by place.
@@ -1882,8 +1890,10 @@ function negatedPlacing(view, lang) {
   const placing = v.slice(from, next < 0 ? v.length : end + next)
   if (!lang.negator.test(placing)) return false
   // T2: a negated exit from the Trash (its locative a source, or an exit verb on it) keeps the item there; a source preposition
-  // right after a copula or faire partie / far parte (*_TAIL_COPULA) reads origin or membership, so its negator stays a negated placing.
-  const source = locus !== null && locus.groups.source !== undefined && !(locus.groups.conn === undefined && lang.copula.test(v.slice(from, at)))
+  // right after a copula, faire partie / far parte or an origin verb (*_TAIL_COPULA; plain source preposition only) reads origin or
+  // membership, so its negator stays a negated placing.
+  const origin = locus !== null && locus.groups.conn === undefined && locus.groups.source !== undefined && lang.plainSource.test(locus.groups.source) && lang.copula.test(v.slice(from, at))
+  const source = locus !== null && locus.groups.source !== undefined && !origin
   if (source || (locus !== null && locus.groups.exit !== undefined)) return false
   // T2: a negator over a negative-implicative verb places the item.
   const implicative = lang.implicative.exec(placing)
