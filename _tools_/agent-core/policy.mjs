@@ -663,14 +663,41 @@ const PT_ONLY_CUT_WORD = /(?<!\p{L})(?:porém|contudo|no\s+entanto)$/iu
 const PT_ONLY_NEGATOR = trashWords(String.raw`não|nao|nem|tampouco|nenhum|nenhuma|nenhuns|nenhumas|ninguém|ninguem|(?:de|em|por)\s+(?:modo|maneira|forma|caso|hipótese|momento)\s+(?:algum|alguma)`)
 const ptClauseFixed = (cutWord, before) => PT_ONLY_CUT_WORD.test(cutWord) || PT_ONLY_NEGATOR.test(before)
 const TRASH_PT_ARM_NEGATOR = trashWords(String.raw`não|nao|nunca|jamais|nem|tampouco|nenhum|nenhuma|nenhuns|nenhumas|nada|ninguém|ninguem|(?:de|em|por)\s+(?:modo|maneira|forma|caso|hipótese|momento)\s+(?:algum|alguma)`)
+// CU-947 (table r1 + r1a, TABLE OK by cu-researcher 14:00Z 30 Nov): after a negated removal and an arm's contrast word, a clause whose
+// subject names the Trash content and whose verb group is only a remnant of that removal takes the removal affirmatively ('Your
+// albums will not be erased, but every item now waiting in the Trash will be.', '..., mais ceux de la corbeille le sont.', '..., ma
+// gli elementi del cestino sì.', '..., mas os arquivos da lixeira sim.'), so it asks. The remnant is closed per arm and ends the
+// clause: en will / would / is or are going to (+ be), or is / are, + too / as well; fr le / l' + sera / seront / serait / seraient /
+// est / sont, + bien; it sì / si, with invece; pt sim, + também. The arm's trigger and its own-negation check still hold (a remnant
+// negated again stays free), the negated verb before the cut must be a removal ('Your albums will not be shared, but the items in
+// the Trash will be.' stays free) and the clause's subject must hold a Trash noun ('but the rest will be' stays free). Adds asks only.
+// es, de / nl and the non-arm contrast words (whereas, alors que, mentre) are CU-962, CU-963 and CU-964.
+const TRASH_REMNANT_TAIL = {
+  en: /(?<!\p{L})(?:(?:will|would|(?:is|are)\s+going\s+to)(?:\s+be)?|is|are)(?:\s+(?:too|as\s+well))?$/iu,
+  fr: /(?<!\p{L})(?:le\s+|l['’]\s*)(?:sera|seront|serait|seraient|est|sont)(?:\s+bien)?$/iu,
+  it: /(?<!\p{L})(?:invece\s+)?(?:sì|si)(?:\s+invece)?$/iu,
+  pt: /(?<!\p{L})sim(?:\s+também)?$/iu,
+}
+const withRemnant = (arm, remnant) => ({ ...arm, remnant })
 const TRASH_CUT_ARMS = [
-  trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)),
+  withRemnant(trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en),
   trashCutArm('sondern', 'aber|doch|jedoch', trashWords(String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`)),
-  trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)),
-  trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed),
+  withRemnant(trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)), TRASH_REMNANT_TAIL.it),
+  withRemnant(trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed), TRASH_REMNANT_TAIL.pt),
   trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
-  trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)),
+  withRemnant(trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)), TRASH_REMNANT_TAIL.fr),
 ]
+// CU-947: the clause's first sentence ends in its arm's remnant, the words before the remnant hold a Trash noun, and a removal verb
+// before the cut follows a negator of the arm's language (its trigger).
+function trashRemnantAsks(clause, before, arm) {
+  if (!arm.remnant) return false
+  const head = clause.split(/[.!?…](?=\s|$)/u)[0].trim()
+  const tail = arm.remnant.exec(head)
+  if (tail === null) return false
+  const subject = head.slice(0, tail.index).trim()
+  if (subject === '' || !TRASH_NOUN.test(subject)) return false
+  return [...before.matchAll(TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
+}
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
 // as a sentence of its own unless it shares the sentence's negation.
 function trashArmAsks(text, arm) {
@@ -682,7 +709,8 @@ function trashArmAsks(text, arm) {
     let clause = text.slice(cut.index + cut[0].length, i + 1 < cuts.length ? cuts[i + 1].index : undefined).replace(/^[\s,;:]+/u, '').trim()
     // CU-929: a clause the arm fixes as Portuguese reads a bare 'no' as em + o in both readings below.
     if (arm.fixesLanguage !== null && arm.fixesLanguage(cut[0], text.slice(0, cut.index))) clause = clause.replace(PT_BARE_NO, '  ')
-    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && trashClauseAsks(clause)
+    // CU-947: a remnant clause asks as the negated removal before the cut would, positive.
+    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && (trashClauseAsks(clause) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
   })
 }
 // CU-805 (P1; the marker table cu-researcher OK'd on #1475, cu-coordinator 12:42Z): in ru / ja / zh / ko / tr a marker counts only
