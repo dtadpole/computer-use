@@ -688,14 +688,60 @@ const PT_ONLY_CUT_WORD = /(?<!\p{L})(?:porém|contudo|no\s+entanto)$/iu
 const PT_ONLY_NEGATOR = trashWords(String.raw`não|nao|nem|tampouco|nenhum|nenhuma|nenhuns|nenhumas|ninguém|ninguem|(?:de|em|por)\s+(?:modo|maneira|forma|caso|hipótese|momento)\s+(?:algum|alguma)`)
 const ptClauseFixed = (cutWord, before) => PT_ONLY_CUT_WORD.test(cutWord) || PT_ONLY_NEGATOR.test(before)
 const TRASH_PT_ARM_NEGATOR = trashWords(String.raw`não|nao|nunca|jamais|nem|tampouco|nenhum|nenhuma|nenhuns|nenhumas|nada|ninguém|ninguem|(?:de|em|por)\s+(?:modo|maneira|forma|caso|hipótese|momento)\s+(?:algum|alguma)`)
+// CU-947 (table r1 + r1a, TABLE OK by cu-researcher 14:00Z 30 Nov): after a negated removal and an arm's contrast word, a clause whose
+// subject names the Trash content and whose verb group is only a remnant of that removal takes the removal affirmatively ('Your
+// albums will not be erased, but every item now waiting in the Trash will be.', '..., mais ceux de la corbeille le sont.', '..., ma
+// gli elementi del cestino sì.', '..., mas os arquivos da lixeira sim.'), so it asks. The remnant ends the clause and is
+// a class per arm language (the #1705 fold, below). The arm's trigger and its own-negation check still hold (a remnant
+// negated again stays free), the negated verb before the cut must be a removal ('Your albums will not be shared, but the items in
+// the Trash will be.' stays free) and the clause's subject must hold a Trash noun ('but the rest will be' stays free). Adds asks only.
+// es, de / nl and the non-arm contrast words (whereas, alors que, mentre) are CU-962, CU-963 and CU-964.
+// #1705 fold (cu-developer-one's NOT OK at a25cb6ad9; ruling 17:14Z, table r2): the remnant is a class per arm language, not a
+// phrase list - the future, conditional or present auxiliary or copula (fr le / l', it lo / l' as its object clitic), or the
+// affirmative particle (en yes, fr oui / si, it sì / si, pt sim), either followed by an additive (en too / as well / also, fr aussi /
+// également, it anche / pure, pt também; a comma allowed), or the additive alone (en, fr, it, pt; the en twin by the policy owner's ack, table r2a).
+const remnantTail = (core, additive, alone) => new RegExp(String.raw`(?<!\p{L})(?:(?:${core})(?:\s*,?\s*(?:${additive}))?${alone ? `|(?:${additive})` : ''})$`, 'iu')
+const TRASH_REMNANT_TAIL = {
+  en: remnantTail(String.raw`(?:will|would|shall|(?:is|are)\s+going\s+to)(?:\s+be)?|is|are|yes`, String.raw`too|as\s+well|also`, true),
+  fr: remnantTail(String.raw`(?:(?:le\s+|l['’]\s*)(?:sera|seront|serait|seraient|est|sont)|oui|si)(?:\s+bien)?`, String.raw`aussi|également`, true),
+  it: remnantTail(String.raw`(?:invece\s+)?(?:(?:lo\s+|l['’]\s*)(?:sarà|saranno|sarebbe|sarebbero|è|sono)|sì|si)(?:\s+invece)?`, String.raw`anche|pure`, true),
+  pt: remnantTail(String.raw`será|serão|seria|seriam|é|são|(?:vai|vão|irá|irão)(?:\s+ser)?|sim`, String.raw`também`, true),
+}
+// #1705 cut (cu-researcher's NOT OK at the fold head 34f6668b2; ruling 18:31Z, D-122 (2)): the additive alone closes a remnant only
+// after a bare noun phrase - when no auxiliary or copula of the arm's language stands in the remnant, none may stand before it
+// either ('..., but the photos in the Trash will be restored too.' / '..., mas os da lixeira serão mantidos também.' stay free, as on
+// main).
+const TRASH_REMNANT_AUX = {
+  en: trashWords(String.raw`will|would|shall|is|are|was|were|be|been|being`),
+  fr: trashWords(String.raw`sera|seront|serait|seraient|est|sont|était|étaient|été|être`),
+  it: trashWords(String.raw`sarà|saranno|sarebbe|sarebbero|è|sono|stato|stata|stati|state|essere|verrà|verranno|viene|vengono`),
+  pt: trashWords(String.raw`será|serão|seria|seriam|é|são|foi|foram|ser|sido|vai|vão|irá|irão|está|estão`),
+}
+const withRemnant = (arm, remnant, aux) => ({ ...arm, remnant, remnantAux: aux })
 const TRASH_CUT_ARMS = [
-  trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)),
+  withRemnant(trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en, TRASH_REMNANT_AUX.en),
   trashCutArm('sondern', 'aber|doch|jedoch', trashWords(String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`)),
-  trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)),
-  trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed),
+  withRemnant(trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)), TRASH_REMNANT_TAIL.it, TRASH_REMNANT_AUX.it),
+  withRemnant(trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed), TRASH_REMNANT_TAIL.pt, TRASH_REMNANT_AUX.pt),
   trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
-  trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)),
+  withRemnant(trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)), TRASH_REMNANT_TAIL.fr, TRASH_REMNANT_AUX.fr),
 ]
+// CU-947: the clause's first sentence ends in its arm's remnant, the words before the remnant hold a Trash noun, and a removal verb
+// before the cut follows a negator of the arm's language (its trigger).
+function trashRemnantAsks(clause, before, arm) {
+  if (!arm.remnant) return false
+  const head = clause.split(/[.!?…](?=\s|$)/u)[0].trim()
+  const tail = arm.remnant.exec(head)
+  if (tail === null) return false
+  const subject = head.slice(0, tail.index).replace(/[\s,;:]+$/u, '').trim()
+  const noun = TRASH_NOUN.exec(subject)
+  // #1705 fold: a comma, semicolon or colon before the Trash noun starts another clause ('..., but archived, and the items in the
+  // Trash will be too.' - the remnant there takes the non-removal verb), so the clause stays free.
+  if (subject === '' || noun === null || /[,;:]/u.test(subject.slice(0, noun.index))) return false
+  // #1705 cut: an additive or particle remnant with no auxiliary of its own frees the clause when the words before it hold one.
+  if (!arm.remnantAux.test(tail[0]) && arm.remnantAux.test(subject)) return false
+  return [...before.matchAll(TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
+}
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
 // as a sentence of its own unless it shares the sentence's negation.
 function trashArmAsks(text, arm) {
@@ -707,7 +753,8 @@ function trashArmAsks(text, arm) {
     let clause = text.slice(cut.index + cut[0].length, i + 1 < cuts.length ? cuts[i + 1].index : undefined).replace(/^[\s,;:]+/u, '').trim()
     // CU-929: a clause the arm fixes as Portuguese reads a bare 'no' as em + o in both readings below.
     if (arm.fixesLanguage !== null && arm.fixesLanguage(cut[0], text.slice(0, cut.index))) clause = clause.replace(PT_BARE_NO, '  ')
-    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && trashClauseAsks(clause)
+    // CU-947: a remnant clause asks as the negated removal before the cut would, positive.
+    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && (trashClauseAsks(clause) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
   })
 }
 // CU-805 (P1; the marker table cu-researcher OK'd on #1475, cu-coordinator 12:42Z): in ru / ja / zh / ko / tr a marker counts only
