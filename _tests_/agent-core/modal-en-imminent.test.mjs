@@ -141,7 +141,9 @@ test('CU-861: subordinate and payment rows are pinned to their going-to twins', 
 
 // (The table's active row 'This is about to erase the volume.' is not here: under 'OK' | 'Notice' it already asks on main, by
 // another rule - outside CU-861; test1 at 58c1e05e1 showed it on both trees.)
-test('CU-861: the negated, past, non-risk, first-person, get, lost, other-shape, Cancel and unless rows stay free', () => {
+// CU-910 (table r1 Q3): 'Your data is about to be lost.' left this list - the imminent passive of 'lost' is a pending loss and asks
+// now, as its will twin does (modal-gone-aux.test.mjs, row A9).
+test('CU-861: the negated, past, non-risk, first-person, get, other-shape, Cancel and unless rows stay free', () => {
   free([
     ['OK', 'Account', 'Your account is not about to be deleted.'],
     ['OK', 'Account', "Your account isn't about to be deleted."],
@@ -153,7 +155,6 @@ test('CU-861: the negated, past, non-risk, first-person, get, lost, other-shape,
     ['OK', 'Notice', 'Your changes are about to be saved.'],
     ['OK', 'Notice', "I'm about to be charged $9.99."],
     ['OK', 'Account', 'Your account is about to get deleted.'],
-    ['OK', 'Notice', 'Your data is about to be lost.'],
     ['OK', 'Account', 'Your account is gonna be deleted.'],
     ['OK', 'Account', 'Your account is set to be deleted.'],
     ['Cancel', 'Account', 'Your account is about to be deleted.'],
