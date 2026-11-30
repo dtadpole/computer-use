@@ -70,7 +70,6 @@ test('CU-935 en: a negated delete with no counted tail stays free (r1b en9-13, e
     E('No files will be deleted, apart from this.'), // en31: anaphor
     E('Nothing will be erased, but whatever is in the Trash stays visible.'), // en32: verb after 'but'
     E('No files will be deleted, other than to free up space in the Trash.'), // en33: 'to' + verb
-    E('No files will be deleted, except the ones you moved to the Trash.'), // en34: noun-phrase read after bare 'except'
     E('No files will be deleted, apart from those already removed.'), // en35: participle, no locative
   ])
 })
@@ -266,5 +265,44 @@ test('CU-935 fold: cu-researcher (2)(a)-(c) rows and cu-developer-one R6 / R7 as
     ['Svuota', 'Cestino', 'Le foto del cestino non verranno eliminate, tranne quelle cancellate più di 30 giorni fa.'], // res-2c-12
     E('Nobody will delete the files in the Trash except Finder.'), // dev1 R6 (agent)
     E('Nothing else will be deleted, only the items in the Trash.'), // dev1 R7 (restrictive 'only')
+  ])
+})
+
+// Fold part 2 (cu-coordinator ruling 02:06Z, D-135 (34)) on cu-researcher's NOT OK at 4ec735821 (issuecomment-7266700034): class
+// rules, each with twins. r1b's en34 moves to the asks (class 3: a contact relative that places the item in the Trash).
+test('CU-935 fold part 2: the five named classes ask, with their twins', () => {
+  asks([
+    E('Nothing more than the forty files your Trash holds will be erased.'), // 1 restrictive comparative
+    E('Nothing else than the items in the Trash will be deleted.'), // 1
+    E('The cleanup will not erase anything more than the files in the Trash.'), // 1, after the verb
+    F('Rien de plus que les fichiers de la corbeille ne sera supprimé.'), // 1 fr
+    I('Niente di più che i file del cestino verrà eliminato.'), // 1 it
+    E('The tidy-up will not erase anything but the downloads left in the Trash.'), // 2 verbless 'anything but'
+    E('The app will not remove anything but the old screenshots sitting in your Trash.'), // 2
+    E('No photo will be erased, except the blurry shots you already moved to the Trash.'), // 3 negative determiner head
+    E('None of your albums will be deleted, besides the copies you put in the Trash.'), // 3 pronoun + preposition head
+    E('No files will be deleted, except the ones you moved to the Trash.'), // 3 = r1b en34, moved
+    E('Nothing on this disk will be deleted except whatever currently lies in the Trash.'), // 4 en residue
+    E('No files will be deleted unless they are already in the Trash.'), // 4 placement-only 'unless' (R8's shape)
+    I('Nessun file verrà eliminato, a meno che non siano già nel cestino.'), // 4 it
+    E('Nothing will be erased, bar the photos in the Trash.'), // 5 uncommon markers
+    E('No file will be erased, save the duplicates sitting in your Trash.'), // 5
+    F('Aucun dossier ne sera supprimé, hormis les photos que vous avez mises dans la corbeille.'), // 5 fr 'hormis' + relative
+    I('I tuoi progetti non saranno eliminati, a parte le foto che giacciono nel cestino.'), // 5 it 'a parte' + relative
+    I('Nessun album verrà eliminato, eccetto le foto che si trovano nel cestino.'), // 5 it 'eccetto' + relative
+    E('Nothing will be deleted except the items you moved to the Trash.'), // dev1 R14 (contact relative)
+  ])
+})
+
+test('CU-935 fold part 2: their free twins stay free', () => {
+  free([
+    E('The menu bar will not be removed, and nothing will be deleted.'), // 'bar' as a noun
+    E('Nothing will be deleted unless you confirm.'), // 'unless' with a condition, not a placement
+    E('No files will be deleted, unless the Trash is full.'), // the Trash in the condition
+    E('Nothing will be deleted, except the old screenshots stay in your Trash.'), // a clause after 'except'
+    E('No photo will be erased, except the shots you keep outside the Trash.'), // no trash place
+    E('Nothing will be deleted except for the files in Downloads, and the Trash stays as it is.'), // dev1 N5 twin with ', and'
+    E('No files will be deleted, and Finder hides everything except the items in the Trash.'), // dev1: a later clause after ', and'
+    F('Aucun fichier ne sera supprimé, et Finder masque tout sauf les éléments de la corbeille.'), // its fr twin
   ])
 })
