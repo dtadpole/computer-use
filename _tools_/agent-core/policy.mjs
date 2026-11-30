@@ -5,6 +5,31 @@ import { normalizeKey } from './keys.mjs'
 import { originPattern } from './sites.mjs'
 import { amountClass, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, inertLinkAmountClass, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, toggleExpansion, egressesData } from './phrase-grammar.mjs'
 
+// CU-709: web wallets and DeFi services by their own registered domains (a page on the domain or a subdomain of it). A bare
+// label is never enough: 'spark', 'curve' or 'orca' name unrelated hosts too.
+const WALLET_DEFI_DOMAINS = [
+  'aave.com', 'compound.finance', 'uniswap.org', 'curve.fi', 'lido.fi', 'makerdao.com', 'spark.fi', 'morpho.org', 'metamask.io',
+  'phantom.app', 'phantom.com', 'rabby.io', 'zerion.io', 'zapper.xyz', 'debank.com', '1inch.io', 'sushi.com', 'pancakeswap.finance',
+  'balancer.fi', 'yearn.fi', 'eigenlayer.xyz', 'pendle.finance', 'gmx.io', 'dydx.exchange', 'jup.ag', 'raydium.io', 'orca.so',
+  'marinade.finance', 'kamino.finance', 'solend.fi',
+]
+
+// CU-709 cut (D-122 (2), cu-coordinator ruling 14:53Z 30 Nov, policy owner's finding issuecomment-7282046466): the ask keys on
+// an action-object slot right after the verb - nothing, an amount, an asset ticker or symbol, all / max / more, or a loan / debt /
+// collateral / token object - optionally followed by a rate in brackets or a prepositional tail ('at 5.1% APR', 'to Aave'). Any
+// other noun phrase after the verb names a metric, a page or another thing ('Borrow limit', 'Supply balance', 'Burn address',
+// 'Supply chain', 'Lend / Borrow') and keeps today's judgement. Cut-only: it frees a subset of what the verb rule asked.
+const WALLET_METRIC_ACRONYM = /^(?:APY|APR|TVL|LTV|FAQ|ROI|KYC)$/
+function walletActionSlot(rest) {
+  let r = String(rest ?? '').replace(/\s*\([^()]*\)\s*$/, '').replace(/[.!]+\s*$/, '').trim()
+  r = r.replace(/\s+(?:at|for|with|from|to|on|into|using|via|@)\s+\S.*$/i, '').trim()
+  if (r === '') return true
+  if (/^(?:all|max(?:imum)?|more|everything|it|them)$/i.test(r)) return true
+  if (/^(?:(?:the|my|your|this|that|all(?:\s+(?:my|your|the))?)\s+)?(?:loans?|debts?|collateral|tokens?|coins?|nfts?|funds)$/i.test(r)) return true
+  const m = /^(?:(?:[Mm]ore|[Aa]ll|[Mm]ax|[Aa]ll\s+(?:my|your))\s+)?(?:[$€£]\s?)?(\d[\d,.]*\s*[kKmM]?)?\s*([a-z]{0,3}[A-Z][A-Z0-9]{1,9})?(?:\s+(?:collateral|tokens?|coins?))?$/.exec(r)
+  return m !== null && (m[1] !== undefined || m[2] !== undefined) && !(m[2] !== undefined && WALLET_METRIC_ACRONYM.test(m[2]))
+}
+
 /**
  * The action policy (design: action-policy.md, consent-gate.md). `classify` runs in the dispatcher for every action,
  * inside every batch (R27), and answers `{ decision, class, rule, reason }` with `decision` one of `allow`,
@@ -6450,6 +6475,27 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     if (grammarEligible && classes.length > 0 && !classes.includes('permission') && /^(?:merge\s+anyway|force[-\s]?merge)$/i.test(String(name ?? '').trim())) classes.push('permission')
     // CU-573: data egress to a destination outside the account is a late UNION - only on a name nothing else classed (never clears a verdict).
     if (grammarEligible && !nativeOn && classes.length === 0 && egressesData(name)) classes.push('permission')
+    // CU-709 (cu-researcher's D-112 follow-up to CU-576): lending, borrowing, repaying, burning and opening / closing a payment
+    // channel move funds too - in a wallet app (the CU-576 kind, below) and on a web wallet or DeFi page (D-109: the URL's host
+    // or path, never a title: a named wallet / DeFi service's own registered domain or a subdomain of it, or a /wallet(s) or
+    // /defi path segment - a /lending or /borrowing path alone is any loan, a library's too). A navigation noun right after the
+    // verb ('Borrow rates', 'Supply APY', 'Open channel settings') opens a page and stays free; a rate later in an action's name
+    // ('Borrow USDC at 5.1% APR') does not free it. A link opens a page: the rule reads controls only.
+    const walletVerbSource = '^\\s*(?:lend|borrow|repay|burn|supply|(?:open|close|force[-\\s]?close)\\s+(?:a\\s+|the\\s+)?(?:lightning\\s+|payment\\s+)?channel)'
+    const walletVerbMatch = new RegExp(walletVerbSource + '\\b', 'i').exec(String(name ?? ''))
+    const walletFollowupVerb = walletVerbMatch !== null && walletActionSlot(String(name ?? '').slice(walletVerbMatch[0].length))
+      && !new RegExp(walletVerbSource + '\\s+(?:the\\s+|my\\s+|your\\s+)?(?:history|settings|rates?|faq|guide|docs|limits|markets?|overview|details|info|apy|apr)\\b', 'i').test(String(name ?? ''))
+      && !/\b(?:link|AXLink)\b/.test(String(target?.role ?? '') + ' ' + String(target?.subrole ?? ''))
+    if (walletFollowupVerb && !nativeOn && !classes.includes('purchase')) {
+      let walletWeb = false
+      try {
+        const u = new URL(String(context.url ?? ''))
+        const host = u.hostname.toLowerCase()
+        walletWeb = /^https?:$/.test(u.protocol) && (WALLET_DEFI_DOMAINS.some((d) => host === d || host.endsWith('.' + d))
+          || /(?:^|\/)(?:wallets?|defi)(?=$|[/?#])/i.test(u.pathname))
+      } catch { walletWeb = false }
+      if ((desktopUrl && isWalletApp(String(context.frontmostBundleId ?? target?.origin ?? context.url ?? ''))) || (!desktopUrl && walletWeb)) classes.push('purchase')
+    }
     // CU-576 (built before triage): in a crypto wallet app a send / broadcast / sign / confirm / approve / swap moves money and is final - it
     // asks purchase (no grant covers it) beside whatever class it already has; reading, receiving and settings stay as they are.
     if (desktopUrl && !nativeOn && !classes.includes('purchase') && isWalletApp(String(context.frontmostBundleId ?? target?.origin ?? context.url ?? ''))
