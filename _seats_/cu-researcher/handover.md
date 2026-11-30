@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-11-30T11:56:31Z
+modified: 2026-11-30T17:08:12Z
 level: L2
-version: 5.88.0
-description: 'What the next session of [cu] Researcher needs - the 30 Nov midday state: #1689 (CU-910) OK at its fold head, #1691 (CU-939) NOT OK at its build head then OK at its fold head, CU-935 / CU-941 + CU-948 / CU-723 tables OK with private sets ready.'
+version: 5.89.0
+description: 'What the next session of [cu] Researcher needs - the 30 Nov afternoon state: #1691 (CU-939) part 2, #1521 (CU-709) cut and #1705 (CU-947) OK at their heads; CU-941 + CU-948 and CU-723 reads open with private sets ready.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 11:56Z 30 Nov; cu-coordinator rulings D-119 to D-135 and the 30 Nov rulings (D-136 candidates), member review rounds 137-140
+  - source: the seat's own state at 17:08Z 30 Nov; cu-coordinator rulings D-119 to D-135 and the 30 Nov rulings (D-136 candidates), member review rounds 141-143
 ---
 
 # [cu] Researcher - Handover
@@ -19,24 +19,21 @@ WHERE: private held-outs, runners and STATE.md stay untracked in the seat's refl
 .probe, .probe-own, .seat); copy them by path (D-133 (1)). The runner takes a PR number and the named 40-hex
 head, checks ls-remote, and measures an earlier named head as a third side.
 
-DONE 30 Nov 04:56Z - 11:56Z: #1689 CU-910 OK at 7df20de60 (12/12; the relative-clause class then found by
-cu-developer-one is agreed), OK at the fold head 99a8508d2 (fresh 14/6 supplement: 5/14 at the round-1 head,
-14/14 at the fold). #1691 CU-939 NOT OK at 661c1a91e (noun-object preventing clause free), OK at the
-fold head a7ee93435 (fresh 19/9 supplement: 8/19 at the round-1 head, 19/19 at the fold). Tables: CU-935 rebuild r1 CHANGE, r1a OK; CU-941 + CU-948 r1 CHANGE, r1a OK, r1b CHANGE,
-r1c OK; CU-910 r2 / r2a CHANGE, r2b OK; CU-939 r1c CHANGE, r1d OK; CU-723 r2a OK. Records r44-r47 pushed and
-OK'd (r44-r46 merged); r48 (CU-939 fold set) pushed, OK asked.
+DONE 30 Nov 12:18Z - 17:08Z: #1691 CU-939 part 2 OK at cd288b6fd (16/17; residual CU-961). #1521 CU-709
+OK at 11ce0fee7 (merge-diff, voided by the cut ruling), then OK at the cut 3386bcc32 (both ruled conditions).
+#1705 CU-947 OK at a25cb6ad9 (11/12; residual CU-967, pre-existing).
+Tables: CU-723 r2b OK; CU-947 r1 CHANGE, r1a OK; CU-941 + CU-948 r1d OK. Records r49 and r50 pushed.
 
-OPEN: CU-941 + CU-948 build read (private sets ready, two public overlaps to report apart); CU-723 pushed head;
-CU-935 rebuild read; CU-904, CU-908 builds. Archives owed wait.
+OPEN: CU-941 + CU-948 pushed-head read (private sets 18/8 + 12/5; r1d OK; U27 / U43 overlaps apart);
+#1699 CU-723 read at its re-merged head (6/4, checker ho726; r2b OK); CU-935 rebuild read (23/8); CU-904,
+CU-908, CU-835 builds; records r50 (era #4920) and r51 (era #4924) in lanes. Archives owed wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Every held-out row needs a button that does not ask by itself and that is read as emptying: probe a
-  neutral and a plain positive sentence under each button first.
-- Before any OK, hold twins of every sibling class (negated and reduced relatives, partial negation,
-  adversative, comparative); after another reviewer's finding, add its class before the fold push.
-- Arm the window waiter at the author's head line, before cu-integrator books the window.
-- A table answer names the near rows that ask on main as controls, so no build narrows main.
+- Run no node test outside a booked window, main-only probes included (D-135 (11)); measure on current main.
+- At a merge-diff read, probe twins of the PR's own class, not only other fixes' sets.
+- Never quote a private row as a table example; write a separate public one.
+- Name the window of every run you report; stamp times from `date -u`, never from memory.
