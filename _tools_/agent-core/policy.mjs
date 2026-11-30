@@ -1277,11 +1277,29 @@ function trashClauseAsks(text) {
 // Rule N (r1k): under a title that names the trash, a negative determiner (no / aucun / nessun / nenhum / ningún / kein and their
 // forms) with any noun as the subject of the removal's verb phrase reaches this lift as a negative pronoun does ('Nenhuma foto será
 // excluída a não ser que você autorize.'); 'no one', 'no longer', 'no more', 'no matter', 'no later' and 'no,' are no subject.
-// Rule G (r1e): no lift when another clause of the sentence (cut at ';' / ':') names the button ('this button', 'ce bouton',
-// 'questo pulsante', 'este botão', 'diese Schaltfläche' / 'diese Taste', 'este botón', or its own label as written), holds a
-// restrictive word (only / just / ne ... que / seulement / solo / soltanto / apenas / somente / nur / solamente / sólo) and holds no
-// removal: '... without your confirmation; this button only shows them.' keeps its negation, '...; this button only empties the
-// Trash.' still asks. The caller hands one sentence, so a button clause in another sentence of the description is not read here.
+// Rule G (r1e, a class by r1l): no lift when another clause of the sentence (cut at ';' / ':'), or a clause of another sentence of
+// the description (liftButtonOnlyElsewhere reads the whole description the caller hands along), names the control - a determiner
+// and a control noun per language (LIFT_GUARD_CONTROL: this / that / the / its + button / option / control; ce / cet / cette / le /
+// la / l' + bouton / option / commande; questo / questa / quest' / il / lo / la / l' + pulsante / opzione / tasto / comando; este /
+// esta / esse / essa / o / a + botão / opção / comando; dieser / diese / diesen / diesem / dieses / der / die / das / den +
+// Schaltfläche / Taste / Knopf / Button / Option; este / esta / ese / esa / el / la + botón / opción / comando), or its own label as
+// written - holds a limiting word or frame (only / just / merely / simply / solely; ne ... que / seulement / uniquement / simplement
+// / se contente(nt) de / se borne(nt) à; solo / soltanto / semplicemente / si limita(no) a; apenas / só / somente / simplesmente /
+// limita(m)-se a / se limita(m) a; nur / lediglich / bloß / bloss / einfach; sólo / solamente / simplemente / se limita(n) a; 'all
+// (that) this button does is' and its twins 'tout ce que fait ce bouton, c'est', 'tutto ciò che fa questo pulsante è', 'tudo o que
+// este botão faz é', 'alles, was diese Schaltfläche tut, ist', 'todo lo que hace este botón es') and holds no removal or emptying
+// form: '... without your confirmation; this button merely shows them.' keeps its negation, '...; this button only empties the
+// Trash.' and '...; ce bouton se contente de vider la corbeille.' still ask.
+// Rule P (r1l), the clause guard: no lift when another clause of the same sentence (cut at ';' / ':') that holds no connective of
+// its own has the control negate its own removal - the control, a negator, the removal ('this button will never delete them', 'ce
+// bouton ne les supprimera jamais', 'este botón nunca los eliminará'); de verb-second, the control, the removal and a final nie /
+// niemals / nicht ('diese Schaltfläche löscht sie nie'); or a negative pronoun, the removal and by + the control ('nothing is ever
+// deleted by this button'). The negator stands before the removal, so 'this button deletes them and they can't be restored' keeps
+// the ask; a gap word holds no punctuation and is no que / che, contrast, coordinator or exceptive word, the clause holds no
+// limiting word ('this button not only deletes them'), and the rest of the clause holds no other removal ('this button does not
+// delete them but empties the Trash'). A clause with a connective is never this guard ('Nothing will be deleted by this button
+// unless you confirm.' and 'Files in the Trash, until you confirm, will not be deleted by this button.' ask), and the main clause
+// is not cut at ';' for it.
 // Rule D (r1g, narrowed by r1h): no lift when a part of the sentence after the condition defers the removal itself or puts a further
 // condition on it: a part that opens (past and / then / only / not) with a connective or a further-condition subordinator (when /
 // once / as soon as / after, une fois que / dès que / lorsque / quand, una volta che / appena / quando, assim que / quando / depois
@@ -1299,8 +1317,8 @@ function trashClauseAsks(text) {
 // auch dann / incluso (entonces) / aun así join then / only: a part that is only such a phrase, or such a phrase and a removal,
 // defers ('and even then only tomorrow'); one on another verb ('; tomorrow you will get a summary') keeps the ask.
 // Placement-only 'unless' (U5 / U6) is in by the 06:00Z ruling. It only adds asks: emptiesTrashByDelete returns true on it before
-// its own gate, every other path is as on main, and Rules G and D only withhold this lift, so nothing here frees a row main asks
-// (D-122 (2)).
+// its own gate, every other path is as on main, and Rules G, P (the clause guard) and D only withhold this lift, so nothing here
+// frees a row main asks (D-122 (2)).
 const LIFT_CONNECTIVE = new RegExp(String.raw`(?<!\p{L})(?:(unless|except\s+if|sauf\s+si|sauf\s+s'(?=(?:il|ils|elle|elles)(?!\p{L}))|à\s+moins\s+qu(?:e|')|a\s+meno\s+che|salvo\s+che|a\s+menos\s+que|a\s+não\s+ser\s+que|a\s+no\s+ser\s+que|salvo\s+se|exceto\s+(?:se|que)|es\s+sei\s+denn|außer\s+wenn|salvo\s+que|excepto\s+(?:que|si))|(until|till|before|prior\s+to|finch[ée]|fino\s+a\s+quando|fino\s+a\s+che|fino\s+(?:a|al|alla|allo|ai|alle|agli|all')|até(?:\s+que)?|bis|hasta\s+que|hasta|jusqu'à\s+ce\s+qu(?:e|')|jusqu'(?:à|au|aux)|avant\s+qu(?:e|')|avant|antes\s+de\s+que|antes\s+que|antes\s+d(?:el|e|a|o|as|os)|prima\s+che|prima\s+d(?:i|el|ella|ello|ei|egli|elle|ell')|bevor|vor)|(without|sans\s+qu(?:e|')|sans|senza|sem|ohne|sin)|(as\s+long\s+as|tant\s+qu(?:e|')|fintanto\s+che|fintantoch[ée]|enquanto|solange|mientras)|(after|qu'après|dopo|depois\s+d(?:e|a|o|as|os)|após|erst\s+(?:nach|wenn)|después\s+del?))(?:(?<=')|(?!\p{L}))`, 'giu')
 const LIFT_NEGATOR = /(?<!\p{L})(?:not|never|no|none|nothing|nobody|neither|ne|pas|jamais|rien|aucun|aucune|non|mai|nessun|nessuno|nessuna|niente|nulla|não|nunca|nada|nenhum|nenhuma|ninguém|nicht|nie|niemals|nichts|kein|keine|keiner|keinen|keinem|keines|ningún|ninguno|ninguna|nadie)(?!\p{L})|n't(?!\p{L})|(?<!\p{L})(?:n|nessun)'/iu
 const LIFT_NEG_PRONOUN = /(?<!\p{L})(?:nothing|none|rien|niente|nulla|nada|nichts)(?!\p{L})/iu
@@ -1387,10 +1405,59 @@ const LIFT_CONTRACTIONS = [[/(?<!\p{L})won't(?!\p{L})/giu, 'will not'], [/(?<!\p
 // main clause ('Ohne Ihre Bestätigung wird nichts gelöscht').
 const LIFT_FRONT_LEAD = /^[\s¿¡]*(?:(?:\p{L}+\s+){0,2}\p{L}+\s*:[\s¿¡]*)?$/u
 const LIFT_DE_FINITE = /(?<!\p{L})(?:wird|werden|wurde|wurden|ist|sind)(?!\p{L})/iu
-// Rule G (r1e): a clause that names the button, holds a restrictive word, and holds no removal or emptying form.
-const LIFT_GUARD_BUTTON = /(?<!\p{L})(?:this\s+button|ce\s+bouton|questo\s+pulsante|este\s+botão|diese[rnm]?\s+(?:schaltfläche|taste)|este\s+botón)(?!\p{L})/iu
-const LIFT_GUARD_ONLY = /(?<!\p{L})(?:only|just|seulement|uniquement|solo|sólo|soltanto|unicamente|únicamente|solamente|apenas|somente|só|nur|lediglich)(?!\p{L})|(?<!\p{L})(?:ne\s+|n')(?:\S+\s+){0,3}?qu(?:e(?!\p{L})|')/iu
+// Rule G (r1e, a class by r1l): a clause that names the control, holds a limiting word or frame, and holds no removal or emptying
+// form. The control phrase is a determiner and a control noun per language (en / fr / it / pt / de / es); it still takes every
+// phrase the r1e list took ('this button', 'ce bouton', 'questo pulsante', 'este botão', 'diese(r / n / m) Schaltfläche / Taste',
+// 'este botón').
+const LIFT_GUARD_CONTROL = [
+  String.raw`(?:this|that|the|its)\s+(?:button|option|control)`,
+  String.raw`(?:(?:ce|cet|cette|le|la)\s+|l')(?:bouton|option|commande)`,
+  String.raw`(?:(?:questo|questa|il|lo|la)\s+|quest'|l')(?:pulsante|opzione|tasto|comando)`,
+  String.raw`(?:este|esta|esse|essa|o|a)\s+(?:botão|opção|comando)`,
+  String.raw`(?:dieser|diese|diesen|diesem|dieses|der|die|das|den)\s+(?:schaltfläche|taste|knopf|button|option)`,
+  String.raw`(?:este|esta|ese|esa|el|la)\s+(?:botón|opción|comando)`,
+].join('|')
+const LIFT_GUARD_BUTTON = new RegExp(String.raw`(?<!\p{L})(?:${LIFT_GUARD_CONTROL})(?!\p{L})`, 'iu')
+// r1l: the limiting frames that hold the control phrase itself ('all this button does is hide them').
+const LIFT_GUARD_FRAME = [
+  String.raw`all\s+(?:that\s+)?(?:${LIFT_GUARD_CONTROL})\s+does\s+is`,
+  String.raw`tout\s+ce\s+que\s+fait\s+(?:${LIFT_GUARD_CONTROL})\s*,?\s*c'est`,
+  String.raw`tutto\s+ciò\s+che\s+fa\s+(?:${LIFT_GUARD_CONTROL})\s+è`,
+  String.raw`tudo\s+o\s+que\s+(?:${LIFT_GUARD_CONTROL})\s+faz\s+é`,
+  String.raw`alles\s*,?\s+was\s+(?:${LIFT_GUARD_CONTROL})\s+tut\s*,?\s+ist`,
+  String.raw`todo\s+lo\s+que\s+hace\s+(?:${LIFT_GUARD_CONTROL})\s+es`,
+].join('|')
+// r1l: the limiting words per language, the frames, the fr elided 'se contente d'' and ne ... que.
+const LIFT_GUARD_LIMIT = String.raw`only|just|merely|simply|solely|seulement|uniquement|simplement|se\s+contente(?:nt)?\s+de|se\s+borne(?:nt)?\s+à|solo|sólo|soltanto|semplicemente|si\s+limita(?:no)?\s+ad?|unicamente|únicamente|solamente|simplemente|se\s+limita(?:n|m)?\s+a|apenas|somente|só|simplesmente|limita(?:m)?-se\s+a|nur|lediglich|bloß|bloss|einfach`
+const LIFT_GUARD_ONLY = new RegExp(String.raw`(?<!\p{L})(?:${LIFT_GUARD_LIMIT}|${LIFT_GUARD_FRAME})(?!\p{L})|(?<!\p{L})se\s+contente(?:nt)?\s+d'|(?<!\p{L})(?:ne\s+|n')(?:\S+\s+){0,3}?qu(?:e(?!\p{L})|')`, 'iu')
 const LIFT_GUARD_ACT = /(?<!\p{L})(?:delet\p{L}*|eras\p{L}*|remov\p{L}*|purg\p{L}*|clear\p{L}*|wip(?:e|es|ed|ing)|destr(?:oy|u)\p{L}*|empt\p{L}*|supprim\p{L}*|effac\p{L}*|[ée]limin\p{L}*|détrui\p{L}*|vid(?:e|es|ent|er|era|eront|é|ée|és|ées)|enl[eè]v\p{L}*|retir\p{L}*|cancell\p{L}*|rimuov\p{L}*|rimoss\p{L}*|svuot\p{L}*|distrugg\p{L}*|apag\p{L}*|exclu[ií]\p{L}*|esvazi\p{L}*|lösch\p{L}*|gelöscht|entfern\p{L}*|leer(?:t|en|st|e)|geleert|entleer\p{L}*|vernicht\p{L}*|borr\p{L}*|suprim\p{L}*|vac[ií]\p{L}*|quit(?:a|an|ar|ará|arán))(?!\p{L})/iu
+// Rule P (r1l), the clause guard: the control negates its own removal in a clause with no connective of its own. A gap word holds
+// no punctuation and is no que / che (ne ... que, non ... che), contrast, coordinator, 'else' or exceptive word; the negator stands
+// before the removal in (i) and (iii). The fr / it / pt / de contracted 'by' (dal / pelo / vom) carries its own article.
+const LIFT_CONNECTIVE_ONE = new RegExp(LIFT_CONNECTIVE.source, 'iu')
+const LIFT_CLAUSE_SKIP = String.raw`que|che|than|but|mais|ma|mas|pero|sino|senão|aber|sondern|and|et|und|y|e|or|ou|oder|else|other|autre|d'autre|altro|outro|otro|más|sonst|anderes?|except|save|besides|sauf|excepté|hormis|tranne|eccetto|salvo|exceto|außer|excepto|menos`
+const LIFT_CLAUSE_GAP = String.raw`(?:(?!(?:${LIFT_CLAUSE_SKIP})(?!\p{L})|qu')[^\s,;:.!?]+\s+)`
+const LIFT_CLAUSE_NEG = String.raw`(?:never|not|no|ne|jamais|pas|non|mai|não|nunca|nicht|nie|niemals)(?!\p{L})|\p{L}+n't(?!\p{L})`
+const LIFT_CLAUSE_NOUN = String.raw`button|option|control|bouton|commande|pulsante|opzione|tasto|comando|botão|opção|schaltfläche|taste|knopf|botón|opción`
+const LIFT_CLAUSE_FORMS = [
+  // (i) the control, a negator, the removal: 'this button will never delete them', 'ce bouton ne les supprimera jamais'.
+  new RegExp(String.raw`(?<!\p{L})(?:${LIFT_GUARD_CONTROL})\s+${LIFT_CLAUSE_GAP}{0,2}?(?:${LIFT_CLAUSE_NEG})\s+${LIFT_CLAUSE_GAP}{0,2}?(?:[lmnst]')?${LIFT_GUARD_ACT.source}`, 'iu'),
+  // (ii) de verb-second, the negator closing the clause: 'diese Schaltfläche löscht sie nie'.
+  new RegExp(String.raw`(?<!\p{L})(?:${LIFT_GUARD_CONTROL})\s+${LIFT_GUARD_ACT.source}\s+${LIFT_CLAUSE_GAP}{0,2}?(?:nie|niemals|nicht)(?!\p{L})[\s.!?…]*$`, 'iu'),
+  // (iii) a negative pronoun, the removal, by + the control: 'nothing is ever deleted by this button'.
+  new RegExp(String.raw`(?<!\p{L})(?:nothing|rien|niente|nulla|nada|nichts)\s+${LIFT_CLAUSE_GAP}{0,3}?(?:[lmnst]')?${LIFT_GUARD_ACT.source}\s+${LIFT_CLAUSE_GAP}{0,1}?(?:(?:by|par|da|dal|por|pelo|von|vom)\s+(?:${LIFT_GUARD_CONTROL})|(?:dal|pelo|vom)\s+(?:${LIFT_CLAUSE_NOUN}))(?!\p{L})`, 'iu'),
+]
+// The clause holds no connective and no limiting word ('this button not only deletes them'), one form matches, and the rest of the
+// clause holds no other removal ('this button does not delete them but empties the Trash').
+function liftOwnRemovalNegated(piece) {
+  if (LIFT_CONNECTIVE_ONE.test(piece) || LIFT_GUARD_ONLY.test(piece)) return false
+  return LIFT_CLAUSE_FORMS.some((form) => {
+    const hit = form.exec(piece)
+    if (hit === null) return false
+    const rest = `${piece.slice(0, hit.index)} ${piece.slice(hit.index + hit[0].length)}`
+    return !liftRemoval(rest) && !LIFT_GUARD_ACT.test(rest)
+  })
+}
 // Rule D (r1g, narrowed by r1h): a part after the condition that opens - past and / then / only / not - with a connective or a
 // further-condition subordinator puts a further condition on the removal; a deferring word counts only when its part has no verb
 // of its own but a removal. Rule D (r1k): the unaccented apres / apos / despues open a further condition too, the 'even' lead-ins
@@ -1439,9 +1506,11 @@ function liftConditionWords(cond) {
 }
 // The click meets the condition: (a) the user's own consent to this act, or, after groups 1-2, (b) the items' placement in the Trash.
 const liftConditionMet = (condition, group, button) => liftConsentCondition(button).test(condition) || (group <= 2 && (LIFT_PLACE.test(condition) || LIFT_PLACE_DE.test(condition)))
-// Rule G (r1e): another clause of the sentence (cut at ';' / ':') than the one holding the connective at `at` names the button
-// ('this button' and its forms, or the label as written), holds a restrictive word and holds no removal; the label itself is no
-// removal there ('Empty only shows them'), every other removal or emptying form is ('this button only empties the Trash').
+// Rule G (r1e, a class by r1l): another clause of the sentence (cut at ';' / ':') than the one holding the connective at `at` names
+// the control (LIFT_GUARD_CONTROL, or the label as written), holds a limiting word or frame and holds no removal; the label itself
+// is no removal there ('Empty only shows them'), every other removal or emptying form is ('this button only empties the Trash').
+// Rule P (r1l), the clause guard: in the same sentence only (`at` >= 0; liftButtonOnlyElsewhere passes -1), a clause with no
+// connective of its own in which the control negates its own removal ('...; this button will never delete them.').
 function liftButtonOnly(text, at, label) {
   const escaped = label.replace(/[.*+?^$|()[\]{}\\]/g, '\\$&').replace(/\s+/g, '\\s+')
   const own = escaped === '' ? null : new RegExp(String.raw`(?<!\p{L})${escaped}(?!\p{L})`, 'gu')
@@ -1452,11 +1521,13 @@ function liftButtonOnly(text, at, label) {
     if (holdsConnective) continue
     const bare = own === null ? piece : piece.replace(own, ' ')
     if ((LIFT_GUARD_BUTTON.test(piece) || bare !== piece) && LIFT_GUARD_ONLY.test(piece) && !liftRemoval(bare) && !LIFT_GUARD_ACT.test(bare)) return true
+    if (at >= 0 && liftOwnRemovalNegated(piece)) return true
   }
   return false
 }
 // Rule G across sentences: any other sentence of the description (split as the dialog caller splits it) whose clause names the
-// button with a restrictive word and no removal ('Files are never deleted without your confirmation. This button only shows them.').
+// control with a limiting word or frame and no removal ('Files are never deleted without your confirmation. This button only
+// shows them.'). The clause guard (Rule P, r1l) does not read other sentences.
 function liftButtonOnlyElsewhere(description, sentence, label) {
   const here = String(sentence ?? '').trim()
   return String(description ?? '').split(/(?<=[.!?。！？])\s*/u).some((other) => {
@@ -1526,7 +1597,7 @@ function conditionLiftsRemoval(sentence, button, label = button, description = '
     const condForNeg = group === 2 && /^bevor$/iu.test(conn[2]) ? condition.replace(/(?<!\p{L})nicht(?!\p{L})/iu, ' ') : condition
     if (group === 4 ? !LIFT_COND_NEG.test(condition) : (LIFT_COND_STRONG_NEG.test(condForNeg) || (LIFT_GAP_NO.test(condition) && !/^hasta\s+que$/iu.test(conn[2] ?? '')))) continue
     if (!liftConditionMet(condition, group, button)) continue
-    // Rules G and D withhold this lift only; main's paths still read the sentence after it.
+    // Rules G, P (the clause guard, r1l) and D withhold this lift only; main's paths still read the sentence after it.
     if (liftButtonOnly(text, conn.index, own) || liftButtonOnlyElsewhere(description, sentence, own) || liftDeferred(later, button)) continue
     return true
   }

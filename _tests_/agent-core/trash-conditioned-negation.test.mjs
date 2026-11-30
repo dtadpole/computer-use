@@ -357,3 +357,31 @@ test('CU-941 + CU-948 table r1k (second part), Rule T: contracted forms and the 
   ['Leeren', 'Papierkorb', 'Nichts im Papierkorb wird gelöscht, solange Sie noch nicht bestätigt haben.'], // CT7
   ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera mientras todavía no lo hayas confirmado.'], // CT8
 ]))
+
+// Table r1l (#1707 D-122 (2) cut, the 2142Z ruling): the cut only withholds the lift. Rule G as a class - a determiner and a control
+// noun per language (this option, this control, the button, cette option ...) with a limiting word or frame (merely / simply /
+// solely, se contente de, se borne à, si limita a, simplesmente, bloß, 'all this button does is' and its twins) and no removal keeps
+// the negation, while a control clause that names a removal keeps the ask. Rule P, the clause guard - another clause of the same
+// sentence, with no connective of its own, in which the control negates its own removal keeps the negation; the condition inside
+// the control's own negated removal keeps the ask. The K rows stay free on both routes, the A rows ask delete on both routes; the I
+// rows (free where main is free, main's own paths may ask on some) are not asserted here.
+test('CU-941 + CU-948 table r1l (cut): the button-only guard as a class and a clause where the button negates its own removal keep the negation (K-LG1-K-LG7, K-LP1-K-LP3)', () => free([
+  ['Empty', 'Trash', 'Files are never deleted unless you agree; this button merely shows them.'], // K-LG1
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this button simply hides the items.'], // K-LG2
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this option only shows them.'], // K-LG3
+  ['Vider', 'Corbeille', "Rien n'est supprimé sans que vous confirmiez ; ce bouton se contente de les afficher."], // K-LG4
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this button solely lists them.'], // K-LG5
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; all this button does is hide them.'], // K-LG6
+  ['Svuota', 'Cestino', 'Niente viene eliminato senza la tua conferma; questo pulsante si limita a mostrarli.'], // K-LG7
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, stay hidden; this button will never delete them.'], // K-LP1
+  ['Empty', 'Trash', 'Items in the Trash, until you confirm, are only hidden; nothing is ever deleted by this button.'], // K-LP2
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, stay hidden; this button does not delete them.'], // K-LP3
+]))
+
+test('CU-941 + CU-948 table r1l (cut): a control clause that names a removal, and the condition in the button\'s own negated removal, keep the ask (A-LGC1-A-LGC3, A-LPC1-A-LPC2)', () => asks([
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; this button merely empties the Trash.'], // A-LGC1
+  ['Empty', 'Trash', 'Nothing is deleted unless you confirm; all this button does is empty the Trash.'], // A-LGC2
+  ['Vider', 'Corbeille', "Rien n'est supprimé sans que vous confirmiez ; ce bouton se contente de vider la corbeille."], // A-LGC3
+  ['Empty', 'Trash', 'Nothing will be deleted by this button unless you confirm.'], // A-LPC1
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, will not be deleted by this button.'], // A-LPC2
+]))
