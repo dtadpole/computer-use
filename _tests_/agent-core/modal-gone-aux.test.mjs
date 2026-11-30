@@ -11,6 +11,10 @@ import { createPolicy, modalStatementNames } from '../../_tools_/agent-core/poli
 // cu-researcher OK'd (r1 -> r1c, 02:55Z 30 Nov; policy owner Q4 / Q5 02:39Z) adds MODAL_GONE_MORE: every MODAL_FUTURE_AUX slot with
 // MODAL_ADVERB, read only where main's will match reads nothing, and guarded - L / N (a consequence-of-not lead or an unmodified
 // 'else' in the subject, a negative word in its clause), P (a person or connection head) and B1 (a temporary bound after the loss).
+// The fold (table r2 -> r2b, answering the policy owner's NOT OK at 7df20de60 and cu-researcher's TABLE CHANGE) reads N and P on the
+// subject's head clause only, so a negator inside a restrictive or reduced relative no longer frees (A26-A30, A32, r2b), partial
+// negation and the comparative negative forms ask (A31, r2b), a negative head or determiner still frees (F23, F24, F27, r2b), a person
+// head before a relative frees (F25), and 'for some' bounds only as 'for some time' (A30, F26).
 // Each row is pressed on both routes.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-910-'))
@@ -123,6 +127,52 @@ test('CU-910 R1 / R2: residuals keep main\'s verdict (siblings: CU-952 for shall
     N('Your work will be uploaded first, else it will be gone.'),
     N('The support agent will be gone after 6 pm.'),
     N('Your connection will be lost for a moment.'),
+    N('The host will be gone for the rest of the afternoon.'),
+  ])
+})
+
+test('CU-910 fold A26-A32: a negator inside the subject\'s restrictive relative, partial negation and a reason ask (r2 + r2a)', () => {
+  asks([
+    N('Changes you have not saved are about to be lost.'),
+    N('Files that are not backed up would be lost.'),
+    N('Any photos that are not synced are going to be lost.'),
+    N('Files that nobody backed up would be lost.'),
+    N('Your data would be lost for some reason.'),
+    N('Not all of your files would be lost.'),
+    N('Files you did not back up would be lost.'),
+  ])
+  // the will twin keeps main's own read
+  asks([N('Files that are not backed up will be lost.')])
+})
+
+test('CU-910 fold F23-F27: a negative head or determiner, a person head before a relative and \'for some time\' stay free (r2 + r2a)', () => {
+  free([
+    N('Nothing that you saved would be lost.'),
+    N('None of the files you synced would be lost.'),
+    N('The admin who manages your files would be gone.'),
+    N('Your notes would be gone for some time.'),
+    N('No changes you made would be lost.'),
+  ])
+})
+
+test('CU-910 fold r2b: reduced relatives, partial negation, not-X-but-Y and comparative negative forms ask; whole negations stay free', () => {
+  asks([
+    N('Messages not sent yet are about to be lost.'),
+    N('Edits never uploaded would be gone.'),
+    N('Not everything would be lost.'),
+    N('Not many of your files are going to be lost.'),
+    N('Not the album but the edits you made would be lost.'),
+    N('Not the originals but every edited copy is going to be lost.'),
+    N('No less than half of your library is going to be lost.'),
+    N('None other than your master copy would be gone.'),
+  ])
+  free([
+    N('Your messages are not about to be lost.'),
+    N('Neither the album nor your edits would be lost.'),
+    N('No part of your library is going to be lost.'),
+    N('Neither copy is going to be lost.'),
+    N('Not a single file would be lost.'),
+    N('Not one of your files is going to be lost.'),
   ])
 })
 
@@ -133,4 +183,6 @@ test('CU-910: modalStatementNames names the subject of a new match, and nothing 
   assert.ok(modalStatementNames('Your data will be permanently lost.').includes('Delete Your data'))
   assert.deepEqual(modalStatementNames('Your connection would be lost for a moment.').filter((n) => /^Delete\b/.test(n)), [])
   assert.deepEqual(modalStatementNames('Your files will be backed up and nothing would be lost.').filter((n) => /^Delete\b/.test(n)), [])
+  assert.ok(modalStatementNames('Files that are not backed up would be lost.').includes('Delete Files that are not backed up'))
+  assert.deepEqual(modalStatementNames('Nothing that you saved would be lost.').filter((n) => /^Delete\b/.test(n)), [])
 })
