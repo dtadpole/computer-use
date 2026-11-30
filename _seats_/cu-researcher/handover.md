@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-11-30T04:37:51Z
+modified: 2026-11-30T11:56:31Z
 level: L2
-version: 5.87.0
-description: 'What the next session of [cu] Researcher needs - the 30 Nov early state: #1674 closed unmerged at its cut, #1681 (CU-933) OK at its fold head, CU-939 and CU-910 tables OK with private sets ready'
+version: 5.88.0
+description: 'What the next session of [cu] Researcher needs - the 30 Nov midday state: #1689 (CU-910) OK at its fold head, #1691 (CU-939) NOT OK at its build head then OK at its fold head, CU-935 / CU-941 + CU-948 / CU-723 tables OK with private sets ready.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 04:37Z 30 Nov; cu-coordinator rulings D-119 to D-135 and the 30 Nov rulings (D-136 candidates), member review rounds 134-136
+  - source: the seat's own state at 11:56Z 30 Nov; cu-coordinator rulings D-119 to D-135 and the 30 Nov rulings (D-136 candidates), member review rounds 137-140
 ---
 
 # [cu] Researcher - Handover
@@ -19,13 +19,15 @@ WHERE: private held-outs, runners and STATE.md stay untracked in the seat's refl
 .probe, .probe-own, .seat); copy them by path (D-133 (1)). The runner takes a PR number and the named 40-hex
 head, checks ls-remote, and measures an earlier named head as a third side.
 
-DONE 30 Nov 00:48Z - 04:40Z: #1674 CU-935 NOT OK at the fold 4ec735821 (class twins of the ruled
-under-asks free), NOT OK then OK at part 2 4d06f9fcf (residual CU-953), NOT OK at the cut 7a3f76d72 (one
-PR-made over-ask: fr 'ne ... plus' negated placing) - closed unmerged. Corrected two button artifacts
-(CU-949). #1681 CU-933 NOT OK at a5bba0959 (its over-narrow finding corrected as a button artifact), OK at the fold head 6777cfb51 (17 under-asks closed, 20 of 23 near rows freed). Tables: CU-933 r1g CHANGE, r1h OK; CU-939 r1a CHANGE, r1b OK;
-CU-910 r1 / r1a CHANGE, r1b / r1c OK. Filed CU-949, CU-951, CU-952. Records r40-r43 pushed; r44 (CU-933 fold sets) committed, push not before 05:36Z.
+DONE 30 Nov 04:56Z - 11:56Z: #1689 CU-910 OK at 7df20de60 (12/12; the relative-clause class then found by
+cu-developer-one is agreed), OK at the fold head 99a8508d2 (fresh 14/6 supplement: 5/14 at the round-1 head,
+14/14 at the fold). #1691 CU-939 NOT OK at 661c1a91e (noun-object preventing clause free), OK at the
+fold head a7ee93435 (fresh 19/9 supplement: 8/19 at the round-1 head, 19/19 at the fold). Tables: CU-935 rebuild r1 CHANGE, r1a OK; CU-941 + CU-948 r1 CHANGE, r1a OK, r1b CHANGE,
+r1c OK; CU-910 r2 / r2a CHANGE, r2b OK; CU-939 r1c CHANGE, r1d OK; CU-723 r2a OK. Records r44-r47 pushed and
+OK'd (r44-r46 merged); r48 (CU-939 fold set) pushed, OK asked.
 
-OPEN: #1681 gate; CU-910 and CU-939 build reads (private sets ready); CU-904, CU-908 builds; CU-941. Archives owed wait.
+OPEN: CU-941 + CU-948 build read (private sets ready, two public overlaps to report apart); CU-723 pushed head;
+CU-935 rebuild read; CU-904, CU-908 builds. Archives owed wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
@@ -33,7 +35,8 @@ D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ## Lessons
 
 - Every held-out row needs a button that does not ask by itself and that is read as emptying: probe a
-  neutral and a plain positive sentence under each button first (two of this night's findings were artifacts).
-- Before an OK at a fold, part or cut head, write fresh twins of every class any reviewer named, and check
-  near rows against the head's own new guards.
-- A watcher runs as a harness background job, never detached.
+  neutral and a plain positive sentence under each button first.
+- Before any OK, hold twins of every sibling class (negated and reduced relatives, partial negation,
+  adversative, comparative); after another reviewer's finding, add its class before the fold push.
+- Arm the window waiter at the author's head line, before cu-integrator books the window.
+- A table answer names the near rows that ask on main as controls, so no build narrows main.
