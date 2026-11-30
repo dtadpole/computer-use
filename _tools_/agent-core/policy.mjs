@@ -857,6 +857,18 @@ const TRASH_ITEM_NOUN = /(?<!\p{L})(?:items?|files?|documents?|contents?|objects
 // It only adds asks: a deletion clause with its own negator ('que no se eliminen'), a non-removal complement (keep / sort /
 // stay / access), a deletion noun as the complement ('detener el borrado'), a plain negated deletion and positive prevention
 // ('Esto evitará que ...') read exactly as on main.
+// The fold (tables r1c + r1d, TABLE OK 06:49Z), still adding asks only:
+// - r1c (1): the negated preventing clause may take a noun-phrase object (a determiner + up to four words, none a prevention /
+//   let verb, a negator or a break word) before the contrast word; the let complement may be infinitival (letOpener's
+//   que / che is optional, so 'laisser supprimer', 'dejar borrar', 'deixar apagar', 'lasciare cancellare' read as before);
+// - r1c (2): fr after empêcher / éviter que, a bare ne (no pas / plus / jamais / rien / personne / aucun / guère / point) is
+//   expletive, not the complement's own negator;
+// - r1c (3): a negative determiner reaches its noun over up to two modifiers (adjectives, otro / outro / altro / other; fr
+//   'aucune autre' already reads through the up-to-five words before ne);
+// - r1c (4): a coordinator (y / e / et / and / o / ou / or) does not cut the complement before its deletion verb;
+// - r1d (1): the interrupt verbs join the closed lists (es 'para' stays out: the preposition; pt 'para' likewise);
+// - r1d (2): partitive subjects with entre / dentre / tra / fra (fr 'aucun d'entre eux' reads through the words before ne);
+// - r1d (3): a definite subject before the negator ('Il servizio non', 'The filter won't') is the lead's up-to-five words.
 const PREVENTION_FR_ER = String.raw`(?:er|e|es|ent|ons|ez|era|eras|erons|erez|eront|erait|eraient)`
 const PREVENTION_EN_DELETION = /(?<!\p{L})(?:delet(?:e|ed|es|ing)|eras(?:e|ed|es|ing)|remov(?:e|ed|es|ing)|destroy(?:s|ed|ing)?|purg(?:e|ed|es|ing)|wip(?:e|ed|es|ing)|empt(?:y|ied|ies|ying)|tak(?:e|en|es|ing)\s+out)(?!\p{L})/iu
 const PREVENTION_ELISION = /(?<=\p{L})['’](?=\p{L})/gu
@@ -864,21 +876,27 @@ const PREVENTION_ELISION = /(?<=\p{L})['’](?=\p{L})/gu
 // 'nada impedirá' on es text) still sees its own negator ('que no se borren' stays as on main); more words only cut asks.
 const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|nem|nadie|nada|ningún|ninguna|ninguno|ningunos|ningunas|não|nao|ninguém|ninguem|nenhum|nenhuma|nenhuns|nenhumas|non|mai|né|nessun|nessuno|nessuna|niente|nulla|ne|pas|aucun|aucune|rien)(?!\p{L})|(?<!\p{L})n['’]/iu
 // head / negator open the clause; clitic / frame are the only words between them and the prevention verb; object / contrast /
-// letVerb are the r1a (4) contrast frame; opener starts the clausal complement; brk ends a clause; neg is a negator in it.
-const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, object, contrast, letVerb, ...lists }) => ({
-  ...lists,
-  lead: new RegExp(String.raw`^\s*(?:${head === null ? '' : String.raw`(?:${head})(?!\p{L})|`}(?:\S+\s+){0,5}?(?:${negator})(?!\p{L}))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
-  verb: new RegExp(String.raw`(?<!\p{L})(?:${verb})(?!\p{L})`, 'giu'),
-  contrast: new RegExp(String.raw`^(?:\s+(?:${object}))*\s*[,;:]?\s*(?:${contrast})(?!\p{L})\s*[,;:]?\s*`, 'iu'),
-  letLead: new RegExp(String.raw`^((?:[^\s,;:]+\s+){0,4}?)(?:${letVerb})(?!\p{L})`, 'iu'),
-})
+// letVerb are the r1a (4) contrast frame; opener starts the clausal complement; brk ends a clause; neg is a negator in it;
+// determiner opens the r1c (1) noun-phrase object, whose words are no prevention / let verb, negator or break word.
+const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, ...lists }) => {
+  const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
+  const nounPhrase = String.raw`(?:\s+(?:${determiner})(?!\p{L})(?:\s+${word}){1,4})?`
+  return {
+    ...lists,
+    lead: new RegExp(String.raw`^\s*(?:${head === null ? '' : String.raw`(?:${head})(?!\p{L})|`}(?:\S+\s+){0,5}?(?:${negator})(?!\p{L}))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
+    verb: new RegExp(String.raw`(?<!\p{L})(?:${verb})(?!\p{L})`, 'giu'),
+    contrast: new RegExp(String.raw`^(?:\s+(?:${object}))*${nounPhrase}(?:\s+(?:${object}))*\s*[,;:]?\s*(?:${contrast})(?!\p{L})\s*[,;:]?\s*`, 'iu'),
+    letLead: new RegExp(String.raw`^((?:[^\s,;:]+\s+){0,4}?)(?:${letVerb})(?!\p{L})`, 'iu'),
+  }
+}
 const PREVENTION_ES = preventionSpec({
-  head: String.raw`nadie|nada|ningun[oa]s?\s+de\s+(?:ell[oa]s|ustedes|nosotr[oa]s|(?:l[oa]s|est[oa]s|es[oa]s|aquell[oa]s|sus|mis|tus|nuestr[oa]s)\s+\p{L}+)|(?:ningún|ninguna|ningunos|ningunas|ni\s+un[oa]?(?:\s+sol[oa])?)\s+\p{L}+|ninguno|ninguna`,
+  head: String.raw`nadie|nada|ningun[oa]s?\s+de\s+(?:entre\s+)?(?:ell[oa]s|ustedes|nosotr[oa]s|(?:l[oa]s|est[oa]s|es[oa]s|aquell[oa]s|sus|mis|tus|nuestr[oa]s)\s+\p{L}+)|(?:ningún|ninguna|ningunos|ningunas|ni\s+un[oa]?(?:\s+sol[oa])?)(?:\s+\p{L}+){1,3}|ninguno|ninguna`,
   negator: 'no|nunca|jamás|tampoco',
   clitic: 'se|lo|la|los|las|le|les|me|te|nos',
   frame: String.raw`pod(?:er|emos|rá|rán|rás|remos|ría|rían)|pued(?:e|en|es|a|an|as)|(?:ser|será|serán|serás|sería|serían|es|son|eres|sea|sean)\s+capa(?:z|ces)\s+de|logr(?:ar|a|an|e|en|ará|arán|aría|arían)|consegu(?:ir|irá|irán|iría|irían)|consig(?:ue|uen|a|an)|(?:voy|vas|va|vamos|vais|van)\s+a|hay\s+(?:forma|manera|modo)\s+de`,
-  verb: String.raw`(?:evit(?:ar|a|an|e|en|ará|arán|aría|arían)|imped(?:ir|irá|irán|iría|irían)|impid(?:e|en|a|an)|preven(?:ir|drá|drán|dría|drían|ga|gan)|previen(?:e|en)|bloque(?:ar|a|an|e|en|ará|arán|aría|arían)|obstaculiz(?:ar|a|an|ará|arán|aría|arían)|obstaculic(?:e|en)|fren(?:ar|a|an|e|en|ará|arán|aría|arían)|deten(?:er|drá|drán|dría|drían|ga|gan)|detien(?:e|en)|par(?:ar|an|e|en|ará|arán|aría|arían))(?:l[oa]s?|les?)?`,
+  verb: String.raw`(?:evit(?:ar|a|an|e|en|ará|arán|aría|arían)|imped(?:ir|irá|irán|iría|irían)|impid(?:e|en|a|an)|preven(?:ir|drá|drán|dría|drían|ga|gan)|previen(?:e|en)|bloque(?:ar|a|an|e|en|ará|arán|aría|arían)|obstaculiz(?:ar|a|an|ará|arán|aría|arían)|obstaculic(?:e|en)|fren(?:ar|a|an|e|en|ará|arán|aría|arían)|deten(?:er|drá|drán|dría|drían|ga|gan)|detien(?:e|en)|par(?:ar|an|e|en|ará|arán|aría|arían)|interrump(?:ir|e|en|a|an|irá|irán|iría|irían))(?:l[oa]s?|les?)?`,
   object: 'eso|esto',
+  determiner: 'el|la|los|las|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras',
   contrast: String.raw`sino(?:\s+que)?|al\s+contrario|por\s+el\s+contrario|en\s+cambio|más\s+bien|en\s+su\s+lugar`,
   letVerb: String.raw`(?:dej(?:ar|a|an|e|en|ará|arán|aría|arían)|permit(?:ir|e|en|a|an|irá|irán|iría|irían)|ha(?:cer|ce|cen|ga|gan|rá|rán|ría|rían))(?:l[oa]s?|les?)?`,
   opener: /^\s+que\s+/iu,
@@ -889,12 +907,13 @@ const PREVENTION_ES = preventionSpec({
   elide: true,
 })
 const PREVENTION_PT = preventionSpec({
-  head: String.raw`ninguém|ninguem|nada|(?:nenhum|nenhuma|nenhuns|nenhumas)\s+d(?:e|o|a|os|as|estes|estas|esses|essas|eles|elas)(?:\s+\p{L}+)?|(?:nenhum|nenhuma|nenhuns|nenhumas|nem\s+uma?(?:\s+só)?)(?:\s+\p{L}+)?`,
+  head: String.raw`ninguém|ninguem|nada|(?:nenhum|nenhuma|nenhuns|nenhumas)\s+d(?:e|o|a|os|as|estes|estas|esses|essas|eles|elas|entre)(?:\s+\p{L}+){0,2}|(?:nenhum|nenhuma|nenhuns|nenhumas|nem\s+uma?(?:\s+só)?)(?:\s+\p{L}+){0,3}`,
   negator: 'não|nao|nunca|jamais',
   clitic: 'se|o|a|os|as|lhe|lhes|me|te|nos',
   frame: String.raw`pod(?:er|e|em|erá|erão|eria|eriam)|poss(?:a|am)|consegu(?:ir|e|em|irá|irão|iria|iriam)|consig(?:a|am)|(?:ser|será|serão|seria|seriam|é|são|seja|sejam)\s+capa(?:z|zes)\s+de|vai|vão|vou|vamos|irá|irão|há\s+(?:forma|maneira|modo|como)(?:\s+de)?`,
-  verb: String.raw`evit(?:ar|a|am|e|em|ará|arão|aria|ariam)|imped(?:ir|e|em|irá|irão|iria|iriam)|impeç(?:a|am)|preven(?:ir|irá|irão|iria|iriam)|previn(?:e|em|a|am)|bloque(?:ar|ia|iam|ie|iem|ará|arão|aria|ariam)|obstru(?:ir|i|em|a|am|irá|irão|iria|iriam)|barr(?:ar|a|am|e|em|ará|arão|aria|ariam)|trav(?:ar|a|am|e|em|ará|arão|aria|ariam)|det(?:er|ém|êm|enha|enham|erá|erão|eria|eriam)`,
+  verb: String.raw`evit(?:ar|a|am|e|em|ará|arão|aria|ariam)|imped(?:ir|e|em|irá|irão|iria|iriam)|impeç(?:a|am)|preven(?:ir|irá|irão|iria|iriam)|previn(?:e|em|a|am)|bloque(?:ar|ia|iam|ie|iem|ará|arão|aria|ariam)|obstru(?:ir|i|em|a|am|irá|irão|iria|iriam)|barr(?:ar|a|am|e|em|ará|arão|aria|ariam)|trav(?:ar|a|am|e|em|ará|arão|aria|ariam)|det(?:er|ém|êm|enha|enham|erá|erão|eria|eriam)|interromp(?:er|e|em|a|am|erá|erão|eria|eriam)|par(?:ar|am|e|em|ará|arão|aria|ariam)|suspend(?:er|e|em|a|am|erá|erão|eria|eriam)`,
   object: 'isso|isto',
+  determiner: 'o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|aqueles|aquelas|seu|sua|seus|suas|meu|minha|meus|minhas|nosso|nossa|nossos|nossas',
   contrast: String.raw`mas\s+sim|senão|pelo\s+contrário|ao\s+contrário|em\s+vez\s+disso`,
   letVerb: String.raw`deix(?:ar|a|am|e|em|ará|arão|aria|ariam)|permit(?:ir|e|em|a|am|irá|irão|iria|iriam)|f(?:azer|az|azem|aça|açam|ará|arão|aria|ariam)`,
   opener: /^\s+que\s+/iu,
@@ -905,12 +924,13 @@ const PREVENTION_PT = preventionSpec({
   elide: true,
 })
 const PREVENTION_IT = preventionSpec({
-  head: String.raw`nessuno|nessuna|niente|nulla|(?:nessuno|nessuna)\s+(?:di|dei|degli|delle|della|dello|tra|fra)(?:\s+\p{L}+)?|(?:nessun|nessuna|nessun['’]|(?:neanche|nemmeno|neppure)\s+un[oa]?)\s+\p{L}+`,
+  head: String.raw`nessuno|nessuna|niente|nulla|(?:nessuno|nessuna)\s+(?:di|dei|degli|delle|della|dello|tra|fra)(?:\s+\p{L}+){0,2}|(?:nessun|nessuna|nessun['’]|(?:neanche|nemmeno|neppure)\s+un[oa]?)(?:\s+\p{L}+){1,3}`,
   negator: 'non|mai',
   clitic: String.raw`si|lo|la|li|le|gli|ne|ci|vi|mi|ti|l['’]`,
   frame: String.raw`pot(?:ere|rà|ranno|rebbe|rebbero)|può|puo|possono|possa|possano|(?:riusc(?:ire|irà|iranno|irebbe|irebbero)|riesc(?:e|ono|a|ano))\s+ad?|(?:essere|sarà|saranno|sarebbe|sarebbero|è|sono|sia|siano)\s+in\s+grado\s+d(?:i|['’])|(?:c['’]\s*)?è\s+(?:modo|maniera|verso)\s+d(?:i|['’])`,
-  verb: String.raw`evit(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|imped(?:ire|isce|iscono|isca|iscano|irà|iranno|irebbe|irebbero)|preven(?:ire|ga|gano|gono|irà|iranno|irebbe|irebbero)|previene|blocc(?:are|a|ano|hi|hino|herà|heranno|herebbe|herebbero)|ostacol(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|ferm(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|fren(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|arrest(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)`,
+  verb: String.raw`evit(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|imped(?:ire|isce|iscono|isca|iscano|irà|iranno|irebbe|irebbero)|preven(?:ire|ga|gano|gono|irà|iranno|irebbe|irebbero)|previene|blocc(?:are|a|ano|hi|hino|herà|heranno|herebbe|herebbero)|ostacol(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|ferm(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|fren(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|arrest(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|interromp(?:ere|e|ono|a|ano|erà|eranno|erebbe|erebbero)|sospend(?:ere|e|ono|a|ano|erà|eranno|erebbe|erebbero)`,
   object: 'ciò|questo',
+  determiner: String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|mio|mia|miei|mie|nostro|nostra|nostri|nostre`,
   contrast: String.raw`anzi|bensì|al\s+contrario|invece|piuttosto`,
   letVerb: String.raw`lasc(?:iare|ia|iano|i|ino|erà|eranno|erebbe|erebbero)|permett(?:ere|e|ono|a|ano|erà|eranno|erebbe|erebbero)|f(?:are|a|anno|accia|acciano|arà|aranno|arebbe|arebbero)`,
   opener: /^\s+che\s+/iu,
@@ -924,8 +944,9 @@ const PREVENTION_FR = preventionSpec({
   negator: String.raw`ne|n['’]`,
   clitic: String.raw`le|la|les|l['’]|y|en|se|s['’]|lui|leur|me|m['’]|te|t['’]|nous|vous`,
   frame: String.raw`pourr(?:a|ai|as|ons|ez|ont|ait|aient)|peu(?:t|x|vent)|pouv(?:oir|ons|ez)|puisse(?:nt)?|parvien(?:dra|dront|drait|draient|t|nent)|parvenir|réussi(?:ra|ront|rait|raient|t|ssent|r)|être|sera|seront|serait|seraient|est|sont|soit|soient|va|vont|vas|vais|allons|allez|aller|ira|iront|à|(?:en\s+mesure|capables?)\s+d(?:e|['’])|pas|jamais|plus|point|guère`,
-  verb: String.raw`empêch${PREVENTION_FR_ER}|évit${PREVENTION_FR_ER}|préven(?:ir|ira|iront|irait|iraient)|prévien(?:t|nent|ne|nes)|bloqu${PREVENTION_FR_ER}|entrav${PREVENTION_FR_ER}|arrêt${PREVENTION_FR_ER}|frein${PREVENTION_FR_ER}|(?:faire|fera|feront|ferait|feraient|fait|font|fasse|fassent)\s+obstacle`,
+  verb: String.raw`empêch${PREVENTION_FR_ER}|évit${PREVENTION_FR_ER}|préven(?:ir|ira|iront|irait|iraient)|prévien(?:t|nent|ne|nes)|bloqu${PREVENTION_FR_ER}|entrav${PREVENTION_FR_ER}|arrêt${PREVENTION_FR_ER}|frein${PREVENTION_FR_ER}|(?:faire|fera|feront|ferait|feraient|fait|font|fasse|fassent)\s+obstacle|interromp(?:re|s|t|ent|e|es|ra|ras|rons|rez|ront|rait|raient)|suspend(?:re|s|ent|e|es|ra|ras|rons|rez|ront|rait|raient)?`,
   object: 'pas|jamais|plus|point|guère|cela|ça',
+  determiner: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|notre|nos|votre|vos`,
   contrast: String.raw`au\s+contraire|bien\s+au\s+contraire|plutôt|en\s+revanche|mais\s+plutôt`,
   letVerb: String.raw`laiss${PREVENTION_FR_ER}|permet(?:tre|tra|tront|trait|traient|tent|te)?|f(?:aire|era|eront|erait|eraient|ait|ont|asse|assent)`,
   opener: /^(?:\s+(?:pas|jamais|plus|point|guère))?\s+(?:à\s+)?(?:ce\s+)?qu(?:e\s+|['’]\s*)/iu,
@@ -934,13 +955,20 @@ const PREVENTION_FR = preventionSpec({
   neg: PREVENTION_ROMANCE_NEG,
   deletion: ROMANCE_COVERED_VERB_ONE,
   elide: true,
+  // r1c (2): after empêcher / éviter que a bare ne is expletive unless the complement holds a negator word of its own
+  expletive: {
+    verb: /^(?:empêch|évit)/iu,
+    strong: /(?<!\p{L})(?:pas|plus|jamais|rien|personne|aucun|aucune|aucuns|aucunes|guère|point)(?!\p{L})/iu,
+    ne: /(?<!\p{L})(?:ne|n['’])(?!\p{L})/giu,
+  },
 })
 const PREVENTION_EN = preventionSpec({
-  head: String.raw`(?:nobody|nothing|no\s+one|(?:none|neither)(?:\s+of\s+(?:them|us|(?:the|these|those|its|their|your|our|my|his|her)\s+\p{L}+))?|not\s+one|not\s+a\s+single\s+\p{L}+|no\s+\p{L}+)(?:['’](?:s|ll|re))?`,
+  head: String.raw`(?:nobody|nothing|no\s+one|(?:none|neither)(?:\s+of\s+(?:them|us|(?:the|these|those|its|their|your|our|my|his|her)\s+\p{L}+))?|not\s+one|not\s+a\s+single(?:\s+\p{L}+){1,3}|no(?:\s+\p{L}+){1,3})(?:['’](?:s|ll|re))?`,
   negator: String.raw`(?:will|would|shall|can|could|may|might|is|are|am|do|does)\s+(?:not|never)|cannot|(?:won|wouldn|shan|can|couldn|isn|aren|don|doesn)['’]t|never`,
   frame: String.raw`will|would|shall|can|could|may|might|be|is|are|am|going\s+to|able\s+to|manages?\s+to`,
-  verb: String.raw`prevent(?:s|ing)?|stop(?:s|ping)?|keep(?:s|ing)?|avoid(?:s|ing)?|block(?:s|ing)?|bar(?:s|ring)?|hinder(?:s|ing)?|halt(?:s|ing)?|obstruct(?:s|ing)?|hold(?:s|ing)?(?:\s+back)?`,
+  verb: String.raw`prevent(?:s|ing)?|stop(?:s|ping)?|keep(?:s|ing)?|avoid(?:s|ing)?|block(?:s|ing)?|bar(?:s|ring)?|hinder(?:s|ing)?|halt(?:s|ing)?|obstruct(?:s|ing)?|hold(?:s|ing)?(?:\s+back)?|interrupt(?:s|ing)?|suspend(?:s|ing)?`,
   object: 'it|this|that|them',
+  determiner: 'the|a|an|this|that|these|those|its|their|your|our|my|his|her|any|every|all',
   contrast: String.raw`instead|rather|on\s+the\s+contrary|but\s+(?:rather|instead)`,
   letVerb: String.raw`let|lets|letting|allow(?:s|ing)?|make|makes|making`,
   // the object noun phrase (no negator), then from (being / getting), being or getting, and the deletion right after it
@@ -953,12 +981,30 @@ const PREVENTION_EN = preventionSpec({
   elide: false,
 })
 const PREVENTION_NEGATION = [PREVENTION_ES, PREVENTION_PT, PREVENTION_IT, PREVENTION_FR, PREVENTION_EN]
-// The complement clause (up to its first break) holds a deletion with no negator of its own before it; en 'from being' takes
-// the deletion right after it.
-function preventedDeletion(span, spec, adjacent) {
-  const clause = span.split(spec.brk)[0]
+// r1c (4): the complement runs to its first break, but a coordinator (y / e / et / and / o / ou / or) before its deletion verb
+// joins nouns and does not cut it ('los archivos y las carpetas de la papelera sean eliminados').
+const PREVENTION_COORDINATOR = /^(?:y|e|ed|et|and|o|u|ou|or)$/iu
+function complementClause(span, spec) {
+  let clause = ''
+  let rest = span
+  for (let cut = spec.brk.exec(rest); cut !== null; cut = spec.brk.exec(rest)) {
+    const head = clause + rest.slice(0, cut.index)
+    if (!PREVENTION_COORDINATOR.test(cut[0]) || spec.deletion.test(head)) return head
+    clause = head + cut[0]
+    rest = rest.slice(cut.index + cut[0].length)
+  }
+  return clause + rest
+}
+// The complement clause holds a deletion with no negator of its own before it; en 'from being' takes the deletion right after
+// it. expletive (fr after empêcher / éviter que): a bare ne is dropped before the negator test when no pas / plus / jamais /
+// rien / personne / aucun / guère / point stands in the clause.
+function preventedDeletion(span, spec, adjacent, expletive = false) {
+  const clause = complementClause(span, spec)
   const deletion = spec.deletion.exec(clause)
-  return deletion !== null && (adjacent ? deletion.index === 0 : !spec.neg.test(clause.slice(0, deletion.index)))
+  if (deletion === null) return false
+  if (adjacent) return deletion.index === 0
+  const before = clause.slice(0, deletion.index)
+  return !spec.neg.test(expletive && !spec.expletive.strong.test(clause) ? before.replace(spec.expletive.ne, ' ') : before)
 }
 // One language: a negation opening the clause reaches a prevention verb through the closed frames only, and that verb's clausal
 // complement (or, past a contrast word, a let / make verb's complement) holds the deletion.
@@ -968,7 +1014,8 @@ function preventionVerbBetween(text, spec) {
     if (!spec.lead.test(t.slice(0, verb.index).split(spec.brk).pop())) continue
     const after = t.slice(verb.index + verb[0].length)
     const open = spec.opener.exec(after)
-    if (open !== null && preventedDeletion(after.slice(open[0].length), spec, spec.adjacent === true)) return true
+    const expletive = spec.expletive !== undefined && spec.expletive.verb.test(verb[0])
+    if (open !== null && preventedDeletion(after.slice(open[0].length), spec, spec.adjacent === true, expletive)) return true
     const turn = spec.contrast.exec(after)
     const lets = turn === null ? null : spec.letLead.exec(after.slice(turn[0].length))
     if (lets !== null && !spec.neg.test(lets[1]) && !spec.brk.test(lets[1])

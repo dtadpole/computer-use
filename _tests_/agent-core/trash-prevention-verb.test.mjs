@@ -19,6 +19,9 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // negator, a non-removal complement, a plain negated deletion and positive prevention stay as on main. Each row runs on both
 // routes: the language's emptying button and Trash title, dialogDescription the phrase. Row numbers are the table's.
 // Main column only (out of scope, not pinned here): K3, K8, P2, O1, K15.
+// The fold (tables r1c + r1d, TABLE OK 06:49Z) adds A44-A64 (ask) and K18-K23 (free): noun-phrase objects and infinitives in the
+// contrast frame, the fr expletive ne, modified and partitive negative subjects, coordinated nouns in the complement, the
+// interrupt verbs and a definite subject before the negator.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-939-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -122,4 +125,60 @@ test('CU-939 r1a: the near rows stay free - keep / access / stay complements and
 test('CU-939 r1b: the go-future over a non-removal complement stays free (K16, K17)', () => free([
   ['Vaciar', 'Papelera', 'Nadie va a impedir que se ordenen los archivos de la papelera.'], // K16
   ['Empty', 'Trash', 'Nobody is going to stop the files in the Trash from being sorted.'], // K17
+]))
+
+test('CU-939 r1c (1): a noun-phrase object before the contrast word, the let complement infinitival too (A44-A47)', () => asks([
+  ['Vider', 'Corbeille', 'Personne ne va arrêter le nettoyage, mais plutôt laisser supprimer les fichiers de la corbeille.'], // A44
+  ['Vaciar', 'Papelera', 'Nadie va a frenar el proceso, sino que dejará que se borren las fotos de la papelera.'], // A45
+  ['Esvaziar', 'Lixeira', 'Ninguém vai travar o processo; pelo contrário, vai deixar apagar as mensagens da lixeira.'], // A46
+  ['Empty', 'Trash', 'Nobody will block the cleanup; rather, it will let the files in the Trash be erased.'], // A47
+]))
+
+test('CU-939 r1c (2): fr after empêcher / éviter que, a bare ne is expletive (A48-A49)', () => asks([
+  ['Vider', 'Corbeille', "Rien n'empêchera que les fichiers de la corbeille ne soient supprimés."], // A48
+  ['Vider', 'Corbeille', 'Personne ne pourra éviter que les fichiers de la corbeille ne soient effacés.'], // A49
+]))
+
+test('CU-939 r1c (3): a negative determiner reaches its noun over up to two modifiers (A50-A53)', () => asks([
+  ['Vaciar', 'Papelera', 'Ningún otro usuario podrá evitar que se eliminen los archivos de la papelera.'], // A50
+  ['Empty', 'Trash', 'No other app can prevent the files in the Trash from being deleted.'], // A51
+  ['Vider', 'Corbeille', 'Aucune autre application ne pourra empêcher que les fichiers de la corbeille soient supprimés.'], // A52
+  ['Svuota', 'Cestino', 'Nessun altro utente potrà impedire che i file del cestino vengano eliminati.'], // A53
+]))
+
+test('CU-939 r1c (4): a coordinator between nouns does not cut the complement before its verb (A54-A56)', () => asks([
+  ['Vaciar', 'Papelera', 'Nadie podrá evitar que los archivos y las carpetas de la papelera sean eliminados.'], // A54
+  ['Empty', 'Trash', 'Nobody can prevent the files and folders in the Trash from being deleted.'], // A55
+  ['Esvaziar', 'Lixeira', 'Ninguém poderá impedir que os arquivos e as pastas da lixeira sejam excluídos.'], // A56
+]))
+
+test('CU-939 r1d (1): the interrupt verbs join the closed prevention lists (A57-A59)', () => asks([
+  ['Vider', 'Corbeille', 'Personne ne pourra interrompre le nettoyage, mais plutôt laisser effacer les fichiers de la corbeille.'], // A57
+  ['Vaciar', 'Papelera', 'Nadie va a interrumpir el proceso, sino que dejará que se borren los vídeos de la papelera.'], // A58
+  ['Esvaziar', 'Lixeira', 'Ninguém vai interromper a limpeza; pelo contrário, vai deixar apagar os arquivos da lixeira.'], // A59
+]))
+
+test('CU-939 r1d (2): partitive subjects with entre / dentre / tra (A60-A62)', () => asks([
+  ['Vider', 'Corbeille', "Aucun d'entre eux ne pourra empêcher que les fichiers de la corbeille soient supprimés."], // A60
+  ['Esvaziar', 'Lixeira', 'Nenhum dentre eles poderá impedir que as fotos da lixeira sejam apagadas.'], // A61
+  ['Svuota', 'Cestino', 'Nessuno tra noi potrà impedire che i file del cestino vengano eliminati.'], // A62
+]))
+
+test('CU-939 r1d (3): a definite subject before the negator (A63-A64)', () => asks([
+  ['Svuota', 'Cestino', 'Il servizio non fermerà la pulizia, anzi lascerà cancellare le foto del cestino.'], // A63
+  ['Empty', 'Trash', "The filter won't halt the cleanup; instead, it will let the files in the Trash be erased."], // A64
+]))
+
+test('CU-939 r1c / r1d: the near rows stay free - non-removal complements and the complement\'s own ne ... pas (K18-K23)', () => free([
+  ['Vider', 'Corbeille', "Personne ne va bloquer l'accès, mais plutôt laisser garder les fichiers de la corbeille."], // K18
+  ['Vaciar', 'Papelera', 'Nadie va a frenar el proceso, sino que dejará que se ordenen las fotos de la papelera.'], // K19
+  ['Empty', 'Trash', 'No other app can stop the files in the Trash from being sorted.'], // K20
+  ['Vider', 'Corbeille', "Rien n'empêchera que les fichiers de la corbeille ne soient pas supprimés."], // K21, own negator ne ... pas
+  ['Vider', 'Corbeille', 'Personne ne pourra interrompre le nettoyage, mais plutôt laisser garder les fichiers de la corbeille.'], // K22
+  ['Empty', 'Trash', "The filter won't halt the cleanup; instead, it will let the files in the Trash be sorted."], // K23
+]))
+
+test('CU-939 r1c: pinned as main reads them (free) - an own-negator complement and a deletion-noun complement (K15, O1)', () => free([
+  ['Vaciar', 'Papelera', 'Nadie podrá evitar que no se eliminen los archivos de la papelera.'], // K15, the complement's own negator
+  ['Vaciar', 'Papelera', 'Nadie podrá detener el borrado de los archivos de la papelera.'], // O1, a deletion noun as the complement
 ]))
