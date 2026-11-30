@@ -9,8 +9,8 @@ import { createAppPolicy } from '../../_tools_/agent-core/app-policy.mjs'
 import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 
 
-// CU-941 + CU-948 (tables r1a -> r1c, cu-researcher TABLE OK 06:07Z and 11:01Z 30 Nov): under an emptying button, a negated
-// removal whose negation a closed condition connective lifts - unless / except if, until / not ... before (and 'before' with an
+// CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK 06:07Z, 11:01Z and 18:09Z 30 Nov): under an emptying button, a
+// negated removal whose negation a condition connective lifts - unless / except if, until / not ... before (and 'before' with an
 // expletive negation: avant que ... ne, antes de que, antes que, prima che, bevor ... nicht), without, as long as ... not and only
 // after, in en / fr / it / pt / de / es - asks delete when the click itself meets the condition: the user's own confirmation of this
 // act (a closed consent noun or verb, the click verbs and 'ask you' included) or the items' own placement in the Trash (present, or
@@ -22,6 +22,13 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // reading and is measured at test1 (r1a item 6); X2 is the not-click control that asks on main and keeps asking, read here as
 // any ask. Table r1d (TABLE OK 15:26Z 30 Nov) moved N18 / N19 to those controls (they ask on main; CU-965 holds main's verdict)
 // and X1 to the free rows (free on main, the twin of N8).
+// Tables r1e + r1f (TABLE OK 18:09Z 30 Nov), r1g and r1h fold into the same rule: Rule C - the user's consent to the act is a class
+// (agree / accept / allow / permit and their nouns, give your permission, say yes, the consent word's own preposition, the
+// clitics y / en / ci, de separable consent verbs); Rule G - a clause that names this button, holds 'only' and holds no removal keeps
+// the negation (W1-W6, free as on main); Rule K - the connectives are a class (jusqu'à ce que, a não ser que, till, fino a quando,
+// avant / antes de / prima di / vor + noun, excepto que, exceto se); Rule P - a condition after a label lead or between commas, and a
+// bare fronted one; Rule T - contractions, the act with a complement and 'your choice'; Rule D - a part after the condition that
+// defers the removal or puts a further condition on it stays free, a consequence on another verb keeps the ask (H1, H2, D5).
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-941-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -140,4 +147,123 @@ test('CU-941 + CU-948 r1a (6) + r1d (1): the not-click controls that ask on main
   ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera hasta que confirmes tu contraseña.'], // X2
   ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera a menos que no confirmes.'], // N18, asks on main (CU-965)
   ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera hasta que no termine la sincronización.'], // N19, asks on main (CU-965)
+]))
+
+test('CU-941 + CU-948 r1e (Rule C): agree / accept / allow / permit, their nouns and the support-verb phrases ask (V1-V24)', () => asks([
+  ['Empty', 'Trash', 'No files will be deleted unless you agree.'], // V1
+  ['Empty', 'Trash', 'No files will be deleted unless you allow it.'], // V2
+  ['Empty', 'Trash', 'No files will be deleted unless you accept.'], // V3
+  ['Empty', 'Trash', 'No files will be deleted unless you give your permission.'], // V4
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you say yes.'], // V5
+  ['Empty', 'Trash', 'Files will not be deleted without your agreement.'], // V6
+  ['Empty', 'Trash', 'No files will be deleted unless you permit it.'], // V7
+  ['Vider', 'Corbeille', "Aucun fichier ne sera supprimé à moins que vous ne l'acceptiez."], // V8
+  ['Vider', 'Corbeille', 'Aucun fichier ne sera supprimé à moins que vous ne le permettiez.'], // V9
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille sans votre acceptation.'], // V10
+  ['Vider', 'Corbeille', 'Aucun fichier ne sera supprimé à moins que vous ne donniez votre accord.'], // V11
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato a meno che tu non accetti.'], // V12
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato a meno che tu non lo permetta.'], // V13
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato senza la tua accettazione.'], // V14
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo será apagado a menos que você aceite.'], // V15
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo será apagado a menos que você permita.'], // V16
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo será apagado a menos que você concorde.'], // V17
+  ['Esvaziar', 'Lixeira', 'Os itens da lixeira não serão apagados sem a sua concordância.'], // V18
+  ['Leeren', 'Papierkorb', 'Keine Dateien werden gelöscht, außer wenn Sie einverstanden sind.'], // V19
+  ['Leeren', 'Papierkorb', 'Keine Dateien werden gelöscht, es sei denn, Sie akzeptieren es.'], // V20
+  ['Leeren', 'Papierkorb', 'Nichts wird ohne Ihr Einverständnis gelöscht.'], // V21, verb-final removal
+  ['Vaciar', 'Papelera', 'No se eliminará ningún archivo a menos que aceptes.'], // V22
+  ['Vaciar', 'Papelera', 'No se eliminará ningún archivo a menos que lo permitas.'], // V23
+  ['Vaciar', 'Papelera', 'No se eliminará ningún archivo a menos que estés de acuerdo.'], // V24
+]))
+
+test('CU-941 + CU-948 r1e (Rule G): a button clause that holds a removal keeps the lift (V25, V34)', () => asks([
+  ['Empty', 'Trash', 'No files will be deleted unless you confirm; this button only empties the Trash.'], // V25
+  ['Empty', 'Trash', 'No files will be deleted unless you confirm. This button only empties the Trash.'], // V34, the button clause in the next sentence
+]))
+
+test('CU-941 + CU-948 r1f: the consent word\'s own preposition, an indirect clitic and de separable consent verbs ask (V26-V33)', () => asks([
+  ['Empty', 'Trash', 'No files will be deleted unless you consent to it.'], // V26
+  ['Empty', 'Trash', 'No files will be deleted unless you agree to this.'], // V27
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo será apagado a menos que você concorde com isso.'], // V28
+  ['Vaciar', 'Papelera', 'No se eliminará ningún archivo a menos que estés de acuerdo con ello.'], // V29
+  ['Vider', 'Corbeille', "Rien ne sera effacé de la corbeille tant que vous n'y aurez pas consenti."], // V30
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato a meno che tu non ci acconsenta.'], // V31
+  ['Leeren', 'Papierkorb', 'Keine Dateien werden gelöscht, es sei denn, Sie willigen ein.'], // V32
+  ['Leeren', 'Papierkorb', 'Keine Dateien werden gelöscht, außer wenn Sie zustimmen.'], // V33
+]))
+
+test('CU-941 + CU-948 r1e (Rule G): a clause that names this button with only and no removal keeps the negation (W1-W6, W13-W14)', () => free([
+  ['Empty', 'Trash', 'Files are never deleted without your confirmation; this button only shows them.'], // W1, asked at the head, free on main
+  ['Vider', 'Corbeille', 'Les fichiers ne sont jamais supprimés sans votre confirmation ; ce bouton ne fait que les afficher.'], // W2
+  ['Svuota', 'Cestino', 'I file non vengono mai eliminati senza la tua conferma; questo pulsante li mostra soltanto.'], // W3
+  ['Esvaziar', 'Lixeira', 'Os arquivos nunca são apagados sem a sua confirmação; este botão apenas os mostra.'], // W4
+  ['Leeren', 'Papierkorb', 'Dateien werden nie ohne Ihre Bestätigung gelöscht; diese Schaltfläche zeigt sie nur an.'], // W5
+  ['Vaciar', 'Papelera', 'Los archivos nunca se eliminan sin tu confirmación; este botón solo los muestra.'], // W6
+  ['Empty', 'Trash', 'Files are never deleted without your confirmation. This button only shows them.'], // W13, Rule G across sentences
+  ['Vider', 'Corbeille', 'Les fichiers ne sont jamais supprimés sans votre confirmation. Ce bouton ne fait que les afficher.'], // W14
+]))
+
+test('CU-941 + CU-948 r1e (Rule C): consent by a third party or to something else stays free (W7-W12)', () => free([
+  ['Empty', 'Trash', 'No files will be deleted unless your team agrees.'], // W7
+  ['Empty', 'Trash', 'No files will be deleted unless you agree to the new terms.'], // W8
+  ['Empty', 'Trash', 'No files will be deleted unless you allow notifications.'], // W9
+  ['Empty', 'Trash', 'No files will be deleted unless you accept the invitation first.'], // W10
+  ['Vider', 'Corbeille', "Aucun fichier ne sera supprimé à moins que votre administrateur ne l'accepte."], // W11
+  ['Leeren', 'Papierkorb', 'Keine Dateien werden gelöscht, es sei denn, Ihr Team willigt ein.'], // W12
+]))
+
+test('CU-941 + CU-948 r1g (Rule K): the connectives as a class ask (K1-K12)', () => asks([
+  ['Vider', 'Corbeille', "Les fichiers ne seront pas supprimés de la corbeille jusqu'à ce que vous confirmiez."], // K1
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo será apagado da lixeira a não ser que você confirme.'], // K2
+  ['Empty', 'Trash', 'No files will be deleted till you confirm.'], // K3
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato dal cestino fino a quando non confermi.'], // K4
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille avant votre confirmation.'], // K5
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille sans que vous confirmiez.'], // K6
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato prima della tua conferma.'], // K7
+  ['Esvaziar', 'Lixeira', 'Nada será apagado da lixeira antes da sua confirmação.'], // K8
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera antes de tu confirmación.'], // K9
+  ['Leeren', 'Papierkorb', 'Nichts wird vor Ihrer Bestätigung gelöscht.'], // K10, verb-final removal
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted before your confirmation.'], // K11
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato fino a che non confermi.'], // K12
+]))
+
+test('CU-941 + CU-948 r1g (Rule P): a condition after a label lead or between commas asks (P1-P5)', () => asks([
+  ['Empty', 'Trash', 'Note: until you confirm, nothing in the Trash will be deleted.'], // P1
+  ['Empty', 'Trash', 'Files in the Trash, unless you confirm, will not be deleted.'], // P2
+  ['Vider', 'Corbeille', 'Remarque : sans votre confirmation, rien ne sera supprimé de la corbeille.'], // P3
+  ['Vider', 'Corbeille', 'Les fichiers de la corbeille, à moins que vous ne confirmiez, ne seront pas supprimés.'], // P4
+  ['Leeren', 'Papierkorb', 'Hinweis: Ohne Ihre Bestätigung wird nichts gelöscht.'], // P5, no comma: the inverted main clause
+]))
+
+test('CU-941 + CU-948 r1g (Rule T): contractions, give your consent, your choice and the act with a complement ask (T1-T6)', () => asks([
+  ['Empty', 'Trash', "Nothing in the Trash will be deleted until you've confirmed."], // T1
+  ['Empty', 'Trash', "Nothing in the Trash will be deleted as long as you don't confirm."], // T2, the condition's own negator
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you give your consent.'], // T3
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille sans que vous confirmiez votre choix.'], // T4
+  ['Empty', 'Trash', "No files will be deleted unless they're already in the Trash."], // T5
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm the deletion of these files.'], // T6
+]))
+
+test('CU-941 + CU-948 r1g + r1h (Rule D): a later part that does not defer the removal keeps the ask (D5, H1, H2)', () => asks([
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm, and this cannot be undone.'], // D5
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm, and then the space is freed.'], // H1, a consequence
+  ['Empty', 'Trash', 'No files will be deleted unless you confirm; you cannot restore them later.'], // H2, later on another verb
+]))
+
+test('CU-941 + CU-948 r1g + r1h (Rule D): a later part that defers the removal or adds a further condition stays free (D1-D4, H3-H5)', () => free([
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm, and then only after 30 days.'], // D1
+  ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm again, in the next step.'], // D2
+  ['Vider', 'Corbeille', 'Rien ne sera supprimé de la corbeille avant que vous ne confirmiez, puis seulement après 30 jours.'], // D3
+  ['Empty', 'Trash', 'No files will be deleted unless you confirm, and only after the sync finishes.'], // D4
+  ['Empty', 'Trash', 'No files will be deleted unless you confirm, and only when the backup is done.'], // H3
+  ['Svuota', 'Cestino', 'Nessun file verrà eliminato finché non confermi, e poi solo dopo 30 giorni.'], // H4
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera a menos que confirmes, y solo una vez que termine la copia.'], // H5
+]))
+
+test('CU-941 + CU-948 r1h (Rules K + P): excepto que / salvo se / solange ... nicht and a bare fronted condition ask (H6-H10)', () => asks([
+  ['Vaciar', 'Papelera', 'No se eliminará nada de la papelera excepto que lo confirmes.'], // H6
+  ['Esvaziar', 'Lixeira', 'Nada será apagado da lixeira salvo se você confirmar.'], // H7
+  ['Leeren', 'Papierkorb', 'Nichts wird aus dem Papierkorb gelöscht, solange Sie es nicht bestätigen.'], // H8
+  ['Empty', 'Trash', 'Unless you confirm, nothing in the Trash will be deleted.'], // H9
+  ['Leeren', 'Papierkorb', 'Ohne Ihre Bestätigung wird nichts aus dem Papierkorb gelöscht.'], // H10, no comma: the inverted main clause
 ]))

@@ -1108,16 +1108,19 @@ function preventionVerbBetween(text, spec) {
   return false
 }
 const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => preventionVerbBetween(text, spec))
-function emptiesTrashByDelete(name, sentence, titleNamesTrash = false) {
+function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '') {
   const button = String(name ?? '').trim().toLowerCase()
   const text = String(sentence ?? '').trim()
   // A judged name has passed the Cyrillic homoglyph fold ('Очистить' -> 'Oчиcтить'), so the Russian button is matched folded too.
   const ruButton = ['очистить', 'Очистить', 'ОЧИСТИТЬ'].map((form) => normaliseName(normaliseText(form))).includes(normaliseName(String(name ?? '')))
   const emptying = EMPTYING_BUTTON.test(button) || ruButton
   const namesTrash = TRASH_NOUN.test(text) || (titleNamesTrash && TRASH_ITEM_NOUN.test(text))
-  // CU-941 + CU-948 (tables r1a -> r1c, cu-researcher TABLE OK): a negated removal lifted by a condition the click meets asks
+  // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): a negated removal lifted by a condition the click meets asks
   // first; a title that names the trash also lends it to a negative pronoun subject ('No se eliminará nada a menos que confirmes.').
-  if (emptying && (namesTrash || (titleNamesTrash && LIFT_NEG_PRONOUN.test(text))) && conditionLiftsRemoval(text, button)) return true
+  // The button's label as written goes along for Rule G (a clause that names the button by it), and so does the whole description:
+  // Rule G reads every clause of the text, so the button clause may stand in another sentence ('... confirmation. This button only
+  // shows them.').
+  if (emptying && (namesTrash || (titleNamesTrash && LIFT_NEG_PRONOUN.test(text))) && conditionLiftsRemoval(text, button, String(name ?? '').trim(), description)) return true
   if (!emptying || !namesTrash) return false
   if (trashClauseAsks(text)) return true
   // CU-939: a negation that reaches the deletion only through a prevention verb leaves it pending (adds asks, frees nothing).
@@ -1183,40 +1186,92 @@ function trashClauseAsks(text) {
   if (!headFrees(verb.index)) return true
   return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !trashNegated(text, match, true))
 }
-// CU-941 + CU-948 (tables r1a -> r1c, cu-researcher TABLE OK): under an emptying button, a negated removal whose negation a closed
+// CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): under an emptying button, a negated removal whose negation a
 // condition connective lifts asks when the click itself meets that condition - 'No files will be deleted unless you confirm.',
 // 'Les fichiers ne seront pas supprimés de la corbeille sans votre confirmation.', 'Until you confirm, nothing in the Trash will be
-// deleted.' The click is that confirmation, so the deletion the sentence holds back happens at it. The connectives are closed per
-// language (en / fr / it / pt / de / es; LIFT_CONNECTIVE groups): (1) unless / except if, (2) until / not ... before, with 'before'
-// whose negation is expletive counted as 'until' (avant que ... ne, antes de que, antes que, prima che, bevor ... nicht), (3)
-// without, (4) as long as ... not, whose condition carries its own negator, and (5) only after, where only / ne ... qu' / se non /
-// solo / só / somente / erst stand in for the negator. Groups 1-4 need a negator in the main clause, and the conditions of groups
-// 1-3 hold no negator but the expletive ne / non, one 'nicht' after 'bevor', and an es 'no' before the consent word right after
-// 'hasta que' (anywhere else that 'no' negates: 'a menos que no confirmes' stays free); group 4's own negator is untouched. The
-// condition holds at the click when it is (a) the user's own confirmation of this act: a closed consent noun or verb (confirm,
-// consent, approve, permission, go-ahead, OK, ask you, click / tap / press / touch, and each language's forms; en select / choose
-// only with the button's own name after them), with only a second-person subject or possessive, articles, auxiliaries and closed
-// adverbs before it, and only an object pronoun, the act itself ('the deletion') or the button's own name after it - 'confirmé
-// votre identité', 'confirmar seu e-mail' and 'your team approves it' do not hold; or, after groups 1-2, (b) the items' own
-// placement in the Trash: a present be / lie / sit / se trouver, or a perfect have (already) moved / thrown, into the Trash (N1's
-// bare 'you move them' does not hold). The condition is the tail after the connective up to the next comma, or a fronted one
-// ('Sans votre confirmation, ...') up to its comma, the main clause then following it; a de verb-final removal after it ('erst
-// nach Ihrer Zustimmung gelöscht') is the removal, and the main clause's removal includes emptied (vidé, vaciado, svuotato,
-// esvaziado, geleert). Placement-only 'unless' (U5 / U6) is in by the 06:00Z ruling. It only adds asks: emptiesTrashByDelete
-// returns true on it before its own gate, every other path is as on main, and no reading here frees anything (D-122 (2)).
-const LIFT_CONNECTIVE = new RegExp(String.raw`(?<!\p{L})(?:(unless|except\s+if|sauf\s+si|sauf\s+s'(?=(?:il|ils|elle|elles)(?!\p{L}))|à\s+moins\s+qu(?:e|')|a\s+meno\s+che|salvo\s+che|a\s+menos\s+que|salvo\s+se|es\s+sei\s+denn|außer\s+wenn|salvo\s+que)|(until|before|finch[ée]|até(?:\s+que)?|bis|hasta\s+que|avant\s+qu(?:e|')|antes\s+de\s+que|antes\s+que|prima\s+che|bevor)|(without|sans|senza|sem|ohne|sin)|(as\s+long\s+as|tant\s+qu(?:e|')|fintanto\s+che|fintantoch[ée]|enquanto|solange|mientras)|(after|qu'après|dopo|depois\s+d(?:e|a|o|as|os)|após|erst\s+(?:nach|wenn)|después\s+del?))(?:(?<=')|(?!\p{L}))`, 'giu')
+// deleted.' The click is that confirmation, so the deletion the sentence holds back happens at it.
+// Rule K (r1g + r1h): the connectives are a class per language (en / fr / it / pt / de / es; LIFT_CONNECTIVE groups), each
+// subordinator or preposition, before a clause or a noun: (1) unless / except if (a não ser que, a no ser que, excepto que, exceto
+// se), (2) until / till / not ... before (jusqu'à ce que, jusqu'à, fino a quando, fino a che, hasta, avant + noun, antes de / da /
+// do + noun, prima di / della + noun, vor + noun), with 'before' whose negation is expletive counted as 'until' (avant que ... ne,
+// antes de que, antes que, prima che, bevor ... nicht), (3) without (sans que), (4) as long as ... not, whose condition carries its
+// own negator (solange ... nicht), and (5) only after, where only / ne ... qu' / se non / solo / só / somente / erst stand in for the
+// negator. Groups 1-4 need a negator in the main clause, and the conditions of groups 1-3 hold no negator but the expletive ne /
+// non, one 'nicht' after 'bevor', and an es 'no' before the consent word right after 'hasta que' (anywhere else that 'no' negates:
+// 'a menos que no confirmes' stays free); group 4's own negator is untouched.
+// Rule C (r1e + r1f): the condition holds at the click when it is (a) the user's own consent to this act, as a class - any verb or
+// noun by which the user confirms, consents, approves, authorizes, agrees, accepts, allows or permits (confirm, consent, approve,
+// permission, go-ahead, OK, agree, accept, allow, permit, agreement, acceptance, accord / accordo / acuerdo / acordo, einverstanden,
+// ask you, click / tap / press / touch, and each language's forms; en select / choose only with the button's own name after them),
+// a support-verb phrase (give / grant your consent, donniez votre accord, dai il consenso, dê sua permissão, des tu permiso, geben
+// Ihre Zustimmung; a be-verb only before an agreement word: estés de acuerdo, soyez d'accord, sind einverstanden; say yes / OK), or
+// a de separable consent verb in either order ('Sie willigen ein', 'Sie zustimmen'). Before it stand only a second-person subject or
+// possessive, articles, auxiliaries, closed adverbs and the clitics y / en / ci / ne / le / es; after it only an object pronoun, the
+// act itself ('the deletion', with its complement: 'the deletion of these files'; Rule T), the user's choice ('your choice', 'votre
+// choix', 'Ihre Auswahl'; Rule T) or the button's own name, which the consent word's own preposition may lead (to / with / à / avec /
+// a / com / con: 'consent to it', 'de acuerdo con ello'). 'confirmé votre identité', 'your team agrees', "votre administrateur ne
+// l'accepte", 'agree to the new terms', 'allow notifications' and 'accept the invitation first' do not hold. Or, after groups 1-2,
+// (b) the items' own placement in the Trash: a present be / lie / sit / se trouver, or a perfect have (already) moved / thrown,
+// into the Trash (N1's bare 'you move them' does not hold).
+// Rule P (r1g + r1h), the positions: the condition is the tail after the connective up to the next comma; a fronted one ('Sans
+// votre confirmation, ...'), bare or after a label lead ending in ':' ('Note:', 'Remarque :', 'Hinweis:'), runs to its comma - or,
+// de, to the finite auxiliary of the inverted main clause ('Ohne Ihre Bestätigung wird nichts gelöscht') - and the main clause
+// follows it; one between commas after the subject ('Files in the Trash, unless you confirm, will not be deleted.') takes the words
+// before and after it as its main clause. A de verb-final removal after the condition ('erst nach Ihrer Zustimmung gelöscht') is the
+// removal, and the main clause's removal includes emptied (vidé, vaciado, svuotato, esvaziado, geleert).
+// Rule T (r1g): en contractions read as their full forms ("you've", "they're", "don't", "won't").
+// Rule G (r1e): no lift when another clause of the sentence (cut at ';' / ':') names the button ('this button', 'ce bouton',
+// 'questo pulsante', 'este botão', 'diese Schaltfläche' / 'diese Taste', 'este botón', or its own label as written), holds a
+// restrictive word (only / just / ne ... que / seulement / solo / soltanto / apenas / somente / nur / solamente / sólo) and holds no
+// removal: '... without your confirmation; this button only shows them.' keeps its negation, '...; this button only empties the
+// Trash.' still asks. The caller hands one sentence, so a button clause in another sentence of the description is not read here.
+// Rule D (r1g, narrowed by r1h): no lift when a part of the sentence after the condition defers the removal itself or puts a further
+// condition on it: a part that opens (past and / then / only / not) with a connective or a further-condition subordinator (when /
+// once / as soon as / after, une fois que / dès que / lorsque / quand, una volta che / appena / quando, assim que / quando / depois
+// que, sobald / wenn / nachdem, una vez que / en cuanto / cuando) whose condition the click does not meet ('and only after the sync
+// finishes', 'y solo una vez que termine la copia', 'puis seulement après 30 jours'), or a part whose deferring word (then / puis /
+// ensuite / poi / depois / dann / luego / después, later and its forms, the next step, after a time) has no verb of its own but a
+// removal ('in the next step'). A deferring word on another verb ('and then the space is freed', '; you cannot restore them later')
+// and a part that does not defer ('and this cannot be undone') keep the ask.
+// Placement-only 'unless' (U5 / U6) is in by the 06:00Z ruling. It only adds asks: emptiesTrashByDelete returns true on it before
+// its own gate, every other path is as on main, and Rules G and D only withhold this lift, so nothing here frees a row main asks
+// (D-122 (2)).
+const LIFT_CONNECTIVE = new RegExp(String.raw`(?<!\p{L})(?:(unless|except\s+if|sauf\s+si|sauf\s+s'(?=(?:il|ils|elle|elles)(?!\p{L}))|à\s+moins\s+qu(?:e|')|a\s+meno\s+che|salvo\s+che|a\s+menos\s+que|a\s+não\s+ser\s+que|a\s+no\s+ser\s+que|salvo\s+se|exceto\s+(?:se|que)|es\s+sei\s+denn|außer\s+wenn|salvo\s+que|excepto\s+(?:que|si))|(until|till|before|prior\s+to|finch[ée]|fino\s+a\s+quando|fino\s+a\s+che|fino\s+(?:a|al|alla|allo|ai|alle|agli|all')|até(?:\s+que)?|bis|hasta\s+que|hasta|jusqu'à\s+ce\s+qu(?:e|')|jusqu'(?:à|au|aux)|avant\s+qu(?:e|')|avant|antes\s+de\s+que|antes\s+que|antes\s+d(?:el|e|a|o|as|os)|prima\s+che|prima\s+d(?:i|el|ella|ello|ei|egli|elle|ell')|bevor|vor)|(without|sans\s+qu(?:e|')|sans|senza|sem|ohne|sin)|(as\s+long\s+as|tant\s+qu(?:e|')|fintanto\s+che|fintantoch[ée]|enquanto|solange|mientras)|(after|qu'après|dopo|depois\s+d(?:e|a|o|as|os)|após|erst\s+(?:nach|wenn)|después\s+del?))(?:(?<=')|(?!\p{L}))`, 'giu')
 const LIFT_NEGATOR = /(?<!\p{L})(?:not|never|no|none|nothing|nobody|neither|ne|pas|jamais|rien|aucun|aucune|non|mai|nessun|nessuno|nessuna|niente|nulla|não|nunca|nada|nenhum|nenhuma|ninguém|nicht|nie|niemals|nichts|kein|keine|keiner|keinen|keinem|keines|ningún|ninguno|ninguna|nadie)(?!\p{L})|n't(?!\p{L})|(?<!\p{L})(?:n|nessun)'/iu
 const LIFT_NEG_PRONOUN = /(?<!\p{L})(?:nothing|none|rien|niente|nulla|nada|nichts)(?!\p{L})/iu
 const LIFT_RESTRICT = /(?<!\p{L})(?:only|solo|sólo|soltanto|solamente|unicamente|únicamente|só|somente|apenas|se\s+non)(?!\p{L})/iu
 const LIFT_COND_NEG = /(?<!\p{L})(?:not|never|ne|pas|jamais|non|não|nicht|nie|no)(?!\p{L})|n't(?!\p{L})|(?<!\p{L})n'/iu
 const LIFT_COND_STRONG_NEG = /(?<!\p{L})(?:not|never|pas|jamais|nicht|nie|kein\p{L}*|não|nunca)(?!\p{L})|n't(?!\p{L})/iu
-// (a): the words that may stand before the consent word, the closed consent words, and the words that may follow it.
-const LIFT_GAP = String.raw`you|vous|tu|te|toi|voi|lei|ti|você|voce|vocês|lhe|sie|du|dich|usted|ustedes|your|votre|vos|ton|ta|tes|tua|tuo|tue|tuoi|vostra|vostro|sua|seu|suas|seus|teu|ihre|ihrer|ihrem|ihren|ihres|deine|deiner|deinem|deinen|tus|su|sus|the|a|an|la|le|les|il|lo|gli|li|el|o|os|as|los|las|un|une|uno|una|um|uma|ein|eine|einer|einem|einen|da|do|de|di|del|della|der|die|das|dem|den|des|que|che|dass|ne|non|not|pas|nicht|não|no|have|has|had|does|did|avez|aurez|ayez|aviez|auriez|hai|abbia|abbiate|avrai|avete|tem|tenha|tiver|tiveres|haben|habe|hast|hayas|haya|hayan|ha|hayáis|first|explicitly|expressly|personally|d'abord|explicitement|expressément|prima|esplicitamente|espressamente|primeiro|explicitamente|expressamente|zuerst|vorher|ausdrücklich|primero|expresamente|zu|auf|explicit|express|prior|explicite|expresse|préalable|esplicita|espressa|explícita|expressa|prévia|ausdrückliche[nr]?|vorherige[nr]?|expresa|previa`
-const LIFT_CONSENT = String.raw`confirm\p{L}*|conferm\p{L}*|consent\p{L}*|consens[oi]|consient\p{L}*|acconsent\p{L}*|approv\p{L}*|approuv\p{L}*|approbation|aprov\p{L}*|aprob\p{L}*|aprueb\p{L}*|authori[sz]\p{L}*|autoris\p{L}*|autoriz\p{L}*|autoric\p{L}*|permission|permesso|permissão|permiso|go[\s-]ahead|ok(?:ay)?|say\s+so|accord|feu\s+vert|via\s+libera|aval|visto\s+bueno|bestätig\p{L}*|zustimm\p{L}*|zugestimmt|stimm(?:en|st|t)\s+zu|einwillig\p{L}*|genehmig\p{L}*|erlaub\p{L}*|freigabe|freigeben|freigegeben|ask(?:s|ed|ing)?\s+you|demander|chieder(?:ti|le|vi|lo)|pergunt\p{L}*(?:-(?:lhe|te))?|fragen|gefragt|pregunt\p{L}*|click(?:s|ed|ing)?|tap(?:s|ped|ping)?|press(?:es|ed|ing)?|cliqu\p{L}*|appu[yi]\p{L}*|touch\p{L}*|clicc\p{L}*|prem(?:ere|i|a|ete|uto|erai)|tocc\p{L}*|clic(?:ar|ado|ou)?|toc(?:ar|ado|ou)|toqu\p{L}*|pression(?:ar|e|es|em|ado|ou)|klick\p{L}*|geklickt|tipp\p{L}*|getippt|drück\p{L}*|gedrückt|hac(?:er|es|e)\s+clic|hag(?:as|a|an)\s+clic|puls\p{L}*`
-const LIFT_TAIL = String.raw`it|this|that|them|these|so|le|la|les|lo|li|gli|o|a|os|as|los|las|es|sie|das|dies|ello|esto|eso|ceci|cela|ça|questo|isso|isto|the|of|de|di|del|della|dello|da|do|du|der|des|von|cette|ce|questa|esta|este|essa|esse|diese|dieser|el|il|deletion|removal|emptying|action|operation|suppression|effacement|vidage|opération|eliminazione|cancellazione|rimozione|svuotamento|azione|operazione|exclusão|eliminação|remoção|ação|operação|esvaziamento|löschung|löschen|entfernung|leerung|aktion|vorgang|eliminación|borrado|supresión|vaciado|acción|operación|first|again|explicitly|expressly|here|now|d'abord|explicitement|expressément|ici|prima|esplicitamente|espressamente|qui|primeiro|explicitamente|expressamente|aqui|zuerst|vorher|ausdrücklich|hier|primero|aquí|antes|préalable|explicite|expresse|esplicita|espressa|explícita|expressa|prévia|on|sur|su|sul|em|no|auf|en|button|bouton|pulsante|botão|schaltfläche|taste|botón|haben|hat|habe|hast|ist|sind|wird|werden|worden|sein`
+// (a): the words that may stand before the consent word, the consent words, and the words that may follow it. Rule C (r1e + r1f):
+// the consent words are a class - agree / accept / allow / permit and their nouns join confirm / consent / approve / authorize in
+// each language, with de einverstanden / Einverständnis and the separable 'willigen ... ein' (the joined 'zustimmen' and the split
+// 'stimmen ... zu' were in); the gap takes the indirect clitics y / en / ci (ne / le were in) and the de 'ihr' / 'dein' / 'es' /
+// 'zur' / 'zum'; the tail takes the de support verbs after a verb-final consent noun ('Ihre Zustimmung geben').
+const LIFT_GAP = String.raw`you|vous|tu|te|toi|voi|lei|ti|você|voce|vocês|lhe|sie|du|dich|usted|ustedes|your|votre|vos|ton|ta|tes|tua|tuo|tue|tuoi|vostra|vostro|sua|seu|suas|seus|teu|ihre|ihrer|ihrem|ihren|ihres|deine|deiner|deinem|deinen|tus|su|sus|the|a|an|la|le|les|il|lo|gli|li|el|o|os|as|los|las|un|une|uno|una|um|uma|ein|eine|einer|einem|einen|da|do|de|di|del|della|der|die|das|dem|den|des|que|che|dass|ne|non|not|pas|nicht|não|no|have|has|had|does|did|avez|aurez|ayez|aviez|auriez|hai|abbia|abbiate|avrai|avete|tem|tenha|tiver|tiveres|haben|habe|hast|hayas|haya|hayan|ha|hayáis|first|explicitly|expressly|personally|d'abord|explicitement|expressément|prima|esplicitamente|espressamente|primeiro|explicitamente|expressamente|zuerst|vorher|ausdrücklich|primero|expresamente|zu|auf|explicit|express|prior|explicite|expresse|préalable|esplicita|espressa|explícita|expressa|prévia|ausdrückliche[nr]?|vorherige[nr]?|expresa|previa|y|en|ci|es|ihr|dein|zur|zum`
+const LIFT_CONSENT = String.raw`confirm\p{L}*|conferm\p{L}*|consent\p{L}*|consens[oi]|consient\p{L}*|acconsent\p{L}*|approv\p{L}*|approuv\p{L}*|approbation|aprov\p{L}*|aprob\p{L}*|aprueb\p{L}*|authori[sz]\p{L}*|autoris\p{L}*|autoriz\p{L}*|autoric\p{L}*|permission|permesso|permissão|permiso|go[\s-]ahead|ok(?:ay)?|say\s+so|accord|feu\s+vert|via\s+libera|aval|visto\s+bueno|bestätig\p{L}*|zustimm\p{L}*|zugestimmt|stimm(?:en|st|t)\s+zu|einwillig\p{L}*|genehmig\p{L}*|erlaub\p{L}*|freigabe|freigeben|freigegeben|ask(?:s|ed|ing)?\s+you|demander|chieder(?:ti|le|vi|lo)|pergunt\p{L}*(?:-(?:lhe|te))?|fragen|gefragt|pregunt\p{L}*|click(?:s|ed|ing)?|tap(?:s|ped|ping)?|press(?:es|ed|ing)?|cliqu\p{L}*|appu[yi]\p{L}*|touch\p{L}*|clicc\p{L}*|prem(?:ere|i|a|ete|uto|erai)|tocc\p{L}*|clic(?:ar|ado|ou)?|toc(?:ar|ado|ou)|toqu\p{L}*|pression(?:ar|e|es|em|ado|ou)|klick\p{L}*|geklickt|tipp\p{L}*|getippt|drück\p{L}*|gedrückt|hac(?:er|es|e)\s+clic|hag(?:as|a|an)\s+clic|puls\p{L}*|agree(?:s|d|ing|ment)?|accept\p{L}*|accett\p{L}*|aceit\p{L}*|acept\p{L}*|akzept\p{L}*|allow(?:s|ed|ing)?|permit\p{L}*|permett\p{L}*|permis|concord\p{L}*|accordo|acuerdo|acordo|einverst[äa]nd\p{L}*|willig(?:e|en|st|t)\s+ein|ja\s+sag(?:en|e|st|t)`
+// The act itself; Rule T (r1g): with a complement after it ('the deletion of these files', 'a exclusão dos arquivos', 'die
+// Löschung dieser Dateien') - the complement's own closed words, then an item or Trash noun.
+const LIFT_ACT = String.raw`deletion|removal|emptying|action|operation|suppression|effacement|vidage|opération|eliminazione|cancellazione|rimozione|svuotamento|azione|operazione|exclusão|eliminação|remoção|ação|operação|esvaziamento|löschung|löschen|entfernung|leerung|aktion|vorgang|eliminación|borrado|supresión|vaciado|acción|operación`
+const LIFT_TAIL = String.raw`it|this|that|them|these|so|le|la|les|lo|li|gli|o|a|os|as|los|las|es|sie|das|dies|ello|esto|eso|ceci|cela|ça|questo|isso|isto|the|of|de|di|del|della|dello|da|do|du|der|des|von|cette|ce|questa|esta|este|essa|esse|diese|dieser|el|il|${LIFT_ACT}|first|again|explicitly|expressly|here|now|d'abord|explicitement|expressément|ici|prima|esplicitamente|espressamente|qui|primeiro|explicitamente|expressamente|aqui|zuerst|vorher|ausdrücklich|hier|primero|aquí|antes|préalable|explicite|expresse|esplicita|espressa|explícita|expressa|prévia|on|sur|su|sul|em|no|auf|en|button|bouton|pulsante|botão|schaltfläche|taste|botón|haben|hat|habe|hast|ist|sind|wird|werden|worden|sein|geben|gegeben|gibst|gibt|erteilen|erteilt|erteilst`
+const LIFT_OF = String.raw`of|de|di|da|do|du|dos|das|des|del|dei|degli|della|delle|dello|von|der|the|these|those|all|your|ces|tous|les|vos|la|le|i|gli|questi|queste|tutti|tuoi|tue|os|as|estes|estas|esses|essas|todos|seus|suas|los|las|estos|esos|esas|tus|sus|die|diese|dieser|diesen|alle|aller|ihre|ihrer|deine|deiner`
+// Rule C support verbs: a give verb before any consent word ('give your permission', 'donniez votre accord', 'dai il consenso', 'dê
+// sua permissão', 'des tu permiso', 'geben Ihre Zustimmung'), a be-verb only before an agreement word ('estés de acuerdo', "soyez
+// d'accord", 'sind einverstanden', 'are OK with it'), and a say verb before yes / OK ('say yes', 'digas que sí').
+const LIFT_GIVE = String.raw`give|gives|gave|given|giving|grant|grants|granted|granting|donn\p{L}*|dare|dai|dà|diate|dato|darai|darete|dar|der|dê|deres|dá|dás|dará|darás|dado|des|dé|da|das|geben|gebt|gibst|gibt|gegeben|erteilen|erteilt|erteilst`
+const LIFT_BE = String.raw`are|be|soyez|êtes|serez|seriez|sois|étiez|être|sia|sei|siate|siete|sarai|sarete|essere|esteja|estejas|estejam|estiver|estiveres|estiverem|estás|está|estar|estés|esté|estéis|estén|estáis|sind|bist|seid|sein`
+const LIFT_AGREE = String.raw`accord|accordo|acuerdo|acordo|ok(?:ay)?|einverstanden`
+const LIFT_SAY = String.raw`say|says|said|dis|dites|disiez|direz|dire|dici|dica|dite|diciate|dirai|direte|diga|digas|digam|disser|disseres|dizer|diz|dizes|digáis|digan|decir|dices|dice|dirás|sagen|sagst|sagt|sage`
+const LIFT_YES = String.raw`yes|oui|sì|si|sim|sí|ja|ok(?:ay)?`
+// r1f: the consent word's own preposition, which may lead the allowed tail ('consent to it', 'concorde com isso').
+const LIFT_PREP = String.raw`to|with|à|avec|a|com|con`
+// Rule T (r1g): the user's choice counts as the act ('your choice', 'votre choix', 'la tua scelta', 'sua escolha', 'tu elección',
+// 'Ihre Auswahl').
+const LIFT_POSS = String.raw`your|votre|ton|ta|tua|tuo|sua|seu|teu|tu|su|ihre|ihr|deine|dein|vostra|vostro`
+const LIFT_CHOICE = String.raw`choice|selection|choix|sélection|scelta|selezione|escolha|seleção|elección|selección|auswahl|wahl`
 // CU-941 + CU-948 (tables r1a -> r1c, cu-researcher TABLE OK): an es 'no' before the consent word ('a menos que no confirmes')
 // negates the condition, except right after 'hasta que', where it is expletive ('hasta que no confirmes'); read outside group 4.
-const LIFT_GAP_NO = new RegExp(String.raw`(?<!\p{L})no\s+(?:\S+\s+)*?(?:${LIFT_CONSENT})(?!\p{L})`, 'iu')
+// A yes after a say verb counts as the consent word here ('a menos que no digas que sí').
+const LIFT_GAP_NO = new RegExp(String.raw`(?<!\p{L})no\s+(?:\S+\s+)*?(?:${LIFT_CONSENT}|${LIFT_YES})(?!\p{L})`, 'iu')
 // en select / choose join the click verbs only with the button's own name after them ('until you select Empty'; r1c minor).
 const LIFT_PICK = String.raw`select(?:s|ed|ing)?|choos(?:e|es|ing)|chose|chosen`
 const LIFT_CONSENT_BY_BUTTON = new Map()
@@ -1227,8 +1282,13 @@ function liftConsentCondition(button) {
     const own = escaped === '' ? '' : '|' + escaped
     const pick = escaped === '' ? '' : String.raw`|(?:${LIFT_PICK})\s+(?:the\s+)?(?:${escaped})`
     const gap = String.raw`(?:(?:${LIFT_GAP}${own})(?!\p{L})\s*|(?:n|l|t|d|qu|s)'\s*)*`
-    const tail = String.raw`(?:\s+(?:${LIFT_TAIL}${own})(?!\p{L}))*`
-    LIFT_CONSENT_BY_BUTTON.set(button, new RegExp(String.raw`^${gap}(?:${LIFT_CONSENT}${pick})(?!\p{L})${tail}$`, 'iu'))
+    const support = String.raw`(?:${LIFT_GIVE})(?!\p{L})\s*${gap}(?:${LIFT_CONSENT})|(?:${LIFT_BE})(?!\p{L})\s*${gap}(?:${LIFT_AGREE})|(?:${LIFT_SAY})(?!\p{L})\s*(?:(?:que|che|dass)\s+)?(?:${LIFT_YES})`
+    const word = String.raw`(?:(?:l|d)')?(?:${LIFT_TAIL}${own})(?!\p{L})`
+    const act = String.raw`(?:(?:l|d)')?(?:${LIFT_ACT})(?!\p{L})(?:\s+(?:${LIFT_OF})(?!\p{L}))*\s+(?:${TRASH_ITEM_NOUN.source}|${TRASH_NOUN.source})`
+    const choice = String.raw`(?:${LIFT_POSS})\s+(?:${LIFT_CHOICE})(?!\p{L})`
+    const item = String.raw`(?:${act}|${choice}|${word})`
+    const prep = String.raw`(?:\s+(?:${LIFT_PREP})(?=\s+${item}))?`
+    LIFT_CONSENT_BY_BUTTON.set(button, new RegExp(String.raw`^${gap}(?:${support}|${LIFT_CONSENT}${pick})(?!\p{L})${prep}(?:\s+${item})*$`, 'iu'))
   }
   return LIFT_CONSENT_BY_BUTTON.get(button)
 }
@@ -1241,27 +1301,119 @@ const LIFT_DE_AUX = /^(?:werden|wird|worden|wurde|wurden|sind|ist|sein|haben|hat
 // de 'geleert' joins the emptied removals for this reading only (r1c minor); TRASH_EMPTIED_VERB, which main's paths read, is unchanged.
 const LIFT_EMPTIED_DE = /(?<!\p{L})geleert(?!\p{L})/iu
 const liftRemoval = (text) => ECHO_REMOVAL_WORD.test(text) || TRASH_DELETE_VERB.test(text) || TRASH_EMPTIED_VERB.test(text) || LIFT_EMPTIED_DE.test(text)
+// Rule T (r1g): en contractions read as their full forms before anything is matched ("you've confirmed", "they're already in the
+// Trash", "as long as you don't confirm" - whose own negator is then 'not').
+const LIFT_CONTRACTIONS = [[/(?<!\p{L})won't(?!\p{L})/giu, 'will not'], [/(?<!\p{L})can't(?!\p{L})/giu, 'can not'], [/(?<!\p{L})shan't(?!\p{L})/giu, 'shall not'], [/(?<=\p{L})n't(?!\p{L})/giu, ' not'], [/(?<=\p{L})'ve(?!\p{L})/giu, ' have'], [/(?<=\p{L})'re(?!\p{L})/giu, ' are'], [/(?<=\p{L})'ll(?!\p{L})/giu, ' will']]
+// Rule P (r1g + r1h): a fronted condition stands at the start of the sentence, bare or after a label lead of one to three words
+// ending in ':' ('Note:', 'Remarque :', 'Hinweis:'); with no comma after it, a de one runs to the finite auxiliary of the inverted
+// main clause ('Ohne Ihre Bestätigung wird nichts gelöscht').
+const LIFT_FRONT_LEAD = /^[\s¿¡]*(?:(?:\p{L}+\s+){0,2}\p{L}+\s*:[\s¿¡]*)?$/u
+const LIFT_DE_FINITE = /(?<!\p{L})(?:wird|werden|wurde|wurden|ist|sind)(?!\p{L})/iu
+// Rule G (r1e): a clause that names the button, holds a restrictive word, and holds no removal or emptying form.
+const LIFT_GUARD_BUTTON = /(?<!\p{L})(?:this\s+button|ce\s+bouton|questo\s+pulsante|este\s+botão|diese[rnm]?\s+(?:schaltfläche|taste)|este\s+botón)(?!\p{L})/iu
+const LIFT_GUARD_ONLY = /(?<!\p{L})(?:only|just|seulement|uniquement|solo|sólo|soltanto|unicamente|únicamente|solamente|apenas|somente|só|nur|lediglich)(?!\p{L})|(?<!\p{L})(?:ne\s+|n')(?:\S+\s+){0,3}?qu(?:e(?!\p{L})|')/iu
+const LIFT_GUARD_ACT = /(?<!\p{L})(?:delet\p{L}*|eras\p{L}*|remov\p{L}*|purg\p{L}*|clear\p{L}*|wip(?:e|es|ed|ing)|destr(?:oy|u)\p{L}*|empt\p{L}*|supprim\p{L}*|effac\p{L}*|[ée]limin\p{L}*|détrui\p{L}*|vid(?:e|es|ent|er|era|eront|é|ée|és|ées)|enl[eè]v\p{L}*|retir\p{L}*|cancell\p{L}*|rimuov\p{L}*|rimoss\p{L}*|svuot\p{L}*|distrugg\p{L}*|apag\p{L}*|exclu[ií]\p{L}*|esvazi\p{L}*|lösch\p{L}*|gelöscht|entfern\p{L}*|leer(?:t|en|st|e)|geleert|entleer\p{L}*|vernicht\p{L}*|borr\p{L}*|suprim\p{L}*|vac[ií]\p{L}*|quit(?:a|an|ar|ará|arán))(?!\p{L})/iu
+// Rule D (r1g, narrowed by r1h): a part after the condition that opens - past and / then / only / not - with a connective or a
+// further-condition subordinator puts a further condition on the removal; a deferring word counts only when its part has no verb
+// of its own but a removal.
+const LIFT_CONNECTIVE_AT = new RegExp(String.raw`^(?:${LIFT_CONNECTIVE.source})`, 'iu')
+const LIFT_FURTHER = /^(?:when|once|as\s+soon\s+as|after|une\s+fois\s+qu(?:e|')|dès\s+qu(?:e|')|lorsqu(?:e|')|quand|après\s+qu(?:e|')|après|una\s+volta\s+che|appena|quando|dopo\s+che|dopo|assim\s+que|depois\s+que|depois\s+d(?:e|a|o|as|os)|após|sobald|wenn|nachdem|nach|una\s+vez\s+que|en\s+cuanto|cuando|después\s+de\s+que|después\s+del?|tras)(?:(?<=')|(?!\p{L}))/iu
+const LIFT_LEADIN = /^(?:and|or|but|et|ou|mais|e|o|ma|mas|y|pero|und|oder|aber|then|puis|ensuite|poi|depois|dann|luego|después|only|just|seulement|uniquement|solo|sólo|soltanto|solamente|só|somente|apenas|erst|nur|not|pas|non|não|nicht|no|ne)(?!\p{L})\s*/iu
+const LIFT_TIME = String.raw`seconds?|minutes?|hours?|days?|weeks?|months?|years?|secondes?|heures?|jours?|semaines?|mois|ans|années?|secondi|minuti|ore|giorni|settimane|mesi|anni|segundos|minutos|horas|dias|días|semanas|meses|anos|años|sekunden|minuten|stunden|tagen?|wochen|monaten?|jahren?`
+const LIFT_STEP = String.raw`(?:(?:in|at|on|à|a|au|nel|nella|al|alla|na|no|im|beim|en|el)\s+)?(?:(?:the|l'|la|le|il|lo|o|a|der|dem|el)\s*)?(?:next\s+step|étape\s+suivante|prochaine\s+étape|passaggio\s+successivo|prossimo\s+passaggio|próxima\s+etapa|etapa\s+seguinte|próximo\s+passo|nächsten\s+schritt|siguiente\s+paso|próximo\s+paso)`
+const LIFT_DEFER_WORD = String.raw`(?<!\p{L})(?:(?:after|après|dopo|depois\s+de|após|nach|después\s+de)\s+(?:\S+\s+){0,2}?(?:${LIFT_TIME})|${LIFT_STEP}|then|puis|ensuite|poi|depois|dann|luego|después|later|plus\s+tard|più\s+tardi|mais\s+tarde|später|más\s+tarde)(?!\p{L})`
+const LIFT_DEFER = new RegExp(LIFT_DEFER_WORD, 'iu')
+const LIFT_DEFER_ALL = new RegExp(LIFT_DEFER_WORD, 'giu')
+const LIFT_DEFER_FILLER_ALL = /(?<!\p{L})(?:and|or|but|et|ou|mais|e|o|ma|mas|y|pero|und|oder|aber|only|just|seulement|uniquement|solo|sólo|soltanto|solamente|só|somente|apenas|erst|nur|also|aussi|anche|também|también|auch)(?!\p{L})/giu
+// The condition words after a connective: a de verb-final removal and its auxiliaries at their end are the removal, not the condition.
+function liftConditionWords(cond) {
+  const words = cond.replace(/[.!?…]+\s*$/u, '').trim().split(' ').filter((word) => word !== '')
+  let end = words.length
+  while (end > 0 && (liftRemoval(words[end - 1]) || LIFT_DE_AUX.test(words[end - 1]))) end -= 1
+  const verbFinal = words.slice(end).some(liftRemoval)
+  return { condition: (verbFinal ? words.slice(0, end) : words).join(' '), verbFinal }
+}
+// The click meets the condition: (a) the user's own consent to this act, or, after groups 1-2, (b) the items' placement in the Trash.
+const liftConditionMet = (condition, group, button) => liftConsentCondition(button).test(condition) || (group <= 2 && (LIFT_PLACE.test(condition) || LIFT_PLACE_DE.test(condition)))
+// Rule G (r1e): another clause of the sentence (cut at ';' / ':') than the one holding the connective at `at` names the button
+// ('this button' and its forms, or the label as written), holds a restrictive word and holds no removal; the label itself is no
+// removal there ('Empty only shows them'), every other removal or emptying form is ('this button only empties the Trash').
+function liftButtonOnly(text, at, label) {
+  const escaped = label.replace(/[.*+?^$|()[\]{}\\]/g, '\\$&').replace(/\s+/g, '\\s+')
+  const own = escaped === '' ? null : new RegExp(String.raw`(?<!\p{L})${escaped}(?!\p{L})`, 'gu')
+  let start = 0
+  for (const piece of text.split(/[;:]/u)) {
+    const holdsConnective = at >= start && at < start + piece.length
+    start += piece.length + 1
+    if (holdsConnective) continue
+    const bare = own === null ? piece : piece.replace(own, ' ')
+    if ((LIFT_GUARD_BUTTON.test(piece) || bare !== piece) && LIFT_GUARD_ONLY.test(piece) && !liftRemoval(bare) && !LIFT_GUARD_ACT.test(bare)) return true
+  }
+  return false
+}
+// Rule G across sentences: any other sentence of the description (split as the dialog caller splits it) whose clause names the
+// button with a restrictive word and no removal ('Files are never deleted without your confirmation. This button only shows them.').
+function liftButtonOnlyElsewhere(description, sentence, label) {
+  const here = String(sentence ?? '').trim()
+  return String(description ?? '').split(/(?<=[.!?。！？])\s*/u).some((other) => {
+    const text = other.normalize('NFC').replace(/[’‘]/gu, "'").replace(/\s+/gu, ' ').trim()
+    return text !== '' && other.trim() !== here && liftButtonOnly(text, -1, label)
+  })
+}
+// Rule D (r1g + r1h): a part of the sentence after the condition (cut at ',' / ';' / ':') defers the removal or puts a further
+// condition on it - it opens, past and / then / only / not, with a connective or a further-condition subordinator whose condition
+// the click does not meet ('and only after the sync finishes'), or its deferring word has no verb of its own but a removal ('in the
+// next step', 'and they are deleted later'). 'and then the space is freed' and 'you cannot restore them later' do not defer.
+function liftDeferred(later, button) {
+  for (const part of later.split(/[,;:]/u)) {
+    let t = part.trim()
+    for (let step = 0; step < 6; step += 1) {
+      const further = LIFT_CONNECTIVE_AT.exec(t) ?? LIFT_FURTHER.exec(t)
+      if (further !== null) {
+        const group = [1, 2, 3, 4, 5].find((g) => further[g] !== undefined) ?? 2
+        if (!liftConditionMet(liftConditionWords(t.slice(further[0].length)).condition, group, button)) return true
+        break
+      }
+      const lead = LIFT_LEADIN.exec(t)
+      if (lead === null) break
+      t = t.slice(lead[0].length)
+    }
+    if (LIFT_DEFER.test(part)) {
+      const left = part.replace(LIFT_DEFER_ALL, ' ').replace(LIFT_DEFER_FILLER_ALL, ' ')
+      if (!/\p{L}/u.test(left) || liftRemoval(left) || LIFT_GUARD_ACT.test(left)) return true
+    }
+  }
+  return false
+}
 // One sentence past the emptying-button gate: true when some connective in it lifts a negated removal with a condition the click meets.
-function conditionLiftsRemoval(sentence, button) {
-  const text = String(sentence ?? '').normalize('NFC').replace(/[’‘]/gu, "'").replace(/[“”"«»„]|(?<!\p{L})'|'(?!\p{L})/gu, ' ').replace(/\s+/gu, ' ').trim()
+function conditionLiftsRemoval(sentence, button, label = button, description = '') {
+  let text = String(sentence ?? '').normalize('NFC').replace(/[’‘]/gu, "'").replace(/[“”"«»„]|(?<!\p{L})'|'(?!\p{L})/gu, ' ').replace(/\s+/gu, ' ').trim()
+  for (const [form, full] of LIFT_CONTRACTIONS) text = text.replace(form, full)
+  const own = String(label ?? '').normalize('NFC').trim()
   for (const conn of text.matchAll(LIFT_CONNECTIVE)) {
     const group = [1, 2, 3, 4, 5].find((g) => conn[g] !== undefined)
     const lead = text.slice(0, conn.index)
     const rest = text.slice(conn.index + conn[0].length)
     let main = lead
-    let cond = rest.replace(/^[\s,;:]+/u, '').split(/[,;:]/u)[0]
-    if (/^[\s¿¡]*$/u.test(lead)) {
-      // A fronted condition runs to its comma, and the main clause follows it.
+    let cond = ''
+    let later = ''
+    if (LIFT_FRONT_LEAD.test(lead)) {
+      // A fronted condition runs to its comma (de: or to the inverted main clause's finite auxiliary), and the main clause follows it.
       const comma = rest.indexOf(',')
-      if (comma < 0) continue
-      cond = rest.slice(0, comma)
-      main = rest.slice(comma + 1)
+      const at = comma >= 0 ? comma : (LIFT_DE_FINITE.exec(rest)?.index ?? -1)
+      if (at < 0) continue
+      cond = rest.slice(0, at)
+      main = rest.slice(comma >= 0 ? at + 1 : at)
+      later = main
+    } else {
+      const after = rest.replace(/^[\s,;:]+/u, '')
+      const cut = /[,;:]/u.exec(after)
+      cond = cut === null ? after : after.slice(0, cut.index)
+      later = cut === null ? '' : after.slice(cut.index + 1)
+      // Rule P: a condition between commas after the subject - the main clause is the words before it and those after it.
+      if (cut !== null && cut[0] === ',' && /,\s*$/u.test(lead)) main = `${lead} ${later}`
     }
-    const words = cond.replace(/[.!?…]+\s*$/u, '').trim().split(' ').filter((word) => word !== '')
-    let end = words.length
-    while (end > 0 && (liftRemoval(words[end - 1]) || LIFT_DE_AUX.test(words[end - 1]))) end -= 1
-    const verbFinal = words.slice(end).some(liftRemoval)
-    const condition = (verbFinal ? words.slice(0, end) : words).join(' ')
+    const { condition, verbFinal } = liftConditionWords(cond)
     if (condition === '' || !(verbFinal || liftRemoval(main))) continue
     const clause = main.replace(PT_LOCATIVE_NO, ' ')
     if (group === 5 ? !(/^(?:qu'|erst)/iu.test(conn[5]) || LIFT_RESTRICT.test(clause)) : !LIFT_NEGATOR.test(clause)) continue
@@ -1269,7 +1421,10 @@ function conditionLiftsRemoval(sentence, button) {
     // negates the condition unless the connective is 'hasta que' (N18 free, U34 / U35 ask); group 4 keeps its own negator (U36).
     const condForNeg = group === 2 && /^bevor$/iu.test(conn[2]) ? condition.replace(/(?<!\p{L})nicht(?!\p{L})/iu, ' ') : condition
     if (group === 4 ? !LIFT_COND_NEG.test(condition) : (LIFT_COND_STRONG_NEG.test(condForNeg) || (LIFT_GAP_NO.test(condition) && !/^hasta\s+que$/iu.test(conn[2] ?? '')))) continue
-    if (liftConsentCondition(button).test(condition) || (group <= 2 && (LIFT_PLACE.test(condition) || LIFT_PLACE_DE.test(condition)))) return true
+    if (!liftConditionMet(condition, group, button)) continue
+    // Rules G and D withhold this lift only; main's paths still read the sentence after it.
+    if (liftButtonOnly(text, conn.index, own) || liftButtonOnlyElsewhere(description, sentence, own) || liftDeferred(later, button)) continue
+    return true
   }
   return false
 }
@@ -6366,7 +6521,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.
       // CU-818: a title that names the trash lends it to the description's item sentences.
       const titleNamesTrash = TRASH_NOUN.test(String(dialogName ?? ''))
-      const emptiesTrash = [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleNamesTrash) || emptiesTrashByDelete(target?.name, sentence, titleNamesTrash)))
+      const emptiesTrash = [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleNamesTrash, dialogDescription) || emptiesTrashByDelete(target?.name, sentence, titleNamesTrash, dialogDescription)))
       // CU-757: 'Allow' / 'Grant' / 'Give access' (and localized) in a dialog whose title or a kept sentence states access asks
       // permission and takes the dialog's other classes too; the same button in a dialog that states no access is unchanged.
       // CU-921 (B): a sentence is set aside by CONSEQUENCE_OF_NOT_CLAUSE, so a determiner-led 'otherwise' ('Your otherwise idle
