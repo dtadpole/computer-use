@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-11-30T11:35:00Z
+modified: 2026-11-30T18:10:00Z
 level: L2
-version: 7.34.0
-description: 'What the next [cu] Integrator needs, state at 11:35Z 30 Nov: #1681 (CU-933) and #1689 (CU-910, its ONE fold) landed; #1691 (CU-939) fold next; records and rosters landed through the freeze.'
+version: 7.35.0
+description: 'What the next [cu] Integrator needs, state at 18:10Z 30 Nov: #1691 (CU-939, fold with a second part) and #1521 (CU-709, one cut) landed; the #1705 (CU-947) fold goes next, then the #1707 (CU-941 + CU-948) fold; records and eight roster changes landed.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 30 Nov 12:03Z (#1691 fold second part, D-136 (13)), 12:10Z / 12:12Z (its scope), 13:40Z (order after the #1691 gate), 14:56Z (#1521 one cut, D-122 (2)), 15:38Z and 16:47Z (order: CU-947, CU-941 + CU-948, #1699), 17:14Z (#1705 fold), 18:05Z (#1707 fold, the #1705 fold first)'
   - source: 'cu-coordinator rulings and orders of 30 Nov 05:17Z, 05:22Z (freeze allow-list, D-135 (16)), 06:03Z and 06:18Z (#1691 behind the #1689 fold, D-136 (4)), 08:27Z (desktop lines after Last War slot), 09:52Z (D-136 (12), records-only main move needs no re-merge before a push), 10:05Z and 10:22Z'
   - source: 'cu-coordinator rulings of 30 Nov 00:03Z, 00:34Z, 02:03Z, 02:06Z, 03:00Z, 03:05Z, 03:15Z, 03:20Z and 04:21Z (#1674 one fold, second part, the one cut, then closed unmerged; #1681 behind it; CU-910 and CU-939 test windows in free slots)'
   - source: 'cu-coordinator rulings of 29 Nov 20:17Z and 21:16Z (#1668 one cut, then closed unmerged, D-122 (2)), 20:22Z (#1663 fold amended cut-only), 21:38Z (#1674 pre-review fix), 21:44Z (#1663 one cut), D-135 (24) (a window lost to an interruption is booked again)'
@@ -17,14 +18,14 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (30 Nov 11:35Z).** Landed with tree MATCH since 04:30Z: #1681 (CU-933, fold 6777cfb51, full two-phase gate 04:55-05:10Z), #1689 (CU-910, its ONE fold 99a8508d2, gate 11:18-11:32Z), records #1676, #1684, #1683, #1686, #1678, #1687, #1688, #1690, #1692, #1693, #1694, and 30 reflection records and roster PRs (rosters 3.8.110-3.8.115).
+**State (30 Nov 18:10Z).** Landed with tree MATCH since 11:50Z: #1691 (CU-939, its ONE fold with a second part, gate 13:28-13:36Z), #1521 (CU-709, its one cut 3386bcc32, gate 16:25-16:45Z), records #1695 to #1702, and era roster PRs 3.8.116-3.8.124 plus records rounds 140-141; #1703, #1704 and rounds 142-143 are in lanes.
 
-**Policy line (one policy PR at a time).** #1689 (CU-910) drew NOT OKs at its first head and landed on its ONE fold after one re-OK round. #1691 (CU-939) drew NOT OKs too and lost its place; its fold re-runs test1 on the main #1689 left, then push, boundary, round, gate. Then CU-948 + CU-941 (table first), #1521, CU-723.
+**Policy line (one policy PR at a time).** #1705 (CU-947) and #1707 (CU-941 + CU-948) each drew an in-class NOT OK at their first head. The #1705 fold goes first: test1 on current main, boundary, push, one re-OK round, gate. The #1707 fold tests in a free slot and re-merges on the main #1705 leaves. Then #1699 (CU-723) re-merges.
 
-**Gaps.** Owed live closes from #1629 on, in merge order, then #1681's.
+**Gaps.** Thirteen owed live closes (#1629 to #1691) in merge order, on the new verifier's launchers.
 
-**Lessons.** (a) The runner's desktop test read 'NO_DESKTOP' as desktop - write 'no desktop' in node labels. (b) The reviewed check fell back to nothing when gh pr view failed; it now reads REST comments. (c) A line held for the 07:50-08:25Z band runs before the 08:25Z priority lines - release it and re-book. (d) Boundaries and the pushes that wait for them go to the deferred file before Last War's slot.
+**Lessons.** (a) Arm a window waiter for every window of your own, booking windows too; one ran out unused. (b) A records OK from the integrator does not land a computer-use records PR; ask another seat. (c) The landing check needs a '[cu] <Seat> (...), session-...' signature line. (d) A builder that pushes only on a green boundary needs the boundary booked before the push. (e) Stale policy-pair entries refuse a gate; check the pair file after each policy merge. (f) Post landing notes by REST; GraphQL runs out.
 
-**Desktop slot.** No desktop window in 09:10-10:50Z; nothing new in the 06:30-08:25Z freeze except the allow-listed records and node-only reads.
+**Desktop slot.** No desktop window in 09:10-10:50Z; nothing new in the 06:30-08:25Z freeze except the allow-listed records and node-only reads (ask cu-coordinator for the allow-list regex).
 
 **Archives.** Earlier integrator sessions still wait for the cu-coordinator's ruling.
