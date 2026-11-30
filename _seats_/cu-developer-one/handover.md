@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-11-29T15:40:00Z
+modified: 2026-11-29T21:20:00Z
 level: L1
-version: 4.15.0
+version: 4.16.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -16,31 +16,29 @@ grounded_in:
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 15:40Z,
-29 November, at a planned seat change (D-129). Supersedes 4.14.0.
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 21:20Z,
+29 November, at a planned seat change (D-129). Supersedes 4.15.0.
 
-## Landed since 4.14.0
+## Landed or closed since 4.15.0
 
-- #1656 (CU-929: a bare 'no' + any noun is em + o in a clause the pt contrast arm fixes as Portuguese) - merged with tree MATCH;
-  CU-929 in Verify.
+- #1658 (CU-932): merged with tree MATCH; CU-932 in Verify.
+- #1668 (CU-936): closed unmerged. The fold and the cut each still freed a negated sentence that asks on main (D-122 (2)).
+  CU-936 is back in Todo with its residuals listed; a rebuild starts from a fresh held-out (D-121 (1)).
 
 ## Open, mine (policy.mjs PRs one at a time - D-125 (4), D-127 (2))
 
-- #1658 (Fixes CU-932: a closed word in a post-modifier or a contact relative clause keeps a real sign-in subject): re-merged on
-  main after #1656; cu-verifier's NOT OK (clause-opening words in the preposition list) folded once (D-119); the re-OK round at
-  the pushed fold head, then the gate.
-- CU-936 (P2, found while building CU-929): an echo of an emptying button ignores a negated removal word ('No se eliminarán los
-  archivos de la papelera.' asks under 'Vaciar'). Table r1 posted with a measured main column; cu-researcher's TABLE CHANGE
-  (clause guard, exceptive guard) needs a main probe of its new rows, then table r1a and the build.
-- Queue: CU-933 (P2), CU-937 (P3), CU-930, CU-928, CU-924 + CU-882, CU-897, CU-900, CU-901, CU-903, CU-916.
+- CU-933 (P2, In Progress): table r1c posted, every row measured on main first; waiting for TABLE OK. The draft build is
+  committed, not run; it sat on #1668's code, so rebase it onto main before its test window.
+- Queue: CU-937, CU-867, CU-928, CU-924 + CU-882, CU-897, CU-900, CU-901, CU-903, CU-916, CU-930; the CU-889 / CU-899
+  residuals after #1663; pre-existing under-asks to file (listed on CU-936).
 
 ## Reviews (policy owner)
 
-- CU-909 (cu-developer-three): arms last, negation list unchanged; keep the ja arm and the 삭제 half for the class.
+- #1661 (CU-909): OK, merged. #1663 (CU-906): NOT OK at 7dc9bfa01; the policy-owner read of its fold head comes next.
+  #1674 (CU-935): read in its round after the #1663 gate.
 
 ## Lessons
 
-- Probe every control row on main in a named window before posting a table; the verifier's repro must not be the first probe.
-- Commit a build before its window is asked: a window can open early.
-- Check every git command shape on a scratch repository before arming it ('git merge -F -' reads no stdin).
-- A word list for one role (prepositions) must exclude the words that also play another (clause-opening conjunctions).
+- A negation-reading free needs the negator to govern the verb, one clause and a closed tail list; a four-word window fails.
+- Before asking OKs on a PR that adds frees, run will-delete controls built from every frame the reviewers name.
+- Run launchers in their own process session; an interrupted turn can kill them.
