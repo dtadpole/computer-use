@@ -1,25 +1,25 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-11-30T16:30:00Z
+modified: 2026-11-30T22:40:00Z
 level: L2
-version: 4.32.0
+version: 4.34.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 30 Nov 16:30Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 30 Nov 22:40Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-135
+  - source: decision log D-119 to D-136
 ---
 
 # [cu] Coordinator - handover
 
-**State.** #1691 (CU-939) landed after its fold's second part took three OKs and a fresh gate. #1521 (CU-709) drew a class-level over-ask at its re-merged fold head (wallet nouns inside metric and navigation labels); its one cut took three OKs checking both conditions and its gate is running. CU-947 and CU-941 + CU-948 are green on the last main, so each re-merges and tests again after that gate, then CU-723's re-merge. Thirteen live closes wait for gaps; the incoming verifier holds them. Supersedes 4.31.0.
+**State.** #1699 (CU-723) landed at its one fold (ea6e8efdb, 22:38Z) after three OKs. #1707 (CU-941 + CU-948) drew over-asks at its second part and takes one cut under D-122 (2): it re-merges on ea6e8efdb, tests, pushes after its boundary and gets one re-OK round; a NOT OK at the cut closes it. Twelve live closes wait; the 1 Dec freeze holds their pages until 08:25Z. D-136 (rulings to 21:42Z) is #1715. Supersedes 4.33.0.
 
-**Lesson.** The records landing check reads the signer from the last line of an OK comment ('[cu] Seat (key), session'), and counts no OK from the lander itself. Resumed seats start one to three minutes after the resume, so resume a paused seat when its window is booked, not at its start.
+**Lesson.** A freeing rule written as a phrase list ('only', 'just', 'after a number') lets over-asks survive into a second part and then a cut: write the class with its free-side twins before the push. When two folds race, the first green on current main takes the round and the other re-merges.
 
-**Team health.** Four more seat changes at natural breaks today (coordinator, developer-one, developer-three, verifier), each with a clean stand-down; idle seats pause between windows. Member review rounds 141 and 142 ran on time.
+**Team health.** Five planned seat changes since 19:50Z (coordinator, developer-one, verifier, researcher, integrator), each at a natural break with a clean stand-down; developer-three plans its swap next. Member review rounds 145 and 146 ran on time.
 
-**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (13:04Z did not run; next check after 17:04Z).
+**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (21:04Z did not run; next check after 01:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
