@@ -2087,11 +2087,24 @@ function echoRemovalHeadFreed(title) {
 const EXCEPTIVE_COVERED_VERB = /(?<!\p{L})(?:apag|borr|cancell|delet|destru|détrui|distru|effac|elimin|élimin|enlev|enlèv|exclu|quit|remov|retir|rimuov|rimoss|sacad|sacar|suppr|suprim|tirad|tirar|tolt|togli|ôt|esvazi|svuot|vaci)\p{L}*|(?<!\p{L})vid(?:er|é|ée|és|ées|era|eront)(?!\p{L})/iu
 // The covered verb as a lookahead, so a participle shape or the restrictive takes the whole word after it.
 const TAIL_COVERED_AHEAD = String.raw`(?=(?:${EXCEPTIVE_COVERED_VERB.source}))`
+// CU-953 family 1 (table r1 + r1b): a split comparative after a negated delete keeps the ask - more / plus / davantage / più (or en
+// other, it altri / altre) right after the negated verb (en also after its any / no object), a bare noun of up to three words, then
+// than / que / di / che and a comparand that is Trash content ('won't delete any more files than the ones in your Trash', 'ne
+// supprimera pas plus de fichiers que ceux de la corbeille', 'non eliminerà più file di quelli nel cestino'). The negator is the
+// tail twin's set (enTailTwin masks EN_TAIL_TWIN_NEGATOR; fr ne / n' + pas / jamais; it non); the verb is the covered verb (en
+// also TRASH_DELETE_VERB). A quantifier after the noun is a degree comparative ('files more recent than') and it 'non V più' +
+// an article is 'no longer': neither opens a tail. The marker is the bare than / que / di / che, so the opener-only reading and the
+// usual counting (Trash content by place, negated placing) decide the comparand.
+const TAIL_SPLIT_VERB = String.raw`(?:${EXCEPTIVE_COVERED_VERB.source})`
+const EN_TAIL_TWIN_NEGATOR = String.raw`none|neither|no\s+one|nobody|not\s+one|not\s+a\s+single|nothing|not|never|no`
+const EN_TAIL_SPLIT_COMPARATIVE = String.raw`(?=than(?!\p{L}))(?<=(?:(?<!\p{L})(?:\p{L}+n['’]t|${EN_TAIL_TWIN_NEGATOR})\s+(?:[\p{L}'’-]+\s+){0,2}?(?:${TAIL_SPLIT_VERB}|${TRASH_DELETE_VERB.source})\s+(?:any\s+)?|(?:${TAIL_SPLIT_VERB}|${TRASH_DELETE_VERB.source})\s+no\s+)(?:more|other)(?:\s+(?!than(?!\p{L}))[\p{L}\p{N}'’-]+){0,3}\s+)than(?!\p{L})`
+const FR_TAIL_SPLIT_COMPARATIVE = String.raw`(?=qu(?:e(?!\p{L})|['’]))(?<=(?:(?<!\p{L})ne\s+|(?<!\p{L})n['’]\s*)(?:[\p{L}'’-]+\s+){0,2}?${TAIL_SPLIT_VERB}\s+(?:(?:pas|jamais)\s+)?(?:plus|davantage)\s+(?:(?:de\s+|d['’]\s*)(?:(?!qu(?:e(?!\p{L})|['’]))[\p{L}\p{N}'’-]+\s+){1,3})?)qu(?:e(?!\p{L})|['’](?=\p{L}))`
+const IT_TAIL_SPLIT_COMPARATIVE = String.raw`(?=(?:di|che)(?!\p{L}))(?<=(?<!\p{L})non\s+(?:[\p{L}'’-]+\s+){0,2}?${TAIL_SPLIT_VERB}\s+(?:più|altri|altre)\s+(?:(?!(?:il|lo|la|i|gli|le|un|uno|una|di|che)(?!\p{L})|(?:l|un)['’])[\p{L}\p{N}'’-]+\s+(?:(?!(?:di|che)(?!\p{L}))[\p{L}\p{N}'’-]+\s+){0,2})?)(?:di|che)(?!\p{L})`
 // en: EN_EXCEPTIVE + except for / excluding / with the exception of, and 'but' (post-verbal only); the item nouns, openers and
 // free-relative heads; the bare noun phrase (item 1); the stop words ('this' and 'it' alone; 'to' unless a noun phrase follows).
 // Fold (res (2)(c)): the list-gap markers 'barring', 'not counting', 'exclusive of', 'with the exclusion of' and a bare 'save'
 // (a noun-phrase read like 'but', never after to / so / and / then / please / you or a modal).
-const EN_TAIL_MARKER = new RegExp(String.raw`(?<!\p{L})(?:except\s+for|excluding|with\s+the\s+exception\s+of|but|barring|not\s+counting|exclusive\s+of|with\s+the\s+exclusion\s+of)(?!\p{L})|(?<=,\s*)only(?!\p{L})|(?<=(?:,|\p{L}ed|(?<!\p{L})(?:anything|nothing))\s*)bar(?!\p{L})|(?<=(?<!\p{L})(?:nothing|anything|none|nobody|no\s+one|no\s+\p{L}+)\s+(?:else\s+)?)(?:beyond|more\s+than|else\s+than)(?!\p{L})|(?<!\p{L})unless(?!\p{L})|(?<!\p{L})(?<!(?:to|so|and|then|please|you|will|can|must|should|\p{L}['’]ll)\s+)save(?!\s+for)(?!\p{L})|${EN_EXCEPTIVE.source}`, 'giu')
+const EN_TAIL_MARKER = new RegExp(String.raw`(?<!\p{L})(?:except\s+for|excluding|with\s+the\s+exception\s+of|but|barring|not\s+counting|exclusive\s+of|with\s+the\s+exclusion\s+of)(?!\p{L})|(?<=,\s*)only(?!\p{L})|(?<=(?:,|\p{L}ed|(?<!\p{L})(?:anything|nothing))\s*)bar(?!\p{L})|(?<=(?<!\p{L})(?:nothing|anything|none|nobody|no\s+one|no\s+\p{L}+)\s+(?:else\s+)?)(?:beyond|more\s+than|else\s+than)(?!\p{L})|(?<!\p{L})unless(?!\p{L})|(?<!\p{L})(?<!(?:to|so|and|then|please|you|will|can|must|should|\p{L}['’]ll)\s+)save(?!\s+for)(?!\p{L})|${EN_EXCEPTIVE.source}|${EN_TAIL_SPLIT_COMPARATIVE}`, 'giu')
 const EN_TAIL_CLAUSE_CAPABLE = /^(?:but|except|besides|save|only|bar)$/iu
 const EN_TAIL_NOUN = String.raw`items?|files?|documents?|contents?|objects?|data|photos|folders|apps|ones`
 const EN_TAIL_OPENER = String.raw`the|those|these|all|any|each|some|an?|ones?|two|three|four|five|ten|several|few|many|most|both|my|your|his|her|its|our|their|you|them|him|us|me|\p{N}+|${EN_TAIL_NOUN}`
@@ -2111,19 +2124,31 @@ const EN_TAIL_REDUCED = String.raw`left|kept|stored|sitting|lying|placed|put|mov
 const EN_TAIL_CONTACT = String.raw`(?:you|we|they|i|he|she)\s+(?:\p{L}+\s+){0,2}?(?:to|into|in)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L})`
 const EN_TAIL_FREE_PLACED = String.raw`(?:${EN_TAIL_FREE_RELATIVE})(?:\s+(?:already|currently|still|now))?\s+(?:is|are|lies|lie|sits|sit|remains|remain)(?:\s+(?:already|currently|still|now))?\s+(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L})`
 const EN_TAIL_NP = new RegExp(String.raw`^\s*(?:(?:${EN_TAIL_OPENER})(?!\p{L})(?:\s+of\s+(?:the|your|those|these|my|our|their)(?!\p{L}))?(?:\s+${EN_TAIL_WORD}(?<![^s]s)(?<!ed)){0,3}?(?:\s+${EN_TAIL_WORD})?(?:\s+(?:${EN_TAIL_REDUCED})(?!\p{L}))*(?:\s+(?:${EN_TAIL_PLACE}|(?:in|from|inside|on)\s+(?:the|your)\s+folder(?!\p{L})|${EN_TAIL_PLACED}|${EN_TAIL_CONTACT}))?|${EN_TAIL_FREE_PLACED})\s*$`, 'iu')
-const EN_TAIL_UNLESS = /^\s*(?:they|those|these|the\s+(?:\p{L}+\s+){0,2}?\p{L}+)\s+(?:is|are)\s+(?:(?:already|currently|still|now)\s+)?(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)\s*$/iu
+// CU-953 family 5 (table r1 + r1b): the placement-only 'unless' takes the place chunk's verbs and adverbs (*_TAIL_PLACE_VERB /
+// *_TAIL_PLACE_ADV, shared with *_TAIL_PLACE_CHUNK) - be, remain, stay, sit, lie; soi(en)t, sont, reste(nt), se trouve(nt); sia(no),
+// sono, resti(no), stia(no), si trovi(no) - with an adverb before or after the verb and a Trash locative ('unless they already sit
+// in the Trash', "à moins qu'ils ne restent dans la corbeille", 'a meno che non restino nel cestino'). An exit verb ('have left the
+// Trash'), a negated placing or another place matches none of them.
+const EN_TAIL_PLACE_VERB = String.raw`are|is|were|was|remain|remains|stay|stays|sit|sits|lie|lies`
+const EN_TAIL_PLACE_ADV = String.raw`already|still|currently|now|all`
+const EN_TAIL_UNLESS = new RegExp(String.raw`^\s*(?:they|those|these|the\s+(?:\p{L}+\s+){0,2}?\p{L}+)\s+(?:(?:${EN_TAIL_PLACE_ADV})\s+)?(?:${EN_TAIL_PLACE_VERB})\s+(?:(?:${EN_TAIL_PLACE_ADV})\s+)?(?:in|inside|within)\s+(?:the|your)\s+(?:trash|bin)\s*$`, 'iu')
 // The cut (D-122 (2), ruling 03:20Z) read a negator inside the complement as a stop word; r1a item 6 moves the negators out of the
 // stop lists into negatedPlacing (the language's whole set, read on the placing only, with the traps). The other stop words stay.
 const EN_TAIL_STOP = new RegExp(String.raw`(?<!\p{L})that(?!\p{L})(?!\s+(?:is|are)\s+(?:(?:already|currently|still|now)\s+)?(?:in|inside)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L}))|(?<!\p{L})(?:it|when|if|as|where|so)(?!\p{L})|(?<!\p{L})this(?!\p{L})(?!\s+(?:${EN_TAIL_NOUN}|one)(?!\p{L}))|(?<!\p{L})to(?!\p{L})(?!\s+(?:${EN_TAIL_OPENER}|${EN_TAIL_FREE_RELATIVE}|trash|bin)(?!\p{L}))`, 'iu')
 const EN_TAIL_PARTICIPLE = /(?<!\p{L})(?:deleted|erased|removed|destroyed|emptied)(?!\p{L})(?!\s+(?:to|into|in)\s+(?:the|your)\s+(?:trash|bin)(?!\p{L}))(?![^,;.]*?(?<!\p{L})ago(?!\p{L}))/iu
+// CU-953: the twin's negator mask is EN_TAIL_TWIN_NEGATOR, the set the split comparative reads (same source as before).
+const EN_TAIL_TWIN_MASK = new RegExp(String.raw`(?<!\p{L})(?:${EN_TAIL_TWIN_NEGATOR})(?!\p{L})`, 'giu')
 const enTailTwin = (segment) => segment.replace(/(?<!\p{L})won['’]t(?!\p{L})/giu, 'will').replace(/(?<!\p{L})can['’]t(?!\p{L})/giu, 'can')
   .replace(/(?<!\p{L})shan['’]t(?!\p{L})/giu, 'shall').replace(/(?<=\p{L})n['’]t(?!\p{L})/giu, '')
-  .replace(/(?<!\p{L})(?:none|neither|no\s+one|nobody|not\s+one|not\s+a\s+single|nothing|not|never|no)(?!\p{L})/giu, ' ')
+  .replace(EN_TAIL_TWIN_MASK, ' ')
 // fr: the CU-906 exceptives; openers ('ce' before a word, ce que / ce qui, tout ce que / tout ce qui); the stop words; the
 // participles (C1 + -é / -u / -it); the restrictive ne / n' ... que.
 // Fold (res (2)(c)): + à l'exclusion de, exception faite de, à la seule exception de and 'si ce n'est' (not 'si ce n'est pas / que').
-const FR_TAIL_MARKER = new RegExp(String.raw`(?<=,\s*)(?:seulement|uniquement)(?!\p{L})|(?<=(?<!\p{L})(?:rien|aucune?s?)\s+)de\s+plus\s+qu(?:e(?!\p{L})|['’](?=\p{L}))|(?<!\p{L})à\s+moins\s+qu['’](?=\p{L})|(?<!\p{L})(?:sauf|excepté|exceptée|exceptés|exceptées|hormis|(?:mis\s+)?à\s+part|outre)(?!\p{L})|(?<!\p{L})autres?\s+qu(?:e(?!\p{L})|['’](?=\p{L}))|(?<!\p{L})si\s+ce\s+n['’]\s*est(?!\s+(?:(?:pas|que|plus|jamais)(?!\p{L})|qu['’]))(?!\p{L})|(?<!\p{L})(?:à\s+l['’]exception|à\s+la\s+seule\s+exception|à\s+l['’]exclusion|exception\s+faite|en\s+dehors)\s+(?:de(?!\p{L})|d['’](?=\p{L})|(?=d(?:es|u)(?!\p{L})))`, 'giu')
-const FR_TAIL_UNLESS = /^\s*(?:ils|elles)\s+(?:ne\s+)?(?:soient|sont|se\s+trouvent)\s+(?:déjà\s+)?dans\s+(?:la|votre|ta)\s+corbeille\s*$/iu
+const FR_TAIL_MARKER = new RegExp(String.raw`(?<=,\s*)(?:seulement|uniquement)(?!\p{L})|(?<=(?<!\p{L})(?:rien|aucune?s?)\s+)de\s+plus\s+qu(?:e(?!\p{L})|['’](?=\p{L}))|(?<!\p{L})à\s+moins\s+qu['’](?=\p{L})|(?<!\p{L})(?:sauf|excepté|exceptée|exceptés|exceptées|hormis|(?:mis\s+)?à\s+part|outre)(?!\p{L})|(?<!\p{L})autres?\s+qu(?:e(?!\p{L})|['’](?=\p{L}))|(?<!\p{L})si\s+ce\s+n['’]\s*est(?!\s+(?:(?:pas|que|plus|jamais)(?!\p{L})|qu['’]))(?!\p{L})|(?<!\p{L})(?:à\s+l['’]exception|à\s+la\s+seule\s+exception|à\s+l['’]exclusion|exception\s+faite|en\s+dehors)\s+(?:de(?!\p{L})|d['’](?=\p{L})|(?=d(?:es|u)(?!\p{L})))|${FR_TAIL_SPLIT_COMPARATIVE}`, 'giu')
+// CU-953 family 5: the place chunk's verb and adverb sets (FR_TAIL_PLACE_CHUNK), read by the placement-only 'à moins qu''.
+const FR_TAIL_PLACE_VERB = String.raw`soient|soit|sont|est|restent|reste|se\s+trouvent|se\s+trouve`
+const FR_TAIL_PLACE_ADV = String.raw`déjà|encore|toujours`
+const FR_TAIL_UNLESS = new RegExp(String.raw`^\s*(?:ils|elles)\s+(?:ne\s+)?(?:(?:${FR_TAIL_PLACE_ADV})\s+)?(?:${FR_TAIL_PLACE_VERB})\s+(?:(?:${FR_TAIL_PLACE_ADV})\s+)?dans\s+(?:la|votre|ta)\s+corbeille\s*$`, 'iu')
 const FR_TAIL_NOUN = String.raw`fichiers?|photos?|documents?|éléments?|dossiers?|apps?`
 const FR_TAIL_OPENS = new RegExp(String.raw`^\s*(?:(?:le|la|les|un|une|des|du|ces|cet|cette|celui|celle|celles|ceux|tous|toutes|deux|trois|quatre|cinq|dix|quelques|plusieurs|certains|certaines|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|vous|toi|moi|lui|eux|elle|elles|nous|(?:tout\s+)?ce\s+(?:que|qui)|\p{N}+|${FR_TAIL_NOUN})(?!\p{L})|(?:l|d|(?:tout\s+)?ce\s+qu)['’](?=\p{L})|ce(?=\s+\p{L}))`, 'iu')
 const FR_TAIL_STOP = /(?<!\p{L})(?:si|quand|lorsque|pour|cela|ça|ceci)(?!\p{L})|(?<!\p{L})(?:le|du)\s+fait\s+qu(?:e(?!\p{L})|['’])|(?<!\p{L})(?:lorsqu['’]|s['’](?=ils?(?!\p{L})))/iu
@@ -2138,9 +2163,13 @@ const frTailTwin = (segment) => segment.replace(/(?<!\p{L})va\s+être(?!\p{L})/g
 // + o / i / a / e); the restrictive non ... (altro) che.
 // Fold (res (2)(b), (2)(c)): + eccezion fatta per, fatta eccezione per, (ad / con) esclusione di, escluso / -i / -a / -e,
 // eccettuato / -i / -a / -e, and 'altro che' after nient' / null' / niente / nulla (di).
-const IT_TAIL_MARKER = new RegExp(String.raw`(?<=,\s*)(?:solo|soltanto|solamente|unicamente)(?!\p{L})|(?<!\p{L})(?:tranne|eccetto|salvo|fuorché|a\s+parte|se\s+non|oltre\s+a|eccezion\s+fatta\s+per|fatta\s+eccezione\s+per|esclus[oiae]|eccettuat[oiae])(?!\p{L})|(?<=(?<!\p{L})(?:nient|null)['’]\s*|(?<!\p{L})(?:niente|nulla)\s+(?:d['’]\s*|di\s+)?)(?:altro\s+che|più\s+(?:di|che))(?!\p{L})|(?<!\p{L})a\s+meno\s+che(?:\s+non)?(?!\p{L})|(?<!\p{L})(?:ad?|con)\s+esclusione\s+(?:di(?!\p{L})|d['’](?=\p{L})|(?=de(?:l|llo|lla|i|gli|lle)(?!\p{L})|dell['’]))|(?<!\p{L})oltre(?=\s+(?:al|allo|alla|ai|agli|alle)(?!\p{L})|\s+all['’])|(?<!\p{L})(?:all['’]infuori|ad?\s+eccezione)\s+(?:di(?!\p{L})|d['’](?=\p{L})|(?=de(?:l|llo|lla|i|gli|lle)(?!\p{L})|dell['’]))`, 'giu')
+const IT_TAIL_MARKER = new RegExp(String.raw`(?<=,\s*)(?:solo|soltanto|solamente|unicamente)(?!\p{L})|(?<!\p{L})(?:tranne|eccetto|salvo|fuorché|a\s+parte|se\s+non|oltre\s+a|eccezion\s+fatta\s+per|fatta\s+eccezione\s+per|esclus[oiae]|eccettuat[oiae])(?!\p{L})|(?<=(?<!\p{L})(?:nient|null)['’]\s*|(?<!\p{L})(?:niente|nulla)\s+(?:d['’]\s*|di\s+)?)(?:altro\s+che|più\s+(?:di|che))(?!\p{L})|(?<!\p{L})a\s+meno\s+che(?:\s+non)?(?!\p{L})|(?<!\p{L})(?:ad?|con)\s+esclusione\s+(?:di(?!\p{L})|d['’](?=\p{L})|(?=de(?:l|llo|lla|i|gli|lle)(?!\p{L})|dell['’]))|(?<!\p{L})oltre(?=\s+(?:al|allo|alla|ai|agli|alle)(?!\p{L})|\s+all['’])|(?<!\p{L})(?:all['’]infuori|ad?\s+eccezione)\s+(?:di(?!\p{L})|d['’](?=\p{L})|(?=de(?:l|llo|lla|i|gli|lle)(?!\p{L})|dell['’]))|${IT_TAIL_SPLIT_COMPARATIVE}`, 'giu')
 const IT_TAIL_SE_NON = /^se\s+non$/iu
-const IT_TAIL_UNLESS = /^\s*(?:(?:essi|esse|quelli|quelle)\s+)?(?:non\s+)?(?:siano|sono|si\s+trovino)\s+(?:già\s+)?(?:nel|in)\s+cestino\s*$/iu
+// CU-953 family 5: the place chunk's verb and adverb sets (IT_TAIL_PLACE_CHUNK), read by the placement-only 'a meno che (non)',
+// with the possessive locative ('nel tuo cestino').
+const IT_TAIL_PLACE_VERB = String.raw`siano|sia|sono|è|restino|resti|restano|resta|stiano|stia|si\s+trovino|si\s+trovi|si\s+trovano|si\s+trova`
+const IT_TAIL_PLACE_ADV = String.raw`già|ancora`
+const IT_TAIL_UNLESS = new RegExp(String.raw`^\s*(?:(?:essi|esse|quelli|quelle)\s+)?(?:non\s+)?(?:(?:${IT_TAIL_PLACE_ADV})\s+)?(?:${IT_TAIL_PLACE_VERB})\s+(?:(?:${IT_TAIL_PLACE_ADV})\s+)?(?:nel|in)\s+(?:(?:tuo|mio|nostro|vostro)\s+)?cestino\s*$`, 'iu')
 const IT_TAIL_NOUN = String.raw`file|foto|document[oi]|element[oi]|cartell[ae]|app`
 const IT_TAIL_OPENS = new RegExp(String.raw`^\s*(?:(?:il|lo|la|i|gli|le|un|uno|una|due|tre|quattro|cinque|dieci|alcuni|alcune|diversi|diverse|molti|molte|quel|quell[oaie]|quest[oaie]|tutti|tutte|mio|mia|miei|mie|tuo|tua|tuoi|tue|suo|sua|suoi|sue|nostr[oaie]|vostr[oaie]|loro|al|allo|alla|ai|agli|alle|del|dello|della|dei|degli|delle|te|tu|voi|lui|lei|me|noi|quello\s+che|quel\s+che|(?:tutto\s+)?ciò\s+che|tutto\s+quello\s+che|quanto|\p{N}+|${IT_TAIL_NOUN})(?!\p{L})|(?:l|un|quell|quest|all|dell)['’](?=\p{L}))`, 'iu')
 const IT_SE_NON_OPENER = String.raw`(?:il|i|gli|un|uno|una|quel|quell[oaie]|quest[oaie]|tu|te|voi|${IT_TAIL_NOUN})(?!\p{L})|(?:le|la|lo)\s+(?=(?:${IT_TAIL_NOUN}|più)(?!\p{L}))|(?:l|un|quell|quest)['’](?=\p{L})`
@@ -2278,8 +2307,9 @@ const IT_TAIL_BOUND = /(?<!\p{L})(?:che|cui|dove|e|ed|o|ma)(?!\p{L})/giu
 // which + be / remain / stay / sit / lie, fr qu'il(s) / qu'elle(s) + soi(en)t / sont / reste(nt) / se trouve(nt), it che + sia(no)
 // / sono / resti(no) / stia(no) / si trovi(no) - once the T4 idiom is masked ('your exports, whether or not they are in the Trash',
 // "vos exports, qu'ils soient ou non dans la corbeille", 'le note, che siano o no nel cestino').
-const EN_TAIL_PLACE_CHUNK = /^\s*(?:(?:whether\s+)?(?:they|it|these|those|which)\s+(?:are|is|were|was|remain|remains|stay|stays|sit|sits|lie|lies)\s+(?:(?:already|still|currently|now|all)\s+)?)?(?:in|inside|within|on|from|out\s+of)\s+(?:the|your)\s+(?:trash|bin)\s*$/iu
-const FR_TAIL_PLACE_CHUNK = /^\s*(?:qu['’]\s*(?:ils?|elles?)\s+(?:soient|soit|sont|est|restent|reste|se\s+trouvent|se\s+trouve)\s+(?:(?:déjà|encore|toujours)\s+)?)?(?:dans|sur|de|hors\s+de|depuis)\s+(?:la|votre|ta)\s+corbeille\s*$/iu
+// CU-953: the verb and adverb sets are *_TAIL_PLACE_VERB / *_TAIL_PLACE_ADV, shared with the placement-only unless (same sources).
+const EN_TAIL_PLACE_CHUNK = new RegExp(String.raw`^\s*(?:(?:whether\s+)?(?:they|it|these|those|which)\s+(?:${EN_TAIL_PLACE_VERB})\s+(?:(?:${EN_TAIL_PLACE_ADV})\s+)?)?(?:in|inside|within|on|from|out\s+of)\s+(?:the|your)\s+(?:trash|bin)\s*$`, 'iu')
+const FR_TAIL_PLACE_CHUNK = new RegExp(String.raw`^\s*(?:qu['’]\s*(?:ils?|elles?)\s+(?:${FR_TAIL_PLACE_VERB})\s+(?:(?:${FR_TAIL_PLACE_ADV})\s+)?)?(?:dans|sur|de|hors\s+de|depuis)\s+(?:la|votre|ta)\s+corbeille\s*$`, 'iu')
 // #1718 second part (cu-developer-one's NOT OK at 4eff3b46c): the time adjunct after the placing is a SLOT in every arm, not a list -
 // a time preposition of the arm + a time or date word or a number, or a bare duration, once or twice, right after the Trash noun and
 // before the end or the item's relative: en since / at / before / after / until / till / by / from / around / on / in + noon,
@@ -2298,6 +2328,12 @@ const FR_TAIL_PLACE_CHUNK = /^\s*(?:qu['’]\s*(?:ils?|elles?)\s+(?:soient|soit|
 const EN_TAIL_TIME_WORD = String.raw`noon|midnight|midday|morning|afternoon|evening|night|tonight|today|yesterday|tomorrow|dawn|dusk|sunrise|sunset|daybreak|nightfall|lunch(?:time)?|breakfast|brunch|dinner|supper|teatime|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|week|month|year|quarter|january|february|march|april|may|june|july|august|september|october|november|december|\p{N}+(?::\p{N}+)?(?:st|nd|rd|th)?(?:\s*(?:am|pm|o['’]clock|h))?`
 const EN_TAIL_TIME_ADJ = String.raw`(?:since|at|before|after|until|till|til|by|from|through|thru|past|during|around|about|on|in|over|within|for)\s+(?:(?:the|last|this|next|past|early|late|mid|every)\s+)?(?:${EN_TAIL_TIME_WORD})(?!\p{L})(?:\s+(?:today|yesterday|tonight|tomorrow|\p{N}+(?:st|nd|rd|th)?))?(?!\p{L})|(?:for\s+(?:the\s+)?(?:past\s+|last\s+)?)?(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|thirty|a\s+few|several|some|\p{N}+)\s+(?:seconds?|minutes?|moments?|hours?|days?|nights?|weeks?|months?|years?|while)(?:\s+(?:ago|now))?(?!\p{L})|for\s+(?:ages|hours|days|weeks|months|years|a\s+while)(?!\p{L})|all\s+(?:day|night|week|month|year)(?!\p{L})|just\s+now|today|yesterday|tonight|earlier(?:\s+today)?|recently|lately|(?:this|last|yesterday)\s+(?:morning|afternoon|evening|night|week|month|year|weekend)(?!\p{L})`
 const EN_TAIL_TIME_TAIL = new RegExp(String.raw`(?<=(?<!\p{L})(?:trash|bin))(?:\s+(?:${EN_TAIL_TIME_ADJ})){1,2}(?=\s*$|\s+(?:that|which|who)(?!\p{L}))`, 'giu')
+// CU-953 family 4 (table r1 + r1b): after but / except / besides / save, the head noun of a Trash compound - folder / can / bin after
+// the Trash noun ('the contents of your Trash folder', 'the items in the Trash bin', 'the files inside the Trash folder') - is a
+// SLOT as the time slot is: right after the Trash noun, before the end, a time slot, the item's relative or a coordinator. The opener
+// and stop readings drop it (tailHeadDropped), so an of / in / inside / within locative before it still places Trash content;
+// another folder ('your Downloads folder') has no Trash noun before it. fr / it read the opener only: no slot (headTail null).
+const EN_TAIL_HEAD_TAIL = new RegExp(String.raw`(?<=(?<!\p{L})(?:trash|bin))\s+(?:folder|can|bin)(?!\p{L})(?=\s*$|\s+(?:that|which|who|and|but)(?!\p{L})|\s+(?:${EN_TAIL_TIME_ADJ}))`, 'giu')
 const FR_TAIL_TIME_WORD = String.raw`midi|minuit|matin|matinée|après-midi|soir|soirée|nuit|aube|aurore|aurores|crépuscule|petit-déjeuner|déjeuner|dîner|souper|goûter|hier|aujourd['’]hui|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|week-end|semaine|mois|année|an|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|\p{N}+(?:er)?(?:\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre))?|\p{N}+\s*h(?:\s*\p{N}+)?|\p{N}+\s+heures?`
 const FR_TAIL_TIME_ADJ = String.raw`(?:(?:depuis|dès|vers|avant|après|à|au|aux|jusqu['’]à|jusqu['’]au|jusqu['’]aux|à\s+partir\s+d(?:e|u|es)|pendant|durant|en)\s+(?:(?:le|la|les|ce|cet|cette|hier|demain)\s+)?|(?:jusqu['’]à|à\s+partir\s+de|depuis|dès|vers|avant|après|à)\s+l['’]\s*|(?:à\s+partir\s+d|jusqu['’]à\s+l|l)['’]\s*)(?:${FR_TAIL_TIME_WORD})(?!\p{L})(?:\s+(?:dernière|dernier|prochaine|prochain|matin|soir|midi))?(?!\p{L})|(?:depuis|pendant|durant|il\s+y\s+a)\s+(?:un|une|deux|trois|quatre|cinq|dix|quelques|plusieurs|\p{N}+)\s+(?:secondes?|minutes?|heures?|jours?|nuits?|semaines?|mois|ans|années?)(?!\p{L})|hier(?:\s+(?:matin|soir))?|aujourd['’]hui|ce\s+(?:matin|soir)|cette\s+(?:nuit|semaine)|cet\s+après-midi|récemment`
 const FR_TAIL_TIME_TAIL = new RegExp(String.raw`(?<=(?<!\p{L})corbeilles?)(?:\s+(?:${FR_TAIL_TIME_ADJ})){1,2}(?=\s*$|\s+(?:qui|que|dont)(?!\p{L})|\s+qu['’])`, 'giu')
@@ -2317,7 +2353,7 @@ const IT_TAIL_ELSEWHERE_TAIL = new RegExp(String.raw`(?<=(?<!\p{L})cestin[oi](?:
 const EN_TAIL_ALT_CHUNK = /^\s*(?:whether\s+)?(?:(?:in|inside)\s+)?(?:(?:the|your)\s+)?(?:trash|bin)\s+or\s+not\s*$/iu
 const FR_TAIL_ALT_CHUNK = /^\s*(?:(?:dans|en)\s+)?(?:(?:la|votre|ta)\s+)?corbeille\s+ou\s+(?:non|pas)\s*$/iu
 const IT_TAIL_ALT_CHUNK = /^\s*(?:(?:nel|in)\s+)?(?:(?:il|tuo)\s+)?cestino\s+o\s+(?:no|meno)\s*$/iu
-const IT_TAIL_PLACE_CHUNK = /^\s*(?:che\s+(?:siano|sia|sono|è|restino|resti|restano|resta|stiano|stia|si\s+trovino|si\s+trovi|si\s+trovano|si\s+trova)\s+(?:(?:già|ancora)\s+)?)?(?:nel|sul|dal|in|dentro\s+il|fuori\s+dal)\s+(?:(?:tuo|mio|nostro|vostro)\s+)?cestino\s*$/iu
+const IT_TAIL_PLACE_CHUNK = new RegExp(String.raw`^\s*(?:che\s+(?:${IT_TAIL_PLACE_VERB})\s+(?:(?:${IT_TAIL_PLACE_ADV})\s+)?)?(?:nel|sul|dal|in|dentro\s+il|fuori\s+dal)\s+(?:(?:tuo|mio|nostro|vostro)\s+)?cestino\s*$`, 'iu')
 // The stop words read past two placing shapes that are no stops: en a relative 'that' after the item's head whose clause reaches
 // the Trash locative at the complement's end ('files nobody reads that are kept in the Trash'; never a complementizer 'that'
 // opening the complement or after fact / so / such ...), and it 'se non' right before the Trash locative (T5, not a condition).
@@ -2381,11 +2417,11 @@ const IT_TAIL_SE_NON_PLACE = /(?<!\p{L})se\s+non(?=\s+(?:(?:nello|nel|in|dentro|
 const FR_TAIL_SI_CE_N_EST_PLACE = /(?<!\p{L})si(?=\s+ce\s+n['’]\s*est\s+(?:(?:dans|en|à)\s+)?(?:la|votre|ta)\s+corbeille(?!\p{L}))/giu
 const EXCEPTIVE_TAIL_LANGS = [
   { marker: EN_TAIL_MARKER, opens: (marker) => (/^unless$/iu.test(marker) ? EN_TAIL_UNLESS : EN_TAIL_CLAUSE_CAPABLE.test(marker) ? EN_TAIL_NP_OR_REL : EN_TAIL_OPENS), postVerbal: /^(?:but|only)$/iu, restrictive: null, stop: EN_TAIL_STOP, participle: EN_TAIL_PARTICIPLE, otherPlace: EN_TAIL_OTHER_PLACE, brk: EN_TAIL_BREAK, finite: EN_TAIL_FINITE, frame: EN_TAIL_FRAME, conj: EN_TAIL_CONJ, group: EN_TAIL_GROUP, chunk: EN_TAIL_CHUNK, twin: enTailTwin,
-    idiom: EN_TAIL_IDIOM, nonNegator: EN_TAIL_NON_NEGATOR, negator: EN_TAIL_NEGATOR, implicative: EN_TAIL_IMPLICATIVE, locus: EN_TAIL_LOCUS, bound: EN_TAIL_BOUND, placeChunk: EN_TAIL_PLACE_CHUNK, negatedExit: EN_TAIL_NEGATED_EXIT, copula: EN_TAIL_COPULA, plainSource: EN_TAIL_PLAIN_SOURCE, outSource: EN_TAIL_OUT_SOURCE, exitVerb: EN_TAIL_EXIT_VERB, approx: EN_TAIL_APPROX, altChunk: EN_TAIL_ALT_CHUNK, timeTail: EN_TAIL_TIME_TAIL, elsewhereTail: EN_TAIL_ELSEWHERE_TAIL, stopView: (view) => view.replace(EN_TAIL_RELATIVE_THAT, ' ').replace(EN_TAIL_IMPLICATIVE_TO, ' ') },
+    idiom: EN_TAIL_IDIOM, nonNegator: EN_TAIL_NON_NEGATOR, negator: EN_TAIL_NEGATOR, implicative: EN_TAIL_IMPLICATIVE, locus: EN_TAIL_LOCUS, bound: EN_TAIL_BOUND, placeChunk: EN_TAIL_PLACE_CHUNK, negatedExit: EN_TAIL_NEGATED_EXIT, copula: EN_TAIL_COPULA, plainSource: EN_TAIL_PLAIN_SOURCE, outSource: EN_TAIL_OUT_SOURCE, exitVerb: EN_TAIL_EXIT_VERB, approx: EN_TAIL_APPROX, altChunk: EN_TAIL_ALT_CHUNK, timeTail: EN_TAIL_TIME_TAIL, headTail: EN_TAIL_HEAD_TAIL, elsewhereTail: EN_TAIL_ELSEWHERE_TAIL, stopView: (view) => view.replace(EN_TAIL_RELATIVE_THAT, ' ').replace(EN_TAIL_IMPLICATIVE_TO, ' ') },
   { marker: FR_TAIL_MARKER, opens: (marker) => (/^à\s+moins\s+qu/iu.test(marker) ? FR_TAIL_UNLESS : FR_TAIL_OPENS), postVerbal: /^(?:seulement|uniquement)$/iu, restrictive: FR_TAIL_RESTRICTIVE, stop: FR_TAIL_STOP, participle: FR_TAIL_PARTICIPLE, otherPlace: FR_TAIL_OTHER_PLACE, brk: FR_TAIL_BREAK, finite: FR_TAIL_FINITE, frame: FR_TAIL_FRAME, conj: FR_TAIL_CONJ, group: FR_TAIL_GROUP, chunk: FR_TAIL_CHUNK, twin: frTailTwin,
-    idiom: FR_TAIL_IDIOM, nonNegator: FR_TAIL_NON_NEGATOR, negator: FR_TAIL_NEGATOR, implicative: FR_TAIL_IMPLICATIVE, locus: FR_TAIL_LOCUS, bound: FR_TAIL_BOUND, placeChunk: FR_TAIL_PLACE_CHUNK, negatedExit: FR_TAIL_NEGATED_EXIT, copula: FR_TAIL_COPULA, plainSource: FR_TAIL_PLAIN_SOURCE, outSource: FR_TAIL_OUT_SOURCE, exitVerb: FR_TAIL_EXIT_VERB, approx: FR_TAIL_APPROX, altChunk: FR_TAIL_ALT_CHUNK, timeTail: FR_TAIL_TIME_TAIL, elsewhereTail: FR_TAIL_ELSEWHERE_TAIL, stopView: (view) => view.replace(FR_TAIL_SI_CE_N_EST_PLACE, ' ') },
+    idiom: FR_TAIL_IDIOM, nonNegator: FR_TAIL_NON_NEGATOR, negator: FR_TAIL_NEGATOR, implicative: FR_TAIL_IMPLICATIVE, locus: FR_TAIL_LOCUS, bound: FR_TAIL_BOUND, placeChunk: FR_TAIL_PLACE_CHUNK, negatedExit: FR_TAIL_NEGATED_EXIT, copula: FR_TAIL_COPULA, plainSource: FR_TAIL_PLAIN_SOURCE, outSource: FR_TAIL_OUT_SOURCE, exitVerb: FR_TAIL_EXIT_VERB, approx: FR_TAIL_APPROX, altChunk: FR_TAIL_ALT_CHUNK, timeTail: FR_TAIL_TIME_TAIL, headTail: null, elsewhereTail: FR_TAIL_ELSEWHERE_TAIL, stopView: (view) => view.replace(FR_TAIL_SI_CE_N_EST_PLACE, ' ') },
   { marker: IT_TAIL_MARKER, opens: (marker) => (/^a\s+meno/iu.test(marker) ? IT_TAIL_UNLESS : IT_TAIL_SE_NON.test(marker) ? IT_SE_NON_OPENS : IT_TAIL_OPENS), postVerbal: /^(?:solo|soltanto|solamente|unicamente)$/iu, restrictive: IT_TAIL_RESTRICTIVE, stop: IT_TAIL_STOP, participle: IT_TAIL_PARTICIPLE, otherPlace: IT_TAIL_OTHER_PLACE, brk: IT_TAIL_BREAK, finite: IT_TAIL_FINITE, frame: IT_TAIL_FRAME, conj: IT_TAIL_CONJ, group: IT_TAIL_GROUP, chunk: IT_TAIL_CHUNK, twin: itTailTwin,
-    idiom: IT_TAIL_IDIOM, nonNegator: IT_TAIL_NON_NEGATOR, negator: IT_TAIL_NEGATOR, implicative: IT_TAIL_IMPLICATIVE, locus: IT_TAIL_LOCUS, bound: IT_TAIL_BOUND, placeChunk: IT_TAIL_PLACE_CHUNK, negatedExit: IT_TAIL_NEGATED_EXIT, copula: IT_TAIL_COPULA, plainSource: IT_TAIL_PLAIN_SOURCE, outSource: IT_TAIL_OUT_SOURCE, exitVerb: IT_TAIL_EXIT_VERB, approx: IT_TAIL_APPROX, altChunk: IT_TAIL_ALT_CHUNK, timeTail: IT_TAIL_TIME_TAIL, elsewhereTail: IT_TAIL_ELSEWHERE_TAIL, stopView: (view) => view.replace(IT_TAIL_SE_NON_PLACE, ' ') },
+    idiom: IT_TAIL_IDIOM, nonNegator: IT_TAIL_NON_NEGATOR, negator: IT_TAIL_NEGATOR, implicative: IT_TAIL_IMPLICATIVE, locus: IT_TAIL_LOCUS, bound: IT_TAIL_BOUND, placeChunk: IT_TAIL_PLACE_CHUNK, negatedExit: IT_TAIL_NEGATED_EXIT, copula: IT_TAIL_COPULA, plainSource: IT_TAIL_PLAIN_SOURCE, outSource: IT_TAIL_OUT_SOURCE, exitVerb: IT_TAIL_EXIT_VERB, approx: IT_TAIL_APPROX, altChunk: IT_TAIL_ALT_CHUNK, timeTail: IT_TAIL_TIME_TAIL, headTail: null, elsewhereTail: IT_TAIL_ELSEWHERE_TAIL, stopView: (view) => view.replace(IT_TAIL_SE_NON_PLACE, ' ') },
 ]
 // A tail's complement runs from its marker to the next comma, ';' or sentence end (before its verb: to the verb group); it counts
 // with no stop word in it, no perfective covered participle lacking a trash locative right after it, and Trash content by place.
@@ -2451,9 +2487,12 @@ function negatedPlacing(view, lang) {
 // #1718 second part (r1d + its TABLE CHANGE items 2-3): what an end-anchored reading reads - the coordinated negative locative after
 // the Trash first, then the time slot after the Trash noun.
 const tailSlotsDropped = (text, lang) => text.replace(lang.elsewhereTail, '').replace(lang.timeTail, '')
+// CU-953 family 4: the opener and stop readings drop the Trash compound's head noun first (EN_TAIL_HEAD_TAIL); the place chunk
+// reads as before. Dropping it only widens the opener and removes stop words, so it adds asks only.
+const tailHeadDropped = (text, lang) => tailSlotsDropped(lang.headTail === null ? text : text.replace(lang.headTail, ''), lang)
 const tailCounted = (complement, lang, clause) => {
   const view = complement.replace(lang.idiom, ' ')
-  return !lang.stop.test(lang.stopView(tailSlotsDropped(view, lang))) && !lang.participle.test(complement.replace(lang.negatedExit, ' ')) && !negatedPlacing(view, lang) &&
+  return !lang.stop.test(lang.stopView(tailHeadDropped(view, lang))) && !lang.participle.test(complement.replace(lang.negatedExit, ' ')) && !negatedPlacing(view, lang) &&
     (TRASH_NOUN.test(complement) || (!lang.otherPlace.test(complement) && TRASH_NOUN.test(clause)))
 }
 // r1a T4: after its verb a complement runs past a comma-set aside that is only a T4 idiom ('files that, no matter what, end up in
@@ -2498,7 +2537,8 @@ function exceptiveTailClause(segment, verbs, lang) {
       if (!tailEndsClause(segment, span.end, lang)) continue
       const start = tailClauseStart(segment, before.at, lang)
       // Fold r1c (R7): the opener reads the head with the T4 idioms masked ('the notes that are no doubt still in your Trash').
-      if (opens(tailSlotsDropped(span.head.replace(lang.idiom, ' '), lang)) && tailCounted(span.text, lang, segment.slice(start, marker.index))) return segment.slice(start, span.end)
+      // CU-953: and with the Trash compound's head noun dropped ('your Trash folder' reads as 'your Trash').
+      if (opens(tailHeadDropped(span.head.replace(lang.idiom, ' '), lang)) && tailCounted(span.text, lang, segment.slice(start, marker.index))) return segment.slice(start, span.end)
       continue
     }
     if (lang.postVerbal !== null && lang.postVerbal.test(marker[0])) continue
