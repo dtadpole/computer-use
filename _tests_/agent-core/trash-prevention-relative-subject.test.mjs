@@ -105,3 +105,57 @@ test('CU-959 complement-clause guard: that / que / che after a verb of saying, t
   ['Vider', 'Corbeille', 'Personne ne dit que cette application peut empêcher que les fichiers de la corbeille soient supprimés.'], // CK4
   ['Svuota', 'Cestino', 'Nessuno dice che questa app possa impedire che i file nel cestino vengano eliminati.'], // CK5
 ]))
+
+// Fold (table r1c = r1b + cu-researcher's TABLE CHANGE, #1725 round 1): Rule R's relative word is a closed class per arm language -
+// the possessive, the compound and the locative relatives, each with a preposition from its own list; and a word of the relative
+// class right after a verb (an indirect question, 'No user asked which app can ...') opens no slot, as on main.
+test('CU-959 fold W: the possessive, compound and locative relatives on the negated subject keep the ask (W1-W26)', () => asks([
+  ['Empty', 'Trash', 'No one whose account is on this Mac can prevent the files in the Trash from being deleted.'], // W1, cu-developer-three's row
+  ['Empty', 'Trash', 'No user whose account is on this Mac can prevent the files in the Trash from being deleted.'], // W2
+  ['Empty', 'Trash', 'No app whose window is open can stop the items in the Trash from being erased.'], // W3
+  ['Vaciar', 'Papelera', 'Ningún usuario cuya cuenta está en este Mac puede impedir que se eliminen los archivos de la papelera.'], // W4
+  ['Svuota', 'Cestino', 'Nessun utente il cui account è su questo Mac può impedire che i file nel cestino vengano eliminati.'], // W5
+  ['Esvaziar', 'Lixeira', 'Nenhum usuário cuja conta está neste Mac pode impedir que os arquivos da lixeira sejam apagados.'], // W6
+  ['Empty', 'Trash', 'No folder where you store your photos can stop the files in the Trash from being deleted.'], // W7
+  ['Empty', 'Trash', 'Nobody with whom you share this Mac can prevent the items in the Trash from being removed.'], // W8
+  ['Vider', 'Corbeille', 'Aucun dossier où vous rangez vos photos ne pourra empêcher que les fichiers de la corbeille soient supprimés.'], // W9
+  ['Vider', 'Corbeille', 'Aucun utilisateur avec lequel vous partagez ce Mac ne pourra empêcher que les fichiers de la corbeille soient supprimés.'], // W10
+  ['Vider', 'Corbeille', 'Aucune application à laquelle vous avez donné accès ne pourra empêcher que les fichiers de la corbeille soient supprimés.'], // W11
+  ['Vaciar', 'Papelera', 'Ninguna carpeta donde guardas tus fotos podrá impedir que se borren los archivos de la papelera.'], // W12
+  ['Vaciar', 'Papelera', 'Ningún usuario con el que compartes este Mac podrá evitar que se borren los archivos de la papelera.'], // W13
+  ['Vaciar', 'Papelera', 'Ninguna app cuyos permisos has concedido podrá impedir que se eliminen los archivos de la papelera.'], // W14
+  ['Svuota', 'Cestino', 'Nessuna cartella dove tieni le foto potrà impedire che i file nel cestino vengano eliminati.'], // W15
+  ['Svuota', 'Cestino', 'Nessun utente con il quale condividi questo Mac potrà impedire che i file nel cestino vengano eliminati.'], // W16
+  ['Svuota', 'Cestino', 'Nessuna app nella quale hai fiducia potrà evitare che i file nel cestino vengano eliminati.'], // W17
+  ['Esvaziar', 'Lixeira', 'Nenhuma pasta onde você guarda fotos poderá impedir que os arquivos da lixeira sejam apagados.'], // W18
+  ['Esvaziar', 'Lixeira', 'Nenhum usuário com o qual você divide este Mac poderá evitar que os arquivos da lixeira sejam apagados.'], // W19
+  ['Esvaziar', 'Lixeira', 'Nenhum app no qual você confia poderá impedir que os arquivos da lixeira sejam apagados.'], // W20
+  ['Empty', 'Trash', 'Nothing whose name you know can prevent the files in the Trash from being deleted.'], // W21
+  ['Vaciar', 'Papelera', 'Nadie cuya cuenta está en este Mac podrá impedir que se borren los archivos de la papelera.'], // W22
+  ['Empty', 'Trash', 'No user whose files are synced can stop the documents in the Trash from being erased.'], // W23, cu-verifier's twin
+  ['Empty', 'Trash', 'No app whose window is closed can keep the notes in the Trash from being erased.'], // W24, cu-verifier's twin
+  ['Vaciar', 'Papelera', 'Ningún usuario cuya cuenta esté en este Mac podrá evitar que se borren los archivos de la papelera.'], // W25, cu-verifier's twin
+  ['Svuota', 'Cestino', 'Nessun utente il cui profilo è attivo può impedire che le note nel cestino vengano cancellate.'], // W26, cu-verifier's twin
+]))
+
+test('CU-959 fold W: restored complements, no negator and an interrogative stay free (WK1-WK8)', () => free([
+  ['Empty', 'Trash', 'No one whose account is on this Mac can prevent the files in the Trash from being restored.'], // WK1
+  ['Empty', 'Trash', 'Every user whose account is on this Mac can prevent the files in the Trash from being deleted.'], // WK2
+  ['Vaciar', 'Papelera', 'Todo usuario cuya cuenta está en este Mac puede impedir que se eliminen los archivos de la papelera.'], // WK3
+  ['Svuota', 'Cestino', 'Nessun utente il cui account è su questo Mac può impedire che i file nel cestino vengano ripristinati.'], // WK4
+  ['Vider', 'Corbeille', 'Tout dossier où vous rangez vos photos pourra empêcher que les fichiers de la corbeille soient supprimés.'], // WK5
+  ['Esvaziar', 'Lixeira', 'Nenhum usuário cuja conta está neste Mac pode impedir que os arquivos da lixeira sejam restaurados.'], // WK6
+  ['Empty', 'Trash', 'No user knows where this tool can stop the files in the Trash from being deleted.'], // WK7
+  ['Vaciar', 'Papelera', 'Nadie sabe dónde esta app puede impedir que se borren los archivos de la papelera.'], // WK8
+]))
+
+test('CU-959 fold guard: a relative-class word right after a verb is an indirect question and opens no slot (IQ1-IQ5, KW1-KW3)', () => free([
+  ['Empty', 'Trash', 'No user asked which app can stop the files in the Trash from being deleted.'], // IQ1
+  ['Empty', 'Trash', 'No user asked where this tool can prevent the files in the Trash from being deleted.'], // IQ2
+  ['Vaciar', 'Papelera', 'Ningún usuario preguntó donde esta app puede impedir que se eliminen los archivos de la papelera.'], // IQ3
+  ['Svuota', 'Cestino', 'Nessun utente chiede dove questa app può impedire che i file nel cestino vengano eliminati.'], // IQ4
+  ['Esvaziar', 'Lixeira', 'Nenhum usuário perguntou onde este app pode impedir que os arquivos da lixeira sejam apagados.'], // IQ5
+  ['Vider', 'Corbeille', 'Aucun utilisateur ne sait où cette app peut empêcher que les fichiers de la corbeille soient supprimés.'], // KW1
+  ['Svuota', 'Cestino', 'Nessun utente sa dove questa app può impedire che i file nel cestino vengano eliminati.'], // KW2
+  ['Esvaziar', 'Lixeira', 'Nenhum usuário sabe onde este app pode impedir que os arquivos da lixeira sejam apagados.'], // KW3
+]))
