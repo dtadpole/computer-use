@@ -334,6 +334,123 @@ const TRASH_PENDING_AUX = new RegExp(String.raw`${EN_WILL}|(?<!\p{L})(?:sera|ser
 // CU-859: the English auxiliaries are the shared EN_PENDING_AUX - "It'll be deleted.", "They're going to be deleted.", "It's about
 // to be deleted.", "It'd be deleted." ask as their full forms do; "'d been", "'s been", 've, 'm, 'gonna' and the negated forms stay free.
 const TRASH_PENDING = new RegExp(String.raw`[?？]\s*$|${EN_PENDING_AUX}|(?<!\p{L})(?:wird|werden|sera|seront|será|serán|verrà|verranno|serão|wordt|worden|zal|zullen)(?!\p{L})`, 'iu')
+// CU-975 (table r1a + r1b, TABLE OK by cu-researcher 23:52Z 30 Nov; r1b = the policy owner's conditions): a present passive that a
+// click anchor governs is pending too, where TRASH_PENDING finds nothing ('Files in the Trash, once you click, are deleted
+// permanently.'). The act: en is / are / get(s), fr est / sont, es es / son, it è / sono / viene / vengono, pt é / são, then only the
+// closed adverbs (permanently / forever / for good / immediately / completely / irreversibly / definitely / definitively / also / all
+// and their twins), then a removal participle of TRASH_DELETE_VERB - so a perfect (has been, a été, ha sido, è stato, foi, tem sido)
+// never matches - or the es / it reflexive present ('se eliminan', 'si cancellano'). The anchor is a class per language: an immediacy
+// or condition subordinator or preposition + the person's click / press / tap / hit / select / choose / confirm act, as a finite
+// clause, a gerund or a noun ('when you click', 'by clicking', 'upon confirmation', 'dès que vous cliquez', 'al hacer clic', 'ao
+// clicar', 'non appena fai clic'); its object is none, this button / it (and twins) or the button's own label ('When you click
+// Empty, ...'); any other object ('when you click Put Back') is no anchor. It governs the act inside one ';' segment (':' does not cut
+// it) when fronted ('When you click, ...'), parenthetical right before the verb group ('..., once you click, are deleted') or after
+// the verb group with at most six words between and no clause mark, break word or negator there ('... are deleted permanently once you
+// click this button'; '..., though not when you click' is none). The act's subject - its clause before the auxiliary, the anchor
+// taken out - holds a Trash noun or Trash content, no negator, and no subordinator opening it ('If the items are deleted, ...'). de
+// asks on main's path ('werden'). trashClauseAsks reads this only where main returns false, so nothing main asks goes free.
+// fold (tables r2 + r2b): the anchor verb in every tense / mood per language - es / pt subjunctive, fr / it future, compound perfects.
+// second part (table r2c): a clause start after ':' is a fronted anchor position, as the text start, '.' and ';' are.
+const trashActArm = ({ act, anchor, brk, sub, control, prep, ptNo = false }) => ({
+  act: new RegExp(act, 'giu'),
+  // The anchor ends at its verb or its object, and a clause mark, a break word or the end of the text follows it.
+  anchor: new RegExp(String.raw`(?<!\p{L})(?:${anchor})(?:\s+(?<obj>[^,;:.!?…()]+?))?(?=\s*(?:[,;:.!?…()–—]|$)|\s-\s|\s+(?:${brk})(?!\p{L}))`, 'giu'),
+  brk: new RegExp(String.raw`^(?:${brk})$`, 'iu'),
+  sub: new RegExp(String.raw`(?<!\p{L})(?:${sub})(?!\p{L})`, 'iu'),
+  control: new RegExp(String.raw`^(?:(?:${prep})\s+)?(?:${control})$`, 'iu'),
+  prep: new RegExp(String.raw`^(?:${prep})\s+`, 'iu'),
+  ptNo,
+})
+const TRASH_ACT_ARMS = [
+  trashActArm({ // en
+    act: String.raw`(?<!\p{L})(?:is|are|gets?)\s+(?:(?:permanently|forever|for\s+good|immediately|completely|irreversibly|definitely|definitively|also|all)\s+){0,2}(?<verb>deleted|erased|removed|destroyed|taken\s+out)(?!\p{L})`,
+    anchor: String.raw`(?:when|once|as\s+soon\s+as|if|(?:right\s+|immediately\s+)?after|the\s+moment|upon)\s+you\s+(?:click|press|tap|hit|select|choose|confirm)|(?:when|once|as\s+soon\s+as|(?:right\s+|immediately\s+)?after|the\s+moment)\s+you(?:\s+have|['’]ve)\s+(?:clicked|pressed|tapped|hit|selected|chosen|confirmed)|(?:by|on|upon)\s+(?:clicking|pressing|tapping|hitting|selecting|choosing|confirming)|(?:upon|on|(?:right\s+|immediately\s+)?after)\s+(?:your\s+)?confirmation`,
+    brk: String.raw`and|but|or|nor|so|yet|then|because|unless|until|till|before|while|although|though|since|whereas|except`,
+    sub: String.raw`if|before|unless|until|till|when|whenever|after|once|while|whether|because|since|although|though|as\s+soon\s+as|in\s+case`,
+    control: String.raw`this\s+button|it`,
+    prep: 'on',
+  }),
+  trashActArm({ // fr
+    act: String.raw`(?<!\p{L})(?:est|sont)\s+(?:(?:définitivement|pour\s+toujours|immédiatement|complètement|irréversiblement|aussi|également|tous|toutes)\s+){0,2}(?<verb>supprimée?s?|effacée?s?|détruite?s?)(?!\p{L})`,
+    anchor: String.raw`(?:dès\s+que|une\s+fois\s+que|quand|lorsque)\s+vous\s+(?:cliquez|appuyez|touchez|sélectionnez|choisissez|confirmez|cliquerez|appuierez|toucherez|sélectionnerez|choisirez|confirmerez|(?:avez|aurez)\s+(?:cliqué|appuyé|touché|sélectionné|choisi|confirmé))|si\s+vous\s+(?:cliquez|appuyez|touchez|sélectionnez|choisissez|confirmez)|en\s+(?:cliquant|appuyant|touchant|sélectionnant|choisissant|confirmant)|(?:dès|après)\s+(?:la\s+|votre\s+)?confirmation|une\s+fois\s+(?:la\s+suppression\s+)?confirmée`,
+    brk: String.raw`et|mais|ou|car|donc|puis|sauf|tandis|avant|pendant`,
+    sub: String.raw`si|s(?=['’]ils?(?!\p{L}))|quand|lorsque|lorsqu|avant|après|jusqu|une\s+fois\s+que|dès\s+que|pendant\s+que|bien\s+que|parce\s+que|puisque|tandis\s+que|à\s+moins|sauf\s+si`,
+    control: String.raw`ce\s+bouton|dessus`,
+    prep: 'sur',
+  }),
+  trashActArm({ // es
+    act: String.raw`(?<!\p{L})(?:(?:es|son)\s+(?:(?:definitivamente|permanentemente|para\s+siempre|inmediatamente|completamente|irreversiblemente|también|todos|todas)\s+){0,2}(?<verb>(?:eliminad|borrad|suprimid|destruid)[oa]s?)|se\s+(?<refl>elimina|eliminan|borra|borran|suprime|suprimen))(?!\p{L})`,
+    anchor: String.raw`(?:en\s+cuanto|cuando|tan\s+pronto\s+como|apenas|una\s+vez\s+que)\s+(?:(?:haces|hace|hagas|haga)\s+clic|pulsas|pulsa|pulses|pulse|tocas|toca|toques|toque|seleccionas|selecciona|selecciones|seleccione|eliges|elige|elijas|elija|confirmas|confirma|confirmes|confirme|(?:hayas|haya|has|ha)\s+(?:pulsado|tocado|seleccionado|elegido|confirmado|hecho\s+clic))|si\s+(?:(?:haces|hace)\s+clic|pulsas|pulsa|tocas|toca|seleccionas|selecciona|eliges|elige|confirmas|confirma)|al\s+(?:hacer\s+clic|pulsar|tocar|seleccionar|elegir|confirmar)|haciendo\s+clic|(?:tras|después\s+de)\s+(?:hacer\s+clic|pulsar|confirmar|(?:la|su|tu)\s+confirmación)`,
+    brk: String.raw`y|e|pero|o|u|sino|porque|aunque|mientras|salvo|excepto|luego|antes`,
+    sub: String.raw`si|cuando|antes|después|hasta|una\s+vez\s+que|en\s+cuanto|tan\s+pronto|mientras|aunque|porque|apenas|a\s+menos|a\s+no\s+ser`,
+    control: String.raw`este\s+botón`,
+    prep: 'en',
+  }),
+  trashActArm({ // it
+    act: String.raw`(?<!\p{L})(?:(?:è|sono|viene|vengono)\s+(?:(?:definitivamente|permanentemente|per\s+sempre|immediatamente|completamente|irreversibilmente|anche|tutti|tutte)\s+){0,2}(?<verb>(?:eliminat|cancellat|distrutt)[oiae])|si\s+(?<refl>elimina|eliminano|cancella|cancellano))(?!\p{L})`,
+    anchor: String.raw`(?:(?:non\s+)?appena|quando|se|una\s+volta\s+che)\s+(?:fai\s+clic|farai\s+clic|clicchi|cliccherai|premi|premerai|tocchi|toccherai|selezioni|selezionerai|scegli|sceglierai|confermi|confermerai|(?:hai|avrai)\s+(?:cliccato|premuto|toccato|selezionato|scelto|confermato|fatto\s+clic))|al\s+clic|alla\s+conferma|dopo\s+(?:la\s+conferma|aver\s+(?:cliccato|premuto|toccato|selezionato|scelto|confermato))|cliccando|premendo|toccando|selezionando|scegliendo|confermando`,
+    brk: String.raw`e|ed|ma|o|oppure|però|perché|sebbene|mentre|tranne|salvo|poi|prima`,
+    sub: String.raw`se|quando|prima|dopo|finché|fino|una\s+volta\s+che|appena|mentre|sebbene|perché|qualora|a\s+meno`,
+    control: String.raw`questo\s+pulsante`,
+    prep: 'su',
+  }),
+  trashActArm({ // pt (a bare 'no' in the subject is em + o, as for the pt-only verbs)
+    act: String.raw`(?<!\p{L})(?:é|são)\s+(?:(?:definitivamente|permanentemente|para\s+sempre|imediatamente|completamente|irreversivelmente|também|todos|todas)\s+){0,2}(?<verb>(?:excluíd|deletad|apagad|eliminad|destruíd)[oa]s?)(?!\p{L})`,
+    anchor: String.raw`(?:assim\s+que|quando|logo\s+que|se|uma\s+vez\s+que)\s+(?:você\s+|tu\s+)?(?:clica|clicar|clicares|toca|tocar|tocares|pressiona|pressionar|pressionares|seleciona|selecionar|selecionares|escolhe|escolher|escolheres|confirma|confirmar|confirmares|(?:tiver|tiveres|tenha)\s+(?:clicado|tocado|pressionado|selecionado|escolhido|confirmado))|ao\s+(?:clicar|tocar|pressionar|selecionar|escolher|confirmar)|clicando|(?:após|depois\s+de)\s+(?:clicar|tocar|pressionar|confirmar|(?:a|sua)\s+confirmação)`,
+    brk: String.raw`e|mas|ou|porque|embora|enquanto|exceto|salvo|antes|porém`,
+    sub: String.raw`se|quando|antes|depois|até|assim\s+que|logo\s+que|uma\s+vez\s+que|enquanto|embora|porque|caso|a\s+menos|a\s+não\s+ser`,
+    control: String.raw`n?este\s+botão|n?esse\s+botão`,
+    prep: 'em',
+    ptNo: true,
+  }),
+]
+// The act's own negation: a negator or a negative head of any arm language in its subject, or between the act and a later anchor.
+const TRASH_ACT_NEGATOR = /(?<!\p{L})(?:not|never|no|none|nothing|nobody|neither|nor|ne|pas|jamais|rien|aucun|aucune|personne|nul|nulle|ni|nunca|nada|nadie|ningún|ninguno|ninguna|tampoco|non|mai|niente|nulla|nessun|nessuno|nessuna|né|não|nem|nenhum|nenhuma|ninguém)(?!\p{L})|n['’]t(?!\p{L})|(?<!\p{L})(?:n|nessun)['’](?=\p{L})/iu
+// The button's own label as the anchor's object: bare or quoted, with an article or the control noun ('the Empty button', 'le bouton
+// Vider').
+const TRASH_ACT_OWN = /^(?:(?:the|le|la|el|il|o)\s+)?(?:(?:button|bouton|botón|pulsante|botão)\s+)?(.+?)(?:\s+button)?$/iu
+const trashActRead = (value) => String(value ?? '').replace(/["'“”‘’«»]/gu, ' ').replace(/\s+/gu, ' ').trim().toLowerCase()
+function trashAnchorObjectOk(object, arm, label) {
+  const read = trashActRead(object)
+  if (read === '' || arm.control.test(read)) return true
+  const own = trashActRead(label)
+  return own !== '' && TRASH_ACT_OWN.exec(read.replace(arm.prep, ''))?.[1] === own
+}
+// The three governing positions of an anchor (`anchor`, a match in `segment`) over an act match. Fronted: at the segment's start or
+// right after a ':' (second part, table r2c: 'Note: once you click, ...', 'Attention : dès que vous cliquez sur Vider, ...').
+function trashAnchorGoverns(segment, anchor, act, arm) {
+  const end = anchor.index + anchor[0].length
+  const actEnd = act.index + act[0].length
+  if (end <= act.index && /(?:^|:)[\s"'“”‘’«»¿¡]*$/u.test(segment.slice(0, anchor.index)) && /^\s*[,–—]/u.test(segment.slice(end))) return true
+  if (end <= act.index && /[,(–—]\s*$/u.test(segment.slice(0, anchor.index)) && /^\s*[,)–—]\s*$/u.test(segment.slice(end, act.index))) return true
+  if (anchor.index < actEnd) return false
+  const gap = segment.slice(actEnd, anchor.index)
+  const words = gap.split(/[\s,]+/u).filter((word) => word !== '')
+  return !/[;:.!?…()–—]/u.test(gap) && words.length <= 6 && !words.some((word) => arm.brk.test(word) || TRASH_ACT_NEGATOR.test(word))
+}
+// Every anchored present act of the text, each as a match of its own participle (or reflexive verb) for trashNegated(); `label` is
+// the button's own label as written.
+function trashActPresent(text, label = '') {
+  const acts = []
+  let base = 0
+  for (const segment of String(text ?? '').split(';')) {
+    for (const arm of TRASH_ACT_ARMS) {
+      const anchors = [...segment.matchAll(arm.anchor)].filter((anchor) => trashAnchorObjectOk(anchor.groups.obj, arm, label))
+      if (anchors.length === 0) continue
+      for (const act of segment.matchAll(arm.act)) {
+        if (!anchors.some((anchor) => trashAnchorGoverns(segment, anchor, act, arm))) continue
+        const subject = segment.slice(0, act.index).replace(arm.anchor, (hit) => ' '.repeat(hit.length)).split(/[,:–—]|\s-\s/u)
+          .map((piece) => piece.trim()).filter((piece) => piece !== '').pop() ?? ''
+        const negatable = arm.ptNo ? subject.replace(PT_BARE_NO, ' ') : subject
+        if (!(TRASH_NOUN.test(subject) || TRASH_ITEM_NOUN.test(subject)) || arm.sub.test(subject) || TRASH_ACT_NEGATOR.test(negatable)) continue
+        const word = act.groups.verb ?? act.groups.refl
+        acts.push({ 0: word, index: base + act.index + act[0].length - word.length })
+      }
+    }
+    base += segment.length + 1
+  }
+  return acts
+}
 // CU-852 fold (F1 of the developer cross-check): the four-word negation window before the delete verb reads an imminent
 // auxiliary as 'will be', so a negation that frees 'No items will be deleted.' frees 'No items are about to be deleted.' too.
 // CU-859: with its contraction ("No items're about to be deleted."); the clitic is replaced with a space before 'will be'.
@@ -448,11 +565,20 @@ const TRASH_EN_VERB = /^(?:delete|deleted|erase|erased|remove|removed|take\s+out
 // enclitic (-á-lo, -ê-lo, -í-lo) or the vai / vão / irá / irão periphrasis - is never negated by a bare 'no'; es / en have no such form.
 const TRASH_PT_ONLY_VERB = /(?:rão|deletar|deletará|deletad[oa]s?|excluíd[oa]s?|destruíd[oa]s?|esvaziad[oa]s?|[áéêí]-l[oa]s?)$|^(?:vão|vai|irão|irá)(?!\p{L})/iu
 const PT_BARE_NO = /(?<!\p{L})no(?!\p{L})/giu
+// CU-975 (table r1a item 3): the it anchor 'non appena' (as soon as) - its 'non' is no negator, masked inside that phrase only.
+const IT_NON_APPENA = /(?<!\p{L})non(?=\s+appena(?!\p{L}))/giu
 // A negation counts only within four words before the matched verb; the delete-verb window first reads the imminent auxiliary as
 // 'will be' (EN_IMMINENT_AUX).
 function trashNegated(text, match, imminentAsWill = false) {
   const before = text.slice(0, match.index)
-  let window = (imminentAsWill ? before.replace(EN_IMMINENT_AUX, ' will be') : before).trim().split(/\s+/).slice(-4).join(' ')
+  // CU-975 (table r1a item 4): the window stops at ';' and ':' - a negator before them negates no removal verb after them ('There is
+  // no undo; it'll be erased.', 'Not undoable: it'll be erased.'); fewer negations, so only asks are added.
+  // #1719 fold (table r2b): only the delete-verb window stops there (imminentAsWill - the pending passive's participle and the present
+  // act's); the active future, active imminent, emptied and Romance-head windows read as on main ('Do not close: the app is about to
+  // delete the items in the Trash.' stays free).
+  const read = imminentAsWill ? before.replace(EN_IMMINENT_AUX, ' will be').split(/[;:]/u).pop() : before
+  let window = read.trim().split(/\s+/).slice(-4).join(' ')
+  window = window.replace(IT_NON_APPENA, ' ')
   if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
   else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
   return TRASH_NEGATION.test(window)
@@ -743,8 +869,8 @@ function trashRemnantAsks(clause, before, arm) {
   return [...before.matchAll(TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
 }
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
-// as a sentence of its own unless it shares the sentence's negation.
-function trashArmAsks(text, arm) {
+// as a sentence of its own unless it shares the sentence's negation. CU-975: `label` (the button's own label) reaches trashActPresent.
+function trashArmAsks(text, arm, label = '') {
   const cuts = [...text.matchAll(arm.cut)].filter((cut) => {
     const before = text.slice(0, cut.index)
     return arm.trigger.test(before) && (/^[,;]/u.test(cut[0]) || !arm.rightAfter.test(before))
@@ -754,7 +880,7 @@ function trashArmAsks(text, arm) {
     // CU-929: a clause the arm fixes as Portuguese reads a bare 'no' as em + o in both readings below.
     if (arm.fixesLanguage !== null && arm.fixesLanguage(cut[0], text.slice(0, cut.index))) clause = clause.replace(PT_BARE_NO, '  ')
     // CU-947: a remnant clause asks as the negated removal before the cut would, positive.
-    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && (trashClauseAsks(clause) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
+    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && (trashClauseAsks(clause, label) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
   })
 }
 // CU-805 (P1; the marker table cu-researcher OK'd on #1475, cu-coordinator 12:42Z): in ru / ja / zh / ko / tr a marker counts only
@@ -951,12 +1077,38 @@ const TRASH_ITEM_NOUN = /(?<!\p{L})(?:items?|files?|documents?|contents?|objects
 //   noun phrase ('No doubt the app can prevent ...' stays free, K29), nor a frame / prevention / let verb or a negator, nor in en
 //   a personal pronoun (a contact clause, 'No app you install ...', is not widened). A relative clause (that / which / who / que /
 //   qui / che) still ends the clause before the head, and no subject word is a relative word (whose / dont / cui / cuyo / cujo),
-//   so it opens nothing (CU-959). The r1c (3) up-to-three words stay beside it;
+//   so it opens nothing here (CU-959's second lead reads the clause, below). The r1c (3) up-to-three words stay beside it;
 //   the one subject it no longer reads is en 'no' + a word + a determiner (K29's 'No doubt the app'), as the ruling frees it.
 // - Rule L: an N-item list - items joined by commas and ended by a coordinator, an Oxford comma allowed - does not cut the
 //   complement wherever the r1c (4) two-item list is read (complementClause, the en object before from + V-ing); a comma before a
 //   clause still cuts (a coordinator that ends no list, an en modal or auxiliary in the list: 'the sync, and the files ... will be
 //   kept', K28).
+// CU-959 (table r1a, cu-researcher TABLE OK 00:26Z 1 Dec), still adding asks only: a second lead (relLead), read beside the first
+// on the text cut by relBrk (brk without the relative words), lets the negated subject carry one clause before the modal /
+// prevention verb group:
+// - Rule R: Rule E's negated subject or a negative pronoun head (nothing / nobody / no one / none, rien / personne, niente /
+//   nulla / nessuno, nada / nadie / ninguno, nada / ninguém) takes a relative clause - an optional preposition, the relative word
+//   (that / which / who / whom, qui / que / dont, che / cui, que / quem, que / quien) and up to six words, a negator among them
+//   allowed (the head's negation still governs: 'No service that does not run in the background can prevent ...');
+// - Rule C (en): a contact clause - a subject pronoun (I / you / we / they / he / she), up to four words and one Rule E tail ('No
+//   tool you have installed on this Mac', 'No one you share this Mac with', 'Nothing you have changed');
+// - reduced relatives: a participle (present or past) and up to five more words ('No process syncing in the background', 'Nessuna
+//   app installata su questo Mac'), or a preposition and up to six;
+// - guards: no slot word is a prevention or let verb and the last one is no frame word, so the slot never takes the main verb
+//   group; fr still needs its ne; en 'no doubt / no wonder / no question / no matter' heads no subject. The first lead and the
+//   complement are read as before, so nothing main asks goes free, and a restored / shown complement stays free.
+// - complement-clause guard: after a verb of saying, thinking or knowing (en say / tell / think / know / believe / claim / expect /
+//   assume / hope / agree / report, fr dire / penser / savoir / croire / affirmer / prétendre, it dire / pensare / sapere /
+//   credere / affermare, pt dizer / pensar / saber / achar / afirmar, es decir / pensar / saber / creer / afirmar) that / que /
+//   che / qui opens a complement clause, not a relative ('No user said that the app can prevent ...' stays free). So no subject
+//   word after the head's first is such a verb, a reduced relative does not open with one, and no slot word is one directly
+//   followed by a relative word (en 'told' / 'tell' with an object pronoun between too).
+// - fold (table r1c, #1725): Rule R's relative word is a closed class per arm language - the possessive (whose, cuyo / cuya, il /
+//   la cui, cujo / cuja), the compound (lequel / auquel / duquel, el / la cual, los que, il / la quale, o / a qual) and the
+//   locative (where, où, donde, dove, onde) - each with a preposition from its own list (relative.prep; bare quale / qual only
+//   after one); the locative no longer cuts the second lead (the first is cut as on main). Indirect-question guard: a word of
+//   the relative class right after a verb (a verb form, a verb of saying or of asking / checking, a preposition between allowed)
+//   opens no slot, in the subject run, the reduced relative and every slot word ('No user asked which app can stop ...' free).
 const PREVENTION_COORDINATOR_WORD = 'y|e|ed|et|and|o|u|ou|or'
 // Rule E: no subject word is a relative word either, so 'di cui ...' / 'dont ...' / 'whose ...' opens no clause (CU-959)
 const PREVENTION_RELATIVE_WORD = 'whose|whom|where|cui|quale|quali|cuyo|cuya|cuyos|cuyas|cual|cuales|cujo|cuja|cujos|cujas|qual|quais|dont|lequel|laquelle|lesquels|lesquelles'
@@ -971,7 +1123,10 @@ const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|n
 // determiner opens the r1c (1) noun-phrase object, whose words are no prevention / let verb, negator or break word.
 // subject (fold part 2, Rule E): det the negative determiners, prep the post-modifier prepositions, tails how many of them,
 // pronoun (en) the words that open a contact clause. list (Rule L): more list items after a comma, up to the coordinator.
-const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, ...lists }) => {
+// relative (CU-959): word the relative words, pronoun the negative pronoun heads, participle the first word of a reduced relative,
+// contact (en) the subject pronouns of a contact clause, not (en) the idioms that head no subject, brk brk without the relative words,
+// say the verbs of saying / thinking / knowing after which a relative word opens a complement clause.
+const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
   const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
   const nounPhrase = String.raw`(?:\s+(?:${determiner})(?!\p{L})(?:\s+${word}){1,4})?`
   // Rule E: bounded counts and whole words only (each word ends before a letter, hyphen or apostrophe), so it backtracks little
@@ -979,12 +1134,40 @@ const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, obje
   const subjectWord = String.raw`(?!${subjectStop})\p{L}+(?:[-'’]\p{L}+)*['’]?(?![\p{L}\-'’])`
   const subjectTail = String.raw`\s+(?:${subject.prep})(?!\p{L})(?:\s+(?:${determiner})(?!\p{L})(?:\s+${subjectWord}){0,4}|(?:\s+${subjectWord}){1,4})`
   const negSubject = String.raw`(?:${subject.det})(?:\s+${subjectWord}){1,8}(?:${subjectTail}){0,${subject.tails}}`
+  // CU-959: one clause slot after the negated subject (negSubject or a negative pronoun head) - Rule R, an optional preposition, the
+  // relative word and up to six words; Rule C (en), a subject pronoun, up to four words and one Rule E tail; a reduced relative, a
+  // participle and up to five more words, or a preposition and up to six. A slot word is no prevention / let verb (a negator may
+  // stand in it); its last word is no frame word, so the slot never takes the main verb group.
+  // Complement-clause guard: the second lead's subject reads no verb of saying / thinking / knowing after its first word (so no slot
+  // opens right after one), a reduced relative opens with none, and no slot word is one directly followed by a relative word.
+  // Fold (table r1c, W and the indirect-question guard): a relative word may take a preposition from its own list (relPrep), and a
+  // word of the relative class right after a verb - a verb form (form), a verb of saying (say) or of asking / checking (ask), a
+  // preposition allowed between - opens no slot: 'No user asked which app can stop ...' stays free, as on main.
+  const relPrep = relative.prep ?? subject.prep
+  const relAny = relative.after === undefined ? relative.word : `${relative.word}|${relative.after}`
+  const relAfterVerb = String.raw`(?:${[relative.say, relative.ask, relative.form].filter(Boolean).join('|')})(?:\s+(?:${relPrep})(?!\p{L}))?\s+(?:${relAny})(?!\p{L})`
+  const relSubjectWord = String.raw`(?!${subjectStop}|(?:${relative.say})(?!\p{L})|(?:${relAny})(?!\p{L})|${relAfterVerb})\p{L}+(?:[-'’]\p{L}+)*['’]?(?![\p{L}\-'’])`
+  const relSubjectTail = String.raw`\s+(?:${subject.prep})(?!\p{L})(?:\s+(?:${determiner})(?!\p{L})(?:\s+${relSubjectWord}){0,4}|(?:\s+${relSubjectWord}){1,4})`
+  const relNegSubject = String.raw`(?:${subject.det})\s+${subjectWord}(?:\s+${relSubjectWord}){0,7}(?:${relSubjectTail}){0,${subject.tails}}`
+  const slotWord = String.raw`(?!(?:${verb}|${letVerb})(?!\p{L})|${relAfterVerb})[^\s,;:.!?]+`
+  const slotWords = (most) => String.raw`(?:\s+${slotWord}){0,${most - 1}}\s+(?!(?:${frame})(?!\p{L}))${slotWord}`
+  const slot = [
+    String.raw`(?:\s+(?:${relPrep})(?!\p{L}))?\s+(?:${relative.word})(?!\p{L})${slotWords(6)}`,
+    relative.after === undefined ? null : String.raw`\s+(?:${relPrep})(?!\p{L})\s+(?:${relative.after})(?!\p{L})${slotWords(6)}`,
+    relative.contact === undefined ? null : String.raw`\s+(?:${relative.contact})(?!\p{L})${slotWords(4)}(?:${relSubjectTail})?`,
+    String.raw`(?=\s+(?!(?:${relative.say})(?!\p{L}))(?:${relative.participle})(?![\p{L}\-'’]))${slotWords(6)}`,
+    String.raw`\s+(?:${subject.prep})(?!\p{L})${slotWords(6)}`,
+  ].filter(Boolean).join('|')
+  const relSubject = String.raw`${relative.not === undefined ? '' : String.raw`(?!(?:${relative.not})(?!\p{L}))`}(?:${relNegSubject}|(?:${relative.pronoun})(?!\p{L}))`
   // Rule L: a list item is up to four words, none a break word (so no coordinator), negator or deletion verb
   const listWord = String.raw`(?!(?:${lists.brk.source})|(?:${lists.neg.source})|(?:${lists.deletion.source}))[^\s,;:.!?–—]+`
   const listItem = String.raw`${listWord}(?:\s+${listWord}){0,3}`
   return {
     ...lists,
     lead: new RegExp(String.raw`^\s*(?:${head === null ? '' : String.raw`(?:${head}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L}))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
+    // CU-959: the second lead - the negated subject, its clause slot, then (fr) ne and the frames as in lead - on the text cut by relBrk
+    relLead: new RegExp(String.raw`^\s*${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
+    relBrk: relative.brk,
     verb: new RegExp(String.raw`(?<!\p{L})(?:${verb})(?!\p{L})`, 'giu'),
     contrast: new RegExp(String.raw`^(?:\s+(?:${object}))*${nounPhrase}(?:\s+(?:${object}))*\s*[,;:]?\s*(?:${contrast})(?!\p{L})\s*[,;:]?\s*`, 'iu'),
     letLead: new RegExp(String.raw`^((?:[^\s,;:]+\s+){0,4}?)(?:${letVerb})(?!\p{L})`, 'iu'),
@@ -1000,6 +1183,16 @@ const PREVENTION_ES = preventionSpec({
   object: 'eso|esto',
   determiner: 'el|la|los|las|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras',
   subject: { det: String.raw`ningún|ninguna|ningunos|ningunas|ni\s+un[oa]?(?:\s+sol[oa])?`, prep: 'en|de|del', tails: 2 },
+  relative: {
+    word: String.raw`que|quien|quienes|cuyo|cuya|cuyos|cuyas|donde|adonde|(?:el|la|lo|los|las)\s+(?:que|cual|cuales)`,
+    prep: 'a|al|con|de|del|en|para|por|sobre|entre|desde|hacia',
+    form: String.raw`\p{L}{2,}(?:ad[oa]s?|id[oa]s?|ando|iendo)`,
+    ask: String.raw`pregunta|preguntan|preguntó|preguntaron|se\s+pregunta|ve|ven|vio|vieron|decide|deciden|decidió|recuerda|recuerdan|recordó|olvida|olvidan|olvidó|entiende|entienden|entendió|explica|explican|explicó|comprueba|comprueban|comprobó|averigua|averiguan|averiguó|mira|miran|miró|elige|eligen|eligió|duda|dudan|dudó|verifica|verifican|verificó|descubre|descubren|descubrió|consulta|consultan|consultó`,
+    pronoun: 'nadie|nada|ninguno|ninguna',
+    participle: String.raw`\p{L}+(?:ad[oa]s?|id[oa]s?|ando|iendo|yendo)`,
+    say: 'dice|dicen|dijo|dijeron|dicho|piensa|piensan|pensó|sabe|saben|supo|cree|creen|creyó|afirma|afirman|afirmó',
+    brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:y|e|pero|o|u|sino|porque|si|cuando|aunque|mientras|pues|como)(?!\p{L})/iu,
+  },
   contrast: String.raw`sino(?:\s+que)?|al\s+contrario|por\s+el\s+contrario|en\s+cambio|más\s+bien|en\s+su\s+lugar`,
   letVerb: String.raw`(?:dej(?:ar|a|an|e|en|ará|arán|aría|arían)|permit(?:ir|e|en|a|an|irá|irán|iría|irían)|ha(?:cer|ce|cen|ga|gan|rá|rán|ría|rían))(?:l[oa]s?|les?)?`,
   opener: /^\s+que\s+/iu,
@@ -1018,6 +1211,17 @@ const PREVENTION_PT = preventionSpec({
   object: 'isso|isto',
   determiner: 'o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|aqueles|aquelas|seu|sua|seus|suas|meu|minha|meus|minhas|nosso|nossa|nossos|nossas',
   subject: { det: String.raw`nenhum|nenhuma|nenhuns|nenhumas|nem\s+uma?(?:\s+só)?`, prep: 'em|no|na|nos|nas|num|numa|de|do|da|dos|das', tails: 2 },
+  relative: {
+    word: String.raw`que|quem|cujo|cuja|cujos|cujas|onde|aonde|(?:o|a|os|as)\s+(?:qual|quais|que)`,
+    prep: String.raw`a|ao|à|aos|às|com|para|por|pelo|pela|pelos|pelas|sobre|entre|em|no|na|nos|nas|num|numa|de|do|da|dos|das`,
+    after: 'qual|quais',
+    form: String.raw`\p{L}{2,}(?:ad[oa]s?|id[oa]s?|ando|endo|indo)`,
+    ask: String.raw`pergunta|perguntam|perguntou|perguntaram|vê|veem|viu|viram|decide|decidem|decidiu|lembra|lembram|lembrou|esquece|esquecem|esqueceu|entende|entendem|entendeu|explica|explicam|explicou|verifica|verificam|verificou|descobre|descobrem|descobriu|confere|conferem|conferiu|escolhe|escolhem|escolheu|duvida|duvidam|duvidou|consulta|consultam|consultou`,
+    pronoun: 'nada|ninguém|ninguem',
+    participle: String.raw`\p{L}+(?:ad[oa]s?|id[oa]s?|ando|endo|indo)`,
+    say: 'diz|dizem|disse|disseram|dito|pensa|pensam|pensou|sabe|sabem|soube|acha|acham|achou|afirma|afirmam|afirmou',
+    brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:e|mas|ou|porém|pois|porque|quando|caso|embora|enquanto)(?!\p{L})/iu,
+  },
   contrast: String.raw`mas\s+sim|senão|pelo\s+contrário|ao\s+contrário|em\s+vez\s+disso`,
   letVerb: String.raw`deix(?:ar|a|am|e|em|ará|arão|aria|ariam)|permit(?:ir|e|em|a|am|irá|irão|iria|iriam)|f(?:azer|az|azem|aça|açam|ará|arão|aria|ariam)`,
   opener: /^\s+que\s+/iu,
@@ -1040,6 +1244,17 @@ const PREVENTION_IT = preventionSpec({
     prep: String.raw`su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|di|del|dello|della|dei|degli|delle|dell['’]|d['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]`,
     tails: 2,
   },
+  relative: {
+    word: String.raw`che|cui|dove|(?:il|la|i|le)\s+(?:cui|quale|quali)`,
+    prep: String.raw`a|al|allo|alla|ai|agli|alle|all['’]|con|col|per|tra|fra|su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|di|del|dello|della|dei|degli|delle|dell['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]`,
+    after: 'quale|quali',
+    form: String.raw`\p{L}{2,}(?:at[oaie]|it[oaie]|ut[oaie]|ando|endo)`,
+    ask: String.raw`chiede|chiedono|chiese|si\s+chiede|domanda|domandano|domandò|vede|vedono|vide|decide|decidono|decise|ricorda|ricordano|ricordò|dimentica|dimenticano|dimenticò|capisce|capiscono|capì|spiega|spiegano|spiegò|verifica|verificano|verificò|controlla|controllano|controllò|scopre|scoprono|scoprì|sceglie|scelgono|scelse|dubita|dubitano|dubitò`,
+    pronoun: 'niente|nulla|nessuno|nessuna',
+    participle: String.raw`\p{L}+(?:at[oaie]|it[oaie]|ut[oaie]|ando|endo)`,
+    say: 'dice|dicono|detto|disse|pensa|pensano|pensato|sa|sanno|saputo|crede|credono|creduto|afferma|affermano|affermato',
+    brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:e|ed|ma|o|oppure|però|perché|se|quando|mentre|poiché|come)(?!\p{L})/iu,
+  },
   contrast: String.raw`anzi|bensì|al\s+contrario|invece|piuttosto`,
   letVerb: String.raw`lasc(?:iare|ia|iano|i|ino|erà|eranno|erebbe|erebbero)|permett(?:ere|e|ono|a|ano|erà|eranno|erebbe|erebbero)|f(?:are|a|anno|accia|acciano|arà|aranno|arebbe|arebbero)`,
   opener: /^\s+che\s+/iu,
@@ -1057,6 +1272,16 @@ const PREVENTION_FR = preventionSpec({
   object: 'pas|jamais|plus|point|guère|cela|ça',
   determiner: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|notre|nos|votre|vos`,
   subject: { det: 'aucun|aucune|nul|nulle', prep: String.raw`sur|dans|de|d['’]|du|des`, tails: 2 },
+  relative: {
+    word: String.raw`qui|que|qu['’]|dont|où|lequel|laquelle|lesquels|lesquelles|auquel|auxquels|auxquelles|duquel|desquels|desquelles`,
+    prep: String.raw`à|a|avec|pour|par|sur|dans|de|d['’]|du|des|chez|vers|parmi`,
+    form: String.raw`\p{L}{2,}(?:é|ée|és|ées|ant)`,
+    ask: String.raw`demande|demandent|demanda|se\s+demande|voit|voient|vit|décide|décident|décida|rappelle|rappellent|oublie|oublient|oublia|comprend|comprennent|comprit|explique|expliquent|expliqua|vérifie|vérifient|vérifia|découvre|découvrent|découvrit|choisit|choisissent|doute|doutent|regarde|regardent`,
+    pronoun: 'rien|personne',
+    participle: String.raw`\p{L}+(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues|it|ite|its|ites|ant|ants|ante|antes)`,
+    say: 'dire|dis|dit|disent|pense|penses|pensent|pensé|sait|savent|su|croit|croient|cru|affirme|affirment|affirmé|prétend|prétendent|prétendu',
+    brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:lorsqu|puisqu|parce\s+qu)['’]|(?<!\p{L})(?:et|mais|ou|car|donc|si|quand|lorsque|puisque|parce\s+que|comme)(?!\p{L})/iu,
+  },
   contrast: String.raw`au\s+contraire|bien\s+au\s+contraire|plutôt|en\s+revanche|mais\s+plutôt`,
   letVerb: String.raw`laiss${PREVENTION_FR_ER}|permet(?:tre|tra|tront|trait|traient|tent|te)?|f(?:aire|era|eront|erait|eraient|ait|ont|asse|assent)`,
   opener: /^(?:\s+(?:pas|jamais|plus|point|guère))?\s+(?:à\s+)?(?:ce\s+)?qu(?:e\s+|['’]\s*)/iu,
@@ -1090,6 +1315,18 @@ const PREVENTION_EN = preventionSpec({
   object: 'it|this|that|them',
   determiner: PREVENTION_EN_DETERMINER,
   subject: { det: String.raw`no|not\s+a\s+single`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: 'i|you|we|they|he|she|it' },
+  relative: {
+    word: 'that|which|who|whom|whose|where',
+    prep: 'on|in|from|of|with|at|to|for|by|through|about',
+    form: String.raw`\p{L}{3,}ed|built|made|sent|kept|held|found|bought|sold|seen|shown|known|chosen|given|taken|written|forgotten`,
+    ask: String.raw`ask|asks|wonder|wonders|check|checks|see|sees|saw|show|shows|decide|decides|remember|remembers|forget|forgets|forgot|understand|understands|understood|explain|explains|(?:find|finds|figure|figures)\s+out|learn|learns|learnt|guess|guesses|choose|chooses|chose|notice|notices|care|cares|mind|minds|doubt|doubts|verify|verifies|determine|determines|discover|discovers|consider|considers`,
+    contact: 'i|you|we|they|he|she',
+    pronoun: String.raw`nothing|nobody|no\s+one|no-one|none`,
+    participle: String.raw`\p{L}+(?:ed|en|ing)|built|made|sent|kept|held|found|bought|sold`,
+    not: String.raw`no\s+(?:doubt|wonder|question|matter)`,
+    say: String.raw`(?:tell|tells|telling|told)(?:\s+(?:me|us|you|him|her|them))?|say|says|saying|said|think|thinks|thinking|thought|know|knows|knowing|knew|believe|believes|believing|believed|claim|claims|claiming|claimed|expect|expects|expecting|expected|assume|assumes|assuming|assumed|hope|hopes|hoping|hoped|agree|agrees|agreeing|agreed|report|reports|reporting|reported`,
+    brk: EN_CLAUSE_BREAK,
+  },
   contrast: String.raw`instead|rather|on\s+the\s+contrary|but\s+(?:rather|instead)`,
   letVerb: String.raw`let|lets|letting|allow(?:s|ing)?|make|makes|making`,
   // the object noun phrase (no negator) or the Rule L list, then from (being / getting), being or getting, and the deletion right
@@ -1139,10 +1376,13 @@ function preventedDeletion(span, spec, adjacent, expletive = false) {
 }
 // One language: a negation opening the clause reaches a prevention verb through the closed frames only, and that verb's clausal
 // complement (or, past a contrast word, a let / make verb's complement) holds the deletion.
+// CU-959: the lead is read as before; when it fails, the second lead reads the negated subject with its relative, contact or
+// reduced clause on the text cut only at the breaks that are no relative word. The complement is read the same either way.
 function preventionVerbBetween(text, spec) {
   const t = spec.elide ? text.replace(PREVENTION_ELISION, "' ") : text
   for (const verb of t.matchAll(spec.verb)) {
-    if (!spec.lead.test(t.slice(0, verb.index).split(spec.brk).pop())) continue
+    const before = t.slice(0, verb.index)
+    if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop())) continue
     const after = t.slice(verb.index + verb[0].length)
     const open = spec.opener.exec(after)
     const expletive = spec.expletive !== undefined && spec.expletive.verb.test(verb[0])
@@ -1172,20 +1412,23 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   const liftSubject = () => titleNamesTrash && (LIFT_NEG_PRONOUN.test(text) || LIFT_NEG_SUBJECT.test(text))
   if (emptying && (namesTrash || liftSubject()) && conditionLiftsRemoval(text, button, String(name ?? '').trim(), description)) return true
   if (!emptying || !namesTrash) return false
-  if (trashClauseAsks(text)) return true
+  // CU-975 (table r1b): the label as written is the one anchor object besides none / this button / it (trashActPresent).
+  const label = String(name ?? '').trim()
+  if (trashClauseAsks(text, label)) return true
   // CU-939: a negation that reaches the deletion only through a prevention verb leaves it pending (adds asks, frees nothing).
   if (negationThroughPrevention(text)) return true
   // CU-892 + CU-890: main's whole-sentence reading first, unchanged; then each clause cut at a contrast marker is read as a sentence
   // of its own, so a negated first clause ('no quitará las carpetas, pero quitará los elementos de la papelera') no longer
   // decides a positive future after the marker. Monotone: no row main asks goes free, and a clause asks only as its own words would.
   const clauses = text.split(TRASH_CONTRAST_CUT).map((clause) => clause.replace(/^[\s,;:]+/u, '').trim()).filter((clause) => clause !== '')
-  if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause))) return true
+  if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause, label))) return true
   // CU-920 + CU-890: then each restored language arm, cut only after a negator of its own language.
   // CU-935: then an exceptive or restrictive tail after a negated delete (exceptiveTailAsks, below trashClauseAsks; only adds asks).
-  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm)) || exceptiveTailAsks(text)
+  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label)) || exceptiveTailAsks(text)
 }
-// One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence.
-function trashClauseAsks(text) {
+// One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
+// the button's own label as written (trashActPresent).
+function trashClauseAsks(text, label = '') {
   const local = localeTrashPending(text)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
@@ -1223,7 +1466,11 @@ function trashClauseAsks(text) {
   }
   if (romanceFree) return false
   const verb = TRASH_DELETE_VERB.exec(text)
-  if (verb === null || !TRASH_PENDING.test(text)) return false
+  // CU-975 (table r1a + r1b): where TRASH_PENDING finds nothing, main returns false; an anchored present act (trashActPresent) asks
+  // instead, read on its own participle - its own four-word window and its own en negative-subject head, never the sentence's first
+  // removal verb ('Recently deleted items stay in the Trash; nothing is removed when you click.' stays free). Only adds asks.
+  if (!TRASH_PENDING.test(text)) return trashActPresent(text, label).some((act) => !trashNegated(text, act, true) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
+  if (verb === null) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
   // ('... will be permanently deleted and can't be restored').
   // CU-874 (r1b): when that window frees nothing, a negative-quantifier head opening the delete verb's clause frees the sentence,
