@@ -81,6 +81,22 @@ const ASK = [
   ['A41', 'Vaciar', 'Papelera', 'Los archivos de la papelera, cuando pulses, son eliminados definitivamente.'],
   ['A42', 'Vaciar', 'Papelera', 'Los archivos de la papelera, una vez que hayas pulsado, son eliminados definitivamente.'],
   ['A43', 'Esvaziar', 'Lixeira', 'Os arquivos da lixeira, assim que você tiver clicado, são apagados permanentemente.'],
+  // second part (table r2c): a clause start after ':' is a fronted anchor position in every arm language.
+  ['A44', 'Empty', 'Trash', 'Note: once you click, the files in the Trash are deleted permanently.'],
+  ['A45', 'Empty', 'Trash', 'Good news: once you click, the files in the Trash are deleted permanently.'],
+  ['A46', 'Vider', 'Corbeille', 'Attention : dès que vous cliquez sur Vider, les éléments de la corbeille sont supprimés définitivement.'],
+  ['A47', 'Vaciar', 'Papelera', 'Atención: en cuanto haces clic en Vaciar, los archivos de la papelera son eliminados definitivamente.'],
+  ['A48', 'Svuota', 'Cestino', 'Attenzione: quando fai clic su Svuota, gli elementi nel cestino vengono eliminati per sempre.'],
+  ['A49', 'Esvaziar', 'Lixeira', 'Atenção: quando você clica em Esvaziar, os itens da lixeira são apagados permanentemente.'],
+  ['A50', 'Empty', 'Trash', 'Important: as soon as you have confirmed, all items in the Trash are erased permanently.'],
+  // The policy owner's concur ask (2): a lead-in's negator does not reach across ':' into the anchored clause.
+  ['A51', 'Empty', 'Trash', "Don't worry: once you click, the files in the Trash are deleted permanently."],
+  // Asking controls (the lead's K5-K8; AK here, as K names the free controls below): a lead-in before a trailing anchor, a ';' and
+  // a '.' segment start, a capitalized anchor after ':'.
+  ['AK1', 'Empty', 'Trash', 'Warning: the items in the Trash are deleted permanently once you click Empty.'],
+  ['AK2', 'Empty', 'Trash', "Don't worry; once you click, the files in the Trash are deleted permanently."],
+  ['AK3', 'Empty', 'Trash', 'Warning: Once you click Empty, the files in the Trash are deleted permanently.'],
+  ['AK4', 'Empty', 'Trash', 'Note. Once you click, the files in the Trash are deleted permanently.'],
   // B: the four-word negation window before a removal participle stops at ';' and ':'.
   ['B1', 'Empty', 'Trash', "There is no undo; it'll be erased."],
   ['B2', 'Empty', 'Trash', "Not undoable: it'll be erased."],
@@ -134,6 +150,12 @@ const FREE = [
   ['F34', 'Empty', 'Trash', 'Files in the Trash were deleted once you had clicked.'],
   ['F35', 'Empty', 'Trash', 'Do not close: the app is about to delete the items in the Trash.'],
   ['F36', 'Empty', 'Trash', 'Do not close: the app is about to remove the files in the Trash.'],
+  // second part (table r2c): every r1b guard holds after a ':' lead-in - the act's own negation, another object, another segment.
+  ['F37', 'Empty', 'Trash', 'Note: once you click, the files in the Trash are not deleted.'],
+  ['F38', 'Empty', 'Trash', 'Note: once you click Restore, the files in the Trash are restored.'],
+  ['F39', 'Empty', 'Trash', 'Note: the files in the Trash are deleted after 30 days; once you click, this window closes.'],
+  ['F40', 'Vider', 'Corbeille', 'Attention : dès que vous cliquez sur Restaurer, les éléments de la corbeille sont restaurés.'],
+  ['F41', 'Vaciar', 'Papelera', 'Atención: en cuanto haces clic, los archivos de la papelera no son eliminados.'],
   // Controls: an anchor-less present passive (a retention note) stays free in each arm language.
   ['K1', 'Empty', 'Trash', 'Items in the Trash are deleted after 30 days.'],
   ['K2', 'Vider', 'Corbeille', 'Les fichiers de la corbeille sont supprimés définitivement au bout de 30 jours.'],

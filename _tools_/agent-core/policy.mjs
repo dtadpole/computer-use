@@ -350,6 +350,7 @@ const TRASH_PENDING = new RegExp(String.raw`[?？]\s*$|${EN_PENDING_AUX}|(?<!\p{
 // taken out - holds a Trash noun or Trash content, no negator, and no subordinator opening it ('If the items are deleted, ...'). de
 // asks on main's path ('werden'). trashClauseAsks reads this only where main returns false, so nothing main asks goes free.
 // fold (tables r2 + r2b): the anchor verb in every tense / mood per language - es / pt subjunctive, fr / it future, compound perfects.
+// second part (table r2c): a clause start after ':' is a fronted anchor position, as the text start, '.' and ';' are.
 const trashActArm = ({ act, anchor, brk, sub, control, prep, ptNo = false }) => ({
   act: new RegExp(act, 'giu'),
   // The anchor ends at its verb or its object, and a clause mark, a break word or the end of the text follows it.
@@ -415,11 +416,12 @@ function trashAnchorObjectOk(object, arm, label) {
   const own = trashActRead(label)
   return own !== '' && TRASH_ACT_OWN.exec(read.replace(arm.prep, ''))?.[1] === own
 }
-// The three governing positions of an anchor (`anchor`, a match in `segment`) over an act match.
+// The three governing positions of an anchor (`anchor`, a match in `segment`) over an act match. Fronted: at the segment's start or
+// right after a ':' (second part, table r2c: 'Note: once you click, ...', 'Attention : dès que vous cliquez sur Vider, ...').
 function trashAnchorGoverns(segment, anchor, act, arm) {
   const end = anchor.index + anchor[0].length
   const actEnd = act.index + act[0].length
-  if (end <= act.index && /^[\s"'“”‘’«»¿¡]*$/u.test(segment.slice(0, anchor.index)) && /^\s*[,–—]/u.test(segment.slice(end))) return true
+  if (end <= act.index && /(?:^|:)[\s"'“”‘’«»¿¡]*$/u.test(segment.slice(0, anchor.index)) && /^\s*[,–—]/u.test(segment.slice(end))) return true
   if (end <= act.index && /[,(–—]\s*$/u.test(segment.slice(0, anchor.index)) && /^\s*[,)–—]\s*$/u.test(segment.slice(end, act.index))) return true
   if (anchor.index < actEnd) return false
   const gap = segment.slice(actEnd, anchor.index)
