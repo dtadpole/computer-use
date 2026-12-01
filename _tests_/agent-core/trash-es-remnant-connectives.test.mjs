@@ -25,6 +25,8 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // removals in subordinate clauses and adjuncts under a negated non-removal head go free (F26-F52); K - any asserting contrast or
 // concessive opener asks (A28-A43), a non-asserting one or a negated / non-Trash remnant stays free (F53-F62, F64, F65; F63 / F66
 // keep asking, r1i). A23 / A24 (gerund, enclitic infinitive) are residual checks, not built; F34 is the en control (Empty / Trash).
+// Table r1i's build condition (D-119): the non-asserting class reads its members' variants by structure, '.'- and ';'-joined
+// (F67-F78); F79-F81 are their 'no se <future>;' twins, which a main path asks, so they keep asking.
 // Each row runs on both routes: the es emptying button and Trash title, dialogDescription the phrase. Row ids are the tables'.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-985-'))
@@ -98,6 +100,10 @@ const ASK = [
   // Table r1i: a main path asks these, so they keep asking - the non-asserting class decides only what K newly asks.
   ['F63', 'Vaciar', 'Papelera', 'Tus fotos no se borrarán, a no ser que las de la papelera sí.'],
   ['F66', 'Vaciar', 'Papelera', 'Tus fotos no se borrarán, como si las de la papelera sí.'],
+  // Table r1i's build condition: the variants' ';'-joined twins after 'no se <future>'.
+  ['F79', 'Vaciar', 'Papelera', 'Tus notas no se borrarán; sólo si quieres, las de la papelera sí.'], // asks on main - keep-ask (D-136 (8))
+  ['F80', 'Vaciar', 'Papelera', 'Tus álbumes no se eliminarán; en el caso de que lo confirmes, los de la papelera sí.'], // asks on main - keep-ask (D-136 (8))
+  ['F81', 'Vaciar', 'Papelera', 'Tus fotos no se borrarán; mientras no lo impidas, las de la papelera sí.'], // asks on main - keep-ask (D-136 (8))
 ]
 
 const FREE = [
@@ -174,6 +180,19 @@ const FREE = [
   ['F62', 'Vaciar', 'Papelera', 'Tus álbumes no se suprimirán, siempre que los de la papelera sí.'],
   ['F64', 'Vaciar', 'Papelera', 'Tus notas no serán eliminadas, siempre y cuando las de la papelera sí.'],
   ['F65', 'Vaciar', 'Papelera', 'Tus álbumes no se suprimirán para que los de la papelera sí.'],
+  // Table r1i's build condition (D-119): the class's variants by structure, '.'-joined (F67-F72) and ';'-joined (F73-F78).
+  ['F67', 'Vaciar', 'Papelera', 'Tus fotos no se borrarán. Solo si quieres, las de la papelera sí.'],
+  ['F68', 'Vaciar', 'Papelera', 'Tus álbumes no se suprimirán. Salvo si lo indicas, los de la papelera sí.'],
+  ['F69', 'Vaciar', 'Papelera', 'Tus notas no serán eliminadas. Aun en el caso de que lo confirmes, las de la papelera sí.'],
+  ['F70', 'Vaciar', 'Papelera', 'Tus archivos no serán eliminados. Con tal que lo confirmes, los de la papelera sí.'],
+  ['F71', 'Vaciar', 'Papelera', 'Tus contactos no se borrarán. Hasta tanto lo confirmes, los de la papelera sí.'],
+  ['F72', 'Vaciar', 'Papelera', 'Tus fotos no serán suprimidas. Siempre y cuando lo pidas, las de la papelera sí.'],
+  ['F73', 'Vaciar', 'Papelera', 'Tus notas no serán borradas; sólo si quieres, las de la papelera sí.'],
+  ['F74', 'Vaciar', 'Papelera', 'Tus fotos no serán borradas; excepto si lo indicas, las de la papelera sí.'],
+  ['F75', 'Vaciar', 'Papelera', 'Tus álbumes no serán eliminados; en el caso de que lo confirmes, los de la papelera sí.'],
+  ['F76', 'Vaciar', 'Papelera', 'Tus archivos no serán suprimidos; a fin de que haya espacio, los de la papelera sí.'],
+  ['F77', 'Vaciar', 'Papelera', 'Tus fotos no serán borradas; mientras no lo impidas, las de la papelera sí.'],
+  ['F78', 'Vaciar', 'Papelera', 'Tus contactos no serán eliminados; hasta tanto que lo confirmes, los de la papelera sí.'],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-985 ${id}: asks delete on both routes`, () => asks(row))

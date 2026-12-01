@@ -1002,7 +1002,20 @@ function trashEsRemovalOwnPredicate(before, verb) {
 // whole (conditional, purpose, prospective time, 'como si', concessive hypothetical; 'si bien' is not 'si') - or an opener holding a
 // negator of the remnant (r1g: the 'no' of 'no obstante' / 'no bien' is none). No remnant at the clause end, no ask ('mas tarde',
 // 'con todo su historial'); 'mas' is never 'más'. The CU-962 'pero' arm's cuts are unchanged, and this path is OR-ed after main's.
-const TRASH_ES_NON_ASSERTING = /^(?:si(?!\s+bien(?!\p{L}))|aun\s+si|a\s+menos\s+que|a\s+no\s+ser\s+que|salvo\s+que|excepto\s+que|en\s+caso\s+de\s+que|siempre\s+que|siempre\s+y\s+cuando|con\s+tal\s+de\s+que|para\s+que|a\s+fin\s+de\s+que|con\s+el\s+fin\s+de\s+que|antes\s+de\s+que|hasta\s+que|como\s+si|por\s+más\s+que|por\s+mucho\s+que)(?!\p{L})/iu
+// CU-985 fold (table r1i, D-119): the class reads its members' variants by structure, not as a phrase list - a member's head word
+// (si; a menos / a no ser, salvo / excepto, en / para (el) caso (de), siempre, con tal (de); para / a fin de / con (el) fin / objeto
+// de; antes de, hasta (tanto), mientras no; como; por más / mucho / poco) with its 'que' / 'si' / 'y cuando' tail, after optional
+// modifiers (solo / sólo / solamente / únicamente / tan solo / aun / aún / incluso / ni siquiera / salvo / excepto: 'solo si', 'salvo
+// si', 'aun en el caso de que'). A head without its tail ('hasta', 'para', 'mientras', 'siempre', 'como', 'en el caso de' + a noun)
+// and a modifier without a head ('aun así', 'aun cuando', 'solo') are asserting, as is 'si bien'.
+const TRASH_ES_NON_ASSERTING = new RegExp(String.raw`^(?:(?:s[oó]lo|solamente|únicamente|tan\s+s[oó]lo|aun|aún|incluso|ni\s+siquiera|salvo|excepto)\s+)*(?:si(?!\s+bien(?!\p{L}))|a\s+(?:menos|no\s+ser)\s+(?:que|si)|(?:salvo|excepto)\s+que|(?:en|para)\s+(?:el\s+)?caso\s+(?:de\s+)?que|siempre\s+(?:que|y\s+cuando)|con\s+tal\s+(?:de\s+)?que|(?:para|a\s+fin\s+de|con\s+(?:el\s+)?(?:fin|objeto)\s+de)\s+que|antes\s+de\s+que|hasta\s+(?:que|tanto(?:\s+que)?)|mientras\s+no|como\s+si|por\s+(?:más|mucho|poco)\s+que)(?!\p{L})`, 'iu')
+// One opener piece (a clause's words up to a ',' / ';' / ':') is of the class once a leading arm opener ('pero', 'sin embargo', ...)
+// is set aside.
+function trashEsNonAsserting(piece, arm) {
+  const words = piece.trim()
+  const open = arm.opener.exec(words)
+  return TRASH_ES_NON_ASSERTING.test((open === null ? words : words.slice(open[0].length)).replace(/^[\s,;:]+/u, ''))
+}
 const TRASH_ES_NP_START = new RegExp(String.raw`(?<!\p{L})` + TRASH_ES_NOUN_OPENER.source.slice(1), 'iu')
 const TRASH_ES_OPENER_PREDICATE = new RegExp(TRASH_ES_PREDICATE_WORD, 'iu')
 // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C1: the es concessive cut words, an arm of its own beside the CU-962 arm with the
@@ -1095,7 +1108,7 @@ function trashEsRemnantClauseAsks(clause, before, arm) {
     const comma = lead.search(/[,;:][^,;:]*$/u)
     const start = TRASH_ES_NP_START.exec(lead.slice(comma + 1))
     const opener = lead.slice(0, start === null ? lead.length : comma + 1 + start.index)
-    if (lead.split(/[,;:]/u).some((piece) => TRASH_ES_NON_ASSERTING.test(piece.trim()))) return false
+    if (lead.split(/[,;:]/u).some((piece) => trashEsNonAsserting(piece, arm))) return false
     if (TRASH_ES_OPENER_PREDICATE.test(opener.replace(/(?<!\p{L})(?:es\s+(?:más|decir)|esto\s+es)(?!\p{L})/giu, ' '))) return false
     if (comma >= 0 && arm.negator.test(opener.replace(/(?<!\p{L})no\s+(?:obstante|bien)(?!\p{L})/giu, ' '))) return false
     rest = rest.slice(comma + 1).trim()
@@ -1104,13 +1117,20 @@ function trashEsRemnantClauseAsks(clause, before, arm) {
 }
 // CU-985 fold (tables r1b-r1f, D-137 (13)) K, C1: the concessive arm cuts at its connectives (after its trigger, not right after a
 // negator of its list) and at every ',' / ';' after its trigger; each clause runs to the sentence end, so a remnant asks only at the
-// clause end ('..., pero los de la papelera sí, pasados 30 días.' stays free).
+// clause end ('..., pero los de la papelera sí, pasados 30 días.' stays free). CU-985 fold (table r1i, D-119): a ',' that closes
+// a non-asserting opener piece - one of the pieces since the latest ';' or connective cut, or since the first cut - is that opener's
+// own comma and cuts nothing; the clause from the earlier cut reads the opener whole ('...; solo si quieres, las de la papelera sí.').
 function trashEsConcessiveAsks(text, arm) {
   const cuts = [...text.matchAll(arm.cut), ...text.matchAll(/[,;]/gu)].filter((cut) => {
     const before = text.slice(0, cut.index)
     return arm.trigger.test(before) && (/^[,;]/u.test(cut[0]) || !arm.rightAfter.test(before))
-  })
-  return cuts.some((cut) => {
+  }).sort((a, b) => a.index - b.index)
+  return cuts.some((cut, i) => {
+    if (cut[0] === ',' && i > 0) {
+      let from = i - 1
+      while (from > 0 && cuts[from][0] === ',') from -= 1
+      if (text.slice(cuts[from].index + cuts[from][0].length, cut.index).split(/[,;:]/u).some((piece) => trashEsNonAsserting(piece, arm))) return false
+    }
     const clause = text.slice(cut.index + cut[0].length).replace(/^[\s,;:]+/u, '').trim()
     return clause !== '' && trashEsRemnantClauseAsks(clause, text.slice(0, cut.index), arm)
   })
