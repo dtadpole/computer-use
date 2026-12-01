@@ -789,3 +789,61 @@ test("CU-935 r1 traps: not only / non solo / non appena, expletive and comparati
     I('Non sarà rimosso nulla, tranne ciò che resta nel cestino finché non riavvii.', 'iA8'), // expletive non after finché
   ])
 })
+
+// CU-953 (tables r1 + r1b, TABLE OK with the TABLE CHANGE taken whole): three exceptive-tail shapes after a negated delete that main
+// left free keep the ask - (1) a split comparative (more / plus / davantage / più right after the negated verb or its any / no, a bare
+// noun, then than / que / di / che and a comparand that is Trash content, also a free relative or a reduced relative after the
+// pronoun), (4) a Trash compound noun after but / except / besides / save (the head noun after the Trash noun is a slot, with an of /
+// in / inside / within locative before it), (5) a placement-only unless with the place chunk's verbs and an adverb before or after
+// the verb. Every row runs under 'Empty' / 'Trash' on both routes (C4 / C5 under their own buttons, as in the CU-935 controls).
+test('CU-953 r1 + r1b: a split comparative, a Trash compound noun and a placement-only unless after a negated delete ask (K1-K17)', () => {
+  asks([
+    E('The cleanup will not delete any more files than the 14 scanned receipts currently waiting in your Trash.', 'K1'), // 1 (R1a)
+    E("The cleanup won't delete more than the files in your Trash.", 'K2'), // 1
+    E('Le nettoyage ne supprimera pas plus de fichiers que ceux de la corbeille.', 'K3'), // 1 fr
+    E('La pulizia non eliminerà più file di quelli nel cestino.', 'K4'), // 1 it
+    E('No documents will be erased during this sweep except the contents of your Trash folder.', 'K5'), // 4 (R4a)
+    E('No files will be deleted besides the items in the Trash bin.', 'K6'), // 4
+    E('No attachments will be erased unless they already sit in the Trash.', 'K7'), // 5 (R5a)
+    E('No files will be deleted unless they remain in the Trash.', 'K8'), // 5
+    E("Les fichiers ne seront pas effacés à moins qu'ils ne restent dans la corbeille.", 'K9'), // 5 fr
+    E('I file non verranno cancellati a meno che non restino nel cestino.', 'K10'), // 5 it
+    E("The cleanup won't delete more files than what is in your Trash.", 'K11'), // 1 free relative
+    E('Le nettoyage ne supprimera pas plus de fichiers que ce qui est dans la corbeille.', 'K12'), // 1 fr free relative
+    E('La pulizia non eliminerà più file di quello che è nel cestino.', 'K13'), // 1 it free relative
+    E("The cleanup won't delete more files than the ones sitting in your Trash.", 'K14'), // 1 reduced relative
+    E('La pulizia non eliminerà più file di quelli presenti nel cestino.', 'K15'), // 1 it reduced relative
+    E('No documents will be erased during this sweep except the files inside the Trash folder.', 'K16'), // 4 inside
+    E('Le nettoyage ne supprimera jamais davantage de fichiers que ceux de la corbeille.', 'K17'), // 1 fr jamais davantage (C8 of r1b, free on main by cu-verifier's repro)
+  ])
+})
+
+test('CU-953 r1: the near twins stay free (F1-F5 - another comparand, a degree comparative, it no longer, another folder, an exit verb)', () => {
+  free([
+    E("The cleanup won't delete more files than the ones in your Downloads folder.", 'F1'), // comparand elsewhere
+    E("The cleanup won't delete files more recent than the ones in your Trash.", 'F2'), // degree comparative
+    E('La pulizia non eliminerà più i file del cestino.', 'F3'), // non V più + article = no longer
+    E('No files will be deleted except the contents of your Downloads folder.', 'F4'), // another folder
+    E('No files will be deleted unless they have left the Trash.', 'F5'), // exit verb
+  ])
+})
+
+test('CU-953 r1 + r1b controls: C1, C2, C7 and C9-C11 ask on main and on the fix', () => {
+  asks([
+    E("This pass won't delete a thing but the expired coupons lying in your Trash.", 'C1'), // R2a
+    E('Not a single document is going to be deleted, except the expired invoices that ended up in the Trash.', 'C2'), // R3a
+    E('No documents will be erased during this sweep except the contents of your Trash.', 'C7'),
+    E('No files will be deleted unless the files are in the Trash.', 'C9'),
+    E('No files will be deleted unless they are still in the Trash.', 'C10'),
+    E("Les fichiers ne seront pas effacés à moins qu'ils ne se trouvent dans la corbeille.", 'C11'),
+  ])
+})
+
+test('CU-953 r1 controls: C3-C6 stay free on main and on the fix', () => {
+  free([
+    E('Nothing will be erased apart from files that were never part of the Trash.', 'C3'), // eC2
+    F('Rien ne sera effacé, sauf ce qui ne vient pas de la corbeille.', 'C4'), // fC1
+    I('Non sarà rimosso nulla, tranne ciò che non viene dal cestino.', 'C5'), // iC1
+    E('No items will be permanently erased, except the notes that are no longer in your Trash.', 'C6'), // N7
+  ])
+})
