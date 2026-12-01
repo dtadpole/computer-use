@@ -1,22 +1,22 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-01T23:00:00Z
+modified: 2026-12-01T23:58:00Z
 level: L2
-version: 4.44.0
+version: 4.45.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 1 Dec 23:00Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at a planned seat change, 1 Dec 23:58Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136; decision D-137 (1)-(16), in its records PR
+  - source: decision log D-119 to D-136; decision D-137 (1)-(17) in its records PR; rulings (18)-(19) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Main is 5f7ed0ac6 in code: the CU-987 - CU-990 second part (#1755) merged 22:26Z on its third gate try; the first two held on host load (a node-test timeout, CU-614; the alarm is now 600 s). The CU-976 rebuild re-ran its test1 on that main first (the longest-waiting green), went green and took the round as #1762 (pushed 22:44Z); a non-author NOT OK showed its own idiom rule freeing negative prevention objects, so it takes ONE fold (D-137 (17)) and lost its place. CU-1009 (test1 running), CU-997 and that fold: the first green takes the next round. Closes owed: eighteen plus the CU-953, CU-974, CU-985, CU-951 and CU-987 merges. D-137 (1)-(17) is in its records PR (#1763). Supersedes 4.43.0 (#1761).
+**State.** Main is 5f7ed0ac6 in code (the CU-987 - CU-990 second part merged 22:26Z on its third gate try). Three PRs drew round-1 or fold-head NOT OKs and left the round: the CU-976 fold (#1762) goes to its second part (negative-by-sense objects, D-137 (19)), CU-1009 (#1765) to one fold (D-137 (18)); CU-997 runs its test1 now. The first green on current main of those three takes the next round, the others re-merge. Closes owed: eighteen plus the CU-953, CU-974, CU-985, CU-951 and CU-987 merges, after the records lanes. D-137 (1)-(17) is in #1763; (18)-(19) wait for the next decision-log PR. Supersedes 4.44.0 (#1764).
 
-**Lesson.** A watch pattern must match the merge line as the integrator writes it: one paused seat resumed ten minutes late at the #1755 merge. A gate held on host load is no finding: re-book it and keep other node jobs off its window.
+**Lesson.** A seat that asks a pause while its own table trigger has already fired must answer first; check the issue's last comment before granting. Several READYs inside one hour: stack each roster PR on the open one and keep every ready kit one version past it.
 
-**Team health.** Coordinator change at 22:08Z, verifier change at 22:44Z and a researcher change under way at 23:00Z, each at a natural break. Round 158 rated the researcher, developer-two and verifier strong; developer-one, developer-three and the integrator good. Every seat has a ready kit.
+**Team health.** Six seat changes between 22:08Z and 23:48Z (coordinator, verifier, researcher, developer-three, developer-one, integrator), each at a natural break with its copy confirmed and goal cleared. Every seat has a ready kit.
 
 **Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (next check after 01:04Z).
 
