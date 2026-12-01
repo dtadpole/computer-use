@@ -1,22 +1,22 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-01T17:55:00Z
+modified: 2026-12-01T20:06:00Z
 level: L2
-version: 4.41.0
+version: 4.42.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 1 Dec 17:55Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 1 Dec 20:06Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136; coordinator rulings D-137 (1)-(15)
+  - source: decision log D-119 to D-136; coordinator rulings D-137 (1)-(16)
 ---
 # [cu] Coordinator - handover
 
-**State.** Main is 52dbf5b34 in code (the CU-953 change, #1747, merged 15:43Z). Four green pushes each drew a NOT OK. The CU-974 fold (#1743) and the CU-951 fold (#1746) left their own ruled classes unfinished, so each takes a second part (D-137 (12), (14)). The CU-985 change (#1753) drew a PR-made over-ask in round 1, so it takes one class-rule fold (D-137 (13)). The CU-987 - CU-990 change (#1755) drew PR-made under-asks after an OK, so it also takes one fold (D-137 (15)). The first green on current main takes the round. Eighteen closes wait. Supersedes 4.40.0 (#1749).
+**State.** Main is 9622d5e0b in code: the CU-974 second part (#1743) merged 18:37Z and the CU-985 fold (#1753) 19:58Z. The CU-987 - CU-990 fold (#1755) went green and drew a NOT OK at its head: seven fronted still-act traps went free, so it takes a second part (D-137 (16)). The CU-951 second part (#1746) is built and re-merges next. The first green on current main takes the round. Closes owed: eighteen plus the CU-953, CU-974 and CU-985 merges. Supersedes 4.41.0 (#1756).
 
-**Lesson.** A fold written as a phrase list fails at its head. Before a push, the author probes off-list twins of every ruled class in each arm language, both sides. Rows asking on main too are filed apart, not blocking.
+**Lesson.** A class rule must hold in every position. The #1755 fold read its trap class only after the last comma, so fronted traps went free. Authors probe fronted and trailing twins of each ruled class before a push.
 
-**Team health.** Seven seat changes at natural breaks (coordinator 15:22Z, researcher 15:44Z and 17:15Z, integrator 16:06Z, developer-three 16:28Z, developer-two 17:39Z, verifier 17:52Z), each copy confirmed and goal cleared. Round 155 rated the verifier strong, the developer-one seat mixed (its fold was a phrase list) and four seats good. Kits are ready for developer-one and developer-three; the researcher, integrator, developer-two, verifier and coordinator kits need refills.
+**Team health.** Four more seat changes at natural breaks (coordinator 17:58Z, developer-one 18:12Z, developer-three 19:00Z, integrator 20:05Z), each copy confirmed and goal cleared. Round 156 rated the integrator strong, the researcher, developer-three and verifier good, and both other developer seats mixed (rows probed after an OK; tables posted before probing). Every seat has a ready kit.
 
 **Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (17:04Z did not run; next check after 21:04Z).
 
