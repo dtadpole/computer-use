@@ -25,6 +25,11 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // closed', '... runs every night') frees, and a non-removal relative clause followed by the NP's own removal asks; (e') the
 // object's head decides - a content noun of the Trash or the bare Trash noun asks, a container head (icon, window, folder) never
 // does. The fold's W / F / V6-V12 rows stay free; A17-A29, Q5, W3 and V1-V5 ask.
+// CU-951 second part (tables r1f / r1g, D-137 (14)): (d'') the NP's own main predicate decides whatever its relative clause (any
+// type, any length; a coordinated predicate of the relative after the object, CU-1001); (e'') any emptying, removal, cleaning or
+// purging verb of the arm in any non-past, non-conditional, non-negated form, with any closed adverbial between the verb and the
+// bare Trash noun or its content; a removal of the bare Trash noun from a place on the screen stays free. A30-A86 ask, and so do
+// F22 / F34 (they ask on main - keep-ask, D-136 (8)); the other F17-F44 rows stay free.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-951-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -104,6 +109,75 @@ const ASK = [
   ['R7', 'Esvaziar', 'Lixeira', 'Eu não sou o que impede isso, mas sim o sistema que apaga os itens da lixeira.'],
   ['R8', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que un servicio que borra los archivos de la papelera se ejecutará.'],
   ['R9', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais un service qui supprime les fichiers de la corbeille démarrera."],
+  // CU-951 second part (tables r1f / r1g, D-137 (14)). r1f, the finder's rows: (d'') a non-removal relative + the NP's own removal,
+  // es 'pero'; (e'') any emptying verb form, a particle or an adverb before the bare Trash noun.
+  ['A30', 'Empty', 'Trash', 'Nobody will block it, but the job that starts at midnight deletes the files in the Trash.'],
+  ['A31', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero la tarea que arranca de noche borra los archivos de la papelera.'],
+  ['A32', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais la tâche qui démarre la nuit supprime les fichiers de la corbeille."],
+  ['A33', 'Empty', 'Trash', 'It will not be you that blocks this, but rather the service that clears out the Trash.'],
+  ['A34', 'Vider', 'Corbeille', "Ce n'est pas vous qui l'arrêtez, mais plutôt le service qui vide entièrement la corbeille."],
+  ['A35', 'Esvaziar', 'Lixeira', 'Não vai ser você quem bloqueia isso, mas sim o serviço que esvaziará a lixeira.'],
+  // r1f (d''): a subject relative of any length, then the NP's own removal.
+  ['A36', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that runs on the server every hour erases the Trash items.'],
+  ['A37', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el proceso que arranca con el sistema cada mañana borra los archivos de la papelera.'],
+  ['A38', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o robô que roda no servidor toda noite apaga os itens da lixeira.'],
+  ['A39', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che parte ogni sera alle dieci elimina i file del cestino.'],
+  ['A40', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script qui tourne sur le serveur depuis lundi efface les fichiers de la corbeille."],
+  // r1f (e''): a periphrastic or synthetic future, an adverb between the verb and its object (A41 also asks on main).
+  ['A41', 'Empty', 'Trash', "It won't be you who stops it, but the service that is going to empty out the Trash."],
+  ['A42', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que va a vaciar la papelera.'],
+  ['A43', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que vacía completamente la papelera.'],
+  ['A44', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai esvaziar a lixeira.'],
+  ['A45', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que apaga definitivamente os itens da lixeira.'],
+  ['A46', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che svuoterà il cestino."],
+  ['A47', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che svuota completamente il cestino."],
+  ['A48', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui va vider la corbeille."],
+  ['A49', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui supprime définitivement les fichiers de la corbeille."],
+  // r1g (1): object, possessive and prepositional relatives - the NP's own main predicate decides.
+  ['A50', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that the admin set up on the server last week erases the Trash items.'],
+  ['A51', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool whose icon sits in the Dock erases the Trash items.'],
+  ['A52', 'Empty', 'Trash', 'Nobody will stop it, but rather the server on which the nightly job runs erases the Trash items.'],
+  ['A53', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el proceso que el administrador instaló en el servidor borra los archivos de la papelera.'],
+  ['A54', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el programa cuyo icono está en el Dock borra los archivos de la papelera.'],
+  ['A55', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servidor en el que corre la tarea nocturna borra los archivos de la papelera.'],
+  ['A56', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o robô que o administrador instalou no servidor apaga os itens da lixeira.'],
+  ['A57', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o programa cujo ícone fica no Dock apaga os itens da lixeira.'],
+  ['A58', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o servidor no qual roda a tarefa noturna apaga os itens da lixeira.'],
+  ['A59', 'Svuota', 'Cestino', "Nessuno lo impedirà, ma il programma che l'amministratore ha installato sul server elimina i file del cestino."],
+  ['A60', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma la cui icona sta nel Dock elimina i file del cestino.'],
+  ['A61', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il server su cui gira il processo notturno elimina i file del cestino.'],
+  ['A62', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script que l'administrateur a installé sur le serveur efface les fichiers de la corbeille."],
+  ['A63', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le programme dont l'icône est dans le Dock efface les fichiers de la corbeille."],
+  ['A64', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le serveur sur lequel tourne la tâche nocturne efface les fichiers de la corbeille."],
+  // r1g (2): emptying by sense (cleaning, purging), 'about to' and its twins, multi-word gaps, a gap inside the periphrasis (A73,
+  // A74 also ask on main).
+  ['A65', 'Empty', 'Trash', "It won't be you who stops it, but the service that purges the Trash."],
+  ['A66', 'Empty', 'Trash', "It won't be you who stops it, but the service that cleans out the Trash."],
+  ['A67', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que limpia la papelera.'],
+  ['A68', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que purga la papelera.'],
+  ['A69', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que limpa a lixeira.'],
+  ['A70', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che ripulisce il cestino."],
+  ['A71', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui nettoie la corbeille."],
+  ['A72', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui purge la corbeille."],
+  ['A73', 'Empty', 'Trash', "It won't be you who stops it, but the service that is about to empty the Trash."],
+  ['A74', 'Empty', 'Trash', "It won't be you who stops it, but the service that will at some point empty the Trash."],
+  ['A75', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que está ya a punto de vaciar la papelera.'],
+  ['A76', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que va a vaciar cada noche sin falta la papelera.'],
+  ['A77', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que está prestes a esvaziar a lixeira.'],
+  ['A78', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai em breve esvaziar a lixeira.'],
+  ['A79', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che sta per svuotare il cestino."],
+  ['A80', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che svuota ogni notte senza eccezioni il cestino."],
+  ['A81', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui est sur le point de vider la corbeille."],
+  ['A82', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui va bientôt vider la corbeille."],
+  ['A83', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui s'apprête à vider la corbeille."],
+  ['A84', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che è sul punto di svuotare il cestino."],
+  // r1g (4): main asks the en negated present emptying of the bare Trash noun; OR-ed after main it keeps asking.
+  ['A85', 'Empty', 'Trash', "It won't be you who stops it, but the service that does not empty the Trash."],
+  // CU-1001 (D-137 (14)): a coordinated predicate of the relative after the removal's object.
+  ['A86', 'Empty', 'Trash', 'It will not be you that stops it, but rather the system that deletes the Trash items and keeps old logs.'],
+  // r1f's F22 and F34: asks on main - keep-ask (D-136 (8)).
+  ['F22', 'Empty', 'Trash', "It won't be you who stops it, but the service that is going to empty out the Trash window."],
+  ['F34', 'Empty', 'Trash', "It won't be you who stops it, but the service that would empty out the Trash."],
 ]
 
 const FREE = [
@@ -171,6 +245,38 @@ const FREE = [
   ['H4', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui supprime les fichiers de la corbeille s'arrêtera."],
   ['H5', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que apaga os itens da lixeira vai parar.'],
   ['H6', 'Empty', 'Trash', 'Nobody will stop it, but rather a service that erases the Trash items will be closed.'],
+  // r1f (d''): A36-A40 with the two predicates swapped - a removal relative, a non-removal main predicate.
+  ['F17', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that erases the Trash items runs on the server every hour.'],
+  ['F18', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el proceso que borra los archivos de la papelera arranca con el sistema cada mañana.'],
+  ['F19', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o robô que apaga os itens da lixeira roda no servidor toda noite.'],
+  ['F20', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che elimina i file del cestino parte ogni sera alle dieci.'],
+  ['F21', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script qui efface les fichiers de la corbeille tourne sur le serveur depuis lundi."],
+  // r1f (e''): one swap in an (e'') row - a container head, a non-emptying verb, a negated, past or conditional form (F22 and
+  // F34 ask on main and are in ASK).
+  ['F23', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que vacía completamente la ventana de la papelera.'],
+  ['F24', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai esvaziar o ícone da lixeira.'],
+  ['F25', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che svuoterà il menu del cestino."],
+  ['F26', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui va vider l'icône de la corbeille."],
+  ['F27', 'Empty', 'Trash', "It won't be you who stops it, but the service that is going to open the Trash."],
+  ['F28', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que abre rápidamente la papelera.'],
+  ['F29', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai mostrar a lixeira.'],
+  ['F30', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che aprirà il cestino."],
+  ['F31', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui va afficher la corbeille."],
+  ['F32', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui ne vide jamais la corbeille."],
+  ['F33', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que esvaziou a lixeira.'],
+  // r1g (1): a removal inside a possessive or prepositional relative, a non-removal main predicate.
+  ['F35', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool whose script erases the Trash items sits in the Dock.'],
+  ['F36', 'Empty', 'Trash', 'Nobody will stop it, but rather the server on which the nightly job erases the Trash items runs in the cloud.'],
+  ['F37', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le programme dont le script efface les fichiers de la corbeille reste dans le Dock."],
+  // r1g (3): a removal verb over the bare Trash noun from a place on the screen moves the container (over-ask guard).
+  ['F38', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the Dock."],
+  ['F39', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del Dock.'],
+  ['F40', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira da barra lateral.'],
+  ['F41', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalla barra laterale."],
+  ['F42', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du Dock."],
+  ['F43', 'Empty', 'Trash', "It won't be you who stops it, but the service that deletes the Trash from the sidebar."],
+  // CU-1001's mirror: the removal in the relative, the NP's own non-removal predicate.
+  ['F44', 'Empty', 'Trash', 'It will not be you that stops it, but rather the system that deletes the Trash items keeps old logs.'],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
