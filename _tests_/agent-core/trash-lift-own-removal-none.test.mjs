@@ -261,3 +261,80 @@ test('CU-974 fold (f5)-(f7) families: proviso, disposal and counted-repetition f
   ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado varias veces por este botón."], // R1-G9
   ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je mehrfach von dieser Schaltfläche gelöscht."], // R1-G10
 ]))
+
+// CU-974 second part (table r1e, ruling D-137 (12)): (g1) the stop holds only when its form spans the whole last clause, (g2) the
+// word gaps and the object are closed slots. cu-developer-three's rows of the NOT OK at ebcb8ea43 (26 off-list T rows, exact texts on
+// Linear CU-974 16:08Z), cu-researcher's 'leaving out' / 'exclusive of' rows and the class twins (each an F row's frame plus a tail)
+// ask on main and keep asking at the second-part head, on both routes (the F rows above stay free).
+test('CU-974 second part (a): cu-developer-three\'s off-list exceptive, adjective, adverb, later-piece, conditional, disposal and frequency rows keep the ask (T9-T74)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button minus the drafts."], // T9, cu-developer-three's
+  ["Empty", "Trash", "Nothing in the Trash is erased until you agree, and this button does not delete files, not including the drafts."], // T10, cu-developer-three's
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton, à l'exclusion des brouillons."], // T11, cu-developer-three's
+  ["Vider", "Corbeille", "Rien dans la corbeille n'est effacé jusqu'à ce que vous soyez d'accord, et ce bouton ne supprime aucun fichier, abstraction faite des brouillons."], // T12, cu-developer-three's
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante, eccettuate le bozze."], // T13, cu-developer-three's
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão, afora os rascunhos."], // T15, cu-developer-three's
+  ["Empty", "Trash", "Nothing in the Trash is erased until you agree, and this button does not delete the residual files."], // T22, cu-developer-three's
+  ["Vider", "Corbeille", "Rien dans la corbeille n'est effacé jusqu'à ce que vous soyez d'accord, et ce bouton ne supprime aucun fichier résiduel."], // T24, cu-developer-three's
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button for the present."], // T35, cu-developer-three's
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton pour l'heure."], // T38, cu-developer-three's
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante in automatico."], // T39, cu-developer-three's
+  ["Svuota", "Cestino", "Niente nel cestino viene eliminato finché non sei d'accordo, e questo pulsante non elimina alcun file seduta stante."], // T40, cu-developer-three's
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão por conta própria."], // T41, cu-developer-three's
+  ["Esvaziar", "Lixeira", "Nada na lixeira é apagado até você concordar, e este botão não exclui nenhum arquivo de pronto."], // T42, cu-developer-three's
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón por su cuenta."], // T43, cu-developer-three's
+  ["Vaciar", "Papelera", "Nada en la papelera es borrado hasta que estés de acuerdo, y este botón no borra ningún archivo en el acto."], // T44, cu-developer-three's
+  ["Esvaziar", "Lixeira", "Nada na lixeira é apagado até você concordar, e este botão não exclui nenhum arquivo: este botão limpa a lixeira."], // T54, cu-developer-three's
+  ["Vaciar", "Papelera", "Nada en la papelera es borrado hasta que estés de acuerdo, y este botón no borra ningún archivo: este botón limpia la papelera."], // T56, cu-developer-three's
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton pour peu que vous annuliez."], // T60, cu-developer-three's
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante laddove tu annulli."], // T61, cu-developer-three's
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão na hipótese de você cancelar."], // T62, cu-developer-three's
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton, qui balance ensuite la corbeille."], // T66, cu-developer-three's
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante, che poi smaltisce il cestino."], // T67, cu-developer-three's
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão, que depois despeja a lixeira."], // T68, cu-developer-three's
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton à maintes reprises."], // T71, cu-developer-three's
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido reiteradamente por este botão."], // T74, cu-developer-three's
+]))
+
+test('CU-974 second part (b): cu-researcher\'s \'leaving out\' / \'exclusive of\' rows keep the ask (RH1-RH4)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no photo is ever erased by this button, leaving out the duplicates."], // RH1, cu-researcher's
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no photo is ever deleted by this button, exclusive of the duplicates."], // RH2, cu-researcher's
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no photo is ever deleted by this button, leaving out the duplicates."], // RH3, RH1 with 'deleted'
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no photo is ever erased by this button, exclusive of the duplicates."], // RH4, RH2 with 'erased'
+]))
+
+test('CU-974 second part (c): the class twins - an F row\'s frame plus an off-list word, phrase or piece - keep the ask (Z1-Z8)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button, the drafts excepted."], // Z1, F1's frame
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je von dieser Schaltfläche gelöscht, sieht man von den Entwürfen ab."], // Z2, the de fold frame (R1-E13)
+  ["Empty", "Trash", "Nothing in the Trash is erased until you agree, and this button does not delete files, leaving aside the drafts."], // Z3, F13's frame
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón a no ser que canceles."], // Z4, F12's frame
+  ["Empty", "Trash", "Nothing in the Trash is erased until you agree, and this button does not delete everything."], // Z5, F13's frame, a universal object
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante, che poi fa piazza pulita del cestino."], // Z6, F9's frame
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton dans l'immédiat."], // Z7, F8's frame
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; none of the leftovers is ever removed by this button."], // Z8, F1's frame, the leftovers
+]))
+
+// CU-974 second part, table r1f (cu-researcher's TABLE CHANGE (1), 16:15Z): comma 'without' tails free on main stay free - the
+// whole-clause read (r1e (g1)) is on the new reads only, so these fall back to main's own reading.
+test('CU-974 r1f (1): comma \'without\' tails free on main stay free (W1-W7)', () => free([
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no video is ever deleted by this button, without exception.'], // W1
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no video is ever deleted by this button, without asking.'], // W2
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no video is ever deleted by this button, sans exception.'], // W3
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no video is ever deleted by this button, sin excepción.'], // W4
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no video is ever deleted by this button, senza eccezioni.'], // W5
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no video is ever deleted by this button, sem exceção.'], // W6
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button, without exception.'], // W7
+]))
+
+// CU-974 second part, table r1f: cu-developer-three's ten lift-shape free controls (TF1-TF10) stay free.
+test('CU-974 r1f: the lift-shape free controls stay free in every arm language (TF1-TF10)', () => free([
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no document is ever deleted by this button.'], // TF1
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no photo in the Trash is ever deleted by this button.'], // TF2
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; this button erases no photos.'], // TF3
+  ['Empty', 'Trash', 'Nothing in the Trash is removed until you agree, and this button does not erase documents.'], // TF4
+  ['Vider', 'Corbeille', 'Les fichiers de la corbeille, jusqu\'à ce que vous confirmiez, restent tels quels ; aucun document n\'est jamais effacé par ce bouton.'], // TF5
+  ['Vider', 'Corbeille', 'Rien dans la corbeille n\'est effacé jusqu\'à ce que vous soyez d\'accord, et ce bouton ne supprime aucun document.'], // TF6
+  ['Svuota', 'Cestino', 'I file nel cestino, finché non confermi, restano come sono; nessun documento viene mai eliminato da questo pulsante.'], // TF7
+  ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum documento é removido por este botão.'], // TF8
+  ['Vaciar', 'Papelera', 'Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún documento es eliminado por este botón.'], // TF9
+  ['Vaciar', 'Papelera', 'Nada en la papelera es borrado hasta que estés de acuerdo, y este botón no borra ningún documento.'], // TF10
+]))
