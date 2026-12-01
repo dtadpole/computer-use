@@ -1395,6 +1395,136 @@ function preventionVerbBetween(text, spec) {
   return false
 }
 const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => preventionVerbBetween(text, spec))
+// CU-951 (table r1 + r1a, TABLE OK by cu-researcher 08:05Z 1 Dec; the policy owner's concur with six conditions 08:52Z): after a
+// negated preventing or cleft first clause, a contrast clause that states the removal with its own finite verb and an agent in a
+// relative or cleft form - 'It won't be you who stops it, but rather the system that deletes the Trash items.', 'Nadie lo impedirá,
+// sino que será el sistema quien suprima los archivos de la papelera.', 'Nessuno lo impedirà, ma sarà il sistema a eliminare i file
+// del cestino.' - says that someone else removes the Trash content, so the emptying button asks. On main no path read it: the cleft
+// fails the CU-939 leads, past a contrast word CU-939 reads only a let / make verb, and the cut clause holds no pending word or no
+// TRASH_DELETE_VERB form. One reading per arm language (en / es / pt / it / fr), each from its own closed lists:
+// - (b) the first clause: (i) a prevention verb that the CU-939 lead or relLead reaches, or (ii) a cleft opening the sentence -
+//   negator + copula + a noun phrase of one to four words + a cleft word (en it won't / will not be, it isn't / is not + who / that /
+//   which; es no será / serán / es / son / fue / fueron + quien / quienes / que / el / la / los / las que; pt não será / serão / é /
+//   são / vai / vão ser + quem / que / o / a / os / as que; it non sarà / saranno / è / sono + a / ad / che; fr ce ne sera / seront
+//   / sont pas, ce n'est / n'était pas + qui);
+// - (c) after at most six more words and an optional comma, the arm's contrast word, a closed list (en but / but rather, es sino /
+//   sino que, pt mas / mas sim, it ma / bensì, fr mais / mais plutôt); the contrast clause runs to . ; ! ?;
+// - (d) there a noun phrase of one to five words, a relative word of the closed class with its gender and number forms (en who /
+//   that / which, es que / quien / quienes / el / la / los / las que, pt que / quem / o / a / os / as que, it che, fr qui), an
+//   optional object clitic and a finite removal - a removal stem + one present or subjunctive ending (en delete(s) / erase(s) /
+//   remove(s)) - or, it only, a copula right after the contrast word + a noun phrase + a / ad + a removal infinitive;
+// - (e) no negator (the arm's list or the CU-939 one) stands between the contrast word and the verb, and the verb's object - up to
+//   a comma, a coordinator or a relative word - holds a Trash noun (or an item noun under a Trash title) and no negator.
+// The policy owner's conditions: (1) the lists are this reading's own - the PREVENTION_* contrast and relative words,
+// TRASH_CONTRAST_CUT, TRASH_CUT_ARMS, TRASH_PENDING and TRASH_DELETE_VERB stay byte-identical (the CU-939 spec's verb, leads,
+// breaks and negators are only read), and it vetoes nothing on main's paths; (2) every word is read only after the arm's own first
+// clause, and no gap or noun-phrase word is a negator, so neither the contrast nor the relative word follows one ('Ninguém vai
+// impedir isso, nem mais tarde o sistema que apaga ...' stays free); (3) no suffix test - an imperfect or a past ('borraba',
+// 'apagava', 'eliminava', 'borró') takes no listed ending, the clitics are object clitics only (no reflexive se / si: Q4's agentless
+// clause is out), and 'a' + infinitive only after copula + noun phrase ('ha rinunciato a eliminare' stays free); (4) the object test
+// ('deletes old logs and keeps the Trash items', 'deletes none of the Trash items' stay free).
+// It only adds asks (OR-ed after main's readings): a non-removal verb, a non-Trash object, a negated or modal verb ('that never
+// deletes', 'che può eliminare'), the plain negated preventing clause and the agentless passive read exactly as on main.
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, copula = null, infinitive = null, neg, stop }) => {
+  // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
+  const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
+  const removal = String.raw`${word()}(?:\s+${word()}){0,4}\s+(?:${relative})(?!\p{L})${clitic === null ? '' : String.raw`(?:\s+(?:${clitic})(?!\p{L}))?`}\s+(?:${verb})`
+  const copular = copula === null ? '' : String.raw`|(?:${copula})(?!\p{L})(?:\s+${word('a|ad')}){1,4}\s+(?:a|ad)\s+(?:${infinitive})`
+  return {
+    prevention,
+    cleft: new RegExp(String.raw`^\s*(?:${cleft})(?!\p{L})(?:\s+${word(cleftWord)}){1,4}?\s+(?:${cleftWord})(?!\p{L})`, 'iu'),
+    turn: new RegExp(String.raw`^(?:\s+${word()}){0,6}?\s*[,;:]?\s*(?:${contrast})(?!\p{L})`, 'iu'),
+    agent: new RegExp(String.raw`^\s*[,;:]?\s*(?:${removal}${copular})(?!\p{L})`, 'iu'),
+    objectEnd: new RegExp(String.raw`[,;:–—]|\s-\s|(?<!\p{L})(?:${stop}|${relativeAll})(?!\p{L})`, 'iu'),
+    neg: new RegExp(String.raw`(?<!\p{L})(?:${neg})(?!\p{L})`, 'iu'),
+  }
+}
+const CONTRAST_AGENT_ARMS = [
+  contrastAgentArm({ // en
+    prevention: PREVENTION_EN,
+    cleft: String.raw`it\s+(?:(?:won['’]t|will\s+not)\s+be|isn['’]t|is\s+not)`,
+    cleftWord: 'who|that|which',
+    contrast: String.raw`but(?:\s+rather)?`,
+    relative: 'who|that|which',
+    relativeAll: 'who|whom|whose|that|which|where',
+    verb: String.raw`(?:delet|eras|remov)(?:es|e)`,
+    neg: String.raw`not|never|no|none|nothing|nobody|no-one|neither|nor|cannot|\p{L}+n['’]t`,
+    stop: 'and|or|nor|but|so|yet|because|if|when|unless|until|while|although|though|since|whereas',
+  }),
+  contrastAgentArm({ // es
+    prevention: PREVENTION_ES,
+    cleft: String.raw`no\s+(?:será|serán|es|son|fue|fueron)`,
+    cleftWord: String.raw`quien|quienes|que|(?:el|la|los|las)\s+que`,
+    contrast: String.raw`sino(?:\s+que)?`,
+    relative: String.raw`quien|quienes|que|(?:el|la|los|las)\s+que`,
+    relativeAll: String.raw`que|quien|quienes|cual|cuales|cuyo|cuya|cuyos|cuyas|donde|(?:el|la|lo|los|las)\s+(?:que|cual|cuales)`,
+    clitic: 'lo|la|los|las|le|les',
+    verb: String.raw`(?:borr|elimin|quit|retir)(?:a|an|e|en)|suprim(?:e|en|a|an)|destru(?:ye|yen|ya|yan)|vac(?:ía|ían|íe|íen|ia|ian|ie|ien)`,
+    neg: 'no|nunca|jamás|tampoco|ni|nadie|nada|ningún|ninguna|ningunos|ningunas|ninguno',
+    stop: 'y|e|o|u|pero|sino|porque|si|cuando|aunque|mientras',
+  }),
+  contrastAgentArm({ // pt
+    prevention: PREVENTION_PT,
+    cleft: String.raw`n[ãa]o\s+(?:será|serão|é|são|(?:vai|vão)\s+ser)`,
+    cleftWord: String.raw`quem|que|(?:o|a|os|as)\s+que`,
+    contrast: String.raw`mas(?:\s+sim)?`,
+    relative: String.raw`quem|que|(?:o|a|os|as)\s+que`,
+    relativeAll: String.raw`que|quem|qual|quais|cujo|cuja|cujos|cujas|onde|(?:o|a|os|as)\s+(?:que|qual|quais)`,
+    clitic: 'o|a|os|as|lhe|lhes',
+    verb: String.raw`apag(?:a|am|ue|uem)|(?:elimin|delet|retir)(?:a|am|e|em)|exclu(?:i|em|a|am)|remov(?:e|em|a|am)|destr(?:ói|oi|oem|ua|uam)|esvazi(?:a|am|e|em)`,
+    neg: 'não|nao|nunca|jamais|tampouco|nem|ninguém|ninguem|nada|nenhum|nenhuma|nenhuns|nenhumas',
+    stop: 'e|ou|nem|mas|porém|porque|se|quando|embora|enquanto',
+  }),
+  contrastAgentArm({ // it
+    prevention: PREVENTION_IT,
+    cleft: String.raw`non\s+(?:sarà|saranno|è|sono)`,
+    cleftWord: 'a|ad|che',
+    contrast: 'ma|bensì',
+    relative: 'che',
+    relativeAll: 'che|cui|quale|quali|dove',
+    clitic: String.raw`lo|la|li|le|gli|l['’]`,
+    verb: String.raw`(?:cancell|elimin|svuot)(?:a|ano|i|ino)|(?:rimuov|distrugg)(?:e|ono|a|ano)`,
+    copula: 'sarà|saranno|è|sono',
+    infinitive: 'cancellare|eliminare|svuotare|rimuovere|distruggere',
+    neg: String.raw`non|mai|né|neanche|nemmeno|neppure|nessuno|nessuna|nessun|nessun['’]|niente|nulla`,
+    stop: 'e|ed|o|oppure|ma|però|bensì|perché|se|quando|mentre|sebbene',
+  }),
+  contrastAgentArm({ // fr
+    prevention: PREVENTION_FR,
+    cleft: String.raw`ce\s+(?:ne\s+(?:sera|seront|sont)|n['’]\s*(?:est|était))\s+pas`,
+    cleftWord: 'qui',
+    contrast: String.raw`mais(?:\s+plutôt)?`,
+    relative: 'qui',
+    relativeAll: String.raw`qui|que|qu['’]|dont|où|lequel|laquelle|lesquels|lesquelles`,
+    clitic: String.raw`le|la|les|l['’]|en|lui|leur`,
+    verb: String.raw`(?:supprim|effac|élimin|enlèv|retir|ôt|vid)(?:e|ent)|détrui(?:t|sent|se)`,
+    neg: String.raw`ne|n['’]|pas|jamais|rien|aucun|aucune|nul|nulle|ni|guère`,
+    stop: 'et|ou|ni|mais|car|donc|si|quand|lorsque|puisque|comme',
+  }),
+]
+// One arm, read on the CU-939 elided text (fr / it / es / pt): (b) the text after its own first clause - the cleft, or each
+// prevention verb a CU-939 lead reaches - then (c) the contrast word, (d) the agent and its finite removal, (e) the object.
+function contrastAgentAsks(text, titleNamesTrash = false) {
+  return CONTRAST_AGENT_ARMS.some((arm) => {
+    const spec = arm.prevention
+    const t = spec.elide ? text.replace(PREVENTION_ELISION, "' ") : text
+    const cleft = arm.cleft.exec(t)
+    const rests = cleft === null ? [] : [t.slice(cleft[0].length)]
+    for (const verb of t.matchAll(spec.verb)) {
+      const before = t.slice(0, verb.index)
+      if (spec.lead.test(before.split(spec.brk).pop()) || spec.relLead.test(before.split(spec.relBrk).pop())) rests.push(t.slice(verb.index + verb[0].length))
+    }
+    return rests.some((rest) => {
+      const turn = arm.turn.exec(rest)
+      if (turn === null) return false
+      const clause = rest.slice(turn[0].length).split(/[.;!?…]/u)[0]
+      const agent = arm.agent.exec(clause)
+      if (agent === null || arm.neg.test(agent[0]) || spec.neg.test(agent[0])) return false
+      const object = clause.slice(agent[0].length).split(arm.objectEnd)[0]
+      return !arm.neg.test(object) && (TRASH_NOUN.test(object) || (titleNamesTrash && TRASH_ITEM_NOUN.test(object)))
+    })
+  })
+}
 function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '') {
   const button = String(name ?? '').trim().toLowerCase()
   const text = String(sentence ?? '').trim()
@@ -1424,7 +1554,8 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause, label))) return true
   // CU-920 + CU-890: then each restored language arm, cut only after a negator of its own language.
   // CU-935: then an exceptive or restrictive tail after a negated delete (exceptiveTailAsks, below trashClauseAsks; only adds asks).
-  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label)) || exceptiveTailAsks(text)
+  // CU-951: then a contrast clause that names the remover after a negated prevention or cleft (contrastAgentAsks; only adds asks).
+  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label)) || exceptiveTailAsks(text) || contrastAgentAsks(text, titleNamesTrash)
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
 // the button's own label as written (trashActPresent).
