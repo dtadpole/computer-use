@@ -911,12 +911,104 @@ const TRASH_REMNANT_AUX_ES_CONCESSIVE = new RegExp(`${TRASH_REMNANT_AUX.es.sourc
 // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: the closed opener class - a sentence that opens with an es arm cut word.
 const TRASH_ES_OPENER = /^(?:pero|sin\s+embargo|no\s+obstante|en\s+cambio|por\s+el\s+contrario|aun\s+así)(?!\p{L})/iu
 const withRemnant = (arm, remnant, aux) => ({ ...arm, remnant, remnantAux: aux })
-// CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C1: the es arm's cut words gain the closed concessive list - mientras que /
-// aunque / si bien / a pesar de que / pese a que anywhere, aun así / por el contrario after ',' or ';' (bare 'mientras' out) - as an
-// arm of its own beside the CU-962 arm, with the same negators, head, relative mask and noun opener, so the CU-962 arm's cuts and
-// clauses stay as on main (a main ask is never re-cut). Its clauses are read as the CU-962 remnant only (remnantOnly), with the T
-// removal set; its opener class carries C2 (trashOpenerRemnantAsks).
-const TRASH_ES_CONCESSIVE_ARM = { ...withRemnant(trashCutArm(String.raw`mientras\s+que|aunque|si\s+bien|a\s+pesar\s+de\s+que|pese\s+a\s+que`, String.raw`aun\s+así|por\s+el\s+contrario`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL_ES_CONCESSIVE, TRASH_REMNANT_AUX_ES_CONCESSIVE), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_NOT_PAST, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER, opener: TRASH_ES_OPENER }
+// CU-985 fold (tables r1b-r1f, D-137 (13)) J: on the new paths only (the concessive arm and C2) a removal lends a remnant only as
+// the negated clause's own predicate. J1: it is the first full verb after the nearest es negator - between them only clitics, closed
+// adverbs, J2 chain forms and, after a determiner negator (ningún / ninguna / ningunos / ningunas / ni), that negator's own noun
+// phrase; any other word (a non-removal verb), a comma or an opener (r1c's class, kept as a guard) ends the span ('no bien' is no
+// negator). J2: a finite removal lends; an infinitive or participle lends only at the end of a chain headed by a finite form of ser,
+// estar, quedar, haber, poder, deber, ir a, tener que, volver a or soler, with only non-finite forms of that set, clitics and adverbs
+// between ('no podrán ser borradas', 'nunca van a ser suprimidos'). So a removal in a subordinate clause or an adjunct - an adjunct,
+// absolute or noun-modifying participle or infinitive under a negated non-removal head ('... no se podrán recuperar una vez
+// borradas', 'Ningún álbum borrado se podrá recuperar') - lends nothing. The over-ask guard: a removal followed by a coordinated
+// predicate of its own (after a comma or y / e / pero / mas / sino: an es auxiliary or copula, 'se', a participle, a future or a
+// finite poder / deber / tener) lends nothing either - the remnant would take that predicate (the #1705 shape). Read through the
+// arm's removalChain; no other arm has one, so trashRemovalNegated is unchanged for them.
+const ES_FUT_COND = String.raw`é|ás|á|emos|éis|án|ía|ías|íamos|íais|ían`
+const ES_ER_TAIL = String.raw`emos|éis|ía|ías|íamos|íais|ían|í|iste|ió|imos|isteis|ieron|eré|erás|erá|eremos|eréis|erán|ería|erías|eríamos|eríais|erían|amos|áis|iera|ieras|iéramos|ierais|ieran|iese|ieses|iésemos|ieseis|iesen`
+const ES_PRET_SUBJ = String.raw`e|iste|o|imos|isteis|ieron|iera|ieras|iéramos|ierais|ieran|iese|ieses|iésemos|ieseis|iesen`
+const ES_FUERA = String.raw`fui|fuiste|fue|fuimos|fuisteis|fueron|fuera|fueras|fuéramos|fuerais|fueran|fuese|fueses|fuésemos|fueseis|fuesen`
+const ES_PODER = String.raw`pued(?:o|es|e|en|a|as|an)|pod(?:emos|éis|ía|ías|íamos|íais|ían|amos|áis)|pud(?:${ES_PRET_SUBJ})|podr(?:${ES_FUT_COND})`
+const ES_DEBER = String.raw`deb(?:o|es|e|en|a|as|an|${ES_ER_TAIL})`
+const ES_TENER = String.raw`teng(?:o|a|as|amos|áis|an)|tien(?:es|e|en)|ten(?:emos|éis|ía|ías|íamos|íais|ían)|tuv(?:${ES_PRET_SUBJ})|tendr(?:${ES_FUT_COND})`
+const ES_CHAIN_FINITE = new RegExp(String.raw`^(?:soy|eres|es|somos|sois|son|era|eras|éramos|erais|eran|ser(?:${ES_FUT_COND})|sea|seas|seamos|seáis|sean|${ES_FUERA}|est(?:oy|ás|á|amos|áis|án|aba|abas|ábamos|abais|aban|é|és|emos|éis|én|ar(?:${ES_FUT_COND}))|estuv(?:${ES_PRET_SUBJ})|qued(?:o|as|a|amos|áis|an|aba|abas|ábamos|abais|aban|é|aste|ó|asteis|aron|ar(?:${ES_FUT_COND})|e|es|emos|éis|en|ara|aras|áramos|arais|aran|ase|ases|ásemos|aseis|asen)|${TRASH_ES_HABER.replace(/\|haber\|habiendo$/u, '')}|${ES_PODER}|${ES_DEBER}|suel(?:o|es|e|en|a|as|an)|sol(?:${ES_ER_TAIL}))$`, 'iu')
+const ES_CHAIN_NONFINITE = /^(?:ser|sido|siendo|estar|estado|estando|quedar|quedad[oa]s?|quedando|haber|habido|habiendo|poder|podido|pudiendo|deber|debido|debiendo|soler|solido|soliendo)$/iu
+const ES_CHAIN_HOSTS = {
+  a: { finite: new RegExp(String.raw`^(?:voy|vas|va|vamos|vais|van|vaya|vayas|vayamos|vayáis|vayan|iba|ibas|íbamos|ibais|iban|ir(?:${ES_FUT_COND})|${ES_FUERA}|vuelv(?:o|es|e|en|a|as|an)|volv(?:${ES_ER_TAIL}))$`, 'iu'), nonfinite: /^(?:ir|ido|yendo|volver|vuelto|volviendo)$/iu },
+  que: { finite: new RegExp(String.raw`^(?:${ES_TENER})$`, 'iu'), nonfinite: /^(?:tener|tenido|teniendo)$/iu },
+}
+const ES_CLITIC = /^(?:se|me|te|nos|os|lo|la|los|las|le|les)$/iu
+const ES_J2_ADVERB = /^(?:\p{L}+mente|nunca|jamás|ya|tampoco|aún|todavía|siempre)$/iu
+const TRASH_ES_ARM_NEGATOR_ALL = new RegExp(TRASH_ES_ARM_NEGATOR.source, 'giu')
+const TRASH_ES_J_OPENER = trashWords(String.raw`cuando|si|porque|ya\s+que|puesto\s+que|dado\s+que|mientras|apenas|en\s+cuanto|siempre\s+que|a\s+menos\s+que|salvo\s+que|con\s+tal\s+de\s+que|a\s+medida\s+que|donde|según|una\s+vez|tras|después\s+de|luego\s+de|antes\s+de|nada\s+más|hasta|sin|para|al`)
+const TRASH_ES_PREDICATE_WORD = String.raw`${TRASH_REMNANT_AUX.es.source}|(?<!\p{L})(?:\p{L}{2,}(?:ad|id)[oa]s?|\p{L}{2,}(?:rá|rán)|${ES_PODER}|${ES_DEBER}|${ES_TENER})(?!\p{L})`
+const TRASH_ES_COORDINATED_PREDICATE = new RegExp(String.raw`(?:[,;:]\s*(?:(?:y|e|pero|mas|sino(?:\s+que)?)\s+)?|(?<!\p{L})(?:y|e|pero|mas|sino(?:\s+que)?)\s+)(?:(?:me|te|nos|os|lo|la|los|las|le|les)\s+)*(?:${TRASH_ES_PREDICATE_WORD})`, 'iu')
+// A chain unit at words[i]: a finite or non-finite form of the J2 set (an ir / volver form with its 'a', a tener form with its 'que').
+function esChainUnit(words, i) {
+  const host = ES_CHAIN_HOSTS[String(words[i + 1] ?? '').toLowerCase()]
+  if (host !== undefined && (host.finite.test(words[i]) || host.nonfinite.test(words[i]))) return { finite: host.finite.test(words[i]), length: 2 }
+  if (ES_CHAIN_FINITE.test(words[i]) || ES_CHAIN_NONFINITE.test(words[i])) return { finite: ES_CHAIN_FINITE.test(words[i]), length: 1 }
+  return null
+}
+// J1: only clitics, closed adverbs (más too) and chain units.
+function esChainSpan(words) {
+  for (let i = 0; i < words.length;) {
+    const unit = esChainUnit(words, i)
+    if (unit === null && !ES_CLITIC.test(words[i]) && !ES_J2_ADVERB.test(words[i]) && !/^más$/iu.test(words[i])) return false
+    i += unit === null ? 1 : unit.length
+  }
+  return true
+}
+// J1 after a determiner negator: its noun phrase runs to its first clitic or chain unit (an article-shaped lo / la / los / las / le /
+// les ends it only when the rest reads as a chain), or to the removal itself.
+function esNounPhraseThenChain(words) {
+  for (let j = 0; j < words.length; j++) {
+    if (/^(?:se|me|te|nos|os)$/iu.test(words[j]) || esChainUnit(words, j) !== null) return esChainSpan(words.slice(j))
+    if (ES_CLITIC.test(words[j]) && esChainSpan(words.slice(j))) return true
+  }
+  return true
+}
+// J2: the words right before a non-finite removal end in a chain headed by a finite form.
+function esFiniteChainBefore(words) {
+  for (let i = words.length - 1; i >= 0; i--) {
+    if (ES_CLITIC.test(words[i]) || ES_J2_ADVERB.test(words[i])) continue
+    const unit = i > 0 && /^(?:a|que)$/iu.test(words[i]) ? esChainUnit(words, i - 1) : null
+    if (unit !== null && unit.length === 2) {
+      if (unit.finite) return true
+      i -= 1
+      continue
+    }
+    if (ES_CHAIN_FINITE.test(words[i])) return true
+    if (!ES_CHAIN_NONFINITE.test(words[i])) return false
+  }
+  return false
+}
+function trashEsRemovalOwnPredicate(before, verb) {
+  const upTo = before.slice(0, verb.index)
+  const nearest = [...upTo.matchAll(TRASH_ES_ARM_NEGATOR_ALL)].at(-1)
+  if (nearest === undefined) return false
+  const span = upTo.slice(nearest.index + nearest[0].length)
+  if (/[^\p{L}\s]/u.test(span) || TRASH_ES_J_OPENER.test(`${nearest[0]} ${span}`)) return false
+  const words = span.split(/\s+/u).filter(Boolean)
+  if (!(/^(?:ningún|ninguna|ningunos|ningunas|ni)$/iu.test(nearest[0]) ? esNounPhraseThenChain(words) : esChainSpan(words))) return false
+  if (/^(?:eliminar|borrar|suprimir|destruir|eliminad[oa]s?|borrad[oa]s?|suprimid[oa]s?|destruid[oa]s?)$/iu.test(verb[0]) && !esFiniteChainBefore(upTo.trim().split(/\s+/u))) return false
+  return !TRASH_ES_COORDINATED_PREDICATE.test(before.slice(verb.index + verb[0].length).replace(/[\s,;:.!?…]+$/u, ''))
+}
+// CU-985 fold (tables r1b-r1f, D-137 (13)) K, closed from the free side: after a negated removal (J) an affirmative remnant naming
+// the Trash content asks whatever opens its clause - C1 inside the sentence, a clause after ',' or ';' or after a connective that
+// cuts anywhere (aunque / si bien / a pesar de que / pese a que / mientras que / y eso que / aun cuando); C2 a new sentence, any
+// opener or none. The opener words before the remnant's Trash noun phrase, up to and including their comma, are read as the opener,
+// so the #1705 comma rule does not see them; an opener with a predicate of its own (TRASH_ES_PREDICATE_WORD) is no opener and stays
+// in the subject, where that rule frees it. Only a non-asserting opener keeps the remnant free - the r1i class, by the opener as a
+// whole (conditional, purpose, prospective time, 'como si', concessive hypothetical; 'si bien' is not 'si') - or an opener holding a
+// negator of the remnant (r1g: the 'no' of 'no obstante' / 'no bien' is none). No remnant at the clause end, no ask ('mas tarde',
+// 'con todo su historial'); 'mas' is never 'más'. The CU-962 'pero' arm's cuts are unchanged, and this path is OR-ed after main's.
+const TRASH_ES_NON_ASSERTING = /^(?:si(?!\s+bien(?!\p{L}))|aun\s+si|a\s+menos\s+que|a\s+no\s+ser\s+que|salvo\s+que|excepto\s+que|en\s+caso\s+de\s+que|siempre\s+que|siempre\s+y\s+cuando|con\s+tal\s+de\s+que|para\s+que|a\s+fin\s+de\s+que|con\s+el\s+fin\s+de\s+que|antes\s+de\s+que|hasta\s+que|como\s+si|por\s+más\s+que|por\s+mucho\s+que)(?!\p{L})/iu
+const TRASH_ES_NP_START = new RegExp(String.raw`(?<!\p{L})` + TRASH_ES_NOUN_OPENER.source.slice(1), 'iu')
+const TRASH_ES_OPENER_PREDICATE = new RegExp(TRASH_ES_PREDICATE_WORD, 'iu')
+// CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C1: the es concessive cut words, an arm of its own beside the CU-962 arm with the
+// same negators, head, relative mask and noun opener, its clauses read as the CU-962 remnant only, with the T removal set. CU-985
+// fold: K's anywhere connectives (the ',' / ';' cuts are trashEsConcessiveAsks'), and J through removalChain.
+const TRASH_ES_CONCESSIVE_ARM = { ...withRemnant(trashCutArm(String.raw`mientras\s+que|aunque|si\s+bien|a\s+pesar\s+de\s+que|pese\s+a\s+que|y\s+eso\s+que|aun\s+cuando`, '', TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL_ES_CONCESSIVE, TRASH_REMNANT_AUX_ES_CONCESSIVE), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_NOT_PAST, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER, opener: TRASH_ES_OPENER, removalChain: trashEsRemovalOwnPredicate }
 const TRASH_CUT_ARMS = [
   withRemnant(trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en, TRASH_REMNANT_AUX.en),
   trashCutArm('sondern', 'aber|doch|jedoch', trashWords(String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`)),
@@ -927,8 +1019,6 @@ const TRASH_CUT_ARMS = [
   // CU-962: the es arm - its own negators as trigger and negator, the remnant reading only, its own removal set
   // CU-962 fold: and the particle-first head (f) and the relative class of its subject mask (g), es only
   { ...withRemnant(trashCutArm('pero|sino', String.raw`sin\s+embargo|no\s+obstante|en\s+cambio`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL.es, TRASH_REMNANT_AUX.es), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_ALL, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER },
-  // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C1: the es concessive cut words
-  TRASH_ES_CONCESSIVE_ARM,
 ]
 // CU-947: the clause's first sentence ends in its arm's remnant, the words before the remnant hold a Trash noun, and a removal verb
 // before the cut follows a negator of the arm's language (its trigger).
@@ -951,9 +1041,10 @@ function trashRemnantAsks(clause, before, arm) {
   return trashRemovalNegated(before, arm)
 }
 // CU-947: a removal verb before the cut follows a negator of the arm's language (its trigger). CU-962: an arm with a removal set of
-// its own (es) reads that set; every other arm reads TRASH_DELETE_VERB_ALL as before.
+// its own (es) reads that set; every other arm reads TRASH_DELETE_VERB_ALL as before. CU-985 fold (tables r1b-r1f, D-137 (13)): an arm
+// with a removalChain (the es concessive arm and C2 alone) also needs J there (trashEsRemovalOwnPredicate).
 function trashRemovalNegated(before, arm) {
-  return [...before.matchAll(arm.removal ?? TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
+  return [...before.matchAll(arm.removal ?? TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)) && (arm.removalChain === undefined || arm.removalChain(before, verb)))
 }
 // CU-962 fold (f): the first sentence opens with the arm's head remnant (TRASH_REMNANT_HEAD), and the rest opens a noun phrase (the
 // arm's noun opener), holds a Trash noun with no comma, semicolon or colon before it and no auxiliary, copula or reflexive 'se' of
@@ -985,11 +1076,44 @@ function trashArmAsks(text, arm, label = '') {
 // carries no negator of its own after it reads its rest as the CU-962 remnant, with `previous` - the description's immediately
 // preceding sentence - as the text before the cut: that sentence must hold an es negator before a removal of the arm's set (the T
 // variant, so a past or perfect removal lends nothing). The Trash noun, tail / head, aux and relative checks are trashRemnantAsks'.
+// CU-985 fold (tables r1b-r1f, D-137 (13)): K - any opener or none (trashEsRemnantClauseAsks), and J through the arm's removalChain.
 function trashOpenerRemnantAsks(text, previous, arm) {
-  const open = previous === '' ? null : arm.opener.exec(text)
-  if (open === null) return false
-  const clause = text.slice(open[0].length).replace(/^[\s,;:]+/u, '').trim()
-  return clause !== '' && !arm.negator.test(clause) && !cutClauseSharesNegation(clause, arm.negator) && trashRemnantAsks(clause, previous, arm)
+  return previous !== '' && trashEsRemnantClauseAsks(text, previous, arm)
+}
+// CU-985 fold (tables r1b-r1f, D-137 (13)) K: one clause after a C1 cut, or a C2 sentence, against `before`. The arm's opener class
+// (r1a) is stripped as before; then the words before the remnant's Trash noun up to and including their last comma are the opener
+// (with no comma, the words before the noun phrase's first word). A non-asserting opener piece (r1i), an opener with a predicate of
+// its own, or a comma opener holding a negator keeps the clause free; the rest is read as the CU-962 remnant, unnegated.
+function trashEsRemnantClauseAsks(clause, before, arm) {
+  const open = arm.opener.exec(clause)
+  let rest = (open === null ? clause : clause.slice(open[0].length)).replace(/^[\s,;:]+/u, '').trim()
+  const head = rest.split(/[.!?…](?=\s|$)/u)[0]
+  const tail = arm.remnant.exec(head)
+  const noun = tail === null ? null : TRASH_NOUN.exec(head.slice(0, tail.index))
+  if (noun !== null) {
+    const lead = head.slice(0, noun.index)
+    const comma = lead.search(/[,;:][^,;:]*$/u)
+    const start = TRASH_ES_NP_START.exec(lead.slice(comma + 1))
+    const opener = lead.slice(0, start === null ? lead.length : comma + 1 + start.index)
+    if (lead.split(/[,;:]/u).some((piece) => TRASH_ES_NON_ASSERTING.test(piece.trim()))) return false
+    if (TRASH_ES_OPENER_PREDICATE.test(opener.replace(/(?<!\p{L})(?:es\s+(?:más|decir)|esto\s+es)(?!\p{L})/giu, ' '))) return false
+    if (comma >= 0 && arm.negator.test(opener.replace(/(?<!\p{L})no\s+(?:obstante|bien)(?!\p{L})/giu, ' '))) return false
+    rest = rest.slice(comma + 1).trim()
+  }
+  return rest !== '' && !arm.negator.test(rest) && !cutClauseSharesNegation(rest, arm.negator) && trashRemnantAsks(rest, before, arm)
+}
+// CU-985 fold (tables r1b-r1f, D-137 (13)) K, C1: the concessive arm cuts at its connectives (after its trigger, not right after a
+// negator of its list) and at every ',' / ';' after its trigger; each clause runs to the sentence end, so a remnant asks only at the
+// clause end ('..., pero los de la papelera sí, pasados 30 días.' stays free).
+function trashEsConcessiveAsks(text, arm) {
+  const cuts = [...text.matchAll(arm.cut), ...text.matchAll(/[,;]/gu)].filter((cut) => {
+    const before = text.slice(0, cut.index)
+    return arm.trigger.test(before) && (/^[,;]/u.test(cut[0]) || !arm.rightAfter.test(before))
+  })
+  return cuts.some((cut) => {
+    const clause = text.slice(cut.index + cut[0].length).replace(/^[\s,;:]+/u, '').trim()
+    return clause !== '' && trashEsRemnantClauseAsks(clause, text.slice(0, cut.index), arm)
+  })
 }
 // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: the description's sentence right before `text`, split as the dialog rule
 // splits it; '' for its first sentence and for a text that is none of its sentences (the title). Never the title, never two back.
@@ -1541,7 +1665,9 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   // CU-935: then an exceptive or restrictive tail after a negated delete (exceptiveTailAsks, below trashClauseAsks; only adds asks).
   // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: then a sentence opening with an es arm cut word, against the previous
   // sentence of the description (taken here, passed to the es remnant path alone; the global sentence split is unchanged).
+  // CU-985 fold (tables r1b-r1f, D-137 (13)): the concessive arm reads its own cuts (K), still OR-ed after main's paths.
   return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label)) || exceptiveTailAsks(text)
+    || trashEsConcessiveAsks(text, TRASH_ES_CONCESSIVE_ARM)
     || trashOpenerRemnantAsks(text, previousSentence(text, description), TRASH_ES_CONCESSIVE_ARM)
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is

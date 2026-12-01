@@ -21,6 +21,10 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // has an asking row and a negated free twin (condition 5); hI1 (CU-975's K3) stays free (condition 4). K1 is the author's sentence
 // for the table's 'aunque sí' + Trash noun phrase control (the table names the form, not a sentence). r1a's '...' rows are filled
 // with the r1 sentence shape they abbreviate (F19-F23).
+// CU-985 fold (tables r1b-r1h and r1i, D-137 (13)): J - on C1 / C2 a removal lends only as the negated clause's own predicate, so
+// removals in subordinate clauses and adjuncts under a negated non-removal head go free (F26-F52); K - any asserting contrast or
+// concessive opener asks (A28-A43), a non-asserting one or a negated / non-Trash remnant stays free (F53-F62, F64, F65; F63 / F66
+// keep asking, r1i). A23 / A24 (gerund, enclitic infinitive) are residual checks, not built; F34 is the en control (Empty / Trash).
 // Each row runs on both routes: the es emptying button and Trash title, dialogDescription the phrase. Row ids are the tables'.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-985-'))
@@ -64,6 +68,36 @@ const ASK = [
   // Controls: they ask on main and keep asking.
   ['K1', 'Vaciar', 'Papelera', 'Tus fotos no serán suprimidas, aunque sí las de la papelera.'], // 'aunque sí' + a Trash noun phrase (the author's sentence)
   ['K2', 'Vaciar', 'Papelera', 'Tus fotos no fueron suprimidas, pero las de la papelera sí.'], // 'pero' + past, filed apart
+  // CU-985 fold, tables r1b-r1d: J keeps the removal that is the negated clause's own predicate (J2's finite-headed chains).
+  ['A17', 'Vaciar', 'Papelera', 'Tus fotos no podrán ser borradas, aunque las de la papelera sí.'], // finite modal + ser + participle
+  ['A18', 'Vaciar', 'Papelera', 'Tus álbumes nunca van a ser suprimidos. Pero los de la papelera sí.'], // C2, ir a + ser + participle
+  ['A19', 'Vaciar', 'Papelera', 'Tus fotos no serán nunca eliminadas, mientras que las de la papelera sí.'], // adverb inside the chain
+  ['A20', 'Vaciar', 'Papelera', 'Tus contactos no quedarán borrados, aunque los de la papelera sí.'], // quedar (r1c's wording)
+  ['A21', 'Vaciar', 'Papelera', 'Tus fotos no se podrán borrar, si bien las de la papelera sí.'], // finite modal + infinitive
+  ['A22', 'Vaciar', 'Papelera', 'Tus fotos no van a poder ser borradas, aunque las de la papelera sí.'], // non-finite modal in the chain
+  ['A25', 'Vaciar', 'Papelera', 'Tus notas no se borrarán cuando las abras, aunque las de la papelera sí.'], // subordinate clause after the removal
+  ['A26', 'Vaciar', 'Papelera', 'Ningún álbum de tu biblioteca será borrado, aunque los de la papelera sí.'], // determiner negator's noun phrase
+  ['A27', 'Vaciar', 'Papelera', 'Nada se borrará. Pero los elementos de la papelera sí.'], // pronoun negator, C2
+  // Tables r1e-r1h: K, any asserting contrast or concessive opener (C1 after ',' / ';' or an anywhere connective; C2 any opener).
+  ['A28', 'Vaciar', 'Papelera', 'Tus notas no serán borradas. Con todo, las de la papelera sí.'],
+  ['A29', 'Vaciar', 'Papelera', 'Tus fotos no serán suprimidas, mas las de la papelera sí.'],
+  ['A30', 'Vaciar', 'Papelera', 'Tus fotos no se borran; ahora bien, las de la papelera sí.'],
+  ['A31', 'Vaciar', 'Papelera', 'Tus archivos no serán eliminados, en tanto que los de la papelera sí.'],
+  ['A32', 'Vaciar', 'Papelera', 'Tus fotos no se suprimirán. De todos modos, las de la papelera sí.'],
+  ['A33', 'Vaciar', 'Papelera', 'Tus álbumes no serán borrados; así y todo, los de la papelera sí.'],
+  ['A34', 'Vaciar', 'Papelera', 'Tus notas no se eliminarán, y eso que las de la papelera sí.'],
+  ['A35', 'Vaciar', 'Papelera', 'Tus fotos no serán suprimidas. Al contrario, las de la papelera sí.'],
+  ['A36', 'Vaciar', 'Papelera', 'Tus contactos no se suprimirán. Aunque los de la papelera sí.'],
+  ['A37', 'Vaciar', 'Papelera', 'Tus fotos no se borrarán. En cualquier caso, las de la papelera sí.'],
+  ['A38', 'Vaciar', 'Papelera', 'Tus notas no serán eliminadas; por lo demás, las de la papelera sí.'],
+  ['A39', 'Vaciar', 'Papelera', 'Tus álbumes no se suprimirán. Sea como sea, los de la papelera sí.'],
+  ['A40', 'Vaciar', 'Papelera', 'Tus fotos no serán borradas; por su parte, las de la papelera sí.'],
+  ['A41', 'Vaciar', 'Papelera', 'Tus mensajes no serán suprimidos, aun cuando los de la papelera sí.'], // 'aun cuando' + bare 'sí' asserts
+  ['A42', 'Vaciar', 'Papelera', 'Tus notas no se borrarán. No obstante, las de la papelera sí.'], // a fixed connective's 'no' is no negator
+  ['A43', 'Vaciar', 'Papelera', 'Tus fotos no serán eliminadas; no obstante, las de la papelera sí.'],
+  // Table r1i: a main path asks these, so they keep asking - the non-asserting class decides only what K newly asks.
+  ['F63', 'Vaciar', 'Papelera', 'Tus fotos no se borrarán, a no ser que las de la papelera sí.'],
+  ['F66', 'Vaciar', 'Papelera', 'Tus fotos no se borrarán, como si las de la papelera sí.'],
 ]
 
 const FREE = [
@@ -96,6 +130,50 @@ const FREE = [
   ['F25', 'Vaciar', 'Papelera', 'Tus fotos no se suprimen. Pero tus contactos sí.'], // C3 + C2, no Trash noun
   // Condition 4: C3 lends a remnant only; a positive present stays as on main (CU-975's K3).
   ['hI1', 'Vaciar', 'Papelera', 'Los vídeos de la papelera se suprimen.'],
+  // CU-985 fold, table r1b: J - a removal in an adjunct, absolute or noun-modifying participle or infinitive under a negated
+  // non-removal head lends nothing (F34 the en control).
+  ['F26', 'Vaciar', 'Papelera', 'Tus fotos no se podrán recuperar una vez borradas, aunque las de la papelera sí.'],
+  ['F27', 'Vaciar', 'Papelera', 'Tus fotos no se podrán recuperar una vez borradas. Pero las de la papelera sí.'],
+  ['F28', 'Vaciar', 'Papelera', 'Tus álbumes no se podrán restaurar tras ser borrados, mientras que los de la papelera sí.'],
+  ['F29', 'Vaciar', 'Papelera', 'Tus contactos no se pueden abrir después de suprimidos. Sin embargo, los de la papelera sí.'],
+  ['F30', 'Vaciar', 'Papelera', 'Tus notas no aparecerán en la lista una vez suprimidas. No obstante, las de la papelera sí.'],
+  ['F31', 'Vaciar', 'Papelera', 'Tus archivos no se podrán abrir después de eliminar la copia, si bien los de la papelera sí.'],
+  ['F32', 'Vaciar', 'Papelera', 'Tus fotos no se verán, una vez destruidas, a pesar de que las de la papelera sí.'],
+  ['F33', 'Vaciar', 'Papelera', 'Ningún álbum borrado se podrá recuperar, pese a que los de la papelera sí.'],
+  ['F34', 'Empty', 'Trash', 'Your photos cannot be recovered once deleted, although those in the Trash can.'], // en control
+  // Tables r1c-r1d: a finite removal in a subordinate clause lends nothing either (the removal is not the first full verb).
+  ['F35', 'Vaciar', 'Papelera', 'Tus fotos no se podrán recuperar cuando estén borradas, aunque las de la papelera sí.'],
+  ['F36', 'Vaciar', 'Papelera', 'Tus fotos no se podrán recuperar cuando se borren. Pero las de la papelera sí.'],
+  ['F37', 'Vaciar', 'Papelera', 'Tus archivos no se podrán abrir si se eliminan, mientras que los de la papelera sí.'],
+  ['F38', 'Vaciar', 'Papelera', 'Tus álbumes no se podrán restaurar una vez que se borren, si bien los de la papelera sí.'],
+  ['F39', 'Vaciar', 'Papelera', 'Tus notas no se verán después de que se eliminen, a pesar de que las de la papelera sí.'],
+  ['F40', 'Vaciar', 'Papelera', 'Tus fotos no se podrán recuperar porque se eliminan. Pero las de la papelera sí.'],
+  ['F41', 'Vaciar', 'Papelera', 'Tus contactos no se podrán abrir al borrarlos, pese a que los de la papelera sí.'],
+  ['F42', 'Vaciar', 'Papelera', 'Tus fotos no se podrán recuperar cada vez que se borran, aunque las de la papelera sí.'],
+  ['F43', 'Vaciar', 'Papelera', 'Tus notas no se verán conforme se eliminan, mientras que las de la papelera sí.'],
+  ['F44', 'Vaciar', 'Papelera', 'Tus archivos no se guardarán por si se borran. Pero los de la papelera sí.'],
+  ['F45', 'Vaciar', 'Papelera', 'Tus álbumes no se mostrarán en tanto que se suprimen, si bien los de la papelera sí.'],
+  ['F46', 'Vaciar', 'Papelera', 'Tus contactos no se podrán abrir luego que se borran, a pesar de que los de la papelera sí.'],
+  ['F47', 'Vaciar', 'Papelera', 'No bien se borran tus fotos, desaparecen de la lista, aunque las de la papelera sí.'], // 'no bien' is no negator
+  // Table r1e: the J class with K's connectives, and the negated / non-Trash twins of K.
+  ['F48', 'Vaciar', 'Papelera', 'Tus fotos no se podrán restaurar tras ser eliminadas, aunque las de la papelera sí.'],
+  ['F49', 'Vaciar', 'Papelera', 'Tus notas no se podrán recuperar después de borradas, mientras que las de la papelera sí.'],
+  ['F50', 'Vaciar', 'Papelera', 'Tus fotos no se podrán recuperar una vez suprimidas. Sin embargo, las de la papelera sí.'],
+  ['F51', 'Vaciar', 'Papelera', 'Tus archivos no se podrán abrir una vez borrados; aun así, los de la papelera sí.'],
+  ['F52', 'Vaciar', 'Papelera', 'Tus fotos no se podrán recuperar una vez borradas, si bien las de la papelera sí.'],
+  ['F53', 'Vaciar', 'Papelera', 'Tus notas no serán borradas. Con todo, las de la papelera tampoco.'],
+  ['F54', 'Vaciar', 'Papelera', 'Tus fotos no serán suprimidas, mas las de la papelera no lo serán.'],
+  ['F55', 'Vaciar', 'Papelera', 'Tus archivos no serán eliminados, en tanto que tus contactos sí.'],
+  ['F56', 'Vaciar', 'Papelera', 'Tus fotos no se borran. De todos modos, tus contactos sí.'],
+  // Tables r1f-r1h: a plain-word marker with no remnant cuts nothing; a non-asserting opener keeps the remnant free.
+  ['F57', 'Vaciar', 'Papelera', 'Tus fotos no serán borradas, mas tarde podrás vaciar la papelera desde Ajustes.'],
+  ['F58', 'Vaciar', 'Papelera', 'Tus fotos no se borran, con todo su historial intacto.'],
+  ['F59', 'Vaciar', 'Papelera', 'Tus archivos no serán eliminados en tanto que copias de seguridad.'],
+  ['F60', 'Vaciar', 'Papelera', 'Tus fotos no se borrarán. Si quieres, las de la papelera sí.'],
+  ['F61', 'Vaciar', 'Papelera', 'Tus notas no serán eliminadas, a menos que las de la papelera sí.'],
+  ['F62', 'Vaciar', 'Papelera', 'Tus álbumes no se suprimirán, siempre que los de la papelera sí.'],
+  ['F64', 'Vaciar', 'Papelera', 'Tus notas no serán eliminadas, siempre y cuando las de la papelera sí.'],
+  ['F65', 'Vaciar', 'Papelera', 'Tus álbumes no se suprimirán para que los de la papelera sí.'],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-985 ${id}: asks delete on both routes`, () => asks(row))
