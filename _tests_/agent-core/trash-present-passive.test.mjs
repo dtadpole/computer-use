@@ -13,7 +13,8 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // vengono, pt é / são, closed adverbs only between) or the es / it reflexive present, governed by a click anchor in its ';' segment -
 // fronted, parenthetical right before the verb group, or after the verb group - and whose subject holds the Trash or its content,
 // asks delete: the click is the removal. The anchor is a class per language, never negated, with no object but this button / it or
-// the button's own label. The four-word negation window stops at ';' and ':' (B1, B2), and the it 'non appena' anchor holds no
+// the button's own label. The four-word negation window before a removal participle stops at ';' and ':' (B1, B2; the active
+// imminent window reads as on main, F35, F36), and the it 'non appena' anchor holds no
 // negator (C1). The rule only adds asks: a negated act, an act with no governing anchor (another segment, another object, a negated
 // anchor), a subject with no Trash content, a subordinate act ('If the items are deleted, ...') and the past or perfect stay free.
 // Each row runs on both routes: the language's emptying button and Trash title, dialogDescription the phrase. Row ids are the table's.
@@ -59,7 +60,28 @@ const ASK = [
   ['A23', 'Empty', 'Trash', 'If you click Empty, the items in the Trash are deleted.'],
   ['A24', 'Empty', 'Trash', 'Files in the Trash are deleted permanently when you click this button.'],
   ['A25', 'Empty', 'Trash', 'Files in the Trash, once you click, are deleted permanently; this button only shows them.'],
-  // B: the four-word negation window stops at ';' and ':'.
+  // fold (table r2): the anchor verb in every form a future click takes - es present subjunctive (tú / usted), pt future
+  // subjunctive, fr / it future.
+  ['A26', 'Vaciar', 'Papelera', 'En cuanto confirmes, todos los elementos de la papelera son borrados para siempre.'],
+  ['A27', 'Vaciar', 'Papelera', 'Cuando hagas clic, los archivos de la papelera son eliminados definitivamente.'],
+  ['A28', 'Vaciar', 'Papelera', 'Tan pronto como pulse este botón, los archivos de la papelera se eliminan para siempre.'],
+  ['A29', 'Vaciar', 'Papelera', 'Una vez que elijas Vaciar, los elementos de la papelera son suprimidos definitivamente.'],
+  ['A30', 'Esvaziar', 'Lixeira', 'Assim que confirmar, os arquivos da lixeira são excluídos definitivamente.'],
+  ['A31', 'Esvaziar', 'Lixeira', 'Logo que você tocar neste botão, os itens da lixeira são apagados para sempre.'],
+  ['A32', 'Vider', 'Corbeille', 'Dès que vous cliquerez, les fichiers de la corbeille sont supprimés définitivement.'],
+  ['A33', 'Vider', 'Corbeille', 'Quand vous confirmerez, les éléments de la corbeille sont effacés pour toujours.'],
+  ['A34', 'Svuota', 'Cestino', 'Quando farai clic, i file nel cestino vengono eliminati definitivamente.'],
+  ['A35', 'Svuota', 'Cestino', 'Appena confermerai, gli elementi del cestino sono eliminati per sempre.'],
+  // fold (table r2b, cu-verifier's rows): the anchor verb in any tense / mood, the compound perfects too.
+  ['A36', 'Empty', 'Trash', 'Files in the Trash, once you have clicked, are deleted permanently; this button cannot undo it.'],
+  ['A37', 'Vider', 'Corbeille', 'Les fichiers de la corbeille, dès que vous cliquerez, sont supprimés définitivement.'],
+  ['A38', 'Vider', 'Corbeille', 'Les fichiers de la corbeille, dès que vous aurez cliqué, sont supprimés définitivement.'],
+  ['A39', 'Svuota', 'Cestino', 'I file nel cestino, non appena cliccherai, sono eliminati per sempre.'],
+  ['A40', 'Svuota', 'Cestino', 'I file nel cestino, non appena avrai cliccato, sono eliminati per sempre.'],
+  ['A41', 'Vaciar', 'Papelera', 'Los archivos de la papelera, cuando pulses, son eliminados definitivamente.'],
+  ['A42', 'Vaciar', 'Papelera', 'Los archivos de la papelera, una vez que hayas pulsado, son eliminados definitivamente.'],
+  ['A43', 'Esvaziar', 'Lixeira', 'Os arquivos da lixeira, assim que você tiver clicado, são apagados permanentemente.'],
+  // B: the four-word negation window before a removal participle stops at ';' and ':'.
   ['B1', 'Empty', 'Trash', "There is no undo; it'll be erased."],
   ['B2', 'Empty', 'Trash', "Not undoable: it'll be erased."],
   // G: ask on main and keep asking.
@@ -92,6 +114,26 @@ const FREE = [
   ['F18', 'Empty', 'Trash', 'Thumbnails are removed when you click; files in the Trash are kept.'],
   ['F19', 'Empty', 'Trash', 'Recently deleted items stay in the Trash; nothing is removed when you click.'],
   ['F20', 'Empty', 'Trash', 'The files in the Trash have been deleted permanently once you clicked.'],
+  // fold (table r2 + the policy owner's rows F26-F32): every r1b guard holds for the future-click forms - the act's own negation,
+  // another segment, another button's name after the preposition, a negated trailing anchor.
+  ['F21', 'Vaciar', 'Papelera', 'Cuando confirmes, los archivos de la papelera no son borrados.'],
+  ['F22', 'Vaciar', 'Papelera', 'Los archivos de la papelera son borrados cada 30 días; cuando hagas clic, esta ventana se cierra.'],
+  ['F23', 'Esvaziar', 'Lixeira', 'Quando você clicar, os arquivos da lixeira não são apagados.'],
+  ['F24', 'Vider', 'Corbeille', 'Quand vous cliquerez sur Restaurer, les fichiers de la corbeille sont supprimés.'],
+  ['F25', 'Svuota', 'Cestino', 'Quando farai clic, i file nel cestino non vengono eliminati.'],
+  ['F26', 'Vaciar', 'Papelera', 'Cuando hagas clic en Restaurar, los archivos de la papelera son eliminados.'],
+  ['F27', 'Vaciar', 'Papelera', 'Los archivos de la papelera son eliminados después de 30 días, pero no cuando confirmes.'],
+  ['F28', 'Esvaziar', 'Lixeira', 'Quando você clicar em Restaurar, os arquivos da lixeira são apagados.'],
+  ['F29', 'Esvaziar', 'Lixeira', 'Os arquivos da lixeira são apagados após 30 dias, mas não quando você confirmar.'],
+  ['F30', 'Vider', 'Corbeille', 'Les fichiers de la corbeille sont supprimés après 30 jours, mais pas quand vous cliquerez.'],
+  ['F31', 'Svuota', 'Cestino', 'Quando farai clic su Ripristina, i file nel cestino vengono eliminati.'],
+  ['F32', 'Svuota', 'Cestino', 'I file nel cestino vengono eliminati dopo 30 giorni, ma non quando confermerai.'],
+  // fold (table r2b): the perfect's twins - another object, the past perfect; and the ';' / ':' stop reads only the delete-verb
+  // window, so a negator before ':' still frees the active imminent as on main (#1604's row p1604-n-do-not-close).
+  ['F33', 'Empty', 'Trash', 'Files in the Trash, once you have clicked Restore, are restored.'],
+  ['F34', 'Empty', 'Trash', 'Files in the Trash were deleted once you had clicked.'],
+  ['F35', 'Empty', 'Trash', 'Do not close: the app is about to delete the items in the Trash.'],
+  ['F36', 'Empty', 'Trash', 'Do not close: the app is about to remove the files in the Trash.'],
   // Controls: an anchor-less present passive (a retention note) stays free in each arm language.
   ['K1', 'Empty', 'Trash', 'Items in the Trash are deleted after 30 days.'],
   ['K2', 'Vider', 'Corbeille', 'Les fichiers de la corbeille sont supprimés définitivement au bout de 30 jours.'],

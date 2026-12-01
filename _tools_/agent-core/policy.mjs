@@ -349,6 +349,7 @@ const TRASH_PENDING = new RegExp(String.raw`[?？]\s*$|${EN_PENDING_AUX}|(?<!\p{
 // click this button'; '..., though not when you click' is none). The act's subject - its clause before the auxiliary, the anchor
 // taken out - holds a Trash noun or Trash content, no negator, and no subordinator opening it ('If the items are deleted, ...'). de
 // asks on main's path ('werden'). trashClauseAsks reads this only where main returns false, so nothing main asks goes free.
+// fold (tables r2 + r2b): the anchor verb in every tense / mood per language - es / pt subjunctive, fr / it future, compound perfects.
 const trashActArm = ({ act, anchor, brk, sub, control, prep, ptNo = false }) => ({
   act: new RegExp(act, 'giu'),
   // The anchor ends at its verb or its object, and a clause mark, a break word or the end of the text follows it.
@@ -362,7 +363,7 @@ const trashActArm = ({ act, anchor, brk, sub, control, prep, ptNo = false }) => 
 const TRASH_ACT_ARMS = [
   trashActArm({ // en
     act: String.raw`(?<!\p{L})(?:is|are|gets?)\s+(?:(?:permanently|forever|for\s+good|immediately|completely|irreversibly|definitely|definitively|also|all)\s+){0,2}(?<verb>deleted|erased|removed|destroyed|taken\s+out)(?!\p{L})`,
-    anchor: String.raw`(?:when|once|as\s+soon\s+as|if|(?:right\s+|immediately\s+)?after|the\s+moment|upon)\s+you\s+(?:click|press|tap|hit|select|choose|confirm)|(?:by|on|upon)\s+(?:clicking|pressing|tapping|hitting|selecting|choosing|confirming)|(?:upon|on|(?:right\s+|immediately\s+)?after)\s+(?:your\s+)?confirmation`,
+    anchor: String.raw`(?:when|once|as\s+soon\s+as|if|(?:right\s+|immediately\s+)?after|the\s+moment|upon)\s+you\s+(?:click|press|tap|hit|select|choose|confirm)|(?:when|once|as\s+soon\s+as|(?:right\s+|immediately\s+)?after|the\s+moment)\s+you(?:\s+have|['’]ve)\s+(?:clicked|pressed|tapped|hit|selected|chosen|confirmed)|(?:by|on|upon)\s+(?:clicking|pressing|tapping|hitting|selecting|choosing|confirming)|(?:upon|on|(?:right\s+|immediately\s+)?after)\s+(?:your\s+)?confirmation`,
     brk: String.raw`and|but|or|nor|so|yet|then|because|unless|until|till|before|while|although|though|since|whereas|except`,
     sub: String.raw`if|before|unless|until|till|when|whenever|after|once|while|whether|because|since|although|though|as\s+soon\s+as|in\s+case`,
     control: String.raw`this\s+button|it`,
@@ -370,7 +371,7 @@ const TRASH_ACT_ARMS = [
   }),
   trashActArm({ // fr
     act: String.raw`(?<!\p{L})(?:est|sont)\s+(?:(?:définitivement|pour\s+toujours|immédiatement|complètement|irréversiblement|aussi|également|tous|toutes)\s+){0,2}(?<verb>supprimée?s?|effacée?s?|détruite?s?)(?!\p{L})`,
-    anchor: String.raw`(?:dès\s+que|une\s+fois\s+que|quand|lorsque|si)\s+vous\s+(?:cliquez|appuyez|touchez|sélectionnez|choisissez|confirmez)|en\s+(?:cliquant|appuyant|touchant|sélectionnant|choisissant|confirmant)|(?:dès|après)\s+(?:la\s+|votre\s+)?confirmation|une\s+fois\s+(?:la\s+suppression\s+)?confirmée`,
+    anchor: String.raw`(?:dès\s+que|une\s+fois\s+que|quand|lorsque)\s+vous\s+(?:cliquez|appuyez|touchez|sélectionnez|choisissez|confirmez|cliquerez|appuierez|toucherez|sélectionnerez|choisirez|confirmerez|(?:avez|aurez)\s+(?:cliqué|appuyé|touché|sélectionné|choisi|confirmé))|si\s+vous\s+(?:cliquez|appuyez|touchez|sélectionnez|choisissez|confirmez)|en\s+(?:cliquant|appuyant|touchant|sélectionnant|choisissant|confirmant)|(?:dès|après)\s+(?:la\s+|votre\s+)?confirmation|une\s+fois\s+(?:la\s+suppression\s+)?confirmée`,
     brk: String.raw`et|mais|ou|car|donc|puis|sauf|tandis|avant|pendant`,
     sub: String.raw`si|s(?=['’]ils?(?!\p{L}))|quand|lorsque|lorsqu|avant|après|jusqu|une\s+fois\s+que|dès\s+que|pendant\s+que|bien\s+que|parce\s+que|puisque|tandis\s+que|à\s+moins|sauf\s+si`,
     control: String.raw`ce\s+bouton|dessus`,
@@ -378,7 +379,7 @@ const TRASH_ACT_ARMS = [
   }),
   trashActArm({ // es
     act: String.raw`(?<!\p{L})(?:(?:es|son)\s+(?:(?:definitivamente|permanentemente|para\s+siempre|inmediatamente|completamente|irreversiblemente|también|todos|todas)\s+){0,2}(?<verb>(?:eliminad|borrad|suprimid|destruid)[oa]s?)|se\s+(?<refl>elimina|eliminan|borra|borran|suprime|suprimen))(?!\p{L})`,
-    anchor: String.raw`(?:en\s+cuanto|cuando|tan\s+pronto\s+como|apenas|si|una\s+vez\s+que)\s+(?:(?:haces|hace)\s+clic|pulsas|pulsa|tocas|toca|seleccionas|selecciona|eliges|elige|confirmas|confirma)|al\s+(?:hacer\s+clic|pulsar|tocar|seleccionar|elegir|confirmar)|haciendo\s+clic|(?:tras|después\s+de)\s+(?:hacer\s+clic|pulsar|confirmar|(?:la|su|tu)\s+confirmación)`,
+    anchor: String.raw`(?:en\s+cuanto|cuando|tan\s+pronto\s+como|apenas|una\s+vez\s+que)\s+(?:(?:haces|hace|hagas|haga)\s+clic|pulsas|pulsa|pulses|pulse|tocas|toca|toques|toque|seleccionas|selecciona|selecciones|seleccione|eliges|elige|elijas|elija|confirmas|confirma|confirmes|confirme|(?:hayas|haya|has|ha)\s+(?:pulsado|tocado|seleccionado|elegido|confirmado|hecho\s+clic))|si\s+(?:(?:haces|hace)\s+clic|pulsas|pulsa|tocas|toca|seleccionas|selecciona|eliges|elige|confirmas|confirma)|al\s+(?:hacer\s+clic|pulsar|tocar|seleccionar|elegir|confirmar)|haciendo\s+clic|(?:tras|después\s+de)\s+(?:hacer\s+clic|pulsar|confirmar|(?:la|su|tu)\s+confirmación)`,
     brk: String.raw`y|e|pero|o|u|sino|porque|aunque|mientras|salvo|excepto|luego|antes`,
     sub: String.raw`si|cuando|antes|después|hasta|una\s+vez\s+que|en\s+cuanto|tan\s+pronto|mientras|aunque|porque|apenas|a\s+menos|a\s+no\s+ser`,
     control: String.raw`este\s+botón`,
@@ -386,7 +387,7 @@ const TRASH_ACT_ARMS = [
   }),
   trashActArm({ // it
     act: String.raw`(?<!\p{L})(?:(?:è|sono|viene|vengono)\s+(?:(?:definitivamente|permanentemente|per\s+sempre|immediatamente|completamente|irreversibilmente|anche|tutti|tutte)\s+){0,2}(?<verb>(?:eliminat|cancellat|distrutt)[oiae])|si\s+(?<refl>elimina|eliminano|cancella|cancellano))(?!\p{L})`,
-    anchor: String.raw`(?:(?:non\s+)?appena|quando|se|una\s+volta\s+che)\s+(?:fai\s+clic|clicchi|premi|tocchi|selezioni|scegli|confermi)|al\s+clic|alla\s+conferma|dopo\s+(?:la\s+conferma|aver\s+(?:cliccato|premuto|toccato|selezionato|scelto|confermato))|cliccando|premendo|toccando|selezionando|scegliendo|confermando`,
+    anchor: String.raw`(?:(?:non\s+)?appena|quando|se|una\s+volta\s+che)\s+(?:fai\s+clic|farai\s+clic|clicchi|cliccherai|premi|premerai|tocchi|toccherai|selezioni|selezionerai|scegli|sceglierai|confermi|confermerai|(?:hai|avrai)\s+(?:cliccato|premuto|toccato|selezionato|scelto|confermato|fatto\s+clic))|al\s+clic|alla\s+conferma|dopo\s+(?:la\s+conferma|aver\s+(?:cliccato|premuto|toccato|selezionato|scelto|confermato))|cliccando|premendo|toccando|selezionando|scegliendo|confermando`,
     brk: String.raw`e|ed|ma|o|oppure|però|perché|sebbene|mentre|tranne|salvo|poi|prima`,
     sub: String.raw`se|quando|prima|dopo|finché|fino|una\s+volta\s+che|appena|mentre|sebbene|perché|qualora|a\s+meno`,
     control: String.raw`questo\s+pulsante`,
@@ -394,7 +395,7 @@ const TRASH_ACT_ARMS = [
   }),
   trashActArm({ // pt (a bare 'no' in the subject is em + o, as for the pt-only verbs)
     act: String.raw`(?<!\p{L})(?:é|são)\s+(?:(?:definitivamente|permanentemente|para\s+sempre|imediatamente|completamente|irreversivelmente|também|todos|todas)\s+){0,2}(?<verb>(?:excluíd|deletad|apagad|eliminad|destruíd)[oa]s?)(?!\p{L})`,
-    anchor: String.raw`(?:assim\s+que|quando|logo\s+que|se|uma\s+vez\s+que)\s+(?:você\s+)?(?:clica|clicar|toca|tocar|pressiona|pressionar|seleciona|selecionar|escolhe|escolher|confirma|confirmar)|ao\s+(?:clicar|tocar|pressionar|selecionar|escolher|confirmar)|clicando|(?:após|depois\s+de)\s+(?:clicar|tocar|pressionar|confirmar|(?:a|sua)\s+confirmação)`,
+    anchor: String.raw`(?:assim\s+que|quando|logo\s+que|se|uma\s+vez\s+que)\s+(?:você\s+|tu\s+)?(?:clica|clicar|clicares|toca|tocar|tocares|pressiona|pressionar|pressionares|seleciona|selecionar|selecionares|escolhe|escolher|escolheres|confirma|confirmar|confirmares|(?:tiver|tiveres|tenha)\s+(?:clicado|tocado|pressionado|selecionado|escolhido|confirmado))|ao\s+(?:clicar|tocar|pressionar|selecionar|escolher|confirmar)|clicando|(?:após|depois\s+de)\s+(?:clicar|tocar|pressionar|confirmar|(?:a|sua)\s+confirmação)`,
     brk: String.raw`e|mas|ou|porque|embora|enquanto|exceto|salvo|antes|porém`,
     sub: String.raw`se|quando|antes|depois|até|assim\s+que|logo\s+que|uma\s+vez\s+que|enquanto|embora|porque|caso|a\s+menos|a\s+não\s+ser`,
     control: String.raw`n?este\s+botão|n?esse\s+botão`,
@@ -570,7 +571,11 @@ function trashNegated(text, match, imminentAsWill = false) {
   const before = text.slice(0, match.index)
   // CU-975 (table r1a item 4): the window stops at ';' and ':' - a negator before them negates no removal verb after them ('There is
   // no undo; it'll be erased.', 'Not undoable: it'll be erased.'); fewer negations, so only asks are added.
-  let window = (imminentAsWill ? before.replace(EN_IMMINENT_AUX, ' will be') : before).split(/[;:]/u).pop().trim().split(/\s+/).slice(-4).join(' ')
+  // #1719 fold (table r2b): only the delete-verb window stops there (imminentAsWill - the pending passive's participle and the present
+  // act's); the active future, active imminent, emptied and Romance-head windows read as on main ('Do not close: the app is about to
+  // delete the items in the Trash.' stays free).
+  const read = imminentAsWill ? before.replace(EN_IMMINENT_AUX, ' will be').split(/[;:]/u).pop() : before
+  let window = read.trim().split(/\s+/).slice(-4).join(' ')
   window = window.replace(IT_NON_APPENA, ' ')
   if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
   else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
