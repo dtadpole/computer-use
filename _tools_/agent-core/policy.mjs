@@ -1201,7 +1201,7 @@ const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|n
 // relative (CU-959): word the relative words, pronoun the negative pronoun heads, participle the first word of a reduced relative,
 // contact (en) the subject pronouns of a contact clause, not (en) the idioms that head no subject, brk brk without the relative words,
 // say the verbs of saying / thinking / knowing after which a relative word opens a complement clause.
-const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
+const preventionSpec = ({ head = null, idiom = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
   const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
   const nounPhrase = String.raw`(?:\s+(?:${determiner})(?!\p{L})(?:\s+${word}){1,4})?`
   // Rule E: bounded counts and whole words only (each word ends before a letter, hyphen or apostrophe), so it backtracks little
@@ -1237,11 +1237,13 @@ const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, obje
   // Rule L: a list item is up to four words, none a break word (so no coordinator), negator or deletion verb
   const listWord = String.raw`(?!(?:${lists.brk.source})|(?:${lists.neg.source})|(?:${lists.deletion.source}))[^\s,;:.!?–—]+`
   const listItem = String.raw`${listWord}(?:\s+${listWord}){0,3}`
+  // CU-976 Rule D2: lead and relLead may skip an idiom (en) before a negative pronoun - the clause also reads as without it
+  const skip = idiom === null ? '' : String.raw`(?:${idiom}\s+)?`
   return {
     ...lists,
-    lead: new RegExp(String.raw`^\s*(?:${head === null ? '' : String.raw`(?:${head}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L}))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
+    lead: new RegExp(String.raw`^\s*${skip}(?:${head === null ? '' : String.raw`(?:${head}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L}))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
     // CU-959: the second lead - the negated subject, its clause slot, then (fr) ne and the frames as in lead - on the text cut by relBrk
-    relLead: new RegExp(String.raw`^\s*${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
+    relLead: new RegExp(String.raw`^\s*${skip}${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
     relBrk: relative.brk,
     verb: new RegExp(String.raw`(?<!\p{L})(?:${verb})(?!\p{L})`, 'giu'),
     contrast: new RegExp(String.raw`^(?:\s+(?:${object}))*${nounPhrase}(?:\s+(?:${object}))*\s*[,;:]?\s*(?:${contrast})(?!\p{L})\s*[,;:]?\s*`, 'iu'),
@@ -1375,6 +1377,13 @@ const PREVENTION_FR = preventionSpec({
 // Rule E (fold part 2): the en determiners, shared by the noun-phrase object, the subject's stop words and the K29 guard - a 'no'
 // whose first word a determiner follows heads no subject ('No doubt the app can prevent ...', K29).
 const PREVENTION_EN_DETERMINER = 'the|a|an|this|that|these|those|its|their|your|our|my|his|her|any|every|all'
+// CU-976 (table r2, cu-researcher TABLE OK 18:49Z 1 Dec): the 'no' of the idiom no doubt / wonder / question / matter / surprise is
+// no negator. Rule D (frees only): it heads no subject when the idiom, a subject pronoun ('re / 's allowed) and frame words alone
+// reach the prevention verb ('No doubt you can prevent ...' is free). Rule D2 (asks only): before a negative pronoun the idiom may
+// be skipped, so the clause also reads as it does without it ('No doubt nothing you do can prevent ...' asks, as 'Nothing ...' does).
+const PREVENTION_EN_FRAME = String.raw`will|would|shall|can|could|may|might|be|is|are|am|going\s+to|able\s+to|manages?\s+to`
+const PREVENTION_EN_PRONOUN = 'i|you|we|they|he|she|it'
+const PREVENTION_EN_IDIOM_WORD = 'doubt|wonder|question|matter|surprise'
 // Rule L (fold part 2): the en object before from + V-ing may be an N-item list (items of up to four words joined by commas,
 // ended by and / or, an Oxford comma allowed); no list word is a modal or auxiliary, so a comma before a clause still cuts.
 const PREVENTION_EN_OBJECT_WORD = String.raw`(?!(?:from|being|getting|not|never|no)(?!\p{L}))[^\s,;:.!?]+`
@@ -1383,13 +1392,14 @@ const PREVENTION_EN_ITEM_WORD = String.raw`(?!(?:and|or)(?!\p{L}))${PREVENTION_E
 const PREVENTION_EN_ITEM = String.raw`${PREVENTION_EN_ITEM_WORD}(?:\s+${PREVENTION_EN_ITEM_WORD}){0,3}`
 const PREVENTION_EN_LIST = String.raw`${PREVENTION_EN_ITEM}(?:,\s+${PREVENTION_EN_ITEM}){0,8},?\s+(?:and|or)\s+(?:${PREVENTION_EN_LIST_WORD}\s+){1,8}?`
 const PREVENTION_EN = preventionSpec({
-  head: String.raw`(?:nobody|nothing|no\s+one|(?:none|neither)(?:\s+of\s+(?:them|us|(?:the|these|those|its|their|your|our|my|his|her)\s+\p{L}+))?|not\s+one|not\s+a\s+single(?:\s+\p{L}+){1,3}|no(?!\s+\p{L}+\s+(?:${PREVENTION_EN_DETERMINER})(?!\p{L}))(?:\s+\p{L}+){1,3})(?:['’](?:s|ll|re))?`,
+  head: String.raw`(?:nobody|nothing|no\s+one|(?:none|neither)(?:\s+of\s+(?:them|us|(?:the|these|those|its|their|your|our|my|his|her)\s+\p{L}+))?|not\s+one|not\s+a\s+single(?:\s+\p{L}+){1,3}|no(?!\s+\p{L}+\s+(?:${PREVENTION_EN_DETERMINER})(?!\p{L}))(?!\s+(?:${PREVENTION_EN_IDIOM_WORD})\s+(?:${PREVENTION_EN_PRONOUN})(?:['’](?:re|s))?(?:\s+(?:${PREVENTION_EN_FRAME})(?!\p{L}))*\s*$)(?:\s+\p{L}+){1,3})(?:['’](?:s|ll|re))?`,
   negator: String.raw`(?:will|would|shall|can|could|may|might|is|are|am|do|does)\s+(?:not|never)|cannot|(?:won|wouldn|shan|can|couldn|isn|aren|don|doesn)['’]t|never`,
-  frame: String.raw`will|would|shall|can|could|may|might|be|is|are|am|going\s+to|able\s+to|manages?\s+to`,
+  frame: PREVENTION_EN_FRAME,
   verb: String.raw`prevent(?:s|ing)?|stop(?:s|ping)?|keep(?:s|ing)?|avoid(?:s|ing)?|block(?:s|ing)?|bar(?:s|ring)?|hinder(?:s|ing)?|halt(?:s|ing)?|obstruct(?:s|ing)?|hold(?:s|ing)?(?:\s+back)?|interrupt(?:s|ing)?|suspend(?:s|ing)?`,
   object: 'it|this|that|them',
   determiner: PREVENTION_EN_DETERMINER,
-  subject: { det: String.raw`no|not\s+a\s+single`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: 'i|you|we|they|he|she|it' },
+  subject: { det: String.raw`no|not\s+a\s+single`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: PREVENTION_EN_PRONOUN },
+  idiom: String.raw`no\s+(?:${PREVENTION_EN_IDIOM_WORD})(?=\s+(?:nothing|nobody|no\s+one|none|neither)(?!\p{L}))`, // CU-976 Rule D2
   relative: {
     word: 'that|which|who|whom|whose|where',
     prep: 'on|in|from|of|with|at|to|for|by|through|about',
