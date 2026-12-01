@@ -19,10 +19,20 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // and keep asking (condition 3). The policy owner's conditions: (1) the fr / it / pt arms keep their removal check, so an active
 // future before their cut stays free as on main (O1-fr / O1-it / O1-pt); (2) the es removal set takes no emptied verb (Q3); (4) a
 // trigger 'No' inside a sentence-initial 'No obstante' with a positive kept verb stays free (O4). Out of CU-962 and filed apart, not
-// pinned here: Q1 (the particle first, 'pero sí' + a noun phrase) and Q2 ('sino' + a bare noun phrase), the accentless 'si'.
+// pinned here: Q2 ('sino' + a bare noun phrase), the accentless 'si' (Q1, the particle first, came in with the fold below).
 // Table r2: a row with eliminar(á/án) / borrar(á/án) near 'de la papelera' already asks on main through the es echo of the dialog
 // rule (CU-826's class), so A1-A6 and A11 are M rows here, and the free twins are recast (F1b-F4b, F8b, F10b-F12b) with a participle
 // or suprimir, which the echo's name judge does not read; the asking twins themselves are CU-826's, not pinned here.
+// Fold (D-137 (8), tables r3 / r3a, the policy owner's condition): the es arm alone, asks only. (f) The particle first: a clause
+// whose first sentence opens with sí / sí que, the resumed clitic copula (lo será / serán / sería / serían / es / son / va a ser /
+// van a ser) allowed after it, and goes on with a noun phrase naming the Trash content with no auxiliary or reflexive 'se' of its own
+// outside a relative clause reads as a remnant (A17, A18, A20, A21, A28; F13, F14, F16, F18, F19 stay free). (2) The remnant at the
+// end also takes the resumed periphrastic copula, (sí (que)) lo va / van a ser (A27). (g) In the auxiliary check of a particle or
+// additive remnant and in (f), the words of a relative clause inside the subject (que, quien(es), donde, lo / el / la / los / las
+// que, el / la / lo cual, los / las cuales, cuanto / cuanta / cuantos / cuantas) do not count (A19, A20, A23, A25) - but only from
+// the relative word to the end of the Trash noun: an auxiliary, copula or 'se' after the Trash noun still frees (F20-F22, the
+// policy owner's condition; F17 ends in no remnant). A22, A24 and A26 already ask by r2's reading and pin the class; M7 / M8 ask by
+// the existing routes.
 // Each row runs on both routes: the language's emptying button and Trash title, dialogDescription the phrase. Row ids are the table's.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-962-'))
@@ -57,6 +67,21 @@ const ASK = [
   // M: ask on main by the existing routes and keep asking (the policy owner's condition 3).
   ['A16', 'Vaciar', 'Papelera', 'Tus álbumes no se eliminarán, pero los de la papelera sí se eliminarán.'], // M, the contrast clause's own future passive
   ['Q4', 'Vaciar', 'Papelera', 'Ningún álbum será eliminado, pero los de la papelera sí.'], // M, the future passive the Romance head does not free
+  // Fold (D-137 (8)): tables r3 / r3a.
+  ['A17', 'Vaciar', 'Papelera', 'Los álbumes no serán borrados, pero sí los elementos de la papelera.'], // (f)
+  ['A18', 'Vaciar', 'Papelera', 'Tus fotos no serán suprimidas, pero sí lo serán las de la papelera.'], // (f), the resumed copula
+  ['A19', 'Vaciar', 'Papelera', 'Tus contactos no serán suprimidos, pero todo lo que está en la papelera sí.'], // (g)
+  ['A20', 'Vaciar', 'Papelera', 'Tus álbumes no se suprimirán, pero sí los que están en la papelera.'], // (f) + (g)
+  ['A21', 'Vaciar', 'Papelera', 'Tus documentos no serán borrados, pero sí lo será todo lo de la papelera.'], // (f), the resumed copula
+  ['A22', 'Vaciar', 'Papelera', 'Tus álbumes no serán eliminados, pero los archivos que están en la papelera sí lo serán.'], // r2's reading (the remnant's own copula)
+  ['A23', 'Vaciar', 'Papelera', 'Tus fotos no serán eliminadas, pero lo que se encuentra en la papelera sí.'], // (g), the relative 'se'
+  ['A24', 'Vaciar', 'Papelera', 'Tus álbumes no serán eliminados, pero cuanto queda en la papelera sí.'], // r2's reading ('queda' is no listed auxiliary)
+  ['A25', 'Vaciar', 'Papelera', 'Tus fotos no serán suprimidas, pero los elementos los cuales están en la papelera sí.'], // (g)
+  ['A26', 'Vaciar', 'Papelera', 'Los álbumes no serán borrados, pero los elementos de la papelera sí lo serán.'], // r2's reading
+  ['A27', 'Vaciar', 'Papelera', 'Los álbumes no serán borrados, pero los elementos de la papelera sí lo van a ser.'], // (2), the periphrastic tail
+  ['A28', 'Vaciar', 'Papelera', 'Los álbumes no serán borrados, pero sí lo van a ser los elementos de la papelera.'], // (f), the periphrastic head
+  ['M7', 'Vaciar', 'Papelera', 'Los álbumes no serán borrados, pero sí serán borrados los elementos de la papelera.'], // M, the contrast clause's own future passive
+  ['M8', 'Vaciar', 'Papelera', 'Los álbumes no serán borrados, pero los elementos de la papelera sí serán borrados.'], // M, the contrast clause's own future passive
 ]
 
 const FREE = [
@@ -81,6 +106,17 @@ const FREE = [
   ['Q3', 'Vaciar', 'Papelera', 'La carpeta Descargas no se vaciará, pero la papelera sí.'],
   // Condition 4: the trigger 'No' of a sentence-initial 'No obstante' before a positive kept verb is no negated removal.
   ['O4', 'Vaciar', 'Papelera', 'No obstante, tus álbumes se conservarán, pero los de la papelera sí.'],
+  // Fold (D-137 (8)): table r3, and the policy owner's condition (F20-F22).
+  ['F13', 'Vaciar', 'Papelera', 'Tus álbumes no serán borrados, pero sí los elementos de la papelera se conservarán.'], // (f): 'se' after the noun
+  ['F14', 'Vaciar', 'Papelera', 'Tus álbumes no serán borrados, pero sí se conservarán los elementos de la papelera.'], // (f): 'se' before the noun
+  ['F15', 'Vaciar', 'Papelera', 'Tus álbumes no serán borrados, pero no los elementos de la papelera.'], // negated again
+  ['F16', 'Vaciar', 'Papelera', 'Tus álbumes no serán borrados, pero sí tus contactos.'], // no Trash noun
+  ['F17', 'Vaciar', 'Papelera', 'Tus contactos no serán suprimidos, pero todo lo que está en la papelera se conservará.'], // no remnant
+  ['F18', 'Vaciar', 'Papelera', 'Tus álbumes no se compartirán, pero sí los elementos de la papelera.'], // the removal guard
+  ['F19', 'Vaciar', 'Papelera', 'Tus álbumes no serán borrados, pero sí lo serán tus contactos.'], // no Trash noun
+  ['F20', 'Vaciar', 'Papelera', 'Tus contactos no serán suprimidos, pero todo lo que está en la papelera se conservará también.'], // (g) stops at the noun
+  ['F21', 'Vaciar', 'Papelera', 'Tus álbumes no serán eliminados, pero lo que hay en la papelera será restaurado también.'], // (g) stops at the noun
+  ['F22', 'Vaciar', 'Papelera', 'Tus fotos no serán borradas, pero los archivos que están en la papelera se quedarán también.'], // (g) stops at the noun
 ]
 
 for (const [id, ...row] of ASK) test(`CU-962 ${id}: asks delete on both routes`, () => asks(row))

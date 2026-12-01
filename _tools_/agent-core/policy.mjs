@@ -833,8 +833,9 @@ const TRASH_REMNANT_TAIL = {
   it: remnantTail(String.raw`(?:invece\s+)?(?:(?:lo\s+|l['’]\s*)(?:sarà|saranno|sarebbe|sarebbero|è|sono)|sì|si)(?:\s+invece)?`, String.raw`anche|pure`, true),
   pt: remnantTail(String.raw`será|serão|seria|seriam|é|são|(?:vai|vão|irá|irão)(?:\s+ser)?|sim`, String.raw`também`, true),
   // CU-962: es - the future, conditional or present copula (sí / sí que and the clitic lo allowed before it) or the particle sí,
-  // either + también (a comma allowed), or también alone.
-  es: remnantTail(String.raw`(?:sí\s+(?:que\s+)?)?(?:lo\s+)?(?:será|serán|sería|serían|es|son)|sí`, String.raw`también`, true),
+  // either + también (a comma allowed), or también alone. CU-962 fold (D-137 (8), table r3a (2)): the resumed periphrastic copula
+  // too, its clitic lo required ('..., pero los elementos de la papelera sí lo van a ser.').
+  es: remnantTail(String.raw`(?:sí\s+(?:que\s+)?)?(?:(?:lo\s+)?(?:será|serán|sería|serían|es|son)|lo\s+(?:va|van)\s+a\s+ser)|sí`, String.raw`también`, true),
 }
 // #1705 cut (cu-researcher's NOT OK at the fold head 34f6668b2; ruling 18:31Z, D-122 (2)): the additive alone closes a remnant only
 // after a bare noun phrase - when no auxiliary or copula of the arm's language stands in the remnant, none may stand before it
@@ -849,6 +850,30 @@ const TRASH_REMNANT_AUX = {
   // conservarán también.' stays free).
   es: trashWords(String.raw`será|serán|sería|serían|es|son|era|eran|fue|fueron|ser|sido|va|van|está|están|estará|estarán|quedará|quedarán|se`),
 }
+// CU-962 fold (ruling D-137 (8), table deltas r3 + r3a and the policy owner's condition; asks only, the es arm alone): (f) the
+// particle first - the es cut clause also reads as a remnant when its first sentence opens with sí / sí que, the resumed clitic
+// copula optionally after it (lo será / serán / sería / serían / es / son / va a ser / van a ser), and the rest names the Trash
+// content (TRASH_NOUN, no comma, semicolon or colon before it) with no verb of its own outside a relative clause: no
+// TRASH_REMNANT_AUX.es word, its reflexive 'se' included ('..., pero sí los elementos de la papelera.' / '..., pero sí lo serán
+// las de la papelera.' ask; '..., pero sí se conservarán los elementos de la papelera.' / '..., pero sí tus contactos.' stay free).
+// The removal check before the cut is unchanged. Only an arm with this key reads it; no other arm has one.
+const TRASH_REMNANT_HEAD = {
+  es: /^sí(?:\s+que)?(?:\s+lo\s+(?:será|serán|sería|serían|es|son|va\s+a\s+ser|van\s+a\s+ser))?(?!\p{L})/iu,
+}
+// CU-962 fold (g), the relative subject: in the #1705 aux check and in (f)'s own-verb check, the words of a relative clause inside
+// the subject do not count ('..., pero todo lo que está en la papelera sí.' / '..., pero lo que se encuentra en la papelera sí.'
+// ask). One closed relative class (table r3a (1)). The policy owner's condition: the mask runs only from the relative word to the
+// end of the Trash noun the clause holds (the TRASH_NOUN match), never to the remnant - an auxiliary, copula or 'se' after the Trash
+// noun still counts ('..., pero todo lo que está en la papelera se conservará también.' stays free); a subject with no Trash noun
+// after its relative word masks nothing. Only an arm with a relative class (es) masks.
+const TRASH_ES_RELATIVE = trashWords(String.raw`lo\s+que|el\s+que|la\s+que|los\s+que|las\s+que|el\s+cual|la\s+cual|lo\s+cual|los\s+cuales|las\s+cuales|que|quien|quienes|donde|cuanto|cuanta|cuantos|cuantas`)
+function trashRelativeMasked(words, arm) {
+  const relative = arm.relative === undefined ? null : arm.relative.exec(words)
+  if (relative === null) return words
+  const from = relative.index + relative[0].length
+  const noun = TRASH_NOUN.exec(words.slice(from))
+  return noun === null ? words : `${words.slice(0, relative.index)} ${words.slice(from + noun.index + noun[0].length)}`
+}
 // CU-962 (table r1, TABLE OK by cu-researcher 04:32Z 1 Dec; the policy owner's concur 04:38Z with conditions 1-4): es takes the
 // CU-947 remnant through an arm of its own - pero / sino anywhere, sin embargo / no obstante / en cambio after ',' or ';' - that cuts
 // only after an es negator (TRASH_ES_ARM_NEGATOR, the table's ES_NEG: trigger and negator both). 'Tus álbumes no se eliminarán, pero
@@ -859,8 +884,8 @@ const TRASH_REMNANT_AUX = {
 // active futures of TRASH_ACTIVE_FUTURE (eliminará(n) / borrará(n) / suprimirá(n) / quitará(n) / destruirá(n), va / van / vas /
 // vamos a + infinitive, its enclitic too); no emptied verb (condition 2: 'La carpeta Descargas no se vaciará, pero la papelera sí.'
 // stays free), and a positive kept verb after a sentence-initial 'No obstante' is no removal (condition 4). The en / fr / it / pt
-// arms keep TRASH_DELETE_VERB_ALL. Adds asks only (a new arm of the .some, an ask-only reading). Out, filed apart: the particle
-// first ('pero sí' + a noun phrase), 'sino' + a bare noun phrase, the accentless 'si', vaciar, the fr / it / pt active futures.
+// arms keep TRASH_DELETE_VERB_ALL. Adds asks only (a new arm of the .some, an ask-only reading). Out, filed apart: 'sino' + a bare
+// noun phrase, the accentless 'si', vaciar, the fr / it / pt active futures (the particle first is the CU-962 fold's (f), above).
 const TRASH_ES_ARM_NEGATOR = trashWords(String.raw`no|nunca|jamás|nada|nadie|ningún|ninguno|ninguna|ningunos|ningunas|tampoco|ni|en\s+absoluto|de\s+ningún\s+modo|de\s+ninguna\s+manera|en\s+ningún\s+caso`)
 const TRASH_ES_REMOVAL_VERB_ALL = /(?<!\p{L})(?:eliminar|eliminad[oa]s?|borrar|borrad[oa]s?|suprimir|suprimid[oa]s?|destruir|destruid[oa]s?|eliminará|eliminarán|borrará|borrarán|suprimirá|suprimirán|quitará|quitarán|destruirá|destruirán|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/giu
 const withRemnant = (arm, remnant, aux) => ({ ...arm, remnant, remnantAux: aux })
@@ -872,13 +897,16 @@ const TRASH_CUT_ARMS = [
   trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
   withRemnant(trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)), TRASH_REMNANT_TAIL.fr, TRASH_REMNANT_AUX.fr),
   // CU-962: the es arm - its own negators as trigger and negator, the remnant reading only, its own removal set
-  { ...withRemnant(trashCutArm('pero|sino', String.raw`sin\s+embargo|no\s+obstante|en\s+cambio`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL.es, TRASH_REMNANT_AUX.es), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_ALL },
+  // CU-962 fold: and the particle-first head (f) and the relative class of its subject mask (g), es only
+  { ...withRemnant(trashCutArm('pero|sino', String.raw`sin\s+embargo|no\s+obstante|en\s+cambio`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL.es, TRASH_REMNANT_AUX.es), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_ALL, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE },
 ]
 // CU-947: the clause's first sentence ends in its arm's remnant, the words before the remnant hold a Trash noun, and a removal verb
 // before the cut follows a negator of the arm's language (its trigger).
 function trashRemnantAsks(clause, before, arm) {
   if (!arm.remnant) return false
   const head = clause.split(/[.!?…](?=\s|$)/u)[0].trim()
+  // CU-962 fold (f): an arm with a head remnant (es) also reads its clause particle first, under the same removal check.
+  if (arm.remnantHead !== undefined && trashRemnantHeadReads(head, arm) && trashRemovalNegated(before, arm)) return true
   const tail = arm.remnant.exec(head)
   if (tail === null) return false
   const subject = head.slice(0, tail.index).replace(/[\s,;:]+$/u, '').trim()
@@ -887,9 +915,24 @@ function trashRemnantAsks(clause, before, arm) {
   // Trash will be too.' - the remnant there takes the non-removal verb), so the clause stays free.
   if (subject === '' || noun === null || /[,;:]/u.test(subject.slice(0, noun.index))) return false
   // #1705 cut: an additive or particle remnant with no auxiliary of its own frees the clause when the words before it hold one.
-  if (!arm.remnantAux.test(tail[0]) && arm.remnantAux.test(subject)) return false
-  // CU-962: an arm with a removal set of its own (es) reads that set; every other arm reads TRASH_DELETE_VERB_ALL as before.
+  // CU-962 fold (g): an arm with a relative class (es) leaves out the relative clause up to its Trash noun; every other arm reads the
+  // whole subject as before.
+  if (!arm.remnantAux.test(tail[0]) && arm.remnantAux.test(trashRelativeMasked(subject, arm))) return false
+  return trashRemovalNegated(before, arm)
+}
+// CU-947: a removal verb before the cut follows a negator of the arm's language (its trigger). CU-962: an arm with a removal set of
+// its own (es) reads that set; every other arm reads TRASH_DELETE_VERB_ALL as before.
+function trashRemovalNegated(before, arm) {
   return [...before.matchAll(arm.removal ?? TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
+}
+// CU-962 fold (f): the first sentence opens with the arm's head remnant (TRASH_REMNANT_HEAD), and the rest holds a Trash noun with no
+// comma, semicolon or colon before it and no auxiliary, copula or reflexive 'se' of the arm's language outside its relative clause.
+function trashRemnantHeadReads(head, arm) {
+  const lead = arm.remnantHead.exec(head)
+  if (lead === null) return false
+  const rest = head.slice(lead[0].length).trim()
+  const noun = TRASH_NOUN.exec(rest)
+  return noun !== null && !/[,;:]/u.test(rest.slice(0, noun.index)) && !arm.remnantAux.test(trashRelativeMasked(rest, arm))
 }
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
 // as a sentence of its own unless it shares the sentence's negation. CU-975: `label` (the button's own label) reaches trashActPresent.
