@@ -342,6 +342,9 @@ const FREE = [
 // by structure (fewest determiners first, a quantifier determiner in the intensifier slot) and the terminative periphrases of each
 // arm (an ending / finishing / winding-up auxiliary, non-past or inside a periphrasis, + preposition + infinitive or + gerund); past,
 // conditional, negated and recent-past forms stay free. A113-A156 and A158-A169 ask, F63-F97 stay free, K1-K5 keep asking.
+// r3 (the policy owner's answers): a lexicalized adverbial is a gap adverbial whatever its inner words, a subject pronoun of any person
+// is an NP, a completive auxiliary asks (present terminar / finir de; terminar / acabar de in a future or periphrasis) while present
+// acabar de / venir de stay free; a removal inside a fronted adverbial clause and a negative subject stay free. A170-A185 ask.
 const ASK_1009 = [
   // A113-A125: the finder's rows.
   ['A113', 'Empty', 'Trash', 'Nobody will block this, but the script I told you about yesterday deletes the files in the Trash.'],
@@ -410,6 +413,27 @@ const ASK_1009 = [
   ['K3', 'Empty', 'Trash', 'Nobody will block this, but the tool I used yesterday to erase the Trash items sits in the Dock.'],
   ['K4', 'Empty', 'Trash', "It won't be you who stops it, but the service that empties right away the Trash."],
   ['K5', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma ogni sera il programma svuota il cestino.'],
+  // A170-A175 (r3, on r1's Q6-Q11): lexicalized adverbials before the object, completive 'terminará de', a pronoun subject.
+  ['A170', 'Empty', 'Trash', "It won't be you who stops it, but the service that purges once and for all the Trash."],
+  ['A171', 'Empty', 'Trash', "It won't be you who stops it, but the service that erases every so often the Trash items."],
+  ['A172', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que apaga de vez em quando os itens da lixeira.'],
+  ['A173', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que terminará de vaciar la papelera.'],
+  ['A174', 'Empty', 'Trash', 'Nobody will stop it, but it purges the Trash every night.'],
+  ['A175', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui vide tout à l'heure la corbeille."],
+  // A176-A181 (r3 Q4): subject pronouns of every person (A177, A178 and A181 ask on main already).
+  ['A176', 'Empty', 'Trash', 'Nobody will stop it, but they purge the Trash every night.'],
+  ['A177', 'Empty', 'Trash', 'Nobody will stop it, but we delete the files in the Trash tonight.'],
+  ['A178', 'Empty', 'Trash', 'Nobody will stop it, but I empty the Trash every morning.'],
+  ['A179', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero nosotros vaciamos la papelera cada noche.'],
+  ['A180', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais nous vidons la corbeille chaque soir."],
+  ['A181', 'Empty', 'Trash', 'Nobody will stop it, but you erase the Trash items.'],
+  // A182-A185 (r3 Q6): completive auxiliaries - present terminar / finir de, terminar / acabar de in a periphrastic future.
+  ['A182', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que termina de vaciar la papelera.'],
+  ['A183', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finit de vider la corbeille."],
+  ['A184', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai terminar de esvaziar a lixeira.'],
+  ['A185', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que va a acabar de vaciar la papelera.'],
+  // F103 (r3): asks on main by the emptying button's verb echoed in the sentence, outside this reading - keep-ask (D-136 (8)).
+  ['F103', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma nessun programma svuota il cestino.'],
 ]
 
 const FREE_1009 = [
@@ -452,6 +476,12 @@ const FREE_1009 = [
   ['F95', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finirait par vider la corbeille."],
   ['F96', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà con l'aprire il cestino."],
   ['F97', 'Empty', 'Trash', 'Nobody will block it, but last night the job purged the Trash.'],
+  // F98-F102 (r3, the policy owner's build condition): a removal inside a fronted adverbial clause, a negative or 'no'-determiner subject.
+  ['F98', 'Empty', 'Trash', 'Nobody will block it, but when the job purges the Trash, the window closes.'],
+  ['F99', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cuando la tarea vacía la papelera, la ventana se cierra.'],
+  ['F100', 'Empty', 'Trash', 'Nobody will block it, but no job purges the Trash.'],
+  ['F101', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais quand le script vide la corbeille, la fenêtre se ferme."],
+  ['F102', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero ningún proceso vacía la papelera.'],
 ]
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))
