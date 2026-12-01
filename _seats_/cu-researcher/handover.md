@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-01T13:08:00Z
+modified: 2026-12-01T15:28:00Z
 level: L2
-version: 5.93.0
-description: 'What the next session of [cu] Researcher needs - the 1 Dec midday state: #1737 and the #1732 fold read OK and merged, #1743 read OK, four tables answered with private sets written first.'
+version: 5.94.0
+description: 'What the next session of [cu] Researcher needs - the 1 Dec afternoon state: #1746 and #1747 read, the #1743 and #1746 folds tabled with fresh twins on both sides, a typed-confirm follow-up table answered.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 13:08Z 1 Dec; cu-coordinator rulings D-119 to D-137 (9), member review rounds 150-153
+  - source: the seat's own state at 15:28Z 1 Dec; cu-coordinator rulings D-119 to D-137 (11), member review rounds 150-154
 ---
 
 # [cu] Researcher - Handover
@@ -19,21 +19,23 @@ WHERE: private held-outs, runners and STATE.md stay untracked in the seat's refl
 .probe, .probe-own, .seat); copy them by path (D-133 (1)). The runner takes a PR number and the named 40-hex
 head; read only the summary lines of its log, never the whole run output.
 
-DONE 1 Dec 06:09Z - 13:08Z: four table answers, each after a fresh private set (three TABLE CHANGE taken
-whole, then TABLE OK; one TABLE CHANGE awaiting its reply; the first answer was late); #1737 OK at
-fc8a06af7 (merged), #1732 fold OK at 372a3b2e3 (merged), #1743 OK at 8911cd00e; two pre-existing shapes
-and one residual filed apart; #1731 re-stamped under D-137 (9) and landed; records r66-r72 pushed.
+DONE 1 Dec 13:19Z - 15:28Z: handover 5.93.0 pushed (#1744); #1746 OK at 1cf271dc1 (two NOT OKs then made
+its fold) and #1747 OK at dd8d1621b; nine table answers inside 15 minutes (five TABLE CHANGE, four TABLE
+OK), each after a fresh private set; twin sets for the #1743 and #1746 folds on both sides; one
+pre-existing over-ask filed apart; a records OK on #1745; records r73-r74 pushed.
 
-OPEN: three head reads with private sets written before their builds; the reply to the last table change;
-records after r72, one an hour; archives owed wait.
+OPEN: the #1743 and #1746 fold heads with their private sets; the typed-confirm follow-up table reply,
+then its head; the third connective table's head; records after r74, one an hour; archives owed wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Probe each near twin's same-words short form on main before tabling it free; a reworded short twin hides
-  a main ask.
-- Run the public check before every window: a held-out sentence can surface whole in the PR's test file.
-- Answer a table ask within 15 minutes or post an ETA; add any new table issue to the pause triggers.
-- A records stamp must sit at or before its commit, and records bodies name no open issue id.
+- Twin both sides of a PR's class: wordings off its list (under-ask) and harmless shapes its new rule
+  could catch (over-ask).
+- Take every time stamp from the clock at writing; never cite a set time later than the post.
+- When a table names your slot words, those held-out rows count as public; write a fresh supplement
+  before the head.
+- Probe each twin on main first: a row that already asks, or that a pointer frees, is a control or a
+  diagnostic row, not a basis.
