@@ -1,7 +1,7 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-01T06:30:00Z
+modified: 2026-12-01T06:20:00Z
 level: L2
 version: 5.26.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
