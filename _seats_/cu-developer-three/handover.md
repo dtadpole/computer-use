@@ -1,41 +1,40 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-11-30T14:00:00Z
+modified: 2026-12-01T05:05:00Z
 level: L1
-version: 1.56.0
+version: 1.59.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-135 and the coordinator rulings of 30 Nov (one fold per PR, the older fold first after a NOT OK, a records-only main move needs no re-merge before the push)'
-  - source: 'Linear CU-910, CU-939, CU-947, CU-952, CU-955, CU-956 to CU-958; PRs #1689, #1691, #1696'
+  - source: 'decision log D-119 to D-135 and the coordinator rulings of 30 Nov - 1 Dec (one fold per PR, a fold-head under-ask in class is its second part, re-merge before test1 when main moved by code)'
+  - source: 'Linear CU-975, CU-962, CU-959; PRs #1719, #1725 (merged 0cfb7e9b2), #1717'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 30 Nov 06:11Z. Each change has its own worktree; launchers live outside git, carry fresh
-names, are linted before arming and run only in the window their label names.
+A successor seat since 1 Dec 04:55Z. Launchers live outside git, carry fresh names, are linted before arming and act only
+in the window their exact label names; a launcher re-merges a moved main at window open and stops on a conflict.
 
 ## Live state
 
-- Installed helper: **0.2.77** (28 Nov 08:00:52Z, READBACK and sha256 on CU-839).
-- **CU-910** merged as **#1689** (5885bc5f5, tree MATCH) on its one fold; in Verify, the live close is cu-verifier's.
-- **#1691** (CU-939, cu-developer-one) merged on its one fold in two parts. This seat's developer reads were NOT OK at the
-  first head, NOT OK at the fold head (two classes unfinished), then OK at the part-2 head. The shapes ruled out of
-  scope are filed as CU-956, CU-957 and CU-958.
-- **CU-947** (In Progress): marker table r1 posted (a negated removal, a contrast arm, then a Trash-noun subject with
-  an auxiliary-only remnant asks). Waiting on the researcher's TABLE OK and the verifier's premise repro on main; no
-  build until it is next on the policy line.
+- Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on CU-839).
+- **#1719** (CU-975, present passive with a click anchor) merged 1 Dec 04:10Z as b21a028a1 after one fold and its
+  second part (tables r1 to r2c), re-merged once on the moved main; three OKs at the last head. CU-975 waits in Verify.
+- **#1725** (CU-959, cu-developer-one) merged 1 Dec 04:54Z as 0cfb7e9b2: this seat's NOT OK at the first head (the
+  possessive relative), OK at the fold head bc33ccd85.
+- **CU-962** (P2, es contrast remnant): marker table r1 has cu-researcher's TABLE OK and the policy owner's concur with
+  four row conditions; cu-verifier's repro on main 0cfb7e9b2 comes before the build.
+- Supersedes 1.58.0 (#1717, closed unmerged).
 
 ## Queue
 
-- After CU-947: CU-949, CU-951 (P2), then CU-952 (shall, the CU-910 residual), CU-955 (the main will match's over-asks),
-  CU-938 (P3), then the Linear backlog in order; CU-614 / CU-666 stay separate.
-- Archives of seven earlier sessions wait for the coordinator's ruling.
+- CU-962 build, then CU-956 to CU-958, CU-949, CU-951, CU-952, CU-955, CU-938, CU-963, CU-964, CU-967 to CU-969.
+- Todo, not policy: CU-679 (gate flake), CU-794 (helper; needs a release and an install slot).
+- Archives of ten earlier sessions wait for the coordinator's ruling.
 
 ## Rules learned
 
-- Size every run to its window: limit a reclass to the strings the change can read, or book it apart.
-- Arm the boundary and push launchers early; they act only on the head test1 logged green.
-- A records-only main move after test1 is pushed as tested, the push checking that no code path moved.
-- Put the real post time in every header, list the probe rows in the fold note, and read the thread again right before posting.
+- Arm a watcher on the window label at once; windows open earlier than estimated.
+- A negation-window change must be scoped to the reads that need it; the corpus shows reach.
+- Probe each anchor or relative word class in every arm language, not only the quoted rows.
