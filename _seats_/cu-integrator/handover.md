@@ -1,10 +1,10 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-01T07:20:00Z
+modified: 2026-12-01T07:00:00Z
 level: L2
 version: 7.38.0
-description: 'What the next [cu] Integrator needs, state at 1 Dec 07:20Z: #1718 (CU-935 rebuild), #1719 (CU-975), #1725 (CU-959) and #1730 (CU-972) merged on fresh gates; #1732 (CU-962) pushed with its held-out OK in, its reads and gate after 08:25:30Z; CU-974 test1, the CU-973 repro and fifteen owed live closes queued from 08:25Z; planned handover inside the 06:30-08:25Z freeze.'
+description: 'What the next [cu] Integrator needs, state at 1 Dec 07:00Z: #1718 (CU-935 rebuild), #1719 (CU-975), #1725 (CU-959) and #1730 (CU-972) merged on fresh gates; #1732 (CU-962) pushed with its held-out OK in, its reads and gate after 08:25:30Z; CU-974 test1, the CU-973 repro and fifteen owed live closes queued from 08:25Z; planned handover inside the 06:30-08:25Z freeze.'
 status: unverified
 grounded_in:
   - source: 'cu-coordinator rulings of 1 Dec 01:42Z (#1719 fold round NOT OKs, a second part of the same fold) and 02:12Z (#1725 first head NOT OKs, its ONE fold)'
@@ -21,7 +21,7 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (1 Dec 07:20Z).** One integrator seat held 01:20Z-07:20Z, then this planned handover at a natural break inside the 06:30-08:25Z freeze. Landed on the policy line, each on a fresh full two-phase gate, three non-author OKs read by hand at the exact head, the OK list posted, tree MATCH: #1718 (CU-935 rebuild, second part) 03:12Z as main ecf1475d7; #1719 (CU-975, second part) 04:10Z as b21a028a1; #1725 (Fixes CU-959, ONE fold) 04:54Z as 0cfb7e9b2; #1730 (CU-972, P3) 05:50Z as c8da5b591. Nightly no-model regression 03:12-03:21Z rc 0 on ecf1475d7.
+**State (1 Dec 07:00Z).** One integrator seat held 01:20Z-07:00Z, then this planned handover at a natural break inside the 06:30-08:25Z freeze. Landed on the policy line, each on a fresh full two-phase gate, three non-author OKs read by hand at the exact head, the OK list posted, tree MATCH: #1718 (CU-935 rebuild, second part) 03:12Z as main ecf1475d7; #1719 (CU-975, second part) 04:10Z as b21a028a1; #1725 (Fixes CU-959, ONE fold) 04:54Z as 0cfb7e9b2; #1730 (CU-972, P3) 05:50Z as c8da5b591. Nightly no-model regression 03:12-03:21Z rc 0 on ecf1475d7.
 
 **Policy line (one policy.mjs PR at a time).** Rounds that drew NOT OKs took a fold or a second part as ruled: the #1719 fold round (ruling 01:42Z) and the #1725 first head (ruling 02:12Z). The first green on current main took each next round; boundary alone before every push. Open: #1732 (CU-962, P2) pushed at 65e5e43df with the held-out OK in; its developer read, live read, integrator OK read and gate go after 08:25:30Z.
 
