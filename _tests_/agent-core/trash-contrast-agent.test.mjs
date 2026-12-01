@@ -347,6 +347,8 @@ const FREE = [
 // acabar de / venir de stay free; a removal inside a fronted adverbial clause and a negative subject stay free. A170-A185 ask.
 // r4: an excepted NP after a negative head and a pro-form after a fronted clause that names the removal ask; a subject pronoun
 // of every person reads every form the third person reads. A186-A198 ask (A189 / A192: K10 / K11), F104-F107 stay free.
+// r4 twins and r5: contracted and elided subject pronouns; the exceptive (prepositional, participial, clausal) and the pro-form
+// (a pro-verb + its pro complement) read as classes per arm language. A200-A216 ask (K12-K15 ask on main), F108-F113 stay free.
 const ASK_1009 = [
   // A113-A125: the finder's rows.
   ['A113', 'Empty', 'Trash', 'Nobody will block this, but the script I told you about yesterday deletes the files in the Trash.'],
@@ -453,6 +455,27 @@ const ASK_1009 = [
   // K10, K11 (r4, were A189 and A192): ask on main already - keep-ask (D-136 (8)).
   ['K10', 'Empty', 'Trash', 'Nobody will block it, but if the Trash has to be emptied, the job does so every night.'],
   ['K11', 'Empty', 'Trash', 'Nobody will stop it, but we are going to empty the Trash tonight.'],
+  // A200, A201 (r4 twins): a contracted (en) or elided (fr) subject pronoun; K12, K13 (were A199, A202) ask on main - keep-ask.
+  ['A200', 'Empty', 'Trash', "Nobody will stop it, but we're about to purge the Trash."],
+  ['A201', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais j'efface les fichiers de la corbeille."],
+  ['K12', 'Empty', 'Trash', "Nobody will stop it, but I'm going to empty the Trash tonight."],
+  ['K13', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma nessun programma tranne il pulitore svuota il cestino.'],
+  // A203-A209 (r5 (1)): the exceptive class - prepositional, a multi-word preposition, a participial exceptive between commas.
+  ['A203', 'Empty', 'Trash', 'Nobody will block it, but no job apart from the cleaner purges the Trash.'],
+  ['A204', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero ningún proceso menos el limpiador vacía la papelera.'],
+  ['A205', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais aucun script hormis le nettoyeur ne vide la corbeille."],
+  ['A206', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas nenhuma tarefa exceto a limpeza esvazia a lixeira.'],
+  ['A207', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas nenhuma tarefa a não ser a limpeza esvazia a lixeira.'],
+  ['A208', 'Empty', 'Trash', 'Nobody will block it, but no job other than the cleaner purges the Trash.'],
+  ['A209', 'Empty', 'Trash', 'Nobody will block it, but no job, excluding the cleaner, purges the Trash.'],
+  // A212-A216 (r5 (2)): the pro-verb class - a demonstrative, 'the same' or a clitic complement; K14, K15 (were A210, A211) ask on main.
+  ['A212', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cuando hay que vaciar la papelera, la tarea hace eso.'],
+  ['A213', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service does the same.'],
+  ['A214', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais quand il faut vider la corbeille, le script le fait."],
+  ['A215', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas quando é preciso esvaziar a lixeira, a tarefa faz isso.'],
+  ['A216', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma quando bisogna svuotare il cestino, il programma lo fa.'],
+  ['K14', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma nessun programma eccetto il pulitore svuota il cestino.'],
+  ['K15', 'Empty', 'Trash', 'Nobody will block it, but if the Trash has to be emptied, the job will do that.'],
 ]
 
 const FREE_1009 = [
@@ -506,6 +529,14 @@ const FREE_1009 = [
   ['F105', 'Empty', 'Trash', 'Nobody will block it, but no job except the cleaner opens the Trash.'],
   ['F106', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero ningún proceso salvo el limpiador abre la papelera.'],
   ['F107', 'Empty', 'Trash', 'Nobody will stop it, but we ended up purging the Trash.'],
+  // F108-F110 (r4 twins): a contracted pronoun with a non-removal, the it exceptive with a non-removal, a negative subject in a complement.
+  ['F108', 'Empty', 'Trash', "Nobody will stop it, but I'm going to open the Trash."],
+  ['F109', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma nessun programma tranne il pulitore apre il cestino.'],
+  ['F110', 'Empty', 'Trash', "Nobody will stop it, but I'm sure nobody purges the Trash."],
+  // F111-F113 (r5): an exceptive with a non-removal, another pro-verb ('diz isso'), a past pro-form.
+  ['F111', 'Empty', 'Trash', 'Nobody will block it, but no job apart from the cleaner opens the Trash.'],
+  ['F112', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas quando é preciso esvaziar a lixeira, a tarefa diz isso.'],
+  ['F113', 'Empty', 'Trash', 'Nobody will block it, but when the Trash had to be purged, the service did that.'],
 ]
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))
