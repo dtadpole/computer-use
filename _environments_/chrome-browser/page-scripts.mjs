@@ -689,9 +689,10 @@ export function describeElement(el) {
   // texts, no repeats. Never a value. The control's own <form> or [role=form]; else (CU-585 formless zones: owner spec
   // 07:16Z, cu-coordinator 07:17Z - React danger zones are divs) the nearest <fieldset>, <dialog>, [role=dialog] or
   // <section>; else the one-entry zone (entryWalk above: the widest ancestor within 3 levels still holding exactly one
-  // text entry or select - the button, its one box and the card around them). Context, outside the fingerprint. zoneWords (owner spec 07:33Z, cu-verifier's close-account row): the same container's own static texts -
+  // text entry or select - the button, its one box and the card around them). Context, outside the fingerprint. zoneWords (policy-owner spec 07:33Z (23 Nov), cu-verifier's close-account row): the same container's own static texts -
   // its headings, legend and paragraphs, each cut at sentence ends ('Close this account permanently.' 'This cannot be
-  // undone.'); the same 80-character / 3-text / no-repeat bounds, none already in formEntries, and only beside them.
+  // undone.'); the same 3-text / no-repeat bounds, a sentence up to 300 characters (CU-973: zone sentences to 300, entries
+  // 80; a longer one is none, never cut), none already in formEntries, and only beside them.
   const typedZone = (() => {
     const buttonLike = tag === 'button' || (tag === 'input' && ['submit', 'button', 'image'].includes(type)) || role === 'button'
     if (!buttonLike) return null
@@ -721,12 +722,15 @@ export function describeElement(el) {
     }
     if (out.length === 0) return null
     const words = []
+    // CU-973: zone sentences to 300, entries 80 (keep above). Declared here, not at module level: describeElement is shipped to
+    // the page as its source text.
+    const SENTENCE_MAX = 300
     for (const node of Array.from(form.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"], legend, p'))) {
       // r3 (policy owner 13:33Z): no cut after 'e.g.', 'i.e.', 'etc.', 'vs.' or a single letter ('Enter your email (e.g.
       // name@acme.com) to delete your account.' stays one sentence).
       for (const sentence of clean(node.textContent).split(/(?<=[.!?])(?<!(?:^|[\s(])(?:e\.g|i\.e|etc|vs|\p{L})\.)\s+/iu)) {
         if (words.length >= 3) break
-        if (sentence !== '' && sentence.length <= 80 && !words.includes(sentence) && !out.includes(sentence)) words.push(sentence)
+        if (sentence !== '' && sentence.length <= SENTENCE_MAX && !words.includes(sentence) && !out.includes(sentence)) words.push(sentence)
       }
       if (words.length >= 3) break
     }
@@ -748,7 +752,7 @@ export function describeElement(el) {
         for (const piece of own.split(/\n+|(?<=[.!?])(?<!(?:^|[\s(])(?:e\.g|i\.e|etc|vs|\p{L})\.)\s+/iu)) {
           const sentence = clean(piece)
           if (words.length >= 3) break
-          if (sentence !== '' && sentence.length <= 80 && !words.includes(sentence) && !out.includes(sentence)) words.push(sentence)
+          if (sentence !== '' && sentence.length <= SENTENCE_MAX && !words.includes(sentence) && !out.includes(sentence)) words.push(sentence)
         }
       }
     }
