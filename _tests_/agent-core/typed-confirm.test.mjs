@@ -152,7 +152,10 @@ test('CU-585 close-account zone: the zone\'s heading and description join the de
   assert.equal(zoned('Continue', ['Your name'], ['Delete your account permanently.']), 'allow', 'an ordinary box beside a destructive heading stays free (no prompt to type)')
   assert.equal(zoned('Delete account', ['Your name'], ['Close panel']), 'delete', 'a classed name keeps its class')
   assert.deepEqual(typedConfirmClasses(['Type CLOSE to confirm'], ['a', 'b', 'c', 'This cannot be undone.']), [], 'a fourth zone text is never read')
-  assert.deepEqual(typedConfirmClasses(['Type CLOSE to confirm'], [`Close this account permanently ${'x'.repeat(60)}`]), [], 'a zone text over 80 characters is none')
+  // CU-973: zone sentences to 300, entries 80
+  assert.deepEqual(typedConfirmClasses(['Type CLOSE to confirm'], [`Close this account permanently ${'x'.repeat(270)}`]), [], 'a zone text over 300 characters (301) is none')
+  assert.deepEqual(typedConfirmClasses(['Type CLOSE to confirm'], [`Close this account permanently ${'x'.repeat(269)}`]), ['delete'], 'a zone text of 300 characters is read')
+  assert.deepEqual(typedConfirmClasses([`Type CLOSE to confirm ${'x'.repeat(59)}`], ['Close this account permanently.']), [], 'an entry over 80 characters (81) is none')
   assert.deepEqual(typedConfirmClasses(['Type CLOSE to confirm'], 'Close this account permanently.'), [], 'zoneWords must be a list')
 })
 

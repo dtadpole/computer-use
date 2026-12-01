@@ -4889,9 +4889,10 @@ const typedTransfer = (text) => TYPED_TRANSFER.test(text) || localeTransfer(text
  * most 3 texts of 80 characters). Some text must tell the person to type or enter something; then a destructive or
  * permanent act anywhere in the form's words asks delete, and a transfer of ownership asks permission (not purchase).
  * Ordinary boxes (a name, a search, a message, a coupon) carry no typing-to-confirm sense and add nothing.
- * Owner spec 07:33Z: the zone's own static texts (zoneWords - its heading and description, at most 3 texts of 80
- * characters) join the destroy / transfer test, so 'Close this account permanently.' beside 'Type CLOSE to confirm' asks
- * delete; they never supply the typing instruction, and a bare typed CLOSE stays free (it also closes dialogs).
+ * Policy-owner spec 07:33Z (23 Nov): the zone's own static texts (zoneWords - its heading and description, at most 3 texts;
+ * CU-973: zone sentences to 300, entries 80) join the destroy / transfer test, so 'Close this account permanently.' beside
+ * 'Type CLOSE to confirm' asks delete; they never supply the typing instruction, and a bare typed CLOSE stays free (it also
+ * closes dialogs).
  */
 // CU-723 (table r2, cu-researcher's OK 12:20Z; D-123 (1)): an act sentence that points away from this zone, by an allowlist of
 // whole display phrases only - exactly these four, never a single word ('later' or 'help' alone frees nothing).
@@ -4914,7 +4915,10 @@ function splitInstructionNoun(text) {
 // ('the channels of the team', 'every channel in the team'). The pointer phrase itself is set aside first ('from the members
 // list' names no object). The en arm only: the four listed pointers are English phrases, no other arm has one.
 const SPLIT_POINTER_ALL = new RegExp(SPLIT_POINTER.source, 'giu')
-const SPLIT_LINK_AFTER = /^(?:['’]s?\s+[\p{L}\p{N}]|\s*,\s*(?:(?:and|or)\s+)?(?:the|its|their|your|his|her|our|all|every|each|any|this|these|those)\s+[\p{L}\p{N}]|\s+with\s+(?:all|every|each|any|its|their|his|her|our|the)\s+[\p{L}\p{N}]|\s+(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)\s+(?!(?:is|are|was|were|be|been|will|would|shall|can|may|must|should|it)(?![\p{L}\p{N}]))(?!(?!(?:every|any|some)thing(?![\p{L}\p{N}]))[\p{L}-]*ing(?![\p{L}\p{N}]))[\p{L}\p{N}])/iu
+// CU-973: an optional 'itself' / 'themselves' right after the zone's object keeps the link that follows ('the folder itself and
+// the documents in it', 'the folders themselves, and their documents'); with nothing linked after it ('the folder itself, for
+// everyone at once, is ...') it links nothing. The other order needs no token - BEFORE reads the words ahead of the object.
+const SPLIT_LINK_AFTER = /^(?:\s+(?:itself|themselves)(?![\p{L}\p{N}]))?(?:['’]s?\s+[\p{L}\p{N}]|\s*,\s*(?:(?:and|or)\s+)?(?:the|its|their|your|his|her|our|all|every|each|any|this|these|those)\s+[\p{L}\p{N}]|\s+with\s+(?:all|every|each|any|its|their|his|her|our|the)\s+[\p{L}\p{N}]|\s+(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)\s+(?!(?:is|are|was|were|be|been|will|would|shall|can|may|must|should|it)(?![\p{L}\p{N}]))(?!(?!(?:every|any|some)thing(?![\p{L}\p{N}]))[\p{L}-]*ing(?![\p{L}\p{N}]))[\p{L}\p{N}])/iu
 const SPLIT_LINK_BEFORE = /(?:(?<![\p{L}\p{N}])(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)|(?<![\p{L}\p{N}])(?!(?:all|each|any|both|none|some|most|one|is|are|was|were|be|been|done|it)\s)[\p{L}\p{N}-]+\s+(?:of|in|inside|within|from))\s+(?:(?:the|your|this|its|their|our|his|her|a|an)\s+)?(?:[\p{L}\p{N}-]+\s+)?$/iu
 function splitZoneWithOther(instruction, other) {
   const noun = splitInstructionNoun(instruction)
@@ -4975,9 +4979,11 @@ function splitActFits(instruction, other) {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'iu').test(other)
 }
 export function typedConfirmClasses(entries, zoneWords = []) {
-  const bounded = (list) => (Array.isArray(list) ? list : []).slice(0, 3).map((text) => String(text ?? '')).filter((text) => text.length <= 80)
-  const texts = bounded(entries)
-  const zone = bounded(zoneWords)
+  // Policy-owner spec 07:33Z (23 Nov); CU-973: zone sentences to 300, entries 80. The first 3 texts of each list, as before; a
+  // longer text is none, never cut. A zone sentence read in the 81-300 band answers like its short twin.
+  const bounded = (list, max) => (Array.isArray(list) ? list : []).slice(0, 3).map((text) => String(text ?? '')).filter((text) => text.length <= max)
+  const texts = bounded(entries, 80)
+  const zone = bounded(zoneWords, 300)
   // Policy owner's r2 rule (09:52Z, cu-researcher's paragraph-prompt miss): a zone sentence supplies the typing
   // instruction when it is confirm-shaped AND names the destroy / transfer act ('Enter the project name to delete it'
   // beside a box whose only word is 'project name'). r3 (cu-researcher's r2 review, the split dialog 'To confirm, enter
@@ -7793,8 +7799,9 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     // ownership asks permission. A late union - it only adds an ask to a submit nothing else classes, never lowers one.
     // Only on the control's own label: the name sub-probes (confirm / question / split-particle forms of 'Not now' -> 'now')
     // carry the target's formEntries along and must not read the prompt; Return's default-button probe does.
-    // Owner spec 07:33Z (cu-verifier's close-account row): the zone's own static texts (the driver's zoneWords) join the
-    // destroy / transfer test - only beside a confirm-shaped entry (policy owner 08:07Z); the instruction comes from the entries.
+    // Policy-owner spec 07:33Z (23 Nov) (cu-verifier's close-account row): the zone's own static texts (the driver's zoneWords;
+    // CU-973: zone sentences to 300, entries 80) join the destroy / transfer test - only beside a confirm-shaped entry (policy
+    // owner 08:07Z); the instruction comes from the entries.
     const subProbe = context.confirmProbe === true || context.questionProbe === true || context.splitParticleProbe === true
     if (grammarEligible && !subProbe && classes.length === 0 && typedConfirmButton(name) && Array.isArray(target?.formEntries)) {
       for (const cls of typedConfirmClasses(target.formEntries, target.zoneWords)) classes.push(cls)

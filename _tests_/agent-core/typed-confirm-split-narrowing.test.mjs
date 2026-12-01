@@ -164,3 +164,54 @@ test('CU-972 A1-A14, C1: the entry shape keeps its main answer', () => {
   both(W, ['Deleting every project in the workspace is done later from Settings.'], ['delete'], 'A13 every <noun> in the <object>')
   both('Workspace name', [F1_ZONE], [], 'C1 a plain entry stays free as on main')
 })
+
+// CU-973 (tables r1 + r1b, cu-researcher's TABLE OK; policy-owner OK of the zone bound): a zone sentence is read up to 300
+// characters (entries stay at 80, the first 3 texts as before), and one read in the 81-300 band answers like its short twin; an
+// 'itself' / 'themselves' right after the zone's object keeps the link to the other object. Shapes: Z = the entry 'Folder' and
+// the zone [I, s]; E = the entry I and the zone [s]. Each row on both routes, its id and shape in the note.
+const I = 'Type the folder name below.'
+const shapeZ = (id, s, want) => both('Folder', [I, s], want, `${id}Z`)
+const shapeE = (id, s, want) => both(I, [s], want, `${id}E`)
+const shapesZE = (id, s, want) => { shapeZ(id, s, want); shapeE(id, s, want) }
+const C5 = 'The folder will be deleted, with the contracts, invoices, receipts, photos and scanned letters stored in it, every old version of each of those documents, the comments and notes your team added to them, and the links you shared with people outside your team, and none of it can be restored afterwards.'
+const A16 = 'The folder will be deleted, with the contracts, invoices, receipts, photos and scanned letters saved in it, every old version of each of those documents, the comments and notes your team added to them, and the links you shared with people outside your team, and none of it can be restored afterwards.'
+const FOLDER_GONE = 'The folder will be deleted.'
+
+test('CU-973 A1-A16: a zone sentence of 81-300 characters answers like its short twin; itself / themselves keeps the link', () => {
+  assert.equal(C5.length, 301, 'C5 is 301 characters')
+  assert.equal(A16.length, 300, "A16 is C5 with 'stored' -> 'saved', 300 characters")
+  shapesZE('A1', 'Deleting the documents in the folder and the folder itself is done later from Settings.', ['delete'])
+  shapesZE('A2', 'Deleting the previously uploaded documents and the folder is done later from Settings.', ['delete'])
+  shapesZE('A3', 'Deleting the folder and the previously uploaded documents is done later from Settings.', ['delete'])
+  shapesZE('A4', 'Deleting the previously uploaded documents as well as the folder is done later from Settings.', ['delete'])
+  shapesZE('A5', 'Deleting the folder as well as the previously uploaded documents is done later from Settings.', ['delete'])
+  shapesZE('A6', 'Deleting the previously uploaded documents together with the folder is done later from Settings.', ['delete'])
+  shapesZE('A7', 'Deleting the folder together with the previously uploaded documents is done later from Settings.', ['delete'])
+  shapesZE('A8', 'Deleting the previously uploaded documents plus the folder is done later from Settings.', ['delete'])
+  shapesZE('A9', 'Deleting the folder plus the previously uploaded documents is done later from Settings.', ['delete'])
+  shapesZE('A10', 'Deleting the previously uploaded documents along with the folder is done later from Settings.', ['delete'])
+  shapesZE('A11', 'Deleting the folder along with the previously uploaded documents is done later from Settings.', ['delete'])
+  shapesZE('A12', 'Deleting the folder itself and the documents stored in it is done later from Settings.', ['delete'])
+  shapesZE('A13', 'Deleting the folder itself and the documents in it is done later from Settings.', ['delete'])
+  shapeE('A14', 'Removed collaborators get an e-mail explaining what happened and how to ask for access again.', ['delete'])
+  shapesZE('A15', 'You can delete documents in this folder at any time from Settings > Storage, and they go to the Trash first.', ['delete'])
+  shapesZE('A16', A16, ['delete'])
+})
+
+test('CU-973 C1-C3, C7: the short controls keep asking', () => {
+  shapesZE('C1', 'Deleting the documents in the folder and the folder is done later from Settings.', ['delete'])
+  shapesZE('C2', 'Deleting the documents and the folder is done later from Settings.', ['delete'])
+  shapesZE('C3', 'Deleting the folder plus the documents is done later from Settings.', ['delete'])
+  both('To confirm, type the folder name exactly as it is shown above, in the box below.', [FOLDER_GONE], ['delete'], 'C7E an 80-character entry is read')
+})
+
+test('CU-973 F1-F6, C5, C6: a sentence that points elsewhere or names no object goes free in the 81-300 band; over the bounds is none', () => {
+  shapesZE('F1', 'Deleting the folder itself, for everyone at once, is always done later from Settings.', [])
+  shapesZE('F2', 'Deleting the previously uploaded documents one at a time is done later from Settings.', [])
+  shapesZE('F3', 'Deleting the folder templates that you saved last month is done later from Settings.', [])
+  shapesZE('F4', 'You can delete single documents at any time later from Settings, one by one or in batches.', [])
+  shapesZE('F5', 'Automatic deletion of old documents can be turned on or off at any time later from Settings.', [])
+  shapeZ('F6', 'Removed collaborators get an e-mail explaining what happened and how to ask for access again.', [])
+  shapesZE('C5', C5, [])
+  both('To confirm, type the folder name exactly as it is shown above, in this box below.', [FOLDER_GONE], [], 'C6E an 81-character entry is none')
+})
