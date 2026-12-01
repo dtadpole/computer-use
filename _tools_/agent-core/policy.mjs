@@ -1541,7 +1541,18 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 //   Over-ask guard (r1g (3)): a removal verb (not an emptying one) over the bare Trash noun with a source complement naming a place
 //   on the screen (from the Dock / del escritorio / da barra lateral / dalla barra / du bureau ...) moves the container and stays
 //   free, like the (e') container heads.
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, place, coord, finiteAux, intens, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false }) => {
+// The policy owner's two build conditions on r1g (D-119), each a class read by structure:
+// - (a) guard (3)'s screen place is a source preposition of the arm + up to three determiners + up to three content words + a
+//   noun of the arm's screen-element class (head or modifier; en compounds such as toolbar / title bar / home screen), so the
+//   Dock, sidebar, toolbar, menu bar, desktop, Finder window, status bar, title bar and any unlisted place of that kind stay free;
+//   a source naming no screen element ('from the disk', 'du disque') keeps the ask.
+// - (b) the (d'') relative clause may hold coordinators and its own negators (relativeHolds: a negator followed only by
+//   negation-scope words negates the NP's predicate instead), a coordinated predicate after the Trash object may hold an
+//   auxiliary, copula or modal, and an (e'') gap word is any word of no predicate-changing closed class (negator, negative
+//   adverb, coordinator, subordinator, relative, determiner, preposition, auxiliary, modal, clitic; inside a periphrasis no
+//   catenative infinitive or gerund either), so adverbs off every list keep the ask. The r1f / r1g forms are kept as they were
+//   and the structural ones are OR-ed after them, so these rules only add asks, besides guard (3)'s screen places.
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1549,8 +1560,14 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const one = String.raw`(?!(?:${[neg, stop, relativeAll].join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const phraseWord = headLast ? String.raw`(?:${one}\s+(?=(?:${container})(?!\p{L})|${TRASH_NOUN.source})${one}|${one})` : one
   const gapAlt = String.raw`(?:(?:${intens})(?!\p{L})\s+)?(?:(?:(?:${prep})(?!\p{L})\s+)?(?:${time(one)})|(?:${prep})(?!\p{L})(?:\s+(?:${det})(?!\p{L})){0,3}\s+${phraseWord}|(?:${adverb}))`
+  // CU-951 second part (tables r1f / r1g, D-137 (14)), the policy owner's build condition (b): an (e'') gap word by structure, not
+  // by list - any word of no closed class that changes the predicate (negator or negative adverb, coordinator or subordinator,
+  // contrast or relative word, determiner, preposition, auxiliary, modal or infinitive marker, clitic, wh-word); inside a
+  // periphrasis also no catenative verb form (an infinitive or gerund shape: 'va a evitar vaciar', 'vai evitar esvaziar').
+  const gapWordOf = (shape) => String.raw`(?!(?:${[neg, negAdverb, stop, contrast, relativeAll, det, prep, finiteAux, own.not, own.clitic, own.wh].filter(Boolean).join('|')})(?!\p{L}))${shape === null ? '' : String.raw`(?!(?:${shape})(?![^\s,;:.!?…]))`}[^\s,;:.!?…]+`
+  const gapOf = (shape) => String.raw`(?:${gapAlt}|${gapWordOf(shape)})`
   // (e'') every non-past form of the removal class: finite, synthetic future, periphrasis (a gap inside it), progressive
-  const gapIn = String.raw`(?:\s+(?:${gapAlt})(?!\p{L})){0,3}`
+  const gapIn = String.raw`(?:\s+(?:${gapOf(catenative)})(?!\p{L})){0,4}`
   const forms = [verb, synthetic,
     ...periphrasis.map(([aux, marker]) => String.raw`(?:${aux})(?!\p{L})${gapIn}${marker === null ? '' : String.raw`\s+(?:${marker})(?!\p{L})${gapIn}`}\s+(?:${infinitive})`),
     progressive === null ? null : String.raw`(?:${progressive})(?!\p{L})${gapIn}\s+(?:${gerund})`].filter(Boolean)
@@ -1564,18 +1581,50 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const ownClause = String.raw`${nounPhrase}\s+(?:${own.relative})(?!\p{L})${subject}${ownClitic}(?:\s+(?:${own.aux})(?!\p{L})){0,2}\s+${ownWord}${particle}${act}`
   const copular = copula === null ? null : String.raw`(?:${copula})(?!\p{L})(?:\s+${word('a|ad')}){1,4}\s+(?:a|ad)\s+(?:${infinitive})`
   // CU-951 second part (tables r1f / r1g, D-137 (14)) (d''): NP + a relative opener of any type + a relative clause of any length +
-  // the NP's own removal; tried with the shortest and the longest relative clause
+  // the NP's own removal; tried with the shortest and the longest relative clause.
+  // The policy owner's build condition (b): the relative clause is read by structure - its words may hold the arm's coordinators
+  // ('that the admin installed and configured', and a last coordinator before the removal: 'that keeps old logs and deletes ...')
+  // and negators of its own (relativeHolds, below); a subordinator, contrast, relative or wh-word still ends it. The NP before the
+  // relative word and the removal itself are read for negators as before (contrastAgentAsks).
+  // The r1f / r1g forms (no negator or stop word in the relative clause) stay as they were, so the structural forms only add asks.
   const relWord = String.raw`(?!(?:${[neg, stop, contrast, relativeAll, own.wh].join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const lastWord = String.raw`(?!(?:${[neg, stop, contrast, relativeAll, own.wh, own.not, own.clitic].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const anyRelative = (lazy) => String.raw`${nounPhrase}\s+(?:${relativeAll})(?!\p{L})(?:\s+${relWord}){0,11}${lazy ? '?' : ''}\s+${lastWord}${act}`
+  const isCoordWord = new RegExp(String.raw`^(?:${coord})$`, 'iu')
+  const subord = stop.split('|').filter((w) => !isCoordWord.test(w)).join('|')
+  const structWord = String.raw`(?!(?:${[subord, contrast, relativeAll, own.wh].join('|')})(?!\p{L}))[^\s,;:.!?…]+`
+  // the word before the removal: no negator (fr / it / es / pt: only one closing a negation the relative opened, postNeg)
+  const lastNeg = postNeg === null ? String.raw`(?!(?:${neg})(?!\p{L}))` : String.raw`(?!(?!(?:${postNeg})(?!\p{L}))(?:${neg})(?!\p{L}))`
+  const structLast = String.raw`(?!(?:${[subord, contrast, relativeAll, own.wh, own.not, own.clitic].filter(Boolean).join('|')})(?!\p{L}))${lastNeg}[^\s,;:.!?…]+`
+  const structRelative = (lazy) => String.raw`(?<pre>${nounPhrase}\s+(?:${relativeAll})(?!\p{L}))(?<rel>(?:\s+${structWord}){0,15}${lazy ? '?' : ''}\s+${structLast})(?<act>${act})`
+  // A negator inside the relative clause is its own when a word of the clause's own (no negator, clitic, auxiliary, modal,
+  // determiner, preposition or adverb of the arm's adverb, intensifier or negation-scope class) follows it before the removal
+  // ('that nobody ever opens erases', 'que nadie vigila borra', 'que personne n'ouvre efface'); a negator followed only by such
+  // words negates the NP's own predicate ('that runs never really erases', 'that runs does not ever erase', 'que corre no siempre
+  // borra') and the reading leaves it free. fr / it / es / pt: a post-verbal negator right before the removal closes a negation the
+  // relative opened ('qui ne s'arrête jamais efface').
+  const isScope = new RegExp(String.raw`^(?:${[negScope, adverb, intens, own.clitic, own.aux, own.not, finiteAux, det, prep, coord].filter(Boolean).join('|')})$`, 'iu')
+  const isPostNeg = postNeg === null ? null : new RegExp(String.raw`^(?:${postNeg})$`, 'iu')
+  const relativeHolds = (rel, negated) => {
+    const words = rel.trim().split(/\s+/u)
+    const negs = words.map((w) => negated(w))
+    const ownAt = (w, i) => !negs[i] && !isScope.test(w)
+    const last = negs.lastIndexOf(true)
+    if (last < 0) return true
+    if (last < words.length - 1) return words.some((w, i) => i > last && ownAt(w, i))
+    if (isPostNeg === null || !isPostNeg.test(words[last])) return false
+    const opener = negs.slice(0, last).lastIndexOf(true)
+    return opener >= 0 && words.some((w, i) => i > opener && i < last && ownAt(w, i))
+  }
   // (d')(i) the closed tail: each step one phrase that ends in its one word (or adverb / time / future form)
   const step = new RegExp(String.raw`^\s*,?\s*(?:${gapAlt}|(?:${future(one)}))(?!\p{L})`, 'iu')
-  // (e'') a gap between the verb and its object: one closed phrase at a time
-  const gapStep = new RegExp(String.raw`^\s*(?:${gapAlt})(?!\p{L})`, 'iu')
-  // CU-1001: a coordinated predicate of the relative clause after the object - no negator, stop, relative word, copula, auxiliary
-  // or modal in it
-  const isCoord = new RegExp(String.raw`^(?:${coord})$`, 'iu')
-  const vpWord = new RegExp(String.raw`^(?!(?:${[neg, stop, contrast, relativeAll, finiteAux].join('|')})$)[^\s,;:.!?…]+$`, 'iu')
+  // (e'') a gap between the verb and its object: one closed phrase or one structural gap word at a time
+  const gapStep = new RegExp(String.raw`^\s*(?:${gapOf(null)})(?!\p{L})`, 'iu')
+  // CU-1001: a coordinated predicate of the relative clause after the object - no negator, stop or relative word in it; the
+  // policy owner's build condition (b): an auxiliary, copula or modal in it keeps the predicate the relative's ('... deletes the
+  // Trash items and has kept old logs')
+  const isCoord = isCoordWord
+  const vpWord = new RegExp(String.raw`^(?!(?:${[neg, stop, contrast, relativeAll].join('|')})$)[^\s,;:.!?…]+$`, 'iu')
   const coordinated = (rest) => {
     const words = rest.trim().split(/\s+/u)
     if (words.length < 2 || words.length > 11 || !isCoord.test(words[0])) return false
@@ -1600,9 +1649,15 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const isModifier = new RegExp(String.raw`^${word(det)}$`, 'iu')
   const isContainer = new RegExp(String.raw`^(?:${container})$`, 'iu')
   const negator = new RegExp(String.raw`(?<!\p{L})(?:${neg})(?!\p{L})`, 'iu')
-  // r1g (3): the bare Trash noun, a source complement naming a place on the screen, and a verb that empties (not only removes)
+  // r1g (3): the bare Trash noun, a source complement naming a place on the screen, and a verb that empties (not only removes).
+  // The policy owner's build condition (a): the source complement is read by structure - a source preposition of the arm, up to
+  // three determiners, up to three content words (no determiner or preposition) and a noun of the arm's screen-element class
+  // (head or modifier, en compounds included: 'the Finder window', 'the title bar', 'la barra de herramientas', 'dalla schermata
+  // Home', 'du lanceur'), so a place the table does not name stays free; a source that names no screen element ('from the disk')
+  // keeps the ask.
   const isBareTrash = new RegExp(String.raw`^(?:${TRASH_NOUN.source})$`, 'iu')
-  const screenSource = new RegExp(String.raw`(?<!\p{L})(?:${source})(?!\p{L})(?:\s+(?:${det})(?!\p{L})){0,3}\s*(?:${place})(?!\p{L})`, 'iu')
+  const placeWord = word(`${det}|${prep}`)
+  const screenSource = new RegExp(String.raw`(?<!\p{L})(?:${source})(?!\p{L})(?:\s*(?:${det})(?!\p{L})){0,3}\s*(?:${placeWord}\s+){0,3}?(?:${screen})(?!\p{L})`, 'iu')
   const emptyingVerb = new RegExp(String.raw`(?<!\p{L})(?:${emptying})\p{L}*(?:\s+\p{L}+)?\s*$`, 'iu')
   const headAsks = (after, gap, titleNamesTrash, empties) => {
     const words = after.replace(/,/gu, ' , ').trim().split(/\s+/u)
@@ -1628,10 +1683,10 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   }
   const objectAsks = (after, titleNamesTrash, empties = false) => {
     if (negator.test(after)) return false
-    // (e''): the object right after the verb, or after up to three closed gap phrases
+    // (e''): the object right after the verb, or after up to four gap steps (closed phrases or structural gap words)
     let rest = after
     let gap = ''
-    for (let k = 0; k <= 3; k += 1) {
+    for (let k = 0; k <= 4; k += 1) {
       if (headAsks(rest, gap, titleNamesTrash, empties)) return true
       const phrase = gapStep.exec(rest)
       if (phrase === null || phrase[0].trim() === '') return false
@@ -1644,8 +1699,10 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     prevention,
     cleft: new RegExp(String.raw`^\s*(?:${cleft})(?!\p{L})(?:\s+${word(cleftWord)}){0,4}?\s+(?:${cleftWord})(?!\p{L})`, 'iu'),
     turn: new RegExp(String.raw`^(?:\s+${word()}){0,6}?\s*[,;:]?\s*(?:${contrast})(?!\p{L})`, 'iu'),
-    agents: [removal, ownClause, copular, anyRelative(true), anyRelative(false)].filter(Boolean).map((form) => new RegExp(String.raw`^\s*[,;:]?\s*(?:${form})(?!\p{L})`, 'iu')),
+    // each agent form; `relative` marks the structural (d'') forms, whose relative clause is read by relativeHolds
+    agents: [[removal, false], [ownClause, false], [copular, false], [anyRelative(true), false], [anyRelative(false), false], [structRelative(true), true], [structRelative(false), true]].filter(([form]) => form !== null).map(([form, rel]) => ({ form: new RegExp(String.raw`^\s*[,;:]?\s*(?:${form})(?!\p{L})`, 'iu'), relative: rel })),
     neg: negator,
+    relativeHolds,
     objectAsks,
     emptyingVerb,
     // a word of the shared CU-939 negator list that is no negator in this arm (pt 'no' = em + o, it 'ne' the clitic)
@@ -1669,7 +1726,13 @@ const CONTRAST_AGENT_ARMS = [
     verbParticle: 'out|up|away',
     emptying: 'empt',
     source: String.raw`from|off|out\s+of`,
-    place: String.raw`dock|sidebar|side\s+bar|desktop|screen|toolbar|taskbar|menu\s*bar|status\s+bar|finder|launchpad|panel|tray|bar|icons?|windows?|folders?|menus?|tiles?`,
+    // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
+    // (head or modifier), the negative adverbs no gap counts, the catenative verb shapes no periphrasis gap counts, the post-verbal
+    // negators that close a relative's own negation, and the negation-scope words that keep a negator the predicate's.
+    screen: String.raw`\p{L}*(?:bar|dock|screen|window|menu|panel|pane|tray|tab|board|desk(?:top)?|view|strip|area|zone|launcher|pad|cent(?:er|re)|corner|header|footer|ribbon|palette|drawer|overlay|popover|pop-?up|widget|icon|folder|tile|button|list|grid|column|frame|workspace|switcher|finder|spotlight|control|interface)s?|\p{L}*shel(?:f|ves)`,
+    negAdverb: 'hardly|barely|scarcely|seldom|rarely',
+    catenative: String.raw`\p{L}+ing`,
+    negScope: 'ever|longer|more|even|just|only|still|always|yet|quite|really|actually|truly|then|again|once|all|at',
     coord: 'and|or',
     finiteAux: 'am|is|are|was|were|be|been|being|will|shall|would|can|could|may|might|must|should|do|does|did|has|have|had',
     intens: 'very|quite|really|pretty|fairly|so|right',
@@ -1709,7 +1772,14 @@ const CONTRAST_AGENT_ARMS = [
     progressive: 'está|están|sigue|siguen',
     emptying: 'vac',
     source: 'de|del|desde',
-    place: String.raw`dock|barra|escritorio|pantalla|panel|finder|launchpad|(?:icono|ícono)s?|ventanas?|carpetas?|men[úu]s?|mosaicos?`,
+    // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
+    // (head or modifier), the negative adverbs no gap counts, the catenative verb shapes no periphrasis gap counts, the post-verbal
+    // negators that close a relative's own negation, and the negation-scope words that keep a negator the predicate's.
+    screen: String.raw`barras?|docks?|escritorios?|pantallas?|panel(?:es)?|ventanas?|men[úu]s?|bandejas?|lanzador(?:es)?|launchpad|finder|spotlight|cintas?|paletas?|caj[óo]n(?:es)?|franjas?|cabeceras?|encabezados?|pestañas?|[áa]reas?|zonas?|centros?|esquinas?|vistas?|listas?|cuadr[íi]culas?|columnas?|marcos?|(?:icono|ícono)s?|carpetas?|mosaicos?|bot[óo]n(?:es)?|widgets?|interfaz`,
+    negAdverb: 'apenas|difícilmente|raramente',
+    catenative: String.raw`\p{L}+(?:ar|er|ir|ír|ando|iendo|yendo)(?:se|lo|la|los|las|le|les)?`,
+    postNeg: 'nunca|jamás|nada|nadie|tampoco',
+    negScope: 'más|ya|siquiera|todavía|aún|siempre|del|todo|realmente|tampoco|mucho',
     coord: 'y|e|o|u',
     finiteAux: 'es|son|era|eran|fue|fueron|será|serán|está|están|estaba|estaban|estará|estarán|ha|han|había|habían|va|van|irá|irán|puede|pueden|debe|deben|queda|quedan|sigue|siguen',
     intens: 'muy|tan|bastante|casi|bien',
@@ -1747,7 +1817,14 @@ const CONTRAST_AGENT_ARMS = [
     emptying: 'esvazi',
     notNeg: 'no',
     source: 'de|do|da|dos|das|desde',
-    place: String.raw`dock|barra|[áa]rea\s+de\s+trabalho|mesa|tela|ecr[ãa]|painel|finder|launchpad|[íi]cones?|janelas?|pastas?|menus?|blocos?`,
+    // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
+    // (head or modifier), the negative adverbs no gap counts, the catenative verb shapes no periphrasis gap counts, the post-verbal
+    // negators that close a relative's own negation, and the negation-scope words that keep a negator the predicate's.
+    screen: String.raw`barras?|docks?|[áa]reas?|mesas?|telas?|ecr[ãa]s?|pain[ée]is|painel|janelas?|menus?|bandejas?|lan[çc]ador(?:es)?|launchpad|finder|spotlight|faixas?|fitas?|paletas?|gavetas?|cabe[çc]alhos?|rodap[ée]s?|abas?|zonas?|centra(?:l|is)|centros?|cantos?|vistas?|listas?|grades?|colunas?|molduras?|quadros?|[íi]cones?|pastas?|blocos?|bot(?:ão|ões)|widgets?|interface`,
+    negAdverb: 'mal|dificilmente|raramente',
+    catenative: String.raw`\p{L}+(?:ar|er|ir|ando|endo|indo)(?:-se)?`,
+    postNeg: 'nunca|jamais|nada|ninguém|ninguem|tampouco',
+    negScope: 'mais|já|sequer|ainda|sempre|realmente|muito|tão',
     coord: 'e|ou',
     finiteAux: 'é|são|era|eram|foi|foram|será|serão|está|estão|estava|estavam|estará|fica|ficam|tem|têm|vai|vão|irá|irão|pode|podem|deve|devem|continua|continuam',
     intens: 'muito|tão|bastante|quase|bem',
@@ -1786,7 +1863,14 @@ const CONTRAST_AGENT_ARMS = [
     emptying: 'svuot',
     notNeg: 'ne',
     source: String.raw`da|dal|dallo|dalla|dai|dagli|dalle|dall['’]`,
-    place: String.raw`dock|barra|scrivania|desktop|schermo|pannello|finder|launchpad|icon[ae]|finestr[ae]|cartell[ae]|men[ùu]|riquadr[oi]`,
+    // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
+    // (head or modifier), the negative adverbs no gap counts, the catenative verb shapes no periphrasis gap counts, the post-verbal
+    // negators that close a relative's own negation, and the negation-scope words that keep a negator the predicate's.
+    screen: String.raw`barr[ae]|dock|scrivani[ae]|desktop|scherm[oi]|schermat[ae]|pannell[oi]|finestr[ae]|men[ùu]|vassoio|vassoi|launcher|launchpad|finder|spotlight|nastr[oi]|tavolozz[ae]|cassett[oi]|intestazion[ei]|sched[ae]|linguett[ae]|are[ae]|zon[ae]|centr[oi]|angol[oi]|vist[ae]|list[ae]|grigli[ae]|colonn[ae]|cornic[ei]|icon[ae]|cartell[ae]|riquadr[oi]|pulsant[ei]|widget|interfaccia`,
+    negAdverb: 'appena|malapena|difficilmente|raramente',
+    catenative: String.raw`\p{L}+(?:are|ere|ire|rre|ando|endo)(?:si|lo|la|li|le|ne)?|\p{L}{2,}(?:ar|er|ir)`,
+    postNeg: 'mai|affatto|più|nessuno|niente|nulla|neanche|nemmeno|neppure',
+    negScope: 'più|ancora|affatto|proprio|davvero|sempre|mica|neanche|nemmeno|poi|molto',
     coord: 'e|ed|o|oppure',
     finiteAux: 'è|sono|era|erano|fu|furono|sarà|saranno|sta|stanno|ha|hanno|aveva|avevano|resta|restano|rimane|rimangono|può|possono|deve|devono|va|vanno',
     intens: 'molto|così|proprio|quasi|ben',
@@ -1821,7 +1905,14 @@ const CONTRAST_AGENT_ARMS = [
     periphrasis: [['va|vont', null], ['est|sont', String.raw`sur\s+le\s+point\s+(?:de|d['’])|en\s+train\s+(?:de|d['’])`], [String.raw`(?:s['’]\s*|se\s+)(?:apprête|apprêtent|prépare|préparent)`, 'à'], [String.raw`se\s+(?:charge|chargent)`, String.raw`de|d['’]`]],
     emptying: 'vid',
     source: String.raw`de|d['’]|du|des|depuis`,
-    place: String.raw`dock|barre|bureau|écran|panneau|finder|launchpad|ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
+    // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
+    // (head or modifier), the negative adverbs no gap counts, the catenative verb shapes no periphrasis gap counts, the post-verbal
+    // negators that close a relative's own negation, and the negation-scope words that keep a negator the predicate's.
+    screen: String.raw`barres?|docks?|bureaux?|écrans?|panneaux?|volets?|fenêtres?|menus?|plateaux?|lanceurs?|launchpad|finder|spotlight|rubans?|palettes?|tiroirs?|bandeaux?|en-têtes?|onglets?|zones?|centres?|coins?|vues?|listes?|grilles?|colonnes?|cadres?|ic[ôo]nes?|dossiers?|tuiles?|boutons?|widgets?|interface`,
+    negAdverb: 'rarement|difficilement|peine|guère',
+    catenative: String.raw`\p{L}+(?:er|ir|re|oir)`,
+    postNeg: 'pas|plus|jamais|rien|guère|point|personne|aucun|aucune',
+    negScope: 'plus|pas|jamais|toujours|encore|même|vraiment|rien|guère|point|tout|du|trop|beaucoup',
     coord: 'et|ou',
     finiteAux: 'est|sont|était|étaient|fut|furent|sera|seront|a|ont|avait|avaient|reste|restent|va|vont|peut|peuvent|doit|doivent',
     intens: 'très|assez|presque|bien',
@@ -1860,9 +1951,13 @@ function contrastAgentAsks(text, titleNamesTrash = false) {
       if (turn === null) return false
       const clause = rest.slice(turn[0].length).split(/[.;!?…]/u)[0]
       // (d') each agent form - relative + removal, relative + own clause + removal, it copula + a + infinitive - then (e') + tail
-      return arm.agents.some((form) => {
+      return arm.agents.some(({ form, relative }) => {
         const agent = form.exec(clause)
-        if (agent === null || arm.neg.test(agent[0]) || spec.neg.test(arm.notNeg === null ? agent[0] : agent[0].replace(arm.notNeg, ' '))) return false
+        if (agent === null) return false
+        const negated = (s) => arm.neg.test(s) || spec.neg.test(arm.notNeg === null ? s : s.replace(arm.notNeg, ' '))
+        // CU-951 second part, the policy owner's build condition (b): a (d'') relative clause's own negator negates its own verb;
+        // the NP before the relative word and the removal are read as every other form is
+        if (relative ? negated(`${agent.groups.pre} ${agent.groups.act}`) || !arm.relativeHolds(agent.groups.rel, negated) : negated(agent[0])) return false
         return arm.objectAsks(clause.slice(agent[0].length), titleNamesTrash, arm.emptyingVerb.test(agent[0]))
       })
     })
