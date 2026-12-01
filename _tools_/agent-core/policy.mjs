@@ -1500,35 +1500,116 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 // ('deletes old logs and keeps the Trash items', 'deletes none of the Trash items' stay free).
 // It only adds asks (OR-ed after main's readings): a non-removal verb, a non-Trash object, a negated or modal verb ('that never
 // deletes', 'che può eliminare'), the plain negated preventing clause and the agentless passive read exactly as on main.
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, copula = null, infinitive = null, neg, stop }) => {
+// The fold (table r1c, TABLE OK by cu-researcher; the policy owner's concur with conditions; tables r1d / r1e add (c') and (d'')) narrows
+// and extends only this reading, per arm language from its own closed lists:
+// - (c') the cleft copula opens the cleft in every person and number (es / pt / it; fr adds ce n'étaient / ce ne fut / furent pas),
+//   and so does the 'the one(s) who' opening with a personal copula (en I am not / you aren't / he isn't ..., fr je ne suis pas
+//   celui qui ..., es / pt / it with a subject pronoun before the negator); the opening may name no one before its relative
+//   word ('No soy el que ...', 'Não sou o que ...').
+// - (d') the removal is the contrast clause's own act. (i) After the removal's object only a closed tail may follow, to the end of
+//   the clause: a phrase led by a preposition of the arm's closed list with up to three determiners and ONE word (en: or a word +
+//   a container or Trash noun), a closed or -ly / -ment / -mente adverb, a quantifier time phrase (every / each / chaque / tous les
+//   / cada / todos los / todo(s) / toda(s) / ogni / tutti i + one word) or a closed time phrase, and commas. As no phrase reaches
+//   past its one word, none swallows a following finite predicate ('... the Trash items at night is closed' stays free). (d'') The
+//   one predicate the tail admits is the NP's own future of an activity verb, r1a's A3, from a closed list per arm (en will /
+//   shall + run / start / act / work / operate ...; es se ejecutará / funcionará / va a funcionar ...; pt vai rodar / funcionará
+//   ...; it partirà / si avvierà ...; fr s'exécutera / démarrera / va tourner ...); a copula, stay or halting verb ('will shut
+//   down', 'se detendrá', 's'arrêtera', 'si fermerà', 'vai parar') or a negated future leaves the rule. (ii) NP + a
+//   relative word + its own short clause (a subject pronoun or a determiner + word - required in en, so a bare infinitive is
+//   never the finite verb -, a clitic, up to two auxiliaries and one word that is no removal, clitic, modal, wh-word or
+//   infinitive marker) + the NP's own finite removal asks ('the app that you opened deletes the Trash items'), with (i)'s tail
+//   and r1a's guards: no negator in the agent, a present or subjunctive removal only ('that you use to delete', 'pour supprimer'
+//   and 'the guide that explains how one deletes ...' never reach it).
+// - (e') the object's head decides: the bare Trash noun (after a removal or an emptying verb; en gains empties / empty), a head
+//   with a Trash noun in the object or its tail (possessor or place), or a content noun (TRASH_ITEM_NOUN) under a Trash title
+//   asks; only a container head (icon / window / folder / menu / tile and the arm's twins) never does. en reads the head last
+//   (determiners and up to two modifiers before it), the Romance arms first (determiners only before it).
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, copula = null, infinitive = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
-  const removal = String.raw`${word()}(?:\s+${word()}){0,4}\s+(?:${relative})(?!\p{L})${clitic === null ? '' : String.raw`(?:\s+(?:${clitic})(?!\p{L}))?`}\s+(?:${verb})`
-  const copular = copula === null ? '' : String.raw`|(?:${copula})(?!\p{L})(?:\s+${word('a|ad')}){1,4}\s+(?:a|ad)\s+(?:${infinitive})`
+  const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
+  const act = String.raw`${clitic === null ? '' : String.raw`(?:\s+(?:${clitic})(?!\p{L}))?`}\s+(?:${verb})`
+  const removal = String.raw`${nounPhrase}\s+(?:${relative})(?!\p{L})${act}`
+  // (d')(ii) the relative clause's own words, then the NP's own finite removal
+  const ownWord = String.raw`(?!(?:${[neg, stop, contrast, relativeAll, verb, own.clitic, own.not].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
+  const subject = String.raw`(?:\s+(?:(?:${own.subject})(?!\p{L})|(?:${det})(?!\p{L})\s+${word()}))${own.required ? '' : '?'}`
+  const ownClitic = own.clitic === undefined ? '' : String.raw`(?:\s+(?:${own.clitic})(?!\p{L}))?`
+  const particle = own.particle === undefined ? '' : String.raw`(?:\s+(?:${own.particle})(?!\p{L}))?`
+  const ownClause = String.raw`${nounPhrase}\s+(?:${own.relative})(?!\p{L})${subject}${ownClitic}(?:\s+(?:${own.aux})(?!\p{L})){0,2}\s+${ownWord}${particle}${act}`
+  const copular = copula === null ? null : String.raw`(?:${copula})(?!\p{L})(?:\s+${word('a|ad')}){1,4}\s+(?:a|ad)\s+(?:${infinitive})`
+  // (d')(i) the closed tail: each step one phrase that ends in its one word (or adverb / time / future form)
+  const one = String.raw`(?!(?:${[neg, stop, relativeAll].join('|')})(?!\p{L}))[^\s,;:.!?…]+`
+  const phraseWord = headLast ? String.raw`(?:${one}\s+(?=(?:${container})(?!\p{L})|${TRASH_NOUN.source})${one}|${one})` : one
+  const step = new RegExp(String.raw`^\s*,?\s*(?:(?:(?:${prep})(?!\p{L})\s+)?(?:${time(one)})|(?:${prep})(?!\p{L})(?:\s+(?:${det})(?!\p{L})){0,3}\s+${phraseWord}|(?:${adverb})|(?:${future(one)}))(?!\p{L})`, 'iu')
+  const closed = (tail) => {
+    for (let rest = tail; rest.trim() !== '';) {
+      const phrase = step.exec(rest)
+      if (phrase === null) return false
+      rest = rest.slice(phrase[0].length)
+    }
+    return true
+  }
+  // (e') the object's head: determiners (and, en only, up to two modifiers) before it, the closed tail after it
+  const isDet = new RegExp(String.raw`^(?:${det})$`, 'iu')
+  const isModifier = new RegExp(String.raw`^${word(det)}$`, 'iu')
+  const isContainer = new RegExp(String.raw`^(?:${container})$`, 'iu')
+  const negator = new RegExp(String.raw`(?<!\p{L})(?:${neg})(?!\p{L})`, 'iu')
+  const objectAsks = (after, titleNamesTrash) => {
+    if (negator.test(after)) return false
+    const words = after.replace(/,/gu, ' , ').trim().split(/\s+/u)
+    for (let head = 0; head < Math.min(words.length, 6); head += 1) {
+      let dets = 0
+      while (dets < head && isDet.test(words[dets])) dets += 1
+      const modifiers = words.slice(dets, head)
+      if (dets > 3 || modifiers.length > (headLast ? 2 : 0) || !modifiers.every((w) => isModifier.test(w))) continue
+      const noun = words[head]
+      // r1c (e'): only a container head frees - any other head counts with the Trash noun in its own closed tail (possessor or
+      // place: 'the photos in the Trash', 'les photos de la corbeille'); a content noun with a Trash noun anywhere in the object
+      const tail = words.slice(head + 1).join(' ')
+      const content = !isContainer.test(noun) && !isDet.test(noun) && (TRASH_NOUN.test(noun) || TRASH_NOUN.test(tail) || (TRASH_ITEM_NOUN.test(noun) && (titleNamesTrash || TRASH_NOUN.test(after))))
+      if (content && closed(tail)) return true
+    }
+    return false
+  }
   return {
     prevention,
-    cleft: new RegExp(String.raw`^\s*(?:${cleft})(?!\p{L})(?:\s+${word(cleftWord)}){1,4}?\s+(?:${cleftWord})(?!\p{L})`, 'iu'),
+    cleft: new RegExp(String.raw`^\s*(?:${cleft})(?!\p{L})(?:\s+${word(cleftWord)}){0,4}?\s+(?:${cleftWord})(?!\p{L})`, 'iu'),
     turn: new RegExp(String.raw`^(?:\s+${word()}){0,6}?\s*[,;:]?\s*(?:${contrast})(?!\p{L})`, 'iu'),
-    agent: new RegExp(String.raw`^\s*[,;:]?\s*(?:${removal}${copular})(?!\p{L})`, 'iu'),
-    objectEnd: new RegExp(String.raw`[,;:–—]|\s-\s|(?<!\p{L})(?:${stop}|${relativeAll})(?!\p{L})`, 'iu'),
-    neg: new RegExp(String.raw`(?<!\p{L})(?:${neg})(?!\p{L})`, 'iu'),
+    agents: [removal, ownClause, copular].filter(Boolean).map((form) => new RegExp(String.raw`^\s*[,;:]?\s*(?:${form})(?!\p{L})`, 'iu')),
+    neg: negator,
+    objectAsks,
   }
 }
 const CONTRAST_AGENT_ARMS = [
   contrastAgentArm({ // en
     prevention: PREVENTION_EN,
-    cleft: String.raw`it\s+(?:(?:won['’]t|will\s+not)\s+be|isn['’]t|is\s+not)`,
+    cleft: String.raw`it\s+(?:(?:won['’]t|will\s+not)\s+be|isn['’]t|is\s+not)|i['’]m\s+not|i\s+(?:am\s+not|(?:won['’]t|will\s+not)\s+be)|(?:you|we|they)(?:['’]re\s+not|\s+(?:are\s+not|aren['’]t|(?:won['’]t|will\s+not)\s+be))|(?:he|she)(?:['’]s\s+not|\s+(?:is\s+not|isn['’]t|(?:won['’]t|will\s+not)\s+be))`,
     cleftWord: 'who|that|which',
     contrast: String.raw`but(?:\s+rather)?`,
     relative: 'who|that|which',
     relativeAll: 'who|whom|whose|that|which|where',
-    verb: String.raw`(?:delet|eras|remov)(?:es|e)`,
+    verb: String.raw`(?:delet|eras|remov)(?:es|e)|empt(?:ies|y)`,
     neg: String.raw`not|never|no|none|nothing|nobody|no-one|neither|nor|cannot|\p{L}+n['’]t`,
     stop: 'and|or|nor|but|so|yet|because|if|when|unless|until|while|although|though|since|whereas',
+    own: {
+      relative: 'that|which|who|whom',
+      subject: 'i|you|we|they|he|she|it|one',
+      required: true,
+      aux: 'have|has|had|am|are|is|was|were|been|just|already|recently|once',
+      not: 'can|could|may|might|must|shall|should|will|would|do|does|did|to|how|what|why',
+      particle: 'up|on|in|out|down|off|over|back',
+    },
+    headLast: true,
+    det: String.raw`the|a|an|all|any|some|each|every|its|their|his|her|our|your|my|this|these|those|both|\d+`,
+    container: 'icons?|windows?|folders?|menus?|tiles?',
+    prep: 'of|in|from|inside|within|on|at|by|after|before|during|via|through|for|with|without|under|into|onto|off|over|across|around|until|till|since|per',
+    time: (w) => String.raw`(?:every|each)(?:\s+other)?(?:\s+\d+)?\s+${w}|(?:once|twice)\s+(?:a|an|per|every|each)\s+${w}|(?:this|next|last)\s+(?:night|morning|evening|afternoon|day|week|weekend|month|year)`,
+    adverb: String.raw`now|today|tonight|tomorrow|overnight|daily|nightly|weekly|hourly|monthly|again|soon|later|first|anyway|instead|too|also|forever|afterwards?|meanwhile|already|right\s+away|(?!\p{L}*(?:ply|fly)(?!\p{L}))\p{L}{3,}ly`,
+    future: () => String.raw`(?:will|shall)\s+(?:run|start|act|work|operate|proceed|begin|launch|execute|kick\s+in|step\s+in|take\s+over|go\s+ahead|carry\s+on)`,
   }),
   contrastAgentArm({ // es
     prevention: PREVENTION_ES,
-    cleft: String.raw`no\s+(?:será|serán|es|son|fue|fueron)`,
+    cleft: String.raw`(?:(?:yo|tú|usted|él|ella|nosotros|nosotras|vosotros|vosotras|ustedes|ellos|ellas)\s+)?no\s+(?:seré|serás|será|seremos|seréis|serán|soy|eres|es|somos|sois|son|fui|fuiste|fue|fuimos|fuisteis|fueron)`,
     cleftWord: String.raw`quien|quienes|que|(?:el|la|los|las)\s+que`,
     contrast: String.raw`sino(?:\s+que)?`,
     relative: String.raw`quien|quienes|que|(?:el|la|los|las)\s+que`,
@@ -1537,10 +1618,23 @@ const CONTRAST_AGENT_ARMS = [
     verb: String.raw`(?:borr|elimin|quit|retir)(?:a|an|e|en)|suprim(?:e|en|a|an)|destru(?:ye|yen|ya|yan)|vac(?:ía|ían|íe|íen|ia|ian|ie|ien)`,
     neg: 'no|nunca|jamás|tampoco|ni|nadie|nada|ningún|ninguna|ningunos|ningunas|ninguno',
     stop: 'y|e|o|u|pero|sino|porque|si|cuando|aunque|mientras',
+    own: {
+      relative: String.raw`que|quien|quienes|(?:el|la|los|las)\s+que`,
+      subject: 'yo|tú|usted|ustedes|él|ella|ellos|ellas|nosotros|nosotras|vosotros|vosotras',
+      clitic: 'se|me|te|nos|os|lo|la|los|las|le|les',
+      aux: 'he|has|ha|hemos|habéis|han|había|habías|habían|ya',
+      not: 'cómo|como|cuándo|cuando|dónde|puede|pueden|debe|deben|suele|suelen|para|a|de',
+    },
+    det: String.raw`el|la|los|las|lo|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras|todo|toda|todos|todas|\d+`,
+    container: String.raw`(?:icono|ícono)s?|ventanas?|carpetas?|men[úu]s?|mosaicos?`,
+    prep: 'de|del|en|a|al|desde|con|sin|por|para|tras|durante|hasta|sobre|bajo|entre|dentro|fuera',
+    time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todos|todas)\s+(?:los|las)(?:\s+\d+)?\s+${w}|(?:esta|este|la|el)\s+(?:noche|mañana|tarde|semana)`,
+    adverb: String.raw`ahora|hoy|mañana|siempre|ya|luego|después|antes|también|pronto|enseguida|todavía|aquí|allí|anoche|\p{L}{3,}mente`,
+    future: () => String.raw`(?:va|van|irá|irán)\s+a\s+(?:ejecutarse|funcionar|arrancar|actuar|correr|operar|empezar|comenzar|intervenir|entrar\s+en\s+acción|ponerse\s+en\s+marcha)|(?:se\s+)?(?:ejecutarán?|funcionarán?|arrancarán?|actuarán?|correrán?|operarán?|empezarán?|comenzarán?|intervendrán?)|entrarán?\s+en\s+acción|se\s+pondrán?\s+en\s+marcha`,
   }),
   contrastAgentArm({ // pt
     prevention: PREVENTION_PT,
-    cleft: String.raw`n[ãa]o\s+(?:será|serão|é|são|(?:vai|vão)\s+ser)`,
+    cleft: String.raw`(?:(?:eu|tu|você|ele|ela|nós|vós|vocês|eles|elas)\s+)?n[ãa]o\s+(?:serei|serás|será|seremos|sereis|serão|sou|és|é|somos|sois|são|(?:vou|vais|vai|vamos|vão)\s+ser)`,
     cleftWord: String.raw`quem|que|(?:o|a|os|as)\s+que`,
     contrast: String.raw`mas(?:\s+sim)?`,
     relative: String.raw`quem|que|(?:o|a|os|as)\s+que`,
@@ -1549,10 +1643,23 @@ const CONTRAST_AGENT_ARMS = [
     verb: String.raw`apag(?:a|am|ue|uem)|(?:elimin|delet|retir)(?:a|am|e|em)|exclu(?:i|em|a|am)|remov(?:e|em|a|am)|destr(?:ói|oi|oem|ua|uam)|esvazi(?:a|am|e|em)`,
     neg: 'não|nao|nunca|jamais|tampouco|nem|ninguém|ninguem|nada|nenhum|nenhuma|nenhuns|nenhumas',
     stop: 'e|ou|nem|mas|porém|porque|se|quando|embora|enquanto',
+    own: {
+      relative: String.raw`que|quem|(?:o|a|os|as)\s+que`,
+      subject: 'eu|tu|você|vocês|ele|ela|eles|elas|nós',
+      clitic: 'se|me|te|nos|o|a|os|as|lhe|lhes',
+      aux: 'tem|têm|tens|temos|tinha|tinhas|havia|já',
+      not: 'como|quando|onde|pode|podem|deve|devem|costuma|costumam|para|a|de',
+    },
+    det: String.raw`o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|seu|sua|seus|suas|meu|minha|nosso|nossa|todo|toda|todos|todas|\d+`,
+    container: String.raw`[íi]cones?|janelas?|pastas?|menus?|blocos?`,
+    prep: 'de|do|da|dos|das|em|no|na|nos|nas|a|ao|aos|à|às|com|sem|por|pelo|pela|pelos|pelas|para|desde|durante|até|após|sobre|entre|dentro|fora',
+    time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todo|toda)(?:\s+(?:o|a))?\s+${w}|(?:todos|todas)\s+(?:os|as)(?:\s+\d+)?\s+${w}|(?:esta|este|nesta|neste)\s+(?:noite|manhã|tarde|semana)`,
+    adverb: String.raw`agora|hoje|amanhã|sempre|já|logo|depois|antes|também|cedo|aqui|ali|lá|\p{L}{3,}mente`,
+    future: () => String.raw`(?:vai|vão|irá|irão)\s+(?:rodar|funcionar|executar|atuar|agir|iniciar|começar|arrancar|operar|entrar\s+em\s+ação)|(?:se\s+)?(?:rodar|funcionar|executar|atuar|agir|iniciar|começar|arrancar|operar)(?:á|ão)|entrar(?:á|ão)\s+em\s+ação`,
   }),
   contrastAgentArm({ // it
     prevention: PREVENTION_IT,
-    cleft: String.raw`non\s+(?:sarà|saranno|è|sono)`,
+    cleft: String.raw`(?:(?:io|tu|lui|lei|noi|voi|loro)\s+)?non\s+(?:sarò|sarai|sarà|saremo|sarete|saranno|sono|sei|è|siamo|siete)`,
     cleftWord: 'a|ad|che',
     contrast: 'ma|bensì',
     relative: 'che',
@@ -1563,10 +1670,23 @@ const CONTRAST_AGENT_ARMS = [
     infinitive: 'cancellare|eliminare|svuotare|rimuovere|distruggere',
     neg: String.raw`non|mai|né|neanche|nemmeno|neppure|nessuno|nessuna|nessun|nessun['’]|niente|nulla`,
     stop: 'e|ed|o|oppure|ma|però|bensì|perché|se|quando|mentre|sebbene',
+    own: {
+      relative: 'che',
+      subject: 'io|tu|lui|lei|noi|voi|loro',
+      clitic: String.raw`si|ci|vi|mi|ti|lo|la|li|le|gli|l['’]|ne`,
+      aux: 'ho|hai|ha|abbiamo|avete|hanno|avevo|avevi|aveva|sono|sei|è|siamo|siete|già',
+      not: 'come|quando|dove|può|possono|deve|devono|suole|sogliono|per|a|di|da',
+    },
+    det: String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|tutti|tutte|tutto|tutta|\d+`,
+    container: String.raw`icon[ae]|finestr[ae]|cartell[ae]|men[ùu]|riquadr[oi]`,
+    prep: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|a|al|allo|alla|ai|agli|alle|all['’]|su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|con|senza|per|durante|dopo|entro|tra|fra`,
+    time: (w) => String.raw`ogni(?:\s+\d+)?\s+${w}|(?:tutti|tutte)\s+(?:i|gli|le)(?:\s+\d+)?\s+${w}|stanotte|stasera|stamattina`,
+    adverb: String.raw`ora|adesso|oggi|domani|sempre|già|poi|dopo|prima|anche|presto|subito|qui|qua|lì|là|\p{L}{3,}mente`,
+    future: () => String.raw`(?:si\s+)?(?:avvier|partir|funzioner|girer|agir|interverr|attiver|eseguir)(?:à|anno)|entrer(?:à|anno)\s+in\s+azione`,
   }),
   contrastAgentArm({ // fr
     prevention: PREVENTION_FR,
-    cleft: String.raw`ce\s+(?:ne\s+(?:sera|seront|sont)|n['’]\s*(?:est|était))\s+pas`,
+    cleft: String.raw`ce\s+(?:ne\s+(?:sera|seront|sont|fut|furent)|n['’]\s*(?:est|était|étaient))\s+pas|(?:je|j['’]|tu|il|elle|on|nous|vous|ils|elles)\s+ne\s+(?:suis|es|est|sommes|êtes|sont|serai|seras|sera|serons|serez|seront)\s+pas`,
     cleftWord: 'qui',
     contrast: String.raw`mais(?:\s+plutôt)?`,
     relative: 'qui',
@@ -1575,6 +1695,19 @@ const CONTRAST_AGENT_ARMS = [
     verb: String.raw`(?:supprim|effac|élimin|enlèv|retir|ôt|vid)(?:e|ent)|détrui(?:t|sent|se)`,
     neg: String.raw`ne|n['’]|pas|jamais|rien|aucun|aucune|nul|nulle|ni|guère`,
     stop: 'et|ou|ni|mais|car|donc|si|quand|lorsque|puisque|comme',
+    own: {
+      relative: String.raw`que|qu['’]|qui`,
+      subject: String.raw`je|j['’]|tu|il|elle|on|nous|vous|ils|elles`,
+      clitic: String.raw`se|s['’]|le|la|les|l['’]|me|m['’]|te|t['’]|nous|vous|lui|leur|en|y`,
+      aux: 'ai|as|a|avons|avez|ont|avait|avais|suis|es|est|sommes|êtes|sont|était|déjà',
+      not: 'comment|quand|pourquoi|peut|peuvent|doit|doivent|pour|de|à',
+    },
+    det: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|nos|votre|vos|tous|toutes|tout|toute|\d+`,
+    container: String.raw`ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
+    prep: String.raw`de|d['’]|du|des|dans|en|à|au|aux|sur|par|pour|avec|sans|depuis|après|avant|pendant|vers|chez|sous|dès|hors`,
+    time: (w) => String.raw`chaque(?:\s+\d+)?\s+${w}|(?:tous|toutes)\s+les(?:\s+\d+)?\s+${w}|(?:la|le|ce|cette)\s+(?:nuit|soir|matin|semaine)`,
+    adverb: String.raw`maintenant|aujourd['’]\s*hui|demain|toujours|souvent|ensuite|aussi|déjà|bientôt|ici|là|alors|puis|encore|\p{L}{2,}(?:ement|amment|emment|ément)`,
+    future: () => String.raw`(?:va|vont)\s+(?:s['’]\s*exécuter|tourner|fonctionner|démarrer|agir|se\s+lancer|intervenir|se\s+déclencher|entrer\s+en\s+action)|(?:s['’]\s*|se\s+)?(?:exécuter|tourner|fonctionner|démarrer|lancer|déclencher)(?:a|ont)|(?:agir|interviendr)(?:a|ont)|entrer(?:a|ont)\s+en\s+action`,
   }),
 ]
 // One arm, read on the CU-939 elided text (fr / it / es / pt): (b) the text after its own first clause - the cleft, or each
@@ -1593,10 +1726,12 @@ function contrastAgentAsks(text, titleNamesTrash = false) {
       const turn = arm.turn.exec(rest)
       if (turn === null) return false
       const clause = rest.slice(turn[0].length).split(/[.;!?…]/u)[0]
-      const agent = arm.agent.exec(clause)
-      if (agent === null || arm.neg.test(agent[0]) || spec.neg.test(agent[0])) return false
-      const object = clause.slice(agent[0].length).split(arm.objectEnd)[0]
-      return !arm.neg.test(object) && (TRASH_NOUN.test(object) || (titleNamesTrash && TRASH_ITEM_NOUN.test(object)))
+      // (d') each agent form - relative + removal, relative + own clause + removal, it copula + a + infinitive - then (e') + tail
+      return arm.agents.some((form) => {
+        const agent = form.exec(clause)
+        if (agent === null || arm.neg.test(agent[0]) || spec.neg.test(agent[0])) return false
+        return arm.objectAsks(clause.slice(agent[0].length), titleNamesTrash)
+      })
     })
   })
 }
