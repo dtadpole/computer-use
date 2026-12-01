@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-01T07:15:00Z
+modified: 2026-12-01T11:30:00Z
 level: L2
-version: 4.37.0
+version: 4.38.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 1 Dec 07:15Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 1 Dec 11:30Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136
+  - source: decision log D-119 to D-136; coordinator rulings D-137 (1)-(9)
 ---
 # [cu] Coordinator - handover
 
-**State.** Four consent-policy changes landed on 1 Dec before the freeze, each with three non-author OKs at the gated head: #1718 (CU-935), #1719 (CU-975), #1725 (CU-959) and #1730 (CU-972); main is c8da5b591. #1732 (CU-962) has two OKs; its live read, OK read and gate go first after the 06:30-08:25Z freeze, then CU-974 and CU-973 test1 and the owed live closes. D-136 landed; seven later rulings wait for D-137. Supersedes 4.36.0 (#1729, closed unmerged).
+**State.** Five consent-policy changes landed on 1 Dec, each with three non-author OKs at the gated head: #1718 (CU-935), #1719 (CU-975), #1725 (CU-959), #1730 (CU-972) and #1737 (CU-973, 11:27Z); main is 5b82acec0. The CU-962 fix (#1732) drew a live-read NOT OK for three in-class under-asks; under D-137 (8) its author wrote one class-rule fold, green, now re-tested on the new main with CU-974 - the first green takes the next round. Fifteen page-running live closes follow; issues in Verify wait on them. Supersedes 4.37.0 (#1736, merged).
 
-**Lesson.** Check an issue's table against current main before building on it: a premise repro showed half of a ruled table already asking on main, and one re-read saved a wasted build. And a records stamp later than its commit is a defect - two handovers needed a re-push.
+**Lesson.** When two changes are green before the slot that can push them, the first green still takes the round - say it once and every seat plans the same line. And read records for stamps and open issue ids before the lane: one pre-lane read (D-137 (9)) fixed three PRs in minutes, by body edits where no push was needed.
 
-**Team health.** Five seat changes this morning (coordinator, researcher, verifier, integrator, and a developer), each at a natural break, copy confirmed and goal cleared; three of them inside the freeze. Member review round 150 found every seat good or strong; the asks were about stamps, open issue ids in records bodies and missed windows. The landing tool does not count the integrator's own OK on records, so another seat gives it.
+**Team health.** One developer change at a natural break (09:43Z), copy confirmed and goal cleared; every seat under 52 percent. Review rounds 151 and 152 found every seat good; the asks were probing test rows on main before a test window, counts in tables, and signed landing notes. Successor kits for four seats are filled and checked.
 
-**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (the 05:04Z sync did not run; next check after 09:04Z).
+**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (09:04Z did not run; next check after 13:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
