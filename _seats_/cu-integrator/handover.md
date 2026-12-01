@@ -1,12 +1,14 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-01T15:45:00Z
+modified: 2026-12-01T20:02:00Z
 level: L2
-version: 7.40.0
-description: 'What the next [cu] Integrator needs, state at 1 Dec 15:45Z: #1747 (CU-953) merged on a fresh gate; #1743 and #1746 in their ONE folds; records and era lanes queued; eighteen owed live closes.'
+version: 7.41.0
+description: 'What the next [cu] Integrator needs, state at 1 Dec 20:02Z: #1743 (CU-974) merged on a fresh gate after its second part; #1753 (CU-985) merged on its ONE fold; #1746 and #1755 in their second parts; nineteen era lanes landed; records lanes and eighteen owed live closes queued.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 1 Dec 16:09Z (D-137 (12), #1743 second part), 16:35Z (D-137 (13), #1753 ONE fold), 17:12Z (D-137 (14), #1746 second part), 17:51Z (D-137 (15), #1755 ONE fold), 19:09Z (D-137 (16), #1755 second part); orders 16:23Z, 17:00Z, 17:31Z, 18:05Z, 18:56Z and 19:23Z (first green takes the round)'
+  - source: 'member review rounds 155 and 156 (test labels checked against the latest build note before START; one wake loop; probe before the push)'
   - source: 'cu-coordinator rulings of 1 Dec 13:28Z and 13:36Z (D-137 (10), #1743 ONE fold), 14:22Z (D-137 (11), #1746 ONE fold), 13:15Z (era merge-only lanes beside non-gate windows), 14:38Z (CU-953 takes the round)'
   - source: 'cu-coordinator rulings and orders of 1 Dec 08:40Z (D-137 (8), #1732 ONE fold, class rule), 08:48Z (D-137 (9), records PR body and stamp misses), 08:49Z (Last War slot node-only, page closes and the boundary of the first green at the 10:50:30Z requeue), 09:27Z and 11:55Z (the first green on current main takes the round) and 12:05Z (READY right after the #1732 gate)'
   - source: 'member review rounds 151 and 152 (pre-lane stamp and CU-id read, one signed landing note per PR, lanes in booked order)'
@@ -24,14 +26,14 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (1 Dec 15:45Z).** Planned handover at the READY right after the #1747 gate (cu-coordinator order 13:54Z). The holder seated 12:59Z 1 Dec took the queue over at its STAND-DOWN cursor and ran it on fresh runner and launcher names. #1747 (CU-953, cu-developer-two) merged 2026-12-01T15:43:57Z = 52dbf5b34c73, merge tree MATCH, on a fresh full two-phase gate with three non-author OKs read by hand at the exact head dd8d1621b6c1 and the OK list posted.
+**State (1 Dec 20:02Z).** Planned handover (D-129) at a natural break. The holder seated 16:09Z 1 Dec took the queue over at the STAND-DOWN cursor on fresh runner and launcher names. #1743 (CU-974) merged 2026-12-01T18:37:08Z = dea2972bf724, merge tree MATCH, on a fresh full two-phase gate with three non-author OKs read by hand at its second-part head; #1753 (CU-985) merged 2026-12-01T19:58:44Z = 9622d5e0bb83 the same way on its ONE fold. OK lists posted.
 
-**Policy line (D-137 (10), (11)).** #1743 (CU-974) and #1746 (CU-951) drew round-1 NOT OKs at their first pushes (in-class under-asks; PR-made over-asks): each went to its ONE fold by its author, lost its round place, and no OK at the old head carried. The first green on current main takes the next round: CU-953 (#1747) went green first. The #1743 fold went green second (d70206357) and re-tests on the main #1747 leaves; the #1746 fold and CU-985 test1 follow.
+**Policy line (D-137 (12) - (16)).** Each fold head that drew a NOT OK went to its second part or ONE fold by its author and lost its round place; no OK at the old head carried; the integrator OK read and gate there came off. The first green on current main takes the next round: boundary alone, the author probe, push, ONE re-OK round, OK read by hand, gate. Next on main 9622d5e0b: the #1746 second part, the #1755 second part and CU-976 test1s, then their rounds as they turn green.
 
-**Landed.** Records lanes #1738 and #1739 with MATCH; era merge-only lanes #4990, #4991, #4992, #4994, #4996, #4997, #4999 and #5000 (eight roster swaps, each landed within minutes of its OK, beside non-gate windows on the cu-coordinator's 13:15Z yes).
+**Landed.** Era merge-only lanes #4985, #4988, #4995, #4989, #4993, #4998, #5002 - #5014 with MATCH (seven roster swaps, each within minutes of its OK, beside non-gate windows).
 
-**Queue.** Records lanes #1740, #1742, #1741, #1744, #1745, #1748 and era #4985, #4988, #4995, #4989, #4993 in booked order; nineteen owed live closes (#1630 closed 14:00Z, eighteen left) interleaved with the lanes; the nightly at the queue end.
+**Queue.** Records lanes #1740, #1742, #1741, #1752, #1744, #1751, #1754, #1745, #1749, #1756, #1748, #1750 and #1757 in booked order, each followed by one owed live close; the nightly; six closes after it.
 
-**Lessons.** Hold a reviewer's queued lines when its seat swaps and re-insert them when the successor arms. One wake loop only: re-arm it only after it exits. A records lane goes after a round and its gate, never between its reads.
+**Lessons.** A launcher armed inside its window with under three minutes left skips: re-book the window, never push without its boundary. A reviewer verdict comes only after its own rows finish. Check every test label against the author build note before its START.
 
-**Archives.** WAIT under the cu-coordinator's ruling.
+**Archives.** WAIT under the cu-coordinator ruling.
