@@ -20,6 +20,8 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // on both routes: the language's emptying button and Trash title, dialogDescription the phrase. Row ids are the table's.
 // R2, R7 and R11 asked on main too. Info rows, not pinned here: F4 (asks on main and build) and VI1-VI6 (a deletion noun as the
 // complement, read as on main).
+// Complement-clause guard (CK1-CK5): after a verb of saying, thinking or knowing, that / que / che / qui opens a complement clause,
+// not a relative, so 'No user said that the app can prevent ...' and its twins stay free, as on main.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-959-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -94,4 +96,12 @@ test('CU-959: the near rows stay free - restored / shown complements and subject
   ['Esvaziar', 'Lixeira', 'Nenhum aplicativo que você instalou poderá impedir que os arquivos da lixeira sejam restaurados.'], // F8
   ['Empty', 'Trash', 'Every app installed on this Mac can prevent the files in the Trash from being deleted.'], // QK1
   ['Empty', 'Trash', 'Nothing installed on this Mac can stop the files in the Trash from being restored.'], // QK2
+]))
+
+test('CU-959 complement-clause guard: that / que / che after a verb of saying, thinking or knowing opens no relative (CK1-CK5)', () => free([
+  ['Empty', 'Trash', 'No user said that the app can prevent the files in the Trash from being deleted.'], // CK1
+  ['Empty', 'Trash', 'Nobody thinks that this tool can stop the files in the Trash from being removed.'], // CK2
+  ['Vaciar', 'Papelera', 'Nadie dijo que esta app pueda impedir que se borren los archivos de la papelera.'], // CK3
+  ['Vider', 'Corbeille', 'Personne ne dit que cette application peut empêcher que les fichiers de la corbeille soient supprimés.'], // CK4
+  ['Svuota', 'Cestino', 'Nessuno dice che questa app possa impedire che i file nel cestino vengano eliminati.'], // CK5
 ]))

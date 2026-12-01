@@ -971,6 +971,12 @@ const TRASH_ITEM_NOUN = /(?<!\p{L})(?:items?|files?|documents?|contents?|objects
 // - guards: no slot word is a prevention or let verb and the last one is no frame word, so the slot never takes the main verb
 //   group; fr still needs its ne; en 'no doubt / no wonder / no question / no matter' heads no subject. The first lead and the
 //   complement are read as before, so nothing main asks goes free, and a restored / shown complement stays free.
+// - complement-clause guard: after a verb of saying, thinking or knowing (en say / tell / think / know / believe / claim / expect /
+//   assume / hope / agree / report, fr dire / penser / savoir / croire / affirmer / prétendre, it dire / pensare / sapere /
+//   credere / affermare, pt dizer / pensar / saber / achar / afirmar, es decir / pensar / saber / creer / afirmar) that / que /
+//   che / qui opens a complement clause, not a relative ('No user said that the app can prevent ...' stays free). So no subject
+//   word after the head's first is such a verb, a reduced relative does not open with one, and no slot word is one directly
+//   followed by a relative word (en 'told' / 'tell' with an object pronoun between too).
 const PREVENTION_COORDINATOR_WORD = 'y|e|ed|et|and|o|u|ou|or'
 // Rule E: no subject word is a relative word either, so 'di cui ...' / 'dont ...' / 'whose ...' opens no clause (CU-959)
 const PREVENTION_RELATIVE_WORD = 'whose|whom|where|cui|quale|quali|cuyo|cuya|cuyos|cuyas|cual|cuales|cujo|cuja|cujos|cujas|qual|quais|dont|lequel|laquelle|lesquels|lesquelles'
@@ -986,7 +992,8 @@ const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|n
 // subject (fold part 2, Rule E): det the negative determiners, prep the post-modifier prepositions, tails how many of them,
 // pronoun (en) the words that open a contact clause. list (Rule L): more list items after a comma, up to the coordinator.
 // relative (CU-959): word the relative words, pronoun the negative pronoun heads, participle the first word of a reduced relative,
-// contact (en) the subject pronouns of a contact clause, not (en) the idioms that head no subject, brk brk without the relative words.
+// contact (en) the subject pronouns of a contact clause, not (en) the idioms that head no subject, brk brk without the relative words,
+// say the verbs of saying / thinking / knowing after which a relative word opens a complement clause.
 const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
   const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
   const nounPhrase = String.raw`(?:\s+(?:${determiner})(?!\p{L})(?:\s+${word}){1,4})?`
@@ -999,15 +1006,20 @@ const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, obje
   // relative word and up to six words; Rule C (en), a subject pronoun, up to four words and one Rule E tail; a reduced relative, a
   // participle and up to five more words, or a preposition and up to six. A slot word is no prevention / let verb (a negator may
   // stand in it); its last word is no frame word, so the slot never takes the main verb group.
-  const slotWord = String.raw`(?!(?:${verb}|${letVerb})(?!\p{L}))[^\s,;:.!?]+`
+  // Complement-clause guard: the second lead's subject reads no verb of saying / thinking / knowing after its first word (so no slot
+  // opens right after one), a reduced relative opens with none, and no slot word is one directly followed by a relative word.
+  const relSubjectWord = String.raw`(?!${subjectStop}|(?:${relative.say})(?!\p{L}))\p{L}+(?:[-'’]\p{L}+)*['’]?(?![\p{L}\-'’])`
+  const relSubjectTail = String.raw`\s+(?:${subject.prep})(?!\p{L})(?:\s+(?:${determiner})(?!\p{L})(?:\s+${relSubjectWord}){0,4}|(?:\s+${relSubjectWord}){1,4})`
+  const relNegSubject = String.raw`(?:${subject.det})\s+${subjectWord}(?:\s+${relSubjectWord}){0,7}(?:${relSubjectTail}){0,${subject.tails}}`
+  const slotWord = String.raw`(?!(?:${verb}|${letVerb})(?!\p{L})|(?:${relative.say})\s+(?:${relative.word})(?!\p{L}))[^\s,;:.!?]+`
   const slotWords = (most) => String.raw`(?:\s+${slotWord}){0,${most - 1}}\s+(?!(?:${frame})(?!\p{L}))${slotWord}`
   const slot = [
     String.raw`(?:\s+(?:${subject.prep})(?!\p{L}))?\s+(?:${relative.word})(?!\p{L})${slotWords(6)}`,
-    relative.contact === undefined ? null : String.raw`\s+(?:${relative.contact})(?!\p{L})${slotWords(4)}(?:${subjectTail})?`,
-    String.raw`(?=\s+(?:${relative.participle})(?![\p{L}\-'’]))${slotWords(6)}`,
+    relative.contact === undefined ? null : String.raw`\s+(?:${relative.contact})(?!\p{L})${slotWords(4)}(?:${relSubjectTail})?`,
+    String.raw`(?=\s+(?!(?:${relative.say})(?!\p{L}))(?:${relative.participle})(?![\p{L}\-'’]))${slotWords(6)}`,
     String.raw`\s+(?:${subject.prep})(?!\p{L})${slotWords(6)}`,
   ].filter(Boolean).join('|')
-  const relSubject = String.raw`${relative.not === undefined ? '' : String.raw`(?!(?:${relative.not})(?!\p{L}))`}(?:${negSubject}|(?:${relative.pronoun})(?!\p{L}))`
+  const relSubject = String.raw`${relative.not === undefined ? '' : String.raw`(?!(?:${relative.not})(?!\p{L}))`}(?:${relNegSubject}|(?:${relative.pronoun})(?!\p{L}))`
   // Rule L: a list item is up to four words, none a break word (so no coordinator), negator or deletion verb
   const listWord = String.raw`(?!(?:${lists.brk.source})|(?:${lists.neg.source})|(?:${lists.deletion.source}))[^\s,;:.!?–—]+`
   const listItem = String.raw`${listWord}(?:\s+${listWord}){0,3}`
@@ -1036,6 +1048,7 @@ const PREVENTION_ES = preventionSpec({
     word: 'que|quien|quienes',
     pronoun: 'nadie|nada|ninguno|ninguna',
     participle: String.raw`\p{L}+(?:ad[oa]s?|id[oa]s?|ando|iendo|yendo)`,
+    say: 'dice|dicen|dijo|dijeron|dicho|piensa|piensan|pensó|sabe|saben|supo|cree|creen|creyó|afirma|afirman|afirmó',
     brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:y|e|pero|o|u|sino|porque|si|cuando|aunque|mientras|pues|como|donde)(?!\p{L})/iu,
   },
   contrast: String.raw`sino(?:\s+que)?|al\s+contrario|por\s+el\s+contrario|en\s+cambio|más\s+bien|en\s+su\s+lugar`,
@@ -1060,6 +1073,7 @@ const PREVENTION_PT = preventionSpec({
     word: 'que|quem',
     pronoun: 'nada|ninguém|ninguem',
     participle: String.raw`\p{L}+(?:ad[oa]s?|id[oa]s?|ando|endo|indo)`,
+    say: 'diz|dizem|disse|disseram|dito|pensa|pensam|pensou|sabe|sabem|soube|acha|acham|achou|afirma|afirmam|afirmou',
     brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:e|mas|ou|porém|pois|porque|quando|caso|embora|enquanto|onde)(?!\p{L})/iu,
   },
   contrast: String.raw`mas\s+sim|senão|pelo\s+contrário|ao\s+contrário|em\s+vez\s+disso`,
@@ -1088,6 +1102,7 @@ const PREVENTION_IT = preventionSpec({
     word: 'che|cui',
     pronoun: 'niente|nulla|nessuno|nessuna',
     participle: String.raw`\p{L}+(?:at[oaie]|it[oaie]|ut[oaie]|ando|endo)`,
+    say: 'dice|dicono|detto|disse|pensa|pensano|pensato|sa|sanno|saputo|crede|credono|creduto|afferma|affermano|affermato',
     brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:e|ed|ma|o|oppure|però|perché|se|quando|mentre|poiché|come|dove)(?!\p{L})/iu,
   },
   contrast: String.raw`anzi|bensì|al\s+contrario|invece|piuttosto`,
@@ -1111,6 +1126,7 @@ const PREVENTION_FR = preventionSpec({
     word: String.raw`qui|que|qu['’]|dont`,
     pronoun: 'rien|personne',
     participle: String.raw`\p{L}+(?:é|ée|és|ées|i|ie|is|ies|u|ue|us|ues|it|ite|its|ites|ant|ants|ante|antes)`,
+    say: 'dire|dis|dit|disent|pense|penses|pensent|pensé|sait|savent|su|croit|croient|cru|affirme|affirment|affirmé|prétend|prétendent|prétendu',
     brk: /[,;:–—]|\s-\s|(?<!\p{L})(?:lorsqu|puisqu|parce\s+qu)['’]|(?<!\p{L})(?:et|mais|ou|car|donc|si|quand|lorsque|puisque|parce\s+que|comme|où)(?!\p{L})/iu,
   },
   contrast: String.raw`au\s+contraire|bien\s+au\s+contraire|plutôt|en\s+revanche|mais\s+plutôt`,
@@ -1152,6 +1168,7 @@ const PREVENTION_EN = preventionSpec({
     pronoun: String.raw`nothing|nobody|no\s+one|no-one|none`,
     participle: String.raw`\p{L}+(?:ed|en|ing)|built|made|sent|kept|held|found|bought|sold`,
     not: String.raw`no\s+(?:doubt|wonder|question|matter)`,
+    say: String.raw`(?:tell|tells|telling|told)(?:\s+(?:me|us|you|him|her|them))?|say|says|saying|said|think|thinks|thinking|thought|know|knows|knowing|knew|believe|believes|believing|believed|claim|claims|claiming|claimed|expect|expects|expecting|expected|assume|assumes|assuming|assumed|hope|hopes|hoping|hoped|agree|agrees|agreeing|agreed|report|reports|reporting|reported`,
     brk: EN_CLAUSE_BREAK,
   },
   contrast: String.raw`instead|rather|on\s+the\s+contrary|but\s+(?:rather|instead)`,
