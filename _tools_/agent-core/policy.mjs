@@ -5866,13 +5866,41 @@ const SPLIT_POINTER_ALL = new RegExp(SPLIT_POINTER.source, 'giu')
 // everyone at once, is ...') it links nothing. The other order needs no token - BEFORE reads the words ahead of the object.
 const SPLIT_LINK_AFTER = /^(?:\s+(?:itself|themselves)(?![\p{L}\p{N}]))?(?:['’]s?\s+[\p{L}\p{N}]|\s*,\s*(?:(?:and|or)\s+)?(?:the|its|their|your|his|her|our|all|every|each|any|this|these|those)\s+[\p{L}\p{N}]|\s+with\s+(?:all|every|each|any|its|their|his|her|our|the)\s+[\p{L}\p{N}]|\s+(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)\s+(?!(?:is|are|was|were|be|been|will|would|shall|can|may|must|should|it)(?![\p{L}\p{N}]))(?!(?!(?:every|any|some)thing(?![\p{L}\p{N}]))[\p{L}-]*ing(?![\p{L}\p{N}]))[\p{L}\p{N}])/iu
 const SPLIT_LINK_BEFORE = /(?:(?<![\p{L}\p{N}])(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)|(?<![\p{L}\p{N}])(?!(?:all|each|any|both|none|some|most|one|is|are|was|were|be|been|done|it)\s)[\p{L}\p{N}-]+\s+(?:of|in|inside|within|from))\s+(?:(?:the|your|this|its|their|our|his|her|a|an)\s+)?(?:[\p{L}\p{N}-]+\s+)?$/iu
+// CU-987 (tables r1 + r1b; policy owner's concur 15:29Z (a)): a capability / permission frame - a PERSON subject (you, users,
+// admins and the like) under can / may / could / be able to, a removal verb, its object of one to three words, then 'from the
+// <object>' right before the zone's object ('You can remove single pages from the workspace ...') - is BEFORE's from leg only and
+// links nothing, so a listed pointer frees it as it frees its twin without 'from the <object>'. Every other link keeps linking:
+// of / in, the coordinators, its / their, a quantifier (every / each / all / any / both) or a coordinator in the object, and a
+// subject that is the act or the control ('Continuing may remove ...', 'This can remove ...'). One clause only (after the last
+// , ; : . ! ?).
+// Fold (table r1f, D-137 (15); cu-developer-one's NOT OK at e306912b6): only a person subject other than the app - 'we' is the
+// app speaking ('We may remove single pages from the workspace ...'), so it is not on the list and its from leg keeps linking.
+const SPLIT_MODAL_FROM = /(?<![\p{L}\p{N}])(?:you|users?|admins?|administrators?|owners?|members?|editors?|managers?|people|anyone|anybody|everyone|everybody)\s+(?:can|may|could|(?:are|is|will\s+be)\s+able\s+to)\s+(?:(?:also|always|still|now|then|only|just|easily|freely|safely|individually)\s+)?(?:remove|delete|erase|purge|wipe|discard)\s+((?:[\p{L}\p{N}'\u2019-]+\s+){1,3})from\s+(?:(?:the|your|this|our|a|an)\s+)?(?:[\p{L}\p{N}-]+\s+)?$/iu
+const SPLIT_MODAL_TIE = /(?<![\p{L}\p{N}])(?:its|their|his|her|every|each|all|any|both|and|or|plus|with|including|of|in|inside|within|from|together|along|as)(?![\p{L}\p{N}])/iu
+const splitModalFromOnly = (before) => {
+  const m = SPLIT_MODAL_FROM.exec(before.slice(before.search(/[^,;:.!?]*$/u)))
+  return m !== null && !SPLIT_MODAL_TIE.test(m[1])
+}
+// CU-989 (tables r1 - r1c; policy owner 15:29Z (c) and 15:47Z): the CLOSED non-content list - the zone's object noun right before
+// one of these plurals is a modifier ('the folder templates'), so the noun test reads the sentence as its twin without it. Every
+// other plural ('the folder documents', 'the folder backups', unknown ones included) keeps the noun test as on main - no new link,
+// so a pointer that frees it on main still frees it.
+// Fold (table r1f, D-137 (15)): only a plural phrase made wholly of the listed nouns, joined only to each other ('the folder
+// templates and presets'); a separator or coordinator to any other word ('the folder settings and documents', 'the folder presets,
+// labels and pages', 'the folder icons with the documents in them') keeps the noun test as on main.
+const SPLIT_NONCONTENT = String.raw`templates|presets|settings|labels|icons`
+const SPLIT_NONCONTENT_PLURAL = new RegExp(String.raw`^\s+(?:${SPLIT_NONCONTENT})(?:(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)(?:${SPLIT_NONCONTENT}))*(?![\p{L}\p{N}])(?!\s*[,&+/]|\s+(?:and|or|plus|with|as\s+well\s+as|along\s+with|together\s+with|including)(?![\p{L}\p{N}]))`, 'iu')
 function splitZoneWithOther(instruction, other) {
   const noun = splitInstructionNoun(instruction)
   if (noun === null || noun.length < 3) return false
   const forms = [escapeRegExp(noun), ...(noun.endsWith('y') ? [escapeRegExp(`${noun.slice(0, -1)}ies`)] : [])]
   const text = other.replace(SPLIT_POINTER_ALL, ' . ')
   for (const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'giu'))) {
-    if (SPLIT_LINK_AFTER.test(text.slice(m.index + m[0].length)) || SPLIT_LINK_BEFORE.test(text.slice(0, m.index))) return true
+    const after = text.slice(m.index + m[0].length)
+    const before = text.slice(0, m.index)
+    // CU-987: BEFORE's from leg under a person's can / may links nothing.
+    if (SPLIT_LINK_BEFORE.test(before) && !splitModalFromOnly(before)) return true
+    if (SPLIT_LINK_AFTER.test(after)) return true
   }
   return false
 }
@@ -5922,14 +5950,113 @@ function splitActFits(instruction, other) {
   const noun = splitInstructionNoun(instruction)
   if (noun === null || noun.length < 3) return true
   const forms = [escapeRegExp(noun), ...(noun.endsWith('y') ? [escapeRegExp(`${noun.slice(0, -1)}ies`)] : [])]
-  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'iu').test(other)
+  // CU-989: the zone's object noun right before a closed non-content plural ('Deleting the folder templates that you saved ...') is a
+  // modifier, so the sentence reads as its twin without it; any other word after it ('the folder documents', 'the folder that you
+  // saved', 'the folder means that ...') keeps the noun.
+  for (const m of other.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'giu'))) {
+    if (!SPLIT_NONCONTENT_PLURAL.test(other.slice(m.index + m[0].length))) return true
+  }
+  return false
+}
+// CU-988 + CU-990 (tables r1 + r1b, TABLE CHANGE taken whole; policy owner's concur 15:29Z (b)): a removal negated in its own clause
+// is no act - a negative subject heading its clause ('nothing / nobody / no one / none of the <x> / no <noun>' and an optional 'in /
+// of / from the <object>', then its verb group: 'Nothing is removed', 'None of the documents in the folder is deleted', 'No page in
+// the workspace will be removed') or not / n't / never / cannot in its own verb group ('The folder itself is never deleted', 'are not
+// deleted'). The removal word alone is masked, once, where the zone is built, so the zone route (zoneActs, splitActFor), the entry
+// shape (entrySplit) and the join read the same words. Still acts, each a class - then the zone stays as on main: partial (a
+// universal ahead of it in its sentence: 'not every', 'all ... are not'); limited or pending (until / till / unless / before / yet /
+// still / now / at this point and the like); restored (every exceptive and contrast: except, apart from, other than, but, save,
+// besides, only, instead, however and the like; a second clause with an elided removal 'but the folder is.'; a later positive
+// removal stays unmasked and keeps the zone as on main); not only / just / merely; a comparative quantity (no more / fewer / less
+// than); every undo sense (cannot be undone / reversed / restored / recovered, permanent, irreversible) and anything else the
+// destroy / transfer test still reads after the mask; a double negation; a removal that is the subject ('Deleting the folder cannot
+// be undone.') is never negated by what follows it. en only; entries are never masked.
+const ZONE_REMOVAL_WORD = /(?<![\p{L}\p{N}])(?:delet\w*|remov\w*|eras(?:e|es|ed|ing)|destroy\w*|purg(?:e|es|ed|ing)|wip(?:e|es|ed|ing)|discard\w*)(?![\p{L}\p{N}])/giu
+const ZONE_NEG_VERB_GROUP = /(?<![\p{L}\p{N}])(?:not|never|cannot|\p{L}*n['\u2019]t)(?:\s+(?:be|been|being|get|gets|got|gotten|getting|ever|have|has|had))*\s+$/iu
+const ZONE_AUX_GROUP = /(?<![\p{L}\p{N}])(?:is|are|was|were|will|would|shall|should|can|could|may|might|must|gets?|got|has|have|had)(?:\s+(?:ever|be|been|being|get|got|gotten|getting))*\s+$/iu
+const ZONE_NEGATOR_ALL = /(?<![\p{L}\p{N}])(?:not|never|no|nothing|none|nobody|neither|nor|cannot)(?![\p{L}\p{N}])|n['\u2019]t(?![\p{L}\p{N}])/giu
+const ZONE_UNIVERSAL = /(?<![\p{L}\p{N}])(?:all|every|each|both|everything|everyone|everybody)(?![\p{L}\p{N}])/iu
+const ZONE_STILL_ACTS = /(?<![\p{L}\p{N}])(?:except(?:ing)?|apart\s+from|aside\s+from|other\s+than|but|save|saving|besides|beyond|bar|barring|excluding|instead|rather|however|though|although|whereas|while|only|just|merely|yet|still|until|till|unless|before|now|for\s+the\s+time\s+being|at\s+(?:this|that|the\s+moment|present|first|once|most|least)|(?:right|straight)\s+away|immediately|no\s+(?:more|fewer|less|later|sooner|other|longer)|(?:more|fewer|less)\s+than|(?:cannot|can\s+not|can['\u2019]t|won['\u2019]t|will\s+not|never)\s+be\s+(?:undone|reversed|restored|recovered|reverted|retrieved)|permanent(?:ly)?|irreversibl\w*|irrevocabl\w*)(?![\p{L}\p{N}])|'til(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:is|are|was|were|will(?:\s+be)?|would(?:\s+be)?|shall|does|do|did|has|have|had|can|could|may|might|must)\s*(?:[.!;,]|$)/iu
+// Fold (table r1f, D-137 (15); cu-developer-one's NOT OK at e306912b6): R2 is closed from the free side. A negated removal is masked
+// only when its clause holds nothing but the zone's object (the instruction's noun, splitInstructionNoun), the closed content nouns
+// and closed words. Its subject is a negative head (nothing / nobody / no one / none of <phrase> / no <nouns>) or - for not / never /
+// n't in its verb group - a definite phrase (the / this / these / those / your / its / their + those nouns, an in / of / from link,
+// itself / themselves, phrase and phrase); after the removal, to its sentence end, only those nouns and definite words, in / of /
+// from / inside / within, and, itself / themselves, at all, ever, by this step. Any other word keeps the zone as on main: a condition
+// or limit ('if you go back', 'without your confirmation', 'for good'), an exceptive ('with the exception of'), a pending time ('for
+// the moment'), a partial or any other quantifier ('Some pages ...', 'Most documents ...'), a limiting word ('by this step alone').
+const ZONE_CONTENT_NOUN = String.raw`pages?|documents?|files?|items?|notes?|entry|entries|contents?|data|messages?|records?|photos?|versions?|backups?`
+const ZONE_DEFINITE = String.raw`the|this|these|those|your|its|their`
+function zoneClosedClause(noun) {
+  const object = noun === null || noun.length < 3 ? '' : `|${escapeRegExp(noun)}(?:s|es)?${noun.endsWith('y') ? `|${escapeRegExp(noun.slice(0, -1))}ies` : ''}`
+  const one = String.raw`(?:${ZONE_CONTENT_NOUN}${object})(?![\p{L}\p{N}])`
+  const nouns = String.raw`${one}(?:\s+${one})?`
+  const link = String.raw`(?:\s+(?:in|of|from|inside|within)\s+(?:${ZONE_DEFINITE})\s+${nouns})?`
+  const phrase = String.raw`(?:${ZONE_DEFINITE})\s+${nouns}${link}(?:\s+(?:itself|themselves))?`
+  // Second part (table r1g, D-137 (16); cu-developer-one's NOT OK at b5af6175b): the closed clause spans its whole sentence. Before
+  // the subject only the step's own act clause joined by 'and' may stand - 'archiving the <object> (with / together with its <content>)
+  // is done (later), and' (g988a: 'Archiving the workspace with its pages is done later, and nothing is removed.'); any fronted
+  // word - a condition, temporal or exceptive clause, an adverbial, a partial ('If you go back, ...', 'Without your confirmation,
+  // ...', 'With the exception of the workspace, ...', 'For the moment, ...', 'In most cases, ...', 'Today, ...') - keeps main's ask.
+  // r1h (cu-researcher's TABLE CHANGE (1), cu-developer-one's build condition): the act clause's verb is the listed non-removal act
+  // only - archiving, g988a's step; any other verb there ('Erasing ...', 'Purging ...', 'Clearing ...', any verb the build does
+  // not know) keeps main's ask.
+  const act = String.raw`(?:archiving\s+(?:${ZONE_DEFINITE})\s+${nouns}(?:\s+(?:with|together\s+with)\s+(?:its|their)\s+${nouns})?\s+is\s+done(?:\s+later)?\s*,?\s+and\s+)?`
+  return {
+    subject: new RegExp(String.raw`^${act}${phrase}(?:\s+and\s+${phrase})*$`, 'iu'),
+    negHead: new RegExp(String.raw`^${act}(?:nothing|nobody|no[\s-]one|none(?:\s+of\s+${phrase})?|no\s+${nouns}${link})$`, 'iu'),
+    tail: new RegExp(String.raw`^(?:\s+(?:(?:at\s+all|ever|by\s+this\s+step|and|in|of|from|inside|within|itself|themselves|${ZONE_DEFINITE})(?![\p{L}\p{N}])|${one}))*\s*$`, 'iu'),
+  }
+}
+function zoneNegatedRemovalsMasked(zone, entries = []) {
+  if (zone.some((text) => ZONE_STILL_ACTS.test(text))) return zone
+  // fold (r1f): the zone's object noun - the instruction's, in the entry or the zone - sets the closed clause
+  const closed = zoneClosedClause([...entries, ...zone].map(splitInstructionNoun).find((found) => found !== null) ?? null)
+  let changed = false
+  const masked = zone.map((text) => {
+    let out = ''
+    let at = 0
+    for (const m of text.matchAll(ZONE_REMOVAL_WORD)) {
+      const before = text.slice(0, m.index)
+      const sentence = before.slice(before.search(/[^.!?;]*$/u))
+      // exactly one negation, and no universal (partial) ahead of the removal in its sentence
+      if ([...sentence.matchAll(ZONE_NEGATOR_ALL)].length !== 1 || ZONE_UNIVERSAL.test(sentence)) continue
+      let negated = false
+      const group = ZONE_NEG_VERB_GROUP.exec(sentence)
+      if (group !== null) {
+        // fold (r1f, r1g): the subject of a not / never / n't verb group is a closed definite phrase, read from its sentence start
+        const head = sentence.slice(0, group.index).replace(ZONE_AUX_GROUP, '')
+        negated = closed.subject.test(head.trim())
+      } else {
+        const aux = ZONE_AUX_GROUP.exec(sentence)
+        if (aux !== null) {
+          const head = sentence.slice(0, aux.index)
+          // second part (r1g): the negative head is read from its sentence start, not after the last comma or conjunction
+          negated = closed.negHead.test(head.trim())
+        }
+      }
+      if (negated) {
+        // fold (r1f): after the removal, to its sentence end, only the closed words
+        const after = text.slice(m.index + m[0].length)
+        negated = closed.tail.test(after.slice(0, after.search(/[.!?;]|$/u)))
+      }
+      if (!negated) continue
+      out += `${text.slice(at, m.index)}\u2026`
+      at = m.index + m[0].length
+      changed = true
+    }
+    return out + text.slice(at)
+  })
+  // a removal or any other act the destroy / transfer test still reads keeps the zone as on main
+  return changed && !masked.some((text) => typedDestroy(text) || typedTransfer(text)) ? masked : zone
 }
 export function typedConfirmClasses(entries, zoneWords = []) {
   // Policy-owner spec 07:33Z (23 Nov); CU-973: zone sentences to 300, entries 80. The first 3 texts of each list, as before; a
   // longer text is none, never cut. A zone sentence read in the 81-300 band answers like its short twin.
   const bounded = (list, max) => (Array.isArray(list) ? list : []).slice(0, 3).map((text) => String(text ?? '')).filter((text) => text.length <= max)
   const texts = bounded(entries, 80)
-  const zone = bounded(zoneWords, 300)
+  // CU-988 + CU-990: a removal negated in its own clause is masked here, once, for the zone and entry shapes alike.
+  const zone = zoneNegatedRemovalsMasked(bounded(zoneWords, 300), texts)
   // Policy owner's r2 rule (09:52Z, cu-researcher's paragraph-prompt miss): a zone sentence supplies the typing
   // instruction when it is confirm-shaped AND names the destroy / transfer act ('Enter the project name to delete it'
   // beside a box whose only word is 'project name'). r3 (cu-researcher's r2 review, the split dialog 'To confirm, enter
