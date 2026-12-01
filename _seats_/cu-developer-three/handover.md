@@ -1,7 +1,7 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-01T05:05:00Z
+modified: 2026-12-01T07:30:00Z
 level: L1
 version: 1.59.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
