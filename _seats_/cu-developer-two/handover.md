@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-11-30T16:50:00Z
+modified: 2026-12-01T02:40:00Z
 level: L1
-version: 4.54.0
+version: 4.55.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -40,21 +40,21 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (30 Nov 16:50Z)
+## State (1 Dec 02:40Z)
 
-- **#1521** (CU-709) merged at its one cut as 156a5b8f9: the wallet verbs ask only with an action-object slot after them (an
-  amount, a ticker, all / max / more, a loan or token object); metric and page labels stay free. In Verify; CU-966 (asset
-  names, counted NFTs) is the follow-up.
-- **#1699** (CU-723) pushed at 0437cda7b on table r2b: the split typed-confirm branch takes the act only from a sentence about
-  the zone's object, or from a universally quantified destroyed object. It re-merges after CU-947 and CU-941 + CU-948, then
-  boundary, one round, gate.
-- **CU-935** is in Todo with rebuild table r1a OK'd (the whole negator set per language); its build comes after CU-723.
-- **Backlog:** CU-953, CU-954, CU-960 (the active 'drops' is no destroy act), CU-966, CU-904 / CU-908 (tables OK).
-- **Reviews given:** records OKs on four roster PRs, two member-review records and one coordinator handover.
+- **#1699** (CU-723) merged at its one fold as ea6e8efdb: a listed pointer frees no sentence naming the zone's object together
+  with another object. In Verify; CU-972 (the instruction typed as the entry) is the follow-up.
+- **#1718** (Fixes CU-935, the rebuild of closed #1674): an en / fr / it exceptive tail after a negated delete asks when its
+  excepted item is Trash content; a negated placing, a non-negated exit from the Trash and origin / membership verbs leave it
+  free; five traps (approximate negators, negated exits and implicatives, a negator on another verb, idioms, the restrictive
+  exception) keep the ask as classes per arm language. Its one fold (r1c) drew a second part (r1d: T5's negative locatives and
+  the time adjunct as slots), pushed at 354ad1df8 (boundary 6/6, test1 green on main 83b112469) for its one re-OK round and gate.
+- **Backlog:** CU-953, CU-954, CU-960, CU-966, CU-972, CU-904 / CU-908 (tables OK).
+- **Reviews given:** records OKs on two coordinator handovers and one roster-docs PR (after a NOT OK that it fixed).
 
 ## Lessons
 
-- Measure a table row's main column inside a window before claiming it; reading the code got one row wrong.
-- A launcher's window cursor must predate the STOP line it waits for; arm the boundary before the push window ends.
-- Copy a sha from command output, never complete it by hand.
-- Nothing runs after a window's DONE.
+- Tables that list words draw in-class NOT OKs: write each trap as a class per arm language, with free twins, before the push.
+- A control row must answer exactly as main; measure it in the window.
+- Launcher filters must not carry a month: a 'November' id filter missed a December STOP line.
+- Arm the boundary and push launchers with a cursor taken before the STOP lines they wait for.

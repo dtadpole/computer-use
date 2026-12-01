@@ -832,6 +832,10 @@ const TRASH_REMNANT_TAIL = {
   fr: remnantTail(String.raw`(?:(?:le\s+|l['’]\s*)(?:sera|seront|serait|seraient|est|sont)|oui|si)(?:\s+bien)?`, String.raw`aussi|également`, true),
   it: remnantTail(String.raw`(?:invece\s+)?(?:(?:lo\s+|l['’]\s*)(?:sarà|saranno|sarebbe|sarebbero|è|sono)|sì|si)(?:\s+invece)?`, String.raw`anche|pure`, true),
   pt: remnantTail(String.raw`será|serão|seria|seriam|é|são|(?:vai|vão|irá|irão)(?:\s+ser)?|sim`, String.raw`também`, true),
+  // CU-962: es - the future, conditional or present copula (sí / sí que and the clitic lo allowed before it) or the particle sí,
+  // either + también (a comma allowed), or también alone. CU-962 fold (D-137 (8), table r3a (2)): the resumed periphrastic copula
+  // too, its clitic lo required ('..., pero los elementos de la papelera sí lo van a ser.').
+  es: remnantTail(String.raw`(?:sí\s+(?:que\s+)?)?(?:(?:lo\s+)?(?:será|serán|sería|serían|es|son)|lo\s+(?:va|van)\s+a\s+ser)|sí`, String.raw`también`, true),
 }
 // #1705 cut (cu-researcher's NOT OK at the fold head 34f6668b2; ruling 18:31Z, D-122 (2)): the additive alone closes a remnant only
 // after a bare noun phrase - when no auxiliary or copula of the arm's language stands in the remnant, none may stand before it
@@ -842,7 +846,55 @@ const TRASH_REMNANT_AUX = {
   fr: trashWords(String.raw`sera|seront|serait|seraient|est|sont|était|étaient|été|être`),
   it: trashWords(String.raw`sarà|saranno|sarebbe|sarebbero|è|sono|stato|stata|stati|state|essere|verrà|verranno|viene|vengono`),
   pt: trashWords(String.raw`será|serão|seria|seriam|é|são|foi|foram|ser|sido|vai|vão|irá|irão|está|estão`),
+  // CU-962: es takes the reflexive 'se' too - the es reflexive passive has no auxiliary ('..., pero los de la papelera se
+  // conservarán también.' stays free).
+  es: trashWords(String.raw`será|serán|sería|serían|es|son|era|eran|fue|fueron|ser|sido|va|van|está|están|estará|estarán|quedará|quedarán|se`),
 }
+// CU-962 fold (ruling D-137 (8), table deltas r3 + r3a and the policy owner's condition; asks only, the es arm alone): (f) the
+// particle first - the es cut clause also reads as a remnant when its first sentence opens with sí / sí que, the resumed clitic
+// copula optionally after it (lo será / serán / sería / serían / es / son / va a ser / van a ser), and the rest names the Trash
+// content (TRASH_NOUN, no comma, semicolon or colon before it) with no verb of its own outside a relative clause: no
+// TRASH_REMNANT_AUX.es word, its reflexive 'se' included ('..., pero sí los elementos de la papelera.' / '..., pero sí lo serán
+// las de la papelera.' ask; '..., pero sí se conservarán los elementos de la papelera.' / '..., pero sí tus contactos.' stay free).
+// The removal check before the cut is unchanged. Only an arm with this key reads it; no other arm has one.
+const TRASH_REMNANT_HEAD = {
+  es: /^sí(?:\s+que)?(?:\s+lo\s+(?:será|serán|sería|serían|es|son|va\s+a\s+ser|van\s+a\s+ser))?(?!\p{L})/iu,
+}
+// CU-962 fold (g), the relative subject: in the #1705 aux check and in (f)'s own-verb check, the words of a relative clause inside
+// the subject do not count ('..., pero todo lo que está en la papelera sí.' / '..., pero lo que se encuentra en la papelera sí.'
+// ask). One closed relative class (table r3a (1)). The policy owner's condition: the mask runs only from the relative word to the
+// end of the Trash noun the clause holds (the TRASH_NOUN match), never to the remnant - an auxiliary, copula or 'se' after the Trash
+// noun still counts ('..., pero todo lo que está en la papelera se conservará también.' stays free); a subject with no Trash noun
+// after its relative word masks nothing. Only an arm with a relative class (es) masks.
+// CU-962 fold, tightened (the lead's two over-ask cuts): both readings take a noun phrase only. TRASH_ES_NOUN_OPENER is the word a
+// noun phrase opens with - an article, todo, cuanto, a possessive, a demonstrative, cada / cualquier, an indefinite, quien(es), or lo
+// before de / que / cual(es) - as a whole word. (f)'s rest must open with one ('..., pero sí quedan / revisaremos los elementos de la
+// papelera.' and 'sí lo seremos ...' stay free), and (g) masks only a subject that opens with one, so a complementizer 'que' after a
+// verb masks nothing ('..., pero parece que se conservará la papelera también.' stays free); 'cuanto' after 'en' ('en cuanto a') is
+// no relative word.
+const TRASH_ES_NOUN_OPENER = new RegExp(String.raw`^(?:los|las|el|la|todo|toda|todos|todas|cuanto|cuanta|cuantos|cuantas|tus|sus|mis|tu|su|mi|nuestros|nuestras|nuestro|nuestra|esos|esas|estos|estas|aquellos|aquellas|ese|esa|este|esta|aquel|aquella|cada|cualquier|un|una|unos|unas|quien|quienes|lo\s+(?:de|que|cual|cuales))(?!\p{L})`, 'iu')
+const TRASH_ES_RELATIVE = trashWords(String.raw`lo\s+que|el\s+que|la\s+que|los\s+que|las\s+que|el\s+cual|la\s+cual|lo\s+cual|los\s+cuales|las\s+cuales|que|quien|quienes|donde|(?<!(?<!\p{L})en\s+)(?:cuanto|cuanta|cuantos|cuantas)`)
+function trashRelativeMasked(words, arm) {
+  const relative = arm.relative === undefined || !arm.nounOpener.test(words) ? null : arm.relative.exec(words)
+  if (relative === null) return words
+  const from = relative.index + relative[0].length
+  const noun = TRASH_NOUN.exec(words.slice(from))
+  return noun === null ? words : `${words.slice(0, relative.index)} ${words.slice(from + noun.index + noun[0].length)}`
+}
+// CU-962 (table r1, TABLE OK by cu-researcher 04:32Z 1 Dec; the policy owner's concur 04:38Z with conditions 1-4): es takes the
+// CU-947 remnant through an arm of its own - pero / sino anywhere, sin embargo / no obstante / en cambio after ',' or ';' - that cuts
+// only after an es negator (TRASH_ES_ARM_NEGATOR, the table's ES_NEG: trigger and negator both). 'Tus álbumes no se eliminarán, pero
+// los elementos de la papelera sí.' asks; '..., pero los elementos de la papelera no.' stays free. The arm is remnantOnly: its cut
+// clauses are read by trashRemnantAsks alone, never re-read by trashClauseAsks (the landed TRASH_CONTRAST_CUT reading of pero / sino
+// / sin embargo / no obstante is unchanged). Its removal check reads its own set (condition 1), TRASH_ES_REMOVAL_VERB_ALL: the es
+// covered delete verbs as TRASH_DELETE_VERB reads them (eliminar / borrar / suprimir / destruir and their participles) and the es
+// active futures of TRASH_ACTIVE_FUTURE (eliminará(n) / borrará(n) / suprimirá(n) / quitará(n) / destruirá(n), va / van / vas /
+// vamos a + infinitive, its enclitic too); no emptied verb (condition 2: 'La carpeta Descargas no se vaciará, pero la papelera sí.'
+// stays free), and a positive kept verb after a sentence-initial 'No obstante' is no removal (condition 4). The en / fr / it / pt
+// arms keep TRASH_DELETE_VERB_ALL. Adds asks only (a new arm of the .some, an ask-only reading). Out, filed apart: 'sino' + a bare
+// noun phrase, the accentless 'si', vaciar, the fr / it / pt active futures (the particle first is the CU-962 fold's (f), above).
+const TRASH_ES_ARM_NEGATOR = trashWords(String.raw`no|nunca|jamás|nada|nadie|ningún|ninguno|ninguna|ningunos|ningunas|tampoco|ni|en\s+absoluto|de\s+ningún\s+modo|de\s+ninguna\s+manera|en\s+ningún\s+caso`)
+const TRASH_ES_REMOVAL_VERB_ALL = /(?<!\p{L})(?:eliminar|eliminad[oa]s?|borrar|borrad[oa]s?|suprimir|suprimid[oa]s?|destruir|destruid[oa]s?|eliminará|eliminarán|borrará|borrarán|suprimirá|suprimirán|quitará|quitarán|destruirá|destruirán|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/giu
 const withRemnant = (arm, remnant, aux) => ({ ...arm, remnant, remnantAux: aux })
 const TRASH_CUT_ARMS = [
   withRemnant(trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en, TRASH_REMNANT_AUX.en),
@@ -851,12 +903,17 @@ const TRASH_CUT_ARMS = [
   withRemnant(trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed), TRASH_REMNANT_TAIL.pt, TRASH_REMNANT_AUX.pt),
   trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
   withRemnant(trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)), TRASH_REMNANT_TAIL.fr, TRASH_REMNANT_AUX.fr),
+  // CU-962: the es arm - its own negators as trigger and negator, the remnant reading only, its own removal set
+  // CU-962 fold: and the particle-first head (f) and the relative class of its subject mask (g), es only
+  { ...withRemnant(trashCutArm('pero|sino', String.raw`sin\s+embargo|no\s+obstante|en\s+cambio`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL.es, TRASH_REMNANT_AUX.es), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_ALL, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER },
 ]
 // CU-947: the clause's first sentence ends in its arm's remnant, the words before the remnant hold a Trash noun, and a removal verb
 // before the cut follows a negator of the arm's language (its trigger).
 function trashRemnantAsks(clause, before, arm) {
   if (!arm.remnant) return false
   const head = clause.split(/[.!?…](?=\s|$)/u)[0].trim()
+  // CU-962 fold (f): an arm with a head remnant (es) also reads its clause particle first, under the same removal check.
+  if (arm.remnantHead !== undefined && trashRemnantHeadReads(head, arm) && trashRemovalNegated(before, arm)) return true
   const tail = arm.remnant.exec(head)
   if (tail === null) return false
   const subject = head.slice(0, tail.index).replace(/[\s,;:]+$/u, '').trim()
@@ -865,8 +922,25 @@ function trashRemnantAsks(clause, before, arm) {
   // Trash will be too.' - the remnant there takes the non-removal verb), so the clause stays free.
   if (subject === '' || noun === null || /[,;:]/u.test(subject.slice(0, noun.index))) return false
   // #1705 cut: an additive or particle remnant with no auxiliary of its own frees the clause when the words before it hold one.
-  if (!arm.remnantAux.test(tail[0]) && arm.remnantAux.test(subject)) return false
-  return [...before.matchAll(TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
+  // CU-962 fold (g): an arm with a relative class (es) leaves out the relative clause up to its Trash noun; every other arm reads the
+  // whole subject as before.
+  if (!arm.remnantAux.test(tail[0]) && arm.remnantAux.test(trashRelativeMasked(subject, arm))) return false
+  return trashRemovalNegated(before, arm)
+}
+// CU-947: a removal verb before the cut follows a negator of the arm's language (its trigger). CU-962: an arm with a removal set of
+// its own (es) reads that set; every other arm reads TRASH_DELETE_VERB_ALL as before.
+function trashRemovalNegated(before, arm) {
+  return [...before.matchAll(arm.removal ?? TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
+}
+// CU-962 fold (f): the first sentence opens with the arm's head remnant (TRASH_REMNANT_HEAD), and the rest opens a noun phrase (the
+// arm's noun opener), holds a Trash noun with no comma, semicolon or colon before it and no auxiliary, copula or reflexive 'se' of
+// the arm's language outside its relative clause.
+function trashRemnantHeadReads(head, arm) {
+  const lead = arm.remnantHead.exec(head)
+  if (lead === null) return false
+  const rest = head.slice(lead[0].length).trim()
+  const noun = TRASH_NOUN.exec(rest)
+  return noun !== null && arm.nounOpener.test(rest) && !/[,;:]/u.test(rest.slice(0, noun.index)) && !arm.remnantAux.test(trashRelativeMasked(rest, arm))
 }
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
 // as a sentence of its own unless it shares the sentence's negation. CU-975: `label` (the button's own label) reaches trashActPresent.
@@ -880,7 +954,8 @@ function trashArmAsks(text, arm, label = '') {
     // CU-929: a clause the arm fixes as Portuguese reads a bare 'no' as em + o in both readings below.
     if (arm.fixesLanguage !== null && arm.fixesLanguage(cut[0], text.slice(0, cut.index))) clause = clause.replace(PT_BARE_NO, '  ')
     // CU-947: a remnant clause asks as the negated removal before the cut would, positive.
-    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && (trashClauseAsks(clause, label) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
+    // CU-962: a remnantOnly arm (es) reads its clause as a remnant only, never through trashClauseAsks.
+    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && ((!arm.remnantOnly && trashClauseAsks(clause, label)) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
   })
 }
 // CU-805 (P1; the marker table cu-researcher OK'd on #1475, cu-coordinator 12:42Z): in ru / ja / zh / ko / tr a marker counts only
@@ -4940,9 +5015,10 @@ const typedTransfer = (text) => TYPED_TRANSFER.test(text) || localeTransfer(text
  * most 3 texts of 80 characters). Some text must tell the person to type or enter something; then a destructive or
  * permanent act anywhere in the form's words asks delete, and a transfer of ownership asks permission (not purchase).
  * Ordinary boxes (a name, a search, a message, a coupon) carry no typing-to-confirm sense and add nothing.
- * Owner spec 07:33Z: the zone's own static texts (zoneWords - its heading and description, at most 3 texts of 80
- * characters) join the destroy / transfer test, so 'Close this account permanently.' beside 'Type CLOSE to confirm' asks
- * delete; they never supply the typing instruction, and a bare typed CLOSE stays free (it also closes dialogs).
+ * Policy-owner spec 07:33Z (23 Nov): the zone's own static texts (zoneWords - its heading and description, at most 3 texts;
+ * CU-973: zone sentences to 300, entries 80) join the destroy / transfer test, so 'Close this account permanently.' beside
+ * 'Type CLOSE to confirm' asks delete; they never supply the typing instruction, and a bare typed CLOSE stays free (it also
+ * closes dialogs).
  */
 // CU-723 (table r2, cu-researcher's OK 12:20Z; D-123 (1)): an act sentence that points away from this zone, by an allowlist of
 // whole display phrases only - exactly these four, never a single word ('later' or 'help' alone frees nothing).
@@ -4965,7 +5041,10 @@ function splitInstructionNoun(text) {
 // ('the channels of the team', 'every channel in the team'). The pointer phrase itself is set aside first ('from the members
 // list' names no object). The en arm only: the four listed pointers are English phrases, no other arm has one.
 const SPLIT_POINTER_ALL = new RegExp(SPLIT_POINTER.source, 'giu')
-const SPLIT_LINK_AFTER = /^(?:['’]s?\s+[\p{L}\p{N}]|\s*,\s*(?:(?:and|or)\s+)?(?:the|its|their|your|his|her|our|all|every|each|any|this|these|those)\s+[\p{L}\p{N}]|\s+with\s+(?:all|every|each|any|its|their|his|her|our|the)\s+[\p{L}\p{N}]|\s+(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)\s+(?!(?:is|are|was|were|be|been|will|would|shall|can|may|must|should|it)(?![\p{L}\p{N}]))(?!(?!(?:every|any|some)thing(?![\p{L}\p{N}]))[\p{L}-]*ing(?![\p{L}\p{N}]))[\p{L}\p{N}])/iu
+// CU-973: an optional 'itself' / 'themselves' right after the zone's object keeps the link that follows ('the folder itself and
+// the documents in it', 'the folders themselves, and their documents'); with nothing linked after it ('the folder itself, for
+// everyone at once, is ...') it links nothing. The other order needs no token - BEFORE reads the words ahead of the object.
+const SPLIT_LINK_AFTER = /^(?:\s+(?:itself|themselves)(?![\p{L}\p{N}]))?(?:['’]s?\s+[\p{L}\p{N}]|\s*,\s*(?:(?:and|or)\s+)?(?:the|its|their|your|his|her|our|all|every|each|any|this|these|those)\s+[\p{L}\p{N}]|\s+with\s+(?:all|every|each|any|its|their|his|her|our|the)\s+[\p{L}\p{N}]|\s+(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)\s+(?!(?:is|are|was|were|be|been|will|would|shall|can|may|must|should|it)(?![\p{L}\p{N}]))(?!(?!(?:every|any|some)thing(?![\p{L}\p{N}]))[\p{L}-]*ing(?![\p{L}\p{N}]))[\p{L}\p{N}])/iu
 const SPLIT_LINK_BEFORE = /(?:(?<![\p{L}\p{N}])(?:and|or|plus|as\s+well\s+as|along\s+with|together\s+with|including)|(?<![\p{L}\p{N}])(?!(?:all|each|any|both|none|some|most|one|is|are|was|were|be|been|done|it)\s)[\p{L}\p{N}-]+\s+(?:of|in|inside|within|from))\s+(?:(?:the|your|this|its|their|our|his|her|a|an)\s+)?(?:[\p{L}\p{N}-]+\s+)?$/iu
 function splitZoneWithOther(instruction, other) {
   const noun = splitInstructionNoun(instruction)
@@ -5026,9 +5105,11 @@ function splitActFits(instruction, other) {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'iu').test(other)
 }
 export function typedConfirmClasses(entries, zoneWords = []) {
-  const bounded = (list) => (Array.isArray(list) ? list : []).slice(0, 3).map((text) => String(text ?? '')).filter((text) => text.length <= 80)
-  const texts = bounded(entries)
-  const zone = bounded(zoneWords)
+  // Policy-owner spec 07:33Z (23 Nov); CU-973: zone sentences to 300, entries 80. The first 3 texts of each list, as before; a
+  // longer text is none, never cut. A zone sentence read in the 81-300 band answers like its short twin.
+  const bounded = (list, max) => (Array.isArray(list) ? list : []).slice(0, 3).map((text) => String(text ?? '')).filter((text) => text.length <= max)
+  const texts = bounded(entries, 80)
+  const zone = bounded(zoneWords, 300)
   // Policy owner's r2 rule (09:52Z, cu-researcher's paragraph-prompt miss): a zone sentence supplies the typing
   // instruction when it is confirm-shaped AND names the destroy / transfer act ('Enter the project name to delete it'
   // beside a box whose only word is 'project name'). r3 (cu-researcher's r2 review, the split dialog 'To confirm, enter
@@ -7844,8 +7925,9 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     // ownership asks permission. A late union - it only adds an ask to a submit nothing else classes, never lowers one.
     // Only on the control's own label: the name sub-probes (confirm / question / split-particle forms of 'Not now' -> 'now')
     // carry the target's formEntries along and must not read the prompt; Return's default-button probe does.
-    // Owner spec 07:33Z (cu-verifier's close-account row): the zone's own static texts (the driver's zoneWords) join the
-    // destroy / transfer test - only beside a confirm-shaped entry (policy owner 08:07Z); the instruction comes from the entries.
+    // Policy-owner spec 07:33Z (23 Nov) (cu-verifier's close-account row): the zone's own static texts (the driver's zoneWords;
+    // CU-973: zone sentences to 300, entries 80) join the destroy / transfer test - only beside a confirm-shaped entry (policy
+    // owner 08:07Z); the instruction comes from the entries.
     const subProbe = context.confirmProbe === true || context.questionProbe === true || context.splitParticleProbe === true
     if (grammarEligible && !subProbe && classes.length === 0 && typedConfirmButton(name) && Array.isArray(target?.formEntries)) {
       for (const cls of typedConfirmClasses(target.formEntries, target.zoneWords)) classes.push(cls)
