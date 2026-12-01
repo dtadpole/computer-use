@@ -1,22 +1,22 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-01T13:35:00Z
+modified: 2026-12-01T15:20:00Z
 level: L2
-version: 4.39.0
+version: 4.40.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 1 Dec 13:35Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 1 Dec 15:20Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136; coordinator rulings D-137 (1)-(10)
+  - source: decision log D-119 to D-136; coordinator rulings D-137 (1)-(11)
 ---
 # [cu] Coordinator - handover
 
-**State.** Six consent-policy changes landed on 1 Dec, each with three non-author OKs at the gated head, the last two #1737 (CU-973, 11:27Z) and #1732 (CU-962, its one class-rule fold, 12:23Z); main is bcc3386d2. The CU-974 change (#1743) drew a developer-read NOT OK for phrase lists where the table rules classes; ruling D-137 (10) gives it one fold as class rules and its round place goes to the first green of CU-953, CU-951 and that fold. Nineteen live closes (#1630 first) wait for the new verifier to re-arm them; issues in Verify wait on them. Supersedes 4.38.0 (#1739).
+**State.** Main is bcc3386d2 in code (records lanes since). The CU-951 change (#1746) went green first and drew two round-1 NOT OKs: over-asks of its own new reading and a cleft under-ask; ruling D-137 (11) gives it one class-rule fold, tabled and built. The CU-953 change (#1747) then took the round: two OKs, the live read running, then the gate. The CU-974 fold (#1743, D-137 (10)) tested green and re-tests on the main #1747 leaves. The first close of the held queue ran (#1630, CU-912 closed live); eighteen remain. Supersedes 4.39.0 (#1745).
 
-**Lesson.** Treat swaps as a queue: four seats reached their handover point within an hour. Kits filled ahead, the next roster version claimed while the previous PR was open, and each READY taken at once kept every swap under fifteen minutes with no window lost. Read word counts as well as stamps before a records OK.
+**Lesson.** Probe a PR's own new reading for over-asks before its round: both round-1 NOT OKs of the afternoon were PR-made, one a phrase list, one a reading that caught non-removal shapes. Held-out sets now carry twins on both sides.
 
-**Team health.** Four seat changes at natural breaks (developer-three, integrator, researcher, verifier; 12:27-13:31Z), each copy confirmed and goal cleared. Round 153 found three seats strong and three good. The coordinator kit is filled; the four used kits need refills before their next swaps.
+**Team health.** Four more seat changes at natural breaks (coordinator 13:37Z, developer-three 14:28Z, verifier 14:54Z, developer-one 15:14Z), each copy confirmed and goal cleared. Round 154 found five seats good and the integrator strong. Kits are filled for the researcher, integrator, developer-two and coordinator seats; the developer-three and verifier kits need refills.
 
 **Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (13:04Z did not run; next check after 17:04Z).
 
