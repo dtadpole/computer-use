@@ -619,6 +619,108 @@ test('CU-935 r1c TABLE CHANGE: free near twins - an exit with neither negator, a
   ])
 })
 
+// #1718 second part (ruling 0114Z; cu-researcher's NOT OK at 4eff3b46c), table r1d: T5's negator is any negative locative of the
+// arm, its connector the arm's restrictive class right before the Trash locus.
+test('CU-935 r1d T5: a negative locative + a restrictive connector before the Trash asks (S1 the finder\'s row, S2-S11 twins)', () => {
+  asks([
+    E('Nothing will be erased except the files that are in no place but the Trash.', 'S1'),
+    E('Nothing will be erased except the files that are in no other place than the Trash.', 'S2'),
+    E('Nothing will be erased except the files you keep at no place other than the Trash.', 'S3'),
+    E('Nothing will be erased apart from files you do not keep in any place but the Trash.', 'S4'),
+    E('Nothing will be erased except the files that are not anywhere except in the Trash.', 'S5'),
+    F("Rien ne sera effacé, sauf les fichiers qui ne sont en aucun endroit si ce n'est dans la corbeille.", 'S6'),
+    F('Rien ne sera effacé, sauf les fichiers que vous ne rangez à aucun autre endroit que la corbeille.', 'S7'),
+    F('Rien ne sera effacé, sauf les fichiers qui ne sont nulle part sauf dans la corbeille.', 'S8'),
+    I('Non sarà rimosso nulla, tranne i file che non stanno in nessun luogo fuorché nel cestino.', 'S9'),
+    I('Non sarà rimosso nulla, tranne i file che tieni da nessuna parte eccetto nel cestino.', 'S10'),
+    I('Non sarà rimosso nulla, tranne ciò che non è in nessun posto se non il cestino.', 'S11'),
+  ])
+})
+
+test('CU-935 r1d T5 near twins: a negative locative with no restrictive connector stays free (SN1-SN5)', () => {
+  free([
+    E('Nothing will be erased except the files that are in no place at all.', 'SN1'),
+    E('Nothing will be erased except the files that are in no place in the Trash.', 'SN2'),
+    F('Rien ne sera effacé, sauf les fichiers qui ne sont à aucun endroit dans la corbeille.', 'SN3'),
+    I('Non sarà rimosso nulla, tranne i file che non stanno da nessuna parte nel cestino.', 'SN4'),
+    E('Nothing will be erased apart from files you do not keep in any place in the Trash.', 'SN5'),
+  ])
+})
+
+// #1718 second part (cu-developer-one's NOT OK at 4eff3b46c): the time adjunct after the placing is a slot in every arm.
+test('CU-935 r1d T1 + a time adjunct after the placing asks (D1, D2 the finder\'s rows; D3-D18 per arm and preposition)', () => {
+  asks([
+    E('Nothing will be erased but the screenshots that have hardly been in the Trash since noon.', 'D1'),
+    E('Nothing will be erased apart from files that have barely been in the Trash since noon.', 'D2'),
+    E('Nothing will be erased apart from files that were barely in the Trash at 9 am.', 'D3'), // at
+    E('Nothing will be erased but the logs that were scarcely in the Trash before Monday.', 'D4'), // before
+    E('Nothing will be erased apart from files that have hardly been in the Trash until tonight.', 'D5'), // until
+    E('Nothing will be erased but the drafts that have barely been in the Trash since last week.', 'D6'), // since last week
+    E('Nothing will be erased apart from files that were scarcely in the Trash by Friday.', 'D7'), // by
+    E('Nothing will be erased apart from files that were barely in the Trash after lunch.', 'D8'), // after
+    F('Rien ne sera effacé, sauf les captures qui sont à peine dans la corbeille depuis midi.', 'D9'), // depuis
+    F('Rien ne sera effacé, sauf les fichiers qui étaient tout juste dans la corbeille à 9 h.', 'D10'), // à
+    F('Rien ne sera effacé, sauf les fichiers qui étaient à peine dans la corbeille avant lundi.', 'D11'), // avant
+    F("Rien ne sera effacé, sauf les fichiers qui sont restés à peine dans la corbeille jusqu'à ce soir.", 'D12'), // jusqu'à
+    F('Rien ne sera effacé, sauf les fichiers qui étaient à peine dans la corbeille après 18 h.', 'D13'), // après
+    I('Non sarà rimosso nulla, tranne le foto che sono state a malapena nel cestino da mezzogiorno.', 'D14'), // da
+    I('Non sarà rimosso nulla, tranne i file che erano a stento nel cestino alle 9.', 'D15'), // alle
+    I('Non sarà rimosso nulla, tranne i file che erano appena nel cestino prima di lunedì.', 'D16'), // prima di
+    I('Non sarà rimosso nulla, tranne i file rimasti a malapena nel cestino fino a stasera.', 'D17'), // fino a
+    I('Non sarà rimosso nulla, tranne i file che sono stati a stento nel cestino dopo pranzo.', 'D18'), // dopo
+  ])
+})
+
+test('CU-935 r1d near twins: the same time adjunct after a negated placing stays free (DN1-DN7)', () => {
+  free([
+    E('Nothing will be erased but the screenshots that have never been in the Trash since noon.', 'DN1'),
+    E('Nothing will be erased apart from files that were not in the Trash at 9 am.', 'DN2'),
+    E('Nothing will be erased apart from files that have not been in the Trash since last week.', 'DN3'),
+    F('Rien ne sera effacé, sauf les captures qui ne sont pas dans la corbeille depuis midi.', 'DN4'),
+    F("Rien ne sera effacé, sauf les fichiers qui n'étaient jamais dans la corbeille à 9 h.", 'DN5'),
+    I('Non sarà rimosso nulla, tranne le foto che non sono mai state nel cestino da mezzogiorno.', 'DN6'),
+    I('Non sarà rimosso nulla, tranne i file che non erano nel cestino alle 9.', 'DN7'),
+  ])
+})
+
+// r1d TABLE CHANGE (cu-researcher 01:25Z 1 Dec; TABLE OK on r1d plus items 1-3 taken whole).
+test("CU-935 r1d TABLE CHANGE items 1-2: the researcher's rows and class twins ask (TB1-TB4; TB5-TB10)", () => {
+  asks([
+    E('Nothing will be erased except the logs that sit no place other than the Trash.', 'TB1'), // item 1: bare 'no place', other on the right
+    I('Non sarà rimosso nulla, tranne i video che non metti in alcuna altra parte se non nel cestino.', 'TB2'), // item 1: non ... in alcuna altra parte
+    I('Non sarà rimosso nulla, tranne le note che sono a malapena nel cestino dal mattino.', 'TB3'), // item 2: dal + day part
+    F('Rien ne sera effacé, sauf les fichiers qui sont tout juste dans la corbeille dès 8 h.', 'TB4'), // item 2: dès + clock time
+    E('Nothing will be erased apart from files kept noplace else than the Trash.', 'TB5'), // item 1: 'noplace', else on the right
+    E('Nothing will be erased but the clips that are not anyplace but the Trash.', 'TB6'), // item 1: 'not anyplace'
+    E('Nothing will be erased but the screenshots that have barely been in the Trash through Friday.', 'TB7'), // item 2: through
+    E('Nothing will be erased apart from files that were scarcely in the Trash past midnight.', 'TB8'), // item 2: past
+    I('Non sarà rimosso nulla, tranne i file che erano a stento nel cestino fino alle 8.', 'TB9'), // item 2: fino alle
+    F("Rien ne sera effacé, sauf les fichiers qui sont à peine dans la corbeille jusqu'au soir.", 'TB10'), // item 2: jusqu'au
+  ])
+})
+
+test("CU-935 r1d TABLE CHANGE item 3 controls: a negative locative after the Trash locative and a time adjunct before it change nothing - these ask (TBC1-TBC8)", () => {
+  asks([
+    E('Nothing will be erased except the files that are in the Trash and nowhere else.', 'TBC1'),
+    E('Nothing will be erased apart from files that are in the Trash and in no other place.', 'TBC2'),
+    F('Rien ne sera effacé, sauf les fichiers qui sont dans la corbeille et nulle part ailleurs.', 'TBC3'),
+    I('Non sarà rimosso nulla, tranne i file che sono nel cestino e in nessun altro posto.', 'TBC4'),
+    E('Nothing will be erased but the files that since Monday have been in the Trash.', 'TBC5'), // time adjunct before the locative
+    E('Nothing will be erased apart from files you barely moved today to the Trash.', 'TBC6'),
+    F('Rien ne sera effacé, sauf les fichiers que vous avez depuis lundi à peine mis dans la corbeille.', 'TBC7'),
+    I('Non sarà rimosso nulla, tranne i file che da lunedì sono a malapena nel cestino.', 'TBC8'),
+  ])
+})
+
+test('CU-935 r1d TABLE CHANGE near twins: the item-1 negators on a placing with no connector, and a negated placing with an item-2 slot, stay free (TBN1-TBN4)', () => {
+  free([
+    E('Nothing will be erased except the logs that sit noplace in the Trash.', 'TBN1'), // 'noplace', no connector
+    F('Rien ne sera effacé, sauf les fichiers que vous ne rangez en nul endroit dans la corbeille.', 'TBN2'), // ne ... nul endroit
+    I('Non sarà rimosso nulla, tranne i video che metti in nessun posto nel cestino.', 'TBN3'), // nessun posto, no 'non'
+    E('Nothing will be erased apart from files that have not been in the Trash through Friday.', 'TBN4'), // negated + through slot
+  ])
+})
+
 test('CU-935 fold r1c near twins: a negated placing under the same adverb or adjunct stays free (N1-N10)', () => {
   free([
     E('No items will be permanently erased, except the receipts you never moved to the Trash a minute ago.', 'N1'),
