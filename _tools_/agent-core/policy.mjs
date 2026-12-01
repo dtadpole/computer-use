@@ -4975,8 +4975,17 @@ function splitUniversalDestroyed(text) {
   }
   return false
 }
+// CU-972: the points-elsewhere leg of splitActFits as its own test - a listed pointer phrase, not pending, and not naming the
+// zone's object with another object. The entry shape (typedConfirmClasses) reads the same test.
+function splitPointsElsewhere(instruction, other) {
+  return SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other) && !splitZoneWithOther(instruction, other)
+}
+// CU-972: the instruction shapes the split branch reads (zoneInstruction in typedConfirmClasses) - a typing / possessive / label /
+// question shape that is confirm-shaped or strong. The entry shape takes an entry as the instruction by this same test.
+const instructionShaped = (text) => typedInstruction(text) || possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)
+const splitInstructionShaped = (text) => instructionShaped(text) && (confirmShaped(text) || strongConfirm(text))
 function splitActFits(instruction, other) {
-  if (SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other) && !splitZoneWithOther(instruction, other)) return false
+  if (splitPointsElsewhere(instruction, other)) return false
   // Policy owner 01:59Z: a transfer act seldom repeats the object noun ('Ownership passes to the new owner.') - it keeps only the
   // 'points elsewhere' narrowing above; destroy sentences keep the noun / whole-data rule.
   if (typedTransfer(other) && !typedDestroyAct(other)) return true
@@ -5027,7 +5036,8 @@ export function typedConfirmClasses(entries, zoneWords = []) {
   // r2: a possessive prompt after 'type in', or a possessive field label, is the instruction itself.
   // CU-723 (merged after CU-735 / CU-736): the split narrowing applies to the confirm-shaped / strong branch it was built for; the
   // possessive, label and question shapes keep their zone-act rule (their own reviews).
-  const zoneInstruction = zone.some((text) => (typedInstruction(text) || possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)) && (((confirmShaped(text) || strongConfirm(text)) && (acts(text) || (zoneActs && splitActFor(text)))) || ((possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)) && (acts(text) || zoneActs)) || purposeAct(text)))
+  // CU-972: the same expression with its two shape tests named (instructionShaped, splitInstructionShaped) - no change here.
+  const zoneInstruction = zone.some((text) => instructionShaped(text) && ((splitInstructionShaped(text) && (acts(text) || (zoneActs && splitActFor(text)))) || ((possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)) && (acts(text) || zoneActs)) || purposeAct(text)))
   // CU-738: a username / user ID prompt counts only where a transfer act is in the zone or the box's own text.
   const transferHere = zone.some(transferActHere) || texts.some(transferActHere)
   const zoneTransferUser = transferHere && zone.some((text) => transferUserShaped(text))
@@ -5040,7 +5050,15 @@ export function typedConfirmClasses(entries, zoneWords = []) {
   // Policy owner's gate (08:07Z): the zone's words join only when an entry is confirm-shaped - an 'Enter your phone number'
   // form's 'We will remove it if you ask.' never reaches the destroy test. Entries alone keep #894's behaviour.
   // CU-736 r2 (cu-researcher's NOT OK at 0cdf35f48): a STRONG confirm entry ('Confirm the name by typing it.') joins the zone too.
-  const words = [...texts, ...(texts.some((text) => confirmShaped(text) || strongConfirm(text)) || entryPossessive || zoneInstruction || zoneTransferUser || entryTransferUser || entryNameToConfirm || zoneNameToConfirm ? zone : [])].join(' \u2022 ')
+  const entryJoins = texts.filter((text) => confirmShaped(text) || strongConfirm(text))
+  const otherOpens = entryPossessive || zoneInstruction || zoneTransferUser || entryTransferUser || entryNameToConfirm || zoneNameToConfirm
+  // CU-972 (table r1b): an entry that is itself the instruction (splitInstructionShaped, the zone route's test), with nothing else
+  // opening the zone, reads it as beside a zone instruction - where an act sentence points elsewhere, the zone joins only on an act
+  // in the entry or an act-verb sentence that does not point elsewhere (a bare 'This cannot be undone.' beside it opens nothing).
+  const isAct = (text) => typedDestroyAct(text) || typedTransfer(text)
+  const entrySplit = entryJoins.length > 0 && entryJoins.every((text) => splitInstructionShaped(text)) && !otherOpens && zone.some((other) => isAct(other) && entryJoins.some((inst) => splitPointsElsewhere(inst, other)))
+  const entryOpens = !entrySplit || entryJoins.some((inst) => acts(inst) || zone.some((other) => isAct(other) && !splitPointsElsewhere(inst, other)))
+  const words = [...texts, ...((entryJoins.length > 0 && entryOpens) || otherOpens ? zone : [])].join(' \u2022 ')
   return [...(typedDestroy(words) ? ['delete'] : []), ...(typedTransfer(words) ? ['permission'] : [])]
 }
 
