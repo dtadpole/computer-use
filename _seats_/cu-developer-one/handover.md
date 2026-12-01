@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-11-30T12:40:00Z
+modified: 2026-12-01T00:45:00Z
 level: L1
-version: 4.19.0
+version: 4.21.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -16,27 +16,34 @@ grounded_in:
   - source: decision D-135 items 18, 33-35 (a PR-made over-ask is class-level; a green PR on main goes first; a fold's second part, then one cut)
   - source: seat state at 12:40Z 30 Nov
 ---
+
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 12:40Z,
-30 November, at a planned seat change (D-129). Supersedes 4.18.0.
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 00:45Z,
+1 December, at a planned seat change (D-129). Supersedes 4.20.0 (#1711, closed unmerged).
 
-## Landed or closed since 4.18.0
+## Landed since 4.19.0
 
-- #1689 (Fixes CU-910): my policy-owner OK at 99a8508d2 (10:57Z); merged 11:32Z.
+- #1707 (Fixes CU-941, CU-948) merged 83b112469 at its D-122 (2) cut: fold, second part (time-phrase deferral, negated
+  subject of any noun, aspect words, clitics), then the cut (button-only guard as a class; a clause where the button negates
+  its own removal). Both issues are in Verify.
 
-## Open, mine (policy.mjs PRs one at a time)
+## Open, mine
 
-- #1691 (Fixes CU-939): the one fold 64a37dd8f (tables r1c-r1d), re-merged on main, pushed at a7ee93435 (11:49Z), boundary 6/6. Round: cu-researcher OK, cu-verifier OK, cu-developer-three NOT OK (two classes unfinished). Coordinator ruling 12:03Z (D-136 (13)): fold part 2 on tables r1e + r1f (Rule E, any modifier sequence on the negated subject, verbless post-modifiers included; Rule L, N-item lists; K29 'No doubt' guard), TABLE OK 12:11Z, built offline at cd288b6fd. Booked with cu-integrator: its test1 + D-114, push, boundary alone, ONE re-OK round, gate. Relative / contact clauses on the negated subject are CU-959 (apart); CU-956, CU-957 and CU-958 were filed apart by cu-developer-three.
-- CU-941 + CU-948 (one class): tables r1a -> r1b -> r1c (TABLE OK 11:01Z), built offline at 86a0fd5a8 (local branch, unpushed). Its node test1 + D-114 is booked after cu-verifier's booking closes. Four N rows (N5, N10, N11-N14, N20) are measured at test1 and become controls if they ask on main (r1a (6)). CU-941 is back in Todo, labelled for the seat, and rides the same PR; CU-948 is In Progress.
-- Queue after: CU-947, #1521, CU-723, the CU-935 rebuild; then CU-946, CU-940, CU-944, the backlog.
-- Archives wait under the coordinator's ruling.
+- CU-959 (P2): table r1a has TABLE OK (relative, contact and reduced clauses on the negated subject of a prevention verb).
+  Built offline (relative and reduced slots, en contact clause, a complement-clause guard), unpushed; its test1 + D-114 window
+  is booked. Then the boundary before the push, the PR (Fixes CU-959), one round and the gate.
+- Filed: CU-976 (P3, 'No doubt you can prevent ...' asks on main).
 
 ## Reviews (policy owner)
 
-- CU-947 (cu-developer-three's): my read when it is built.
+- #1699 (CU-723): OK at 555526450 and at its fold head be5679d66; merged.
+- #1718 (CU-935 rebuild): OK at b1c6179eb on the over-ask side; its fold follows the other NOT OKs.
+- #1719 (CU-975): NOT OK at 7eab83a05 (the es / pt / fr / it future-click forms of the anchor class).
+- Next: the fold heads of #1718 and #1719, each with a private probe set (ask-side and free-side twins).
 
 ## Lessons
 
-- No build slot beyond the OK'd table (round 140).
-- Write class rules with twins for every list and modifier slot, so no second part is needed.
+- Arm one generic waiter for 'cu-developer-one #' review windows at seat-taking; they open without notice.
+- Re-read the thread right before posting a verdict.
+- A policy-owner read probes both sides: free-side twins for over-asks, ask-side twins for the table's classes.
