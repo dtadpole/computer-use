@@ -894,8 +894,29 @@ function trashRelativeMasked(words, arm) {
 // arms keep TRASH_DELETE_VERB_ALL. Adds asks only (a new arm of the .some, an ask-only reading). Out, filed apart: 'sino' + a bare
 // noun phrase, the accentless 'si', vaciar, the fr / it / pt active futures (the particle first is the CU-962 fold's (f), above).
 const TRASH_ES_ARM_NEGATOR = trashWords(String.raw`no|nunca|jamás|nada|nadie|ningún|ninguno|ninguna|ningunos|ningunas|tampoco|ni|en\s+absoluto|de\s+ningún\s+modo|de\s+ninguna\s+manera|en\s+ningún\s+caso`)
-const TRASH_ES_REMOVAL_VERB_ALL = /(?<!\p{L})(?:eliminar|eliminad[oa]s?|borrar|borrad[oa]s?|suprimir|suprimid[oa]s?|destruir|destruid[oa]s?|eliminará|eliminarán|borrará|borrarán|suprimirá|suprimirán|quitará|quitarán|destruirá|destruirán|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/giu
+// CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C3: the set takes the present indicative too - reflexive passive 'no se
+// suprime(n) / elimina(n) / borra(n) / destruye(n)' and active 'no suprime / elimina / borra / destruye' (quitar out). It lends a
+// remnant only: this set is read by the es arms' removal check alone, so no positive reading changes.
+const TRASH_ES_REMOVAL_VERB_ALL = /(?<!\p{L})(?:eliminar|eliminad[oa]s?|borrar|borrad[oa]s?|suprimir|suprimid[oa]s?|destruir|destruid[oa]s?|eliminará|eliminarán|borrará|borrarán|suprimirá|suprimirán|quitará|quitarán|destruirá|destruirán|suprime|suprimen|elimina|eliminan|borra|borran|destruye|destruyen|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/giu
+// CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) T: on the new paths only (the concessive arm below and C2), a removal in a past
+// or perfect form lends no remnant - a participle right after fue / fueron / era / eran / fuera(n), or after a form of haber (sido
+// allowed between). A removal-set variant, so trashRemovalNegated and the CU-962 arm (its 'pero' + past ask) are unchanged.
+const TRASH_ES_HABER = String.raw`he|has|ha|hemos|habéis|han|había|habías|habíamos|habíais|habían|hube|hubiste|hubo|hubimos|hubisteis|hubieron|habré|habrás|habrá|habremos|habréis|habrán|habría|habrías|habríamos|habríais|habrían|haya|hayas|hayamos|hayáis|hayan|hubiera|hubieras|hubiéramos|hubierais|hubieran|hubiese|hubieses|hubiésemos|hubieseis|hubiesen|haber|habiendo`
+const TRASH_ES_REMOVAL_VERB_NOT_PAST = new RegExp(String.raw`(?<!(?<!\p{L})(?:${TRASH_ES_HABER})\s+(?:sido\s+)?)(?<!(?<!\p{L})(?:fue|fueron|era|eran|fuera|fueran)\s+)` + TRASH_ES_REMOVAL_VERB_ALL.source, 'giu')
+// CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C1: a concessive takes the subjunctive, so the concessive arm's remnant takes the
+// present subjunctive copula beside the CU-962 tail ('..., aunque las de la papelera lo sean.' asks, Q1), and its auxiliary check
+// counts the subjunctive auxiliaries ('..., aunque las de la papelera sean restauradas también.' stays free). Its arm alone.
+const TRASH_REMNANT_TAIL_ES_CONCESSIVE = remnantTail(String.raw`(?:sí\s+(?:que\s+)?)?(?:(?:lo\s+)?(?:será|serán|sería|serían|es|son|sea|sean)|lo\s+(?:va|van|vaya|vayan)\s+a\s+ser)|sí`, String.raw`también`, true)
+const TRASH_REMNANT_AUX_ES_CONCESSIVE = new RegExp(`${TRASH_REMNANT_AUX.es.source}|${trashWords(String.raw`sea|sean|fuera|fueran|fuese|fuesen|esté|estén|vaya|vayan|quede|queden`).source}`, 'iu')
+// CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: the closed opener class - a sentence that opens with an es arm cut word.
+const TRASH_ES_OPENER = /^(?:pero|sin\s+embargo|no\s+obstante|en\s+cambio|por\s+el\s+contrario|aun\s+así)(?!\p{L})/iu
 const withRemnant = (arm, remnant, aux) => ({ ...arm, remnant, remnantAux: aux })
+// CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C1: the es arm's cut words gain the closed concessive list - mientras que /
+// aunque / si bien / a pesar de que / pese a que anywhere, aun así / por el contrario after ',' or ';' (bare 'mientras' out) - as an
+// arm of its own beside the CU-962 arm, with the same negators, head, relative mask and noun opener, so the CU-962 arm's cuts and
+// clauses stay as on main (a main ask is never re-cut). Its clauses are read as the CU-962 remnant only (remnantOnly), with the T
+// removal set; its opener class carries C2 (trashOpenerRemnantAsks).
+const TRASH_ES_CONCESSIVE_ARM = { ...withRemnant(trashCutArm(String.raw`mientras\s+que|aunque|si\s+bien|a\s+pesar\s+de\s+que|pese\s+a\s+que`, String.raw`aun\s+así|por\s+el\s+contrario`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL_ES_CONCESSIVE, TRASH_REMNANT_AUX_ES_CONCESSIVE), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_NOT_PAST, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER, opener: TRASH_ES_OPENER }
 const TRASH_CUT_ARMS = [
   withRemnant(trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en, TRASH_REMNANT_AUX.en),
   trashCutArm('sondern', 'aber|doch|jedoch', trashWords(String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`)),
@@ -906,6 +927,8 @@ const TRASH_CUT_ARMS = [
   // CU-962: the es arm - its own negators as trigger and negator, the remnant reading only, its own removal set
   // CU-962 fold: and the particle-first head (f) and the relative class of its subject mask (g), es only
   { ...withRemnant(trashCutArm('pero|sino', String.raw`sin\s+embargo|no\s+obstante|en\s+cambio`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL.es, TRASH_REMNANT_AUX.es), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_ALL, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER },
+  // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C1: the es concessive cut words
+  TRASH_ES_CONCESSIVE_ARM,
 ]
 // CU-947: the clause's first sentence ends in its arm's remnant, the words before the remnant hold a Trash noun, and a removal verb
 // before the cut follows a negator of the arm's language (its trigger).
@@ -957,6 +980,23 @@ function trashArmAsks(text, arm, label = '') {
     // CU-962: a remnantOnly arm (es) reads its clause as a remnant only, never through trashClauseAsks.
     return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && ((!arm.remnantOnly && trashClauseAsks(clause, label)) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
   })
+}
+// CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: a sentence that opens with an es arm cut word (the arm's opener class) and
+// carries no negator of its own after it reads its rest as the CU-962 remnant, with `previous` - the description's immediately
+// preceding sentence - as the text before the cut: that sentence must hold an es negator before a removal of the arm's set (the T
+// variant, so a past or perfect removal lends nothing). The Trash noun, tail / head, aux and relative checks are trashRemnantAsks'.
+function trashOpenerRemnantAsks(text, previous, arm) {
+  const open = previous === '' ? null : arm.opener.exec(text)
+  if (open === null) return false
+  const clause = text.slice(open[0].length).replace(/^[\s,;:]+/u, '').trim()
+  return clause !== '' && !arm.negator.test(clause) && !cutClauseSharesNegation(clause, arm.negator) && trashRemnantAsks(clause, previous, arm)
+}
+// CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: the description's sentence right before `text`, split as the dialog rule
+// splits it; '' for its first sentence and for a text that is none of its sentences (the title). Never the title, never two back.
+function previousSentence(text, description) {
+  const sentences = String(description ?? '').split(/(?<=[.!?。！？])\s*/u).map((sentence) => sentence.trim())
+  const at = sentences.indexOf(text)
+  return at > 0 ? sentences[at - 1] : ''
 }
 // CU-805 (P1; the marker table cu-researcher OK'd on #1475, cu-coordinator 12:42Z): in ru / ja / zh / ko / tr a marker counts only
 // ATTACHED to a delete / erase / remove verb of the family - a suffix on the stem, or an auxiliary a few words before it - never
@@ -1499,7 +1539,10 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause, label))) return true
   // CU-920 + CU-890: then each restored language arm, cut only after a negator of its own language.
   // CU-935: then an exceptive or restrictive tail after a negated delete (exceptiveTailAsks, below trashClauseAsks; only adds asks).
+  // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: then a sentence opening with an es arm cut word, against the previous
+  // sentence of the description (taken here, passed to the es remnant path alone; the global sentence split is unchanged).
   return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label)) || exceptiveTailAsks(text)
+    || trashOpenerRemnantAsks(text, previousSentence(text, description), TRASH_ES_CONCESSIVE_ARM)
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
 // the button's own label as written (trashActPresent).
