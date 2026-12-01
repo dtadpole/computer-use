@@ -5281,7 +5281,6 @@ function splitActFits(instruction, other) {
 const ZONE_REMOVAL_WORD = /(?<![\p{L}\p{N}])(?:delet\w*|remov\w*|eras(?:e|es|ed|ing)|destroy\w*|purg(?:e|es|ed|ing)|wip(?:e|es|ed|ing)|discard\w*)(?![\p{L}\p{N}])/giu
 const ZONE_NEG_VERB_GROUP = /(?<![\p{L}\p{N}])(?:not|never|cannot|\p{L}*n['\u2019]t)(?:\s+(?:be|been|being|get|gets|got|gotten|getting|ever|have|has|had))*\s+$/iu
 const ZONE_AUX_GROUP = /(?<![\p{L}\p{N}])(?:is|are|was|were|will|would|shall|should|can|could|may|might|must|gets?|got|has|have|had)(?:\s+(?:ever|be|been|being|get|got|gotten|getting))*\s+$/iu
-const ZONE_CLAUSE_CONJ = /(?<![\p{L}\p{N}])(?:and|but|or|so|then|when|while|if|because|since|once|after)(?![\p{L}\p{N}])/iu
 const ZONE_NEGATOR_ALL = /(?<![\p{L}\p{N}])(?:not|never|no|nothing|none|nobody|neither|nor|cannot)(?![\p{L}\p{N}])|n['\u2019]t(?![\p{L}\p{N}])/giu
 const ZONE_UNIVERSAL = /(?<![\p{L}\p{N}])(?:all|every|each|both|everything|everyone|everybody)(?![\p{L}\p{N}])/iu
 const ZONE_STILL_ACTS = /(?<![\p{L}\p{N}])(?:except(?:ing)?|apart\s+from|aside\s+from|other\s+than|but|save|saving|besides|beyond|bar|barring|excluding|instead|rather|however|though|although|whereas|while|only|just|merely|yet|still|until|till|unless|before|now|for\s+the\s+time\s+being|at\s+(?:this|that|the\s+moment|present|first|once|most|least)|(?:right|straight)\s+away|immediately|no\s+(?:more|fewer|less|later|sooner|other|longer)|(?:more|fewer|less)\s+than|(?:cannot|can\s+not|can['\u2019]t|won['\u2019]t|will\s+not|never)\s+be\s+(?:undone|reversed|restored|recovered|reverted|retrieved)|permanent(?:ly)?|irreversibl\w*|irrevocabl\w*)(?![\p{L}\p{N}])|'til(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:is|are|was|were|will(?:\s+be)?|would(?:\s+be)?|shall|does|do|did|has|have|had|can|could|may|might|must)\s*(?:[.!;,]|$)/iu
@@ -5301,9 +5300,18 @@ function zoneClosedClause(noun) {
   const nouns = String.raw`${one}(?:\s+${one})?`
   const link = String.raw`(?:\s+(?:in|of|from|inside|within)\s+(?:${ZONE_DEFINITE})\s+${nouns})?`
   const phrase = String.raw`(?:${ZONE_DEFINITE})\s+${nouns}${link}(?:\s+(?:itself|themselves))?`
+  // Second part (table r1g, D-137 (16); cu-developer-one's NOT OK at b5af6175b): the closed clause spans its whole sentence. Before
+  // the subject only the step's own act clause joined by 'and' may stand - 'archiving the <object> (with / together with its <content>)
+  // is done (later), and' (g988a: 'Archiving the workspace with its pages is done later, and nothing is removed.'); any fronted
+  // word - a condition, temporal or exceptive clause, an adverbial, a partial ('If you go back, ...', 'Without your confirmation,
+  // ...', 'With the exception of the workspace, ...', 'For the moment, ...', 'In most cases, ...', 'Today, ...') - keeps main's ask.
+  // r1h (cu-researcher's TABLE CHANGE (1), cu-developer-one's build condition): the act clause's verb is the listed non-removal act
+  // only - archiving, g988a's step; any other verb there ('Erasing ...', 'Purging ...', 'Clearing ...', any verb the build does
+  // not know) keeps main's ask.
+  const act = String.raw`(?:archiving\s+(?:${ZONE_DEFINITE})\s+${nouns}(?:\s+(?:with|together\s+with)\s+(?:its|their)\s+${nouns})?\s+is\s+done(?:\s+later)?\s*,?\s+and\s+)?`
   return {
-    subject: new RegExp(String.raw`^${phrase}(?:\s+and\s+${phrase})*$`, 'iu'),
-    negHead: new RegExp(String.raw`^(?:nothing|nobody|no[\s-]one|none(?:\s+of\s+${phrase})?|no\s+${nouns}${link})$`, 'iu'),
+    subject: new RegExp(String.raw`^${act}${phrase}(?:\s+and\s+${phrase})*$`, 'iu'),
+    negHead: new RegExp(String.raw`^${act}(?:nothing|nobody|no[\s-]one|none(?:\s+of\s+${phrase})?|no\s+${nouns}${link})$`, 'iu'),
     tail: new RegExp(String.raw`^(?:\s+(?:(?:at\s+all|ever|by\s+this\s+step|and|in|of|from|inside|within|itself|themselves|${ZONE_DEFINITE})(?![\p{L}\p{N}])|${one}))*\s*$`, 'iu'),
   }
 }
@@ -5323,14 +5331,15 @@ function zoneNegatedRemovalsMasked(zone, entries = []) {
       let negated = false
       const group = ZONE_NEG_VERB_GROUP.exec(sentence)
       if (group !== null) {
-        // fold (r1f): the subject of a not / never / n't verb group is a closed definite phrase (its clause after the last , or :)
+        // fold (r1f, r1g): the subject of a not / never / n't verb group is a closed definite phrase, read from its sentence start
         const head = sentence.slice(0, group.index).replace(ZONE_AUX_GROUP, '')
-        negated = closed.subject.test(head.slice(head.search(/[^,:]*$/u)).trim().replace(/^(?:and|then|so)\s+/iu, ''))
+        negated = closed.subject.test(head.trim())
       } else {
         const aux = ZONE_AUX_GROUP.exec(sentence)
         if (aux !== null) {
           const head = sentence.slice(0, aux.index)
-          negated = closed.negHead.test(head.slice(head.search(/[^,:]*$/u)).split(ZONE_CLAUSE_CONJ).pop().trim())
+          // second part (r1g): the negative head is read from its sentence start, not after the last comma or conjunction
+          negated = closed.negHead.test(head.trim())
         }
       }
       if (negated) {

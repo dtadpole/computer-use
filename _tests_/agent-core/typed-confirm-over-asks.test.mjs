@@ -63,6 +63,8 @@ test('CU-988 + CU-990: a removal negated in its own clause is no act, in Z and E
     ['a2', FREE, 'ZE', 'No page in the workspace will be removed.', 'W'],
     // Fold (r1f): the zone's object after from is a closed word.
     ['a4', FREE, 'ZE', 'No page will be removed from the workspace.', 'W'],
+    // Second part (r1g): the step's own act clause joined by ', and' before the negated clause (g988a's shape).
+    ['a6', FREE, 'Z', 'Archiving the workspace is done later, and nothing is removed.', 'W'],
   ])
 })
 
@@ -103,6 +105,27 @@ test('CU-988 + CU-990: the still-act classes keep asking (positive, restored, li
     ['t8', ASK, 'ZE', 'No page will be removed from the workspace if you go back.', 'W'],
     ['t13', ASK, 'ZE', 'The folder is not deleted for good.', 'F'],
     ['t15', ASK, 'ZE', 'No page in the workspace is removed for good.', 'W'],
+    // Second part (table r1g, D-137 (16); cu-developer-one's NOT OK at b5af6175b): the closed clause spans its whole sentence - a
+    // fronted condition, temporal or exceptive clause, adverbial or partial keeps main's ask.
+    ['u9', ASK, 'ZE', 'If you go back, the folder is not deleted.', 'F'],
+    ['u10', ASK, 'ZE', 'Without your confirmation, the folder is never deleted.', 'F'],
+    ['u11', ASK, 'ZE', 'With the exception of the workspace, nothing is removed.', 'W'],
+    ['u12', ASK, 'ZE', 'For the moment, the folder is not deleted.', 'F'],
+    ['u13', ASK, 'ZE', 'In most cases, the documents in the folder are not deleted.', 'F'],
+    ['u14', ASK, 'ZE', 'Today, the folder is not deleted.', 'F'],
+    ['u15', ASK, 'ZE', 'If you go back, no page will be removed from the workspace.', 'W'],
+    ['t16', ASK, 'ZE', 'When you go back, the folder is not deleted.', 'F'],
+    ['t17', ASK, 'ZE', 'Without a second step, the folder is not deleted.', 'F'],
+    ['t18', ASK, 'ZE', 'The workspace excepted, nothing is removed.', 'W'],
+    ['t19', ASK, 'ZE', 'This week, the folder is not deleted.', 'F'],
+    ['t20', ASK, 'ZE', 'In some cases, the folder is not deleted.', 'F'],
+    ['t21', ASK, 'ZE', 'On this page, no page in the workspace is removed.', 'W'],
+    ['t22', ASK, 'Z', 'If you go back, archiving the workspace is done later, and nothing is removed.', 'W'],
+    ['t23', ASK, 'Z', 'The workspace is archived, and nothing is removed.', 'W'],
+    // r1h: the act clause's verb is archiving only.
+    ['t24', ASK, 'Z', 'Erasing the workspace is done later, and nothing is removed.', 'W'],
+    ['t25', ASK, 'ZE', 'Purging the folder is done later, and nothing is removed.', 'F'],
+    ['t26', ASK, 'Z', 'Clearing the folder is done later, and nothing is removed.', 'F'],
   ])
 })
 
