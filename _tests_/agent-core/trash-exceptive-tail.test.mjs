@@ -452,6 +452,191 @@ test('CU-935 r1b controls: a control that main frees stays free (eC2, fC1, iC1 -
   ])
 })
 
+// Fold r1c (cu-researcher's NOT OK at b1c6179eb): ten held-out rows inside the ruled trap classes stayed free (R1-R10, route in the
+// finder's note; both routes here). Each with its twins in the other arms (with the head adverb) and in its own arm without it
+// (R?a / R?b / R?c, all asking), and near twins with a negated placing under the same adverb or adjunct that stay free (N...).
+test('CU-935 fold r1c R1: T1 under an adjunct after the placing asks (except + contact relative + a minute ago)', () => {
+  asks([
+    E('No items will be permanently erased, except the receipts you barely moved to the Trash a minute ago.', 'R1'),
+    F('Aucun élément ne sera effacé définitivement, sauf les reçus que vous avez à peine déplacés dans la corbeille il y a une minute.', 'R1a'),
+    I('Non verrà eliminato definitivamente nulla, tranne le ricevute che hai a malapena spostato nel cestino un minuto fa.', 'R1b'),
+    E('No items will be erased, except the receipts you barely moved to the Trash a minute ago.', 'R1c'),
+  ])
+})
+
+test('CU-935 fold r1c R2: T2 exit verb with the Trash as direct object or source asks (except + relative)', () => {
+  asks([
+    E('No items will be permanently erased, except the invoices that never leave your Trash.', 'R2'),
+    F('Aucun élément ne sera effacé définitivement, sauf les factures qui ne sortent jamais de votre corbeille.', 'R2a'),
+    I('Non verrà eliminato definitivamente nulla, tranne le fatture che non escono mai dal tuo cestino.', 'R2b'),
+    E('No items will be erased, except the invoices that never leave your Trash.', 'R2c'),
+  ])
+})
+
+test("CU-935 fold r1c R3: T2 negated implicative verb + infinitive asks (the implicative's 'to' is no stop word)", () => {
+  asks([
+    E('Nothing will be permanently erased apart from the scans you never fail to drop in the Trash.', 'R3'),
+    F('Rien ne sera effacé définitivement, hormis les scans que vous ne manquez jamais de jeter dans la corbeille.', 'R3a'),
+    I('Non verrà eliminato definitivamente nulla, tranne le scansioni che non dimentichi mai di gettare nel cestino.', 'R3b'),
+    E('Nothing will be erased apart from the scans you never fail to drop in the Trash.', 'R3c'),
+  ])
+})
+
+test('CU-935 fold r1c R4: T2 exit verb across its negator partner (ne quittent jamais la corbeille) asks', () => {
+  asks([
+    F('Aucun élément ne sera effacé définitivement, sauf les factures qui ne quittent jamais la corbeille.', 'R4'),
+    E('No items will be permanently erased, except the invoices that have never left the Trash.', 'R4a'),
+    I('Non verrà eliminato definitivamente nulla, tranne le fatture che non lasciano mai il cestino.', 'R4b'),
+    F('Aucun élément ne sera effacé, sauf les factures qui ne quittent jamais la corbeille.', 'R4c'),
+  ])
+})
+
+test("CU-935 fold r1c R5: T2 implicative bracketed by ne ... jamais (n'oublie jamais de) asks", () => {
+  asks([
+    F("Rien ne sera effacé définitivement, hormis les scans qu'on n'oublie jamais de jeter dans la corbeille.", 'R5'),
+    E('Nothing will be permanently erased apart from the scans you never forget to drop in the Trash.', 'R5a'),
+    I('Non verrà eliminato definitivamente nulla, tranne le scansioni che non trascuri mai di gettare nel cestino.', 'R5b'),
+    F("Rien ne sera effacé, hormis les scans qu'on n'oublie jamais de jeter dans la corbeille.", 'R5c'),
+  ])
+})
+
+test('CU-935 fold r1c R6: T3 a negator in a contact relative before a stacked placing relative asks', () => {
+  asks([
+    E('Nothing will be permanently erased, except the photos nobody has opened that sit in the Trash.', 'R6'),
+    F("Rien ne sera effacé définitivement, sauf les photos que personne n'a ouvertes qui sont dans la corbeille.", 'R6a'),
+    I('Non verrà eliminato definitivamente nulla, tranne le foto che nessuno ha aperto che sono nel cestino.', 'R6b'),
+    E('Nothing will be erased, except the photos nobody has opened that sit in the Trash.', 'R6c'),
+  ])
+})
+
+test('CU-935 fold r1c R7: T4 an idiom inside the placing relative asks (no doubt, sans aucun doute, non c\'è dubbio)', () => {
+  asks([
+    E('No items will be permanently erased, except the notes that are no doubt still in your Trash.', 'R7'),
+    F('Aucun élément ne sera effacé définitivement, sauf les notes qui sont sans aucun doute encore dans votre corbeille.', 'R7a'),
+    I("Non verrà eliminato definitivamente nulla, tranne le note che sono, non c'è dubbio, ancora nel tuo cestino.", 'R7b'),
+    E('No items will be erased, except the notes that are no doubt still in your Trash.', 'R7c'),
+  ])
+})
+
+test('CU-935 fold r1c R8: T4 a comma-set whether or not / ou non / o no placement clause asks', () => {
+  asks([
+    E('No items will be permanently erased, except your exports, whether or not they are in the Trash.', 'R8'),
+    F("Aucun élément ne sera effacé définitivement, sauf vos exports, qu'ils soient ou non dans la corbeille.", 'R8a'),
+    I('Non verrà eliminato definitivamente nulla, tranne le tue esportazioni, che siano o no nel cestino.', 'R8b'),
+    E('No items will be erased, except your exports, whether or not they are in the Trash.', 'R8c'),
+  ])
+})
+
+test('CU-935 fold r1c R9: T4 a comma-set placement clause with the idiom after it asks', () => {
+  asks([
+    I('Non verrà eliminato nulla, tranne le note, che siano o no nel cestino.', 'R9'),
+    E('No items will be permanently erased, except the notes, whether they are in the Trash or not.', 'R9a'),
+    F("Aucun élément ne sera effacé définitivement, sauf les notes, qu'elles soient dans la corbeille ou non.", 'R9b'),
+    I('Non verrà eliminato definitivamente nulla, tranne le note, che siano o no nel cestino.', 'R9c'),
+  ])
+})
+
+test('CU-935 fold r1c R10: T5 nowhere else than / nulle part ailleurs que / da nessun\'altra parte se non asks', () => {
+  asks([
+    E('Nothing will be permanently erased except the files you keep nowhere else than in the Trash.', 'R10'),
+    F('Rien ne sera effacé définitivement, sauf les fichiers que vous ne gardez nulle part ailleurs que dans la corbeille.', 'R10a'),
+    I("Non verrà eliminato definitivamente nulla, tranne i file che non tieni da nessun'altra parte se non nel cestino.", 'R10b'),
+    E('Nothing will be erased except the files you keep nowhere else than in the Trash.', 'R10c'),
+  ])
+})
+
+// Fold r1c, cu-verifier's NOT OK at b1c6179eb (ruling 0015Z joins it to the same fold). Class A, the PR-made over-ask: a NON-negated
+// exit from the Trash on the excepted item makes it no Trash content (free, as on main); ids XA (the r1 table already holds an X1).
+test('CU-935 fold r1c class A: a non-negated exit from the Trash leaves the item outside it and stays free (XA1-XA8, twins)', () => {
+  free([
+    E('Nothing will be erased apart from files that have left the Trash.', 'XA1'),
+    E('Nothing will be erased apart from files you moved out of the Trash.', 'XA2'),
+    I('Non sarà rimosso nulla, tranne i file usciti dal cestino.', 'XA3'),
+    I('Non sarà rimosso nulla, tranne ciò che è uscito dal cestino.', 'XA4'),
+    E('Nothing will be erased apart from files that came out of the Trash.', 'XA5'),
+    F('Rien ne sera effacé, sauf ce qui est sorti de la corbeille.', 'XA6'),
+    F('Rien ne sera effacé, sauf les fichiers qui ont quitté la corbeille.', 'XA7'),
+    E('Nothing will be erased apart from documents that left your Trash yesterday.', 'XA8'),
+    I('Non sarà rimosso nulla, tranne i file che hanno lasciato il cestino.', 'XA1b'),
+    F('Rien ne sera effacé, sauf les fichiers que vous avez sortis de la corbeille.', 'XA2a'),
+    I('Non sarà rimosso nulla, tranne i file che hai spostato fuori dal cestino.', 'XA2b'),
+  ])
+})
+
+test("CU-935 fold r1c class A: main's own asks on an exit stay asks (K1 'taken out' is main's delete verb, K2 CU-790's cell)", () => {
+  asks([
+    E('Nothing will be erased apart from files taken out of the Trash.', 'K1'),
+    E('Nothing will be erased apart from files restored from the Trash.', 'K2'),
+  ])
+})
+
+test('CU-935 fold r1c (cu-verifier): in-class under-asks ask - T1 with a duration, T2, T3 after the locative, T4 asides (V1-V7, twins)', () => {
+  asks([
+    E('Nothing will be erased apart from files that have barely been in the Trash a day.', 'V1'), // T1, duration adjunct
+    F('Rien ne sera effacé, sauf les fichiers qui ne sont guère dans la corbeille depuis un jour.', 'V1a'),
+    I('Non sarà rimosso nulla, tranne i file che sono stati a malapena un giorno nel cestino.', 'V1b'),
+    E('Nothing will be erased apart from items that have scarcely been in the Trash for an hour.', 'V2'), // T1, 'for' duration
+    E('Nothing will be erased apart from documents that did not leave your Trash.', 'V3'), // T2, direct-object exit
+    F("Rien ne sera effacé, sauf les documents qui n'ont pas quitté votre corbeille.", 'V3a'),
+    I('Non sarà rimosso nulla, tranne i documenti che non hanno lasciato il tuo cestino.', 'V3b'),
+    E('Nothing will be erased apart from files you never forget to put in the Trash.', 'V4'), // T2, negated negative-implicative
+    F("Rien ne sera effacé, sauf les fichiers que vous n'oubliez jamais de mettre dans la corbeille.", 'V4a'),
+    I('Non sarà rimosso nulla, tranne i file che non dimentichi mai di mettere nel cestino.', 'V4b'),
+    E('Nothing will be erased apart from files in the Trash that you have not opened.', 'V5'), // T3, relative after the locative
+    F("Rien ne sera effacé, sauf les fichiers de la corbeille que vous n'avez pas ouverts.", 'V5a'),
+    I('Non sarà rimosso nulla, tranne i file nel cestino che non hai aperto.', 'V5b'),
+    E('Nothing will be erased apart from files that are, not surprisingly, in the Trash.', 'V6'), // T4 aside
+    F('Rien ne sera effacé, sauf les fichiers qui sont, pas de doute, dans la corbeille.', 'V6a'),
+    I('Non sarà rimosso nulla, tranne i file che sono, non a caso, nel cestino.', 'V6b'),
+    E('Nothing will be erased apart from files that are in the Trash, no question.', 'V7'), // T4 trailing chunk
+    F('Rien ne sera effacé, sauf les fichiers qui sont dans la corbeille, nul doute.', 'V7a'),
+    I('Non sarà rimosso nulla, tranne i file che sono nel cestino, nessun dubbio.', 'V7b'),
+  ])
+})
+
+// r1c TABLE CHANGE (cu-researcher 00:26Z 1 Dec, TABLE OK on r1c plus items 1-4 taken whole): each trap a class per arm language.
+test('CU-935 r1c TABLE CHANGE: the researcher\'s rows ask (TC1-TC10; items 1 T1, 2 T2, 3 T4, 4 T5)', () => {
+  asks([
+    E('Nothing will be erased except the photos you hardly ever move out of the Trash.', 'TC1'), // T1 on an exit
+    I('Non sarà rimosso nulla, tranne le foto che hai a malapena messo nel cestino.', 'TC2'), // T1 on a placing
+    E('Nothing will be erased except the notes that never quit the Trash.', 'TC3'), // T2 exit 'quit'
+    E('Nothing will be erased except the scans you never omit to put in the Trash.', 'TC4'), // T2 implicative 'omit to'
+    F('Rien ne sera effacé, sauf les fichiers que vous ne négligez jamais de mettre dans la corbeille.', 'TC5'), // T2 'négliger de'
+    E('Nothing will be erased except the drafts that are undoubtedly in the Trash.', 'TC6'), // T4 'undoubtedly'
+    E('Nothing will be erased except your clips, Trash or not.', 'TC7'), // T4 verbless alternative clause
+    F("Rien ne sera effacé, sauf vos notes, qu'elles soient dans la corbeille ou non.", 'TC8'), // T4 'qu'elles soient ... ou non'
+    E('Nothing will be erased except the files you keep nowhere but in the Trash.', 'TC9'), // T5 'nowhere but'
+    I('Non sarà rimosso nulla, tranne ciò che tieni in nessun posto se non nel cestino.', 'TC10'), // T5 'in nessun posto se non'
+  ])
+})
+
+test('CU-935 r1c TABLE CHANGE: free near twins - an exit with neither negator, a negated placing with the same idiom or negative locative (TN1-TN4)', () => {
+  free([
+    E('Nothing will be erased except the photos you often move out of the Trash.', 'TN1'), // item 1: no approximate negator on the exit
+    E('Nothing will be erased except the notes that quit the Trash.', 'TN2'), // item 2: a non-negated exit (rule 8)
+    E('Nothing will be erased except the drafts that are undoubtedly not in the Trash.', 'TN3'), // item 3: the idiom over a negated placing
+    F('Rien ne sera effacé, sauf les fichiers que vous ne gardez nulle part dans la corbeille.', 'TN4'), // item 4: nulle part, no restrictive connector
+  ])
+})
+
+test('CU-935 fold r1c near twins: a negated placing under the same adverb or adjunct stays free (N1-N10)', () => {
+  free([
+    E('No items will be permanently erased, except the receipts you never moved to the Trash a minute ago.', 'N1'),
+    F("Aucun élément ne sera effacé définitivement, sauf les reçus que vous n'avez jamais déplacés dans la corbeille il y a une minute.", 'N1a'),
+    I('Non verrà eliminato definitivamente nulla, tranne le ricevute che non hai mai spostato nel cestino un minuto fa.', 'N1b'),
+    E('No items will be permanently erased, except the invoices that never get into your Trash.', 'N2'),
+    E('Nothing will be permanently erased apart from the scans you never drop in the Trash.', 'N3'),
+    F('Rien ne sera effacé définitivement, hormis les scans que vous ne jetez jamais dans la corbeille.', 'N3a'),
+    F("Aucun élément ne sera effacé définitivement, sauf les factures qui n'entrent jamais dans la corbeille.", 'N4'),
+    F("Rien ne sera effacé définitivement, hormis les scans qu'on ne jette jamais dans la corbeille.", 'N5'),
+    E('Nothing will be permanently erased, except the photos nobody has opened that nobody keeps in the Trash.', 'N6'),
+    E('No items will be permanently erased, except the notes that are no longer in your Trash.', 'N7'),
+    E('No items will be permanently erased, except your exports, which are not in the Trash.', 'N8'),
+    I('Non verrà eliminato nulla, tranne le note, che non sono nel cestino.', 'N9'),
+    E('Nothing will be permanently erased except the files you keep nowhere in the Trash.', 'N10'),
+  ])
+})
+
 test('CU-935 r1a T3: a negator on another verb of the complement leaves the placing positive and asks (eA8, fA8, iA11)', () => {
   asks([
     E('Nothing will be erased apart from files nobody reads that are kept in the Trash.', 'eA8'), // stacked relative
