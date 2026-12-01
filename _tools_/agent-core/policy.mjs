@@ -2781,6 +2781,32 @@ function echoRemovalHeadFreed(title) {
   const words = [...title.matchAll(ECHO_REMOVAL_WORD_ALL)]
   return words.length > 0 && words.every((word) => enNegHeadOpens(title, word.index))
 }
+// CU-997 (tables r1 - r3, TABLE OK by cu-researcher with its TABLE CHANGE (1)-(2) taken whole): under an emptying button, a FULLY
+// negated fr / it delete whose unless (à moins qu' / a meno che (non)) says the items have LEFT the Trash - pronoun, the place
+// copula and an EXIT participle with the Trash as its source, ending the sentence ('Les fichiers ne seront pas effacés à moins
+// qu'ils ne soient sortis de la corbeille.', 'I file non verranno cancellati a meno che non siano usciti dal cestino.') - is no
+// removal echo: that Trash locative is masked before the
+// removal arm reads the sentence. Closed from the free side, per arm language: the whole sentence is one closed shape - a plain
+// subject, a full negation of the delete verb with nothing else in its verb group (a partial, pending, limited or limiting
+// negation - 'pas tous', 'pas encore', 'non tutti', 'subito' - fails the shape and keeps main's answer), then the
+// unless chunk and the sentence end. Exit participles are a closed list (fr (res)sorti, extrait, récupéré, restauré; it uscito,
+// estratto, recuperato, ripristinato); a removal participle (retiré, enlevé, tolto, rimosso) is what the click does (CU-941) and keeps asking. Nothing else in the dialog's text may state a removal (r2 (2)).
+const ECHO_EXIT_UNLESS = [
+  new RegExp(String.raw`^\s*(?:(?:les|ces|vos|tes|mes|le|la|ce|votre|ton|mon)\s+(?:\p{L}+\s+)?(?:fichiers?|photos?|documents?|éléments?)|ils|elles|il|elle)\s+(?:ne\s+(?:sera|seront|sont|est)|n['’]\s*(?:est))\s+(?:pas|jamais)\s+(?:effacé|supprimé|détruit|éliminé)(?:e|s|es)?\s+(à\s+moins\s+qu['’]\s*(?:ils|elles|il|elle)\s+(?:ne\s+)?(?:soient|soit|sont|est)\s+(?:déjà\s+)?(?:sorti|ressorti|extrait|récupéré|restauré)(?:e|s|es)?\s+)(de\s+(?:la|votre|ta|ma)\s+corbeille)\s*[.!]?\s*$`, 'iu'),
+  new RegExp(String.raw`^\s*(?:(?:i|gli|le|il|lo|la|questi|queste|i\s+tuoi|le\s+tue)\s+(?:file|foto|document[oi]|element[oi])|essi|esse)\s+non\s+(?:verrà|verranno|sarà|saranno|è|sono)\s+(?:mai\s+)?(?:cancellat|eliminat|distrutt)[oaie]\s+(a\s+meno\s+che\s+(?:non\s+)?(?:siano|sia|sono|è)\s+(?:già\s+)?(?:uscit|estratt|recuperat|ripristinat)[oaie]\s+)(dal(?:\s+tuo)?\s+cestino)\s*[.!]?\s*$`, 'iu'),
+]
+function echoExitUnlessMasked(sentence, whole) {
+  for (const shape of ECHO_EXIT_UNLESS) {
+    const m = shape.exec(sentence)
+    if (m === null) continue
+    // r2 (2): no other removal anywhere else in the dialog's text
+    const rest = String(whole ?? '').toLowerCase().replace(sentence.trim(), ' ')
+    if (ECHO_REMOVAL_WORD.test(rest)) return sentence
+    const at = m.index + m[0].indexOf(m[1]) + m[1].length
+    return `${sentence.slice(0, at)}\u2026${sentence.slice(at + m[2].length)}`
+  }
+  return sentence
+}
 // CU-935 (table r1b OK'd by cu-researcher 18:34Z 29 Nov): an en / fr / it exceptive or restrictive tail after a negated delete
 // ('Nothing will be deleted except the items in the Trash.', 'Le nettoyage ne supprimera que les photos de la corbeille.') went
 // free under an emptying button: main frees on the negation and reads nothing after it. exceptiveTailAsks is one more ask path
@@ -3287,7 +3313,7 @@ function exceptiveTailAsks(text) {
     })
   })
 }
-function echoesDialogVerb(name, dialogName) {
+function echoesDialogVerb(name, dialogName, wholeText = '') {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
   const title = String(dialogName ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
   if (button === '' || title === '') return false
@@ -3332,7 +3358,7 @@ function echoesDialogVerb(name, dialogName) {
   // adjective ('¿La papelera quedará vacía?', 'Il Cestino resterà vuoto?', 'La corbeille restera vide ?') - and 'alles aus dem
   // Papierkorb entfernt' (everything removed from the trash). The dialog's text is still what is judged.
   if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && /(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})/u.test(title)) return true
-  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?${ECHO_REMOVAL_WORD.source}|${ECHO_REMOVAL_WORD.source}[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(title) && !echoRemovalHeadFreed(title)) return true
+  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?${ECHO_REMOVAL_WORD.source}|${ECHO_REMOVAL_WORD.source}[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(echoExitUnlessMasked(title, wholeText)) && !echoRemovalHeadFreed(title)) return true
   return title.split(/[^\p{L}]+/u).some((word) => word === verb || (word.length >= verb.length && word.startsWith(stem))
     || (root !== null && new RegExp(`(?:^|^\\p{L}{0,6})ge${root}(?:t|en)$`, 'u').test(word)) || participles.includes(word)
     // r2 (cu-verifier's #1454 probe): a bare verb also echoes its participle with an inseparable prefix - 'Leeren' in '...
@@ -8591,11 +8617,11 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       // CU-747: final-step controls and a bare verb that echoes the dialog title's verb read the dialog too (additions only).
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
       const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
-      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName) || echoesDialogVerb(target?.name, dialogName)
+      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName, dialogDescription) || echoesDialogVerb(target?.name, dialogName, dialogDescription)
         // CU-906 r1b: a sentence the Romance negative-quantifier head frees is no echo of the emptying button (es / fr 'Ningún archivo
         // de la papelera será eliminado.' echoed 'Vaciar' and its passive was then judged as 'eliminar'), as a negated echo is not (CU-936);
         // r1b pin: per sentence, and only when no clause of it asks by the trash rule (its contrast clauses included).
-        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence) || echoesDialogVerb(target?.name, sentence)))
+        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence, dialogDescription) || echoesDialogVerb(target?.name, sentence, dialogDescription)))
       // CU-755: a store-style commit in a dialog that names a price reads the dialog too.
       const priceCommit = DIALOG_PRICE_COMMIT.test(String(name ?? '')) && [dialogName, dialogDescription].some((text) => amountClass(text, 'dialog') === 'purchase')
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.
