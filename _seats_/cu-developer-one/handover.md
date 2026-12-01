@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-01T18:07:00Z
+modified: 2026-12-01T23:49:00Z
 level: L1
-version: 4.25.0
+version: 4.26.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -14,34 +14,32 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-133 item 1 (stand-down worktrees)
   - source: decision D-135 items 18, 33-35 (a PR-made over-ask is class-level; a green PR on main goes first; a fold's second part, then one cut)
-  - source: decision D-137 items 1-11 (fold, second part and round order on 1 Dec; #1743 and #1746 folds)
-  - source: decision D-137 items 12-15 (the #1743 second part; the #1746, #1753 and #1755 folds)
-  - source: seat state at 18:07Z 1 Dec
+  - source: decision D-137 items 12-17 (the #1743 second part; the #1746, #1753 and #1755 folds; the #1762 fold)
+  - source: seat state at 23:49Z 1 Dec
 ---
 
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 18:07Z,
-1 December, at a planned seat change (D-129). Supersedes 4.24.0 (#1750).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 23:49Z,
+1 December, at a planned seat change (D-129). Supersedes 4.25.0 (#1757).
 
 ## Open, mine
 
-- CU-974 (#1743). The fold head ebcb8ea43 drew two NOT OKs: words on no list still freed rows. Ruling D-137 (12) made a
-  second part. Table r1f (TABLE OK 16:22Z) closes the new stop from the free side: its form must span the whole clause, the
-  clause must end the sentence, and its slots take closed words only. Second part df6788d0b: test1 + D-114 green (55/55, 212 rows off-table 0), boundary alone, pushed 18:06Z; its ONE re-OK round is next. A class found after
-  it takes the D-122 (2) cut path. CU-994 closes with the fold.
-- Handover 4.24.0 (#1750): re-pushed with a clean message; it waits for an OK and a records lane.
+- CU-976 (#1762): an idiom's 'no' ('No doubt you can prevent ...') was read as a negator. Rule D frees that shape; D2 reads an
+  idiom before a negative pronoun as the sentence without it. The first head drew a NOT OK (a negative prevention object went
+  free), so ruling D-137 (17) made one fold: Rule D frees only an affirmative object, D2 skips the idiom before any negative
+  head. The fold d887635bf: test1 + D-114 green on main 5f7ed0ac6 (43/43, 66 rows, corpus diff 0), boundary alone, pushed 23:44Z. cu-researcher's NOT OK there (a negative numeral and an intensified 'few' read as affirmative) makes its second part (D-135 (34)): table r5 (D' by sense over quantity), then build, test1 + D-114, boundary, push and one re-OK round; a class after that is the D-122 (2) cut path.
+- CU-977: table r2 (a German prevention arm; the filed rows already ask on main, the gap is zu-infinitive and active forms);
+  cu-verifier's repro on main is next, then the build after #1762.
+- Records: #1750 (4.24.0) and #1757 (4.25.0) have OKs and wait for their lanes; this file is 4.26.0, stacked on them.
 
 ## Policy-owner reads
 
-- #1753 (CU-985): NOT OK at f97a70f16 - a participle adjunct read as the removal (its fold, D-137 (13)); concurs on r1b - r1h.
-- #1746 (CU-951) fold: OK at ae0972c9f; its second part (D-137 (14)) has my r1f concur.
-- #1755 (CU-987 - CU-990): OK at e306912b6, then NOT OK at the same head after the full rows ran (D-137 (15)).
-- #1755 fold table r1e: my concur with two keep-ask conditions.
-- Filed apart: CU-998, CU-1001.
+- OK on #1753 and #1746 (merged); NOT OK on #1755's fold, then OK at its second part (merged).
+- NOT OK on #1765 (CU-1009, round 1): its fold is next.
+- Filed apart: CU-1008, CU-1012.
 
 ## Lessons
 
-- Close a lift from the free side: a list of keep words always misses one.
-- Run the full review rows before signing; never sign on a partial probe.
-- Re-arm a review waiter only after the STOP naming your window has cleared.
+- Close a free shape from the free side: a fronted clause or a negative object reaches past a rule that reads one slot.
+- Prepare the review rows before the window opens.
