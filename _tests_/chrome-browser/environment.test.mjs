@@ -963,6 +963,15 @@ test('CU-585: formEntriesOf re-validates the page\'s formEntries at the boundary
   assert.equal(formEntriesOf(null), null)
 })
 
+test('CU-973: zoneWordsOf re-validates the page\'s zoneWords at the boundary - zone sentences to 300, entries 80', async () => {
+  const { formEntriesOf, zoneWordsOf } = await import('../../_environments_/chrome-browser/environment.mjs')
+  assert.deepEqual(zoneWordsOf(['  Close this account  permanently. ', 7, '', 'x'.repeat(301), 'y'.repeat(300), 'B', 'C']), ['Close this account permanently.', 'y'.repeat(300), 'B'], 'a 300-character text is read, a 301-character one dropped; at most 3')
+  assert.deepEqual(formEntriesOf(['y'.repeat(81), 'Type DELETE to confirm']), ['Type DELETE to confirm'], 'an 81-character entry is still dropped')
+  assert.equal(zoneWordsOf([]), null)
+  assert.equal(zoneWordsOf('Close this account permanently.'), null)
+  assert.equal(zoneWordsOf(null), null)
+})
+
 test('CU-585: the Return target (defaultButton) carries the submit button\'s formEntries, as a click on it would', async () => {
   const handlers = checkoutHandlers()
   const base = handlers['Runtime.callFunctionOn']
@@ -983,7 +992,7 @@ test('CU-585: the Return target (defaultButton) carries the submit button\'s for
 test("CU-585 close-account zone: the zone's own sentences (zoneWords) ride beside formEntries - re-validated with the same bounds, and on the Return target too", async () => {
   const handlers = checkoutHandlers()
   const base = handlers['Runtime.callFunctionOn']
-  let zoneWords = ['  Close this account  permanently. ', 7, 'x'.repeat(81), 'This cannot be undone.', 'B', 'C']
+  let zoneWords = ['  Close this account  permanently. ', 7, 'x'.repeat(301), 'This cannot be undone.', 'B', 'C']
   let formEntries = ['Type CLOSE to confirm']
   handlers['Runtime.callFunctionOn'] = (params) => (String(params.functionDeclaration).includes('describeElement') && /-41$/.test(String(params.objectId))
     ? { result: { result: { value: { formEntries, zoneWords } } } }
@@ -999,6 +1008,11 @@ test("CU-585 close-account zone: the zone's own sentences (zoneWords) ride besid
     formEntries = ['Type CLOSE to confirm']; zoneWords = 'Close this account permanently.'
     const loose = await env.focusedElement()
     assert.equal('zoneWords' in (loose.defaultButton ?? {}), false, 'zoneWords must be a list')
+    // CU-973: zone sentences to 300, entries 80
+    formEntries = ['x'.repeat(81), 'Type CLOSE to confirm']; zoneWords = ['z'.repeat(300), 'x'.repeat(301)]
+    const long = await env.focusedElement()
+    assert.deepEqual(long.defaultButton.formEntries, ['Type CLOSE to confirm'], 'an 81-character entry is dropped')
+    assert.deepEqual(long.defaultButton.zoneWords, ['z'.repeat(300)], 'a 300-character zone sentence is read, a 301-character one dropped')
   } finally {
     await env.close()
   }

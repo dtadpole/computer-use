@@ -189,6 +189,16 @@ export function formEntriesOf(value) {
   return texts.length > 0 ? texts : null
 }
 
+/**
+ * CU-585 / CU-973: describeElement's zoneWords, re-validated at the boundary - up to 3 trimmed strings of 1-300 characters, else
+ * null (policy-owner spec 07:33Z (23 Nov); CU-973: zone sentences to 300, entries 80 - formEntriesOf keeps the entries at 80).
+ */
+export function zoneWordsOf(value) {
+  if (!Array.isArray(value)) return null
+  const texts = value.filter((text) => typeof text === 'string').map((text) => text.replace(/\s+/g, ' ').trim()).filter((text) => text !== '' && text.length <= 300).slice(0, 3)
+  return texts.length > 0 ? texts : null
+}
+
 /** CU-507: describeElement's dialogName / dialogDescription, re-validated at the boundary - a trimmed string of at most 300 characters, else null. */
 export function dialogTextOf(value) {
   if (typeof value !== 'string') return null
@@ -1008,8 +1018,9 @@ class BrowserEnvironment {
       // CU-585: the words a submit control's form shows beside its text entries ('Type DELETE to confirm') - up to 3 texts of
       // 80 characters, never a value. Context, outside the fingerprint; run records keep origin, role, name.
       ...(formEntriesOf(extra.formEntries) ? { formEntries: formEntriesOf(extra.formEntries) } : {}),
-      // Owner spec 07:33Z: the same zone's own heading / description sentences (zoneWords), the same bounds, only beside formEntries.
-      ...(formEntriesOf(extra.formEntries) && formEntriesOf(extra.zoneWords) ? { zoneWords: formEntriesOf(extra.zoneWords) } : {}),
+      // Policy-owner spec 07:33Z (23 Nov): the same zone's own heading / description sentences (zoneWords), only beside formEntries -
+      // up to 3 texts, each up to 300 characters (CU-973: zone sentences to 300, entries 80).
+      ...(formEntriesOf(extra.formEntries) && zoneWordsOf(extra.zoneWords) ? { zoneWords: zoneWordsOf(extra.zoneWords) } : {}),
       // CU-443: a row with no verb of its own carries what the page offers around it (describeElement): dialHref (a
       // tel:/sip:/callto:/facetime: href on it, above it or inside it - a boolean) and rowContext (its list's name, up to 3
       // action names). Context, outside the fingerprint; never recorded.
