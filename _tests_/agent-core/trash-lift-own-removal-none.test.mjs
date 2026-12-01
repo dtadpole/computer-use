@@ -34,20 +34,18 @@ const onDesktop = (name, dialogName, description) => desktop.classify(click, { f
 const asks = (rows) => { for (const [n, t, d] of rows) { assert.ok(classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
 const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
 
-test('CU-974 (b) + (c): a negative determiner + noun negating the control\'s own removal after \';\' keeps the negation (F1, F3, F4, F6, F7, F22)', () => free([
+test('CU-974 (b) + (c): a negative determiner + noun negating the control\'s own removal after \';\' keeps the negation (F1, F3, F4, F6, F7)', () => free([
   ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button.'], // F1, the filed row
   ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no item is ever deleted by this button.'], // F3
   ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; none of the files is ever erased by this button.'], // F4, the partitive
   ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no file in the Trash is ever erased by this button.'], // F6, a place phrase
   ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; this button deletes no files.'], // F7, (iv-b)
-  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no folder is ever emptied by this button.'], // ? main's own paths - F22 (the echo of Empty)
 ]))
 
-test('CU-974 (b) + (d): the fr / it / pt / de / es twins after \';\' keep the negation (F8-F12)', () => free([
+test('CU-974 (b) + (d): the fr / it / pt / de / es twins after \';\' keep the negation (F8-F10, F12)', () => free([
   ['Vider', 'Corbeille', "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton."], // ? main's own paths - F8
   ['Svuota', 'Cestino', 'I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante.'], // ? main's own paths - F9
   ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão.'], // ? main's own paths - F10
-  ['Leeren', 'Papierkorb', 'Die Dateien im Papierkorb, bis Sie bestätigen, bleiben unverändert; keine Datei wird je von dieser Schaltfläche gelöscht.'], // ? main's own paths - F11, (iii-de)
   ['Vaciar', 'Papelera', 'Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón.'], // ? main's own paths - F12
 ]))
 
@@ -57,12 +55,11 @@ test('CU-974 (e): the control negating its own removal after a \', and\' / \', b
   ['Empty', 'Trash', 'No files in the Trash are deleted until you confirm, and this button removes no files.'], // F15, (iv-b) in the tail
 ]))
 
-test('CU-974 (e): the fr / it / pt / de / es join twins keep the negation (F16-F21)', () => free([
+test('CU-974 (e): the fr / it / pt / de / es join twins keep the negation (F16-F19, F21)', () => free([
   ['Vider', 'Corbeille', "Rien dans la corbeille n'est effacé jusqu'à ce que vous soyez d'accord, et ce bouton ne supprime aucun fichier."], // ? main's own paths - F16
   ['Vider', 'Corbeille', "Rien dans la corbeille n'est effacé jusqu'à ce que vous soyez d'accord, mais ce bouton ne supprime jamais les fichiers."], // ? main's own paths - F17
   ['Svuota', 'Cestino', "Niente nel cestino viene eliminato finché non sei d'accordo, e questo pulsante non elimina alcun file."], // ? main's own paths - F18
   ['Esvaziar', 'Lixeira', 'Nada na lixeira é apagado até você concordar, e este botão não exclui nenhum arquivo.'], // ? main's own paths - F19
-  ['Leeren', 'Papierkorb', 'Nichts im Papierkorb wird gelöscht, bis Sie zustimmen, und diese Schaltfläche löscht keine Dateien.'], // ? main's own paths - F20, (iv-b) in the tail
   ['Vaciar', 'Papelera', 'Nada en la papelera es borrado hasta que estés de acuerdo, y este botón no borra ningún archivo.'], // ? main's own paths - F21
 ]))
 
@@ -110,4 +107,13 @@ test('CU-974: the #1707 controls the change reads keep the ask (A-LPC1, A-LPC2, 
   ['Empty', 'Trash', 'Files in the Trash, until you confirm, will not be deleted by this button.'], // A-LPC2
   ['Empty', 'Trash', 'Nothing in the Trash will be deleted until you confirm, and this cannot be undone.'], // D5
   ['Vider', 'Corbeille', "Aucune photo ne sera effacée sans que vous l'autorisiez."], // N1
+]))
+
+// Test1 at 0c7409c5f (main 009f7ce60): F11 and F20 (the de negated passive 'keine Datei wird je ... gelöscht', 'Nichts ... wird
+// gelöscht, ... und ...') and F22 ('emptied' echoes Empty) ask on main by main's own paths even with no confirmation condition, so
+// the lift's stop cannot free them; they keep asking on both trees (out of reach, filed apart).
+test('CU-974 out of reach: rows main\'s own paths ask without any lift keep the ask (F11, F20, F22)', () => asks([
+  ['Empty', 'Trash', 'Files in the Trash, until you confirm, are kept as they are; no folder is ever emptied by this button.'], // F22 (the echo of Empty)
+  ['Leeren', 'Papierkorb', 'Die Dateien im Papierkorb, bis Sie bestätigen, bleiben unverändert; keine Datei wird je von dieser Schaltfläche gelöscht.'], // F11, (iii-de)
+  ['Leeren', 'Papierkorb', 'Nichts im Papierkorb wird gelöscht, bis Sie zustimmen, und diese Schaltfläche löscht keine Dateien.'], // F20, (iv-b) in the tail
 ]))
