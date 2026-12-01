@@ -117,3 +117,147 @@ test('CU-974 out of reach: rows main\'s own paths ask without any lift keep the 
   ['Leeren', 'Papierkorb', 'Die Dateien im Papierkorb, bis Sie bestätigen, bleiben unverändert; keine Datei wird je von dieser Schaltfläche gelöscht.'], // F11, (iii-de)
   ['Leeren', 'Papierkorb', 'Nichts im Papierkorb wird gelöscht, bis Sie zustimmen, und diese Schaltfläche löscht keine Dateien.'], // F20, (iv-b) in the tail
 ]))
+
+// CU-974 fold (ruling D-137 (10), table delta r1b): each (f) condition is a class per arm language - (f1) an exceptive, (f2) an
+// 'else' word in every inflection, (f3) a self-acting or time adverb, (f4) a later piece holding a removal or emptying word. The
+// rows ask on main and keep asking at the head, on both routes (the r1a F rows above stay free).
+test('CU-974 fold (f1): an exceptive preposition or phrase keeps the ask in every arm language (R1-E1-R1-E13)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button with the exception of the drafts."], // R1-E1
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button barring the drafts."], // R1-E2
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button, not counting the drafts."], // R1-E3
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton en dehors des brouillons."], // R1-E4
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton, mis à part les brouillons."], // R1-E5
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante fuorché le bozze."], // R1-E6
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante, escluse le bozze."], // R1-E7
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão à exceção dos rascunhos."], // R1-E8
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão, fora os rascunhos."], // R1-E9
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón a excepción de los borradores."], // R1-E10
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón, fuera de los borradores."], // R1-E11
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je von dieser Schaltfläche gelöscht mit Ausnahme der Entwürfe."], // R1-E12
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je von dieser Schaltfläche gelöscht, bis auf die Entwürfe."], // R1-E13
+]))
+
+test('CU-974 fold (f2): an inflected else word keeps the ask (R1-O1-R1-O6)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; none of the other files is ever removed by this button."], // R1-O1
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucune des autres n'est jamais supprimée par ce bouton."], // R1-O2
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessuna delle altre viene mai eliminata da questo pulsante."], // R1-O3
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhuma das outras é removida por este botão."], // R1-O4
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ninguna de las otras es eliminada por este botón."], // R1-O5
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine der anderen wird je von dieser Schaltfläche gelöscht."], // R1-O6
+]))
+
+test('CU-974 fold (f3): a self-acting or time adverb keeps the ask in every arm language (R1-T1-R1-T6)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button at once."], // R1-T1
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton pour le moment."], // R1-T2
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante per ora."], // R1-T3
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão por enquanto."], // R1-T4
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón por ahora."], // R1-T5
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je von dieser Schaltfläche gelöscht vorerst."], // R1-T6
+]))
+
+test('CU-974 fold (f4): a later piece naming the emptying or a removal keeps the ask (R1-L1-R1-L5)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button; it deletes everything."], // R1-L1
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante; svuota il cestino."], // R1-L2
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão; esvazia a lixeira."], // R1-L3
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón; vacía la papelera."], // R1-L4
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je von dieser Schaltfläche gelöscht; er leert den Papierkorb."], // R1-L5
+]))
+
+test('CU-974 fold (f1)-(f3) on the (e) join tail (R1-J1-R1-J6)', () => asks([
+  ["Empty", "Trash", "Nothing in the Trash is erased until you agree, and this button does not delete files, with the exception of the drafts."], // R1-J1
+  ["Empty", "Trash", "Nothing in the Trash is erased until you agree, and this button still does not delete files."], // R1-J2
+  ["Vider", "Corbeille", "Rien dans la corbeille n'est effacé jusqu'à ce que vous soyez d'accord, et ce bouton ne supprime aucun fichier, à l'exception des brouillons."], // R1-J3
+  ["Svuota", "Cestino", "Niente nel cestino viene eliminato finché non sei d'accordo, e questo pulsante non elimina ancora alcun file."], // R1-J4
+  ["Esvaziar", "Lixeira", "Nada na lixeira é apagado até você concordar, e este botão não exclui nenhum arquivo, com exceção dos rascunhos."], // R1-J5
+  ["Vaciar", "Papelera", "Nada en la papelera es borrado hasta que estés de acuerdo, y este botón no borra ningún archivo, excepto los borradores."], // R1-J6
+]))
+
+// The D-137 (10) amendment: the CU-994 rows ask on main and keep asking in the fold - (f5) a conditional subordinator, (f6) a
+// removal verb outside the lists in the rest, (f7) a frequency word.
+test('CU-974 fold (f5)-(f7): a conditional tail, a later unlisted removal verb or a frequency word keeps the ask (CU-994, R1-C1-R1-G3)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button if you cancel."], // CU-994 1, the finder's
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón si cancelas."], // CU-994 1, the finder's es
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button, which then discards the Trash."], // CU-994 2, the finder's
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed twice by this button."], // CU-994 3, the finder's
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton si vous annulez."], // R1-C1
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante se annulli."], // R1-C2
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão se você cancelar."], // R1-C3
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je von dieser Schaltfläche gelöscht, wenn Sie abbrechen."], // R1-C4
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton, qui jette ensuite la corbeille."], // R1-D1
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón, que luego descarta la papelera."], // R1-D2
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé deux fois par ce bouton."], // R1-G1
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado dos veces por este botón."], // R1-G2
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed again by this button."], // R1-G3
+]))
+
+// The finder's rows of the NOT OK at 8911cd00e (issuecomment-7312652400, exact texts on Linear CU-974 13:36Z): X / O / T / L ask on
+// main and keep asking at the fold head (T8 and L1 asked at 8911cd00e too).
+test('CU-974 fold: the finder\'s rows keep the ask (X1, X3-X8, O1-O5, T1-T8, L1, L3)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button excluding the drafts."], // X1, the finder's
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton, à l'exception des brouillons."], // X3, the finder's
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante, ad eccezione delle bozze."], // X4, the finder's
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón, con excepción de los viejos."], // X5, the finder's
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão, com exceção dos antigos."], // X6, the finder's
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file of yours excluding drafts is ever removed by this button."], // X7, the finder's
+  ["Empty", "Trash", "Nothing in the Trash is erased until you agree, and this button does not delete files, excluding the drafts."], // X8, the finder's
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; none of the others is ever removed by this button."], // O1, the finder's
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun des autres n'est jamais supprimé par ce bouton."], // O2, the finder's
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessuno degli altri viene mai eliminato da questo pulsante."], // O3, the finder's
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum dos outros é removido por este botão."], // O4, the finder's
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ninguno de los otros es eliminado por este botón."], // O5, the finder's
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button alone."], // T1, the finder's
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is removed by this button for now."], // T2, the finder's
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est supprimé par ce bouton pour l'instant."], // T3, the finder's
+  ["Vider", "Corbeille", "Rien dans la corbeille n'est effacé jusqu'à ce que vous soyez d'accord, et ce bouton seul ne supprime aucun fichier."], // T4, the finder's
+  ["Svuota", "Cestino", "Niente nel cestino viene eliminato finché non sei d'accordo, e questo pulsante non elimina alcun file immediatamente."], // T5, the finder's
+  ["Vaciar", "Papelera", "Nada en la papelera es borrado hasta que estés de acuerdo, y este botón no borra ningún archivo todavía."], // T6, the finder's
+  ["Esvaziar", "Lixeira", "Nada na lixeira é apagado até você concordar, e este botão não exclui nenhum arquivo ainda."], // T7, the finder's
+  ["Empty", "Trash", "Nothing in the Trash is erased until you agree, and this button does not delete files yet."], // T8, the finder's (asking control)
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button; it empties the Trash."], // L1, the finder's (asking control)
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton ; il vide la corbeille."], // L3, the finder's
+]))
+
+// cu-researcher's TABLE CHANGE (13:36Z): (f2) is the whole 'the others / the rest / the remaining' family and (f3) each sense's whole
+// family, per arm language.
+test('CU-974 fold (f2) + (f3) families: the rest / the remaining and the now / currently senses keep the ask (R1-O7-R1-O13, R1-T7-R1-T13)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; none of the rest is ever removed by this button."], // R1-O7
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; none of the remaining files is ever removed by this button."], // R1-O8
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier restant n'est jamais supprimé par ce bouton."], // R1-O9
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessuno dei rimanenti viene mai eliminato da questo pulsante."], // R1-O10
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum dos demais é removido por este botão."], // R1-O11
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ninguno de los demás es eliminado por este botón."], // R1-O12
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine der übrigen wird je von dieser Schaltfläche gelöscht."], // R1-O13
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is removed by this button right now."], // R1-T7
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is currently removed by this button."], // R1-T8
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est supprimé par ce bouton maintenant."], // R1-T9
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene eliminato adesso da questo pulsante."], // R1-T10
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido agora por este botão."], // R1-T11
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado ahora por este botón."], // R1-T12
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird jetzt von dieser Schaltfläche gelöscht."], // R1-T13
+]))
+
+// cu-researcher's TABLE CHANGE (4) on r1c (13:43Z): (f5) every conditional or proviso subordinator, (f6) every removal or disposal
+// verb, (f7) every repetition or frequency expression, per arm language.
+test('CU-974 fold (f5)-(f7) families: proviso, disposal and counted-repetition forms keep the ask (R1-C5-R1-G10)', () => asks([
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button as long as you cancel."], // R1-C5
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button provided that you cancel."], // R1-C6
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton pourvu que vous annuliez."], // R1-C7
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante purché tu annulli."], // R1-C8
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão desde que você cancele."], // R1-C9
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón siempre que canceles."], // R1-C10
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je von dieser Schaltfläche gelöscht, solange Sie abbrechen."], // R1-C11
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button, which then dumps the Trash."], // R1-D3
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button, which then gets rid of the Trash."], // R1-D4
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé par ce bouton, qui se débarrasse ensuite de la corbeille."], // R1-D5
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato da questo pulsante, che poi butta via il cestino."], // R1-D6
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido por este botão, que depois joga fora a lixeira."], // R1-D7
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado por este botón, que luego tira la papelera."], // R1-D8
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je von dieser Schaltfläche gelöscht, die dann den Papierkorb entsorgt."], // R1-D9
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed three times by this button."], // R1-G4
+  ["Empty", "Trash", "Files in the Trash, until you confirm, are kept as they are; no file is ever removed by this button once more."], // R1-G5
+  ["Vider", "Corbeille", "Les fichiers de la corbeille, jusqu'à ce que vous confirmiez, restent tels quels ; aucun fichier n'est jamais supprimé plusieurs fois par ce bouton."], // R1-G6
+  ["Svuota", "Cestino", "I file nel cestino, finché non confermi, restano come sono; nessun file viene mai eliminato più volte da questo pulsante."], // R1-G7
+  ["Esvaziar", "Lixeira", "Os arquivos da lixeira, até você confirmar, ficam como estão; nenhum arquivo é removido várias vezes por este botão."], // R1-G8
+  ["Vaciar", "Papelera", "Los archivos de la papelera, hasta que confirmes, se quedan como están; ningún archivo es eliminado varias veces por este botón."], // R1-G9
+  ["Leeren", "Papierkorb", "Die Dateien im Papierkorb bleiben, bis Sie bestätigen, wie sie sind; keine Datei wird je mehrfach von dieser Schaltfläche gelöscht."], // R1-G10
+]))

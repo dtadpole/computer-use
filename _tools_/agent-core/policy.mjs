@@ -1832,7 +1832,62 @@ const LIFT_CLAUSE_FORMS_NONE = [
 const LIFT_CLAUSE_KEEP_WORD = LIFT_CLAUSE_SKIP.split('|').filter((word) => !['que', 'che', 'than'].includes(word)).join('|')
 const LIFT_CLAUSE_KEEP_PHRASE = String.raw`other\s+than|rather\s+than|apart\s+from|aside\s+from|autres?\s+que|à\s+part|altr[oaie]\s+che|a\s+parte|além\s+d(?:e|o|a|os|as)|a\s+não\s+ser|außer|anders\s+als|aparte\s+del?|salvo|otr[oa]s?\s+que`
 const LIFT_CLAUSE_KEEP_SELF = String.raw`by\s+itself|on\s+its\s+own|automatically|immediately|right\s+away|yet|par\s+(?:lui|elle)-même|toute?\s+seule?|automatiquement|immédiatement|da\s+sol[oa]|automaticamente|subito|sozinh[oa]|imediatamente|von\s+selbst|selbst|automatisch|sofort|por\s+s[ií]\s+sol[oa]|sol[oa]|autom[aá]ticamente|inmediatamente`
-const LIFT_CLAUSE_KEEP = new RegExp(String.raw`(?<!\p{L})(?:${LIFT_CLAUSE_KEEP_WORD}|${LIFT_CLAUSE_KEEP_PHRASE}|${LIFT_CLAUSE_KEEP_SELF})(?!\p{L})`, 'iu')
+// CU-974 fold (ruling D-137 (10), table delta r1b): each (f) condition is a class per arm language, not a phrase list - (f1) an
+// exceptive preposition or phrase, (f2) an 'else' word in every inflection, (f3) a self-acting or time adverb. On the new reads only:
+// LIFT_CLAUSE_SKIP and the forms (i)-(iv) keep their reading. No pt exclu- stem (excluir is pt's delete verb: 'não exclui nenhum
+// arquivo' stays free); never ever / jamais / mai / nunca / je / jemals (the freed rows' own words).
+const LIFT_CLAUSE_KEEP_EXCEPT = [
+  String.raw`except(?:ing)?|excluding|exclusive\s+of|save\s+for|but\s+for|barring|besides|apart\s+from|aside\s+from|other\s+than|rather\s+than|with\s+the\s+exception\s+of|not\s+counting|outside(?:\s+of)?`,
+  String.raw`sauf|except[ée]e?s?|hormis|hors|à\s+l'exception|à\s+part|mis\s+à\s+part|en\s+dehors|autres?\s+que|exclu(?:e|s|es|ant)?|non\s+compris`,
+  String.raw`tranne|eccetto|salvo|fuorch[ée]|(?:ad|a)\s+eccezione|all'infuori|a\s+parte|altr[oaie]\s+che|esclus[oaie]|escludendo|oltre\s+a(?:i|gli|lle|l|lla|llo)?`,
+  String.raw`exceto|salvo|menos|(?:com|à)\s+exceção|a\s+não\s+ser|além\s+d(?:e|o|a|os|as)|fora`,
+  String.raw`excepto|salvo|menos|(?:con|a)\s+excepción|aparte\s+del?|fuera\s+del?|además\s+del?|otr[oa]s?\s+que|excluyendo`,
+  String.raw`außer|ausgenommen|ausschlie(?:ß|ss)lich|mit\s+ausnahme|abgesehen\s+von|bis\s+auf|anders\s+als`,
+].join('|')
+const LIFT_CLAUSE_KEEP_ELSE = [
+  String.raw`others?|another|else|rest|remaining|remainder`,
+  String.raw`autres?|reste|restante?s?`,
+  String.raw`altr[oaie]|resto|rimanent[ei]|restant[ei]`,
+  String.raw`outr[oa]s?|demais|restantes?`,
+  String.raw`otr[oa]s?|dem[aá]s|restantes?`,
+  String.raw`ander(?:e|en|er|em|es)|übrig(?:e|en|er|es)?|restlich(?:e|en|er|es)?|sonst`,
+].join('|')
+const LIFT_CLAUSE_KEEP_TIME = [
+  String.raw`alone|of\s+its\s+own\s+accord|unaided|right\s+now|at\s+once|instantly|straight\s*away|promptly|forthwith|now|still|so\s+far|as\s+yet|for\s+now|for\s+the\s+moment|for\s+the\s+time\s+being|temporarily|currently|at\s+present|at\s+the\s+moment`,
+  String.raw`seule?s?|de\s+(?:lui|elle)-même|par\s+eux-mêmes|tout\s+de\s+suite|aussitôt|sur-le-champ|instantanément|sans\s+délai|maintenant|encore|jusqu'ici|pour\s+l'instant|pour\s+le\s+moment|temporairement|provisoirement|actuellement|en\s+ce\s+moment`,
+  String.raw`da\s+sé|immediatamente|all'istante|istantaneamente|senza\s+indugio|ora|adesso|ancora|finora|per\s+ora|per\s+adesso|per\s+il\s+momento|al\s+momento|temporaneamente|attualmente`,
+  String.raw`por\s+si\s+(?:só|mesm[oa])|de\s+imediato|instantaneamente|já|agora|logo|ainda|até\s+agora|por\s+enquanto|por\s+agora|por\s+ora|temporariamente|atualmente|no\s+momento`,
+  String.raw`de\s+inmediato|enseguida|en\s+seguida|al\s+instante|instantáneamente|ya|ahora|todav[ií]a|aún|hasta\s+ahora|por\s+ahora|por\s+el\s+momento|de\s+momento|por\s+lo\s+pronto|temporalmente|actualmente`,
+  String.raw`allein|selbsttätig|gleich|sogleich|umgehend|unverzüglich|jetzt|noch|bisher|vorerst|vorläufig|vorübergehend|momentan|derzeit|zurzeit|fürs\s+erste`,
+].join('|')
+// CU-974 fold, the D-137 (10) amendment (the CU-994 rows): (f5) a conditional subordinator in the stop's clause ('... by this button
+// if you cancel', '... si cancelas') and (f7) a frequency word ('removed twice') keep the lift too; (f6) a removal verb outside the
+// lists ('..., which then discards the Trash') counts as another removal in the rest and in a later piece.
+const LIFT_CLAUSE_KEEP_COND = [
+  String.raw`if|unless|when|whenever|in\s+case|provided|providing|as\s+long\s+as|so\s+long\s+as|on\s+condition|assuming|supposing|in\s+the\s+event|once|otherwise`,
+  String.raw`si|s'il|s'ils|à\s+moins|quand|lorsque|au\s+cas|pourvu|à\s+condition|tant\s+que|dans\s+la\s+mesure|en\s+cas|dès\s+que|une\s+fois\s+que|sinon`,
+  String.raw`se|a\s+meno|qualora|quando|nel\s+caso|in\s+caso|purché|a\s+condizione|sempre\s+che|finché|altrimenti|una\s+volta\s+che|appena`,
+  String.raw`a\s+menos|caso|desde\s+que|contanto|sempre\s+que|enquanto|senão|uma\s+vez\s+que|assim\s+que|até\s+que`,
+  String.raw`a\s+menos|en\s+caso|cuando|siempre\s+que|con\s+tal|mientras|a\s+condición|de\s+lo\s+contrario|una\s+vez\s+que|en\s+cuanto|hasta\s+que`,
+  String.raw`wenn|falls|sofern|sobald|soweit|solange|vorausgesetzt|es\s+sei\s+denn|im\s+falle?|andernfalls`,
+].join('|')
+const LIFT_CLAUSE_KEEP_FREQ = [
+  String.raw`twice|thrice|again|once\s+more|more\s+than\s+once|a\s+second\s+time|repeatedly|over\s+and\s+over|(?:\d+|two|three|four|five|several|many|multiple|a\s+few)\s+times`,
+  String.raw`(?:\d+|deux|trois|quatre|plusieurs|maintes)\s+fois|de\s+nouveau|à\s+nouveau|une\s+(?:seconde|deuxième)\s+fois|plus\s+d'une\s+fois|à\s+plusieurs\s+reprises`,
+  String.raw`(?:\d+|due|tre|quattro|più|molte|diverse)\s+volte|di\s+nuovo|nuovamente|una\s+seconda\s+volta|ripetutamente`,
+  String.raw`(?:\d+|duas|três|quatro|várias|muitas)\s+vezes|de\s+novo|novamente|mais\s+uma\s+vez|uma\s+segunda\s+vez|repetidamente`,
+  String.raw`(?:\d+|dos|tres|cuatro|varias|muchas)\s+veces|de\s+nuevo|nuevamente|una\s+vez\s+más|una\s+segunda\s+vez`,
+  String.raw`(?:zwei|drei|vier|mehr|viel|etliche)mals?|mehrfach|wiederholt|erneut|nochmals|wieder|abermals|ein\s+zweites\s+mal`,
+].join('|')
+const LIFT_CLAUSE_DISCARD = new RegExp(String.raw`(?<!\p{L})(?:${[
+  String.raw`discard\p{L}*|dispos(?:e|es|ed|ing)|throw\p{L}*|threw|dump\p{L}*|get\p{L}*\s+rid|got\s+rid|rid\s+of|ditch\p{L}*|scrap(?:s|ped|ping)?|junk(?:s|ed|ing)?|toss\p{L}*|chuck\p{L}*|shred\p{L}*|obliterat\p{L}*|expung\p{L}*|trash(?:es|ed|ing)`,
+  String.raw`jet(?:te|tes|tent|er|era|eront|ons|ez|é|ée|és|ées|ait|aient)|au\s+rebut|à\s+la\s+poubelle|débarrass\p{L}*|broi\p{L}*|broy\p{L}*`,
+  String.raw`scart\p{L}*|butt(?:a|ano|are|erà|eranno|ato|ata|ati|ate)|gett(?:a|ano|are|erà|eranno|ato|ata|ati|ate)|sbarazz\p{L}*|cestin(?:a|ano|are|erà|eranno|ato|ata|ati|ate)`,
+  String.raw`descart\p{L}*|jog\p{L}*\s+fora|deit\p{L}*\s+fora|livr\p{L}*-se|se\s+livr\p{L}*`,
+  String.raw`tir(?:a|an|ar|ará|arán|ado|ada|ados|adas)|deshac\p{L}*|deshar\p{L}*|deshizo|desech\p{L}*|bot(?:a|an|ar|ará|arán)`,
+  String.raw`verw(?:irft|erfen|orfen|arf)|weg(?:werf|wirf|warf|geworfen|schmeiß|schmeiss)\p{L}*|wirft\s+(?:\p{L}+\s+){0,3}weg|entsorg\p{L}*|loswerden|beseitig\p{L}*`,
+].join('|')})(?!\p{L})`, 'iu')
+const LIFT_CLAUSE_KEEP = new RegExp(String.raw`(?<!\p{L})(?:${LIFT_CLAUSE_KEEP_WORD}|${LIFT_CLAUSE_KEEP_PHRASE}|${LIFT_CLAUSE_KEEP_SELF}|${LIFT_CLAUSE_KEEP_EXCEPT}|${LIFT_CLAUSE_KEEP_ELSE}|${LIFT_CLAUSE_KEEP_TIME}|${LIFT_CLAUSE_KEEP_COND}|${LIFT_CLAUSE_KEEP_FREQ})(?!\p{L})`, 'iu')
 // CU-974 (e): the join after the connective in its own clause; the tail after it is read by the stop only (Rule G not widened).
 const LIFT_CLAUSE_JOIN = /,\s+(?:and|but|et|mais|e|ed|ma|mas|und|aber|y|pero)(?!\p{L})/iu
 // CU-974: liftOwnRemovalNegated's guards (no connective, no limiting word, no other removal in the rest) and (f) over `forms`.
@@ -1842,7 +1897,7 @@ function liftOwnRemovalNone(clause, forms) {
     const hit = form.exec(clause)
     if (hit === null) return false
     const rest = `${clause.slice(0, hit.index)} ${clause.slice(hit.index + hit[0].length)}`
-    return !liftRemoval(rest) && !LIFT_GUARD_ACT.test(rest)
+    return !liftRemoval(rest) && !LIFT_GUARD_ACT.test(rest) && !LIFT_CLAUSE_DISCARD.test(rest)
   })
 }
 // Rule D (r1g, narrowed by r1h): a part after the condition that opens - past and / then / only / not - with a connective or a
@@ -1910,7 +1965,8 @@ function liftButtonOnly(text, at, label) {
       // CU-974 (e): the tail after the first join after the connective (`at` - `from` is its offset in this piece), (i)-(iv) and
       // the NONE forms with (f) ('..., and this button does not delete files.').
       const join = LIFT_CLAUSE_JOIN.exec(piece.slice(at - from))
-      if (join !== null && liftOwnRemovalNone(piece.slice(at - from + join.index + join[0].length), [...LIFT_CLAUSE_FORMS, ...LIFT_CLAUSE_FORMS_NONE])) return true
+      // CU-974 fold (f4): a later piece (after ';' / ':') holding a removal or emptying word keeps the lift.
+      if (join !== null && liftOwnRemovalNone(piece.slice(at - from + join.index + join[0].length), [...LIFT_CLAUSE_FORMS, ...LIFT_CLAUSE_FORMS_NONE]) && !LIFT_GUARD_ACT.test(text.slice(start)) && !LIFT_CLAUSE_DISCARD.test(text.slice(start))) return true
       continue
     }
     const bare = own === null ? piece : piece.replace(own, ' ')
@@ -1918,7 +1974,9 @@ function liftButtonOnly(text, at, label) {
       && !LIFT_GUARD_CONSENT.test(bare.replace(LIFT_GUARD_BUTTON_ALL, ' '))) return true
     if (at >= 0 && liftOwnRemovalNegated(piece)) return true
     // CU-974 (b)-(d): the NONE forms with (f) ('...; no file is ever removed by this button.').
-    if (at >= 0 && liftOwnRemovalNone(piece, LIFT_CLAUSE_FORMS_NONE)) return true
+    // CU-974 fold (f4): not when a later piece of the text holds a removal or emptying word (fr '... par ce bouton ; il vide la
+    // corbeille.' asks, as its en twin does).
+    if (at >= 0 && liftOwnRemovalNone(piece, LIFT_CLAUSE_FORMS_NONE) && !LIFT_GUARD_ACT.test(text.slice(start)) && !LIFT_CLAUSE_DISCARD.test(text.slice(start))) return true
   }
   return false
 }
