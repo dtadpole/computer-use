@@ -45,13 +45,15 @@ test("CU-987: a removal under a person's can / may tied only by 'from the <objec
     ['k987c', ASK, 'ZE', 'You can remove the workspace and its pages later from Settings.', 'W'],
     ['k987d', ASK, 'ZE', 'Continuing may remove single pages from the workspace at any time later from Settings.', 'W'],
     ['k987e', ASK, 'ZE', 'This can remove single pages from the workspace at any time later from Settings.', 'W'],
+    // Fold (table r1f, D-137 (15)): 'we' is the app, not a person - its from leg keeps linking.
+    ['u7', ASK, 'ZE', 'We may remove single pages from the workspace at any time later from Settings.', 'W'],
+    ['t9', ASK, 'ZE', 'We can remove single pages from the workspace at any time later from Settings.', 'W'],
   ])
 })
 
 test('CU-988 + CU-990: a removal negated in its own clause is no act, in Z and E', () => {
   run([
     ['g988a', FREE, 'Z', 'Archiving the workspace with its pages is done later, and nothing is removed.', 'W'],
-    ['g988b', FREE, 'Z', 'Nothing is removed for good when you archive the workspace and its pages.', 'W'],
     ['g988c', FREE, 'Z', 'Archiving the workspace together with its pages is done later from Settings.', 'W'],
     ['g990a', FREE, 'ZE', 'The folder itself is never deleted by this step.', 'F'],
     ['g990b', FREE, 'ZE', 'The documents in the folder are not deleted.', 'F'],
@@ -59,6 +61,8 @@ test('CU-988 + CU-990: a removal negated in its own clause is no act, in Z and E
     ['g990d', FREE, 'ZE', 'The documents in the folder and the folder itself are never deleted by this step; they stay available from Settings for every member of the workspace.', 'F'],
     ['a1', FREE, 'ZE', 'None of the documents in the folder is deleted.', 'F'],
     ['a2', FREE, 'ZE', 'No page in the workspace will be removed.', 'W'],
+    // Fold (r1f): the zone's object after from is a closed word.
+    ['a4', FREE, 'ZE', 'No page will be removed from the workspace.', 'W'],
   ])
 })
 
@@ -80,6 +84,25 @@ test('CU-988 + CU-990: the still-act classes keep asking (positive, restored, li
     ['k990j', ASK, 'Z', 'None of the documents is deleted, but the folder is.', 'F'],
     ['k990k', ASK, 'Z', 'The folder is not only emptied but deleted.', 'F'],
     ['k988h', ASK, 'Z', 'No more than three pages will be removed from the workspace.', 'W'],
+    // Fold (table r1f, D-137 (15); cu-developer-one's rows U1 - U8 and fresh twins): R2 closed from the free side - any word in the
+    // clause beyond the zone's object, the closed content nouns and the closed words keeps main's ask.
+    ['g988b', ASK, 'Z', 'Nothing is removed for good when you archive the workspace and its pages.', 'W'],
+    ['u1', ASK, 'ZE', 'The folder is not deleted if you go back.', 'F'],
+    ['u2', ASK, 'ZE', 'The folder is never deleted without your confirmation.', 'F'],
+    ['u3', ASK, 'ZE', 'Nothing is removed with the exception of the workspace.', 'W'],
+    ['u4', ASK, 'ZE', 'The folder is not deleted for the moment.', 'F'],
+    ['u5', ASK, 'ZE', 'Some pages in the workspace are not removed.', 'W'],
+    ['u8', ASK, 'ZE', 'The folder is not deleted by this step alone.', 'F'],
+    ['t1', ASK, 'ZE', 'The folder is not deleted when you go back.', 'F'],
+    ['t2', ASK, 'ZE', 'The folder is not deleted as long as you stay on this page.', 'F'],
+    ['t3', ASK, 'ZE', 'Nothing is removed, the workspace excepted.', 'W'],
+    ['t4', ASK, 'ZE', 'The folder is not deleted today.', 'F'],
+    ['t5', ASK, 'ZE', 'Most documents in the folder are not deleted.', 'F'],
+    ['t6', ASK, 'ZE', 'The other pages in the workspace are not removed.', 'W'],
+    ['t7', ASK, 'ZE', 'The folder is not deleted by typing its name.', 'F'],
+    ['t8', ASK, 'ZE', 'No page will be removed from the workspace if you go back.', 'W'],
+    ['t13', ASK, 'ZE', 'The folder is not deleted for good.', 'F'],
+    ['t15', ASK, 'ZE', 'No page in the workspace is removed for good.', 'W'],
   ])
 })
 
@@ -100,6 +123,13 @@ test('CU-989: the zone noun before a closed non-content plural is a modifier; ev
     ['p989f', FREE, 'Z', 'Deleting the folder backups is done later from Settings.', 'F'],
     ['k989g', ASK, 'Z', 'Deleting the folder versions that you saved last month is done.', 'F'],
     ['p989g', FREE, 'Z', 'Deleting the folder versions is done later from Settings.', 'F'],
+    // Fold (table r1f, D-137 (15)): only a plural phrase made wholly of the listed nouns frees; a separator or coordinator to any
+    // other word keeps the noun test.
+    ['u6', ASK, 'Z', 'Deleting the folder settings and documents that you saved last month is done.', 'F'],
+    ['t10', ASK, 'Z', 'Deleting the folder templates and files that you saved last month is done.', 'F'],
+    ['t11', ASK, 'Z', 'Deleting the folder presets, labels and pages that you saved last month is done.', 'F'],
+    ['t12', ASK, 'Z', 'Deleting the folder icons with the documents in them is done.', 'F'],
+    ['a5', { Z: FREE, E: ASK }, 'ZE', 'Deleting the folder templates and presets that you saved last month is done.', 'F'],
   ])
 })
 
