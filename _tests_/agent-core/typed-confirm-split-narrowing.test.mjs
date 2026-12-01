@@ -120,3 +120,45 @@ test("CU-723 fold (cu-verifier's NOT OK at 555526450, ruling 21:16Z): a pointer 
   both('Team', ['Type the team name below.', 'Removing the team is done from the members list.'], [], 'C3 the pointer names no object')
   both('Team', ['Type the team name below.', 'Deleting the team in one step is done on the next page.'], [], 'C4 the zone object alone, a manner phrase')
 })
+
+// CU-972 (table r1b: r1 plus cu-researcher's TABLE CHANGE taken whole): the entry shape - the typing instruction is the box's own
+// entry and the zone holds the act sentence. An entry the zone route would take as the instruction, with nothing else opening the
+// zone, frees a zone sentence that points elsewhere, as beside a zone instruction; an act in the entry, a possessive or label entry,
+// no listed pointer, a pending act and the object links keep their main answer. Each row on both routes.
+const W = 'Type the workspace name below.'
+const P = 'Enter the project name.'
+const G = 'Type the group name below.'
+const T = 'Type the team name below.'
+const F1_ZONE = 'Deleting the workspace is done later from Settings.'
+
+test('CU-972 F1-F12: an entry that is itself the instruction frees a zone sentence that points elsewhere', () => {
+  both(W, [F1_ZONE], [], 'F1')
+  both(P, ['Removing boards is done in the help centre.'], [], 'F2')
+  both(G, ['Members can be removed from the members list.'], [], 'F3')
+  both(T, ['Deleting the team is done on the next page.'], [], 'F4')
+  both(P, ['You can delete projects later from Settings.'], [], 'F5')
+  both(T, ['Removing the team is done from the members list.'], [], 'F6')
+  both(W, ['Deleting a workspace is covered in the help centre.'], [], 'F7')
+  both('To confirm, type the workspace name.', [F1_ZONE], [], 'F8 a strong entry')
+  both(T, ['Ownership can be transferred later from Settings.'], [], 'F9 a transfer that points elsewhere')
+  both('Please enter the team name.', ['Removing boards is done in the help centre.'], [], "F10 a 'Please' lead")
+  both('Type the workspace name to continue.', ['Deleting the team is done on the next page.'], [], "F11 a 'to continue' tail")
+  both(W, [F1_ZONE, 'This cannot be undone.'], [], 'F12 a bare intensifier beside it opens nothing')
+})
+
+test('CU-972 A1-A13, C1: the entry shape keeps its main answer', () => {
+  both(W, ['Deleting the workspace and its projects is done later from Settings.'], ['delete'], 'A1 and its')
+  both(T, ["Removing the team's channels is done on the next page."], ['delete'], 'A2 possessive link')
+  both(T, ['Removing members from the team is done from the members list.'], ['delete'], 'A3 from link')
+  both(W, ['The workspace will be deleted later from Settings.'], ['delete'], 'A4 will')
+  both(T, ['The team is going to be removed from the members list.'], ['delete'], 'A5 is going to')
+  both('To delete it, type the workspace name.', [F1_ZONE], ['delete'], 'A6 an act in the entry')
+  both(W, ['Delete workspace', F1_ZONE], ['delete'], 'A7 an act sentence with no pointer beside it')
+  both(P, ['Removing boards is done in the documentation.'], ['delete'], 'A8 an unlisted pointer')
+  both('Workspace name:', [F1_ZONE], ['delete'], 'A9 a label entry')
+  both('Type your workspace name below.', [F1_ZONE], ['delete'], 'A10 a possessive entry')
+  both(G, ['Removed members get an e-mail.'], ['delete'], 'A11 no pointer')
+  both(W, ['The workspace would be deleted later from Settings.'], ['delete'], 'A12 would')
+  both(W, ['Deleting every project in the workspace is done later from Settings.'], ['delete'], 'A13 every <noun> in the <object>')
+  both('Workspace name', [F1_ZONE], [], 'C1 a plain entry stays free as on main')
+})
