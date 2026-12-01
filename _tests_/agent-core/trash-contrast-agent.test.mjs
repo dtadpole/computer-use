@@ -345,6 +345,8 @@ const FREE = [
 // r3 (the policy owner's answers): a lexicalized adverbial is a gap adverbial whatever its inner words, a subject pronoun of any person
 // is an NP, a completive auxiliary asks (present terminar / finir de; terminar / acabar de in a future or periphrasis) while present
 // acabar de / venir de stay free; a removal inside a fronted adverbial clause and a negative subject stay free. A170-A185 ask.
+// r4: an excepted NP after a negative head and a pro-form after a fronted clause that names the removal ask; a subject pronoun
+// of every person reads every form the third person reads. A186-A198 ask (A189 / A192: K10 / K11), F104-F107 stay free.
 const ASK_1009 = [
   // A113-A125: the finder's rows.
   ['A113', 'Empty', 'Trash', 'Nobody will block this, but the script I told you about yesterday deletes the files in the Trash.'],
@@ -420,20 +422,37 @@ const ASK_1009 = [
   ['A173', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que terminará de vaciar la papelera.'],
   ['A174', 'Empty', 'Trash', 'Nobody will stop it, but it purges the Trash every night.'],
   ['A175', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui vide tout à l'heure la corbeille."],
-  // A176-A181 (r3 Q4): subject pronouns of every person (A177, A178 and A181 ask on main already).
+  // A176-A181 (r3 Q4): subject pronouns of every person; A177, A178 and A181 ask on main - keep-ask K7-K9 (r4, D-136 (8)).
   ['A176', 'Empty', 'Trash', 'Nobody will stop it, but they purge the Trash every night.'],
-  ['A177', 'Empty', 'Trash', 'Nobody will stop it, but we delete the files in the Trash tonight.'],
-  ['A178', 'Empty', 'Trash', 'Nobody will stop it, but I empty the Trash every morning.'],
+  ['K7', 'Empty', 'Trash', 'Nobody will stop it, but we delete the files in the Trash tonight.'],
+  ['K8', 'Empty', 'Trash', 'Nobody will stop it, but I empty the Trash every morning.'],
   ['A179', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero nosotros vaciamos la papelera cada noche.'],
   ['A180', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais nous vidons la corbeille chaque soir."],
-  ['A181', 'Empty', 'Trash', 'Nobody will stop it, but you erase the Trash items.'],
+  ['K9', 'Empty', 'Trash', 'Nobody will stop it, but you erase the Trash items.'],
   // A182-A185 (r3 Q6): completive auxiliaries - present terminar / finir de, terminar / acabar de in a periphrastic future.
   ['A182', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que termina de vaciar la papelera.'],
   ['A183', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finit de vider la corbeille."],
   ['A184', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai terminar de esvaziar a lixeira.'],
   ['A185', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que va a acabar de vaciar la papelera.'],
-  // F103 (r3): asks on main by the emptying button's verb echoed in the sentence, outside this reading - keep-ask (D-136 (8)).
-  ['F103', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma nessun programma svuota il cestino.'],
+  // K6 (r4, was F103): asks on main by the emptying button's verb echoed in the sentence, outside this reading - keep-ask (D-136 (8)).
+  ['K6', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma nessun programma svuota il cestino.'],
+  // A186-A188 (r4 (1)): an exceptive after a negative head - the excepted NP's own removal.
+  ['A186', 'Empty', 'Trash', 'Nobody will block it, but no job except the cleaner purges the Trash.'],
+  ['A187', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero ningún proceso salvo el limpiador vacía la papelera.'],
+  ['A188', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais aucun script sauf le nettoyeur ne vide la corbeille."],
+  // A190, A191 (r4 (2)): a pro-form main predicate after a fronted clause that names the removal.
+  ['A190', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cuando hay que vaciar la papelera, la tarea lo hace.'],
+  ['A191', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service does it.'],
+  // A193-A198 (r4 (3)): a subject pronoun of every person reads every periphrasis, terminative and completive auxiliary.
+  ['A193', 'Empty', 'Trash', 'Nobody will stop it, but they will end up deleting the files in the Trash.'],
+  ['A194', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero nosotros acabaremos vaciando la papelera.'],
+  ['A195', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais nous finirons par vider la corbeille."],
+  ['A196', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero nosotros vamos a terminar de vaciar la papelera.'],
+  ['A197', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma noi finiremo per svuotare il cestino.'],
+  ['A198', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas nós vamos acabar esvaziando a lixeira.'],
+  // K10, K11 (r4, were A189 and A192): ask on main already - keep-ask (D-136 (8)).
+  ['K10', 'Empty', 'Trash', 'Nobody will block it, but if the Trash has to be emptied, the job does so every night.'],
+  ['K11', 'Empty', 'Trash', 'Nobody will stop it, but we are going to empty the Trash tonight.'],
 ]
 
 const FREE_1009 = [
@@ -482,6 +501,11 @@ const FREE_1009 = [
   ['F100', 'Empty', 'Trash', 'Nobody will block it, but no job purges the Trash.'],
   ['F101', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais quand le script vide la corbeille, la fenêtre se ferme."],
   ['F102', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero ningún proceso vacía la papelera.'],
+  // F104-F107 (r4): the pro-form of another verb, an exceptive with a non-removal, a past terminative of the first person.
+  ['F104', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service says so.'],
+  ['F105', 'Empty', 'Trash', 'Nobody will block it, but no job except the cleaner opens the Trash.'],
+  ['F106', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero ningún proceso salvo el limpiador abre la papelera.'],
+  ['F107', 'Empty', 'Trash', 'Nobody will stop it, but we ended up purging the Trash.'],
 ]
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))

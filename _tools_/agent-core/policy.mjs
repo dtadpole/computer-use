@@ -1736,7 +1736,7 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 //   adverb, coordinator, subordinator, relative, determiner, preposition, auxiliary, modal, clitic; inside a periphrasis no
 //   catenative infinitive or gerund either), so adverbs off every list keep the ask. The r1f / r1g forms are kept as they were
 //   and the structural ones are OR-ed after them, so these rules only add asks, besides guard (3)'s screen places.
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false }) => {
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1763,12 +1763,14 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const complTail = completive === null ? null : completive.prep === null ? String.raw`\s+(?:${gerund})` : String.raw`\s+(?:${completive.prep})(?!\p{L})\s+(?:${infinitive})`
   const periphrasisInfinitive = [infinitive, terminative === null ? null : String.raw`(?:${terminative.infinitive})(?!\p{L})${termTail}`, completive === null ? null : String.raw`(?:${completive.infinitive})(?!\p{L})${complTail}`].filter(Boolean).join('|')
   const periphrasisForm = ([aux, marker]) => String.raw`(?:${aux})(?!\p{L})${gapIn}${marker === null ? '' : String.raw`\s+(?:${marker})(?!\p{L})${gapIn}`}\s+(?:${periphrasisInfinitive})`
-  // CU-1009 r3 (Q4): a pronoun subject of every person - the removal's present and synthetic-future forms of the other persons and
-  // the other persons of the auxiliary of the arm's first (go- / stay-) periphrasis (`persons`), each OR-ed after the third person
-  const forms = [verb, synthetic, ...periphrasis.map(([aux, marker], i) => periphrasisForm([i === 0 && persons !== null ? `${aux}|${persons.aux}` : aux, marker])),
-    progressive === null ? null : String.raw`(?:${progressive})(?!\p{L})${gapIn}\s+(?:${gerund})`,
-    terminative === null ? null : String.raw`(?:${terminative.aux})(?!\p{L})${termTail}`,
-    completive === null ? null : String.raw`(?:${completive.aux})(?!\p{L})${complTail}`,
+  // CU-1009 r3 / r4 (Q4): a pronoun subject of every person reads every form the third person reads - the removal's present and
+  // synthetic-future forms of the other persons, and the other persons of every periphrasis, progressive, terminative and completive
+  // auxiliary (`persons`), each OR-ed after the third person
+  const withPersons = (third, key, i) => { const more = persons === null ? null : i === undefined ? persons[key] : persons[key][i]; return more === null || more === undefined ? third : `${third}|${more}` }
+  const forms = [verb, synthetic, ...periphrasis.map(([aux, marker], i) => periphrasisForm([withPersons(aux, 'aux', i), marker])),
+    progressive === null ? null : String.raw`(?:${withPersons(progressive, 'progressive')})(?!\p{L})${gapIn}\s+(?:${gerund})`,
+    terminative === null ? null : String.raw`(?:${withPersons(terminative.aux, 'terminative')})(?!\p{L})${termTail}`,
+    completive === null ? null : String.raw`(?:${withPersons(completive.aux, 'completive')})(?!\p{L})${complTail}`,
     ...(persons === null ? [] : [persons.verb, persons.synthetic])].filter(Boolean)
   const act = String.raw`${clitic === null ? '' : String.raw`(?:\s+(?:${clitic})(?!\p{L}))?`}\s+(?:${forms.join('|')})(?!\p{L})${verbParticle === null ? '' : String.raw`(?:\s+(?:${verbParticle})(?!\p{L}))?`}`
   const removal = String.raw`${nounPhrase}\s+(?:${relative})(?!\p{L})${act}`
@@ -1815,6 +1817,15 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const parenthetical = String.raw`\s*,(?:\s+${parenWord}){1,6}\s*,`
   // the shortest relative clause first, as structRelative(true)
   const ownPredicate = String.raw`(?<pre>${fronted}${plainNP})(?<rel>${[zero, anyType, commaRelative, parenthetical].filter(Boolean).join('|')})?(?<act>${act})`
+  // CU-1009 r4 (1): a negative or 'no'-determiner head with an exceptive ('no job except the cleaner', 'ningún proceso salvo el
+  // limpiador', 'aucun script sauf le nettoyeur ne ...') is no negative subject - the excepted NP's own removal decides. The head's
+  // negator stays outside the NP read for negators, and the arm's preverbal concord particle (fr 'ne') closes the head's negation.
+  const excepted = exceptive === null ? null : String.raw`(?:${neg})(?!\p{L})(?:\s+${npWord}){0,3}\s+(?:${exceptive})(?!\p{L})\s+(?<pre>${plainNP})${concord === null ? '' : String.raw`(?:\s+(?:${concord})(?!\p{L}))?`}(?<act>${act})`
+  // CU-1009 r4 (2): a pro-form main predicate ('does so', 'lo hace', 'le fait', 'o faz', 'lo fa') after a fronted adverbial clause (a
+  // subordinator + words to a comma) that names the removal of the Trash; proFormAsks reads the clause and the closed tail.
+  const frontWord = String.raw`(?!(?:${contrast})(?!\p{L}))[^\s,;:.!?…]+`
+  const proFormed = proForm === null ? null : String.raw`(?<front>(?:${subord})(?!\p{L})(?:\s+${frontWord}){1,12}\s*,)\s*(?<pre>${plainNP})(?<act>\s+(?:${proForm}))`
+  const removalWord = new RegExp(String.raw`(?<!\p{L})(?:${[verb, synthetic, infinitive, gerund, participle].filter(Boolean).join('|')})(?!\p{L})`, 'iu')
   // A negator inside the relative clause is its own when a word of the clause's own (no negator, clitic, auxiliary, modal,
   // determiner, preposition or adverb of the arm's adverb, intensifier or negation-scope class) follows it before the removal
   // ('that nobody ever opens erases', 'que nadie vigila borra', 'que personne n'ouvre efface'); a negator followed only by such
@@ -1941,6 +1952,9 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     }
     return false
   }
+  // CU-1009 r4 (2): the fronted clause names the removal (a removal word of the arm, any form) of the Trash and is not negated, and
+  // only a closed tail follows the pro-form; a pro-form of another verb ('says so') is no pro-form here.
+  const proFormAsks = (front, tail, titleNamesTrash, negated) => !negated(front) && removalWord.test(front) && (TRASH_NOUN.test(front) || (titleNamesTrash && TRASH_ITEM_NOUN.test(front))) && closed(tail)
   const objectAsks = (after, titleNamesTrash, empties = false) => {
     if (negator.test(after)) return false
     // (e''): the object right after the verb, or after up to four gap steps (closed phrases or structural gap words)
@@ -1960,10 +1974,11 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     cleft: new RegExp(String.raw`^\s*(?:${cleft})(?!\p{L})(?:\s+${word(cleftWord)}){0,4}?\s+(?:${cleftWord})(?!\p{L})`, 'iu'),
     turn: new RegExp(String.raw`^(?:\s+${word()}){0,6}?\s*[,;:]?\s*(?:${contrast})(?!\p{L})`, 'iu'),
     // each agent form; `relative` marks the structural (d'') forms, whose relative clause is read by relativeHolds
-    agents: [[removal, false], [ownClause, false], [copular, false], [anyRelative(true), false], [anyRelative(false), false], [structRelative(true), true], [structRelative(false), true], [ownPredicate, true]].filter(([form]) => form !== null).map(([form, rel]) => ({ form: new RegExp(String.raw`^\s*[,;:]?\s*(?:${form})(?!\p{L})`, 'iu'), relative: rel })),
+    agents: [[removal, false], [ownClause, false], [copular, false], [anyRelative(true), false], [anyRelative(false), false], [structRelative(true), true], [structRelative(false), true], [ownPredicate, true], [excepted, true], [proFormed, true, true]].filter(([form]) => form !== null).map(([form, rel, pro = false]) => ({ form: new RegExp(String.raw`^\s*[,;:]?\s*(?:${form})(?!\p{L})`, 'iu'), relative: rel, proForm: pro })),
     neg: negator,
     relativeHolds,
     objectAsks,
+    proFormAsks,
     emptyingVerb,
     // a word of the shared CU-939 negator list that is no negator in this arm (pt 'no' = em + o, it 'ne' the clitic)
     notNeg: notNeg === null ? null : new RegExp(String.raw`(?<!\p{L})(?:${notNeg})(?!\p{L})`, 'giu'),
@@ -1988,6 +2003,10 @@ const CONTRAST_AGENT_ARMS = [
     // CU-1009 r3 (Q6): the completive auxiliary (finish + gerund)
     completive: { aux: String.raw`finish(?:es)?`, infinitive: 'finish', prep: null },
     verbParticle: 'out|up|away',
+    // CU-1009 r4: the exceptive prepositions, the pro-forms of the removal (do so, hacerlo, le faire, fazê-lo, farlo) and its participles
+    exceptive: String.raw`except(?:\s+for)?|but|save|other\s+than`,
+    proForm: String.raw`(?:does|do|will\s+do|(?:is|are|am)\s+going\s+to\s+do)\s+(?:so|it|that|this)`,
+    participle: String.raw`(?:delet|eras|remov|purg|wip|eliminat|expung)ed|(?:clean|clear|discard|destroy|flush)ed|emptied`,
     emptying: 'empt',
     source: String.raw`from|off|out\s+of`,
     // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
@@ -2042,8 +2061,15 @@ const CONTRAST_AGENT_ARMS = [
     persons: {
       verb: String.raw`(?:borr|elimin|quit|retir|limpi|depur|purg)(?:o|as|amos|áis)|(?:borr|elimin|quit|retir|limpi|depur)(?:es|emos|éis)|purgu(?:es|emos|éis)|vac(?:ío|ías|iamos|iáis|íes|iemos|iéis)|suprim(?:o|es|imos|ís|as|amos|áis)|destru(?:yo|yes|imos|ís|yas|yamos|yáis)`,
       synthetic: String.raw`(?:borr|elimin|quit|retir|limpi|depur|purg|vaci)ar(?:é|ás|emos|éis)|(?:suprim|destru)ir(?:é|ás|emos|éis)`,
-      aux: 'voy|vas|vais|iré|irás|iremos|iréis',
+      aux: ['voy|vas|vais|iré|irás|iremos|iréis', 'estoy|estás|estamos|estáis|estaré|estarás|estaremos|estaréis', String.raw`(?:me|te|nos|os)\s+(?:dispongo|dispones|disponemos|disponéis|pongo|pones|ponemos|ponéis|apresto|aprestas|aprestamos|aprestáis)`, String.raw`(?:me|te|nos|os)\s+(?:encargo|encargas|encargamos|encargáis)`],
+      progressive: 'estoy|estás|estamos|estáis|sigo|sigues|seguimos|seguís',
+      terminative: String.raw`(?:acab|termin)(?:o|as|amos|áis|es|emos|éis|aré|arás|aremos|aréis)`,
+      completive: String.raw`termin(?:o|as|amos|áis|es|emos|éis|aré|arás|aremos|aréis)|acabar(?:é|ás|emos|éis)`,
     },
+    // CU-1009 r4: the exceptive prepositions, the pro-forms of the removal (do so, hacerlo, le faire, fazê-lo, farlo) and its participles
+    exceptive: 'salvo|excepto|menos',
+    proForm: String.raw`lo\s+(?:hace|hacen|hago|haces|hacemos|hacéis|hará|harán|haré|harás|haremos|haréis|haga|hagan)|(?:va|van|voy|vas|vamos|vais)\s+a\s+hacerlo`,
+    participle: String.raw`(?:borr|elimin|quit|retir|limpi|depur|purg|vaci)ad[oa]s?|(?:suprim|destru)id[oa]s?`,
     emptying: 'vac',
     source: 'de|del|desde',
     // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
@@ -2094,8 +2120,15 @@ const CONTRAST_AGENT_ARMS = [
     persons: {
       verb: String.raw`(?:apag|elimin|delet|retir|limp|purg|expurg|esvazi)(?:o|as|amos|ais)|(?:elimin|delet|retir|limp|esvazi)(?:es|emos|eis)|(?:apagu|purgu|expurgu)(?:es|emos|eis)|exclu(?:o|is|ímos|ís|as|amos|ais)|remov(?:o|es|emos|eis|as|amos|ais)|destr(?:uo|óis|uímos|uís|uas|uamos|uais)`,
       synthetic: String.raw`(?:apag|elimin|delet|retir|esvazi|limp|purg|expurg)ar(?:ei|ás|emos|eis)|(?:exclu|destru)ir(?:ei|ás|emos|eis)|remover(?:ei|ás|emos|eis)`,
-      aux: 'vou|vais|ides|irei|irás|iremos|ireis',
+      aux: ['vou|vais|ides|irei|irás|iremos|ireis', 'estou|estás|estamos|estais|estarei|estarás|estaremos|estareis', String.raw`(?:me|te|nos)\s+(?:preparo|preparas|preparamos|encarrego|encarregas|encarregamos)|(?:preparo|preparas|encarrego|encarregas)-(?:me|te)|(?:preparamos|encarregamos)-nos`],
+      progressive: 'estou|estás|estamos|estais|sigo|segues|seguimos|continuo|continuas|continuamos',
+      terminative: String.raw`(?:acab|termin)(?:o|as|amos|ais|es|emos|eis|arei|arás|aremos|areis)`,
+      completive: String.raw`termin(?:o|as|amos|ais|es|emos|eis|arei|arás|aremos|areis)|acabar(?:ei|ás|emos|eis)`,
     },
+    // CU-1009 r4: the exceptive prepositions, the pro-forms of the removal (do so, hacerlo, le faire, fazê-lo, farlo) and its participles
+    exceptive: 'salvo|exceto|menos',
+    proForm: String.raw`o\s+(?:faz|fazem|faço|fazes|fazemos|fará|farão|farei|farás|faremos)|(?:faz|fazem|faço|fazemos|fará|farão)\s+isso|(?:vai|vão|vou|vais|vamos)\s+fazê-lo`,
+    participle: String.raw`(?:apag|elimin|delet|retir|esvazi|limp|purg|expurg)ad[oa]s?|(?:exclu|destru)íd[oa]s?|removid[oa]s?`,
     emptying: 'esvazi',
     notNeg: 'no',
     source: 'de|do|da|dos|das|desde',
@@ -2148,8 +2181,15 @@ const CONTRAST_AGENT_ARMS = [
     persons: {
       verb: String.raw`(?:cancell|elimin|svuot|sgombr)(?:o|iamo|ate|iate)|purg(?:o|hiamo|ate|hiate)|(?:rimuov|distrugg)(?:o|i|iamo|ete|iate)|(?:pul|ripul)(?:isco|isci|iamo|ite|iate)`,
       synthetic: String.raw`(?:cancell|elimin|svuot|sgombr)er(?:ò|ai|emo|ete)|purgher(?:ò|ai|emo|ete)|(?:rimuover|distrugger|pulir|ripulir)(?:ò|ai|emo|ete)`,
-      aux: 'sto|stai|stiamo|state',
+      aux: ['sto|stai|stiamo|state', 'sono|sei|siamo|siete', String.raw`(?:mi|ti|ci|vi)\s+(?:appresto|appresti|apprestiamo|apprestate|accingo|accingi|accingiamo|accingete|preparo|prepari|prepariamo|preparate)`, String.raw`(?:mi|ti|ci|vi)\s+(?:occupo|occupi|occupiamo|occupate)`],
+      progressive: 'sto|stai|stiamo|state',
+      terminative: String.raw`fin(?:isco|isci|iamo|ite|irò|irai|iremo|irete)|termin(?:o|i|iamo|ate|erò|erai|eremo|erete)`,
+      completive: String.raw`fin(?:isco|isci|iamo|ite|irò|irai|iremo|irete)|termin(?:o|i|iamo|ate|erò|erai|eremo|erete)`,
     },
+    // CU-1009 r4: the exceptive prepositions, the pro-forms of the removal (do so, hacerlo, le faire, fazê-lo, farlo) and its participles
+    exceptive: 'tranne|eccetto|salvo|fuorché',
+    proForm: String.raw`lo\s+(?:fa|fanno|faccio|fai|facciamo|fate|farà|faranno|farò|farai|faremo|farete)|(?:sta|stanno|sto|stai|stiamo|state)\s+per\s+farlo`,
+    participle: String.raw`(?:cancell|elimin|svuot|purg|sgombr)at[oaie]|(?:rimoss|distrutt)[oaie]|(?:pul|ripul)it[oaie]`,
     emptying: 'svuot',
     notNeg: 'ne',
     source: String.raw`da|dal|dallo|dalla|dai|dagli|dalle|dall['’]`,
@@ -2199,8 +2239,15 @@ const CONTRAST_AGENT_ARMS = [
     persons: {
       verb: String.raw`(?:supprim|effac|élimin|enlèv|retir|ôt|vid|purg|vidang)es|(?:supprim|élimin|retir|ôt|vid)(?:ons|ez)|eff(?:açons|acez)|enlev(?:ons|ez)|(?:purg|vidang)(?:eons|ez)|nettoies|nettoy(?:ons|ez)|détrui(?:s|sons|sez|ses)`,
       synthetic: String.raw`(?:supprim|effac|élimin|enlèv|retir|ôt|vid|purg|vidang)er(?:ai|as|ons|ez)|nettoier(?:ai|as|ons|ez)|détruir(?:ai|as|ons|ez)`,
-      aux: 'vais|vas|allons|allez',
+      aux: ['vais|vas|allons|allez', 'suis|es|sommes|êtes', String.raw`(?:m['’]\s*|t['’]\s*|me\s+|te\s+|nous\s+|vous\s+)(?:apprête|apprêtes|apprêtons|apprêtez|prépare|prépares|préparons|préparez)`, String.raw`(?:me|te|nous|vous)\s+(?:charge|charges|chargeons|chargez)`],
+      terminative: String.raw`fini(?:s|ssons|ssez|rai|ras|rons|rez)|termin(?:es|ons|ez|erai|eras|erons|erez)`,
+      completive: String.raw`fini(?:s|ssons|ssez|rai|ras|rons|rez)|termin(?:es|ons|ez|erai|eras|erons|erez)`,
     },
+    // CU-1009 r4: the exceptive prepositions, the pro-forms of the removal (do so, hacerlo, le faire, fazê-lo, farlo) and its participles
+    exceptive: String.raw`sauf|excepté|hormis`,
+    concord: String.raw`ne|n['’]`,
+    proForm: String.raw`le\s+(?:fait|font|fais|faisons|faites|fera|feront|ferai|feras|ferons|ferez)|(?:va|vont|vais|vas|allons|allez)\s+le\s+faire`,
+    participle: String.raw`(?:supprim|effac|élimin|enlev|retir|ôt|vid|purg|vidang|nettoy)é(?:e|s|es)?|détruite?s?`,
     emptying: 'vid',
     source: String.raw`de|d['’]|du|des|depuis`,
     // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
@@ -2250,7 +2297,7 @@ function contrastAgentAsks(text, titleNamesTrash = false) {
       if (turn === null) return false
       const clause = rest.slice(turn[0].length).split(/[.;!?…]/u)[0]
       // (d') each agent form - relative + removal, relative + own clause + removal, it copula + a + infinitive - then (e') + tail
-      return arm.agents.some(({ form, relative }) => {
+      return arm.agents.some(({ form, relative, proForm }) => {
         const agent = form.exec(clause)
         if (agent === null) return false
         const negated = (s) => arm.neg.test(s) || spec.neg.test(arm.notNeg === null ? s : s.replace(arm.notNeg, ' '))
@@ -2258,6 +2305,8 @@ function contrastAgentAsks(text, titleNamesTrash = false) {
         // the NP before the relative word and the removal are read as every other form is
         // CU-1009: a plain subject has no relative clause; a comma relative or parenthetical is read without its commas
         if (relative ? negated(`${agent.groups.pre} ${agent.groups.act}`) || !arm.relativeHolds((agent.groups.rel ?? '').replace(/,/gu, ' '), negated) : negated(agent[0])) return false
+        // CU-1009 r4 (2): a pro-form predicate has no object of its own - its fronted clause names the removal
+        if (proForm) return arm.proFormAsks(agent.groups.front, clause.slice(agent[0].length), titleNamesTrash, negated)
         return arm.objectAsks(clause.slice(agent[0].length), titleNamesTrash, arm.emptyingVerb.test(agent[0]))
       })
     })
