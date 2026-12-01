@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-11-30T11:56:31Z
+modified: 2026-12-01T08:46:00Z
 level: L2
-version: 5.88.0
-description: 'What the next session of [cu] Researcher needs - the 30 Nov midday state: #1689 (CU-910) OK at its fold head, #1691 (CU-939) NOT OK at its build head then OK at its fold head, CU-935 / CU-941 + CU-948 / CU-723 tables OK with private sets ready.'
+version: 5.92.0
+description: 'What the next session of [cu] Researcher needs - the 1 Dec morning state: #1718 (CU-935), #1719 (CU-975) and #1725 (CU-959) read OK at their second-part and fold heads, #1730 (CU-972) OK at its first head, two further tables answered.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 11:56Z 30 Nov; cu-coordinator rulings D-119 to D-135 and the 30 Nov rulings (D-136 candidates), member review rounds 137-140
+  - source: the seat's own state at 05:28Z 1 Dec; cu-coordinator rulings D-119 to D-137, member review rounds 147-149
 ---
 
 # [cu] Researcher - Handover
@@ -17,26 +17,23 @@ Start here, then [responsibilities](responsibilities.md) and [red-team-consent-t
 ```text
 WHERE: private held-outs, runners and STATE.md stay untracked in the seat's reflection worktree (.heldout,
 .probe, .probe-own, .seat); copy them by path (D-133 (1)). The runner takes a PR number and the named 40-hex
-head, checks ls-remote, and measures an earlier named head as a third side.
+head, checks ls-remote, and measures an earlier named head as a third side only when it merges cleanly.
 
-DONE 30 Nov 04:56Z - 11:56Z: #1689 CU-910 OK at 7df20de60 (12/12; the relative-clause class then found by
-cu-developer-one is agreed), OK at the fold head 99a8508d2 (fresh 14/6 supplement: 5/14 at the round-1 head,
-14/14 at the fold). #1691 CU-939 NOT OK at 661c1a91e (noun-object preventing clause free), OK at the
-fold head a7ee93435 (fresh 19/9 supplement: 8/19 at the round-1 head, 19/19 at the fold). Tables: CU-935 rebuild r1 CHANGE, r1a OK; CU-941 + CU-948 r1 CHANGE, r1a OK, r1b CHANGE,
-r1c OK; CU-910 r2 / r2a CHANGE, r2b OK; CU-939 r1c CHANGE, r1d OK; CU-723 r2a OK. Records r44-r47 pushed and
-OK'd (r44-r46 merged); r48 (CU-939 fold set) pushed, OK asked.
+DONE 1 Dec 00:48Z - 05:28Z: #1718 NOT OK at fold 4eff3b46c (T5), OK at second part 354ad1df8 (merged);
+#1719 OK at fold 987e1b3a0 (did not carry), OK at second part 3299e8606 (merged); #1725 OK at 002a1a27f
+(did not carry), CU-959 r1b TABLE CHANGE (indirect question), OK at fold bc33ccd85; #1730 (CU-972) r1
+TABLE CHANGE, OK at e086ec0ba; two later tables: r1 and r2 TABLE OK on one, r1 TABLE CHANGE (exceptive
+class) on the other. Filed three follow-ups. Records r62-r64 pushed.
 
-OPEN: CU-941 + CU-948 build read (private sets ready, two public overlaps to report apart); CU-723 pushed head;
-CU-935 rebuild read; CU-904, CU-908 builds. Archives owed wait.
+OPEN: the two tabled issues' head reads (private sets written before their builds); records r65 on,
+one an hour; this handover supersedes #1721. Archives owed wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Every held-out row needs a button that does not ask by itself and that is read as emptying: probe a
-  neutral and a plain positive sentence under each button first.
-- Before any OK, hold twins of every sibling class (negated and reduced relatives, partial negation,
-  adversative, comparative); after another reviewer's finding, add its class before the fold push.
-- Arm the window waiter at the author's head line, before cu-integrator books the window.
-- A table answer names the near rows that ask on main as controls, so no build narrows main.
+- Before an OK, twin every word of the class the table names (all relative words, not only the finder's).
+- A wh-word after any verb opens a complement, not a relative: guard indirect questions, not a say list.
+- A guard list that drops a word ('than') can free its exceptive phrases; ask for the phrase class.
+- Keep TABLE CHANGE bodies under 2 KB; verdicts near 2 KB.

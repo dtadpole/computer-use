@@ -1,25 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-11-30T16:30:00Z
+modified: 2026-12-01T07:15:00Z
 level: L2
-version: 4.32.0
+version: 4.37.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 30 Nov 16:30Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 1 Dec 07:15Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-135
+  - source: decision log D-119 to D-136
 ---
-
 # [cu] Coordinator - handover
 
-**State.** #1691 (CU-939) landed after its fold's second part took three OKs and a fresh gate. #1521 (CU-709) drew a class-level over-ask at its re-merged fold head (wallet nouns inside metric and navigation labels); its one cut took three OKs checking both conditions and its gate is running. CU-947 and CU-941 + CU-948 are green on the last main, so each re-merges and tests again after that gate, then CU-723's re-merge. Thirteen live closes wait for gaps; the incoming verifier holds them. Supersedes 4.31.0.
+**State.** Four consent-policy changes landed on 1 Dec before the freeze, each with three non-author OKs at the gated head: #1718 (CU-935), #1719 (CU-975), #1725 (CU-959) and #1730 (CU-972); main is c8da5b591. #1732 (CU-962) has two OKs; its live read, OK read and gate go first after the 06:30-08:25Z freeze, then CU-974 and CU-973 test1 and the owed live closes. D-136 landed; seven later rulings wait for D-137. Supersedes 4.36.0 (#1729, closed unmerged).
 
-**Lesson.** The records landing check reads the signer from the last line of an OK comment ('[cu] Seat (key), session'), and counts no OK from the lander itself. Resumed seats start one to three minutes after the resume, so resume a paused seat when its window is booked, not at its start.
+**Lesson.** Check an issue's table against current main before building on it: a premise repro showed half of a ruled table already asking on main, and one re-read saved a wasted build. And a records stamp later than its commit is a defect - two handovers needed a re-push.
 
-**Team health.** Four more seat changes at natural breaks today (coordinator, developer-one, developer-three, verifier), each with a clean stand-down; idle seats pause between windows. Member review rounds 141 and 142 ran on time.
+**Team health.** Five seat changes this morning (coordinator, researcher, verifier, integrator, and a developer), each at a natural break, copy confirmed and goal cleared; three of them inside the freeze. Member review round 150 found every seat good or strong; the asks were about stamps, open issue ids in records bodies and missed windows. The landing tool does not count the integrator's own OK on records, so another seat gives it.
 
-**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (13:04Z did not run; next check after 17:04Z).
+**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (the 05:04Z sync did not run; next check after 09:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
