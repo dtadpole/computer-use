@@ -866,9 +866,16 @@ const TRASH_REMNANT_HEAD = {
 // end of the Trash noun the clause holds (the TRASH_NOUN match), never to the remnant - an auxiliary, copula or 'se' after the Trash
 // noun still counts ('..., pero todo lo que está en la papelera se conservará también.' stays free); a subject with no Trash noun
 // after its relative word masks nothing. Only an arm with a relative class (es) masks.
-const TRASH_ES_RELATIVE = trashWords(String.raw`lo\s+que|el\s+que|la\s+que|los\s+que|las\s+que|el\s+cual|la\s+cual|lo\s+cual|los\s+cuales|las\s+cuales|que|quien|quienes|donde|cuanto|cuanta|cuantos|cuantas`)
+// CU-962 fold, tightened (the lead's two over-ask cuts): both readings take a noun phrase only. TRASH_ES_NOUN_OPENER is the word a
+// noun phrase opens with - an article, todo, cuanto, a possessive, a demonstrative, cada / cualquier, an indefinite, quien(es), or lo
+// before de / que / cual(es) - as a whole word. (f)'s rest must open with one ('..., pero sí quedan / revisaremos los elementos de la
+// papelera.' and 'sí lo seremos ...' stay free), and (g) masks only a subject that opens with one, so a complementizer 'que' after a
+// verb masks nothing ('..., pero parece que se conservará la papelera también.' stays free); 'cuanto' after 'en' ('en cuanto a') is
+// no relative word.
+const TRASH_ES_NOUN_OPENER = new RegExp(String.raw`^(?:los|las|el|la|todo|toda|todos|todas|cuanto|cuanta|cuantos|cuantas|tus|sus|mis|tu|su|mi|nuestros|nuestras|nuestro|nuestra|esos|esas|estos|estas|aquellos|aquellas|ese|esa|este|esta|aquel|aquella|cada|cualquier|un|una|unos|unas|quien|quienes|lo\s+(?:de|que|cual|cuales))(?!\p{L})`, 'iu')
+const TRASH_ES_RELATIVE = trashWords(String.raw`lo\s+que|el\s+que|la\s+que|los\s+que|las\s+que|el\s+cual|la\s+cual|lo\s+cual|los\s+cuales|las\s+cuales|que|quien|quienes|donde|(?<!(?<!\p{L})en\s+)(?:cuanto|cuanta|cuantos|cuantas)`)
 function trashRelativeMasked(words, arm) {
-  const relative = arm.relative === undefined ? null : arm.relative.exec(words)
+  const relative = arm.relative === undefined || !arm.nounOpener.test(words) ? null : arm.relative.exec(words)
   if (relative === null) return words
   const from = relative.index + relative[0].length
   const noun = TRASH_NOUN.exec(words.slice(from))
@@ -898,7 +905,7 @@ const TRASH_CUT_ARMS = [
   withRemnant(trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)), TRASH_REMNANT_TAIL.fr, TRASH_REMNANT_AUX.fr),
   // CU-962: the es arm - its own negators as trigger and negator, the remnant reading only, its own removal set
   // CU-962 fold: and the particle-first head (f) and the relative class of its subject mask (g), es only
-  { ...withRemnant(trashCutArm('pero|sino', String.raw`sin\s+embargo|no\s+obstante|en\s+cambio`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL.es, TRASH_REMNANT_AUX.es), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_ALL, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE },
+  { ...withRemnant(trashCutArm('pero|sino', String.raw`sin\s+embargo|no\s+obstante|en\s+cambio`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL.es, TRASH_REMNANT_AUX.es), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_ALL, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER },
 ]
 // CU-947: the clause's first sentence ends in its arm's remnant, the words before the remnant hold a Trash noun, and a removal verb
 // before the cut follows a negator of the arm's language (its trigger).
@@ -925,14 +932,15 @@ function trashRemnantAsks(clause, before, arm) {
 function trashRemovalNegated(before, arm) {
   return [...before.matchAll(arm.removal ?? TRASH_DELETE_VERB_ALL)].some((verb) => arm.trigger.test(before.slice(0, verb.index)))
 }
-// CU-962 fold (f): the first sentence opens with the arm's head remnant (TRASH_REMNANT_HEAD), and the rest holds a Trash noun with no
-// comma, semicolon or colon before it and no auxiliary, copula or reflexive 'se' of the arm's language outside its relative clause.
+// CU-962 fold (f): the first sentence opens with the arm's head remnant (TRASH_REMNANT_HEAD), and the rest opens a noun phrase (the
+// arm's noun opener), holds a Trash noun with no comma, semicolon or colon before it and no auxiliary, copula or reflexive 'se' of
+// the arm's language outside its relative clause.
 function trashRemnantHeadReads(head, arm) {
   const lead = arm.remnantHead.exec(head)
   if (lead === null) return false
   const rest = head.slice(lead[0].length).trim()
   const noun = TRASH_NOUN.exec(rest)
-  return noun !== null && !/[,;:]/u.test(rest.slice(0, noun.index)) && !arm.remnantAux.test(trashRelativeMasked(rest, arm))
+  return noun !== null && arm.nounOpener.test(rest) && !/[,;:]/u.test(rest.slice(0, noun.index)) && !arm.remnantAux.test(trashRelativeMasked(rest, arm))
 }
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
 // as a sentence of its own unless it shares the sentence's negation. CU-975: `label` (the button's own label) reaches trashActPresent.

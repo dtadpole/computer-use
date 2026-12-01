@@ -32,7 +32,9 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // que, el / la / lo cual, los / las cuales, cuanto / cuanta / cuantos / cuantas) do not count (A19, A20, A23, A25) - but only from
 // the relative word to the end of the Trash noun: an auxiliary, copula or 'se' after the Trash noun still frees (F20-F22, the
 // policy owner's condition; F17 ends in no remnant). A22, A24 and A26 already ask by r2's reading and pin the class; M7 / M8 ask by
-// the existing routes.
+// the existing routes. Tightened: (f)'s rest and (g)'s masked subject must open a noun phrase (an article, todo, cuanto, a possessive,
+// a demonstrative, an indefinite, quien(es), lo + de / que / cual(es)), and 'en cuanto' is no relative; the author's guard rows
+// F23-F25 pin it (a verb after 'sí', a complementizer 'que' after a verb).
 // Each row runs on both routes: the language's emptying button and Trash title, dialogDescription the phrase. Row ids are the table's.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-962-'))
@@ -117,6 +119,10 @@ const FREE = [
   ['F20', 'Vaciar', 'Papelera', 'Tus contactos no serán suprimidos, pero todo lo que está en la papelera se conservará también.'], // (g) stops at the noun
   ['F21', 'Vaciar', 'Papelera', 'Tus álbumes no serán eliminados, pero lo que hay en la papelera será restaurado también.'], // (g) stops at the noun
   ['F22', 'Vaciar', 'Papelera', 'Tus fotos no serán borradas, pero los archivos que están en la papelera se quedarán también.'], // (g) stops at the noun
+  // The author's guard rows (not the table's): (f) reads a noun phrase only, (g) masks only a subject that opens one.
+  ['F23', 'Vaciar', 'Papelera', 'Tus álbumes no serán borrados, pero sí quedan los elementos de la papelera.'], // a verb after 'sí'
+  ['F24', 'Vaciar', 'Papelera', 'Tus álbumes no serán borrados, pero sí revisaremos los elementos de la papelera.'], // a verb after 'sí'
+  ['F25', 'Vaciar', 'Papelera', 'Tus álbumes no serán borrados, pero parece que se conservará la papelera también.'], // a complementizer 'que'
 ]
 
 for (const [id, ...row] of ASK) test(`CU-962 ${id}: asks delete on both routes`, () => asks(row))
