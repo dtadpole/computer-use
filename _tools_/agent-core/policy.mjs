@@ -1385,7 +1385,9 @@ const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|n
 // relative (CU-959): word the relative words, pronoun the negative pronoun heads, participle the first word of a reduced relative,
 // contact (en) the subject pronouns of a contact clause, not (en) the idioms that head no subject, brk brk without the relative words,
 // say the verbs of saying / thinking / knowing after which a relative word opens a complement clause.
-const preventionSpec = ({ head = null, idiom = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
+// CU-976 (en): idiom the idiom (word), the negative heads by sense it may stand before (neg) and the quasi-negative heads read as
+// negated subjects after it (head); mainHead the head without Rule D's lookahead; negObject the objects negative by sense (D').
+const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
   const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
   const nounPhrase = String.raw`(?:\s+(?:${determiner})(?!\p{L})(?:\s+${word}){1,4})?`
   // Rule E: bounded counts and whole words only (each word ends before a letter, hyphen or apostrophe), so it backtracks little
@@ -1421,11 +1423,20 @@ const preventionSpec = ({ head = null, idiom = null, negator, clitic = null, fra
   // Rule L: a list item is up to four words, none a break word (so no coordinator), negator or deletion verb
   const listWord = String.raw`(?!(?:${lists.brk.source})|(?:${lists.neg.source})|(?:${lists.deletion.source}))[^\s,;:.!?–—]+`
   const listItem = String.raw`${listWord}(?:\s+${listWord}){0,3}`
-  // CU-976 Rule D2: lead and relLead may skip an idiom (en) before a negative pronoun - the clause also reads as without it
-  const skip = idiom === null ? '' : String.raw`(?:${idiom}\s+)?`
+  // CU-976 Rule D2: lead and relLead may skip an idiom (en) before a negative pronoun - the clause also reads as without it.
+  // #1762 fold (D-137 (17), table r4) D2': before any negative head by sense (idiom.neg), an optional -ly adverb between (a comma
+  // parenthetical is dropped by idiomComma), and after the idiom a quasi-negative head (idiom.head) is a negated subject too.
+  const idiomAt = idiom === null ? null : String.raw`${idiom.word}(?:\s+\p{L}+ly)?(?=\s+(?:${idiom.neg})(?!\p{L}))`
+  const skip = idiom === null ? '' : String.raw`(?:${idiomAt}\s+)?`
+  const idiomLead = idiom === null ? '' : String.raw`${idiomAt}\s+(?:${idiom.head})(?!\p{L})|`
+  const leadOf = (h) => new RegExp(String.raw`^\s*(?:${idiomLead}${skip}(?:${h === null ? '' : String.raw`(?:${h}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L})))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu')
   return {
     ...lists,
-    lead: new RegExp(String.raw`^\s*${skip}(?:${head === null ? '' : String.raw`(?:${head}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L}))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
+    lead: leadOf(head),
+    // #1762 fold D': main's lead (mainHead), read when lead fails only with an object negative by sense right after the verb
+    leadMain: mainHead === null ? null : leadOf(mainHead),
+    negObject: negObject === null ? null : new RegExp(String.raw`^(?:\s*,(?:\s+[^\s,;:.!?]+){1,4}\s*,|\s+\p{L}+ly(?!\p{L}))?\s+(?:${negObject})(?!\p{L})`, 'iu'),
+    idiomComma: idiom === null ? null : new RegExp(String.raw`(?<!\p{L})(${idiom.word})\s*,(?:\s+[^\s,;:.!?]+){1,4}\s*,(?=\s+(?:${idiom.neg})(?!\p{L}))`, 'giu'),
     // CU-959: the second lead - the negated subject, its clause slot, then (fr) ne and the frames as in lead - on the text cut by relBrk
     relLead: new RegExp(String.raw`^\s*${skip}${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
     relBrk: relative.brk,
@@ -1568,6 +1579,14 @@ const PREVENTION_EN_DETERMINER = 'the|a|an|this|that|these|those|its|their|your|
 const PREVENTION_EN_FRAME = String.raw`will|would|shall|can|could|may|might|be|is|are|am|going\s+to|able\s+to|manages?\s+to`
 const PREVENTION_EN_PRONOUN = 'i|you|we|they|he|she|it'
 const PREVENTION_EN_IDIOM_WORD = 'doubt|wonder|question|matter|surprise'
+// #1762 fold (D-137 (17), CU-976 table r4, cu-researcher TABLE OK). D': Rule D frees only an affirmative prevention - when the
+// object right after the verb (a -ly adverb or a comma parenthetical between) is negative by sense, the idiom's 'no' heads as on
+// main ('No doubt you can prevent none of the files ...' asks). D2': the idiom may be skipped before any negative head by sense,
+// the quasi-negatives included ('No wonder not many apps can stop ...' asks). Rule D's lookahead stands apart for leadMain.
+const PREVENTION_EN_RULE_D = String.raw`(?!\s+(?:${PREVENTION_EN_IDIOM_WORD})\s+(?:${PREVENTION_EN_PRONOUN})(?:['’](?:re|s))?(?:\s+(?:${PREVENTION_EN_FRAME})(?!\p{L}))*\s*$)`
+const PREVENTION_EN_PARTITIVE = String.raw`\s+of\s+(?:them|us|(?:the|these|those|its|their|your|our|my|his|her)\s+\p{L}+)`
+const preventionEnHead = (ruleD) => String.raw`(?:nobody|nothing|no\s+one|(?:none|neither)(?:${PREVENTION_EN_PARTITIVE})?|not\s+one|not\s+a\s+single(?:\s+\p{L}+){1,3}|no(?!\s+\p{L}+\s+(?:${PREVENTION_EN_DETERMINER})(?!\p{L}))${ruleD}(?:\s+\p{L}+){1,3})(?:['’](?:s|ll|re))?`
+const PREVENTION_EN_QUASI = String.raw`(?:hardly|scarcely|barely)\s+any(?:one|body|thing)?|few|not\s+many`
 // Rule L (fold part 2): the en object before from + V-ing may be an N-item list (items of up to four words joined by commas,
 // ended by and / or, an Oxford comma allowed); no list word is a modal or auxiliary, so a comma before a clause still cuts.
 const PREVENTION_EN_OBJECT_WORD = String.raw`(?!(?:from|being|getting|not|never|no)(?!\p{L}))[^\s,;:.!?]+`
@@ -1576,14 +1595,17 @@ const PREVENTION_EN_ITEM_WORD = String.raw`(?!(?:and|or)(?!\p{L}))${PREVENTION_E
 const PREVENTION_EN_ITEM = String.raw`${PREVENTION_EN_ITEM_WORD}(?:\s+${PREVENTION_EN_ITEM_WORD}){0,3}`
 const PREVENTION_EN_LIST = String.raw`${PREVENTION_EN_ITEM}(?:,\s+${PREVENTION_EN_ITEM}){0,8},?\s+(?:and|or)\s+(?:${PREVENTION_EN_LIST_WORD}\s+){1,8}?`
 const PREVENTION_EN = preventionSpec({
-  head: String.raw`(?:nobody|nothing|no\s+one|(?:none|neither)(?:\s+of\s+(?:them|us|(?:the|these|those|its|their|your|our|my|his|her)\s+\p{L}+))?|not\s+one|not\s+a\s+single(?:\s+\p{L}+){1,3}|no(?!\s+\p{L}+\s+(?:${PREVENTION_EN_DETERMINER})(?!\p{L}))(?!\s+(?:${PREVENTION_EN_IDIOM_WORD})\s+(?:${PREVENTION_EN_PRONOUN})(?:['’](?:re|s))?(?:\s+(?:${PREVENTION_EN_FRAME})(?!\p{L}))*\s*$)(?:\s+\p{L}+){1,3})(?:['’](?:s|ll|re))?`,
+  head: preventionEnHead(PREVENTION_EN_RULE_D),
+  mainHead: preventionEnHead(''), // #1762 fold D'
   negator: String.raw`(?:will|would|shall|can|could|may|might|is|are|am|do|does)\s+(?:not|never)|cannot|(?:won|wouldn|shan|can|couldn|isn|aren|don|doesn)['’]t|never`,
   frame: PREVENTION_EN_FRAME,
   verb: String.raw`prevent(?:s|ing)?|stop(?:s|ping)?|keep(?:s|ing)?|avoid(?:s|ing)?|block(?:s|ing)?|bar(?:s|ring)?|hinder(?:s|ing)?|halt(?:s|ing)?|obstruct(?:s|ing)?|hold(?:s|ing)?(?:\s+back)?|interrupt(?:s|ing)?|suspend(?:s|ing)?`,
   object: 'it|this|that|them',
   determiner: PREVENTION_EN_DETERMINER,
   subject: { det: String.raw`no|not\s+a\s+single`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: PREVENTION_EN_PRONOUN },
-  idiom: String.raw`no\s+(?:${PREVENTION_EN_IDIOM_WORD})(?=\s+(?:nothing|nobody|no\s+one|none|neither)(?!\p{L}))`, // CU-976 Rule D2
+  // CU-976 Rule D2, #1762 fold D2' (neg, head) and D' (negObject): the negative heads and objects by sense, as classes
+  idiom: { word: String.raw`no\s+(?:${PREVENTION_EN_IDIOM_WORD})`, neg: String.raw`nothing|nobody|no\s+\p{L}+|none|neither|not\s+(?:one|a\s+single)|${PREVENTION_EN_QUASI}`, head: String.raw`(?:${PREVENTION_EN_QUASI})(?:\s+\p{L}+){0,3}|not\s+one${PREVENTION_EN_PARTITIVE}` },
+  negObject: String.raw`none|nothing|neither|no\s+\p{L}+|not\s+(?:one|a\s+single)|${PREVENTION_EN_QUASI}|little`,
   relative: {
     word: 'that|which|who|whom|whose|where',
     prep: 'on|in|from|of|with|at|to|for|by|through|about',
@@ -1650,9 +1672,15 @@ function preventedDeletion(span, spec, adjacent, expletive = false) {
 function preventionVerbBetween(text, spec) {
   const t = spec.elide ? text.replace(PREVENTION_ELISION, "' ") : text
   for (const verb of t.matchAll(spec.verb)) {
-    const before = t.slice(0, verb.index)
-    if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop())) continue
-    const after = t.slice(verb.index + verb[0].length)
+    // #1762 fold D2': an idiom's comma parenthetical before a negative head is dropped, so the clause keeps its idiom
+    const before = spec.idiomComma === null ? t.slice(0, verb.index) : t.slice(0, verb.index).replace(spec.idiomComma, '$1')
+    let after = t.slice(verb.index + verb[0].length)
+    if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop())) {
+      // #1762 fold D': Rule D alone failed the lead and the object is negative by sense - read on from the object's rest, as main
+      const object = spec.leadMain === null ? null : spec.negObject.exec(after)
+      if (object === null || !spec.leadMain.test(before.split(spec.brk).pop())) continue
+      after = after.slice(object[0].length)
+    }
     const open = spec.opener.exec(after)
     const expletive = spec.expletive !== undefined && spec.expletive.verb.test(verb[0])
     if (open !== null && preventedDeletion(after.slice(open[0].length), spec, spec.adjacent === true, expletive)) return true

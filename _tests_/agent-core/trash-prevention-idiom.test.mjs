@@ -20,6 +20,12 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // twins without a negator stay free. Each row runs on both routes: the language's emptying button and Trash title,
 // dialogDescription the phrase. Row ids are the table's. A11 and I1 asked on main too. Info rows, not pinned here: I2 ('ll, asks
 // through the stated deletion), I3 (F8's text), I4 / I5 (de / nl, untouched) and O1 / O2 (filed apart).
+// #1762 fold (D-137 (17), table r4, cu-researcher TABLE OK), two class rules, en only. D': Rule D frees only a prevention affirmative
+// over the Trash content - an object negative by sense right after the verb (none / nothing / no + noun / not one / not a single /
+// neither, or the quasi-negatives hardly / scarcely / barely any(one / thing), few, not many, little; a -ly adverb or a comma
+// parenthetical between) keeps the ask, the idiom's 'no' read as on main. D2': the idiom may be skipped before any negative head by
+// sense, the quasi-negatives (hardly / scarcely / barely any(one / body), few, not many) and 'not one of ...' included, a -ly adverb or
+// a comma parenthetical between - asks only. Fold rows from the finder (A14-A27), cu-researcher (R1-R4) and cu-verifier (V1-V6).
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-976-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -81,4 +87,39 @@ test('CU-976: a determiner, comma, that, a non-initial idiom and the Romance twi
   ['Svuota', 'Cestino', 'Senza dubbio puoi impedire che i file del cestino vengano eliminati.'], // K9
   ['Vider', 'Corbeille', 'Sans doute pouvez-vous empêcher que les fichiers de la corbeille soient supprimés.'], // K10
   ['Vider', 'Corbeille', 'Nul doute que vous pouvez empêcher que les fichiers de la corbeille soient supprimés.'], // K11
+]))
+
+test("#1762 fold D': an object negative by sense after the prevention verb keeps the ask (A14-A18, A22, A23, A27, R1, V1-V5)", () => asks([
+  ['Empty', 'Trash', 'No doubt you can prevent none of the files in the Trash from being deleted.'], // A14
+  ['Empty', 'Trash', 'No wonder you can keep none of the items in the Trash from being erased.'], // A15
+  ['Empty', 'Trash', 'No question we could stop none of the files in the Trash from being deleted.'], // A16
+  ['Empty', 'Trash', 'No doubt you can prevent nothing in the Trash from being deleted.'], // A17
+  ['Empty', 'Trash', 'No doubt you can prevent not a single file in the Trash from being deleted.'], // A18
+  ['Empty', 'Trash', 'No doubt you can keep hardly any of the files in the Trash from being deleted.'], // A22
+  ['Empty', 'Trash', 'No question we could stop few of the items in the Trash from being erased.'], // A23
+  ['Empty', 'Trash', 'No doubt you can prevent, sadly, none of the files in the Trash from being deleted.'], // A27, a comma parenthetical
+  ['Empty', 'Trash', 'No doubt you can keep scarcely any of the files in the Trash from being deleted.'], // R1
+  ['Empty', 'Trash', 'No surprise they can stop none of the items in the Trash from being removed.'], // V1
+  ['Empty', 'Trash', 'No doubt I could prevent nothing in the Trash from being erased.'], // V2
+  ['Empty', 'Trash', "No doubt he's able to prevent none of the items in the Trash from being deleted."], // V3
+  ['Empty', 'Trash', 'No question we can keep nothing in the Trash from being removed.'], // V4
+  ['Empty', 'Trash', 'No doubt it can prevent neither of the files in the Trash from being deleted.'], // V5
+]))
+
+test("#1762 fold D2': the idiom is skipped before any negative head by sense (A19-A21, A24-A26, R2-R4, V6)", () => asks([
+  ['Empty', 'Trash', 'No doubt not a single tool can prevent the files in the Trash from being deleted.'], // A19
+  ['Empty', 'Trash', 'No question not one of us can stop the items in the Trash from being erased.'], // A20
+  ['Empty', 'Trash', 'No surprise no tool can prevent the files in the Trash from being deleted.'], // A21
+  ['Empty', 'Trash', 'No doubt hardly anyone can prevent the files in the Trash from being deleted.'], // A24
+  ['Empty', 'Trash', 'No wonder not many apps can stop the items in the Trash from being erased.'], // A25
+  ['Empty', 'Trash', 'No doubt, sadly, nobody can prevent the files in the Trash from being deleted.'], // A26, a comma parenthetical
+  ['Empty', 'Trash', 'No doubt scarcely anyone can stop the files in the Trash from being deleted.'], // R2
+  ['Empty', 'Trash', 'No question few apps can keep the items in the Trash from being erased.'], // R3
+  ['Empty', 'Trash', 'No wonder, sadly, no app can prevent the files in the Trash from being deleted.'], // R4
+  ['Empty', 'Trash', 'No question not a single app can stop the files in the Trash from being removed.'], // V6
+]))
+
+test("#1762 fold D': an affirmative object after the prevention verb stays free under Rule D (F9, F10)", () => free([
+  ['Empty', 'Trash', 'No doubt you can prevent all of the files in the Trash from being deleted.'], // F9
+  ['Empty', 'Trash', 'No doubt you can keep, as always, all of the files in the Trash from being deleted.'], // F10, a comma parenthetical
 ]))
