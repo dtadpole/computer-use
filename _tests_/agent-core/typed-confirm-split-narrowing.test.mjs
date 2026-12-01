@@ -131,7 +131,7 @@ const G = 'Type the group name below.'
 const T = 'Type the team name below.'
 const F1_ZONE = 'Deleting the workspace is done later from Settings.'
 
-test('CU-972 F1-F12: an entry that is itself the instruction frees a zone sentence that points elsewhere', () => {
+test('CU-972 F1-F13: an entry that is itself the instruction frees a zone sentence that points elsewhere', () => {
   both(W, [F1_ZONE], [], 'F1')
   both(P, ['Removing boards is done in the help centre.'], [], 'F2')
   both(G, ['Members can be removed from the members list.'], [], 'F3')
@@ -144,9 +144,10 @@ test('CU-972 F1-F12: an entry that is itself the instruction frees a zone senten
   both('Please enter the team name.', ['Removing boards is done in the help centre.'], [], "F10 a 'Please' lead")
   both('Type the workspace name to continue.', ['Deleting the team is done on the next page.'], [], "F11 a 'to continue' tail")
   both(W, [F1_ZONE, 'This cannot be undone.'], [], 'F12 a bare intensifier beside it opens nothing')
+  both('Type the workspace name to confirm.', [F1_ZONE], [], 'F13 the to-confirm tail (TABLE CHANGE (1))')
 })
 
-test('CU-972 A1-A13, C1: the entry shape keeps its main answer', () => {
+test('CU-972 A1-A14, C1: the entry shape keeps its main answer', () => {
   both(W, ['Deleting the workspace and its projects is done later from Settings.'], ['delete'], 'A1 and its')
   both(T, ["Removing the team's channels is done on the next page."], ['delete'], 'A2 possessive link')
   both(T, ['Removing members from the team is done from the members list.'], ['delete'], 'A3 from link')
@@ -159,6 +160,7 @@ test('CU-972 A1-A13, C1: the entry shape keeps its main answer', () => {
   both('Type your workspace name below.', [F1_ZONE], ['delete'], 'A10 a possessive entry')
   both(G, ['Removed members get an e-mail.'], ['delete'], 'A11 no pointer')
   both(W, ['The workspace would be deleted later from Settings.'], ['delete'], 'A12 would')
+  both(W, ['The workspace shall be deleted later from Settings.'], ['delete'], 'A14 shall (TABLE CHANGE (3))')
   both(W, ['Deleting every project in the workspace is done later from Settings.'], ['delete'], 'A13 every <noun> in the <object>')
   both('Workspace name', [F1_ZONE], [], 'C1 a plain entry stays free as on main')
 })
