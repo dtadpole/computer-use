@@ -468,6 +468,7 @@ const ASK_1009 = [
   ['A207', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas nenhuma tarefa a não ser a limpeza esvazia a lixeira.'],
   ['A208', 'Empty', 'Trash', 'Nobody will block it, but no job other than the cleaner purges the Trash.'],
   ['A209', 'Empty', 'Trash', 'Nobody will block it, but no job, excluding the cleaner, purges the Trash.'],
+  ['A217', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma nessun programma tranne il pulitore elimina i file del cestino.'], // the it exceptive off the button echo (free on main)
   // A212-A216 (r5 (2)): the pro-verb class - a demonstrative, 'the same' or a clitic complement; K14, K15 (were A210, A211) ask on main.
   ['A212', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cuando hay que vaciar la papelera, la tarea hace eso.'],
   ['A213', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service does the same.'],
@@ -537,6 +538,12 @@ const FREE_1009 = [
   ['F111', 'Empty', 'Trash', 'Nobody will block it, but no job apart from the cleaner opens the Trash.'],
   ['F112', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas quando é preciso esvaziar a lixeira, a tarefa diz isso.'],
   ['F113', 'Empty', 'Trash', 'Nobody will block it, but when the Trash had to be purged, the service did that.'],
+  // F114-F118 (policy owner's clarification of r5 (2)): a pro-form keeps the general free forms - conditional, negated, modal.
+  ['F114', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service would do that.'],
+  ['F115', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service will not do that.'],
+  ['F116', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cuando hay que vaciar la papelera, la tarea no lo hace.'],
+  ['F117', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais quand il faut vider la corbeille, le script pourrait le faire."],
+  ['F118', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service might do the same.'],
 ]
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))
