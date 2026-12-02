@@ -1920,7 +1920,7 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 // r7 / r8 (the #1775 fold, RULING D-137 (22)): the adverbial cut composes with every source-modifier reading in every arm - fr after
 // a one-word adjective read by class or shape and after a pre-noun adjective (follows), es / it / pt after S2 / S3 (no clause-end
 // limit there); en (r8 (1a)): an adjective-shaped word after a genitive stays inside the noun phrase (EN_GENITIVE).
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, sourceParticiple, ownVerb, of = null, plural = null, negPhrase = null, screenAfterHead = true }) => {
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, sourceParticiple, ownVerb, of = null, plural = null, negPhrase = null, screenAfterHead = true, pointParticle = null, bareObject = false }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -2162,6 +2162,10 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // the letter-class word shapes are matched on the lower-cased word (no case-folded letter class: a smaller compiled regex)
   const isScreenWord = new RegExp(String.raw`^(?:${screen})$`, 'u')
   const isParticiple = new RegExp(String.raw`^(?:${sourceParticiple})$`, 'u')
+  // CU-1010 r11, point P: the arm's source class read at a follower ('off the table', 'out of the bag'), and its time phrases
+  // after a preposition's determiner ('durante la noche')
+  const sourceStart = new RegExp(String.raw`^(?:${source})(?!\p{L})`, 'iu')
+  const timeAfterDet = new RegExp(String.raw`^(?:${time(one)})$`, 'iu')
   const isOf = of === null ? null : new RegExp(String.raw`^(?:${of})$`, 'iu')
   const lower = (w) => w.toLowerCase()
   const isRelWord = new RegExp(String.raw`^(?:${relativeAll})$`, 'iu')
@@ -2196,6 +2200,39 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // r9a (2): a personal pronoun of the arm (subject or object form), which isContent leaves out
     const isPronoun = new RegExp(String.raw`^(?:${[own.subject, own.object].filter(Boolean).join('|')})$`, 'iu')
     const opensAt = (m, only = false) => m < words.length && (opensComplement(words[m]) || (only && isContent(words[m]) && !enVerbShape(words[m]) && isDet.test(words[m + 1] ?? '')))
+    // CU-1010 r11 (marker table r11, D-119), point P: a word of the arm's finite shape right after a participle's complete own
+    // complement (pointVerb: en enPointVerb; es / pt / it / fr the arm's ownVerb, and in es / pt / it also an agreeing post-noun
+    // word whose bare object closes the noun phrase's words - 'hizo ruido', 'fece rumore', 'fez barulho') is read by its follower
+    // alone (followerAt), whatever the word. CONTINUE, read first, keeps the source going (the ask): (c2) the word's own
+    // preposition - after a particle, if any - + determiner + a noun outside the arm's time class ('kept in the safe', 'put away in
+    // the cupboard', 'broke down in the office'), or 'by' + its agent; (c4, en) a word of no own-verb shape before a determiner
+    // ('near the door'). END is any other follower: its own object (pronoun, determiner-led or bare: 'lost power', 'hit a snag'), a
+    // particle then the end, an object, a time word or an adverb ('cut out', 'shut down at midnight'), a particle of the arm's
+    // source class ('set off the alarm', 'slid off the table'), a predicative complement ('felt hot', 'got stuck', 'split in two'),
+    // a gerund or 'to' + verb, a time adverbial with or without its preposition ('quit yesterday', 'over the weekend'), an -ly
+    // adverb or the clause end: the word is the noun phrase's own predicate, the source ends before it and main's reading (free)
+    // stands. (c1) participle-only forms (r9a (2); their second object below), (c3) a coordinator + participle (CU-1001) and (c5)
+    // an adverbial with no such word (the closed tail) are read where they were.
+    const pointVerb = (run, n, opener) => (headLast ? enPointVerb(run, n) : ownVerb(run, n, opener, plural, true) || (bareObject && n === run.length - 2))
+    const ownLocative = (p) => {
+      const w = words[p]
+      if (w === undefined || !isDet.test(words[p + 1] ?? '')) return false
+      if (opensComplement(w) ? isDet.test(w) : !(headLast && isContent(w) && !enVerbShape(w))) return false
+      let h = p + 1
+      while (h < words.length && isDet.test(words[h])) h += 1
+      return h < words.length && isContent(words[h]) && !(headLast ? enTimeWord(words[h]) : timeAfterDet.test(`${words[h - 1]} ${words[h]}`))
+    }
+    const followerAt = (m) => {
+      const f = words[m]
+      if (f === undefined || isBreak.test(f) || isRelWord.test(f)) return 'end'
+      if (headLast && /^by$/iu.test(f)) return 'continue'
+      let p = m
+      if (pointParticle !== null && pointParticle.test(f)) {
+        if (sourceStart.test(words.slice(m).join(' '))) return 'end'
+        if (!opensComplement(f)) p += 1
+      }
+      return ownLocative(p) ? 'continue' : 'end'
+    }
     // main's closed phrase at k, in whole words (0 when none)
     const stepAt = (k) => {
       const text = rest(k)
@@ -2212,6 +2249,9 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       const run = words.slice(j, k)
       const opener = words.slice(o, j).map(lower)
       for (let n = 1; n < run.length; n += 1) {
+        // CU-1010 r11, point P: in a post-modifier's own complement a word of the finite shape is decided by its follower first
+        const atP = complement && pointVerb(run, n, opener) ? followerAt(j + n + 1) : null
+        if (atP === 'end') return { end: j + n, size: n }
         if (n === run.length - 1 && isParticiple.test(lower(run[n]))) {
           // S3: a participle with its own complement - a preposition (en: and a determiner; an -ing form may take a
           // determiner-led object); without one an en -ed form is the NP's own past ('stopped at noon')
@@ -2224,8 +2264,19 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // complement of its own ('hidden behind the boxes', 'given to you last year'); after an adjective-shaped word only when
         // it closes the noun phrase's words or a complement follows - before a noun it pre-modifies ('the old hidden folder')
         if (headLast && enParticipleOnly(run[n]) && ((!EN_ADJECTIVE_SHAPE.test(run[n - 1]) && !EN_GENITIVE.test(run[n - 1])) || n === run.length - 1 || opensAt(j + n + 1, true))) return { end: j + n, size: n, part: j + n, only: true }
+        // CU-1010 r11, the S3 opening (en, straight after the source's head): any participle + a word of no own-verb shape before a
+        // determiner, or + a particle + such a word or a preposition and its determiner, opens its own complement ('kept behind the
+        // monitor', 'locked away in the safe', 'put away in the cupboard') - r9a (2) widened beyond participle-only forms
+        if (headLast && !complement && isParticiple.test(lower(run[n]))) {
+          const m = n + 1 < run.length && pointParticle?.test(run[n + 1]) ? n + 2 : n + 1
+          if (m === run.length - 1 ? isDet.test(words[k] ?? '') && !enVerbShape(run[m]) && !pointParticle?.test(run[m]) : m === run.length && m > n + 1 && opensComplement(words[k]) && isDet.test(words[k + 1] ?? '')) return { end: j + n, size: n, part: j + m - 1, open: true }
+        }
+        if (atP === 'continue') continue
         if (ownVerb(run, n, opener, plural, complement)) return { end: j + n, size: n }
       }
+      // CU-1010 r11 (c4, en): a nested locative extends a post-modifier's own complement - its last word of no own-verb shape
+      // before a determiner opens a phrase of its own ('in the cabinet near the window')
+      if (headLast && complement && run.length > 1 && isDet.test(words[k] ?? '') && !enVerbShape(run.at(-1)) && !pointParticle?.test(run.at(-1))) return { end: k - 1, size: run.length - 1, nest: k - 1 }
       return { end: k, size: run.length }
     }
     // a preposition (or en 'to') + up to three determiners + a noun phrase; null when no noun phrase follows
@@ -2289,15 +2340,24 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
           // participle-only form needs none ('the drive found in the attic hidden.')
           let part = ph.part
           let only = ph.only === true
+          // CU-1010 r11: `open` - the S3 opening's participle, whose complement may start with a word off the preposition class
+          let open = ph.open === true
           for (;;) {
-            if (!opensAt(part + 1, only)) {
+            let c = null
+            if (opensAt(part + 1, only || open)) {
+              c = phrase(part + 1, true)
+              // r9a (2): a participle-only form's own complement may be a personal pronoun (an indirect object: 'given to you')
+              if (c === null && only && isPronoun.test(words[part + 2] ?? '')) c = { end: part + 3, size: 1 }
+            } else if (only && headLast && isDet.test(words[part + 1] ?? '')) {
+              // CU-1010 r11 (c1): a participle-only form's second object ('given a new label')
+              c = phrase(part, true)
+            } else {
               if (!only) return false
               i = part + 1
               break
             }
-            let c = phrase(part + 1, true)
-            // r9a (2): a participle-only form's own complement may be a personal pronoun (an indirect object: 'given to you')
-            if (c === null && only && isPronoun.test(words[part + 2] ?? '')) c = { end: part + 3, size: 1 }
+            // CU-1010 r11 (c4): a nested locative extends the complement ('in the cabinet near the window')
+            while (c !== null && c.nest !== undefined && follows(c)) c = phrase(c.nest, true)
             if (c === null || !follows(c)) return false
             if (c.part === undefined) {
               i = c.end
@@ -2305,6 +2365,7 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
             }
             part = c.part
             only = c.only === true
+            open = c.open === true
           }
           wide = true
           noun = true
@@ -2496,44 +2557,30 @@ const enParticipleOnly = (word) => {
 // r9a (4): a time word of the closed class EN_TAIL_TIME_WORD reads (compiled on first use: it is declared further down)
 let enTimeWordShape = null
 const enTimeWord = (word) => (enTimeWordShape ??= new RegExp(String.raw`^(?:${EN_TAIL_TIME_WORD})$`, 'iu')).test(word)
-// CU-1010 cut (D-137 (25), table r10a): in a post-modifier's own complement ('the disk left in the bag', the `complement` noun
-// phrase), a finite verb form that carries its own object, complement, infinitive, gerund or particle is the noun phrase's own
-// predicate and ends the source. A determiner-led object ('broke its connector'), 'to' + verb ('stopped to restart') and an
-// auxiliary ('has stopped responding', 'will need repairs') are no content words, so the form already closes the noun phrase's
-// words (r9). What stays inside them, after an adjective-shaped word ('bag', 'attic'), is read here: after a regular -ed form (not
-// the -eed nouns: 'feed', 'speed') or a past-only irregular (EN_PAST_ONLY), a gerund ('stopped working', 'started making noise'),
-// the object pronoun ('stopped it') or a particle of the arm's own class (EN_OWN_PARTICLE: 'powered down', 'gave up'); and a
-// past-only form - never a participle, so never a pre-modifier (r4) - with one word of its own closing the noun phrase's words
-// ('went offline', 'broke down'). Only with exactly one word - the complement's head - between the complement's determiner and
-// the past form: with two or more ('in the old bag stopped working') the shapes collide with a pre-modifier stack and HEAD's
-// reading stands (disclosed collision, D-136 (3)). Not in S1 head position ('from the old abandoned building' keeps the ask), not
-// after a genitive (r8 (1a)), not for an -s form (a plural noun takes an -ing participle: 'the plastic boxes holding the backups'), nor for a past
-// form that is a participle too (found / kept / set: r9a (3)) or a participle-only form; 'by' + agent and a preposition +
-// determiner complement are no such words and keep r9a's continuation (A414-A417).
+// CU-1010 r11 (D-137 (29), marker table r11: cu-researcher's TABLE OK, cu-developer-one's concur), point P - right after a
+// participle's complete own complement (S3's, or a relative clause's object: the `complement` noun phrase): any word of the arm's
+// finite shape there is read by its follower, never off a word list (D-119), in modifiedSource (pointVerb / followerAt). en: the
+// finite shape is an -s or -ed form or the closed irregular class (EN_IRREGULAR, r4), a homograph of the past and the participle
+// (found, kept, set, lost, quit ...) included; a participle-only form (r9a (2)) never is one, nor an adjective-shaped word after
+// a genitive (r8 (1a)). The arm's particles: its own class (EN_OWN_PARTICLE) and the adverbial particles of the closed class
+// below ('locked away', 'set aside').
 const EN_OWN_PARTICLE = 'up|on|in|out|down|off|over|back'
-// the en arm's determiner class (its `det`), read here on the complement's opener
-const EN_DET = String.raw`the|a|an|all|any|some|each|every|its|their|his|her|our|your|my|this|these|those|both|\d+`
-const EN_DET_WORD = new RegExp(String.raw`^(?:${EN_DET})$`, 'iu')
-const EN_OWN_GERUND = /^\p{L}{3,}ing$/u
-const EN_OWN_OBJECT = new RegExp(String.raw`^(?:me|you|him|her|it|us|them|${EN_OWN_PARTICLE})$`, 'iu')
-const enOwnComplement = (run, n) => {
+const EN_POINT_PARTICLE = new RegExp(String.raw`^(?:${EN_OWN_PARTICLE}|away|aside|apart|ahead|along|together)$`, 'iu')
+const enPointVerb = (run, n) => {
   const form = run[n].toLowerCase()
-  if ((!/^\p{L}{2,}(?<!e)ed$/u.test(form) && !EN_PAST_ONLY.test(form)) || EN_PARTICIPLE.test(form) || n + 1 >= run.length) return false
-  return EN_OWN_GERUND.test(run[n + 1]) || EN_OWN_OBJECT.test(run[n + 1]) || (EN_PAST_ONLY.test(form) && n === run.length - 2)
+  return enVerbShape(run[n]) && !enParticipleOnly(form) && !(EN_GENITIVE.test(run[n - 1]) && EN_ADJECTIVE_AFTER_GENITIVE.test(form))
 }
-const enOwnVerb = (run, n, opener, plural, complement = false) => {
+// the en arm's determiner class (its `det`)
+const EN_DET = String.raw`the|a|an|all|any|some|each|every|its|their|his|her|our|your|my|this|these|those|both|\d+`
+const enOwnVerb = (run, n) => {
   const form = run[n].toLowerCase()
-  // r9a (2) / (3): a participle-only form is no predicate; in a post-modifier's own complement a homograph of the past stays in
-  // the noun phrase - cu-developer-one's condition: the finite reading takes no word still inside it ('in your backup set')
-  if (enParticipleOnly(form) || (complement && EN_PARTICIPLE.test(form))) return false
+  // r9a (2): a participle-only form is no predicate (in a post-modifier's own complement every own-verb shape is read at point P
+  // by its follower before this reading - r11)
+  if (enParticipleOnly(form)) return false
   const past = /ed$/u.test(form) || EN_IRREGULAR.test(run[n])
   if (!past && !/^\p{L}+(?<!s)s$/u.test(form)) return false
   if (EN_GENITIVE.test(run[n - 1]) && EN_ADJECTIVE_AFTER_GENITIVE.test(form)) return false
-  if (!EN_ADJECTIVE_SHAPE.test(run[n - 1]) || (n === run.length - 1 && (past || complement))) return true
-  // CU-1010 cut (D-137 (25), r10a): in a post-modifier's own complement, a past form with its own gerund, object pronoun, particle
-  // or closing word after an adjective-shaped word that alone follows the complement's determiner ('in the bag stopped working',
-  // 'in the attic gave up')
-  if (complement && n === 1 && EN_DET_WORD.test(opener.at(-1) ?? '') && enOwnComplement(run, n)) return true
+  if (!EN_ADJECTIVE_SHAPE.test(run[n - 1]) || (n === run.length - 1 && past)) return true
   // r9a (4): a past form before a closing time word ('... kept in the garden crashed yesterday.' - a pre-modifier has its noun
   // after it, 'in the old shared cabinet'), and any own-verb form after a frequency adverb of the closed hedge class following the
   // head ('from the disk often crashes.' - 'the very old disks' has no such adverb)
@@ -2673,6 +2720,8 @@ const CONTRAST_AGENT_ARMS = [
     sourceParticiple: String.raw`\p{L}+(?:ed|en|ing)|${EN_IRREGULAR_PARTICIPLE}`,
     // CU-1010 r9 (D-137 (23)): enOwnVerb reads r3 / r4 / r8's shape and closes the noun phrase before a predicate after its head
     ownVerb: enOwnVerb,
+    // CU-1010 r11: the particles read at point P
+    pointParticle: EN_POINT_PARTICLE,
     prep: 'of|in|from|inside|within|on|at|by|after|before|during|via|through|for|with|without|under|into|onto|off|over|across|around|until|till|since|per',
     time: (w) => String.raw`(?:every|each)(?:\s+other)?(?:\s+\d+)?\s+${w}|(?:once|twice)\s+(?:a|an|per|every|each)\s+${w}|(?:this|next|last)\s+(?:night|morning|evening|afternoon|day|week|weekend|month|year)`,
     adverb: String.raw`now|today|tonight|tomorrow|overnight|daily|nightly|weekly|hourly|monthly|again|soon|later|first|anyway|instead|too|also|forever|afterwards?|meanwhile|already|right\s+away|(?!\p{L}*(?:ply|fly)(?!\p{L}))\p{L}{3,}ly`,
@@ -2748,6 +2797,8 @@ const CONTRAST_AGENT_ARMS = [
     // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco externo', but 'disco funciona')
     sourceParticiple: String.raw`\p{L}+[ai]d[oa]s?`,
     ownVerb: (run, n, opener) => /^\p{L}+(?:ó|aron|ieron)$/u.test(run[n].toLowerCase()) || ES_OWN_FUTURE.test(run[n].toLowerCase()) || romanceBareObject(run, n, /^\p{L}+[aeo]s$/u) || (opener.some((w) => /^(?:los|las|unos|unas|estos|estas|esos|esas|aquellos|aquellas|sus|mis|tus|nuestros|nuestras|todos|todas)$/u.test(w)) && !/s$/u.test(run[n].toLowerCase())) || (/^\p{L}+an?$/u.test(run[n].toLowerCase()) && !/as?$/u.test(run[n - 1].toLowerCase()) && !opener.some((w) => /^(?:la|las|una|unas|esta|estas|esa|esas|aquella|aquellas|nuestra|nuestras|toda|todas)$/u.test(w))),
+    // CU-1010 r11: at point P an agreeing post-noun word followed by its bare object closing the noun phrase's words is finite
+    bareObject: true,
     prep: 'de|del|en|a|al|desde|con|sin|por|para|tras|durante|hasta|sobre|bajo|entre|dentro|fuera',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todos|todas)\s+(?:los|las)(?:\s+\d+)?\s+${w}|(?:esta|este|la|el)\s+(?:noche|mañana|tarde|semana)`,
     adverb: String.raw`ahora|hoy|mañana|siempre|ya|luego|después|antes|también|pronto|enseguida|todavía|aquí|allí|anoche|\p{L}{3,}mente`,
@@ -2824,6 +2875,8 @@ const CONTRAST_AGENT_ARMS = [
     // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco externo', but 'disco trava')
     sourceParticiple: String.raw`\p{L}+[ai]d[oa]s?`,
     ownVerb: (run, n, opener, plural, complement = false) => /^\p{L}+(?:ou|aram|eram|iram)$/u.test(run[n].toLowerCase()) || PT_OWN_PRETERITE_FUTURE.test(run[n].toLowerCase()) || (complement && PT_OWN_PRETERITE_EU.test(run[n].toLowerCase())) || romanceBareObject(run, n, /^\p{L}+[aeo]s$/u) || (opener.some((w) => /^(?:os|as|dos|das|nos|nas|aos|às|uns|umas|estes|estas|esses|essas|aqueles|aquelas|seus|suas|meus|minhas|nossos|nossas|todos|todas)$/u.test(w)) && !/s$/u.test(run[n].toLowerCase())) || (/^\p{L}+am?$/u.test(run[n].toLowerCase()) && !/as?$/u.test(run[n - 1].toLowerCase()) && !opener.some((w) => /^(?:a|as|da|das|na|nas|à|às|uma|umas|esta|estas|essa|essas|aquela|aquelas|sua|suas|minha|minhas|nossa|nossas|toda|todas)$/u.test(w))),
+    // CU-1010 r11: at point P an agreeing post-noun word followed by its bare object closing the noun phrase's words is finite
+    bareObject: true,
     prep: 'de|do|da|dos|das|em|no|na|nos|nas|a|ao|aos|à|às|com|sem|por|pelo|pela|pelos|pelas|para|desde|durante|até|após|sobre|entre|dentro|fora',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todo|toda)(?:\s+(?:o|a))?\s+${w}|(?:todos|todas)\s+(?:os|as)(?:\s+\d+)?\s+${w}|(?:esta|este|nesta|neste)\s+(?:noite|manhã|tarde|semana)`,
     adverb: String.raw`agora|hoje|amanhã|sempre|já|logo|depois|antes|também|cedo|aqui|ali|lá|\p{L}{3,}mente`,
@@ -2901,6 +2954,8 @@ const CONTRAST_AGENT_ARMS = [
     // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco esterno', but 'disco funziona')
     sourceParticiple: String.raw`\p{L}+[aiu]t[oaie]`,
     ownVerb: (run, n, opener) => /^\p{L}+ò$/u.test(run[n].toLowerCase()) || IT_OWN_FUTURE.test(run[n].toLowerCase()) || romanceBareObject(run, n, /^\p{L}+i$/u) || (opener.some((w) => /^(?:i|gli|le|dei|degli|delle|dai|dagli|dalle|ai|agli|alle|nei|negli|nelle|sui|sugli|sulle|questi|queste|quei|quegli|quelle|suoi|sue|tuoi|tue|miei|mie|nostri|nostre|tutti|tutte)$/u.test(w)) ? /[ao]$/u.test(run[n].toLowerCase()) : IT_OWN_REMOTE.test(run[n].toLowerCase())) || (/^\p{L}+a$/u.test(run[n].toLowerCase()) && (!/[ae]$/u.test(run[n - 1].toLowerCase()) || (/e$/u.test(run[n - 1].toLowerCase()) && opener.some((w) => IT_MASCULINE_SINGULAR.test(w)))) && !opener.some((w) => /^(?:la|le|della|delle|dalla|dalle|alla|alle|nella|nelle|sulla|sulle|una|questa|queste|quella|quelle|sua|sue|tua|tue|mia|mie|nostra|nostre|tutta|tutte)$/u.test(w))),
+    // CU-1010 r11: at point P an agreeing post-noun word followed by its bare object closing the noun phrase's words is finite
+    bareObject: true,
     prep: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|a|al|allo|alla|ai|agli|alle|all['’]|su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|con|senza|per|durante|dopo|entro|tra|fra`,
     time: (w) => String.raw`ogni(?:\s+\d+)?\s+${w}|(?:tutti|tutte)\s+(?:i|gli|le)(?:\s+\d+)?\s+${w}|stanotte|stasera|stamattina`,
     adverb: String.raw`ora|adesso|oggi|domani|sempre|già|poi|dopo|prima|anche|presto|subito|qui|qua|lì|là|\p{L}{3,}mente`,
