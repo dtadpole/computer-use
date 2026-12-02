@@ -1022,9 +1022,11 @@ const TRASH_ES_OPENER_PREDICATE = new RegExp(TRASH_ES_PREDICATE_WORD, 'iu')
 // same negators, head, relative mask and noun opener, its clauses read as the CU-962 remnant only, with the T removal set. CU-985
 // fold: K's anywhere connectives (the ',' / ';' cuts are trashEsConcessiveAsks'), and J through removalChain.
 const TRASH_ES_CONCESSIVE_ARM = { ...withRemnant(trashCutArm(String.raw`mientras\s+que|aunque|si\s+bien|a\s+pesar\s+de\s+que|pese\s+a\s+que|y\s+eso\s+que|aun\s+cuando`, '', TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL_ES_CONCESSIVE, TRASH_REMNANT_AUX_ES_CONCESSIVE), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_NOT_PAST, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER, opener: TRASH_ES_OPENER, removalChain: trashEsRemovalOwnPredicate }
+// The de negators of the de cut arm; CU-977's de prevention arm reads the same list as its complement negator.
+const TRASH_DE_NEGATOR_WORDS = String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`
 const TRASH_CUT_ARMS = [
   withRemnant(trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en, TRASH_REMNANT_AUX.en),
-  trashCutArm('sondern', 'aber|doch|jedoch', trashWords(String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`)),
+  trashCutArm('sondern', 'aber|doch|jedoch', trashWords(TRASH_DE_NEGATOR_WORDS)),
   withRemnant(trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)), TRASH_REMNANT_TAIL.it, TRASH_REMNANT_AUX.it),
   withRemnant(trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed), TRASH_REMNANT_TAIL.pt, TRASH_REMNANT_AUX.pt),
   trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
@@ -1388,8 +1390,14 @@ const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|n
 // CU-976 (en): idiom the idiom (word), the negative heads by sense it may stand before (neg) and the quasi-negative heads read as
 // negated subjects after it (head); mainHead the head without Rule D's lookahead; negObject the objects negative by sense (D');
 // wholeObject the heads of an affirmative whole-content object and objectLimit the words that negate, limit, except or count it (D'').
-const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, wholeObject = null, objectLimit = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
+// CU-977 (de; table r2, cu-researcher TABLE OK): middle the words a clause sets between its frame and the prevention verb - most of
+// them, none a frame, prevention / let verb, negator, break word or a stop word (limiting / exceptive); relative.comma a relative
+// clause read from comma to comma; coordinator the language's own coordinators (default PREVENTION_COORDINATOR_WORD). All three
+// default to off, so the other arms' regexes are unchanged.
+const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, wholeObject = null, objectLimit = null, middle = null, coordinator = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
   const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
+  const middleWord = middle === null ? null : String.raw`(?!(?:${frame}|${verb}|${letVerb}|${middle.stop})(?!\p{L})|${lists.neg.source}|${lists.brk.source})[^\s,;:.!?]+`
+  const middleRun = middle === null ? '' : String.raw`(?:\s+${middleWord}){0,${middle.most}}`
   const nounPhrase = String.raw`(?:\s+(?:${determiner})(?!\p{L})(?:\s+${word}){1,4})?`
   // Rule E: bounded counts and whole words only (each word ends before a letter, hyphen or apostrophe), so it backtracks little
   const subjectStop = String.raw`(?:${[determiner, frame, verb, letVerb, PREVENTION_RELATIVE_WORD, subject.pronoun].filter(Boolean).join('|')})(?!\p{L})|${lists.neg.source}`
@@ -1413,7 +1421,10 @@ const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject 
   const relNegSubject = String.raw`(?:${subject.det})\s+${subjectWord}(?:\s+${relSubjectWord}){0,7}(?:${relSubjectTail}){0,${subject.tails}}`
   const slotWord = String.raw`(?!(?:${verb}|${letVerb})(?!\p{L})|${relAfterVerb})[^\s,;:.!?]+`
   const slotWords = (most) => String.raw`(?:\s+${slotWord}){0,${most - 1}}\s+(?!(?:${frame})(?!\p{L}))${slotWord}`
-  const slot = [
+  // CU-977 (de): the relative clause stands between commas (', der im Hintergrund läuft,'), so its slot runs from comma to comma -
+  // an optional preposition, the relative word and up to six words, none a prevention / let verb; its verb-final last word may be a
+  // frame word, since the closing comma ends it
+  const slot = relative.comma === true ? String.raw`\s*,(?:\s+(?:${relPrep})(?!\p{L}))?\s+(?:${relative.word})(?!\p{L})(?:\s+${slotWord}){1,6}\s*,` : [
     String.raw`(?:\s+(?:${relPrep})(?!\p{L}))?\s+(?:${relative.word})(?!\p{L})${slotWords(6)}`,
     relative.after === undefined ? null : String.raw`\s+(?:${relPrep})(?!\p{L})\s+(?:${relative.after})(?!\p{L})${slotWords(6)}`,
     relative.contact === undefined ? null : String.raw`\s+(?:${relative.contact})(?!\p{L})${slotWords(4)}(?:${relSubjectTail})?`,
@@ -1430,7 +1441,7 @@ const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject 
   const idiomAt = idiom === null ? null : String.raw`${idiom.word}(?:\s+\p{L}+ly)?(?=\s+(?:${idiom.neg})(?!\p{L}))`
   const skip = idiom === null ? '' : String.raw`(?:${idiomAt}\s+)?`
   const idiomLead = idiom === null ? '' : String.raw`${idiomAt}\s+(?:${idiom.head})(?!\p{L})|`
-  const leadOf = (h) => new RegExp(String.raw`^\s*(?:${idiomLead}${skip}(?:${h === null ? '' : String.raw`(?:${h}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L})))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu')
+  const leadOf = (h) => new RegExp(String.raw`^\s*(?:${idiomLead}${skip}(?:${h === null ? '' : String.raw`(?:${h}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L})))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*${middleRun}\s*$`, 'iu')
   return {
     ...lists,
     lead: leadOf(head),
@@ -1442,12 +1453,15 @@ const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject 
     objectLimit: objectLimit === null ? null : new RegExp(String.raw`(?<!\p{L})(?:${objectLimit})(?!\p{L})`, 'iu'),
     idiomComma: idiom === null ? null : new RegExp(String.raw`(?<!\p{L})(${idiom.word})\s*,(?:\s+[^\s,;:.!?]+){1,4}\s*,(?=\s+(?:${idiom.neg})(?!\p{L}))`, 'giu'),
     // CU-959: the second lead - the negated subject, its clause slot, then (fr) ne and the frames as in lead - on the text cut by relBrk
-    relLead: new RegExp(String.raw`^\s*${skip}${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
+    relLead: new RegExp(String.raw`^\s*${skip}${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*${middleRun}\s*$`, 'iu'),
     relBrk: relative.brk,
     verb: new RegExp(String.raw`(?<!\p{L})(?:${verb})(?!\p{L})`, 'giu'),
     contrast: new RegExp(String.raw`^(?:\s+(?:${object}))*${nounPhrase}(?:\s+(?:${object}))*\s*[,;:]?\s*(?:${contrast})(?!\p{L})\s*[,;:]?\s*`, 'iu'),
     letLead: new RegExp(String.raw`^((?:[^\s,;:]+\s+){0,4}?)(?:${letVerb})(?!\p{L})`, 'iu'),
-    list: new RegExp(String.raw`^\s*${listItem}(?:\s*,\s*${listItem}){0,8}\s*,?\s+(?:${PREVENTION_COORDINATOR_WORD})(?!\p{L})`, 'iu'),
+    list: new RegExp(String.raw`^\s*${listItem}(?:\s*,\s*${listItem}){0,8}\s*,?\s+(?:${coordinator ?? PREVENTION_COORDINATOR_WORD})(?!\p{L})`, 'iu'),
+    // CU-977: the arm's own coordinators, read by complementClause in place of PREVENTION_COORDINATOR / PREVENTION_OXFORD
+    coordinator: coordinator === null ? null : new RegExp(String.raw`^(?:${coordinator})$`, 'iu'),
+    oxford: coordinator === null ? null : new RegExp(String.raw`^\s+(?:${coordinator})(?!\p{L})`, 'iu'),
   }
 }
 const PREVENTION_ES = preventionSpec({
@@ -1647,7 +1661,81 @@ const PREVENTION_EN = preventionSpec({
   deletion: PREVENTION_EN_DELETION,
   elide: false,
 })
-const PREVENTION_NEGATION = [PREVENTION_ES, PREVENTION_PT, PREVENTION_IT, PREVENTION_FR, PREVENTION_EN]
+// CU-977 (table r2, cu-researcher TABLE OK): r1 + cu-researcher's TABLE CHANGE (1)-(3); scope A4-A18 after cu-verifier's repro on
+// main (A1-A3 and K1-K3 ask on main through 'werden'). de had no prevention path, so under an emptying button a negated
+// prevention of the Trash removal without wird / werden went free ('Nichts kann macOS davon abhalten, die Dateien im Papierkorb zu
+// löschen.', 'Niemand kann verhindern, dass macOS den Papierkorb leert.'). The de arm reads as the other arms do and adds asks
+// only (OR-ed after them in PREVENTION_NEGATION):
+// - the negated subject: a negative pronoun (nichts / niemand / keiner / keines / keins, a partitive 'keiner der / von ...'),
+//   Rule E's negative determiner (kein- or 'nicht ein einziges' + noun, its post-modifiers) or a negator (nicht / nie / niemals);
+// - frame: the verbs of possibility and the future (können / werden / würde / vermögen, every finite form);
+// - middle (r1, r2 (3)): up to four words between the frame and the prevention verb - the object ('macOS', 'den Finder'), a
+//   pronominal adverb ('davon', 'daran'), adverbs ('jetzt noch'), never a limiting or exceptive word ('nur', 'außer', 'als'); a
+//   verb-final clause ('..., dass nichts macOS davon abhalten kann, ...') takes it with no frame before the verb;
+// - prevention (r2 (2)), a class by sense: the verbs of preventing, stopping, thwarting and suppressing (verhindern, (be)hindern,
+//   abhalten, aufhalten, anhalten, zurückhalten, abwenden, stoppen, blockieren, unterbinden, vereiteln, unterdrücken, verhüten,
+//   unterbrechen) as infinitive, present finite verb and joined separable / zu form;
+// - relative (CU-959's slot, de): a relative clause between commas after the negated subject ('Keine App, die Sie nutzen, kann
+//   ...'), never after the idiom kein Zweifel / keine Frage / kein Wunder / keine Sorge / kein Problem / keine Angst;
+// - opener: the post-verb frame ('verhindern können'), then ', dass' or the comma of a zu-clause;
+// - deletion (r2 (1)), a class by sense in every form: the emptying, removal and destruction verbs (leeren, entleeren, ausräumen,
+//   leer machen, löschen, entfernen, beseitigen, tilgen, entsorgen, wegwerfen, verwerfen, wegnehmen, herausnehmen, ausradieren,
+//   schreddern, bereinigen, vernichten, zerstören - TRASH_DELETE_VERB's de members among them) as passive participle, present
+//   finite verb, infinitive and zu-infinitive, read verb-final as a dass- or zu-clause sets it: only auxiliaries or modals follow it
+//   before the clause ends, so an adjective ('die leeren Ordner') or a noun ('das Löschen der Dateien', F8) is none; an agent
+//   'von <NP>' may stand before the participle (r2 (3));
+// - guards (as main): a negator of the complement before the deletion (the de cut arm's list), a non-removal or kept complement, a
+//   positive or universal subject (Sie, jede), the idiom, and a deletion noun with no clause after the verb stay free.
+// Out of the table: nl, the split separable verb ('hält ... ab'), the fronted dass-clause, the past.
+const PREVENTION_DE_FRAME = String.raw`kann|kannst|können|könnt|könnte|könnten|könntest|wird|wirst|werden|werdet|würde|würden|würdest|vermag|vermagst|vermögen|vermöchte|vermöchten`
+const PREVENTION_DE_VERB = String.raw`verhinder(?:n|t|st)|(?:be)?hinder(?:n|t|st)|unterbind(?:en|et|est)|vereit(?:eln|elt|elst|le)|unterdrück(?:en|t|st)|verhüt(?:en|et|est)|blockier(?:en|t|st)|stopp(?:en|t|st)|unterbrechen|unterbrichs?t|(?:ab|auf|an|zurück)(?:zu)?halten|(?:ab|auf|an|zurück)hält|ab(?:zu)?wenden|abwendet`
+const PREVENTION_DE_MIDDLE_STOP = String.raw`nur|bloß|bloss|lediglich|ausschließlich|außer|ausser|ausgenommen|abgesehen|als`
+const PREVENTION_DE_DETERMINER = String.raw`der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|dieser|diese|dieses|diesen|diesem|jener|jene|jenes|jenen|jenem|sein|seine|seinen|seinem|seiner|seines|ihr|ihre|ihren|ihrem|ihrer|ihres|mein|meine|meinen|meinem|meiner|meines|dein|deine|deinen|deinem|deiner|deines|unser|unsere|unseren|unserem|unserer|unseres|euer|eure|euren|eurem|eurer|eures|jeder|jede|jedes|jeden|jedem|alle|allen|aller`
+const PREVENTION_DE_RELATIVE = String.raw`der|die|das|dem|den|deren|dessen|denen|welche|welcher|welches|welchem|welchen|was|wo`
+const PREVENTION_DE_REL_PREP = String.raw`mit|von|bei|in|auf|an|aus|für|über|unter|durch|nach|vor|hinter|neben|gegen|ohne|um|zu|seit|wegen|trotz`
+const PREVENTION_DE_BREAK_WORD = String.raw`und|oder|sowie|aber|sondern|denn|jedoch|weil|wenn|falls|sofern|ob|obwohl|obgleich|während|sobald|solange|bevor|nachdem|dass|sodass|wobei|weshalb|weswegen`
+// a comma that opens a relative clause, or closes one opened after the comma before it, is no break for the second lead
+const PREVENTION_DE_REL_OPEN = String.raw`\s*(?:(?:${PREVENTION_DE_REL_PREP})\s+)?(?:${PREVENTION_DE_RELATIVE})(?!\p{L})`
+const PREVENTION_DE_DELETION_STEM = String.raw`lösch|leer|entleer|tilg|radier|schredder|entfern|beseitig|entsorg|bereinig|vernicht|zerstör`
+const PREVENTION_DE_DELETION_FORM = [
+  // weak verbs: a separable prefix, then ge- (participle) or zu (joined zu-infinitive), the stem and a present / participle ending
+  String.raw`(?:aus|weg|heraus)?(?:ge|zu)?(?:${PREVENTION_DE_DELETION_STEM})(?:e|en|n|st|est|t|et)`,
+  // emptying by clearing out / making empty
+  String.raw`(?:aus|leer\s?)(?:ge|zu\s?)?räum(?:e|en|st|t)|leer\s?(?:ge|zu\s?)?mach(?:e|en|st|t)`,
+  // strong verbs: throwing away / discarding, taking away / out
+  String.raw`(?:weg|ver)(?:zu)?werfen|(?:weg|ver)wirfs?t|(?:wegge|ver)worfen|(?:weg|heraus)(?:zu)?nehmen|(?:weg|heraus)nimms?t|(?:weg|heraus)genommen`,
+].join('|')
+const PREVENTION_DE_AUX = String.raw`werden|wird|worden|sein|ist|sind|kann|können|könnte|könnten|soll|sollen|sollte|sollten|muss|müssen|müsste|müssten|darf|dürfen|dürfte|dürften|will|wollen|würde|würden|lässt|lassen`
+const PREVENTION_DE = preventionSpec({
+  head: String.raw`nichts|niemand(?:en|em)?|(?:keiner|keine|keines|keins)\s+(?:der|dieser|jener|ihrer|seiner|meiner|deiner|unserer|eurer|von\s+(?:ihnen|uns|euch|den|diesen))(?:\s+\p{L}+){0,2}|keiner|keines|keins`,
+  negator: 'nicht|nie|niemals',
+  frame: PREVENTION_DE_FRAME,
+  middle: { most: 4, stop: PREVENTION_DE_MIDDLE_STOP },
+  verb: PREVENTION_DE_VERB,
+  object: 'es|das|dies|dieses',
+  determiner: PREVENTION_DE_DETERMINER,
+  subject: { det: String.raw`kein|keine|keinen|keinem|keiner|keines|nicht\s+ein(?:e|en|em|er|es)?\s+einzig(?:e|en|em|er|es)?`, prep: 'in|im|auf|aus|von|vom|mit|bei|beim|an|am|für|unter|über', tails: 2 },
+  relative: {
+    comma: true,
+    word: PREVENTION_DE_RELATIVE,
+    prep: PREVENTION_DE_REL_PREP,
+    ask: String.raw`fragt|fragen|fragte|sieht|sehen|sah|entscheidet|entscheiden|prüft|prüfen|prüfte|versteht|verstehen|erklärt|erklären|zweifelt|zweifeln`,
+    pronoun: 'nichts|niemand|keiner|keines|keins',
+    not: String.raw`keine?\s+(?:zweifel|frage|wunder|sorge|problem|angst)`,
+    say: String.raw`sagt|sagen|sagte|sagten|gesagt|denkt|denken|dachte|weiß|wissen|wusste|glaubt|glauben|glaubte|meint|meinen|meinte|behauptet|behaupten|behauptete`,
+    brk: new RegExp(String.raw`[;:–—]|\s-\s|,(?!${PREVENTION_DE_REL_OPEN})(?<!,${PREVENTION_DE_REL_OPEN}[^,;:.!?]{1,80},)|(?<!\p{L})(?:${PREVENTION_DE_BREAK_WORD})(?!\p{L})`, 'iu'),
+  },
+  contrast: String.raw`sondern|im\s+gegenteil|vielmehr|stattdessen|statt\s+dessen`,
+  letVerb: String.raw`lass(?:en|t)?|lässt|erlaub(?:en|t|e)|ermöglich(?:en|t|e)`,
+  opener: new RegExp(String.raw`^(?:\s+(?:${PREVENTION_DE_FRAME})(?!\p{L})){0,3}(?:\s*,\s*(?:dass\s+)?|\s+dass\s+)`, 'iu'),
+  letOpener: /^\s*,?\s*(?:dass\s+)?/iu,
+  brk: new RegExp(String.raw`[,;:–—]|\s-\s|(?<!\p{L})(?:${PREVENTION_DE_BREAK_WORD})(?!\p{L})`, 'iu'),
+  coordinator: 'und|oder|sowie',
+  neg: trashWords(TRASH_DE_NEGATOR_WORDS),
+  deletion: new RegExp(String.raw`(?<!\p{L})(?:${PREVENTION_DE_DELETION_FORM})(?!\p{L})(?:\s+(?:${PREVENTION_DE_AUX})(?!\p{L})){0,3}(?=\s*(?:[.!?…,;:–—"“”„«»)]|$))`, 'iu'),
+  elide: false,
+})
+const PREVENTION_NEGATION = [PREVENTION_ES, PREVENTION_PT, PREVENTION_IT, PREVENTION_FR, PREVENTION_EN, PREVENTION_DE]
 // r1c (4): the complement runs to its first break, but a coordinator (y / e / et / and / o / ou / or) before its deletion verb
 // joins nouns and does not cut it ('los archivos y las carpetas de la papelera sean eliminados').
 // Rule L (fold part 2): nor does a comma that more list items and a coordinator follow ('los archivos, las carpetas y las fotos'),
@@ -1663,8 +1751,8 @@ function complementClause(span, spec) {
   for (let cut = spec.brk.exec(rest); cut !== null; cut = spec.brk.exec(rest)) {
     const head = clause + rest.slice(0, cut.index)
     const after = rest.slice(cut.index + cut[0].length)
-    const listComma = cut[0] === ',' && (spec.list.test(after) || (listed && PREVENTION_OXFORD.test(after)))
-    if (spec.deletion.test(head) || !(listComma || PREVENTION_COORDINATOR.test(cut[0]))) return head
+    const listComma = cut[0] === ',' && (spec.list.test(after) || (listed && (spec.oxford ?? PREVENTION_OXFORD).test(after)))
+    if (spec.deletion.test(head) || !(listComma || (spec.coordinator ?? PREVENTION_COORDINATOR).test(cut[0]))) return head
     listed = listed || listComma
     clause = head + cut[0]
     rest = after
