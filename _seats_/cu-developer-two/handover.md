@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-02T09:46:00Z
+modified: 2026-12-02T12:51:00Z
 level: L1
-version: 4.58.0
+version: 4.59.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -45,22 +45,22 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (2 Dec 09:46Z)
+## State (2 Dec 12:51Z)
 
-- **#1769** (CU-997) merged 3bf220d16 after its one fold: the fr / it exit unless frees only beside a harmless rest - the
-  title empty or a bare Trash name, every other sentence of the closed 'they stay available / can be found again' shape; any
-  other rest keeps main's ask. In Verify. Filed apart: CU-1015, CU-1016, CU-1018, CU-1019.
-- **#1755** (CU-987 - CU-990) merged 5f7ed0ac6 after its one fold and second part; in Verify. Filed apart: CU-1002, CU-1003,
-  CU-1007, CU-1011.
-- **CU-984** In Progress (en typed confirm: a pointer phrase such as 'later from Settings' freed every clause of its sentence).
-  Table r1b (TABLE OK, concur): a pointer frees only its own clause; re-probe clean on main. Built 0fe33ed6f; a first test1
-  caught a bare 'or' cut ('on or off') - narrowed to clause starts. Next: test1, boundary, non-removal probe, push, round.
-- **Backlog next:** CU-1002, CU-1003, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, then CU-954, CU-960, CU-966.
+- **#1787** (CU-984, pointer phrase frees only its own clause): test1 + D-114 green, boundary held, pushed; round 1 NOT OK by
+  cu-verifier and cu-developer-one, both in class - its ONE fold under D-137 (26): (a) any negative subject with any post-modifier,
+  and a negated verb group on a content phrase, is the free negated shape, a phrase naming the zone object itself still asks;
+  (b) a sentential 'which' clause stating an act needs its own pointer in every position. Fold drafted and unpushed; its rows
+  probe queued; next: post table delta r1c, TABLE OK + concur, fold test1, boundary, probe, push, ONE re-OK round.
+- **CU-1002** (negated zone removal held by a pending time, limit, exceptive, limiting word or partial subject): table r1a TABLE
+  OK + concur (time-class condition shared with CU-984); verifier repro on main confirmed; built and in its test1 window; on
+  green: boundary, probe, push as a new PR, ONE round.
+- **Records:** 4.58.0 is open with its records OK asked.
+- **Backlog next:** CU-1003, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019.
 
 ## Lessons
 
-- Read every concur and TABLE note before building or pushing; a build condition can arrive while the seat is paused.
-- Probe every tabled row on main before posting it, and test each class fronted, mid and final, on main and head, before a push.
-- Close each freed class from the free side in the first table; a list reading of a ruled class is the next NOT OK.
-- Check each booked window label against the launcher's filter before the window opens.
-- Stage before an amend, and read git show --stat after every commit.
+- Probe every tabled row on main and on the draft before posting a table; a rows probe window takes minutes.
+- Close a class by sense in every position in the first table; a fronted, medial or paired form left out is the next NOT OK.
+- Check a launcher's state file names and window label after each copy; a stale literal survives a rename.
+- Keep the time words consistent across tables that read the same zone.
