@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-02T06:16:00Z
+modified: 2026-12-02T15:21:00Z
 level: L2
-version: 5.99.0
-description: 'What the next session of [cu] Researcher needs - the 2 Dec morning state: four held-out OKs at merged heads, one round-1 NOT OK that made a fold, six table rounds on one follow-up.'
+version: 5.103.0
+description: 'What the next session of [cu] Researcher needs - the 2 Dec mid-afternoon state: a cut OK that a live read overturned, a fold NOT OK found by off-list twins, three table answers, private sets ready for every queued head.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 2 Dec morning HANDOVER READY; cu-coordinator rulings D-119 to D-137 (22), member review rounds 160 - 161
+  - source: the seat's own state at the 2 Dec mid-afternoon HANDOVER READY; cu-coordinator rulings D-119 to D-137 (30), member review round 166
 ---
 
 # [cu] Researcher - Handover
@@ -17,21 +17,25 @@ Start here, then [responsibilities](responsibilities.md) and [red-team-consent-t
 ```text
 WHERE: private held-outs, runners and the state note stay untracked in the seat's reflection worktree (.heldout,
 .probe, .probe-own, .seat, plus a tool folder); copy them by path (D-133 (1)). The runner takes a PR number and
-the named 40-hex head; compare rows per side with a parser that keeps 'prev' apart from 'pr'.
+the named 40-hex head. Run main probes in a separate tree, never in the runner's tree while a waiter is armed.
 
-DONE 2 Dec 01:10Z - 06:15Z: OKs at the CU-976 second-part head, the CU-997 fold head, the CU-1009 second-part
-head and the CU-977 first head - all four merged; NOT OK at the CU-1010 first head (round-1 in-class rows free),
-which made its ONE fold; CU-1010 tables r1 - r7 answered (classes, not word lists, on both sides); residuals
-filed apart; records r84 - r88 pushed.
+DONE 2 Dec 13:45Z - 15:10Z: OK at the CU-1010 cut head, overturned by the live read (finite irregular pasts
+after a participle source over-asked; the PR closed unmerged); NOT OK at the CU-978 fold head from off-list
+twins of its guard lists (joined the fold's second part); TABLE OK on the CU-1002 fold amendment (four row
+conditions), the CU-978 second-part table and the CU-1010 rebuild table (one row condition); records r97
+landed, r98 queued.
 
-OPEN: the held-out read at the CU-1010 fold head (private fold set written); records one an hour; archives wait.
+OPEN: held-out reads at the CU-978 second-part, CU-1021, CU-984 fold, CU-1002 fold and CU-1010 rebuild
+heads (private sets written for all; an off-list audit for the two folds is in the state note); records one
+an hour; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- A paused seat can miss a Linear table post across a coordinator swap: keep a watcher of your own on the issues you hold tables for.
-- Before a head, write fresh twins of every class the table rounds added, not only the issue's own classes.
-- Probe each new free-side shape rule against the existing ask classes: an '-ed ends the noun phrase' rule can swallow a tabled genitive modifier.
-- When a row stays free, probe its lead with a bare source on main before calling the class unfinished.
+- Before an OK, twin every form a cut or fold lists with off-list members of the same class; a set that tests only listed forms passes a word-list fix.
+- Where a rule turns on tense or form, twin the verbs whose past and participle share a form (set, put, cut, quit).
+- Take header minutes from the clock at posting time.
+- Grep run logs by summary lines only.
+- Arm watchers as harness jobs, not detached processes, or they cannot wake the session.
