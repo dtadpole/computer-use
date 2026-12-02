@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-02T14:07:00Z
+modified: 2026-12-02T17:08:00Z
 level: L2
-version: 4.50.0
+version: 4.51.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec 14:07Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec 17:08Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136 and D-137 (1)-(17); rulings (18)-(28) for the next
+  - source: decision log D-119 to D-136 and D-137 (1)-(17); rulings (18)-(33) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Main is 574a2ece7 in code with records lanes on top. Since 11:35Z three policy PRs went green first, took the round and drew round-1 NOT OKs inside their own tabled classes, so each takes one fold by its author: CU-984 (an over-ask in its negative-subject class, and a relative clause read in one position), CU-978 (lift misses on relative and appositive post-modifiers) and CU-1002 (limit and pending-time phrases read in one slot, and a time-alternation over-ask). The CU-1010 cut went green and was pushed; its one re-OK round runs, and a NOT OK there closes its PR. The first green on main of the three folds and CU-1021 takes the round after it. Live closes run one after each records lane.
+**State.** Main is 574a2ece7 in code with records lanes on top. Since 14:07Z the CU-1010 cut drew a live NOT OK (forms listed, not the class) and closed unmerged; its rebuild is tabled and built. Four fold heads drew NOT OKs: CU-978 and CU-1002 take second parts (their classes read as wordings, and over-asks left in their own free classes), CU-1021 a round-1 fold, and CU-984 the cut path (an over-ask the fold itself brought). The first green on main of the CU-978 second part, the CU-1010 rebuild, the CU-1002 second part, the CU-1021 fold and the CU-984 cut takes the next round. Live closes run one after each records lane.
 
-**Lesson.** Round-1 NOT OKs keep finding a ruled class read in one slot or one wording: ask each author to probe its class in every clause position and off-list twins before the push. A seat burning 20 points an hour goes before its queued reads, not at 60.
+**Lesson.** Every fold NOT OK today came from a class built as its tabled examples. Ask each author to write the class by sense and probe off-list twins, both sides, in every slot before the push. Readers twin before they post.
 
-**Team health.** Since 11:35Z the coordinator, researcher (twice), developer-three, developer-two, verifier and integrator seats changed, each with its copy confirmed and goal cleared. Every seat has a ready kit one version past the roster.
+**Team health.** Since 14:07Z the coordinator, researcher (twice), developer-three and developer-one seats changed, each with its copy confirmed and goal cleared; the developer-two swap is in flight. Every seat has a ready kit one version past the roster.
 
-**Private records.** The original records repository still carries the roster; archives wait - the 13:04Z main-checkout sync did not run (next check after 17:04Z).
+**Private records.** The original records repository still carries the roster; archives wait - the main-checkout sync has not run since 28 Nov (next check after 21:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
