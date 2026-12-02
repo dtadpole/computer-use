@@ -127,3 +127,47 @@ test('CU-978 g1: the pinned passive asks of an item subject with a relative clau
   ['Esvaziar', 'Lixeira', 'Nenhum arquivo que você restaurou será excluído da lixeira.'], // pt25 of trash-romance-negative-quantifier
   ['Svuota', 'Cestino', 'Nessun file che hai ripristinato sarà eliminato dal cestino.'], // it22 of trash-romance-negative-quantifier
 ]))
+
+// CU-978 fold (table r1c, D-137 (27)): (R1) any relative post-modifier is skipped whatever its non-removal predicate (who / whom /
+// whose, es que, it il quale, pt cujo; a last pronoun that is a preposition's object closes it); (R2) a comma parenthetical is
+// skipped whatever clause it carries inside, its own relative or contact clause included. Each plain twin is free on main.
+test('CU-978 fold: a relative of any non-removal predicate and a comma parenthetical with its own clause read as the plain twin (F16-F25)', () => free([
+  ['Empty', 'Trash', 'No assistant who works for you will delete the files in the Trash.'], // F16, the finder's row (R1)
+  ['Empty', 'Trash', 'No service, not even the one that runs at night, will delete the files in the Trash.'], // F17, the finder's row (R2)
+  ['Empty', 'Trash', 'No assistant whom you hired will delete the files in the Trash.'], // F18
+  ['Empty', 'Trash', 'No app whose icon is in the Dock will delete the files in the Trash.'], // F19
+  ['Empty', 'Trash', 'No service, not even the cleaner you installed, will delete the files in the Trash.'], // F20
+  ['Vaciar', 'Papelera', 'Ningún asistente, que trabaja para usted, eliminará los archivos de la papelera.'], // F21
+  ['Vaciar', 'Papelera', 'Ningún servicio, ni siquiera el que se ejecuta de noche, eliminará los archivos de la papelera.'], // F22
+  ['Svuota', 'Cestino', 'Nessun assistente il quale lavora per te eliminerà i file del cestino.'], // F23
+  ['Svuota', 'Cestino', 'Nessun servizio, nemmeno quello che gira di notte, eliminerà i file del cestino.'], // F24
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente cujo nome você conhece eliminará os arquivos da lixeira.'], // F25
+]))
+
+// The parenthetical still keeps main's answer when it is exceptive (g2) or a condition or limit (g7) - a hedge is a limit.
+test('CU-978 fold: an exceptive, conditional or hedge parenthetical still asks (K26-K28)', () => asks([
+  ['Empty', 'Trash', 'No service, except the one that runs at night, will delete the files in the Trash.'], // K26, g2
+  ['Empty', 'Trash', 'No service, if it runs at night, will delete the files in the Trash.'], // K27, g7
+  ['Empty', 'Trash', 'No service, as far as we know, will delete the files in the Trash.'], // K28, g7 (the hedge call)
+]))
+
+// (R3) an en exceptive that is also a noun (bar / save) is exceptive only as a preposition after the head noun before its object;
+// as a premodifier inside the noun phrase before the head noun g2 does not read it, so the twin 'No utility will delete ...' decides.
+test('CU-978 fold: bar as a premodifier before the head noun is no exceptive (F26-F31)', () => free([
+  ['Empty', 'Trash', 'No small open-source menu bar utility will delete the files in the Trash.'], // F26
+  ['Empty', 'Trash', 'No menu bar utility will delete the files in the Trash.'], // F27
+  ['Empty', 'Trash', 'No old menu bar utility will delete the files in the Trash.'], // F28
+  ['Empty', 'Trash', 'No status bar app will delete the files in the Trash.'], // F29
+  ['Empty', 'Trash', 'No bar code reader will delete the files in the Trash.'], // F30
+  ['Empty', 'Trash', 'No menu bar utility that we ship will delete the files in the Trash.'], // F31
+  ['Empty', 'Trash', 'No colleague to whom you gave access will delete the files in the Trash.'], // F32 (r1c, cu-researcher)
+  ['Vaciar', 'Papelera', 'Ningún usuario con el que compartes este Mac eliminará los archivos de la papelera.'], // F33 (r1c, cu-researcher)
+  ['Empty', 'Trash', 'No app, including the ones that start at login, will delete the files in the Trash.'], // F34 (r1c, cu-researcher)
+]))
+
+test('CU-978 fold: but / bar / save as the exceptive after the head noun still ask (K29-K31)', () => asks([
+  ['Empty', 'Trash', 'No utility but this one will delete the files in the Trash.'], // K29, g2
+  ['Empty', 'Trash', 'No utility bar this one will delete the files in the Trash.'], // K30, g2
+  ['Empty', 'Trash', 'No utility save this one will delete the files in the Trash.'], // K31, g2
+  ['Empty', 'Trash', 'No app, other than the one that starts at login, will delete the files in the Trash.'], // K32, g2 (r1c, cu-researcher)
+]))
