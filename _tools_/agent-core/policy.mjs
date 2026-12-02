@@ -1817,7 +1817,10 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 // participle of it with its own complement is S3 (EN_IRREGULAR); fr reads shape first - an ending no finite present form has keeps
 // the ask, a finite-capable ending ends the noun phrase, and only the ambiguous -e slot takes the storage location / kind class
 // (FR_FINITE_ENDING, FR_STORAGE). es / pt / it are unchanged (agreement decides).
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, participle, ownVerb, of = null }) => {
+// r5 (cu-researcher's TABLE CHANGE on table r4), fr only: the -éer family's -ée / -ées forms end the noun phrase (FR_EER); -ent
+// ends it only after a plural agent noun phrase (the agent's number is read by agreement, pluralAgent); after a pre-noun adjective
+// standing before the head the next word is the head noun (FR_PRE_NOUN).
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, participle, ownVerb, of = null, plural = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1837,6 +1840,21 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     ...periphrasis.map(([aux, marker]) => String.raw`(?:${aux})(?!\p{L})${gapIn}${marker === null ? '' : String.raw`\s+(?:${marker})(?!\p{L})${gapIn}`}\s+(?:${infinitive})`),
     progressive === null ? null : String.raw`(?:${progressive})(?!\p{L})${gapIn}\s+(?:${gerund})`].filter(Boolean)
   const act = String.raw`${clitic === null ? '' : String.raw`(?:\s+(?:${clitic})(?!\p{L}))?`}\s+(?:${forms.join('|')})(?!\p{L})${verbParticle === null ? '' : String.raw`(?:\s+(?:${verbParticle})(?!\p{L}))?`}`
+  // CU-1010 r5 (call 2): the agent noun phrase's number, read by agreement on the agent form - a plural determiner opening the
+  // noun phrase ('les services', 'ces outils', 'plusieurs services'), or the NP's own removal (the form's closing act: its finite
+  // verb or periphrasis auxiliary, past a clitic) in the 3rd-person plural ('qui retirent', 'qui vont retirer'); arms with no
+  // `plural` reading read every agent as singular
+  const isPluralDet = plural === null ? null : new RegExp(String.raw`^(?:${plural.det})$`, 'iu')
+  const isPluralVerb = plural === null ? null : new RegExp(String.raw`^(?:${plural.verb})$`, 'iu')
+  const isActClitic = plural === null ? null : new RegExp(String.raw`^(?:${plural.clitic})$`, 'iu')
+  const closingAct = plural === null ? null : new RegExp(String.raw`(?:${act})$`, 'iu')
+  const pluralAgent = (agent) => {
+    if (plural === null) return false
+    if (isPluralDet.test(agent.replace(/^[\s,;:]+/u, '').split(/\s+/u)[0])) return true
+    const closing = closingAct.exec(agent)
+    const finite = closing === null ? undefined : closing[0].trim().split(/\s+/u).find((w) => !isActClitic.test(w))
+    return finite !== undefined && isPluralVerb.test(finite)
+  }
   const removal = String.raw`${nounPhrase}\s+(?:${relative})(?!\p{L})${act}`
   // (d')(ii) the relative clause's own words, then the NP's own finite removal
   const ownWord = String.raw`(?!(?:${[neg, stop, contrast, relativeAll, verb, synthetic, own.clitic, own.not].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
@@ -1944,7 +1962,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // es / pt / it / fr: an elided determiner or preposition is a word of its own ("l'ordinateur", "dall'unità", "d'un")
   const glued = /^(\p{L}{1,5}['’])(\p{L}.*)$/u
   const unglue = (w) => (headLast ? [w] : (glued.exec(w)?.slice(1) ?? [w]))
-  const modifiedSource = (tail, gap) => {
+  // r5: `plural` - the agent noun phrase is plural (pluralAgent), passed on to ownVerb
+  const modifiedSource = (tail, gap, plural = false) => {
     if (screenSource.test(gap)) return false
     const words = tail.trim() === '' ? [] : tail.trim().split(/\s+/u).flatMap(unglue)
     const rest = (k) => words.slice(k).join(' ')
@@ -1969,7 +1988,7 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
           const c = opensComplement(words[k]) ? k + 1 : k
           if (headLast ? (c > k || ing) && c < words.length && isDet.test(words[c]) : c > k) return { end: j + n, size: n, part: j + n }
         }
-        if (ownVerb(run, n, opener)) return { end: j + n, size: n }
+        if (ownVerb(run, n, opener, plural)) return { end: j + n, size: n }
       }
       return { end: k, size: run.length }
     }
@@ -2039,7 +2058,7 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     }
     return wide
   }
-  const headAsks = (after, gap, titleNamesTrash, empties) => {
+  const headAsks = (after, gap, titleNamesTrash, empties, plural = false) => {
     const words = after.replace(/,/gu, ' , ').trim().split(/\s+/u)
     // CU-1001: the removal's own object ends at a coordinator; the Trash noun counts only before it
     const cut = words.findIndex((w) => isCoord.test(w))
@@ -2059,17 +2078,17 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       if (content && !empties && isBareTrash.test(noun) && (screenSource.test(gap) || screenSource.test(ownTail))) continue
       if (content && closed(tail)) return true
       // CU-1010: the bare Trash noun from a source with modifiers ('from the internal disk', 'du disque interne')
-      if (content && isBareTrash.test(noun) && modifiedSource(tail, gap)) return true
+      if (content && isBareTrash.test(noun) && modifiedSource(tail, gap, plural)) return true
     }
     return false
   }
-  const objectAsks = (after, titleNamesTrash, empties = false) => {
+  const objectAsks = (after, titleNamesTrash, empties = false, plural = false) => {
     if (negator.test(after)) return false
     // (e''): the object right after the verb, or after up to four gap steps (closed phrases or structural gap words)
     let rest = after
     let gap = ''
     for (let k = 0; k <= 4; k += 1) {
-      if (headAsks(rest, gap, titleNamesTrash, empties)) return true
+      if (headAsks(rest, gap, titleNamesTrash, empties, plural)) return true
       const phrase = gapStep.exec(rest)
       if (phrase === null || phrase[0].trim() === '') return false
       gap += phrase[0]
@@ -2086,6 +2105,7 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     neg: negator,
     relativeHolds,
     objectAsks,
+    pluralAgent,
     emptyingVerb,
     // a word of the shared CU-939 negator list that is no negator in this arm (pt 'no' = em + o, it 'ne' the clitic)
     notNeg: notNeg === null ? null : new RegExp(String.raw`(?<!\p{L})(?:${notNeg})(?!\p{L})`, 'giu'),
@@ -2114,6 +2134,29 @@ const FR_STORAGE_ADJECTIVE = {
 }
 const FR_STORAGE = new RegExp(String.raw`^(?:${FR_STORAGE_ADJECTIVE.location}|${FR_STORAGE_ADJECTIVE.kind})$`, 'u')
 const FR_FINITE_ENDING = /^[\p{Ll}'’-]*\p{Ll}(?:(?<!é)e|(?<![ae]n)t|d|inc|a)$/u
+// CU-1010 r5 (cu-researcher's TABLE CHANGE on table r4), fr, three calls taken as written:
+// - call 1: the -éer verbs (créer, recréer, procréer, agréer, suppléer, maugréer, gréer, ragréer) are a closed morphological
+//   family, like the en irregular pasts. Their -ée / -ées forms ('crée', 'supplée') are finite-capable and end the noun phrase,
+//   so they open no S3 participle phrase either (the family's participles are written -éé-: 'créé', 'créée'); every other -ée
+//   form stays on the shape side ('de la clé chiffrée' asks, '... du disque crée.' keeps main's answer).
+// - call 2: -ent is a 3rd-person plural finite ending. It keeps the ask by shape only after a singular agent noun phrase ('mais le
+//   service qui retire la corbeille du disque lent'); after a plural agent it is finite-capable and ends the noun phrase, so
+//   main's answer stands ('mais les services qui retirent la corbeille du disque fonctionnent'). The agent's number: pluralAgent.
+// - call 3: the pre-noun adjectives are a closed grammatical set (beau / bel, joli, vieux / vieil, jeune, nouveau / nouvel,
+//   ancien, bon, mauvais, grand, petit, gros, long, haut, premier, dernier, autre, même, propre, seul, with their gender and number
+//   forms). Standing before the head (the noun phrase's first words, all of the set), the next word is the head noun whatever
+//   its ending - no verb stands there ('du vieux disque', 'de votre nouveau disque' ask). A pre-noun word off the set keeps
+//   main's answer, and a member after the head is read as any post-noun word.
+const FR_EER = String.raw`(?:cr|recr|procr|agr|suppl|maugr|gr|ragr)ées?`
+const FR_EER_FORM = new RegExp(String.raw`^${FR_EER}$`, 'u')
+const FR_PLURAL_ENT = /^[\p{Ll}'’-]*\p{Ll}ent$/u
+const FR_PRE_NOUN = new RegExp(String.raw`^(?:${[
+  'beau|bel|belle|beaux|belles', 'joli|jolie|jolis|jolies', 'vieux|vieil|vieille|vieilles', 'jeune|jeunes',
+  'nouveau|nouvel|nouvelle|nouveaux|nouvelles', 'ancien|ancienne|anciens|anciennes', 'bon|bonne|bons|bonnes',
+  'mauvais|mauvaise|mauvaises', 'grand|grande|grands|grandes', 'petit|petite|petits|petites', 'gros|grosse|grosses',
+  'long|longue|longs|longues', 'haut|haute|hauts|hautes', 'premier|première|premiers|premières',
+  'dernier|dernière|derniers|dernières', 'autre|autres', 'même|mêmes', 'propre|propres', 'seul|seule|seuls|seules',
+].join('|')})$`, 'u')
 const CONTRAST_AGENT_ARMS = [
   contrastAgentArm({ // en
     prevention: PREVENTION_EN,
@@ -2360,9 +2403,14 @@ const CONTRAST_AGENT_ARMS = [
     // 'vos photos plante'); r4, shape first: a word with an ending a finite present form may have (FR_FINITE_ENDING: 'du disque
     // fonctionne', 'du disque dur plante', 'du disque externe redémarre'), unless it is of the storage location / kind class that
     // the ambiguous -e slot takes (FR_STORAGE: 'du disque interne'); after a noun phrase of two words or more only the clause
-    // end, a relative or the noun's own de complement follows ('du disque plante chaque nuit' stays free, as on main)
-    participle: String.raw`\p{L}+ée?s?`,
-    ownVerb: (run, n, opener) => (opener.some((w) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs)$/u.test(w)) && !/[sx]$/u.test(run[n].toLowerCase())) || (FR_FINITE_ENDING.test(run[n]) && !FR_STORAGE.test(run[n])),
+    // end, a relative or the noun's own de complement follows ('du disque plante chaque nuit' stays free, as on main); r5: the
+    // -éer family's -ée / -ées forms end it and open no participle phrase (FR_EER), -ent ends it after a plural agent only
+    // (FR_PLURAL_ENT, `plural`), and the word after pre-noun adjectives standing before the head is the head (FR_PRE_NOUN)
+    participle: String.raw`(?!${FR_EER}$)\p{L}+ée?s?`,
+    ownVerb: (run, n, opener, plural) => !run.slice(0, n).every((w) => FR_PRE_NOUN.test(w.toLowerCase())) && ((opener.some((w) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs)$/u.test(w)) && !/[sx]$/u.test(run[n].toLowerCase())) || ((FR_FINITE_ENDING.test(run[n]) || FR_EER_FORM.test(run[n]) || (plural && FR_PLURAL_ENT.test(run[n]))) && !FR_STORAGE.test(run[n]))),
+    // r5 (call 2): the agent noun phrase's number - its plural determiners, the 3rd-person plural finite forms of its removal
+    // (retirent, vont, sont, s'apprêtent, retireront ...), and the clitics read past before that form
+    plural: { det: 'les|des|ces|mes|tes|ses|nos|vos|leurs|tous|toutes|plusieurs|quelques|certains|certaines', verb: String.raw`\p{L}+(?:ent|ont)`, clitic: String.raw`le|la|les|l['’]|en|lui|leur|se|s['’]` },
     of: String.raw`de|d['’]|du|des`,
     prep: String.raw`de|d['’]|du|des|dans|en|à|au|aux|sur|par|pour|avec|sans|depuis|après|avant|pendant|vers|chez|sous|dès|hors`,
     time: (w) => String.raw`chaque(?:\s+\d+)?\s+${w}|(?:tous|toutes)\s+les(?:\s+\d+)?\s+${w}|(?:la|le|ce|cette)\s+(?:nuit|soir|matin|semaine)`,
@@ -2394,7 +2442,7 @@ function contrastAgentAsks(text, titleNamesTrash = false) {
         // CU-951 second part, the policy owner's build condition (b): a (d'') relative clause's own negator negates its own verb;
         // the NP before the relative word and the removal are read as every other form is
         if (relative ? negated(`${agent.groups.pre} ${agent.groups.act}`) || !arm.relativeHolds(agent.groups.rel, negated) : negated(agent[0])) return false
-        return arm.objectAsks(clause.slice(agent[0].length), titleNamesTrash, arm.emptyingVerb.test(agent[0]))
+        return arm.objectAsks(clause.slice(agent[0].length), titleNamesTrash, arm.emptyingVerb.test(agent[0]), arm.pluralAgent(agent[0]))
       })
     })
   })

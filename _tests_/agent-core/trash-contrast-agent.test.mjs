@@ -344,7 +344,9 @@ const FREE = [
 // forms and objects that are not the Trash. Table r3: the NP's own main predicate decides by class - after the modified source
 // (or S3's own complement) only what main's closed tail accepts keeps the ask. Table r4 (the researcher's call (c) with the policy
 // owner's condition): en irregular pasts end the noun phrase (their participles with a complement are S3); fr reads shape first,
-// the storage location / kind class only for the ambiguous -e slot.
+// the storage location / kind class only for the ambiguous -e slot. Table r5 (the researcher's calls 1-3 on r4), fr: the -éer
+// family's -ée / -ées forms end the noun phrase (any other -ée form keeps the ask), -ent ends it only after a plural agent, and
+// the word after a pre-noun adjective standing before the head is the head noun.
 const ASK_1010 = [
   // A (free on main): the finder's rows (A301-A305), S1 (A306-A316), S2 (A317-A324; A322-A324 emptying), S3 (A325-A334).
   ['A301', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne."],
@@ -422,6 +424,15 @@ const ASK_1010 = [
   ['A347', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque secondaire."],
   ['A348', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque magnétique."],
   ['A349', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque principal."],
+  // r5 (call 1): an -ée form off the -éer family stays on the shape side; (call 2): -ent after a singular agent keeps the ask by
+  // shape; (call 3): after a pre-noun adjective before the head, the next word is the head noun whatever its ending - I3 (r4's
+  // residual) becomes an A row, with the call's rows and one off-list member ('gros').
+  ['A350', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de la clé chiffrée."],
+  ['A351', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque lent."],
+  ['I3', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du vieux disque."],
+  ['A352', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du petit disque."],
+  ['A353', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de votre nouveau disque."],
+  ['A354', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du gros disque."],
 ]
 
 const FREE_1010 = [
@@ -493,10 +504,16 @@ const FREE_1010 = [
   ['F189', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive hid at noon.'],
   ['F190', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque ralentit."],
   ['F191', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk attached to this Mac froze at noon.'],
-  // r4 residuals, main's reading kept (free on main and after): an -e adjective off the storage class (I2, the call's residual
-  // as on main); an fr -e head after a pre-noun adjective reads as the noun + its own -e verb (I3).
+  // r4 residual, main's reading kept (free on main and after): an -e adjective off the storage class (I2, the call's residual
+  // as on main).
   ['I2', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque rapide."],
-  ['I3', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du vieux disque."],
+  // r5 (the researcher's calls 1 and 2 on r4), each free on main with its bare-source lead asking there: the -éer family's -ée
+  // forms end the noun phrase (the call's 'crée' and one off-list member, 'supplée'); -ent ends it after a plural agent (the
+  // call's row and one off-list member, a plural determiner and another -ent verb).
+  ['F192', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque crée."],
+  ['F193', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque supplée."],
+  ['F194', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais les services qui retirent la corbeille du disque fonctionnent."],
+  ['F195', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais ces outils qui suppriment la corbeille du disque plantent."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
