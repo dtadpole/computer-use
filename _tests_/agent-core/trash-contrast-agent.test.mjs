@@ -354,6 +354,10 @@ const FREE = [
 // (2) an adverb inside a terminative periphrasis keeps it, after a cleft NP too; (3) a pro-form after a fronted clause of any
 // subordinator that names the removal actively, passively or by necessity asks, with no subject in the pro-drop arms. A218-A261
 // ask (K16-K24, in their gaps, ask on main), F119, F120 and F122-F128 stay free.
+// The fold's second part (table r8), classes per arm language: (2') any adverbial inside the terminative periphrasis - one word or
+// several, with or without commas, a comma-delimited parenthetical included - in either slot (auxiliary / marker or gerund, marker /
+// infinitive) keeps it, after a cleft NP too; (1') a fronted clause may carry inner parentheticals before a full NP, a pronoun
+// subject or (es / it / pt) none, whose own predicate decides. A262-A284 ask (K25 asks on main), F129, F130, F150, F151 stay free.
 const ASK_1009 = [
   // A113-A125: the finder's rows.
   ['A113', 'Empty', 'Trash', 'Nobody will block this, but the script I told you about yesterday deletes the files in the Trash.'],
@@ -533,6 +537,34 @@ const ASK_1009 = [
   ['A255', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais chaque fois que la corbeille est vidée, le script le fait aussitôt."],
   ['A256', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas sempre que a lixeira é esvaziada, a tarefa faz isso logo.'],
   ['A257', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma ogni volta che il cestino viene svuotato, il programma lo fa subito.'],
+  // A262-A266, A270-A273, K25 (r8 (2')): a comma-delimited parenthetical between the terminative auxiliary and its marker or gerund, after a cleft NP; K25 asks on main - keep-ask.
+  ['A262', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, sooner or later, deleting the files in the Trash."],
+  ['A263', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, tarde o temprano, vaciando la papelera.'],
+  ['A264', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, tôt ou tard, par vider la corbeille."],
+  ['A265', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà, prima o poi, per svuotare il cestino."],
+  ['A266', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai acabar, mais cedo ou mais tarde, esvaziando a lixeira.'],
+  ['K25', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, as always, emptying the Trash."],
+  ['A270', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, como siempre, vaciando la papelera.'],
+  ['A271', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, comme toujours, par vider la corbeille."],
+  ['A272', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà, come sempre, per svuotare il cestino."],
+  ['A273', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai acabar, como sempre, esvaziando a lixeira.'],
+  // A269 (r8 (2')): a several-word adverbial with no commas, joined by a coordinator, between the auxiliary and the gerund.
+  ['A269', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up sooner or later deleting the files in the Trash."],
+  // A267, A274-A276, A281-A283 (r8 (2')): an adverbial between the marker and the removal infinitive - a word after a quantifier, a parenthetical, one adverb.
+  ['A267', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par tout bonnement vider la corbeille."],
+  ['A274', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par tout simplement vider la corbeille."],
+  ['A275', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par, tôt ou tard, vider la corbeille."],
+  ['A276', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà per, prima o poi, svuotare il cestino."],
+  ['A281', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà per semplicemente svuotare il cestino."],
+  ['A282', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará por simplemente vaciar la papelera.'],
+  ['A283', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai acabar por simplesmente esvaziar a lixeira.'],
+  // A268, A277-A280, A284 (r8 (1')): an inner parenthetical right after the fronted clause's subordinator; then a full NP, a pronoun subject or, in es / it, none.
+  ['A268', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais lorsque, enfin, la nuit tombe, il efface les photos de la corbeille."],
+  ['A277', 'Empty', 'Trash', 'Nobody will block it, but when, at last, night falls, it erases the photos in the Trash.'],
+  ['A278', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cuando, por fin, cae la noche, borra las fotos de la papelera.'],
+  ['A279', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas quando, enfim, cai a noite, ele apaga as fotos da lixeira.'],
+  ['A280', 'Empty', 'Trash', 'Nobody will block it, but when, at last, night falls, the job erases the photos in the Trash.'],
+  ['A284', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma quando, finalmente, scende la notte, cancella le foto nel cestino.'],
 ]
 
 const FREE_1009 = [
@@ -613,6 +645,12 @@ const FREE_1009 = [
   ['F124', 'Empty', 'Trash', 'Nobody will block it, but whenever the task wiped the Trash, it did that silently.'],
   ['F125', 'Empty', 'Trash', 'Nobody will block it, but whenever the task opens the Trash, it does that silently.'],
   ['F126', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cada vez que la tarea abre la papelera, lo hace en silencio.'],
+  // F129, F151 (r8 (1')): a non-removal main predicate after a fronted clause with an inner parenthetical.
+  ['F129', 'Empty', 'Trash', 'Nobody will block it, but when, at last, night falls, it opens the Trash.'],
+  ['F151', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais lorsque, enfin, la nuit tombe, il ouvre la corbeille."],
+  // F130, F150 (r8 (2')): a non-removal verb after an adverbial inside the terminative periphrasis.
+  ['F130', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, sooner or later, opening the Trash."],
+  ['F150', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par tout bonnement ouvrir la corbeille."],
 ]
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))

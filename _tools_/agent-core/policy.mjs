@@ -1767,7 +1767,15 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // read with that gap left out (squeeze, an added reading in contrastAgentAsks), so every form that reads the act, a relative
   // after a cleft NP included, reads it. A text reading, not a longer act, keeps the compiled forms small.
   const termAux = terminative === null ? null : [terminative.aux, terminative.infinitive, persons === null ? null : persons.terminative].filter(Boolean).join('|')
-  const termGap = terminative === null ? null : String.raw`((?:\s+(?:${gapOf(catenative)})(?!\p{L})){1,4})`
+  // CU-1009 fold second part (table r8 (2'), D-119): the gap is any adverbial, in either slot - one word or several, joined or not
+  // by a coordinator of the arm ('sooner or later', 'tarde o temprano', 'tôt ou tard', 'prima o poi', 'mais cedo ou mais tarde'),
+  // a word after a quantifier ('tout bonnement'), or a comma-delimited parenthetical (', sooner or later,', ', comme toujours,',
+  // ', como siempre,') whose words hold no negator, negative adverb, contrast or relative word. The reading still ends on the
+  // marker, gerund or removal infinitive the lookahead names, so a gap only ever leaves out words before them.
+  const termStep = String.raw`\s+${quant === null ? '' : String.raw`(?:(?:${quant})(?!\p{L})\s+)?`}(?:${gapOf(catenative)})(?!\p{L})`
+  const parenStep = String.raw`\s+(?!(?:${[neg, negAdverb, contrast, relativeAll].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
+  const termParen = String.raw`\s*,(?:${parenStep}){1,6}\s*,`
+  const termGap = terminative === null ? null : String.raw`((?:${termParen}|${termStep})(?:${termParen}|(?:\s+(?:${coord})(?!\p{L}))?${termStep}){0,5})`
   const squeezes = terminative === null ? [] : [
     new RegExp(String.raw`(?<!\p{L})((?:${termAux})(?!\p{L}))${termGap}(?=\s+(?:${[terminative.prep, gerund].filter(Boolean).join('|')})(?!\p{L}))`, 'giu'),
     terminative.prep === null ? null : new RegExp(String.raw`(?<!\p{L})((?:${termAux})(?!\p{L})\s+(?:${terminative.prep})(?!\p{L}))${termGap}(?=\s+(?:${infinitive})(?!\p{L}))`, 'giu'),
@@ -1863,7 +1871,21 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const clauseOpener = subordinator === null ? null : String.raw`(?:${subordinator})(?!\p{L})(?:\s+${structWord}){1,12}?(?:\s*,\s*|\s+(?=(?:${det}|${own.subject})(?!\p{L})))`
   const adverbial = String.raw`(?:(?:${gapAlt})(?!\p{L})\s*,?\s+${clauseOpener === null ? '' : `|${clauseOpener}`})`
   const frontedSequence = String.raw`(?:${adverbial}){0,4}?(?:(?:${parenWord}\s+){0,6}?${parenWord}\s*,\s*(?:${adverbial}){0,4}?)?`
-  const foldPredicate = subordinator === null ? null : String.raw`(?<pre>${frontedSequence}${plainNP})(?<rel>${[zero, anyType, commaRelative, parenthetical].filter(Boolean).join('|')})?(?<act>${act})`
+  // CU-1009 fold second part (table r8 (1'), D-119): in a pro-drop arm (es, pt, it) the fronted clause, closed by its comma, may
+  // stand before the main predicate with no subject at all ('cuando cae la noche, borra las fotos de la papelera'); no relative
+  // clause opens there. An alternative of the NP slot, so the act is compiled once.
+  const dropFront = subordinator === null || !proDrop ? null : String.raw`(?:${adverbial}){0,4}?(?:${subordinator})(?!\p{L})(?:\s+${structWord}){1,12}?\s*,(?!\s*(?:${relativeAll})(?!\p{L}))`
+  const foldPredicate = subordinator === null ? null : String.raw`(?<pre>${frontedSequence}${plainNP}${dropFront === null ? '' : `|${dropFront}`})(?<rel>${[zero, anyType, commaRelative, parenthetical].filter(Boolean).join('|')})?(?<act>${act})`
+  // CU-1009 fold second part (table r8 (1')): a fronted clause may carry inner parentheticals - comma-delimited phrases anywhere in
+  // it before its last word, right after its subordinator included ('when, at last, night falls,', 'lorsque, enfin, la nuit
+  // tombe,', 'cuando, por fin, cae la noche,') - read as the clause with them left out (deparen, an added reading of the contrast
+  // clause in contrastAgentAsks). A parenthetical is up to six words of no negator, negative adverb, contrast or relative word
+  // (parenStep, as the periphrasis parenthetical) that opens with no subject pronoun (', it opens it,' is a clause), and the clause
+  // goes on after it with words of its own (the first no coordinator; no subordinator, contrast, relative or wh-word) to its
+  // closing comma, so a main clause followed by a clause with no comma of its own is not left out ('when night falls, the job
+  // opens the Trash, then the user erases ...' keeps 'the job opens'). The subject after the clause and its own predicate decide
+  // as before; a negator in a parenthetical keeps it, so the clause stays negated.
+  const innerParen = subordinator === null ? null : new RegExp(String.raw`(?<!\p{L})((?:${subordinator})(?!\p{L})(?:\s+${structWord}){0,12}?)\s*,(?!\s*(?:${own.subject})(?!\p{L}))(?:${parenStep}){1,6}\s*,(?=\s+(?!(?:${coord})(?!\p{L}))${structWord}(?:\s+${structWord}){0,11}\s*,)`, 'iu')
   // CU-1009 fold (table r7 (3), D-119): the pro-form after a fronted clause opened by any subordinator of the class (whenever / every
   // time / siempre que / cada vez que / chaque fois que / sempre que / ogni volta che ...) that names the removal in any form -
   // active, passive or of necessity (proFormAsks reads it); the pro-drop arms (es, pt, it) need no subject before the pro-form
@@ -2038,6 +2060,17 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     emptyingVerb,
     // CU-1009 fold (table r7 (2)): the text with the gaps inside a terminative periphrasis left out (unchanged when there are none)
     squeeze: squeezes.length === 0 ? null : (t) => squeezes.reduce((text, re) => text.replace(re, '$1'), t),
+    // CU-1009 fold second part (table r8 (1')): the contrast clause with a fronted clause's inner parentheticals left out, one at
+    // a time, at most three (unchanged when there are none)
+    deparen: innerParen === null ? null : (clause) => {
+      let text = clause
+      for (let k = 0; k < 3; k += 1) {
+        const next = text.replace(innerParen, '$1')
+        if (next === text) break
+        text = next
+      }
+      return text
+    },
     // CU-1009 r4 twins: a subject pronoun's contracted auxiliary split off as its own word ("I'm" -> "I 'm")
     split: contraction === null ? null : (t) => t.replace(new RegExp(String.raw`(?<=(?<!\p{L})(?:${own.subject}))(?=(?:${contraction})(?!\p{L}))`, 'giu'), ' '),
     // a word of the shared CU-939 negator list that is no negator in this arm (pt 'no' = em + o, it 'ne' the clitic)
@@ -2398,9 +2431,11 @@ function contrastAgentAsks(text, titleNamesTrash = false) {
     return rests.some((rest) => {
       const turn = arm.turn.exec(rest)
       if (turn === null) return false
-      const clause = rest.slice(turn[0].length).split(/[.;!?…]/u)[0]
+      const whole = rest.slice(turn[0].length).split(/[.;!?…]/u)[0]
+      // CU-1009 fold second part (table r8 (1')): then the clause with a fronted clause's inner parentheticals left out
+      const readings = arm.deparen === null ? [whole] : [...new Set([whole, arm.deparen(whole)])]
       // (d') each agent form - relative + removal, relative + own clause + removal, it copula + a + infinitive - then (e') + tail
-      return arm.agents.some(({ form, relative, proForm }) => {
+      return readings.some((clause) => arm.agents.some(({ form, relative, proForm }) => {
         const agent = form.exec(clause)
         if (agent === null) return false
         const negated = (s) => arm.neg.test(s) || spec.neg.test(arm.notNeg === null ? s : s.replace(arm.notNeg, ' '))
@@ -2411,7 +2446,7 @@ function contrastAgentAsks(text, titleNamesTrash = false) {
         // CU-1009 r4 (2): a pro-form predicate has no object of its own - its fronted clause names the removal
         if (proForm) return arm.proFormAsks(agent.groups.front, clause.slice(agent[0].length), titleNamesTrash, negated)
         return arm.objectAsks(clause.slice(agent[0].length), titleNamesTrash, arm.emptyingVerb.test(agent[0]))
-      })
+      }))
     })
   })
 }
