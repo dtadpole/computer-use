@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-01T11:30:00Z
+modified: 2026-12-02T09:55:00Z
 level: L2
-version: 4.38.0
+version: 4.48.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 1 Dec 11:30Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec 09:55Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136; coordinator rulings D-137 (1)-(9)
+  - source: decision log D-119 to D-136; decision D-137 (1)-(17) in its records PR; rulings (18)-(24) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Five consent-policy changes landed on 1 Dec, each with three non-author OKs at the gated head: #1718 (CU-935), #1719 (CU-975), #1725 (CU-959), #1730 (CU-972) and #1737 (CU-973, 11:27Z); main is 5b82acec0. The CU-962 fix (#1732) drew a live-read NOT OK for three in-class under-asks; under D-137 (8) its author wrote one class-rule fold, green, now re-tested on the new main with CU-974 - the first green takes the next round. Fifteen page-running live closes follow; issues in Verify wait on them. Supersedes 4.37.0 (#1736, merged).
+**State.** Main is 574a2ece7 in code with records lanes on top. The CU-1010 fold went green and was pushed; its held-out read found an over-ask the first push had already made inside the fold's own free class, so it went to a second part (built, test1 next). A shape that no class rule separates from a ruled keep-ask class asks on the safe side and its separation is filed apart. CU-978 and CU-984 are in test1; the first green on main takes the next policy round. Live closes resumed after the freeze, one after each records lane.
 
-**Lesson.** When two changes are green before the slot that can push them, the first green still takes the round - say it once and every seat plans the same line. And read records for stamps and open issue ids before the lane: one pre-lane read (D-137 (9)) fixed three PRs in minutes, by body edits where no push was needed.
+**Lesson.** Read a seat's latest lines before relaying it a resume: a resume that crossed a HANDOVER READY made the outgoing verifier run a repro (the result stood). Land a records stack once at its top. Count handover words with the heading.
 
-**Team health.** One developer change at a natural break (09:43Z), copy confirmed and goal cleared; every seat under 52 percent. Review rounds 151 and 152 found every seat good; the asks were probing test rows on main before a test window, counts in tables, and signed landing notes. Successor kits for four seats are filled and checked.
+**Team health.** Since 06:45Z the coordinator, developer-three, verifier, integrator, developer-two and researcher seats changed at natural breaks, each with its copy confirmed and goal cleared. Every seat has a ready kit one version past the roster.
 
-**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (09:04Z did not run; next check after 13:04Z).
+**Private records.** The original records repository still carries the roster; archives wait - the 09:04Z main-checkout sync did not run (next check after 13:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
