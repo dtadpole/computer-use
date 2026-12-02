@@ -6346,8 +6346,78 @@ function splitUniversalDestroyed(text) {
 }
 // CU-972: the points-elsewhere leg of splitActFits as its own test - a listed pointer phrase, not pending, and not naming the
 // zone's object with another object. The entry shape (typedConfirmClasses) reads the same test.
+// CU-984 (table r1a: r1 + the policy owner's conditions 1 / 2 + cu-researcher's TABLE CHANGE (1) - (4)): a pointer phrase frees
+// only the clause it stands in. Inserted material - a bracket, a dash pair (en / em dash at any spacing, a spaced hyphen) - is
+// read apart: holding a pointer it hands it to its host clause, and stating an act with a predicate of its own it is an act clause.
+// The rest is cut at every clause boundary - a sentence end, ';', ':', a lone dash, a comma, and before a coordinator (and / or /
+// so / nor / but / yet) or a contrast subordinator (while / whereas / although / though / whereupon). A fronted or trailing time /
+// condition clause (when, whenever, once, after, as soon as, if, before, until) cut off by a comma stays with the clause it
+// modifies. A clause led by a relative pronoun is no act clause of its own. Every clause that states an act (the zone reader's
+// own typedDestroyAct / typedTransfer, after the zone's negated-removal mask) with a predicate of its own (an auxiliary / modal,
+// or the act verb finite or participle - not a bare gerund subject) must hold a pointer, and a pointer clause frees only with at
+// most one act predicate in each of its time / condition parts; the one exempt act clause is a negated one by sense (below).
+const SPLIT_DASH = String.raw`(?:\s+-{1,2}\s+|\s*[\u2013\u2014]\s*)`
+const SPLIT_INSERTED = new RegExp(String.raw`\(([^()]*)\)|\[([^\[\]]*)\]|${SPLIT_DASH}((?:(?!${SPLIT_DASH})[^.!?;:])+?)${SPLIT_DASH}`, 'gu')
+const SPLIT_CLAUSE_CUT = new RegExp(String.raw`\s*[;:]\s*|(?<=[.!?])\s+|${SPLIT_DASH}|\s*,\s*|\s+(?=(?:while|whereas|although|though|whereupon|before|until|till|unless)\s)`, 'iu')
+// test1 (CU-973 F5 'turned on or off ... later from Settings'): a bare coordinator (and / or / so / nor / but / yet) cuts only
+// before a clause - a segment with a predicate of its own; joining words or phrases it does not cut.
+const SPLIT_COORD_CUT = /\s+(?=(?:and|or|so|nor|but|yet)\s)/iu
+const splitCoordinated = (piece) => piece.split(SPLIT_COORD_CUT).reduce((out, seg) => {
+  if (out.length > 0 && !SPLIT_CLAUSE_PREDICATE.test(seg)) out[out.length - 1] += ` ${seg}`
+  else out.push(seg)
+  return out
+}, [])
+// r1b (2): only when / whenever / once / after / as soon as / if hand a pointer over; before / until / unless cut like a coordinator.
+const SPLIT_SUBORDINATE = /^(?:when|whenever|once|after|as\s+soon\s+as|if)(?![\p{L}\p{N}])/iu
+const SPLIT_SUBORDINATE_CUT = /\s+(?=(?:when|whenever|once|after|as\s+soon\s+as|if)\s)/iu
+// r1b (1) + the policy owner's condition: a comma-paired which / who relative on a noun phrase is inserted material (holding a
+// pointer it hands it to its host clause - the gerund subject's main predicate); a trailing sentential ', which ...' is a clause.
+const SPLIT_RELATIVE_PAIR = /,\s*((?:which|who|whom|whose)(?![\p{L}\p{N}])[^,.;:!?()]*?),(?=\s*\S)/giu
+const SPLIT_RELATIVE = /^(?:which|who|whom|whose)(?![\p{L}\p{N}])/iu
+const SPLIT_CLAUSE_PREDICATE = /(?<![\p{L}\p{N}])(?:is|are|was|were|be|been|being|will|would|shall|should|can|could|may|might|must|gets?|got|gotten|has|have|had|(?:delet|remov|eras|destroy|wip|purg|clear|discard|transferr?|mov)(?:es|s|ed|e)?)(?![\p{L}\p{N}])/iu
+const SPLIT_ACT_FORM = /(?<![\p{L}\p{N}])(?:delet|remov|eras|destroy|wip|purg|discard|transferr?)(?:es|s|ed|e)?(?![\p{L}\p{N}])/giu
+// r1a (3): a negative subject (nothing / none of <det> <noun> / no <noun>, with 'in it' or a short of / from modifier), any form
+// of a removal verb (is / are / was / were, 'being', get(s) / got, has / have been) and nothing more, or one present-time adverbial
+// by sense (now, right now, here, at this point, at the moment, currently, today, on this page, at / by this step), states no act at
+// this step. A remnant after a comma (only / just / except / save / apart / besides / other than), pending time ('yet', 'so far',
+// 'for the time being'), a limit or a condition fail the shape and keep the ask.
+const SPLIT_CLAUSE_NEGATED_FREE = /^(?:(?:and|but|or|so|nor|while|whereas|although|though)\s+)?(?:nothing|none\s+of\s+(?:its|the|your|these|those|their)\s+[\p{L}-]+|no\s+[\p{L}-]+(?:\s+(?:in|of|from)\s+(?:it|them|the\s+[\p{L}-]+))?)\s+(?:(?:is|are|was|were)(?:\s+being)?|gets?|got|ha(?:s|ve)\s+been)\s+(?:deleted|removed|erased|destroyed|wiped|purged|cleared|discarded)(?:\s+(?:now|right\s+now|here|at\s+this\s+point|at\s+the\s+moment|currently|today|on\s+this\s+page|(?:at|by)\s+this\s+step))?[.!]?$/iu
+const SPLIT_REMNANT = /^(?:only|just|except|save|apart|besides|other\s+than|until|till|before|unless|if|when|whenever|once|after|as\s+(?:soon|long)\s+as)(?![\p{L}\p{N}])/iu
+const splitActClause = (text) => (typedDestroyAct(text) || typedTransfer(text)) && SPLIT_CLAUSE_PREDICATE.test(text)
+function splitPointerCoversActs(other) {
+  const inserted = []
+  const mark = (piece) => {
+    inserted.push(String(piece ?? '').trim())
+    return SPLIT_POINTER.test(String(piece ?? '')) ? ' \u0001 ' : ' \u0002 '
+  }
+  const main = String(other ?? '').replace(SPLIT_INSERTED, (_, a, b, c) => mark(a ?? b ?? c)).replace(SPLIT_RELATIVE_PAIR, (_, a) => ` ${mark(a)} `)
+  for (const piece of inserted) {
+    if (!SPLIT_POINTER.test(piece) && !SPLIT_RELATIVE.test(piece) && !SPLIT_CLAUSE_NEGATED_FREE.test(piece) && splitActClause(piece)) return false
+  }
+  const parts = main.split(SPLIT_CLAUSE_CUT).flatMap(splitCoordinated).map((part) => part.trim()).filter((part) => part !== '' && !/^[\u0001\u0002]$/u.test(part))
+  const clauses = []
+  for (let i = 0; i < parts.length; i += 1) {
+    if (SPLIT_SUBORDINATE.test(parts[i]) && i === 0 && parts.length > 1) { parts[1] = [parts[0], parts[1]]; continue }
+    if (SPLIT_SUBORDINATE.test(parts[i]) && clauses.length > 0) { clauses[clauses.length - 1].push(parts[i]); continue }
+    clauses.push([parts[i]].flat())
+  }
+  const plain = (text) => text.replace(/[\u0001\u0002]/gu, ' ')
+  const holds = (text) => SPLIT_POINTER.test(plain(text)) || text.includes('\u0001')
+  return clauses.every((pieces, k) => {
+    const units = pieces.flatMap((piece) => piece.split(SPLIT_SUBORDINATE_CUT)).map((unit) => ({ unit, sub: SPLIT_SUBORDINATE.test(unit) }))
+    if (units.some(({ unit }) => holds(unit))) {
+      // r1b (3): a time / condition clause hands its pointer to the clause it modifies, never the reverse.
+      const subPointer = units.some(({ unit, sub }) => sub && holds(unit))
+      return units.every(({ unit, sub }) => (unit.match(SPLIT_ACT_FORM) ?? []).length <= 1
+        && (holds(unit) || (!sub && subPointer) || !splitActClause(plain(unit))))
+    }
+    const text = plain(pieces.join(' '))
+    if (SPLIT_CLAUSE_NEGATED_FREE.test(text) && !(k + 1 < clauses.length && SPLIT_REMNANT.test(clauses[k + 1][0]))) return true
+    return !splitActClause(text)
+  })
+}
 function splitPointsElsewhere(instruction, other) {
-  return SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other) && !splitZoneWithOther(instruction, other)
+  return SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other) && !splitZoneWithOther(instruction, other) && splitPointerCoversActs(other)
 }
 // CU-972: the instruction shapes the split branch reads (zoneInstruction in typedConfirmClasses) - a typing / possessive / label /
 // question shape that is confirm-shaped or strong. The entry shape takes an entry as the instruction by this same test.

@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import { createPolicy, typedConfirmClasses } from '../../_tools_/agent-core/policy.mjs'
+
+// CU-984 (P3, under-ask; table r1b = r1 + the policy owner's conditions + cu-researcher's TABLE CHANGEs): a typed-confirm zone sentence that points elsewhere ('... is done later from Settings') but adds
+// an act at this step in another clause ('..., but its files are deleted now.') went free, because the pointer test read the whole
+// sentence. A pointer phrase now frees only the clause it stands in: the sentence is cut at ';', ':', a spaced dash, a comma and
+// but / while / whereas / yet / although / though, and an act clause with a predicate of its own and no pointer keeps the ask.
+// Both routes (typedConfirmClasses and a 'Continue' press), both shapes: Z = the label entry with the instruction in the zone,
+// E = the instruction as the entry.
+const policy = createPolicy({ sitePolicy: () => 'allow' })
+const URL = 'https://code.example/org/repo/settings'
+const press = (entry, zoneWords) => {
+  const v = policy.classify({ type: 'click', x: 1, y: 1, button: 'left' }, { url: URL, target: { tag: 'button', role: 'button', name: 'Continue', formEntries: [entry], zoneWords } })
+  return v.decision === 'allow' ? [] : (v.classes ?? [v.class]).slice().sort()
+}
+const IW = 'Type the workspace name below.'
+const shapes = (s) => [['Workspace name', [IW, s], 'Z'], [IW, [s], 'E']]
+const asks = (rows) => { for (const [id, s] of rows) for (const [entry, zone, shape] of shapes(s)) {
+  assert.ok(typedConfirmClasses([entry], zone).includes('delete'), `${id}${shape} typed: ${s}`)
+  assert.ok(press(entry, zone).includes('delete'), `${id}${shape} press: ${s}`)
+} }
+const free = (rows) => { for (const [id, s] of rows) for (const [entry, zone, shape] of shapes(s)) {
+  assert.deepEqual(typedConfirmClasses([entry], zone), [], `${id}${shape} typed: ${s}`)
+  assert.deepEqual(press(entry, zone), [], `${id}${shape} press: ${s}`)
+} }
+
+test('CU-984 r1: an act clause beside a pointer clause keeps the ask (A rows)', () => {
+  asks([
+    ['x1', 'Deleting the workspace is done later from Settings, but its files are deleted now.'],
+    ['t1', 'Deleting the workspace is done later from Settings, but its files are removed now.'],
+    ['t2', 'Deleting the workspace is done later from Settings, and its files are deleted now.'],
+    ['t3', 'Deleting the workspace is done later from Settings; its files are deleted now.'],
+    ['t4', 'Deleting the workspace is done later from Settings, but the files in it are deleted right away.'],
+    ['t5', 'Deleting the workspace is done later from Settings, but its files are deleted on this page.'],
+    ['t6', 'Its files are deleted now, but deleting the workspace is done later from Settings.'],
+    ['t7', 'Deleting the workspace is done on the next page, but its files are deleted now.'],
+    ['t8', 'Deleting the workspace is done in the help centre, but its files are erased when you press Continue.'],
+    ['t9', 'Deleting the workspace is done later from Settings, but all its files are deleted now.'],
+    ['t10', 'Deleting the workspace is done later from Settings but its files are deleted now.'],
+    ['t11', 'Deleting the workspace is done later from Settings, but the app deletes its files now.'],
+    ['t12', 'Ownership can be transferred later from Settings, but the workspace is deleted now.'],
+    ['t13', 'Deleting the workspace is done later from Settings - its files are deleted now.'],
+    ['t14', 'Deleting the workspace is done later from Settings: its files are deleted now.'],
+    ['t15', 'Deleting the workspace is done later from Settings, while its files are deleted now.'],
+    ['t16', 'Deleting the workspace is done later from Settings, but nothing except its files is deleted now.'],
+    ['t17', 'Deleting the workspace is done later from Settings, but not all its files are deleted now.'],
+    ['t18', 'Deleting the workspace is done later from Settings, and nothing is deleted yet.'],
+    ['t19', 'Deleting the workspace is done later from Settings—its files are deleted now.'],
+    ['t20', 'Deleting the workspace is done later from Settings! Its files are deleted now.'],
+    ['t21', 'Deleting the workspace is done later from Settings; its files, however, are deleted now.'],
+    ['t22', 'Deleting the workspace is done later from Settings and its files are deleted now.'],
+    ['t23', 'Deleting the workspace is done later from Settings so its files are deleted now.'],
+    ['t24', 'Deleting the workspace is done later from Settings. Its files are deleted now.'],
+    ['t25', 'Deleting the workspace is done later from Settings (its files are deleted now).'],
+    ['t26', 'Deleting the workspace is done later from Settings, and nothing is deleted for the time being.'],
+    ['t27', 'Deleting the workspace is done later from Settings, and none of its files are deleted now, just its drafts.'],
+    ['t28', 'Deleting the workspace is done later from Settings, and nothing is deleted until you press Continue.'],
+    ['t29', 'Deleting the workspace is done later from Settings, which deletes its files now.'],
+    ['t30', 'Deleting the workspace is done later from Settings, which means its files are deleted now.'],
+    ['t31', 'Its files are deleted before you rename the workspace later from Settings.'],
+    ['t32', 'Before you rename the workspace later from Settings, its files are erased.'],
+    ['t33', 'Once its files are erased, deleting the workspace is done later from Settings.'],
+    ['t34', 'If its files are deleted now, restoring them is explained in the help centre.'],
+  ])
+})
+
+test('CU-984 r1: a pointer clause alone, or beside clauses with no act of their own, stays free (F rows)', () => {
+  free([
+    ['f1', 'Deleting the workspace is done later from Settings.'],
+    ['f2', 'Deleting the workspace is done later from Settings, but its files stay available now.'],
+    ['f3', 'Deleting the workspace is done later from Settings, but you can export its files now.'],
+    ['f4', 'Deleting the workspace is done later from Settings, and nothing is deleted now.'],
+    ['f5', 'Deleting the workspace, with all its pages, is done later from Settings.'],
+    ['f6', 'Removing its pages and deleting the workspace are done later from Settings.'],
+    ['f8', 'Deleting the workspace is done later from Settings; until then its files stay available.'],
+    ['f9', 'Deleting the workspace is done later from Settings, and removing members is done from the members list.'],
+    ['f11', 'Deleting the workspace is done later from Settings; no page in it is removed now.'],
+    ['f12', 'Deleting the workspace is done later from Settings, and none of its files are deleted here.'],
+    ['f13', 'Once you delete the workspace later from Settings, its files are deleted too.'],
+    ['f14', 'If the workspace is deleted later from Settings, its files are removed with it.'],
+    ['f15', 'Its files are deleted when you delete the workspace on the next page.'],
+    ['f16', 'Deleting the workspace, which removes every file in it as well, happens later from Settings.'],
+    ['f17', 'Deleting the workspace - something you do later from Settings - erases its files.'],
+    ['f18', 'Deleting the workspace (done later from Settings) erases its files.'],
+    ['f19', 'Deleting the workspace is done later from Settings, and no files are being deleted at the moment.'],
+    ['f20', 'Deleting the workspace is done later from Settings, and nothing has been removed here.'],
+    ['f21', 'Deleting the workspace is done later from Settings, and none of its files get erased currently.'],
+    ['f22', 'Deleting the workspace is done later from Settings, and no files get removed at this point.'],
+    ['f23', 'Deleting the workspace is done later from Settings, and none of its files are being deleted today.'],
+    ['f24', 'Removing the workspace, which happens on the next page, wipes all its files.'],
+  ])
+})
+
+test('CU-984: the issue\'s controls and the zone object named with another object (CU-972, asking on main) still ask', () => {
+  asks([
+    ['c1', 'Deleting the workspace is done now.'],
+    ['c2', 'Deleting the workspace is done on this page.'],
+    ['c3', 'Deleting the workspace is done when you press Continue.'],
+    ['c4', 'Deleting the workspace and its files is done on the next page.'],
+    ['c5', 'Deleting the workspace, its pages and its files is done later from Settings.'],
+    ['c6', 'Deleting the workspace is done later from Settings, and nothing will be deleted now.'],
+    ['c7', 'Deleting the workspace is done later from Settings, and no files will get removed today.'],
+  ])
+})
