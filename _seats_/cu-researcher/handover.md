@@ -1,7 +1,7 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-02T09:45:00Z
+modified: 2026-12-02T10:00:00Z
 level: L2
 version: 5.100.0
 description: 'What the next session of [cu] Researcher needs - the 2 Dec mid-morning state: a fold-head NOT OK that made a second part, table rounds on three follow-ups, private sets written for the next three heads.'
@@ -32,11 +32,11 @@ D-034: 20.69 of 21 USD, no model run since 8 Nov.
 
 ## Lessons
 
-- Keep a watcher of your own on every issue you hold a table for; compare the newest comment, not a count.
-- Before a head, write fresh twins of every class the table rounds added, not only the issue's own classes.
+- Watch every issue you hold a table for; compare the newest comment, not a count.
+- Before a head, write fresh twins of every class the table rounds added.
 - A pointer phrase scopes over its own dependent clauses: a clause cut must not separate a clause from its time,
   condition or relative clauses.
-- Compute each lift row's plain twin on main before writing its expected verdict.
+- Compute each lift row's plain twin on main before its expected verdict.
 - Where two ruled classes meet on one shape that only a word list could separate, rule on the safe side and
   table the collision row as disclosed.
 - Check row ranges against the table before an OK; stamp every header from date -u at posting.
