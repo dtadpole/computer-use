@@ -852,6 +852,10 @@ const ASK_1010 = [
   ['A418', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive found in your backup set."],
   ['A419', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk kept in the storage room tonight."],
   ['A420', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive found in the attic last night."],
+  // CU-1010 r9a call (2): in S1 position a present -s word after an adjective-shaped word is the source's plural head, as in A343
+  // ('the external drives'); 'the old archive stalls' reads both ways (a compound plural head, or the noun phrase's own predicate),
+  // so it stays on the asking side beside A343 (disclosed).
+  ['A421', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the old archive stalls every week.'],
 ]
 
 const FREE_1010 = [
@@ -1022,7 +1026,7 @@ const FREE_1010 = [
   ['F264', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive left on your desk stopped.'],
   ['F265', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque trouvé dans le grenier plante chaque nuit."],
   // r9a, main's reading kept (free on main and after): an -s word after an adjective-shaped word in a participle's own complement
-  // ends the noun phrase as present -s does (I4; tabled as I3 by the lead, but I3 is taken by the fr 'du vieux disque' row).
+  // ends the noun phrase as present -s does (I4).
   ['I4', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive kept in the plastic boxes every night.'],
 ]
 
