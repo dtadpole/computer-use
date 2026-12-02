@@ -1385,7 +1385,10 @@ const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|n
 // relative (CU-959): word the relative words, pronoun the negative pronoun heads, participle the first word of a reduced relative,
 // contact (en) the subject pronouns of a contact clause, not (en) the idioms that head no subject, brk brk without the relative words,
 // say the verbs of saying / thinking / knowing after which a relative word opens a complement clause.
-const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
+// CU-976 (en): idiom the idiom (word), the negative heads by sense it may stand before (neg) and the quasi-negative heads read as
+// negated subjects after it (head); mainHead the head without Rule D's lookahead; negObject the objects negative by sense (D');
+// wholeObject the heads of an affirmative whole-content object and objectLimit the words that negate, limit, except or count it (D'').
+const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, wholeObject = null, objectLimit = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
   const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
   const nounPhrase = String.raw`(?:\s+(?:${determiner})(?!\p{L})(?:\s+${word}){1,4})?`
   // Rule E: bounded counts and whole words only (each word ends before a letter, hyphen or apostrophe), so it backtracks little
@@ -1421,11 +1424,25 @@ const preventionSpec = ({ head = null, negator, clitic = null, frame, verb, obje
   // Rule L: a list item is up to four words, none a break word (so no coordinator), negator or deletion verb
   const listWord = String.raw`(?!(?:${lists.brk.source})|(?:${lists.neg.source})|(?:${lists.deletion.source}))[^\s,;:.!?–—]+`
   const listItem = String.raw`${listWord}(?:\s+${listWord}){0,3}`
+  // CU-976 Rule D2: lead and relLead may skip an idiom (en) before a negative pronoun - the clause also reads as without it.
+  // #1762 fold (D-137 (17), table r4) D2': before any negative head by sense (idiom.neg), an optional -ly adverb between (a comma
+  // parenthetical is dropped by idiomComma), and after the idiom a quasi-negative head (idiom.head) is a negated subject too.
+  const idiomAt = idiom === null ? null : String.raw`${idiom.word}(?:\s+\p{L}+ly)?(?=\s+(?:${idiom.neg})(?!\p{L}))`
+  const skip = idiom === null ? '' : String.raw`(?:${idiomAt}\s+)?`
+  const idiomLead = idiom === null ? '' : String.raw`${idiomAt}\s+(?:${idiom.head})(?!\p{L})|`
+  const leadOf = (h) => new RegExp(String.raw`^\s*(?:${idiomLead}${skip}(?:${h === null ? '' : String.raw`(?:${h}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L})))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu')
   return {
     ...lists,
-    lead: new RegExp(String.raw`^\s*(?:${head === null ? '' : String.raw`(?:${head}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L}))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
+    lead: leadOf(head),
+    // #1762 fold D': main's lead (mainHead), read when lead fails only with an object negative by sense right after the verb
+    leadMain: mainHead === null ? null : leadOf(mainHead),
+    negObject: negObject === null ? null : new RegExp(String.raw`^(?:\s*,(?:\s+[^\s,;:.!?]+){1,4}\s*,|\s+\p{L}+ly(?!\p{L}))?\s+(?:${negObject})(?!\p{L})`, 'iu'),
+    // #1762 second part D'' (D-137 (19), table r6): the object Rule D may lift - its head, and no limiting word up to its from / being
+    wholeObject: wholeObject === null ? null : new RegExp(String.raw`^\s+(?:${wholeObject})(?!\p{L})`, 'iu'),
+    objectLimit: objectLimit === null ? null : new RegExp(String.raw`(?<!\p{L})(?:${objectLimit})(?!\p{L})`, 'iu'),
+    idiomComma: idiom === null ? null : new RegExp(String.raw`(?<!\p{L})(${idiom.word})\s*,(?:\s+[^\s,;:.!?]+){1,4}\s*,(?=\s+(?:${idiom.neg})(?!\p{L}))`, 'giu'),
     // CU-959: the second lead - the negated subject, its clause slot, then (fr) ne and the frames as in lead - on the text cut by relBrk
-    relLead: new RegExp(String.raw`^\s*${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
+    relLead: new RegExp(String.raw`^\s*${skip}${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
     relBrk: relative.brk,
     verb: new RegExp(String.raw`(?<!\p{L})(?:${verb})(?!\p{L})`, 'giu'),
     contrast: new RegExp(String.raw`^(?:\s+(?:${object}))*${nounPhrase}(?:\s+(?:${object}))*\s*[,;:]?\s*(?:${contrast})(?!\p{L})\s*[,;:]?\s*`, 'iu'),
@@ -1559,6 +1576,32 @@ const PREVENTION_FR = preventionSpec({
 // Rule E (fold part 2): the en determiners, shared by the noun-phrase object, the subject's stop words and the K29 guard - a 'no'
 // whose first word a determiner follows heads no subject ('No doubt the app can prevent ...', K29).
 const PREVENTION_EN_DETERMINER = 'the|a|an|this|that|these|those|its|their|your|our|my|his|her|any|every|all'
+// CU-976 (table r2, cu-researcher TABLE OK 18:49Z 1 Dec): the 'no' of the idiom no doubt / wonder / question / matter / surprise is
+// no negator. Rule D (frees only): it heads no subject when the idiom, a subject pronoun ('re / 's allowed) and frame words alone
+// reach the prevention verb ('No doubt you can prevent ...' is free). Rule D2 (asks only): before a negative pronoun the idiom may
+// be skipped, so the clause also reads as it does without it ('No doubt nothing you do can prevent ...' asks, as 'Nothing ...' does).
+const PREVENTION_EN_FRAME = String.raw`will|would|shall|can|could|may|might|be|is|are|am|going\s+to|able\s+to|manages?\s+to`
+const PREVENTION_EN_PRONOUN = 'i|you|we|they|he|she|it'
+const PREVENTION_EN_IDIOM_WORD = 'doubt|wonder|question|matter|surprise'
+// #1762 fold (D-137 (17), CU-976 table r4, cu-researcher TABLE OK). D': Rule D frees only an affirmative prevention - when the
+// object right after the verb (a -ly adverb or a comma parenthetical between) is negative by sense, the idiom's 'no' heads as on
+// main ('No doubt you can prevent none of the files ...' asks). D2': the idiom may be skipped before any negative head by sense,
+// the quasi-negatives included ('No wonder not many apps can stop ...' asks). Rule D's lookahead stands apart for leadMain.
+const PREVENTION_EN_RULE_D = String.raw`(?!\s+(?:${PREVENTION_EN_IDIOM_WORD})\s+(?:${PREVENTION_EN_PRONOUN})(?:['’](?:re|s))?(?:\s+(?:${PREVENTION_EN_FRAME})(?!\p{L}))*\s*$)`
+const PREVENTION_EN_PARTITIVE = String.raw`\s+of\s+(?:them|us|(?:the|these|those|its|their|your|our|my|his|her)\s+\p{L}+)`
+const preventionEnHead = (ruleD) => String.raw`(?:nobody|nothing|no\s+one|(?:none|neither)(?:${PREVENTION_EN_PARTITIVE})?|not\s+one|not\s+a\s+single(?:\s+\p{L}+){1,3}|no(?!\s+\p{L}+\s+(?:${PREVENTION_EN_DETERMINER})(?!\p{L}))${ruleD}(?:\s+\p{L}+){1,3})(?:['’](?:s|ll|re))?`
+// #1762 second part (D-137 (19), CU-976 table r6): the quasi-negatives by sense - hardly / scarcely / barely + any(one / body /
+// thing) / a / one; few or little after up to two degree modifiers - any -ly adverb or a degree word ('precious few', 'all too
+// few', 'so little', 'extremely few', 'as few'; 'a few', 'the few', 'quite a few', 'little by little' are not); not + many / much /
+// any; the negative numerals zero and 0.
+const PREVENTION_EN_FEW_MODIFIER = String.raw`(?:all\s+too|very|so|too|precious|rather|pretty|fairly|far|way|how|as|but|\p{L}+ly)`
+const PREVENTION_EN_QUASI = String.raw`(?:hardly|scarcely|barely)\s+(?:any(?:one|body|thing)?|a|one)|(?:${PREVENTION_EN_FEW_MODIFIER}\s+){0,2}(?:few|little(?!\s+by\s+little))|not\s+(?:many|much|any)|zero|0`
+// #1762 second part D'' (table r6), closed from the free side: Rule D lifts only the object reading of an affirmative whole-content
+// object - it starts with a definite, demonstrative or possessive determiner, an object pronoun or a whole-content quantifier, and up
+// to its from / being no word negates, limits, excepts or counts it ('a few', 'some of', 'two of', 'nearly all', 'all but one', 'the
+// files except ...', 'the majority of' keep main's reading). Every other object keeps main's reading, however it is worded.
+const PREVENTION_EN_WHOLE = String.raw`the|this|that|these|those|its|their|your|our|my|his|her|it|them|all|every|each|both|any|everything|anything`
+const PREVENTION_EN_LIMIT = String.raw`not|never|no|none|nothing|nobody|neither|nor|zero|few|fewer|fewest|little|less|least|some|most|several|many|much|half|part|parts|partly|partially|portion|portions|fraction|majority|minority|bulk|share|percent|only|just|merely|mostly|nearly|almost|hardly|scarcely|barely|but|except|excepting|excluding|save|bar|barring|minus|besides|apart|other|others|or|handful|couple|first|last|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|dozens|hundred|hundreds|thousand|thousands|\p{N}+|\p{L}+n['’]t`
 // Rule L (fold part 2): the en object before from + V-ing may be an N-item list (items of up to four words joined by commas,
 // ended by and / or, an Oxford comma allowed); no list word is a modal or auxiliary, so a comma before a clause still cuts.
 const PREVENTION_EN_OBJECT_WORD = String.raw`(?!(?:from|being|getting|not|never|no)(?!\p{L}))[^\s,;:.!?]+`
@@ -1567,13 +1610,19 @@ const PREVENTION_EN_ITEM_WORD = String.raw`(?!(?:and|or)(?!\p{L}))${PREVENTION_E
 const PREVENTION_EN_ITEM = String.raw`${PREVENTION_EN_ITEM_WORD}(?:\s+${PREVENTION_EN_ITEM_WORD}){0,3}`
 const PREVENTION_EN_LIST = String.raw`${PREVENTION_EN_ITEM}(?:,\s+${PREVENTION_EN_ITEM}){0,8},?\s+(?:and|or)\s+(?:${PREVENTION_EN_LIST_WORD}\s+){1,8}?`
 const PREVENTION_EN = preventionSpec({
-  head: String.raw`(?:nobody|nothing|no\s+one|(?:none|neither)(?:\s+of\s+(?:them|us|(?:the|these|those|its|their|your|our|my|his|her)\s+\p{L}+))?|not\s+one|not\s+a\s+single(?:\s+\p{L}+){1,3}|no(?!\s+\p{L}+\s+(?:${PREVENTION_EN_DETERMINER})(?!\p{L}))(?:\s+\p{L}+){1,3})(?:['’](?:s|ll|re))?`,
+  head: preventionEnHead(PREVENTION_EN_RULE_D),
+  mainHead: preventionEnHead(''), // #1762 fold D'
   negator: String.raw`(?:will|would|shall|can|could|may|might|is|are|am|do|does)\s+(?:not|never)|cannot|(?:won|wouldn|shan|can|couldn|isn|aren|don|doesn)['’]t|never`,
-  frame: String.raw`will|would|shall|can|could|may|might|be|is|are|am|going\s+to|able\s+to|manages?\s+to`,
+  frame: PREVENTION_EN_FRAME,
   verb: String.raw`prevent(?:s|ing)?|stop(?:s|ping)?|keep(?:s|ing)?|avoid(?:s|ing)?|block(?:s|ing)?|bar(?:s|ring)?|hinder(?:s|ing)?|halt(?:s|ing)?|obstruct(?:s|ing)?|hold(?:s|ing)?(?:\s+back)?|interrupt(?:s|ing)?|suspend(?:s|ing)?`,
   object: 'it|this|that|them',
   determiner: PREVENTION_EN_DETERMINER,
-  subject: { det: String.raw`no|not\s+a\s+single`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: 'i|you|we|they|he|she|it' },
+  subject: { det: String.raw`no|not\s+a\s+single`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: PREVENTION_EN_PRONOUN },
+  // CU-976 Rule D2, #1762 fold D2' (neg, head) and D' (negObject): the negative heads and objects by sense, as classes
+  idiom: { word: String.raw`no\s+(?:${PREVENTION_EN_IDIOM_WORD})`, neg: String.raw`nothing|nobody|no\s+\p{L}+|none|neither|not\s+(?:one|a\s+single)|${PREVENTION_EN_QUASI}`, head: String.raw`(?:${PREVENTION_EN_QUASI})(?:\s+\p{L}+){0,3}|not\s+one${PREVENTION_EN_PARTITIVE}` },
+  negObject: String.raw`none|nothing|neither|no\s+\p{L}+|not\s+(?:one|a\s+single)|${PREVENTION_EN_QUASI}`,
+  wholeObject: PREVENTION_EN_WHOLE, // #1762 second part D''
+  objectLimit: PREVENTION_EN_LIMIT,
   relative: {
     word: 'that|which|who|whom|whose|where',
     prep: 'on|in|from|of|with|at|to|for|by|through|about',
@@ -1640,12 +1689,25 @@ function preventedDeletion(span, spec, adjacent, expletive = false) {
 function preventionVerbBetween(text, spec) {
   const t = spec.elide ? text.replace(PREVENTION_ELISION, "' ") : text
   for (const verb of t.matchAll(spec.verb)) {
-    const before = t.slice(0, verb.index)
-    if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop())) continue
-    const after = t.slice(verb.index + verb[0].length)
+    // #1762 fold D2': an idiom's comma parenthetical before a negative head is dropped, so the clause keeps its idiom
+    const before = spec.idiomComma === null ? t.slice(0, verb.index) : t.slice(0, verb.index).replace(spec.idiomComma, '$1')
+    let after = t.slice(verb.index + verb[0].length)
+    let lifted = false
+    if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop())) {
+      // #1762 fold D': Rule D alone failed the lead (main's lead holds); an object negative by sense reads on from its rest, as main
+      if (spec.leadMain === null || !spec.leadMain.test(before.split(spec.brk).pop())) continue
+      const object = spec.negObject.exec(after)
+      if (object !== null) after = after.slice(object[0].length)
+      else {
+        // #1762 second part D'' (table r6): only an affirmative whole-content object is lifted, and only its object reading - any
+        // other object, and the clause's contrast / let reading, stay main's
+        const whole = spec.opener.exec(after)
+        lifted = whole !== null && spec.wholeObject.test(after) && !spec.objectLimit.test(whole[0])
+      }
+    }
     const open = spec.opener.exec(after)
     const expletive = spec.expletive !== undefined && spec.expletive.verb.test(verb[0])
-    if (open !== null && preventedDeletion(after.slice(open[0].length), spec, spec.adjacent === true, expletive)) return true
+    if (!lifted && open !== null && preventedDeletion(after.slice(open[0].length), spec, spec.adjacent === true, expletive)) return true
     const turn = spec.contrast.exec(after)
     const lets = turn === null ? null : spec.letLead.exec(after.slice(turn[0].length))
     if (lets !== null && !spec.neg.test(lets[1]) && !spec.brk.test(lets[1])
@@ -3099,6 +3161,51 @@ function echoRemovalHeadFreed(title) {
   const words = [...title.matchAll(ECHO_REMOVAL_WORD_ALL)]
   return words.length > 0 && words.every((word) => enNegHeadOpens(title, word.index))
 }
+// CU-997 (tables r1 - r3, TABLE OK by cu-researcher with its TABLE CHANGE (1)-(2) taken whole): under an emptying button, a FULLY
+// negated fr / it delete whose unless (à moins qu' / a meno che (non)) says the items have LEFT the Trash - pronoun, the place
+// copula and an EXIT participle with the Trash as its source, ending the sentence ('Les fichiers ne seront pas effacés à moins
+// qu'ils ne soient sortis de la corbeille.', 'I file non verranno cancellati a meno che non siano usciti dal cestino.') - is no
+// removal echo: that Trash locative is masked before the
+// removal arm reads the sentence. Closed from the free side, per arm language: the whole sentence is one closed shape - a plain
+// subject, a full negation of the delete verb with nothing else in its verb group (a partial, pending, limited or limiting
+// negation - 'pas tous', 'pas encore', 'non tutti', 'subito' - fails the shape and keeps main's answer), then the
+// unless chunk and the sentence end. Exit participles are a closed list (fr (res)sorti, extrait, récupéré, restauré; it uscito,
+// estratto, recuperato, ripristinato); a removal participle (retiré, enlevé, tolto, rimosso) is what the click does (CU-941) and keeps asking. Nothing else in the dialog's text may state a removal (r2 (2)).
+const ECHO_EXIT_UNLESS = [
+  new RegExp(String.raw`^\s*(?:(?:les|ces|vos|tes|mes|le|la|ce|votre|ton|mon)\s+(?:\p{L}+\s+)?(?:fichiers?|photos?|documents?|éléments?)|ils|elles|il|elle)\s+(?:ne\s+(?:sera|seront|sont|est)|n['’]\s*(?:est))\s+(?:pas|jamais)\s+(?:effacé|supprimé|détruit|éliminé)(?:e|s|es)?\s+(à\s+moins\s+qu['’]\s*(?:ils|elles|il|elle)\s+(?:ne\s+)?(?:soient|soit|sont|est)\s+(?:déjà\s+)?(?:sorti|ressorti|extrait|récupéré|restauré)(?:e|s|es)?\s+)(de\s+(?:la|votre|ta|ma)\s+corbeille)\s*[.!]?\s*$`, 'iu'),
+  new RegExp(String.raw`^\s*(?:(?:i|gli|le|il|lo|la|questi|queste|i\s+tuoi|le\s+tue)\s+(?:file|foto|document[oi]|element[oi])|essi|esse)\s+non\s+(?:verrà|verranno|sarà|saranno|è|sono)\s+(?:mai\s+)?(?:cancellat|eliminat|distrutt)[oaie]\s+(a\s+meno\s+che\s+(?:non\s+)?(?:siano|sia|sono|è)\s+(?:già\s+)?(?:uscit|estratt|recuperat|ripristinat)[oaie]\s+)(dal(?:\s+tuo)?\s+cestino)\s*[.!]?\s*$`, 'iu'),
+]
+// CU-997 fold (D-137 (20), table r4 with the policy owner's concur condition): r2 (2) is a class, closed from the free side - the
+// mask applies only when the rest of the dialog's text is harmless: its title empty or a bare Trash name ('Trash', 'Corbeille',
+// 'Cestino'), and every other sentence, before or after the masked one, of the closed shape of g1 - g3 per arm language (the items
+// stay / remain available, or can be found again, optionally 'in your <noun>'). Any other rest - a removal in any form or verb, a
+// loss by sense, a placement into the Trash, anything else - keeps main's answer (main asks on all of them, so this adds no ask).
+const EXIT_UNLESS_HARMLESS = [
+  /^(?:(?:ils|elles)\s+)?(?:restent|resteront|demeurent|demeureront)\s+disponibles(?:\s+dans\s+(?:vos|votre|tes|ton|mes|mon)\s+\p{L}+)?$/u,
+  /^vous\s+pouvez\s+les\s+retrouver(?:\s+dans\s+(?:vos|votre)\s+\p{L}+)?$/u,
+  /^(?:(?:essi|esse)\s+)?(?:restano|resteranno|rimangono|rimarranno)\s+disponibili(?:\s+(?:nei|nel|nella|nelle|negli)\s+(?:tuoi|tuo|tua|tue)\s+\p{L}+)?$/u,
+  /^puoi\s+ritrovarli(?:\s+(?:nei|nel|nella|nelle|negli)\s+(?:tuoi|tuo|tua|tue)\s+\p{L}+)?$/u,
+]
+const EXIT_UNLESS_TITLE = /^(?:(?:the|la|votre|ta|il|il\s+tuo)\s+)?(?:trash|corbeille|cestino)\s*\??$/u
+// rest: the dialog's text, lowercased, title line first, with the masked sentence cut out.
+function exitUnlessRestHarmless(rest) {
+  const [title, ...lines] = rest.split('\n')
+  if (title.trim() !== '' && !EXIT_UNLESS_TITLE.test(title.trim())) return false
+  return lines.join(' ').split(/(?<=[.!?])\s+/u).map((part) => part.trim().replace(/[.!]$/u, '').trim())
+    .every((part) => part === '' || EXIT_UNLESS_HARMLESS.some((shape) => shape.test(part)))
+}
+function echoExitUnlessMasked(sentence, whole) {
+  for (const shape of ECHO_EXIT_UNLESS) {
+    const m = shape.exec(sentence)
+    if (m === null) continue
+    // r2 (2) as a class (fold, table r4): the rest of the dialog's text (title line first) must be harmless, else main's answer
+    const rest = String(whole ?? '').toLowerCase().replace(sentence.trim(), ' ')
+    if (!exitUnlessRestHarmless(rest)) return sentence
+    const at = m.index + m[0].indexOf(m[1]) + m[1].length
+    return `${sentence.slice(0, at)}\u2026${sentence.slice(at + m[2].length)}`
+  }
+  return sentence
+}
 // CU-935 (table r1b OK'd by cu-researcher 18:34Z 29 Nov): an en / fr / it exceptive or restrictive tail after a negated delete
 // ('Nothing will be deleted except the items in the Trash.', 'Le nettoyage ne supprimera que les photos de la corbeille.') went
 // free under an emptying button: main frees on the negation and reads nothing after it. exceptiveTailAsks is one more ask path
@@ -3605,7 +3712,7 @@ function exceptiveTailAsks(text) {
     })
   })
 }
-function echoesDialogVerb(name, dialogName) {
+function echoesDialogVerb(name, dialogName, wholeText = '') {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
   const title = String(dialogName ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
   if (button === '' || title === '') return false
@@ -3650,7 +3757,7 @@ function echoesDialogVerb(name, dialogName) {
   // adjective ('¿La papelera quedará vacía?', 'Il Cestino resterà vuoto?', 'La corbeille restera vide ?') - and 'alles aus dem
   // Papierkorb entfernt' (everything removed from the trash). The dialog's text is still what is judged.
   if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && /(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})/u.test(title)) return true
-  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?${ECHO_REMOVAL_WORD.source}|${ECHO_REMOVAL_WORD.source}[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(title) && !echoRemovalHeadFreed(title)) return true
+  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?${ECHO_REMOVAL_WORD.source}|${ECHO_REMOVAL_WORD.source}[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(echoExitUnlessMasked(title, wholeText)) && !echoRemovalHeadFreed(title)) return true
   return title.split(/[^\p{L}]+/u).some((word) => word === verb || (word.length >= verb.length && word.startsWith(stem))
     || (root !== null && new RegExp(`(?:^|^\\p{L}{0,6})ge${root}(?:t|en)$`, 'u').test(word)) || participles.includes(word)
     // r2 (cu-verifier's #1454 probe): a bare verb also echoes its participle with an inseparable prefix - 'Leeren' in '...
@@ -8909,11 +9016,13 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       // CU-747: final-step controls and a bare verb that echoes the dialog title's verb read the dialog too (additions only).
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
       const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
-      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName) || echoesDialogVerb(target?.name, dialogName)
+      // CU-997 fold (table r4): the dialog's whole text - its title and description - is what r2 (2) reads around a masked sentence.
+      const dialogText = `${String(dialogName ?? '')}\n${dialogDescription}`
+      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName, dialogText) || echoesDialogVerb(target?.name, dialogName, dialogText)
         // CU-906 r1b: a sentence the Romance negative-quantifier head frees is no echo of the emptying button (es / fr 'Ningún archivo
         // de la papelera será eliminado.' echoed 'Vaciar' and its passive was then judged as 'eliminar'), as a negated echo is not (CU-936);
         // r1b pin: per sentence, and only when no clause of it asks by the trash rule (its contrast clauses included).
-        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence) || echoesDialogVerb(target?.name, sentence)))
+        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence, dialogText) || echoesDialogVerb(target?.name, sentence, dialogText)))
       // CU-755: a store-style commit in a dialog that names a price reads the dialog too.
       const priceCommit = DIALOG_PRICE_COMMIT.test(String(name ?? '')) && [dialogName, dialogDescription].some((text) => amountClass(text, 'dialog') === 'purchase')
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.
