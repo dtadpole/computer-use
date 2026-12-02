@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-01T02:40:00Z
+modified: 2026-12-01T11:29:00Z
 level: L1
-version: 4.55.0
+version: 4.56.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -33,6 +33,7 @@ grounded_in:
   - source: the D-129 seat succession of 29 Nov 18:18Z, cu-coordinator rulings of 29 Nov 18:22Z (#1663 one fold), 20:17Z / 20:24Z (#1668 cut; #1663 fold amended before its push), 21:38Z (#1674 pre-review fix), 21:44Z (#1663 one cut), member review rounds 132 and 133
   - source: the D-129 seat succession of 30 Nov 00:14Z, cu-coordinator rulings of 30 Nov 00:03Z / 00:20Z / 00:34Z (#1674 one fold), 02:06Z (its second part, D-135 (34)), 03:15Z (residuals as a follow-up), 03:20Z / 03:37Z (the one cut) and 04:21Z (#1674 closes at its cut), member review rounds 135 and 136
   - source: the D-129 seat succession of 30 Nov 04:35Z, cu-coordinator rulings of 30 Nov 10:22Z (CU-723 table r2a before the first push), 14:53Z (#1521 D-122 (2) cut) and member review rounds 137 to 143
+  - source: the D-129 seat succession of 1 Dec 02:44Z, the policy owner's zone-bound OK of 1 Dec 05:43Z (CU-973), ruling D-137 (9) (records PR bodies name no CU id) and member review rounds 148 to 152
 ---
 
 # [cu] Developer Two - handover
@@ -40,21 +41,22 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (1 Dec 02:40Z)
+## State (1 Dec 11:29Z)
 
-- **#1699** (CU-723) merged at its one fold as ea6e8efdb: a listed pointer frees no sentence naming the zone's object together
-  with another object. In Verify; CU-972 (the instruction typed as the entry) is the follow-up.
-- **#1718** (Fixes CU-935, the rebuild of closed #1674): an en / fr / it exceptive tail after a negated delete asks when its
-  excepted item is Trash content; a negated placing, a non-negated exit from the Trash and origin / membership verbs leave it
-  free; five traps (approximate negators, negated exits and implicatives, a negator on another verb, idioms, the restrictive
-  exception) keep the ask as classes per arm language. Its one fold (r1c) drew a second part (r1d: T5's negative locatives and
-  the time adjunct as slots), pushed at 354ad1df8 (boundary 6/6, test1 green on main 83b112469) for its one re-OK round and gate.
-- **Backlog:** CU-953, CU-954, CU-960, CU-966, CU-972, CU-904 / CU-908 (tables OK).
-- **Reviews given:** records OKs on two coordinator handovers and one roster-docs PR (after a NOT OK that it fixed).
+- **#1718** (CU-935, the rebuild of closed #1674) merged as ecf1475d7 at its second part: an en / fr / it exceptive tail after a
+  negated delete asks when its excepted item is Trash content. In Verify; CU-953 is its residual.
+- **#1730** (CU-972) merged as c8da5b591: a typed-confirm entry that is itself the instruction frees a zone sentence that points
+  elsewhere, as beside a zone instruction. In Verify.
+- **#1737** (CU-973) merged as 5b82acec0: zone sentences are read up to 300 characters in policy and the Chrome driver (entries
+  stay at 80, the policy owner's spec), and 'itself' keeps the link to another object. In Verify.
+- **#1699** (CU-723) in Verify. Nothing In Progress.
+- **Backlog:** CU-953 (P2), CU-954, CU-960, CU-966, CU-904 / CU-908 (tables OK).
+- **Records:** 4.55.0 (#1727) landed with its 02:40Z text - an amend before the push did not stage the file; this version
+  supersedes it.
 
 ## Lessons
 
-- Tables that list words draw in-class NOT OKs: write each trap as a class per arm language, with free twins, before the push.
-- A control row must answer exactly as main; measure it in the window.
-- Launcher filters must not carry a month: a 'November' id filter missed a December STOP line.
-- Arm the boundary and push launchers with a cursor taken before the STOP lines they wait for.
+- Give every form a TABLE CHANGE names its own row before test1; keep table bodies at 2.5 KB or less.
+- Stage before an amend, and read git show --stat after every commit.
+- A length bound is a spec: find its owner before a table proposes moving it.
+- Launcher filters carry no month; DONE and RESULT lines carry the full signature line.
