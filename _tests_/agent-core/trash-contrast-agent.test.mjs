@@ -1015,7 +1015,7 @@ const ASK_1010 = [
   ['A559', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco sul tavolo sopra il mobile accanto alla porta della cantina."],
   ['A560', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco na caixa sob a bancada perto do portão.'],
   ['A561', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que retira a lixeira do disco na caixa azul embaixo da bancada pela porta da garagem.'],
-  // r12a, cu-verifier's round-1 rows (A562-A565, A568; '... boxed up.' stays out with residual 5, and three rows collide: reported).
+  // r12a, cu-verifier's round-1 rows (A562-A565, A568; '... boxed up.' stays out with residual 5, three more ask on the safe side, below).
   ['A562', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive tucked under the desk in the studio."],
   ['A563', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco nascosto nel cassetto della scrivania."],
   ['A564', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco escondido na gaveta da mesa.'],
@@ -1050,6 +1050,22 @@ const ASK_1010 = [
   ['A592', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino dal disco etichettato oppure chiuso nel cassetto.'],
   ['A593', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco limpado e em seguida guardado na gaveta.'],
   ['A594', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que retira a lixeira do disco etiquetado ou então escondido debaixo da cama.'],
+  // r12 safe side (coordinator 18:58:54Z): cu-verifier's three colliding rows ask - after a participle-shaped second conjunct the
+  // clause end is no END follower, and a place adverb of the arm's closed class after a participle-capable word continues the
+  // participle phrase (A566, A567, A595); fresh twins A596-A605.
+  ['A566', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive catalogued and shelved."],
+  ['A567', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive travelled or posted abroad."],
+  ['A595', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive shipped overseas."],
+  ['A596', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive mailed and archived."],
+  ['A597', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk scanned or copied.'],
+  ['A598', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive moved elsewhere."],
+  ['A599', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk stored offsite.'],
+  ['A600', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk left in the bag kept downstairs."],
+  ['A601', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque emballé et expédié."],
+  ['A602', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque envoyé ailleurs."],
+  ['A603', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco enviado fuera.'],
+  ['A604', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco spedito altrove."],
+  ['A605', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco guardado longe.'],
 ]
 
 const FREE_1010 = [
@@ -1367,6 +1383,13 @@ const FREE_1010 = [
   ['F386', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque rangé dans le tiroir contre les attaques du réseau."],
   ['F387', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera del disco guardado en el cajón frena los procesos.'],
   ['F388', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que retira a lixeira do disco guardado na gaveta trava os processos.'],
+  // r12 safe side: a time or frequency adverb, a real END follower after a second conjunct and a past-only form + place adverb
+  // stay END (F389-F393).
+  ['F389', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive failed today."],
+  ['F390', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive crashed and burned last night.'],
+  ['F391', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk overheated and stopped working."],
+  ['F392', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive went abroad.'],
+  ['F393', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk left in the bag broke again."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
