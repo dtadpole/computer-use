@@ -1835,8 +1835,12 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // ', como siempre,') whose words hold no negator, negative adverb, contrast or relative word. The reading still ends on the
   // marker, gerund or removal infinitive the lookahead names, so a gap only ever leaves out words before them.
   const termStep = String.raw`\s+${quant === null ? '' : String.raw`(?:(?:${quant})(?!\p{L})\s+)?`}(?:${gapOf(catenative)})(?!\p{L})`
-  const parenStep = String.raw`\s+(?!(?:${[neg, negAdverb, contrast, relativeAll].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
-  const termParen = String.raw`\s*,(?:${parenStep}){1,6}\s*,`
+  const parenGuard = String.raw`(?!(?:${[neg, negAdverb, contrast, relativeAll].filter(Boolean).join('|')})(?!\p{L}))`
+  const parenStep = String.raw`\s+${parenGuard}[^\s,;:.!?…]+`
+  // An elided article or preposition (letters + apostrophe, ' or ’: d', l', jusqu', dell', nell', all', o') is one word with the
+  // word after it, so the elision split of the Romance arms ('d'une' -> 'd' une') does not double a word of the parenthetical;
+  // the word after it is screened like any other.
+  const termParen = String.raw`\s*,(?:\s+${parenGuard}(?:\p{L}+['’]\s*${parenGuard})?[^\s,;:.!?…]+){1,6}\s*,`
   const termGap = terminative === null ? null : String.raw`((?:${termParen}|${termStep})(?:${termParen}|(?:\s+(?:${coord})(?!\p{L}))?${termStep}){0,5})`
   // CU-1009 second part (the policy owner's concur on r8): an adverbial that makes the act doubtful - a word of the arm's closed doubt
   // class (en perhaps / maybe / possibly, fr peut-être, es quizás / quizá / tal vez / acaso, it forse, pt talvez / quiçá) - never

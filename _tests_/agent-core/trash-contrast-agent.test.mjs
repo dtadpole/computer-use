@@ -359,6 +359,7 @@ const FREE = [
 // infinitive) keeps it, after a cleft NP too; (1') a fronted clause may carry inner parentheticals before a full NP, a pronoun
 // subject or (es / it / pt) none, whose own predicate decides. A262-A284 ask (K25 asks on main), F129, F130, F150, F151 stay free.
 // The policy owner's concur on r8: a doubt adverbial (a closed class per arm) never joins the periphrasis gap - F152-F156 stay free.
+// An elided article or preposition in the periphrasis parenthetical is one word with the next - A285-A293 ask, F157-F165 stay free.
 const ASK_1009 = [
   // A113-A125: the finder's rows.
   ['A113', 'Empty', 'Trash', 'Nobody will block this, but the script I told you about yesterday deletes the files in the Trash.'],
@@ -566,6 +567,16 @@ const ASK_1009 = [
   ['A279', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas quando, enfim, cai a noite, ele apaga as fotos da lixeira.'],
   ['A280', 'Empty', 'Trash', 'Nobody will block it, but when, at last, night falls, the job erases the photos in the Trash.'],
   ['A284', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma quando, finalmente, scende la notte, cancella le foto nel cestino.'],
+  // A285-A293 (r8 (2')): an elided article or preposition (' or ’) inside the periphrasis parenthetical, in either slot; A288 asks on main - keep-ask.
+  ['A285', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, d'une façon ou d'une autre, par vider la corbeille."],
+  ['A286', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par, d'une façon ou d'une autre, vider la corbeille."],
+  ['A287', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, d’une manière ou d’une autre, par vider la corbeille."],
+  ['A288', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, jusqu'à la fin, par effacer les fichiers de la corbeille."],
+  ['A289', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà, nell'arco della notte, per svuotare il cestino."],
+  ['A290', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà per, nell'arco della notte, svuotare il cestino."],
+  ['A291', 'Esvaziar', 'Lixeira', "Não será você quem impede isso, mas sim o serviço que vai acabar, de um jeito ou d'outro, esvaziando a lixeira."],
+  ['A292', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, o'er and o'er, deleting the files in the Trash."],
+  ['A293', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, de un modo u otro, vaciando la papelera.'],
 ]
 
 const FREE_1009 = [
@@ -658,6 +669,16 @@ const FREE_1009 = [
   ['F154', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, quizás, vaciando la papelera.'],
   ['F155', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà, forse, per svuotare il cestino."],
   ['F156', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai acabar, talvez, esvaziando a lixeira.'],
+  // F157-F165 (r8 (2')): a non-removal verb after a periphrasis parenthetical holding an elided article or preposition.
+  ['F157', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, d'une façon ou d'une autre, par ouvrir la corbeille."],
+  ['F158', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par, d'une façon ou d'une autre, ouvrir la corbeille."],
+  ['F159', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, d’une manière ou d’une autre, par ouvrir la corbeille."],
+  ['F160', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, jusqu'à la fin, par ouvrir les fichiers de la corbeille."],
+  ['F161', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà, nell'arco della notte, per aprire il cestino."],
+  ['F162', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà per, nell'arco della notte, aprire il cestino."],
+  ['F163', 'Esvaziar', 'Lixeira', "Não será você quem impede isso, mas sim o serviço que vai acabar, de um jeito ou d'outro, abrindo a lixeira."],
+  ['F164', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, o'er and o'er, opening the files in the Trash."],
+  ['F165', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, de un modo u otro, abriendo la papelera.'],
 ]
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))
