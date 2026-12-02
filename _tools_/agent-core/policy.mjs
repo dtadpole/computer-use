@@ -2496,6 +2496,31 @@ const enParticipleOnly = (word) => {
 // r9a (4): a time word of the closed class EN_TAIL_TIME_WORD reads (compiled on first use: it is declared further down)
 let enTimeWordShape = null
 const enTimeWord = (word) => (enTimeWordShape ??= new RegExp(String.raw`^(?:${EN_TAIL_TIME_WORD})$`, 'iu')).test(word)
+// CU-1010 cut (D-137 (25), table r10a): in a post-modifier's own complement ('the disk left in the bag', the `complement` noun
+// phrase), a finite verb form that carries its own object, complement, infinitive, gerund or particle is the noun phrase's own
+// predicate and ends the source. A determiner-led object ('broke its connector'), 'to' + verb ('stopped to restart') and an
+// auxiliary ('has stopped responding', 'will need repairs') are no content words, so the form already closes the noun phrase's
+// words (r9). What stays inside them, after an adjective-shaped word ('bag', 'attic'), is read here: after a regular -ed form (not
+// the -eed nouns: 'feed', 'speed') or a past-only irregular (EN_PAST_ONLY), a gerund ('stopped working', 'started making noise'),
+// the object pronoun ('stopped it') or a particle of the arm's own class (EN_OWN_PARTICLE: 'powered down', 'gave up'); and a
+// past-only form - never a participle, so never a pre-modifier (r4) - with one word of its own closing the noun phrase's words
+// ('went offline', 'broke down'). Only with exactly one word - the complement's head - between the complement's determiner and
+// the past form: with two or more ('in the old bag stopped working') the shapes collide with a pre-modifier stack and HEAD's
+// reading stands (disclosed collision, D-136 (3)). Not in S1 head position ('from the old abandoned building' keeps the ask), not
+// after a genitive (r8 (1a)), not for an -s form (a plural noun takes an -ing participle: 'the plastic boxes holding the backups'), nor for a past
+// form that is a participle too (found / kept / set: r9a (3)) or a participle-only form; 'by' + agent and a preposition +
+// determiner complement are no such words and keep r9a's continuation (A414-A417).
+const EN_OWN_PARTICLE = 'up|on|in|out|down|off|over|back'
+// the en arm's determiner class (its `det`), read here on the complement's opener
+const EN_DET = String.raw`the|a|an|all|any|some|each|every|its|their|his|her|our|your|my|this|these|those|both|\d+`
+const EN_DET_WORD = new RegExp(String.raw`^(?:${EN_DET})$`, 'iu')
+const EN_OWN_GERUND = /^\p{L}{3,}ing$/u
+const EN_OWN_OBJECT = new RegExp(String.raw`^(?:me|you|him|her|it|us|them|${EN_OWN_PARTICLE})$`, 'iu')
+const enOwnComplement = (run, n) => {
+  const form = run[n].toLowerCase()
+  if ((!/^\p{L}{2,}(?<!e)ed$/u.test(form) && !EN_PAST_ONLY.test(form)) || EN_PARTICIPLE.test(form) || n + 1 >= run.length) return false
+  return EN_OWN_GERUND.test(run[n + 1]) || EN_OWN_OBJECT.test(run[n + 1]) || (EN_PAST_ONLY.test(form) && n === run.length - 2)
+}
 const enOwnVerb = (run, n, opener, plural, complement = false) => {
   const form = run[n].toLowerCase()
   // r9a (2) / (3): a participle-only form is no predicate; in a post-modifier's own complement a homograph of the past stays in
@@ -2505,6 +2530,10 @@ const enOwnVerb = (run, n, opener, plural, complement = false) => {
   if (!past && !/^\p{L}+(?<!s)s$/u.test(form)) return false
   if (EN_GENITIVE.test(run[n - 1]) && EN_ADJECTIVE_AFTER_GENITIVE.test(form)) return false
   if (!EN_ADJECTIVE_SHAPE.test(run[n - 1]) || (n === run.length - 1 && (past || complement))) return true
+  // CU-1010 cut (D-137 (25), r10a): in a post-modifier's own complement, a past form with its own gerund, object pronoun, particle
+  // or closing word after an adjective-shaped word that alone follows the complement's determiner ('in the bag stopped working',
+  // 'in the attic gave up')
+  if (complement && n === 1 && EN_DET_WORD.test(opener.at(-1) ?? '') && enOwnComplement(run, n)) return true
   // r9a (4): a past form before a closing time word ('... kept in the garden crashed yesterday.' - a pre-modifier has its noun
   // after it, 'in the old shared cabinet'), and any own-verb form after a frequency adverb of the closed hedge class following the
   // head ('from the disk often crashes.' - 'the very old disks' has no such adverb)
@@ -2624,10 +2653,10 @@ const CONTRAST_AGENT_ARMS = [
       not: 'can|could|may|might|must|shall|should|will|would|do|does|did|to|how|what|why|me|you|him|her|us|them|let|lets|help|helps|make|makes',
       // a wh-word, or a verb of saying or thinking whose clause needs no 'that' ('the guide that says the tool deletes ...')
       wh: String.raw`how|what|why|whether|(?:say|explain|claim|state|note|think|know|believe|report|mention|warn|confirm|tell|mean|suggest|ensure|assume|expect|guarantee|promise|predict|indicate|insist|argue|hope|fear|doubt|realize|realise|decide|announce|declare|admit|reveal)(?:s|es|ed|d)?|said|thought|knew|known|told|meant|implies|imply|implied|denies|deny|denied`,
-      particle: 'up|on|in|out|down|off|over|back',
+      particle: EN_OWN_PARTICLE,
     },
     headLast: true,
-    det: String.raw`the|a|an|all|any|some|each|every|its|their|his|her|our|your|my|this|these|those|both|\d+`,
+    det: EN_DET,
     // CU-1009 (e''): the quantifier determiners, which may fill the intensifier slot of a gap phrase ('all at once'); (d'') the zero relative
     quant: 'all|each|every|both',
     zeroRelative: true,

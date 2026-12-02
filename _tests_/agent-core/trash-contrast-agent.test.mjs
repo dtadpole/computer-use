@@ -856,6 +856,17 @@ const ASK_1010 = [
   // ('the external drives'); 'the old archive stalls' reads both ways (a compound plural head, or the noun phrase's own predicate),
   // so it stays on the asking side beside A343 (disclosed).
   ['A421', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the old archive stalls every week.'],
+  // CU-1010 r10, the cut (D-137 (25)): a participle source with its own complement and no predicate of the noun phrase after it
+  // (nothing, a time phrase, a during / for phrase) still asks (A424-A429).
+  ['A424', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk left in the bag."],
+  ['A425', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk left in the bag every night."],
+  ['A426', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive found in the attic during the move."],
+  ['A427', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk kept in your drawer for backups."],
+  ['A428', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque laissé dans le sac."],
+  ['A429', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco dejado en la bolsa.'],
+  // r10a: two or more words between the complement's determiner and the past form collide with a pre-modifier stack, so
+  // HEAD's reading stands (disclosed collision, D-136 (3)).
+  ['A432', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk left in the old bag stopped working.'],
 ]
 
 const FREE_1010 = [
@@ -1028,6 +1039,31 @@ const FREE_1010 = [
   // r9a, main's reading kept (free on main and after): an -s word after an adjective-shaped word in a participle's own complement
   // ends the noun phrase as present -s does (I4).
   ['I4', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive kept in the plastic boxes every night.'],
+  // CU-1010 r10, the cut (D-137 (25)): after a participle source with its own complement, a finite form carrying its own gerund,
+  // object or complement (past, present -s, future, perfect) is the noun phrase's own predicate and ends the source (F270-F280).
+  ['F270', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk left in the bag stopped working.'],
+  ['F271', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive found in the attic started making noise.'],
+  ['F272', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk kept in your drawer needs a new cable.'],
+  ['F273', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive hidden in the closet broke its connector.'],
+  ['F274', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk attached to your Mac kept failing every night.'],
+  ['F275', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk shown in the sidebar will need repairs.'],
+  ['F276', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive left on your desk has stopped responding.'],
+  ['F277', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque laissé dans le sac a cessé de fonctionner."],
+  ['F278', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco dejado en la bolsa dejó de funcionar.'],
+  ['F279', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco lasciato nella borsa ha smesso di funzionare."],
+  ['F280', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco deixado na bolsa parou de funcionar.'],
+  // r10a: the same cut with the finite form's own particle or one closing word (en, F281-F283) and the Romance finite forms
+  // without auxiliary (fr imperfect / passé simple, it passato remoto / pronominal imperfect: F284-F287, free at 31205446c already).
+  ['F281', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive found in the attic gave up.'],
+  ['F282', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive found in the attic broke down.'],
+  ['F283', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk left in the bag went offline.'],
+  ['F284', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque laissé dans le sac tombait en panne chaque nuit."],
+  ['F285', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque laissé dans le sac tomba en panne."],
+  ['F286', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco lasciato nella borsa smise di funzionare."],
+  ['F287', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco lasciato nella borsa si bloccava ogni notte."],
+  // r10a, main's reading kept (free on main and after): a participle with a particle and 'to' + a name ends the noun phrase at
+  // the participle, read as its own verb (I5).
+  ['I5', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk handed over to IT."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
