@@ -671,7 +671,10 @@ const FREE_1009 = [
 // owner's condition): en irregular pasts end the noun phrase (their participles with a complement are S3); fr reads shape first,
 // the storage location / kind class only for the ambiguous -e slot. Table r5 (the researcher's calls 1-3 on r4), fr: the -éer
 // family's -ée / -ées forms end the noun phrase (any other -ée form keeps the ask), -ent ends it only after a plural agent, and
-// the word after a pre-noun adjective standing before the head is the head noun.
+// the word after a pre-noun adjective standing before the head is the head noun. Table r6 (the researcher's call (a) on r5): a
+// manner, time or frequency adverbial phrase after the removal is no source and does not stop the removal - the same class by
+// structure, any length, in every arm; a screen place keeps main's answer, and so does an adverbial phrase headed or determined by
+// a negative word of the arm (the policy owner's condition, a class per arm).
 const ASK_1010 = [
   // A (free on main): the finder's rows (A301-A305), S1 (A306-A316), S2 (A317-A324; A322-A324 emptying), S3 (A325-A334).
   ['A301', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne."],
@@ -758,6 +761,32 @@ const ASK_1010 = [
   ['A352', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du petit disque."],
   ['A353', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de votre nouveau disque."],
   ['A354', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du gros disque."],
+  // r6 (call (a)): a manner, time or frequency adverbial phrase after the removal of the bare Trash noun - one class by structure
+  // (S1 / S2, any head naming no screen element, any length), free on main only because main's closed tail takes one-word
+  // phrases: the call's rows (A355-A362), the r5 OPEN shapes (A363-A368), one off-list member per arm (A369-A373); en 'in the same
+  // window' asks on main through the closed tail and keeps the ask (K47).
+  ['A355', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash in the same way.'],
+  ['A356', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash at the last minute.'],
+  ['A357', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de la même manière."],
+  ['A358', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille d'une autre manière."],
+  ['A359', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille à la dernière minute."],
+  ['A360', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille pour la première fois."],
+  ['A361', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille en même temps."],
+  ['A362', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de bonne heure."],
+  ['A363', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de la bonne manière."],
+  ['A364', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de la même sorte."],
+  ['A365', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille à la dernière seconde."],
+  ['A366', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du seul fait."],
+  ['A367', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de la même façon."],
+  ['A368', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du premier coup."],
+  ['A369', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash at the very last minute.'],
+  ['A370', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille à intervalles réguliers."],
+  ['A371', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera de la misma manera.'],
+  ['A372', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que retira a lixeira ao mesmo tempo.'],
+  ['A373', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino allo stesso modo.'],
+  ['K47', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash in the same window.'],
+  // r6 (the policy owner's condition): before its noun the es / pt / it indefinite is positive, so the adverbial keeps the ask.
+  ['A374', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera de alguna manera.'],
 ]
 
 const FREE_1010 = [
@@ -839,6 +868,24 @@ const FREE_1010 = [
   ['F193', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque supplée."],
   ['F194', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais les services qui retirent la corbeille du disque fonctionnent."],
   ['F195', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais ces outils qui suppriment la corbeille du disque plantent."],
+  // r6 (call (a)) guards, free on main and after: a negated adverbial (objectAsks frees any negator in the object's tail) and a
+  // screen place inside the phrase (guard (3) is read first).
+  ['F196', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash at no time.'],
+  ['F197', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille à aucun moment."],
+  ['F198', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille dans la même fenêtre."],
+  // r6 (the policy owner's condition on call (a)): the negated-adverbial guard is a class per arm - an adverbial phrase headed or
+  // determined by a negative word of the arm keeps main's answer (free): the condition's five twins (F199-F203), and one off-list
+  // member per arm of the negative words besides the negators (F204-F207: es / pt / it 'alguno' / 'algum' / 'alcuno' after the
+  // noun, en 'nowhere').
+  ['F199', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash in no way.'],
+  ['F200', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille en aucun cas."],
+  ['F201', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino in nessun modo.'],
+  ['F202', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera en ningún caso.'],
+  ['F203', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que retira a lixeira de modo nenhum.'],
+  ['F204', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera de modo alguno.'],
+  ['F205', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que retira a lixeira de forma alguma.'],
+  ['F206', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino in modo alcuno.'],
+  ['F207', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash in the same way nowhere else.'],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))

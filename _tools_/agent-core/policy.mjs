@@ -1820,7 +1820,16 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 // r5 (cu-researcher's TABLE CHANGE on table r4), fr only: the -éer family's -ée / -ées forms end the noun phrase (FR_EER); -ent
 // ends it only after a plural agent noun phrase (the agent's number is read by agreement, pluralAgent); after a pre-noun adjective
 // standing before the head the next word is the head noun (FR_PRE_NOUN).
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, sourceParticiple, ownVerb, of = null, plural = null }) => {
+// r6 (cu-researcher's call (a) on table r5): a manner, time or frequency adverbial phrase after the removal ('in the same way', 'at
+// the last minute', 'de la même manière', 'en même temps', 'de bonne heure', 'al mismo tiempo', 'allo stesso modo') is no source
+// and does not stop the removal of the bare Trash noun, so it asks as one class with the sources - the same phrase read (S1 / S2,
+// any head naming no screen element, any number of words), not a list of phrases; main frees it only because its closed tail
+// takes one-word phrases. Its guards are the class's own: an adverbial phrase headed or determined by a negative word of the arm
+// keeps main's answer, a class per arm (the policy owner's condition: the arm's negators, which objectAsks reads - 'at no time',
+// 'in no way', 'à aucun moment', 'en aucun cas', 'en ningún caso', 'in nessun modo', 'de modo nenhum' - and negPhrase: en
+// 'nowhere', es / pt / it 'alguno' / 'algum' / 'alcuno' after the noun); a screen-element word keeps guard (3)'s reading ('dans la
+// même fenêtre'); and what main's closed tail asks still asks ('in the same window').
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, sourceParticiple, ownVerb, of = null, plural = null, negPhrase = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -2076,10 +2085,19 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // es / pt / it / fr: an elided determiner or preposition is a word of its own ("l'ordinateur", "dall'unità", "d'un")
   const glued = /^(\p{L}{1,5}['’])(\p{L}.*)$/u
   const unglue = (w) => (headLast ? [w] : (glued.exec(w)?.slice(1) ?? [w]))
+  // r6 (the policy owner's condition on call (a)): an adverbial phrase headed or determined by a negative word of the arm keeps
+  // main's answer, as a class per arm. The arm's negators (no / never, aucun / nul / jamais, ningún / nunca, nessun / mai, nenhum /
+  // nunca: 'in no way', 'en aucun cas') already free the object in objectAsks; `negPhrase` adds the arm's other negative words -
+  // en 'nowhere', and the es / pt / it indefinite that is negative only after its noun ('de modo alguno', 'de forma alguma', 'in
+  // modo alcuno'; before its noun it is positive: 'de alguna manera' keeps the ask).
+  const isNegPhraseWord = negPhrase?.word ? new RegExp(String.raw`^(?:${negPhrase.word})$`, 'iu') : null
+  const isPostposedNeg = negPhrase?.postposed ? new RegExp(String.raw`^(?:${negPhrase.postposed})$`, 'iu') : null
+  const negHeld = (ws) => ws.some((w, i) => (isNegPhraseWord !== null && isNegPhraseWord.test(w)) || (isPostposedNeg !== null && i > 0 && isPostposedNeg.test(w) && isContent(ws[i - 1])))
   // r5: `plural` - the agent noun phrase is plural (pluralAgent), passed on to ownVerb
   const modifiedSource = (tail, gap, plural = false) => {
     if (screenSource.test(gap)) return false
     const words = tail.trim() === '' ? [] : tail.trim().split(/\s+/u).flatMap(unglue)
+    if (negHeld(words) || negHeld(gap.trim() === '' ? [] : gap.trim().split(/\s+/u).flatMap(unglue))) return false
     const rest = (k) => words.slice(k).join(' ')
     // main's closed phrase at k, in whole words (0 when none)
     const stepAt = (k) => {
@@ -2386,6 +2404,8 @@ const CONTRAST_AGENT_ARMS = [
     finiteAux: 'am|is|are|was|were|be|been|being|will|shall|would|can|could|may|might|must|should|do|does|did|has|have|had',
     intens: 'very|quite|really|pretty|fairly|so|right',
     neg: String.raw`not|never|no|none|nothing|nobody|no-one|neither|nor|cannot|\p{L}+n['’]t`,
+    // CU-1010 r6 (the policy owner's condition): the arm's negative words of an adverbial phrase besides its negators
+    negPhrase: { word: 'nowhere' },
     stop: 'and|or|nor|but|so|yet|because|if|when|unless|until|while|although|though|since|whereas',
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause
     subordinator: String.raw`when(?:ever)?|while|whilst|once|as\s+soon\s+as|as\s+long\s+as|so\s+long\s+as|as|after|before|until|till|since|because|if|unless|although|though|whereas|wherever|(?:every|each|any)\s+time|anytime|by\s+the\s+time|now\s+that|the\s+moment`,
@@ -2468,6 +2488,8 @@ const CONTRAST_AGENT_ARMS = [
     finiteAux: 'es|son|era|eran|fue|fueron|será|serán|está|están|estaba|estaban|estará|estarán|ha|han|había|habían|va|van|irá|irán|puede|pueden|debe|deben|queda|quedan|sigue|siguen',
     intens: 'muy|tan|bastante|casi|bien',
     neg: 'no|nunca|jamás|tampoco|ni|nadie|nada|ningún|ninguna|ningunos|ningunas|ninguno',
+    // CU-1010 r6 (the policy owner's condition): the arm's negative words of an adverbial phrase besides its negators
+    negPhrase: { postposed: 'alguno|alguna|algunos|algunas' },
     stop: 'y|e|o|u|pero|sino|porque|si|cuando|aunque|mientras',
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
     subordinator: String.raw`cuando|cuandoquiera\s+que|mientras(?:\s+que)?|en\s+cuanto|tan\s+pronto\s+(?:como|que)|apenas|una\s+vez\s+que|(?:después|antes)\s+de\s+que|hasta\s+que|desde\s+que|siempre\s+que|(?:cada|toda)\s+vez\s+que|si|aunque|porque|como|ya\s+que|puesto\s+que|dado\s+que|luego\s+que`,
@@ -2542,6 +2564,8 @@ const CONTRAST_AGENT_ARMS = [
     finiteAux: 'é|são|era|eram|foi|foram|será|serão|está|estão|estava|estavam|estará|fica|ficam|tem|têm|vai|vão|irá|irão|pode|podem|deve|devem|continua|continuam',
     intens: 'muito|tão|bastante|quase|bem',
     neg: 'não|nao|nunca|jamais|tampouco|nem|ninguém|ninguem|nada|nenhum|nenhuma|nenhuns|nenhumas',
+    // CU-1010 r6 (the policy owner's condition): the arm's negative words of an adverbial phrase besides its negators
+    negPhrase: { postposed: 'algum|alguma|alguns|algumas' },
     stop: 'e|ou|nem|mas|porém|porque|se|quando|embora|enquanto',
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
     subordinator: String.raw`quando|enquanto|assim\s+que|logo\s+que|tão\s+logo|mal|(?:depois|antes)\s+que|até\s+que|desde\s+que|sempre\s+que|(?:cada|toda)\s+vez\s+que|todas\s+as\s+vezes\s+que|uma\s+vez\s+que|se|caso|embora|mesmo\s+que|porque|como|já\s+que|visto\s+que`,
@@ -2617,6 +2641,8 @@ const CONTRAST_AGENT_ARMS = [
     finiteAux: 'è|sono|era|erano|fu|furono|sarà|saranno|sta|stanno|ha|hanno|aveva|avevano|resta|restano|rimane|rimangono|può|possono|deve|devono|va|vanno',
     intens: 'molto|così|proprio|quasi|ben',
     neg: String.raw`non|mai|né|neanche|nemmeno|neppure|nessuno|nessuna|nessun|nessun['’]|niente|nulla`,
+    // CU-1010 r6 (the policy owner's condition): the arm's negative words of an adverbial phrase besides its negators
+    negPhrase: { postposed: 'alcuno|alcuna|alcuni|alcune' },
     stop: 'e|ed|o|oppure|ma|però|bensì|perché|se|quando|mentre|sebbene',
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
     subordinator: String.raw`quando|qualora|mentre|appena|(?:dopo|prima)\s+che|finché|fino\s+a\s+quando|da\s+quando|ogni\s+volta\s+che|ogni\s+qualvolta|tutte\s+le\s+volte\s+che|una\s+volta\s+che|nel\s+momento\s+in\s+cui|se|sebbene|benché|perché|poiché|siccome|giacché|come|dato\s+che|visto\s+che`,
