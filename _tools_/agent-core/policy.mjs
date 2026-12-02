@@ -1736,7 +1736,7 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 //   adverb, coordinator, subordinator, relative, determiner, preposition, auxiliary, modal, clitic; inside a periphrasis no
 //   catenative infinitive or gerund either), so adverbs off every list keep the ask. The r1f / r1g forms are kept as they were
 //   and the structural ones are OR-ed after them, so these rules only add asks, besides guard (3)'s screen places.
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null }) => {
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1760,6 +1760,18 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // CU-1009 r3 (the policy owner's Q6, split by the auxiliary): a completive auxiliary (es / pt terminar de, fr finir / terminer de,
   // it finire / terminare di, en finish + gerund) in a non-past form, and es / pt 'acabar de' only in a future or in the infinitive
   // slot of a periphrasis ('terminará de', 'va a acabar de'); present 'acaba de' / 'vient de' (the recent past) is no form here.
+  // CU-1009 fold (table r7 (2), D-119): an adverb or adverbial (a periphrasis gap: a closed phrase or a structural gap word, no
+  // negator) inside the terminative periphrasis - between the auxiliary (any person, or its infinitive) and its preposition or
+  // gerund, or between the preposition and the infinitive ('finira bien par vider', 'will end up quietly deleting', 'acabará
+  // seguramente vaciando', 'finirà sicuramente per svuotare', 'vai acabar logo esvaziando') - does not break it: the text is also
+  // read with that gap left out (squeeze, an added reading in contrastAgentAsks), so every form that reads the act, a relative
+  // after a cleft NP included, reads it. A text reading, not a longer act, keeps the compiled forms small.
+  const termAux = terminative === null ? null : [terminative.aux, terminative.infinitive, persons === null ? null : persons.terminative].filter(Boolean).join('|')
+  const termGap = terminative === null ? null : String.raw`((?:\s+(?:${gapOf(catenative)})(?!\p{L})){1,4})`
+  const squeezes = terminative === null ? [] : [
+    new RegExp(String.raw`(?<!\p{L})((?:${termAux})(?!\p{L}))${termGap}(?=\s+(?:${[terminative.prep, gerund].filter(Boolean).join('|')})(?!\p{L}))`, 'giu'),
+    terminative.prep === null ? null : new RegExp(String.raw`(?<!\p{L})((?:${termAux})(?!\p{L})\s+(?:${terminative.prep})(?!\p{L}))${termGap}(?=\s+(?:${infinitive})(?!\p{L}))`, 'giu'),
+  ].filter(Boolean)
   const complTail = completive === null ? null : completive.prep === null ? String.raw`\s+(?:${gerund})` : String.raw`\s+(?:${completive.prep})(?!\p{L})\s+(?:${infinitive})`
   const periphrasisInfinitive = [infinitive, terminative === null ? null : String.raw`(?:${terminative.infinitive})(?!\p{L})${termTail}`, completive === null ? null : String.raw`(?:${completive.infinitive})(?!\p{L})${complTail}`].filter(Boolean).join('|')
   const periphrasisForm = ([aux, marker]) => String.raw`(?:${aux})(?!\p{L})${gapIn}${marker === null ? '' : String.raw`\s+(?:${marker})(?!\p{L})${gapIn}`}\s+(?:${periphrasisInfinitive})`
@@ -1838,6 +1850,25 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   ].filter(Boolean).join('|')
   const proFormed = proForm === null ? null : String.raw`(?<front>(?:${subord})(?!\p{L})(?:\s+${frontWord}){1,12}\s*,)\s*(?<pre>${plainNP})(?<act>\s+(?:${proAct}))`
   const removalWord = new RegExp(String.raw`(?<!\p{L})(?:${[verb, synthetic, infinitive, gerund, participle].filter(Boolean).join('|')})(?!\p{L})`, 'iu')
+  // CU-1009 fold (table r7 (1), D-119): a SEQUENCE of fronted adverbials before the contrast NP, stacked in any order: a word or
+  // phrase adverbial (the closed phrases, gapAlt), an adverbial clause opened by a subordinator of the arm's class (`subordinator`:
+  // single or multi-word - when / as soon as / once / cuando / en cuanto / quand / dès que / quando / assim que / appena ...; 'as
+  // usual', 'como siempre', 'comme d'habitude' are such clauses), each with or without its comma, and at most once any words to a
+  // comma (as the r1 / r2 fronted form). A clause with no comma ends before the NP's determiner or subject pronoun, and its words
+  // are those of a relative clause (structWord: no subordinator, contrast, relative or wh-word - en: no verb of saying or thinking,
+  // so 'when asked the user says the job purges ...' keeps 'the user' as the NP). Each reading is tried with the shortest sequence
+  // first, and the NP's own main predicate decides through the act and the closed tail: a removal only inside the fronted clause,
+  // followed by a non-removal main predicate ('but when the job purges the Trash the window closes'), leaves no closed tail after
+  // its object and stays free. A negator anywhere before the act frees, as in every (d'') form.
+  const clauseOpener = subordinator === null ? null : String.raw`(?:${subordinator})(?!\p{L})(?:\s+${structWord}){1,12}?(?:\s*,\s*|\s+(?=(?:${det}|${own.subject})(?!\p{L})))`
+  const adverbial = String.raw`(?:(?:${gapAlt})(?!\p{L})\s*,?\s+${clauseOpener === null ? '' : `|${clauseOpener}`})`
+  const frontedSequence = String.raw`(?:${adverbial}){0,4}?(?:(?:${parenWord}\s+){0,6}?${parenWord}\s*,\s*(?:${adverbial}){0,4}?)?`
+  const foldPredicate = subordinator === null ? null : String.raw`(?<pre>${frontedSequence}${plainNP})(?<rel>${[zero, anyType, commaRelative, parenthetical].filter(Boolean).join('|')})?(?<act>${act})`
+  // CU-1009 fold (table r7 (3), D-119): the pro-form after a fronted clause opened by any subordinator of the class (whenever / every
+  // time / siempre que / cada vez que / chaque fois que / sempre que / ogni volta che ...) that names the removal in any form -
+  // active, passive or of necessity (proFormAsks reads it); the pro-drop arms (es, pt, it) need no subject before the pro-form
+  // ('cada vez que la tarea vacía la papelera, lo hace en silencio').
+  const proFold = proForm === null || subordinator === null ? null : String.raw`(?<front>(?:${[subord, subordinator].join('|')})(?!\p{L})(?:\s+${frontWord}){1,12}\s*,)(?<pre>(?:\s*${plainNP})${proDrop ? '?' : ''})(?<act>\s+(?:${proAct}))`
   // A negator inside the relative clause is its own when a word of the clause's own (no negator, clitic, auxiliary, modal,
   // determiner, preposition or adverb of the arm's adverb, intensifier or negation-scope class) follows it before the removal
   // ('that nobody ever opens erases', 'que nadie vigila borra', 'que personne n'ouvre efface'); a negator followed only by such
@@ -1966,7 +1997,20 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   }
   // CU-1009 r4 (2): the fronted clause names the removal (a removal word of the arm, any form) of the Trash and is not negated, and
   // only a closed tail follows the pro-form; a pro-form of another verb ('says so') is no pro-form here.
-  const proFormAsks = (front, tail, titleNamesTrash, negated) => !negated(front) && removalWord.test(front) && (TRASH_NOUN.test(front) || (titleNamesTrash && TRASH_ITEM_NOUN.test(front))) && closed(tail)
+  // CU-1009 fold (table r7 (3)): an adverb or adverbial may follow the pro-form - up to four gap steps (a closed phrase or a word of
+  // no predicate-changing closed class: 'le fait aussitôt'), then the closed tail; a negator, determiner or auxiliary ends them.
+  const proStep = new RegExp(String.raw`^\s*,?\s*(?:${gapOf(null)})(?!\p{L})`, 'iu')
+  const proTail = (tail) => {
+    let rest = tail
+    for (let k = 0; k <= 4; k += 1) {
+      if (closed(rest)) return true
+      const phrase = proStep.exec(rest)
+      if (k === 4 || phrase === null || phrase[0].trim() === '') return false
+      rest = rest.slice(phrase[0].length)
+    }
+    return false
+  }
+  const proFormAsks = (front, tail, titleNamesTrash, negated) => !negated(front) && removalWord.test(front) && (TRASH_NOUN.test(front) || (titleNamesTrash && TRASH_ITEM_NOUN.test(front))) && proTail(tail)
   const objectAsks = (after, titleNamesTrash, empties = false) => {
     if (negator.test(after)) return false
     // (e''): the object right after the verb, or after up to four gap steps (closed phrases or structural gap words)
@@ -1986,12 +2030,14 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     cleft: new RegExp(String.raw`^\s*(?:${cleft})(?!\p{L})(?:\s+${word(cleftWord)}){0,4}?\s+(?:${cleftWord})(?!\p{L})`, 'iu'),
     turn: new RegExp(String.raw`^(?:\s+${word()}){0,6}?\s*[,;:]?\s*(?:${contrast})(?!\p{L})`, 'iu'),
     // each agent form; `relative` marks the structural (d'') forms, whose relative clause is read by relativeHolds
-    agents: [[removal, false], [ownClause, false], [copular, false], [anyRelative(true), false], [anyRelative(false), false], [structRelative(true), true], [structRelative(false), true], [ownPredicate, true], [excepted, true], [proFormed, true, true]].filter(([form]) => form !== null).map(([form, rel, pro = false]) => ({ form: new RegExp(String.raw`^\s*[,;:]?\s*(?:${form})(?!\p{L})`, 'iu'), relative: rel, proForm: pro })),
+    agents: [[removal, false], [ownClause, false], [copular, false], [anyRelative(true), false], [anyRelative(false), false], [structRelative(true), true], [structRelative(false), true], [ownPredicate, true], [excepted, true], [proFormed, true, true], [foldPredicate, true], [proFold, true, true]].filter(([form]) => form !== null).map(([form, rel, pro = false]) => ({ form: new RegExp(String.raw`^\s*[,;:]?\s*(?:${form})(?!\p{L})`, 'iu'), relative: rel, proForm: pro })),
     neg: negator,
     relativeHolds,
     objectAsks,
     proFormAsks,
     emptyingVerb,
+    // CU-1009 fold (table r7 (2)): the text with the gaps inside a terminative periphrasis left out (unchanged when there are none)
+    squeeze: squeezes.length === 0 ? null : (t) => squeezes.reduce((text, re) => text.replace(re, '$1'), t),
     // CU-1009 r4 twins: a subject pronoun's contracted auxiliary split off as its own word ("I'm" -> "I 'm")
     split: contraction === null ? null : (t) => t.replace(new RegExp(String.raw`(?<=(?<!\p{L})(?:${own.subject}))(?=(?:${contraction})(?!\p{L}))`, 'giu'), ' '),
     // a word of the shared CU-939 negator list that is no negator in this arm (pt 'no' = em + o, it 'ne' the clitic)
@@ -2039,6 +2085,8 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'very|quite|really|pretty|fairly|so|right',
     neg: String.raw`not|never|no|none|nothing|nobody|no-one|neither|nor|cannot|\p{L}+n['’]t`,
     stop: 'and|or|nor|but|so|yet|because|if|when|unless|until|while|although|though|since|whereas',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause
+    subordinator: String.raw`when(?:ever)?|while|whilst|once|as\s+soon\s+as|as\s+long\s+as|so\s+long\s+as|as|after|before|until|till|since|because|if|unless|although|though|whereas|wherever|(?:every|each|any)\s+time|anytime|by\s+the\s+time|now\s+that|the\s+moment`,
     own: {
       relative: 'that|which|who|whom',
       subject: 'i|you|we|they|he|she|it|one',
@@ -2110,6 +2158,9 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'muy|tan|bastante|casi|bien',
     neg: 'no|nunca|jamás|tampoco|ni|nadie|nada|ningún|ninguna|ningunos|ningunas|ninguno',
     stop: 'y|e|o|u|pero|sino|porque|si|cuando|aunque|mientras',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
+    subordinator: String.raw`cuando|cuandoquiera\s+que|mientras(?:\s+que)?|en\s+cuanto|tan\s+pronto\s+(?:como|que)|apenas|una\s+vez\s+que|(?:después|antes)\s+de\s+que|hasta\s+que|desde\s+que|siempre\s+que|(?:cada|toda)\s+vez\s+que|si|aunque|porque|como|ya\s+que|puesto\s+que|dado\s+que|luego\s+que`,
+    proDrop: true,
     own: {
       relative: String.raw`que|quien|quienes|(?:el|la|los|las)\s+que`,
       subject: 'yo|tú|usted|ustedes|él|ella|ellos|ellas|nosotros|nosotras|vosotros|vosotras',
@@ -2174,6 +2225,9 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'muito|tão|bastante|quase|bem',
     neg: 'não|nao|nunca|jamais|tampouco|nem|ninguém|ninguem|nada|nenhum|nenhuma|nenhuns|nenhumas',
     stop: 'e|ou|nem|mas|porém|porque|se|quando|embora|enquanto',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
+    subordinator: String.raw`quando|enquanto|assim\s+que|logo\s+que|tão\s+logo|mal|(?:depois|antes)\s+que|até\s+que|desde\s+que|sempre\s+que|(?:cada|toda)\s+vez\s+que|todas\s+as\s+vezes\s+que|uma\s+vez\s+que|se|caso|embora|mesmo\s+que|porque|como|já\s+que|visto\s+que`,
+    proDrop: true,
     own: {
       relative: String.raw`que|quem|(?:o|a|os|as)\s+que`,
       subject: 'eu|tu|você|vocês|ele|ela|eles|elas|nós',
@@ -2239,6 +2293,9 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'molto|così|proprio|quasi|ben',
     neg: String.raw`non|mai|né|neanche|nemmeno|neppure|nessuno|nessuna|nessun|nessun['’]|niente|nulla`,
     stop: 'e|ed|o|oppure|ma|però|bensì|perché|se|quando|mentre|sebbene',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
+    subordinator: String.raw`quando|qualora|mentre|appena|(?:dopo|prima)\s+che|finché|fino\s+a\s+quando|da\s+quando|ogni\s+volta\s+che|ogni\s+qualvolta|tutte\s+le\s+volte\s+che|una\s+volta\s+che|nel\s+momento\s+in\s+cui|se|sebbene|benché|perché|poiché|siccome|giacché|come|dato\s+che|visto\s+che`,
+    proDrop: true,
     own: {
       relative: 'che',
       subject: 'io|tu|lui|lei|noi|voi|loro',
@@ -2300,6 +2357,8 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'très|assez|presque|bien',
     neg: String.raw`ne|n['’]|pas|jamais|rien|aucun|aucune|nul|nulle|ni|guère`,
     stop: 'et|ou|ni|mais|car|donc|si|quand|lorsque|puisque|comme',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause (elided: qu' / s')
+    subordinator: String.raw`(?:lorsqu|dès\s+qu|aussitôt\s+qu|sitôt\s+qu|(?:à\s+)?chaque\s+fois\s+qu|toutes\s+les\s+fois\s+qu|une\s+fois\s+qu|après\s+qu|avant\s+qu|depuis\s+qu|pendant\s+qu|tant\s+qu|puisqu|parce\s+qu|bien\s+qu|alors\s+qu|tandis\s+qu|jusqu['’]\s*à\s+ce\s+qu)(?:e|['’])|quand|si|s['’]|comme`,
     own: {
       relative: String.raw`que|qu['’]|qui`,
       subject: String.raw`je|j['’]|tu|il|elle|on|nous|vous|ils|elles`,
@@ -2326,7 +2385,9 @@ function contrastAgentAsks(text, titleNamesTrash = false) {
     // CU-1009 r4 twins: en also reads a subject pronoun's contracted auxiliary as a word of its own ('we 're about to'), after the
     // text as written, so the written reading is tried first
     const rests = []
-    for (const t of arm.split === null ? [elided] : [...new Set([elided, arm.split(elided)])]) {
+    // CU-1009 fold (table r7 (2)): and each of those with the gaps inside a terminative periphrasis left out, after them
+    const written = arm.split === null ? [elided] : [elided, arm.split(elided)]
+    for (const t of new Set(arm.squeeze === null ? written : [...written, ...written.map(arm.squeeze)])) {
       const cleft = arm.cleft.exec(t)
       if (cleft !== null) rests.push(t.slice(cleft[0].length))
       for (const verb of t.matchAll(spec.verb)) {
