@@ -6449,9 +6449,16 @@ const SPLIT_INSERTED = new RegExp(String.raw`\(([^()]*)\)|\[([^\[\]]*)\]|${SPLIT
 const SPLIT_CLAUSE_CUT = new RegExp(String.raw`\s*[;:]\s*|(?<=[.!?])\s+|${SPLIT_DASH}|\s*,\s*|\s+(?=(?:while|whereas|although|though|whereupon|before|until|till|unless)\s)`, 'iu')
 // test1 (CU-973 F5 'turned on or off ... later from Settings'): a bare coordinator (and / or / so / nor / but / yet) cuts only
 // before a clause - a segment with a predicate of its own; joining words or phrases it does not cut.
-const SPLIT_COORD_CUT = /\s+(?=(?:and|or|so|nor|but|yet)\s)/iu
+// D-137 (33) cut: a coordinator word right after 'not' ('not so much as one file', 'not yet') is no coordinator, and the 'nor' that
+// closes a 'neither' + noun phrase with no predicate of its own ('neither the boards nor the clips ... are wiped') joins two subjects,
+// not two clauses; after 'neither' + a clause ('neither the boards are kept nor the clips are wiped') it starts a negated clause.
+const SPLIT_COORD_CUT = /(?<!(?<![\p{L}\p{N}])not\s*)\s+(?=(?:and|or|so|nor|but|yet)\s)/iu
+const splitNeitherSubject = (prev) => {
+  const at = prev.search(/(?<![\p{L}\p{N}])neither(?![\p{L}\p{N}])/iu)
+  return at >= 0 && !/(?<![\p{L}\p{N}])nor(?![\p{L}\p{N}])/iu.test(prev.slice(at)) && !SPLIT_CLAUSE_PREDICATE.test(prev.slice(at))
+}
 const splitCoordinated = (piece) => piece.split(SPLIT_COORD_CUT).reduce((out, seg) => {
-  if (out.length > 0 && !SPLIT_CLAUSE_PREDICATE.test(seg)) out[out.length - 1] += ` ${seg}`
+  if (out.length > 0 && (!SPLIT_CLAUSE_PREDICATE.test(seg) || (/^nor\s/iu.test(seg) && splitNeitherSubject(out[out.length - 1])))) out[out.length - 1] += ` ${seg}`
   else out.push(seg)
   return out
 }, [])
@@ -6478,14 +6485,26 @@ const SPLIT_ACT_FORM = /(?<![\p{L}\p{N}])(?:delet|remov|eras|destroy|wip|purg|di
 // ('kept in it', 'that are stored inside it'); an intensifier on the negative word counts ('absolutely nothing', 'nothing at all in
 // it', 'nothing whatsoever'). r1d (3): 'no fewer / less / more than' quantifies affirmatively and is no negative subject.
 const SPLIT_NEG_CONTENT = String.raw`[\p{L}-]+`
-const SPLIT_NEG_INTENS = String.raw`(?:(?:absolutely|literally|really|truly|simply|practically|virtually)\s+)?`
-const SPLIT_NEG_DET_PHRASE = String.raw`(?:its|the|your|these|those|their|this|that|our|my)(?:\s+[\p{L}-]+)?\s+${SPLIT_NEG_CONTENT}`
-const SPLIT_NEG_POSTMOD = String.raw`(?:\s+(?:at\s+all|whatsoever))?(?:\s+(?:(?:that|which)\s+(?:is|are|was|were)\s+)?\p{L}+(?:ed|en|wn|t|d)(?=\s+(?:in|inside|within|on|from)(?![\p{L}\p{N}])))?(?:\s+(?:in|inside|within|of|from|on)\s+(?:it|them|${SPLIT_NEG_DET_PHRASE}))?`
-const SPLIT_NEG_SUBJECT = String.raw`(?:${SPLIT_NEG_INTENS}(?:nothing|nobody|no\s+one|none|neither|not\s+(?:one|a\s+single)(?:\s+[\p{L}-]+)?|no\s+(?!(?:fewer|less|more)(?![\p{L}\p{N}]))[\p{L}-]+|(?:none|neither)\s+of\s+(?:it|them|${SPLIT_NEG_DET_PHRASE}))${SPLIT_NEG_POSTMOD}\s+(?:(?:is|are|was|were)(?:\s+being)?|gets?|got|ha(?:s|ve)\s+been)|${SPLIT_NEG_DET_PHRASE}${SPLIT_NEG_POSTMOD}\s+(?:(?:is|are|was|were)\s+(?:not|never)|(?:isn|aren|wasn|weren)['\u2019]t)(?:\s+being)?)`
-const SPLIT_CLAUSE_NEGATED_FREE = new RegExp(String.raw`^(?:(?:and|but|or|so|nor|while|whereas|although|though)\s+)?(${SPLIT_NEG_SUBJECT})\s+(?:deleted|removed|erased|destroyed|wiped|purged|cleared|discarded)(?:\s+(?:now|right\s+now|here|at\s+this\s+point|at\s+the\s+moment|currently|today|on\s+this\s+page|(?:at|by)\s+this\s+step))?[.!]?$`, 'iu')
+const SPLIT_NEG_INTENS = String.raw`(?:(?:absolutely|literally|really|truly|simply|practically|virtually|utterly|positively|completely|entirely|totally|quite|even|just)\s+)?`
+const SPLIT_NEG_DET_PHRASE = String.raw`(?:its|the|your|these|those|their|this|that|our|my|his|her|an?)(?:\s+[\p{L}-]+)?\s+${SPLIT_NEG_CONTENT}`
+// D-137 (33) cut, class (1) by sense: any post-modifier between the negative head and its verb group - a participle with any
+// preposition ('uploaded to it', 'shared with it'), 'here' / 'there', a relative with its own subject ('you uploaded') - up to eight
+// words, none an auxiliary, a negation, a coordinator, a condition, an exceptive, a pending-time or comparison word; never ending on
+// a bare relative pronoun (the relative's own verb group is not the head's).
+const SPLIT_NEG_STOP = String.raw`(?:is|are|am|was|were|be|been|being|gets?|got|gotten|getting|ha(?:s|ve|d)|can|could|may|might|will|would|shall|should|must|do|does|did|not|never|nor|and|or|but|yet|still|so|except|excepting|excluding|save|besides|beyond|other|apart|aside|outside|bar|barring|minus|without|only|unless|until|till|if|when|whenever|once|after|before|than|more|less|fewer|whether|because|since|though|although|while|later|soon|temporarily|initially|pending|immediately|first|for\s+(?:now|the\s+moment|the\s+time\s+being|a\s+while|the\s+present))(?![\p{L}\p{N}'\u2019])`
+const SPLIT_NEG_POSTMOD = String.raw`(?:\s+(?:(?:that|which|who)\s+(?:is|are|was|were|ha(?:s|ve)\s+been)\s+[\p{L}-]+|(?!${SPLIT_NEG_STOP})[\p{L}\p{N}-]+(?:['\u2019]s)?)){0,8}(?<!(?<![\p{L}\p{N}])(?:that|which|who))`
+const SPLIT_NEG_SUBJECT = String.raw`(?:${SPLIT_NEG_INTENS}(?:nothing|nobody|no\s+one|none|neither|not\s+(?:one|any|a\s+single)\s+of\s+(?:it|them|${SPLIT_NEG_DET_PHRASE})|not\s+(?:even\s+)?(?:one|an?)(?:\s+single)?(?:\s+[\p{L}-]+)?|neither\s+(?:${SPLIT_NEG_DET_PHRASE}|[\p{L}-]+)\s+nor\s+(?:${SPLIT_NEG_DET_PHRASE}|[\p{L}-]+)|no\s+single\s+[\p{L}-]+|nary\s+an?\s+[\p{L}-]+|not\s+so\s+much\s+as\s+(?:one|an?)(?:\s+single)?(?:\s+[\p{L}-]+)?|neither\s+[\p{L}-]+|(?:no|zero)\s+(?!(?:fewer|less|more)(?![\p{L}\p{N}]))[\p{L}-]+|(?:none|neither)\s+of\s+(?:it|them|${SPLIT_NEG_DET_PHRASE}))${SPLIT_NEG_POSTMOD}(?:['\u2019]s|\s+(?:(?:is|are|was|were)(?:\s+(?:being|getting))?|(?:can|could|may|might)\s+be|gets?|got|ha(?:s|ve)\s+(?:been|gotten|got)))|${SPLIT_NEG_DET_PHRASE}${SPLIT_NEG_POSTMOD}\s+(?:(?:is|are|was|were)\s+(?:not|never)|(?:isn|aren|wasn|weren)['\u2019]t|(?:do|does|did)\s+not\s+get|(?:don|doesn|didn)['\u2019]t\s+get|ha(?:s|ve)\s+not\s+been|ha(?:sn|ven)['\u2019]t\s+been)(?:\s+(?:being|getting))?)`
+const SPLIT_NEG_REMOVED = String.raw`(?:deleted|removed|erased|destroyed|wiped|purged|cleared|discarded|scrapped|dropped|trashed|nuked)(?:\s+(?:now|right\s+now|here|at\s+this\s+(?:point|time|stage|moment)|at\s+the\s+moment|at\s+present|at\s+the\s+present\s+time|as\s+of\s+(?:now|today)|currently|today|on\s+this\s+(?:page|screen)|(?:at|by|in|during)\s+this\s+step))?[.!]?$`
+const SPLIT_CLAUSE_NEGATED_FREE = new RegExp(String.raw`^(?:(?:and|but|or|so|nor|while|whereas|although|though)\s+)?(${SPLIT_NEG_SUBJECT})\s+${SPLIT_NEG_REMOVED}`, 'iu')
+// D-137 (33) cut: a clause led by 'nor' is negated by sense - 'nor the clips in it are wiped now', inverted 'nor are its files removed now'.
+const SPLIT_NOR_SUBJECT = String.raw`(?:it|they|${SPLIT_NEG_DET_PHRASE}|[\p{L}-]+)${SPLIT_NEG_POSTMOD}`
+const SPLIT_CLAUSE_NOR_FREE = new RegExp(String.raw`^nor\s+(?:(${SPLIT_NOR_SUBJECT})\s+(?:(?:is|are|was|were)(?:\s+(?:being|getting))?|(?:can|could|may|might)\s+be|gets?|got|ha(?:s|ve)\s+(?:been|gotten|got))|(?:is|are|was|were)\s+(${SPLIT_NOR_SUBJECT})(?:\s+(?:being|getting))?|(?:can|could|may|might)\s+(${SPLIT_NOR_SUBJECT})\s+be|ha(?:s|ve)\s+(${SPLIT_NOR_SUBJECT})\s+been)\s+${SPLIT_NEG_REMOVED}`, 'iu')
 const SPLIT_NEG_CONTAINER = /(?<![\p{L}\p{N}])(?:workspaces?|folders?|repositor(?:y|ies)|repos?|projects?|accounts?|organi[sz]ations?|databases?|buckets?|vaults?|drives?|librar(?:y|ies)|collections?|namespaces?|channels?|sites?|spaces?)(?![\p{L}\p{N}])/iu
+// D-137 (33) cut: a sentential relative with no removal act of its own ('which means nothing in it is removed now') stays free.
 function splitNegatedFree(text, zone) {
-  const m = SPLIT_CLAUSE_NEGATED_FREE.exec(text)
+  const t = String(text).replace(/^\s*(?:(?:which|that)\s+(?:means|meant|implies|is\s+to\s+say|is\s+why|says)|meaning)\s+(?:that\s+)?/iu, '')
+  const n = SPLIT_CLAUSE_NOR_FREE.exec(t)
+  const m = n === null ? SPLIT_CLAUSE_NEGATED_FREE.exec(t) : [n[0], n[1] ?? n[2] ?? n[3] ?? n[4]]
   if (m === null) return false
   if (zone === null || zone === undefined || zone.length < 3) return !SPLIT_NEG_CONTAINER.test(m[1])
   const forms = [escapeRegExp(zone), ...(zone.endsWith('y') ? [escapeRegExp(`${zone.slice(0, -1)}ies`)] : [])]
