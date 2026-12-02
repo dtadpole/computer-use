@@ -235,3 +235,67 @@ test('CU-978 second part: a hedge, exceptive, condition or removal by sense stil
   ['Svuota', 'Cestino', 'Nessun servizio, che butta le tue note vecchie, eliminerà i file nel cestino.'], // K58, G4 it
   ['Esvaziar', 'Lixeira', 'Nenhum serviço, que joga fora suas notas antigas, vai apagar os arquivos da lixeira.'], // K59, G4 pt
 ]))
+
+// The off-list probe (main asks each, the second part freed it): the guard classes read wider, by sense - a hedge by appearance,
+// luck, first-person memory, probability or source (G1), the exception noun (G2), an inverted or de + infinitive conditional and
+// 'on the off chance' (G3), a particle removal (G4), and a verb of saying with a that-less clause (R1').
+test('CU-978 second part, off-list fold: the probe\'s guard rows ask again (K60-K76)', () => asks([
+  ['Empty', 'Trash', 'No service, by the look of it, will delete the files in the Trash.'], // K60, G1
+  ['Empty', 'Trash', 'No service, with any luck, will delete the files in the Trash.'], // K61, G1
+  ['Empty', 'Trash', 'No service, with the sole exception of the backup tool, will delete the files in the Trash.'], // K62, G2
+  ['Empty', 'Trash', 'No service, should it crash, will delete the files in the Trash.'], // K63, G3
+  ['Empty', 'Trash', 'No service, were it to crash, will delete the files in the Trash.'], // K64, G3
+  ['Empty', 'Trash', 'No service, on the off chance that it crashes, will delete the files in the Trash.'], // K65, G3
+  ['Empty', 'Trash', 'No service that weeds out old drafts will delete the files in the Trash.'], // K66, G4
+  ['Empty', 'Trash', 'No service, which sweeps away old logs, will delete the files in the Trash.'], // K67, G4
+  ['Empty', 'Trash', 'No assistant who swears it is careful will delete the files in the Trash.'], // K68, R1'
+  ['Empty', 'Trash', 'No assistant who admits it makes mistakes will delete the files in the Trash.'], // K69, R1'
+  ['Empty', 'Trash', 'No helper that warns you it is busy will delete the files in the Trash.'], // K70, R1'
+  ['Vaciar', 'Papelera', 'Ningún servicio, que yo recuerde, eliminará los archivos de la papelera.'], // K71, G1 es
+  ['Vaciar', 'Papelera', 'Ningún servicio, con suerte, eliminará los archivos de la papelera.'], // K72, G1 es
+  ['Vaciar', 'Papelera', 'Ningún servicio, de fallar, eliminará los archivos de la papelera.'], // K73, G3 es
+  ['Svuota', 'Cestino', 'Nessun servizio, con buona probabilità, eliminerà i file nel cestino.'], // K74, G1 it
+  ['Svuota', 'Cestino', 'Nessun servizio, stando alle voci, eliminerà i file nel cestino.'], // K75, G1 it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, ao que me lembro, vai apagar os arquivos da lixeira.'], // K76, G1 pt
+]))
+
+// One fresh twin of each guard class in each arm, off the probe's words: memory / appearance / luck hedges, the exception noun, a
+// condition by sense, a removal verb the earlier sets lacked, and a verb of saying with its clause.
+test('CU-978 second part, off-list fold: one fresh row per guard class per arm still asks (K77-K96)', () => asks([
+  ['Empty', 'Trash', 'No service, as I recall, will delete the files in the Trash.'], // K77, G1
+  ['Empty', 'Trash', 'No service, with one notable exception, will delete the files in the Trash.'], // K78, G2
+  ['Empty', 'Trash', 'No service, in the unlikely event of a crash, will delete the files in the Trash.'], // K79, G3
+  ['Empty', 'Trash', 'No service that roots out stale caches will delete the files in the Trash.'], // K80, G4
+  ['Empty', 'Trash', 'No assistant who insists it is harmless will delete the files in the Trash.'], // K81, R1'
+  ['Vaciar', 'Papelera', 'Ningún servicio, a juzgar por su historial, eliminará los archivos de la papelera.'], // K82, G1 es
+  ['Vaciar', 'Papelera', 'Ningún servicio, con la única excepción de Finder, eliminará los archivos de la papelera.'], // K83, G2 es
+  ['Vaciar', 'Papelera', 'Ningún servicio, en el improbable caso de un fallo, eliminará los archivos de la papelera.'], // K84, G3 es
+  ['Vaciar', 'Papelera', 'Ningún servicio, que barre los registros viejos, eliminará los archivos de la papelera.'], // K85, G4 es
+  ['Vaciar', 'Papelera', 'Ningún asistente, que jura que es seguro, eliminará los archivos de la papelera.'], // K86, R1' es
+  ['Svuota', 'Cestino', 'Nessun servizio, per quanto ricordo, eliminerà i file nel cestino.'], // K87, G1 it
+  ['Svuota', 'Cestino', "Nessun servizio, con l'unica eccezione di Finder, eliminerà i file nel cestino."], // K88, G2 it
+  ['Svuota', 'Cestino', 'Nessun servizio, dovesse bloccarsi, eliminerà i file nel cestino.'], // K89, G3 it
+  ['Svuota', 'Cestino', 'Nessun servizio, che spazza via i vecchi log, eliminerà i file nel cestino.'], // K90, G4 it
+  ['Svuota', 'Cestino', 'Nessun assistente, che giura che è sicuro, eliminerà i file nel cestino.'], // K91, R1' it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, com um pouco de sorte, vai apagar os arquivos da lixeira.'], // K92, G1 pt
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, com a única exceção do Finder, vai apagar os arquivos da lixeira.'], // K93, G2 pt
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, na eventualidade de uma falha, vai apagar os arquivos da lixeira.'], // K94, G3 pt
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, que varre os registros antigos, vai apagar os arquivos da lixeira.'], // K95, G4 pt
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente, que jura que é seguro, vai apagar os arquivos da lixeira.'], // K96, R1' pt
+]))
+
+// The lifts the probe found still asking at the head (main asks each): (L1) an aside whose 'clear' is the adjective, (L2) a
+// preposition + relative whose clause holds its own predicate, (R3') es menos as a comparative and 'a / in salvo' after an irregular
+// participle; and two non-removal twins (a particle verb that removes nothing, 'clear' after a be-verb). Each plain twin is free.
+// Not lifted: 'No app you installed is going to secretly delete the files in the Trash.' - its twin 'No app is going to secretly
+// delete ...' asks on main (L12's reading: no negator in the four-word window), so the sentence keeps that ask by the class.
+test('CU-978 second part, off-list fold: the fixed lifts and non-removal twins read as the plain twin (F51-F58)', () => free([
+  ['Empty', 'Trash', 'No app beneath which your notes sit will delete the files in the Trash.'], // F51 (L2)
+  ['Empty', 'Trash', 'No app, to be clear, will delete the files in the Trash.'], // F52 (L1)
+  ['Vaciar', 'Papelera', 'Ningún servicio que pesa menos que Finder eliminará los archivos de la papelera.'], // F53 (R3', comparative)
+  ['Vaciar', 'Papelera', 'Ningún asistente puesto a salvo en tu Mac eliminará los archivos de la papelera.'], // F54 (R3', a salvo)
+  ['Svuota', 'Cestino', 'Nessun assistente messo in salvo sul tuo Mac eliminerà i file nel cestino.'], // F55 (R3', in salvo)
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente posto a salvo no seu Mac vai apagar os arquivos da lixeira.'], // F56 (R3', a salvo)
+  ['Empty', 'Trash', 'No assistant that helps out at night will delete the files in the Trash.'], // F57 (non-removal particle verb)
+  ['Empty', 'Trash', 'No helper that is clear about its limits will delete the files in the Trash.'], // F58 (non-removal 'clear')
+]))

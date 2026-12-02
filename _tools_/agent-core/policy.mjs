@@ -2753,6 +2753,22 @@ function trashClauseAsks(text, label = '') {
 // including, omitting, minus, unlike; excluyendo, sin contar; escludendo, tralasciando; excluindo, ignorando ...); (G3) a condition
 // or time limit (assuming, in the event that, for now; suponiendo, por ahora; a patto che, per ora; contanto que, por enquanto ...);
 // (G4) a removal verb in the modifier (throws away, shreds, gets rid of; tira, desecha; butta, scarta; joga fora, descarta ...).
+// CU-978 second part, off-list fold (r1d's classes read by sense, in every arm): (G1) a hedge also by luck or hope (with any luck,
+// con suerte, con un po' di fortuna, com sorte), appearance (by the look of it, a juzgar por, a prima vista, a julgar por),
+// first-person memory or knowledge (as I recall, que yo recuerde, per quanto ricordo, ao que me lembro), probability with any
+// quantifier (in every probability, con mucha probabilidad, con buona probabilità, com muita probabilidade) and source (per the
+// docs, stando a, secondo alcuni, segundo fontes); (G2) the exception noun (with the sole exception of, con la única excepción de,
+// con l'unica eccezione di, com a única exceção de); (G3) a condition also as an inverted aside (', should it crash,'), es ', de +
+// infinitive', it ', a + infinitive' and dovesse, and by sense (on the off chance, in the unlikely event, en el improbable caso, nel
+// caso, na eventualidade); (G4) a removal also as a phrasal verb with away / out / off / up (weeds out, sweeps away, cleans up) and
+// more single verbs per arm (barre, spazza, varre ...); (R1') the verbs of saying and knowing are a broad class (swear, admit, warn,
+// insist, explain, remember ...; a noun twin - notes, states, fears - only right after a relative word, a subject pronoun or an
+// adverb), and es / it / pt read theirs too, a clause complement there opening with que / che, si / se, a wh-word, a finite verb or
+// an it subjunctive. Lifts: (L1) the adjective 'clear' ('to be clear', 'is clear about') is no removal; (L2) after a preposition +
+// relative word only an article + one noun is a bare noun phrase ('beneath which your notes sit' holds its own predicate); (R3') a
+// que / che right after a comparative (más / menos / più / meno / mais ...), or one non-article word after it, is the comparative's,
+// no relative word ('que pesa menos que Finder'); es / it / pt irregular participles open a reduced relative ('puesto a salvo',
+// 'messo in salvo', 'posto a salvo').
 const NEG_HEAD_EN_REMOVAL = String.raw`(?:delete|erase|remove|destroy|empty|purge|wipe|take\s+out)(?!\p{L})`
 const NEG_HEAD_EN_ARTICLE = 'the|a|an|this|these|those|its|their|your|our|my|his|her|any|every|all|some|each'
 const NEG_HEAD_EN_RELATIVE = 'that|which|who|whom|whose|where'
@@ -2781,18 +2797,62 @@ const NEG_HEAD_PT_PREP_REL = String.raw`(?:${PT_PREP.slice(3, -1)}|mediante|dura
 // r1d L3: an adverb inside a Romance periphrastic or modal group ('va a simplemente eliminar', 'sta per semplicemente svuotare',
 // 'vai simplesmente apagar'), never a negator, a limit or a scope word
 const NEG_HEAD_ROMANCE_ADVERB = String.raw`(?!(?:solamente|únicamente|exclusivamente|completamente|totalmente|enteramente|necesariamente|necessariamente|parcialmente|parzialmente|soltanto|somente|apenas|appena)(?!\p{L}))(?:\p{L}+mente|ya|también|todavía|aún|pronto|luego|entonces|incluso|già|anche|ancora|pure|presto|poi|subito|davvero|proprio|já|também|ainda|logo|depois|então|mesmo)`
+// off-list fold G4: the en verbs that remove with a particle - away / out / off (weeds out, sweeps away, strips off)
+const NEG_HEAD_EN_PARTICLE_VERB = 'throw|throws|threw|thrown|throwing|toss|tosses|tossed|tossing|chuck|chucks|chucked|chucking|dump|dumps|dumped|dumping|cast|casts|casting|clean|cleans|cleaned|cleaning|clear|clears|cleared|clearing|sweep|sweeps|swept|sweeping|wash|washes|washed|washing|wipe|wipes|wiped|wiping|weed|weeds|weeded|weeding|root|roots|rooted|rooting|strip|strips|stripped|stripping|filter|filters|filtered|filtering|scrub|scrubs|scrubbed|scrubbing|cross|crosses|crossed|crossing|strike|strikes|struck|striking|blot|blots|blotted|blotting|stamp|stamps|stamped|stamping|snuff|snuffs|snuffed|snuffing|cut|cuts|cutting|chop|chops|chopped|chopping|lop|lops|lopped|lopping|trim|trims|trimmed|trimming|cull|culls|culled|culling|purge|purges|purged|purging|flush|flushes|flushed|flushing|blank|blanks|blanked|blanking|edit|edits|edited|editing|scratch|scratches|scratched|scratching|scrape|scrapes|scraped|scraping|shave|shaves|shaved|shaving|peel|peels|peeled|peeling|rip|rips|ripped|ripping|tear|tears|tore|torn|tearing|sift|sifts|sifted|sifting|phase|phases|phased|phasing|ditch|ditches|ditched|ditching|junk|junks|junked|junking|bin|bins|binned|binning|drain|drains|drained|draining|take|takes|took|taken|taking|haul|hauls|hauled|hauling|whisk|whisks|whisked|whisking|kill|kills|killed|killing'
+// off-list fold R1': the en verbs of saying and knowing - every form, and the forms that are also nouns (notes, states, fears ...)
+// only right after a relative word, a subject pronoun or an adverb ('who notes', not 'your notes')
+const NEG_HEAD_EN_SAY = new RegExp(String.raw`(?<!\p{L})(?:say|says|said|tell|tells|told|think|thinks|thought|know|knows|knew|believes?|believed|claims?|claimed|expects?|expected|assumes?|assumed|hopes?|hoped|agrees?|agreed|reports?|reported|asks?|asked|wonders?|wondered|promises?|promised|guarantees?|guaranteed|confirms?|confirmed|doubts?|doubted`
+  + String.raw`|swears?|swore|admits?|admitted|admitting|warns?|warned|insists?|insisted|insisting|announces?|announced|announcing|mentioned|mentioning|explains?|explained|explaining|stated|stating|declares?|declared|declaring|suggests?|suggested|suggesting|noted|noting|notif(?:y|ies|ied|ying)|informs?|informing|reminds?|reminded|reminding|assures?|assuring|den(?:y|ies|ied|ying)|impl(?:y|ies|ied|ying)|indicates?|indicated|indicating|reveals?|revealed|revealing|predicts?|predicting|guessed|guessing|feels|felt|feared|fearing|suspected|suspecting|reali[sz](?:e|es|ed|ing)|noticed|noticing|remembers?|remembered|remembering|recalled|recalling|forgets?|forgot|forgetting|writes?|wrote|confess(?:es|ed|ing)?|conced(?:e|es|ed|ing)|acknowledg(?:e|es|ed|ing)|vowed|vowing|pledged|pledging|argues?|argued|arguing|contends?|contended|contending|asserts?|asserted|asserting|alleges?|alleging|cautioned|cautioning|advis(?:e|es|ed|ing)|hinted|hinting|disclos(?:e|es|ed|ing)|repl(?:ied|ying)|responds?|responded|responding|remarked|remarking|commented|commenting|observes?|observed|observing|points?\s+out|pointed\s+out|pointing\s+out|forecasting|boasts?|boasted|boasting|brags?|bragged|bragging|complains?|complained|complaining|pretends?|pretended|pretending|imagines?|imagining|supposes?|supposing|understands?|reckons?|reckoned|concludes?|concluded|concluding|prays?|prayed|praying|wished)(?!\p{L})`
+  + String.raw`|(?<=(?<!\p{L})(?:that|which|who|i|you|we|they|he|she|it|also|still|never|always|often|even|just|then|now|really|openly|publicly|repeatedly|explicitly|rightly|wrongly|correctly|once|later)\s+)(?:states?|notes?|guess(?:es)?|fears?|suspects?|notices?|mentions?|remarks?|comments?|repl(?:y|ies)|answers?|signals?|forecasts?|vows?|pledges?|bets?|feel|wish(?:es)?|recalls?|hints?|cautions?)(?!\p{L})`, 'iu')
+// off-list fold R1': the es / it / pt verbs of saying and knowing, in the third-person, gerund and participle forms a subject's
+// clause takes (the forms that are also nouns - cuenta, nota, conta, garantia - stay out); clauseWord opens their clause complement
+const NEG_HEAD_ES_SAY = new RegExp(String.raw`(?<!\p{L})(?:dice|dicen|dijo|dijeron|decía|decían|dirá|dirán|diciendo|dicho`
+  + String.raw`|(?:afirm|asegur|jur|avis|anunci|mencion|explic|declar|señal|notific|inform|garantiz|implic|indic|revel|adivin|sospech|confirm|esper|opin|coment|contest|aleg|imagin|calcul|constat)(?:a|an|ó|aron|aba|aban|ará|arán|ando|ado)`
+  + String.raw`|(?:admit|insist|tem|promet|respond|reconoc)(?:e|en|ió|ieron|ía|ían|erá|erán|irá|irán|iendo|ido)|escrib(?:e|en|ió|ieron|ía|ían|irá|irán|iendo)|escrito`
+  + String.raw`|advierte|advierten|advirtió|advirtieron|advertía|advertían|advertirá|advertirán|advirtiendo|advertido|sugiere|sugieren|sugirió|sugirieron|sugería|sugerían|sugerirá|sugerirán|sugiriendo|sugerido`
+  + String.raw`|siente|sienten|sintió|sintieron|sentía|sentían|sentirá|sentirán|sintiendo|sostiene|sostienen|sostuvo|sostuvieron|sostenía|sostenían|sostendrá|sostendrán|sosteniendo|sostenido`
+  + String.raw`|recuerda|recuerdan|niega|niegan|piensa|piensan|confiesa|confiesan|(?:record|neg|pens|confes|cont|not)(?:ó|aron|aba|aban|ará|arán|ando|ado)|insinúa|insinúan|insinu(?:ó|aron|aba|aban|ará|arán|ando|ado)`
+  + String.raw`|predice|predicen|predijo|predijeron|predecía|predecían|predirá|predecirá|prediciendo|predicho|cree|creen|creyó|creyeron|creía|creían|creerá|creerán|creyendo|creído`
+  + String.raw`|sabe|saben|supo|supieron|sabía|sabían|sabrá|sabrán|sabiendo|sabido|supone|suponen|supuso|supusieron|suponía|suponían|supondrá|supondrán|prevé|prevén|previó|previeron|preveía|preverá|previendo`
+  + String.raw`|(?:da|dan|dio|dieron|daba|daban|dará|darán|dando)\s+cuenta)(?!\p{L})`, 'iu')
+const NEG_HEAD_IT_SAY = new RegExp(String.raw`(?<!\p{L})(?:dice|dicono|disse|dissero|diceva|dicevano|dirà|diranno|dicendo|detto`
+  + String.raw`|(?:afferm|assicur|giur|avvis|annunci|menzion|dichiar|segnal|notific|inform|ricord|implic|indic|rivel|indovin|sospett|conferm|pens|sper|immagin|dubit|raccont|comment|spieg|neg|constat|insinu)(?:a|ano|ò|arono|ava|avano|erà|eranno|herà|heranno|ando|ato)`
+  + String.raw`|(?:ammett|promett)(?:e|ono|eva|evano|erà|eranno|endo)|ammise|ammisero|ammesso|promise|promisero|promesso|tem(?:e|ono|eva|evano|erà|eranno|endo|uto)|cred(?:e|ono|eva|evano|erà|eranno|endo|uto)|credette|credettero`
+  + String.raw`|scriv(?:e|ono|eva|evano|erà|eranno|endo)|scrisse|scrissero|rispond(?:e|ono|eva|evano|erà|eranno|endo)|rispose|risposero|sosten(?:eva|evano|endo|uto)|sostenne|sostennero|sosterrà`
+  + String.raw`|ritiene|ritengono|ritenne|ritennero|riteneva|ritenevano|riterrà|ritenendo|ritenuto|preved(?:e|ono|eva|evano|erà|eranno|endo)|previde|previdero|riconosc(?:e|ono|eva|evano|erà|eranno|endo|iuto)|riconobbe|riconobbero`
+  + String.raw`|sa|sanno|seppe|seppero|sapeva|sapevano|saprà|sapranno|sapendo|saputo|suppone|suppongono|suppose|supposero|supponeva|supponevano|supporrà|insist(?:e|ono|eva|evano|erà|eranno|endo|ito)|insistette`
+  + String.raw`|avvert(?:e|ono|ì|irono|iva|ivano|irà|iranno|endo|ito)|sent(?:e|ono|ì|irono|iva|ivano|irà|iranno|endo|ito)|(?:suggerisc|garantisc|capisc|ammonisc)(?:e|ono)|(?:suggeri|garanti|capi|ammoni)(?:rono|va|vano|rà|ranno|to)|suggerì|garantì|capì|ammonì|suggerendo|garantendo|capendo|ammonendo`
+  + String.raw`|accorg(?:e|ono)|accorse|accorsero|accorgendo|accorto|(?:rend(?:e|ono)|rese|resero|rendendo(?:si)?)\s+conto)(?!\p{L})`, 'iu')
+const NEG_HEAD_PT_SAY = new RegExp(String.raw`(?<!\p{L})(?:diz|dizem|disse|disseram|dizia|diziam|dirá|dirão|dizendo|dito`
+  + String.raw`|(?:afirm|assegur|jur|avis|anunci|mencion|explic|declar|apont|notific|inform|lembr|record|neg|implic|indic|revel|adivinh|suspeit|confirm|ach|pens|esper|imagin|duvid|coment|aleg|sustent|confess|insinu|constat)(?:a|am|ou|aram|ava|avam|ará|arão|ando|ado)`
+  + String.raw`|(?:cont|not)(?:ou|aram|ava|avam|ará|arão|ando)|(?:promet|tem|respond|reconhec|perceb)(?:e|em|eu|eram|ia|iam|erá|erão|endo|ido)|escrev(?:e|em|eu|eram|ia|iam|erá|erão|endo)|escrito`
+  + String.raw`|sabe|sabem|soube|souberam|sabia|sabiam|saberá|saberão|sabendo|sabido|crê|creem|crêem|creu|creram|crerá|crerão|crendo|prevê|preveem|previu|previram|previa|previam|preverá|preverão|prevendo`
+  + String.raw`|supõe|supõem|supôs|supuseram|supunha|supunham|suporá|suporão|(?:admit|insist|advert|suger)(?:e|em|iu|iram|ia|iam|irá|irão|indo|ido)|garant(?:e|em|iu|iram|irá|irão|indo|ido)|sent(?:e|em|iu|iram|ia|iam|irá|irão|indo)`
+  + String.raw`|(?:dá|dão|deu|deram|dava|davam|dará|darão|dando)(?:-se)?\s+conta)(?!\p{L})`, 'iu')
+// off-list fold (r1d R3' rows): the es / it / pt irregular participles that open a reduced relative like a regular -ado / -ato one
+// ('puesto a salvo', 'messo in salvo', 'posto a salvo')
+const NEG_HEAD_ES_PARTICIPLE = String.raw`(?:\p{L}*(?:puest|scrit|biert|vuelt|suelt)|(?:satisf|des|re)?hech|(?:pre|pro|entre)?vist|dich|rot|muert|impres|frit)[oa]s?(?!\p{L})`
+const NEG_HEAD_IT_PARTICIPLE = String.raw`(?:\p{L}*(?:mess|post|scritt|copert|chius|scelt)|(?:soddis|ri|dis|contraf|stra)?fatt|(?:pre|male|bene|contrad)?dett|(?:pre|provv|ri)?vist|(?:ri)?apert|(?:com|ri|sor|ap|im)?pres|rimast|acces|spent|offert|(?:com|pro|s)?moss|rott|(?:rac|ac)?colt|nascost|decis|(?:con)?divis|inclus|(?:ri|tra|con|intro|se)dott|protett|(?:con|an)ness|concess|(?:ap|so)pes|(?:dif|est)es|res|spes|stes|lett)[oaie](?!\p{L})`
+const NEG_HEAD_PT_PARTICIPLE = String.raw`(?:(?:\p{L}*(?:post|scrit|abert|cobert)|(?:satis|des|re)?feit|(?:pre|contra|mal|bem)?dit|(?:pre|re)?vist|ganh|gast|pag|aceit|pres|solt|mort|impress|eleit|express|suspens)[oa]s?|entregues?)(?!\p{L})`
 // One arm per language: det / pronoun the heads; group the removal's verb group; opener the first words of a post-modifier (the
 // comma parenthetical opens with any word, r1d L1); relLead a relative word opening it (after a preposition and an article at most);
 // npOnly a relative clause holding only a noun phrase; dangling a last word that leaves the modifier open (and no noun of es / it /
 // pt), unless it is an objPronoun right after a prep (r1c R1); stop (en) no premodifier or noun; preGroup (r1d L3) a last word before
 // the group that keeps main's answer; coord / exc / cond / removal / say the guards, hedge (r1c, r1d G1) a hedge, excDual (r1d R3')
 // the exceptive words that also have another use - word, and the text before (prev) or after it (next) that reads that use;
-// sayClause / sayFree / sayNp (r1d R1 call, en) what makes a verb of saying's complement a clause; finite another verb group in the rest.
+// sayClause / sayFree / sayNp (r1d R1 call, en) what makes a verb of saying's complement a clause (es / it / pt: sayClause alone);
+// finite another verb group in the rest; relArticle (off-list fold) the article a bare relative word may take (es el cual), so
+// relBare tells a relative word with no preposition before it; comparative (off-list fold, r1d R3') the comparative words whose que /
+// che is no relative word.
 const negHeadGlobal = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`)
-const negHeadArm = ({ article, relative, exc, say, ...arm }) => ({
+const negHeadArm = ({ article, relative, relArticle, exc, say, ...arm }) => ({
   ...arm,
   relative: new RegExp(String.raw`^(?:${relative})$`, 'iu'),
+  relBare: new RegExp(String.raw`^${relArticle === null ? '' : String.raw`(?:(?:${relArticle})\s+)?`}(?:${relative})(?!\p{L})`, 'iu'),
+  articleWord: new RegExp(String.raw`^(?:${article})$`, 'iu'),
   npOnly: new RegExp(String.raw`^\s*(?:(?:${article})\s+\S+|l['’]\S+)(?:\s+\S+)?\s*$`, 'iu'),
+  // off-list fold L2: after a preposition + relative word, only an article + one noun is a bare noun phrase
+  npOne: new RegExp(String.raw`^\s*(?:(?:${article})\s+\S+|l['’]\S+)\s*$`, 'iu'),
   // r1d: g2 and the verb of saying are read match by match (negHeadExceptive, negHeadSaysClause)
   exc: exc.map(negHeadGlobal),
   say: say === null ? null : negHeadGlobal(say),
@@ -2816,29 +2876,41 @@ const NEG_HEAD_TWIN_ARMS = [
     relLead: new RegExp(String.raw`^(?:(?:${NEG_HEAD_EN_PREP_MULTI}|${NEG_HEAD_EN_PREP})\s+)?(?:${NEG_HEAD_EN_RELATIVE})(?!\p{L})`, 'iu'),
     article: NEG_HEAD_EN_ARTICLE,
     relative: NEG_HEAD_EN_RELATIVE,
+    relArticle: null,
+    comparative: null,
     dangling: new RegExp(String.raw`^(?:${NEG_HEAD_EN_RELATIVE}|${NEG_HEAD_EN_ARTICLE}|i|you|we|they|he|she|it)$`, 'iu'),
     prep: new RegExp(String.raw`^(?:${NEG_HEAD_EN_PREP})$`, 'iu'),
     objPronoun: /^(?:you|it|her)$/iu,
     preGroup: /^(?:never|not|no|hardly|barely|scarcely|rarely|seldom|only|always|necessarily)$/iu,
     // r1c hedge call, r1d G1: CU-933's hearsay / source and hedging-adverb classes, and the hedges by sense they lack (in all
     // likelihood / probability, most likely, for all I know, as far as I can tell, chances are, in my view, as a rule ...)
-    hedge: new RegExp(String.raw`${EN_LEAD_SOURCE.source}|${EN_LEAD_HEDGE.source}|(?<!\p{L})(?:in\s+all\s+(?:likelihood|probability)|(?:most|very|quite|more\s+than)\s+likely|for\s+all\s+(?:i|we|you|anyone)\s+know|(?:i|we)\s+(?:can|could)\s+tell|if\s+i\s+(?:recall|remember)|(?:i|we)\s+(?:reckon|gather|imagine|assume|bet|suspect|feel|would\s+(?:say|think|guess))|i['’]m\s+(?:told|sure|fairly\s+sure|pretty\s+sure)|we['’]re\s+told|chances\s+are|odds\s+are|it\s+looks\s+like|evidently|doubtless|no\s+doubt|surely|ideally|theoretically|in\s+(?:my|our)\s+(?:view|opinion|experience)|as\s+a\s+rule|in\s+general|in\s+most\s+cases|by\s+and\s+large|for\s+the\s+most\s+part|more\s+or\s+less|so\s+to\s+speak|ordinarily|one\s+would\s+think)(?!\p{L})`, 'iu'),
+    // off-list fold G1: and luck / hope (with any luck, fingers crossed), appearance (by the look of it, judging by), first-person
+    // memory (as I recall, if memory serves, from what I ...), probability with any quantifier and source (per the docs, going by)
+    hedge: new RegExp(String.raw`${EN_LEAD_SOURCE.source}|${EN_LEAD_HEDGE.source}|(?<!\p{L})(?:(?:in|with)\s+(?:\p{L}+\s+){0,2}?(?:probability|likelihood|certainty)|(?:most|very|quite|more\s+than)\s+likely|for\s+all\s+(?:i|we|you|anyone)\s+know|(?:i|we)\s+(?:can|could)\s+tell|if\s+i\s+(?:recall|remember)|as\s+(?:i|we)\s+(?:recall|remember|understand|gather|hear)(?:\s+it)?|if\s+(?:my\s+)?memory\s+serves|from\s+what\s+(?:i|we)|to\s+(?:my|our)\s+(?:recollection|memory|understanding)|(?:as\s+)?best\s+(?:i|we)\s+(?:can\s+)?(?:tell|recall|remember|know)|last\s+(?:i|we)\s+(?:checked|heard|looked|knew)|(?:i|we)\s+(?:reckon|gather|imagine|assume|bet|suspect|feel|would\s+(?:say|think|guess))|i['’]m\s+(?:told|sure|fairly\s+sure|pretty\s+sure)|we['’]re\s+told|(?:the\s+)?(?:chances|odds)\s+are|it\s+looks\s+like|it\s+would\s+(?:seem|appear)|(?:by|from)\s+(?:the\s+|all\s+)?looks?\s+of|judging\s+(?:by|from)|to\s+all\s+appearances|on\s+the\s+face\s+of\s+it|at\s+first\s+(?:sight|glance|blush)|on\s+the\s+surface|outwardly|with\s+(?:\S+\s+){0,3}?(?:luck|fortune)|(?:god|heaven)\s+willing|fingers\s+crossed|touch\s+wood|knock\s+on\s+wood|all\s+being\s+well|one\s+(?:hopes|would\s+hope)|let['’]?s\s+hope|it\s+is\s+(?:to\s+be\s+)?hoped|as\s+per|per\s+(?:(?:the|its|their|your|our|my|his|her|this|these|those)(?!\p{L})|\p{L}+['’]s(?!\p{L}))|going\s+by|in\s+the\s+(?:view|opinion|words|estimation)\s+of|on\s+the\s+(?:word|authority)\s+of|evidently|doubtless|no\s+doubt|surely|ideally|theoretically|in\s+(?:my|our)\s+(?:view|opinion|experience)|as\s+a\s+rule|in\s+general|in\s+most\s+cases|by\s+and\s+large|for\s+the\s+most\s+part|more\s+or\s+less|so\s+to\s+speak|ordinarily|one\s+would\s+think)(?!\p{L})`, 'iu'),
     stop: new RegExp(String.raw`^(?:${NEG_HEAD_EN_ARTICLE}|it|not|never|no|and|or|nor|but|will|would|shall|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did|be|been|being)$`, 'iu'),
     coord: /(?<!\p{L})(?:and|or|nor|but|yet)(?!\p{L})/iu,
     // r1c: and the exceptives an opener or aside can open a parenthetical with (beyond, not counting, leaving aside ...); r1d G2:
     // the exceptives by sense - verbs of setting aside or leaving out, not including, omitting / ignoring / sparing, minus, and the
     // contrastives that leave their object doing it (unlike, rather than, instead of, as opposed to, whereas)
-    exc: [new RegExp(String.raw`${EN_EXCEPTIVE.source}|(?<!\p{L})(?:but|bar|barring|save|with\s+the\s+(?:exception|exclusion)\s+of|exclusive\s+of|beyond|outside\s+of|not\s+(?:counting|including|included)|(?:put|puts|putting|set|sets|setting|lay|lays|laying|leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?(?:aside|apart|to\s+one\s+side)|(?:leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?out|exclud(?:ing|ed)|except(?:ing|ed)|exempt(?:ing|ed)|omit(?:ting|ted)|ignoring|disregarding|discounting|skipping|sparing|minus|unlike|rather\s+than|instead\s+of|as\s+opposed\s+to|in\s+contrast\s+(?:to|with)|whereas|aside)(?!\p{L})`, 'iu')],
+    // off-list fold G2: the exception noun wherever it stands (with the sole / only / one exception of, with one notable exception)
+    exc: [new RegExp(String.raw`${EN_EXCEPTIVE.source}|(?<!\p{L})(?:but|bar|barring|save|(?:exception|exclusion)s?|exclusive\s+of|beyond|outside\s+of|not\s+(?:counting|including|included)|(?:put|puts|putting|set|sets|setting|lay|lays|laying|leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?(?:aside|apart|to\s+one\s+side)|(?:leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?out|exclud(?:ing|ed)|except(?:ing|ed)|exempt(?:ing|ed)|omit(?:ting|ted)|ignoring|disregarding|discounting|skipping|sparing|minus|unlike|rather\s+than|instead\s+of|as\s+opposed\s+to|in\s+contrast\s+(?:to|with)|whereas|aside)(?!\p{L})`, 'iu')],
     // r1d R3': bar / save are the noun ('menu bar', 'save panel', 'in the bar,') unless an exceptive's object follows right after
     excDual: [{ word: /^(?:bar|save)$/iu, prev: null, next: new RegExp(String.raw`^(?!\s+(?:(?:${NEG_HEAD_EN_EXC_OBJECT})(?!\p{L})|\p{Lu}|\p{N}|(?!(?:is|was|has|does)(?!\p{L}))\p{L}+s(?!\p{L})))`, 'u') }],
     // r1d G3: a condition or time limit by sense (assuming, supposing, given that, in the event, on condition, subject to, as soon
     // as, though; for now, at the moment, currently, as of, today, by default, no longer ...)
-    cond: /(?<!\p{L})(?:unless|if|as\s+long\s+as|so\s+long\s+as|until|till|only|just|merely|solely|when|whenever|once|before|after|while|whilst|without|provided|providing|in\s+case|whether|assuming|supposing|suppose|presuming|given\s+that|granted\s+that|in\s+the\s+event|on\s+(?:the\s+)?condition|conditional(?:ly)?\s+(?:on|upon)|contingent\s+(?:on|upon)|subject\s+to|depending\s+on|dependent\s+on|as\s+soon\s+as|the\s+moment|every\s+time|each\s+time|any\s*time|so\s+far\s+as|insofar\s+as|in\s+so\s+far\s+as|to\s+the\s+extent|in\s+which\s+case|otherwise|lest|but\s+for|absent|short\s+of|though|although|albeit|for\s+now|for\s+the\s+(?:moment|time\s+being)|at\s+(?:the\s+moment|present|this\s+point)|as\s+of|currently|presently|right\s+now|today|tonight|tomorrow|so\s+far|this\s+time|by\s+default|temporarily|any\s*more|any\s+longer|no\s+longer|for\s+a\s+while|still)(?!\p{L})/iu,
+    // off-list fold G3: and an inverted conditional opening an aside (', should it crash,', ', were it to', ', had it'), on the off
+    // chance, in the (unlikely) event, failing that, given the chance, where possible
+    cond: new RegExp(String.raw`,\s*(?:should|were|had)\s+(?:${NEG_HEAD_EN_ARTICLE}|it|they|he|she|you|we|i|there|one|anyone|someone|anything|something|anybody|somebody)(?!\p{L})|(?<!\p{L})(?:on\s+the\s+(?:off\s+)?chance|in\s+the\s+(?:\p{L}+\s+)?(?:event|eventuality)|in\s+(?:that|this)\s+case|failing\s+(?:that|this|which)|given\s+(?:the|a|an|half\s+a)\s+(?:chance|opportunity)|where(?:ver)?\s+(?:possible|necessary|applicable|needed|appropriate|available)`
+      + String.raw`|unless|if|as\s+long\s+as|so\s+long\s+as|until|till|only|just|merely|solely|when|whenever|once|before|after|while|whilst|without|provided|providing|in\s+case|whether|assuming|supposing|suppose|presuming|given\s+that|granted\s+that|on\s+(?:the\s+)?condition|conditional(?:ly)?\s+(?:on|upon)|contingent\s+(?:on|upon)|subject\s+to|depending\s+on|dependent\s+on|as\s+soon\s+as|the\s+moment|every\s+time|each\s+time|any\s*time|so\s+far\s+as|insofar\s+as|in\s+so\s+far\s+as|to\s+the\s+extent|in\s+which\s+case|otherwise|lest|but\s+for|absent|short\s+of|though|although|albeit|for\s+now|for\s+the\s+(?:moment|time\s+being)|at\s+(?:the\s+moment|present|this\s+point)|as\s+of|currently|presently|right\s+now|today|tonight|tomorrow|so\s+far|this\s+time|by\s+default|temporarily|any\s*more|any\s+longer|no\s+longer|for\s+a\s+while|still)(?!\p{L})`, 'iu'),
     // r1d G4: and the removal verbs by sense (throw / toss / clean ... away or out, shred, scrap, get rid of, dispose of, eliminate,
-    // uninstall, overwrite, flush, prune ...)
-    removal: [PREVENTION_EN_DELETION, TRASH_DELETE_VERB, /(?<!\p{L})(?:trash(?:es|ed|ing)|discard\p{L}*|clear(?:s|ed|ing)?)(?!\p{L})/iu,
-      /(?<!\p{L})(?:(?:throw(?:s|n|ing)?|threw|toss(?:es|ed|ing)?|chuck(?:s|ed|ing)?|dump(?:s|ed|ing)?|clean(?:s|ed|ing)?|cast(?:s|ing)?)\s+(?:\S+\s+){0,3}?(?:away|out)|shred\p{L}*|scrap(?:s|ped|ping)|junk(?:s|ed|ing)|(?:get|gets|getting|got|gotten)\s+rid\s+of|dispos(?:e|es|ed|ing)\s+of|eliminat\p{L}*|eradicat\p{L}*|obliterat\p{L}*|expung\p{L}*|nuk(?:e|es|ed|ing)|uninstall\p{L}*|overwrit\p{L}*|flush(?:es|ed|ing)?|prun(?:e|es|ed|ing)|cull(?:s|ed|ing)?|annihilat\p{L}*|incinerat\p{L}*|demolish\p{L}*|bin(?:ned|ning))(?!\p{L})/iu],
-    say: /(?<!\p{L})(?:say|says|said|tell|tells|told|think|thinks|thought|know|knows|knew|believes?|believed|claims?|claimed|expects?|expected|assumes?|assumed|hopes?|hoped|agrees?|agreed|reports?|reported|asks?|asked|wonders?|wondered|promises?|promised|guarantees?|guaranteed|confirms?|confirmed|doubts?|doubted)(?!\p{L})/iu,
+    // uninstall, overwrite, flush, prune ...); off-list fold G4: every particle removal (NEG_HEAD_EN_PARTICLE_VERB + away / out /
+    // off: weeds out, sweeps away, strips off; the cleaning verbs + up), do away with, scrub, zap, ditch, strip, truncate, redact,
+    // evict, declutter, vacuum ...; L1: 'clear' after a be-verb, a degree word or before of / about ... is the adjective ('to be clear')
+    removal: [PREVENTION_EN_DELETION, TRASH_DELETE_VERB,
+      /(?<!\p{L})(?:trash(?:es|ed|ing)|discard\p{L}*|clear(?:s|ed|ing)|(?<!(?:(?<!\p{L})(?:be|is|are|was|were|been|being|am|very|quite|so|too|crystal|perfectly|fairly|pretty|abundantly|all|the|a|stay|stays|stayed|staying|keep|keeps|kept|keeping|steer|steers|steered|steering|make\s+it|makes\s+it|made\s+it|making\s+it)|['’](?:s|re|m))\s+)clear(?!\s+(?:of|that|about|on|enough|to|as)(?!\p{L})))(?!\p{L})/iu,
+      new RegExp(String.raw`(?<!\p{L})(?:(?:${NEG_HEAD_EN_PARTICLE_VERB})\s+(?:\S+\s+){0,3}?(?:away|out|off)|(?:clean|cleans|cleaned|cleaning|tidy|tidies|tidied|tidying|clear|clears|cleared|clearing|mop|mops|mopped|mopping|sweep|sweeps|swept|sweeping)\s+(?:\S+\s+){0,3}?up|(?:do|does|did|done|doing)\s+away\s+with|shred\p{L}*|scrap(?:s|ped|ping)|junk(?:s|ed|ing)|(?:get|gets|getting|got|gotten)\s+rid\s+of|dispos(?:e|es|ed|ing)\s+of|eliminat\p{L}*|eradicat\p{L}*|obliterat\p{L}*|expung\p{L}*|nuk(?:e|es|ed|ing)|uninstall\p{L}*|overwrit\p{L}*|flush(?:es|ed|ing)?|prun(?:e|es|ed|ing)|cull(?:s|ed|ing)?|annihilat\p{L}*|incinerat\p{L}*|demolish\p{L}*|bin(?:ned|ning)|scrub(?:s|bed|bing)?|zap(?:s|ped|ping)?|ditch(?:es|ed|ing)?|strip(?:s|ped|ping)?|truncat\p{L}*|redact\p{L}*|unlink(?:s|ed|ing)?|evict\p{L}*|declutter\p{L}*|vacuum(?:s|ed|ing)?|dedup\p{L}*|decimat\p{L}*|excis(?:e|es|ed|ing))(?!\p{L})`, 'iu')],
+    // r1d R1 call, off-list fold R1': the verbs of saying and knowing as a broad class (NEG_HEAD_EN_SAY)
+    say: NEG_HEAD_EN_SAY,
     // r1d R1 call: a clause opener or a finite verb after the verb of saying; what may follow it with no clause (a preposition, an
     // adverb); what opens a subject (an article, a subject pronoun)
     sayClause: new RegExp(String.raw`(?<!\p{L})(?:that|whether|if|how|what|why|when|where|who|whom|which|whatever)(?!\p{L})|${EN_AUX_WORD.source}`, 'iu'),
@@ -2851,24 +2923,30 @@ const NEG_HEAD_TWIN_ARMS = [
     pronoun: /^(?:nadie|nada|ninguno)(?=\s|,)/iu,
     nounLast: false,
     group: NEG_HEAD_ROMANCE_GROUP,
-    opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_ES_RELATIVE}|${ES_PREP.slice(3, -1)})(?!\p{L})|\p{L}+(?:ad|id)[oa]s?(?!\p{L})|\p{L}+(?:ando|iendo|ándo\p{L}+|iéndo\p{L}+)(?!\p{L}))`, 'iu'),
+    // off-list fold: and the irregular participles (puesto, hecho, dicho, escrito, abierto, cubierto, vuelto, roto, visto ...)
+    opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_ES_RELATIVE}|${ES_PREP.slice(3, -1)})(?!\p{L})|\p{L}+(?:ad|id)[oa]s?(?!\p{L})|\p{L}+(?:ando|iendo|ándo\p{L}+|iéndo\p{L}+)(?!\p{L})|${NEG_HEAD_ES_PARTICIPLE})`, 'iu'),
     // r1c R1: an article before the relative word without a preposition too ('el cual', 'la cual', 'los cuales'); r1d L2: any
     // preposition, simple or compound ('mediante el cual', 'a través del cual')
     relLead: new RegExp(String.raw`^(?:${NEG_HEAD_ES_PREP_REL}\s+)?(?:(?:el|la|los|las|lo)\s+)?(?:${NEG_HEAD_ES_RELATIVE})(?!\p{L})`, 'iu'),
     article: NEG_HEAD_ES_ARTICLE,
     relative: NEG_HEAD_ES_RELATIVE,
+    relArticle: 'el|la|los|las|lo',
+    comparative: /^(?:más|menos|mejor|peor|mayor|menor|mejores|peores|mayores|menores)$/iu,
     dangling: new RegExp(String.raw`^(?:${NEG_HEAD_ES_RELATIVE}|${NEG_HEAD_ES_ARTICLE}|yo|tú|él|ella|usted|ustedes|nosotros|nosotras|ellos|ellas|se|le|les|me|te|nos)$`, 'iu'),
     prep: new RegExp(String.raw`^${ES_PREP}$`, 'iu'),
     objPronoun: /^(?:él|ella|usted|ustedes|nosotros|nosotras|ellos|ellas)$/iu,
     preGroup: /^(?:nunca|jamás|no|tampoco|ni|siempre|necesariamente|completamente|totalmente|solamente|únicamente|sólo|solo|apenas)$/iu,
     // r1d G1: the hedges by sense, anywhere (al parecer, según parece, por lo visto, a lo mejor, con toda probabilidad, en teoría,
-    // por lo general, a mi juicio, dicen que ...)
-    hedge: /(?<!\p{L})(?:que\s+(?:yo\s+|nosotros\s+)?sep(?:a|amos)|(?:por|según)\s+(?:lo\s+que\s+)?(?:yo\s+|nosotros\s+)?(?:sé|sabemos|creo|creemos|entiendo|entendemos|parece|dicen|veo)|según|al\s+parecer|por\s+lo\s+visto|(?:yo\s+)?(?:creo|creemos|pienso|pensamos|espero|esperamos|supongo|suponemos|imagino|imaginamos|diría|sospecho)|(?:me|nos)\s+(?:parece|imagino|temo)|parece|probablemente|posiblemente|seguramente|presumiblemente|previsiblemente|supuestamente|presuntamente|aparentemente|quizás?|tal\s+vez|acaso|a\s+lo\s+mejor|ojalá|lo\s+más\s+probable|(?:con|en)\s+toda\s+probabilidad|en\s+teoría|en\s+principio|sobre\s+el\s+papel|normalmente|generalmente|habitualmente|por\s+lo\s+general|en\s+general|por\s+regla\s+general|en\s+(?:mi|nuestra)\s+opinión|a\s+(?:mi|nuestro)\s+(?:juicio|entender|parecer)|dicen|dice|se\s+dice|afirma|afirman|asegura|aseguran)(?!\p{L})/iu,
+    // por lo general, a mi juicio, dicen que ...); off-list fold G1: and first-person memory (que yo recuerde, por lo que recuerdo,
+    // si mal no recuerdo, hasta donde sé), probability with any quantifier (con mucha probabilidad), luck / hope (con suerte,
+    // esperemos), appearance (a juzgar por, a primera vista) and source (de acuerdo con, a decir de)
+    hedge: /(?<!\p{L})(?:que\s+(?:yo\s+|nosotros\s+)?sep(?:a|amos)|que\s+(?:yo\s+|nosotros\s+)?(?:me\s+|nos\s+)?(?:recuerd[eo]|recordemos|acuerde|acordemos|conste)|(?:por|según|de)\s+lo\s+que\s+(?:yo\s+|nosotros\s+)?(?:me\s+|nos\s+)?(?:recuerdo|recordamos|acuerdo|acordamos|consta)|hasta\s+(?:donde|lo\s+que)\s+(?:yo\s+|nosotros\s+)?(?:me\s+|nos\s+)?(?:sé|sabemos|recuerdo|recordamos|acuerdo|consta|veo)|si\s+mal\s+no\s+recuerdo|a\s+mi\s+(?:memoria|recuerdo)|(?:por|según)\s+(?:lo\s+que\s+)?(?:yo\s+|nosotros\s+)?(?:sé|sabemos|creo|creemos|entiendo|entendemos|parece|dicen|veo|se\s+ve)|según|de\s+acuerdo\s+con|conforme\s+a|a\s+decir\s+de|en\s+palabras\s+de|al\s+parecer|por\s+lo\s+visto|a\s+juzgar\s+por|juzgando\s+por|a\s+primera\s+vista|en\s+apariencia|a\s+todas\s+luces|(?:yo\s+)?(?:creo|creemos|pienso|pensamos|espero|esperamos|supongo|suponemos|imagino|imaginamos|diría|sospecho)|esperemos|es\s+de\s+esperar|cabe\s+esperar|(?:con|si\s+hay)\s+(?:\S+\s+){0,3}?(?:suerte|fortuna)|crucemos\s+los\s+dedos|toquemos\s+madera|(?:me|nos)\s+(?:parece|imagino|temo)|parece|probablemente|posiblemente|seguramente|presumiblemente|previsiblemente|supuestamente|presuntamente|aparentemente|quizás?|tal\s+vez|acaso|a\s+lo\s+mejor|ojalá|lo\s+más\s+probable|(?:con|en)\s+(?:\p{L}+\s+){0,2}?probabilidad(?:es)?|en\s+teoría|en\s+principio|sobre\s+el\s+papel|normalmente|generalmente|habitualmente|por\s+lo\s+general|en\s+general|por\s+regla\s+general|en\s+(?:mi|nuestra)\s+opinión|a\s+(?:mi|nuestro)\s+(?:juicio|entender|parecer)|dicen|dice|se\s+dice|afirma|afirman|asegura|aseguran)(?!\p{L})/iu,
     stop: null,
     coord: /(?<!\p{L})(?:y|e|o|u|pero|sino|ni(?!\s+siquiera))(?!\p{L})/iu,
     // r1d G2: and the exceptives by sense (excluyendo, sin contar, no incluido, dejando fuera, poniendo aparte, omitiendo,
     // ignorando, a diferencia de, en lugar de ...)
-    exc: [ROMANCE_NEG_HEADS[1].exc, /(?<!\p{L})(?:quitando|dejando\s+(?:aparte|fuera|de\s+lado|a\s+un\s+lado)|poniendo\s+(?:aparte|de\s+lado|a\s+un\s+lado)|más\s+allá\s+del?|excluyendo|excluid[oa]s?|sin\s+(?:contar|incluir)|no\s+(?:contando|incluyendo|incluid[oa]s?)|omitiendo|ignorando|descontando|salvando|aparte|a\s+diferencia\s+del?|en\s+(?:lugar|vez)\s+del?|al\s+margen\s+del?)(?!\p{L})/iu],
+    // off-list fold G2: and the exception noun (con la única excepción de, salvedad)
+    exc: [ROMANCE_NEG_HEADS[1].exc, /(?<!\p{L})(?:excepci(?:ón|ones)|exclusi(?:ón|ones)|salvedad(?:es)?|quitando|dejando\s+(?:aparte|fuera|de\s+lado|a\s+un\s+lado)|poniendo\s+(?:aparte|de\s+lado|a\s+un\s+lado)|más\s+allá\s+del?|excluyendo|excluid[oa]s?|sin\s+(?:contar|incluir)|no\s+(?:contando|incluyendo|incluid[oa]s?)|omitiendo|ignorando|descontando|salvando|aparte|a\s+diferencia\s+del?|en\s+(?:lugar|vez)\s+del?|al\s+margen\s+del?)(?!\p{L})/iu],
     // r1d R3': menos is a comparative or quantifier after a preposition, before de / que or a bare singular noun ('con menos
     // memoria'); salvo is no exceptive in 'a salvo'
     excDual: [
@@ -2877,11 +2955,19 @@ const NEG_HEAD_TWIN_ARMS = [
     ],
     // r1d G3: and the conditions and time limits by sense (suponiendo, dado que, con tal de que, en caso de, a condición de, cada vez
     // que, aunque, por ahora, de momento, actualmente, todavía, ya no, por defecto ...)
-    cond: /(?<!\p{L})(?:a\s+menos\s+que|a\s+no\s+ser\s+que|salvo\s+que|salvo\s+si|excepto\s+(?:que|si)|siempre\s+que|si|mientras|hasta|cuando|una\s+vez\s+que|en\s+cuanto|sin|antes|después|tras|suponiendo|supuesto\s+que|dado\s+que|con\s+tal\s+(?:de\s+)?que|en\s+(?:el\s+)?caso\s+de|a\s+condición\s+de|con\s+la\s+condición\s+de|bajo\s+la\s+condición\s+de|cada\s+vez\s+que|tan\s+pronto\s+como|apenas|aunque|a\s+pesar\s+de\s+que|por\s+ahora|por\s+el\s+momento|de\s+momento|en\s+este\s+momento|actualmente|hoy|esta\s+noche|todavía|aún|ya\s+no|por\s+defecto|temporalmente|de\s+lo\s+contrario)(?!\p{L})/iu,
+    // off-list fold G3: and an aside opened by de + infinitive (', de fallar,', ', de ser así,'), por si, en el (improbable) caso,
+    // llegado / dado el caso, ante la eventualidad
+    cond: new RegExp(String.raw`,\s*de\s+(?:no\s+)?\p{L}+(?:ar|er|ir)(?:l[oa]s?|le|les|se|me|te|nos)?(?!\p{L})|(?<!\p{L})(?:por\s+si|en\s+(?:el\s+)?(?:\p{L}+\s+)?caso|llegad[oa]\s+el\s+caso|dado\s+el\s+caso|(?:ante|en)\s+la\s+(?:\p{L}+\s+)?eventualidad|de\s+darse`
+      + String.raw`|a\s+menos\s+que|a\s+no\s+ser\s+que|salvo\s+que|salvo\s+si|excepto\s+(?:que|si)|siempre\s+que|si|mientras|hasta|cuando|una\s+vez\s+que|en\s+cuanto|sin|antes|después|tras|suponiendo|supuesto\s+que|dado\s+que|con\s+tal\s+(?:de\s+)?que|a\s+condición\s+de|con\s+la\s+condición\s+de|bajo\s+la\s+condición\s+de|cada\s+vez\s+que|tan\s+pronto\s+como|apenas|aunque|a\s+pesar\s+de\s+que|por\s+ahora|por\s+el\s+momento|de\s+momento|en\s+este\s+momento|actualmente|hoy|esta\s+noche|todavía|aún|ya\s+no|por\s+defecto|temporalmente|de\s+lo\s+contrario)(?!\p{L})`, 'iu'),
     // r1d G4: and the removal verbs by sense the covered stems lack (tira, vacía, desecha, descarta, se deshace de, purga, limpia,
-    // destroza, tritura, desinstala ...)
-    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB, /(?<!\p{L})(?:tir(?:a|an|as|amos|ó|aron|aba|aban|ará|arán|ando)|vací(?:a|an|as|e|en)|vaciando|desech\p{L}*|descart\p{L}*|deshac\p{L}*|deshiz\p{L}*|deshag\p{L}*|purg\p{L}*|limpi\p{L}*|destroz\p{L}*|tritur\p{L}*|liquid\p{L}*|desinstal\p{L}*|sobrescrib\p{L}*)(?!\p{L})/iu],
-    say: null,
+    // destroza, tritura, desinstala ...); off-list fold G4: barre, saca, arrasa, aniquila, erradica, extirpa, expulsa, recorta, poda,
+    // tacha, pulveriza, quema, arroja, formatea, desaloja, echa fuera / a la basura
+    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB, /(?<!\p{L})(?:tir(?:a|an|as|amos|ó|aron|aba|aban|ará|arán|ando)|vací(?:a|an|as|e|en)|vaciando|desech\p{L}*|descart\p{L}*|deshac\p{L}*|deshiz\p{L}*|deshag\p{L}*|purg\p{L}*|limpi\p{L}*|destroz\p{L}*|tritur\p{L}*|liquid\p{L}*|desinstal\p{L}*|sobrescrib\p{L}*|barr(?:e|en|ió|ieron|ía|ían|erá|erán|iendo|ido)|sac(?:a|an|ó|aron|aba|aban|ará|arán|ando)|arras(?:a|an|ó|aron|ará|arán|ando)|aniquil\p{L}*|erradic\p{L}*|extirp\p{L}*|expuls\p{L}*|recort\p{L}*|pod(?:a|an|ó|aron|aba|aban|ará|arán|ando)|tach(?:a|an|ó|aron|aba|ará|ando)|pulveriz\p{L}*|quem(?:a|an|ó|aron|aba|aban|ará|arán|ando)|arroj\p{L}*|format(?:ea|ean|eó|earon|eaba|eará|eando)|desaloj\p{L}*|ech(?:a|an|ó|aron|aba|aban|ará|arán|ando)\s+(?:\S+\s+){0,3}?(?:fuera|a\s+la\s+basura))(?!\p{L})/iu],
+    // off-list fold R1': the verbs of saying and knowing (NEG_HEAD_ES_SAY), with a clause complement - que, si, a wh-word, a finite verb
+    say: NEG_HEAD_ES_SAY,
+    sayClause: new RegExp(String.raw`(?<!\p{L})(?:que|si|cómo|cuándo|dónde|qué|quién|quiénes)(?!\p{L})|${ROMANCE_NEG_HEADS[1].finite.source}`, 'iu'),
+    sayFree: null,
+    sayNp: null,
     finite: ROMANCE_NEG_HEADS[1].finite,
   }),
   negHeadArm({ // it
@@ -2889,33 +2975,49 @@ const NEG_HEAD_TWIN_ARMS = [
     pronoun: /^(?:nessuno|niente|nulla)(?=\s|,)/iu,
     nounLast: false,
     group: NEG_HEAD_ROMANCE_GROUP,
-    opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_IT_RELATIVE}|${NEG_HEAD_IT_PREP})(?!\p{L})|(?:dell|nell|dall|sull|all|d)['’]|\p{L}+(?:at|it|ut)[oaie](?!\p{L})|\p{L}+(?:ando|endo)(?!\p{L}))`, 'iu'),
+    // off-list fold: and the irregular participles (messo, posto, fatto, detto, scritto, visto, aperto, chiuso, preso, rimasto ...)
+    opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_IT_RELATIVE}|${NEG_HEAD_IT_PREP})(?!\p{L})|(?:dell|nell|dall|sull|all|d)['’]|\p{L}+(?:at|it|ut)[oaie](?!\p{L})|\p{L}+(?:ando|endo)(?!\p{L})|${NEG_HEAD_IT_PARTICIPLE})`, 'iu'),
     // r1d L2: any preposition, simple or compound ('tramite il quale', 'attraverso cui', 'grazie al quale')
     relLead: new RegExp(String.raw`^(?:${NEG_HEAD_IT_PREP_REL}\s+)?(?:(?:il|la|lo|i|gli|le)\s+)?(?:${NEG_HEAD_IT_RELATIVE})(?!\p{L})`, 'iu'),
     article: NEG_HEAD_IT_ARTICLE,
     relative: NEG_HEAD_IT_RELATIVE,
+    relArticle: 'il|la|lo|i|gli|le',
+    comparative: /^(?:più|meno|meglio|peggio|maggiore|minore|maggiori|minori)$/iu,
     dangling: new RegExp(String.raw`^(?:${NEG_HEAD_IT_RELATIVE}|${NEG_HEAD_IT_ARTICLE}|io|tu|lui|lei|noi|voi|loro|si|ci|ne|mi|ti|vi)$`, 'iu'),
     prep: new RegExp(String.raw`^(?:${NEG_HEAD_IT_PREP})$`, 'iu'),
     objPronoun: /^(?:lui|lei|noi|voi|loro)$/iu,
     preGroup: /^(?:mai|non|neanche|nemmeno|neppure|più|affatto|sempre|necessariamente|completamente|totalmente|solo|soltanto|solamente|appena)$/iu,
     // r1d G1: the hedges by sense, anywhere (a quanto pare, per quanto ne so, con ogni probabilità, verosimilmente, chissà, in
-    // teoria, di solito, secondo me, dicono ...)
-    hedge: /(?<!\p{L})(?:che\s+(?:io\s+|noi\s+)?sappi(?:a|amo)|(?:per|a)\s+quanto\s+(?:ne\s+)?(?:so|sappiamo|sembra|pare|credo|crediamo|risulta|mi\s+risulta|dicono)|(?:io\s+)?(?:credo|crediamo|penso|pensiamo|spero|speriamo|suppongo|supponiamo|immagino|immaginiamo|direi|sospetto)|(?:mi|ci)\s+(?:sembra|pare|risulta)|sembra|pare|probabilmente|possibilmente|presumibilmente|verosimilmente|suppostamente|apparentemente|forse|magari|chissà|con\s+ogni\s+probabilità|in\s+teoria|in\s+linea\s+di\s+(?:principio|massima)|in\s+principio|sulla\s+carta|di\s+solito|solitamente|normalmente|generalmente|in\s+genere|in\s+generale|di\s+norma|a\s+mio\s+(?:avviso|parere|giudizio)|secondo\s+(?:me|noi|loro|lui|lei|quanto|il|lo|la|i|gli|le)|dicono|dice|si\s+dice|afferma|affermano|assicura|assicurano|sostiene|sostengono)(?!\p{L})/iu,
+    // teoria, di solito, secondo me, dicono ...); off-list fold G1: and first-person memory (per quanto ricordo, che io ricordi, da
+    // quel che ricordo), probability with any quantifier (con buona / molta probabilità), source (stando a, a detta di, secondo
+    // alcuni), appearance (a giudicare da, a prima vista, all'apparenza) and luck / hope (con un po' di fortuna, si spera)
+    hedge: new RegExp(String.raw`(?<!\p{L})(?:che\s+(?:io\s+|noi\s+)?sappi(?:a|amo)|(?:per|a)\s+quanto\s+(?:ne\s+)?(?:so|sappiamo|sembra|pare|credo|crediamo|risulta|mi\s+risulta|dicono)|(?:per\s+quanto|per\s+quel\s+(?:poco\s+)?che|da\s+quel\s+che|a\s+quanto|che)\s+(?:io\s+|noi\s+)?(?:mi\s+|ci\s+)?(?:ricord[oi]|ricordiamo|rammento|rammenti|risulti|consti)|a\s+(?:mia|nostra)\s+memoria|(?:io\s+)?(?:credo|crediamo|penso|pensiamo|spero|speriamo|suppongo|supponiamo|immagino|immaginiamo|direi|sospetto)|(?:mi|ci)\s+(?:sembra|pare|risulta)|sembra|pare|probabilmente|possibilmente|presumibilmente|verosimilmente|suppostamente|apparentemente|forse|magari|chissà|(?:con|in|di)\s+(?:\p{L}+\s+){0,2}?probabilità|stando\s+(?:a|al|allo|alla|ai|agli|alle|così|quanto)|a\s+sentire|per\s+sentito\s+dire|in\s+base\s+a\s+quanto|a\s+giudicare\s+da|a\s+prima\s+vista|all['’]apparenza|in\s+apparenza|da\s+quel\s+che\s+si\s+vede|con\s+(?:\S+\s+){0,4}?(?:fortuna|sorte)|incrociando\s+le\s+dita|si\s+spera|auspicabilmente|tocchiamo\s+ferro|c['’]è\s+da\s+sperare|è\s+da\s+sperare|in\s+teoria|in\s+linea\s+di\s+(?:principio|massima)|in\s+principio|sulla\s+carta|di\s+solito|solitamente|normalmente|generalmente|in\s+genere|in\s+generale|di\s+norma|a\s+mio\s+(?:avviso|parere|giudizio)|secondo\s+(?:me|te|noi|voi|loro|lui|lei|quanto|il|lo|la|i|gli|le|alcun[iei]|molt[ie]|tutt[ie]|fonti|voci|esperti|indiscrezioni)|dicono|dice|si\s+dice|afferma|affermano|assicura|assicurano|sostiene|sostengono)(?!\p{L})`
+      + String.raw`|(?<!\p{L})(?:stando\s+all['’]|secondo\s+l['’]|a\s+detta\s+d)`, 'iu'),
     stop: null,
     coord: /(?<!\p{L})(?:e|ed|o|oppure|ma|però|né)(?!\p{L})/iu,
     // r1d G2: and the exceptives by sense (escludendo, escluso, senza contare, non compreso, mettendo da parte, tralasciando,
     // omettendo, ignorando, a differenza di, invece di, anziché ...)
     exc: [ROMANCE_NEG_HEADS[2].exc, /(?<!\p{L})(?:al\s+di\s+là\s+d|lasciando\s+(?:da\s+)?parte|a\s+differenza\s+d|invece\s+d)/iu,
-      /(?<!\p{L})(?:mettendo\s+da\s+parte|mess[oaie]\s+da\s+parte|escludendo|esclus[oaie]|senza\s+(?:contare|includere)|non\s+(?:contando|includendo|compres[oaie]|inclus[oaie])|tralasciando|omettendo|ignorando|anziché|piuttosto\s+che)(?!\p{L})/iu],
+      // off-list fold G2: and the exception noun (con l'unica eccezione di, fatta eccezione per)
+      /(?<!\p{L})(?:eccezion[ei]|esclusion[ei]|mettendo\s+da\s+parte|mess[oaie]\s+da\s+parte|escludendo|esclus[oaie]|senza\s+(?:contare|includere)|non\s+(?:contando|includendo|compres[oaie]|inclus[oaie])|tralasciando|omettendo|ignorando|anziché|piuttosto\s+che)(?!\p{L})/iu],
     // r1d R3': salvo is no exceptive in 'in salvo'
     excDual: [{ word: /^salvo$/iu, prev: /(?<!\p{L})in\s+$/iu, next: null }],
     // r1d G3: and the conditions and time limits by sense (supponendo, ammesso che, dato che, a patto che, a condizione che, nel caso,
     // qualora, ogni volta che, sebbene, per ora, al momento, attualmente, ancora, di default ...)
-    cond: /(?<!\p{L})(?:a\s+meno\s+che|salvo\s+che|purché|se|finché|fino|quando|una\s+volta\s+che|appena|mentre|senza|prima|dopo|supponendo|supposto\s+che|ammesso\s+che|ammettendo|dato\s+che|posto\s+che|a\s+patto\s+che|a\s+condizione\s+che|nel\s+caso|in\s+caso|qualora|sempre\s+che|ogni\s+volta\s+che|tranne\s+(?:che|se)|eccetto\s+(?:che|se)|sebbene|benché|anche\s+se|per\s+ora|per\s+il\s+momento|al\s+momento|per\s+adesso|attualmente|oggi|stasera|ancora|di\s+default|temporaneamente|finora|altrimenti)(?!\p{L})/iu,
+    // off-list fold G3: and an aside opened by a + infinitive (', a volerla dire tutta,', ', a partire da oggi,'), dovesse /
+    // dovessero (should it), nel (malaugurato) caso, nell'eventualità, in tal caso, casomai, semmai, per ogni evenienza
+    cond: new RegExp(String.raw`,\s*a\s+(?:non\s+)?\p{L}+(?:are|ere|ire)(?:l[oaie]|ne|ci|si|mi|ti|vi|gli)?(?!\p{L})|(?<!\p{L})(?:nel\s+(?:\p{L}+\s+)?caso|nell['’]eventualità|in\s+(?:quel|tal|questo)\s+caso|casomai|semmai|caso\s+mai|per\s+ogni\s+evenienza|dovess(?:e|ero)`
+      + String.raw`|a\s+meno\s+che|salvo\s+che|purché|se|finché|fino|quando|una\s+volta\s+che|appena|mentre|senza|prima|dopo|supponendo|supposto\s+che|ammesso\s+che|ammettendo|dato\s+che|posto\s+che|a\s+patto\s+che|a\s+condizione\s+che|in\s+caso|qualora|sempre\s+che|ogni\s+volta\s+che|tranne\s+(?:che|se)|eccetto\s+(?:che|se)|sebbene|benché|anche\s+se|per\s+ora|per\s+il\s+momento|al\s+momento|per\s+adesso|attualmente|oggi|stasera|ancora|di\s+default|temporaneamente|finora|altrimenti)(?!\p{L})`, 'iu'),
     // r1d G4: and the removal verbs by sense the covered stems lack (butta, getta, scarta, si sbarazza di, purga, ripulisce,
-    // distrugge, trita, azzera, disinstalla ...)
-    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB, /(?<!\p{L})(?:butt\p{L}*|gett(?:a|ano|i|ava|avano|ò|arono|erà|eranno|ando|are)|scart\p{L}*|sbarazz\p{L}*|purg\p{L}*|ripul\p{L}*|pulisc\p{L}*|pulir\p{L}*|distrugg\p{L}*|tritur\p{L}*|azzer\p{L}*|disinstall\p{L}*|sovrascriv\p{L}*|sovrascritt\p{L}*)(?!\p{L})/iu],
-    say: null,
+    // distrugge, trita, azzera, disinstalla ...); off-list fold G4: spazza (via), estirpa, sradica, annienta, cestina, brucia,
+    // espelle, formatta, polverizza, porta / taglia / lava / tira / leva via, fa piazza pulita, fa fuori
+    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB, /(?<!\p{L})(?:butt\p{L}*|gett(?:a|ano|i|ava|avano|ò|arono|erà|eranno|ando|are)|scart\p{L}*|sbarazz\p{L}*|purg\p{L}*|ripul\p{L}*|pulisc\p{L}*|pulir\p{L}*|distrugg\p{L}*|tritur\p{L}*|azzer\p{L}*|disinstall\p{L}*|sovrascriv\p{L}*|sovrascritt\p{L}*|spazz(?:a|ano|ò|arono|ava|avano|erà|eranno|ando|ato)|estirp\p{L}*|sradic\p{L}*|annient\p{L}*|cestin(?:a|ano|ò|arono|ava|erà|ando|ato)|bruc(?:ia|iano|iò|iarono|iava|erà|iando|iato)|espell\p{L}*|espuls\p{L}*|formatt\p{L}*|polverizz\p{L}*|(?:port|tagli|lav|soffi|tir|lev|cacci)(?:a|ano|ò|arono|ava|avano|erà|eranno|ando|ato)\s+via|piazza\s+pulita|f(?:a|anno|ece|ecero|aceva|arà|acendo|atto)\s+fuori)(?!\p{L})/iu],
+    // off-list fold R1': the verbs of saying and knowing (NEG_HEAD_IT_SAY), with a clause complement - che, se, a wh-word, a finite
+    // verb or a subjunctive with no che ('dice sia sicuro')
+    say: NEG_HEAD_IT_SAY,
+    sayClause: new RegExp(String.raw`(?<!\p{L})(?:che|se|come|quando|dove|chi|sia|siano|fosse|fossero|abbia|abbiano|avesse|avessero)(?!\p{L})|${ROMANCE_NEG_HEADS[2].finite.source}`, 'iu'),
+    sayFree: null,
+    sayNp: null,
     finite: ROMANCE_NEG_HEADS[2].finite,
   }),
   negHeadArm({ // pt
@@ -2923,32 +3025,45 @@ const NEG_HEAD_TWIN_ARMS = [
     pronoun: /^(?:ninguém|ninguem|nada)(?=\s|,)/iu,
     nounLast: false,
     group: NEG_HEAD_ROMANCE_GROUP,
-    opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_PT_RELATIVE}|${PT_PREP.slice(3, -1)})(?!\p{L})|\p{L}+(?:ad|id)[oa]s?(?!\p{L})|\p{L}+(?:ando|endo|indo)(?!\p{L}))`, 'iu'),
+    // off-list fold: and the irregular participles (posto, feito, dito, escrito, aberto, coberto, visto, pago, aceito, preso ...)
+    opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_PT_RELATIVE}|${PT_PREP.slice(3, -1)})(?!\p{L})|\p{L}+(?:ad|id)[oa]s?(?!\p{L})|\p{L}+(?:ando|endo|indo)(?!\p{L})|${NEG_HEAD_PT_PARTICIPLE})`, 'iu'),
     // r1d L2: any preposition, simple or compound ('mediante o qual', 'através do qual')
     relLead: new RegExp(String.raw`^(?:${NEG_HEAD_PT_PREP_REL}\s+)?(?:(?:o|a|os|as)\s+)?(?:${NEG_HEAD_PT_RELATIVE})(?!\p{L})`, 'iu'),
     article: NEG_HEAD_PT_ARTICLE,
     relative: NEG_HEAD_PT_RELATIVE,
+    relArticle: 'o|a|os|as',
+    comparative: /^(?:mais|menos|melhor|pior|maior|menor|melhores|piores|maiores|menores)$/iu,
     dangling: new RegExp(String.raw`^(?:${NEG_HEAD_PT_RELATIVE}|${NEG_HEAD_PT_ARTICLE}|eu|tu|você|vocês|ele|ela|nós|eles|elas|se|me|te|lhe|nos)$`, 'iu'),
     prep: new RegExp(String.raw`^${PT_PREP}$`, 'iu'),
     objPronoun: /^(?:você|vocês|ele|ela|nós|eles|elas)$/iu,
     preGroup: /^(?:nunca|jamais|não|nao|tampouco|nem|sempre|necessariamente|completamente|totalmente|só|somente|apenas)$/iu,
     // r1d G1: the hedges by sense, anywhere (ao que parece, pelo visto, tudo indica, se calhar, com toda a probabilidade, em teoria,
-    // geralmente, a meu ver, dizem que ...)
-    hedge: /(?<!\p{L})(?:que\s+(?:eu\s+|nós\s+)?saib(?:a|amos)|(?:pelo|ao|segundo\s+o)\s+que\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|parece|acho|achamos|creio|consta|dizem|vejo)|pelo\s+visto|(?:ao\s+que\s+)?tudo\s+indica|(?:eu\s+)?(?:acho|achamos|creio|cremos|penso|pensamos|espero|esperamos|suponho|supomos|imagino|imaginamos|diria|suspeito)|(?:me|nos)\s+parece|parece|provavelmente|possivelmente|presumivelmente|supostamente|aparentemente|alegadamente|talvez|quiçá|porventura|se\s+calhar|tomara|oxalá|com\s+toda\s+a?\s*probabilidade|em\s+teoria|em\s+princípio|no\s+papel|normalmente|geralmente|em\s+geral|(?:por\s+)?via\s+de\s+regra|habitualmente|na\s+(?:minha|nossa)\s+opinião|a\s+(?:meu|nosso)\s+ver|segundo\s+(?:o|a|os|as|ele|ela|eles|elas|dizem|consta)|conforme\s+(?:o|a|os|as|dizem)|dizem|diz|diz-se|afirma|afirmam|garante|garantem)(?!\p{L})/iu,
+    // geralmente, a meu ver, dizem que ...); off-list fold G1: and first-person memory (ao que me lembro, pelo que me lembro, que eu
+    // me lembre, até onde sei), probability with any quantifier (com muita probabilidade), luck / hope (com sorte, espera-se),
+    // appearance (a julgar por, à primeira vista) and source (de acordo com, segundo fontes)
+    hedge: /(?<!\p{L})(?:que\s+(?:eu\s+|nós\s+)?saib(?:a|amos)|(?:pelo|ao|do|segundo\s+o)\s+que\s+(?:eu\s+|nós\s+)?(?:me\s+|nos\s+|se\s+)?(?:sei|sabemos|parece|acho|achamos|creio|consta|dizem|diz|vejo|vê|lembro|lembramos|recordo|recordamos|ouvi|ouço|li|entendo|percebo)|que\s+(?:eu\s+|nós\s+)?(?:me\s+|nos\s+)?(?:lembre|lembremos|recorde|conste)|até\s+onde\s+(?:eu\s+|nós\s+)?(?:me\s+|nos\s+)?(?:sei|sabemos|saiba|lembro|lembramos|vejo)|se\s+bem\s+me\s+lembro|pelo\s+visto|pelos\s+vistos|(?:ao\s+que\s+)?tudo\s+indica|a\s+julgar\s+p(?:or|el[oa]s?)|à\s+primeira\s+vista|em\s+aparência|(?:eu\s+)?(?:acho|achamos|creio|cremos|penso|pensamos|espero|esperamos|suponho|supomos|imagino|imaginamos|diria|suspeito)|(?:me|nos)\s+parece|parece|provavelmente|possivelmente|presumivelmente|supostamente|aparentemente|alegadamente|talvez|quiçá|porventura|se\s+calhar|tomara|oxalá|espera-se|é\s+de\s+esperar|deus\s+queira|com\s+(?:\S+\s+){0,3}?sorte|(?:com|em)\s+(?:\p{L}+\s+){0,2}?probabilidades?|em\s+teoria|em\s+princípio|no\s+papel|normalmente|geralmente|em\s+geral|(?:por\s+)?via\s+de\s+regra|habitualmente|na\s+(?:minha|nossa)\s+opinião|na\s+opinião\s+d[eoa]s?|nas\s+palavras\s+d[eoa]s?|a\s+(?:meu|nosso)\s+ver|de\s+acordo\s+com|consoante|segundo\s+(?:o|a|os|as|ele|ela|eles|elas|dizem|consta|fontes|relatos|rumores|me|nos|se\s+diz|informações)|conforme\s+(?:o|a|os|as|dizem)|dizem|diz|diz-se|afirma|afirmam|garante|garantem)(?!\p{L})/iu,
     stop: null,
     coord: /(?<!\p{L})(?:e|ou|mas|porém|nem(?!\s+(?:mesmo|sequer)))(?!\p{L})/iu,
     // r1d G2: and the exceptives by sense (excluindo, sem contar, não incluindo, deixando de fora, à parte, omitindo, ignorando, em
     // vez de, ao contrário de ...)
-    exc: [ROMANCE_NEG_HEADS[0].exc, /(?<!\p{L})(?:tirando|deixando\s+(?:de\s+lado|de\s+fora|fora|à\s+parte)|pondo\s+(?:de\s+lado|à\s+parte)|excluindo|excluíd[oa]s?|sem\s+(?:contar|incluir)|não\s+(?:contando|incluindo|incluíd[oa]s?)|omitindo|ignorando|descontando|à\s+parte|em\s+(?:vez|lugar)\s+d[eoa]s?|ao\s+contrário\s+d[eoa]s?|diferentemente\s+d[eoa]s?)(?!\p{L})/iu],
+    // off-list fold G2: and the exception noun (com a única exceção de, ressalva)
+    exc: [ROMANCE_NEG_HEADS[0].exc, /(?<!\p{L})(?:exce(?:p)?(?:ção|ções)|exclus(?:ão|ões)|ressalv\p{L}*|tirando|deixando\s+(?:de\s+lado|de\s+fora|fora|à\s+parte)|pondo\s+(?:de\s+lado|à\s+parte)|excluindo|excluíd[oa]s?|sem\s+(?:contar|incluir)|não\s+(?:contando|incluindo|incluíd[oa]s?)|omitindo|ignorando|descontando|à\s+parte|em\s+(?:vez|lugar)\s+d[eoa]s?|ao\s+contrário\s+d[eoa]s?|diferentemente\s+d[eoa]s?)(?!\p{L})/iu],
     // r1d R3': salvo is no exceptive in 'a salvo'
     excDual: [{ word: /^salvo$/iu, prev: /(?<!\p{L})a\s+$/iu, next: null }],
     // r1d G3: and the conditions and time limits by sense (supondo, dado que, contanto que, no caso de, com a condição, sempre que,
     // embora, por enquanto, no momento, atualmente, ainda, por padrão ...)
-    cond: /(?<!\p{L})(?:a\s+menos\s+que|a\s+não\s+ser\s+que|salvo\s+se|exceto\s+se|desde\s+que|se|enquanto|até|quando|uma\s+vez\s+que|assim\s+que|logo\s+que|sem|antes|depois|após|caso|supondo|suposto\s+que|dado\s+que|contanto\s+que|com\s+a\s+condição|sob\s+a\s+condição|na\s+condição|sempre\s+que|toda\s+vez\s+que|cada\s+vez\s+que|embora|mesmo\s+que|ainda\s+que|por\s+enquanto|por\s+agora|no\s+momento|neste\s+momento|atualmente|hoje|esta\s+noite|ainda|por\s+padrão|temporariamente|do\s+contrário|senão)(?!\p{L})/iu,
+    // off-list fold G3: and an aside opened by a ser (', a ser assim,'), na (remota) eventualidade / hipótese, em último caso, por
+    // via das dúvidas, dado o caso
+    cond: /,\s*a\s+ser(?!\p{L})|(?<!\p{L})(?:na\s+(?:\p{L}+\s+)?(?:eventualidade|hipótese)|em\s+último\s+caso|por\s+via\s+das\s+dúvidas|dado\s+o\s+caso|a\s+menos\s+que|a\s+não\s+ser\s+que|salvo\s+se|exceto\s+se|desde\s+que|se|enquanto|até|quando|uma\s+vez\s+que|assim\s+que|logo\s+que|sem|antes|depois|após|caso|supondo|suposto\s+que|dado\s+que|contanto\s+que|com\s+a\s+condição|sob\s+a\s+condição|na\s+condição|sempre\s+que|toda\s+vez\s+que|cada\s+vez\s+que|embora|mesmo\s+que|ainda\s+que|por\s+enquanto|por\s+agora|no\s+momento|neste\s+momento|atualmente|hoje|esta\s+noite|ainda|por\s+padrão|temporariamente|do\s+contrário|senão)(?!\p{L})/iu,
     // r1d G4: and the removal verbs by sense the covered stems lack (joga fora, deita fora, descarta, destrói, se livra de, limpa,
-    // purga, tritura, desinstala ...)
-    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB, /(?<!\p{L})(?:(?:jog|deit)(?:a|am|as|ou|aram|ava|avam|ará|arão|ando|ar)\s+(?:\S+\s+){0,3}?fora|descart\p{L}*|destró\p{L}*|destroe\p{L}*|(?:se\s+)?livr(?:a|am|ou|aram|ará|arão|ando)(?:-se)?\s+d[eoa]s?|limp(?:a|am|ou|aram|ará|arão|ando)|purg\p{L}*|tritur\p{L}*|desinstal\p{L}*|sobrescrev\p{L}*)(?!\p{L})/iu],
-    say: null,
+    // purga, tritura, desinstala ...); off-list fold G4: varre, erradica, extirpa, aniquila, queima, expulsa, formata, pulveriza,
+    // corta / tira / arranca fora, joga / manda no lixo
+    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB, /(?<!\p{L})(?:(?:jog|deit)(?:a|am|as|ou|aram|ava|avam|ará|arão|ando|ar)\s+(?:\S+\s+){0,3}?fora|descart\p{L}*|destró\p{L}*|destroe\p{L}*|(?:se\s+)?livr(?:a|am|ou|aram|ará|arão|ando)(?:-se)?\s+d[eoa]s?|limp(?:a|am|ou|aram|ará|arão|ando)|purg\p{L}*|tritur\p{L}*|desinstal\p{L}*|sobrescrev\p{L}*|varr(?:e|em|eu|eram|ia|iam|erá|erão|endo|ido)|erradic\p{L}*|extirp\p{L}*|aniquil\p{L}*|queim(?:a|am|ou|aram|ava|ará|arão|ando)|expuls\p{L}*|format(?:a|am|ou|aram|ava|ará|arão|ando)|pulveriz\p{L}*|(?:cort|tir|arranc)(?:a|am|ou|aram|ava|ará|arão|ando)\s+(?:\S+\s+){0,3}?fora|(?:jog|deit|mand|atir)(?:a|am|ou|aram|ava|ará|arão|ando)\s+(?:\S+\s+){0,3}?(?:no|na|para\s+o|para\s+a|pro|pra)\s+(?:lixo|lixeira))(?!\p{L})/iu],
+    // off-list fold R1': the verbs of saying and knowing (NEG_HEAD_PT_SAY), with a clause complement - que, se, a wh-word, a finite verb
+    say: NEG_HEAD_PT_SAY,
+    sayClause: new RegExp(String.raw`(?<!\p{L})(?:que|se|como|quando|onde|quem)(?!\p{L})|${ROMANCE_NEG_HEADS[0].finite.source}`, 'iu'),
+    sayFree: null,
+    sayNp: null,
     finite: ROMANCE_NEG_HEADS[0].finite,
   }),
 ]
@@ -2974,9 +3089,15 @@ function negHeadModifierOk(modifier, arm) {
     if (part === '') return true
     const words = part.split(/\s+/u)
     const lead = arm.relLead.exec(part)
+    // off-list fold (r1d R3'): a que / che right after a comparative, or after it and one word that is no article ('pesa menos que
+    // Finder', 'más rápido que'), is the comparative's - no relative word ('menos el que' keeps its relative)
+    const relativeWord = (word, i) => arm.relative.test(word) && !(arm.comparative !== null && (arm.comparative.test(words[i - 1] ?? '')
+      || (arm.comparative.test(words[i - 2] ?? '') && !arm.articleWord.test(words[i - 1]))))
     // r1c R2: the parenthetical's relative words are its own
-    if (!parenthetical(index) && words.filter((word) => arm.relative.test(word)).length > (lead === null ? 0 : 1)) return false
-    if (lead !== null && arm.npOnly.test(part.slice(lead[0].length))) return false
+    if (!parenthetical(index) && words.filter(relativeWord).length > (lead === null ? 0 : 1)) return false
+    // off-list fold L2: after a preposition the relative word is the preposition's object, so its clause holds a subject and a
+    // predicate - only an article + one noun reads as a bare noun phrase ('to which the app'; 'beneath which your notes sit' is a clause)
+    if (lead !== null && (arm.relBare.test(part) ? arm.npOnly : arm.npOne).test(part.slice(lead[0].length))) return false
     const last = words[words.length - 1]
     // r1c R1: a personal pronoun right after a preposition is its object, no subject the verb group could take
     return !arm.dangling.test(last) || (words.length > 1 && arm.prep.test(words[words.length - 2]) && arm.objPronoun.test(last))
@@ -2999,10 +3120,13 @@ function negHeadExceptive(text, arm) {
 // 'who thinks the app', 'who tells me'); a second noun phrase after its preposition's object ('who says to the user the app'); or
 // nothing after it but a subject before it in its own clause, the verb group then being its complement's ('that you say', ', the
 // docs claim,'). 'who reports to you / daily / to the team' and 'who knows' are ordinary predicates (R1 skips them).
+// Off-list fold R1': es / it / pt read their verbs of saying too; there a clause complement opens with its complementizer (que / che,
+// si / se), a wh-word, a finite verb or an it subjunctive, and nothing else makes one ('que dice ser seguro' is no clause).
 function negHeadSaysClause(subject, arm) {
   return [...subject.matchAll(arm.say)].some((match) => {
     const tail = subject.slice(match.index + match[0].length).replace(/,/gu, ' ').trim()
     if (arm.sayClause.test(tail)) return true
+    if (arm.sayNp === null) return false
     if (tail === '') {
       const before = subject.slice(0, match.index).split(',').pop().trim().split(/\s+/u).filter((word) => word !== '')
       const opensAt = before.map((word) => arm.relative.test(word)).lastIndexOf(true)
