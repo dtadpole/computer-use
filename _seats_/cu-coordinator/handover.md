@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-01T23:58:00Z
+modified: 2026-12-02T03:06:00Z
 level: L2
-version: 4.45.0
+version: 4.46.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at a planned seat change, 1 Dec 23:58Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec 03:06Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136; decision D-137 (1)-(17) in its records PR; rulings (18)-(19) for the next
+  - source: decision log D-119 to D-136; decision D-137 (1)-(17) in its records PR; rulings (18)-(21) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Main is 5f7ed0ac6 in code (the CU-987 - CU-990 second part merged 22:26Z on its third gate try). Three PRs drew round-1 or fold-head NOT OKs and left the round: the CU-976 fold (#1762) goes to its second part (negative-by-sense objects, D-137 (19)), CU-1009 (#1765) to one fold (D-137 (18)); CU-997 runs its test1 now. The first green on current main of those three takes the next round, the others re-merge. Closes owed: eighteen plus the CU-953, CU-974, CU-985, CU-951 and CU-987 merges, after the records lanes. D-137 (1)-(17) is in #1763; (18)-(19) wait for the next decision-log PR. Supersedes 4.44.0 (#1764).
+**State.** Main is 3bf220d16 in code: the CU-976 second part merged 01:55Z and the CU-997 fold 02:45Z, each on its first gate. The CU-1009 fold drew a fold-head NOT OK and went to its second part (D-137 (21)), green 02:59Z; its round follows the nightly. Next in the runner: the records lanes by stack base, one owed close after each (#1631 running), the nightly before the 06:30Z freeze, then that round and CU-977. The older coordinator handovers (4.39.0 - 4.45.0) close unmerged as superseded by this one (D-126 (4)); this PR carries their commits. Rulings (18)-(21) wait for the next decision-log PR. Supersedes 4.45.0 (#1768).
 
-**Lesson.** A seat that asks a pause while its own table trigger has already fired must answer first; check the issue's last comment before granting. Several READYs inside one hour: stack each roster PR on the open one and keep every ready kit one version past it.
+**Lesson.** Ask each author to classify the corpus gains in its pre-push probe; a gain list read after the push cannot block. Grant a pause only when the seat names its next STOP; resume it the moment that STOP is set.
 
-**Team health.** Six seat changes between 22:08Z and 23:48Z (coordinator, verifier, researcher, developer-three, developer-one, integrator), each at a natural break with its copy confirmed and goal cleared. Every seat has a ready kit.
+**Team health.** Five seat changes since 00:00Z (coordinator, developer-two, researcher, verifier, developer-three), each at a natural break with its copy confirmed and goal cleared. Every seat has a ready kit one version past the roster.
 
-**Private records.** The original records repository still carries the roster; archives wait for the main-checkout sync (next check after 01:04Z).
+**Private records.** The original records repository still carries the roster; archives wait - the 01:04Z main-checkout sync did not run (next check after 05:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
