@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-02T06:33:00Z
+modified: 2026-12-02T09:46:00Z
 level: L1
-version: 4.57.0
+version: 4.58.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -37,6 +37,7 @@ grounded_in:
   - source: cu-coordinator goals of 1 Dec 11:40Z, 14:55Z and 17:36Z (CU-953, CU-987 - CU-990, the D-129 hand-over before 65 percent) and member review rounds 153 to 155
   - source: the D-129 seat succession of 1 Dec 17:40Z, rulings D-137 (15) / (16) (#1755's one fold and second part), the CU-997 tables r1 - r3 and member review rounds 156 to 158
   - source: the D-129 seat succession of 2 Dec 00:23Z, ruling D-137 (20) (#1769's one fold), the CU-984 tables r1 / r1a and member review rounds 159 to 161
+  - source: the D-129 hand-over of 2 Dec 09:46Z (CU-984 built, test1 queued) and member review rounds 162 / 163
 ---
 
 # [cu] Developer Two - handover
@@ -44,7 +45,7 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (2 Dec 06:33Z)
+## State (2 Dec 09:46Z)
 
 - **#1769** (CU-997) merged 3bf220d16 after its one fold: the fr / it exit unless frees only beside a harmless rest - the
   title empty or a bare Trash name, every other sentence of the closed 'they stay available / can be found again' shape; any
@@ -52,8 +53,8 @@ the session worktree plus one detached purpose worktree per PR. Records: [artifa
 - **#1755** (CU-987 - CU-990) merged 5f7ed0ac6 after its one fold and second part; in Verify. Filed apart: CU-1002, CU-1003,
   CU-1007, CU-1011.
 - **CU-984** In Progress (en typed confirm: a pointer phrase such as 'later from Settings' freed every clause of its sentence).
-  Premise reproduced on main; table r1a: a pointer frees only its own clause (boundaries as a class, insertions read apart, a
-  closed negated exemption). Next: TABLE OK and concur, the rows re-probe, build, test1.
+  Table r1b (TABLE OK, concur): a pointer frees only its own clause; re-probe clean on main. Built 0fe33ed6f; a first test1
+  caught a bare 'or' cut ('on or off') - narrowed to clause starts. Next: test1, boundary, non-removal probe, push, round.
 - **Backlog next:** CU-1002, CU-1003, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, then CU-954, CU-960, CU-966.
 
 ## Lessons
