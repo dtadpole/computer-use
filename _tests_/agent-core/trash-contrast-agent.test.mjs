@@ -341,7 +341,8 @@ const FREE = [
 // (adjectives, own / propio / próprio / proprio / propre, noun modifiers, a genitive 's, pt teu / it tuo read by structure), (S2,
 // es / pt / it / fr) adjectives after the head, (S3) a participle phrase or relative clause after it, read to its clause end.
 // Screen places stay free (guard (3) read first), and so do container heads, non-removal verbs, negated / past / conditional
-// forms and objects that are not the Trash.
+// forms and objects that are not the Trash. Table r3: the NP's own main predicate decides by class - after the modified source
+// (or S3's own complement) only what main's closed tail accepts keeps the ask.
 const ASK_1010 = [
   // A (free on main): the finder's rows (A301-A305), S1 (A306-A316), S2 (A317-A324; A322-A324 emptying), S3 (A325-A334).
   ['A301', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne."],
@@ -406,6 +407,10 @@ const ASK_1010 = [
   ['K44', 'Empty', 'Trash', "It won't be you who stops it, but the service that empties the Trash from the internal disk."],
   ['K45', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che svuota il cestino dal disco esterno."],
   ['K46', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du serveur de sauvegarde."],
+  // r3 (the researcher's TABLE CHANGE (2)): an -s word after an adjective is the plural head, not the NP's own predicate - the
+  // bare plural twins ('from the drives every night') ask on main through the closed tail.
+  ['A343', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the external drives every night."],
+  ['A344', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from your old disks tonight."],
 ]
 
 const FREE_1010 = [
@@ -451,6 +456,16 @@ const FREE_1010 = [
   ['F171', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco externo funciona.'],
   ['F172', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco esterno funziona."],
   ['F173', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne fonctionne."],
+  // r3 (the researcher's TABLE CHANGE (1)): the own-predicate guard is a class - after the modified source, or after S3's verb
+  // or participle and its own complement, any continuation main's closed tail does not accept (an unlisted predicate: crashes,
+  // is slow, will restart, se bloquea, plante, si blocca, trava) keeps main's answer; each bare twin is free on main.
+  ['F174', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the internal disk crashes every night.'],
+  ['F175', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk attached to this Mac is slow.'],
+  ['F176', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the external disk will restart tonight.'],
+  ['F177', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera del disco que guarda tus fotos se bloquea cada noche.'],
+  ['F178', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque qui contient vos photos plante chaque nuit."],
+  ['F179', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino dal disco collegato al Mac si blocca ogni notte.'],
+  ['F180', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que retira a lixeira do disco que guarda suas fotos trava toda noite.'],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))

@@ -1736,20 +1736,21 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 //   adverb, coordinator, subordinator, relative, determiner, preposition, auxiliary, modal, clitic; inside a periphrasis no
 //   catenative infinitive or gerund either), so adverbs off every list keep the ask. The r1f / r1g forms are kept as they were
 //   and the structural ones are OR-ed after them, so these rules only add asks, besides guard (3)'s screen places.
-// CU-1010 (table r2, D-119): after the bare Trash noun, a phrase of a closed-tail preposition (from / on / de / do / dal / du ...)
-// + up to three determiners + a noun phrase WITH modifiers keeps the ask, read by structure on the words, OR-ed after the closed
-// tail (whose phrases end in one word): (S1) any number of content words before the head - adjectives, own / propio / proprio /
-// propre, noun modifiers, a genitive 's, possessives the determiner lists lack (pt teu, it tuo); (S2, es / pt / it / fr)
-// adjectives after the head, then only the end, a relative, or a de / di complement - another phrase may be the NP's own predicate
-// ('del disco funciona cada noche'); en: a head of the 3rd-person -s shape before more words is no head ('the disk runs every
-// night'); (S3) a participle (the arm's participle shape, after the head) or a relative clause after the noun phrase, read only up
-// to its clause end (a comma, coordinator, subordinator or contrast word: ', and it runs ...' is not part of the source); its
-// negators were already read (objectAsks frees any). A screen-element word in a phrase before S3 keeps guard (3)'s reading (free).
-// The NP's own main predicate decides, as in (d''): a verb of the arm's predicate class (finite run / work / start / stop / end /
-// fail verbs and past shapes) or a clitic is no modifier - it ends the noun phrase, or S3's clause after a content word of it, and
-// the closed tail decides the rest, so 'from the internal disk stopped at noon', 'that holds your photos runs every night' and
-// 'del disco externo funciona.' stay free, as their bare-source twins do on main.
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, participle, predicate, of = null, finite = null }) => {
+// CU-1010 (tables r2 / r3, D-119): after the bare Trash noun, a phrase of a closed-tail preposition (from / on / de / do / dal /
+// du ...) + up to three determiners + a noun phrase WITH modifiers keeps the ask, read by structure on the words, OR-ed after the
+// closed tail (whose phrases end in one word): (S1) any number of content words before the head - adjectives, own / propio /
+// proprio / propre, noun modifiers, a genitive 's, possessives the determiner lists lack (pt teu, it tuo); (S2, es / pt / it /
+// fr) adjectives after the head; (S3) a participle with its own complement, or a relative clause (its own verb and complement),
+// after the noun phrase. Its negators were already read (objectAsks frees any). A screen-element word in the phrases keeps guard
+// (3)'s reading (free).
+// r3, the NP's own main predicate decides, as in (d''), by class: after the modified source - or after S3's verb or participle and
+// its own complement - only what main's closed tail accepts keeps the ask (the clause end, a coordinated predicate, a time or
+// frequency adverbial, a one-word phrase); any other continuation keeps main's answer (free). A noun phrase ends before a word of
+// the arm's own-verb shape (ownVerb, per arm: en a 3rd-person -s or -ed form after a word with no adjective shape - so a plural
+// head after an adjective stays the head; es / pt / it gender or number disagreement, a past form; fr number disagreement or a
+// second -e form) or an auxiliary, modal or clitic, so 'from the internal disk crashes every night', 'that holds your photos runs
+// every night' and 'del disco externo funciona.' stay free, as their bare-source twins do on main.
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, participle, ownVerb, of = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1863,15 +1864,16 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const isScreenWord = new RegExp(String.raw`^(?:${screen})$`, 'u')
   const isParticiple = new RegExp(String.raw`^(?:${participle})$`, 'u')
   const isOf = of === null ? null : new RegExp(String.raw`^(?:${of})$`, 'iu')
-  const isFinite = finite === null ? null : new RegExp(String.raw`^(?:${finite})$`, 'u')
   const lower = (w) => w.toLowerCase()
   const isRelWord = new RegExp(String.raw`^(?:${relativeAll})$`, 'iu')
   const isBreak = new RegExp(String.raw`^(?:,|${stop}|${contrast})$`, 'iu')
   const isAux = new RegExp(String.raw`^(?:${[finiteAux, own.not, own.clitic].filter(Boolean).join('|')})$`, 'iu')
-  const isPredicate = new RegExp(String.raw`^(?:${predicate})$`, 'u')
-  // a content word: no determiner, preposition, coordinator, subordinator, contrast or relative word, auxiliary, modal, clitic,
-  // negator, or verb of the arm's predicate class (the NP's own main predicate: 'runs', 'stopped', 'funciona', 'tourne')
-  const isContent = (w) => !isDet.test(w) && !isPrep.test(w) && !isBreak.test(w) && !isRelWord.test(w) && !isAux.test(w) && !negator.test(w) && !isPredicate.test(lower(w))
+  const isSubject = new RegExp(String.raw`^(?:${own.subject})$`, 'iu')
+  // a content word: no determiner, preposition, coordinator, subordinator, contrast or relative word, auxiliary, modal, clitic
+  // or negator
+  const isContent = (w) => !isDet.test(w) && !isPrep.test(w) && !isBreak.test(w) && !isRelWord.test(w) && !isAux.test(w) && !negator.test(w)
+  // en: 'to' opens a participle's or a verb's own complement too ('attached to this Mac')
+  const opensComplement = (w) => w !== undefined && (isPrep.test(w) || (headLast && /^to$/iu.test(w)))
   // es / pt / it / fr: an elided determiner or preposition is a word of its own ("l'ordinateur", "dall'unità", "d'un")
   const glued = /^(\p{L}{1,5}['’])(\p{L}.*)$/u
   const unglue = (w) => (headLast ? [w] : (glued.exec(w)?.slice(1) ?? [w]))
@@ -1885,53 +1887,82 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       const phrase = step.exec(text)
       return phrase === null || phrase[0].trim() === '' || /\S/u.test(text[phrase[0].length] ?? ' ') ? 0 : phrase[0].trim().split(/\s+/u).length
     }
-    // S3's clause end: a comma, coordinator, subordinator or contrast word, or a verb of the predicate class after a content word
-    // of the clause (the NP's own main predicate: 'that holds your photos runs every night'); the clause's own verb may be one
-    const clauseEnd = (k) => {
-      for (let m = k; m < words.length; m += 1) {
-        if (isBreak.test(words[m]) || (m > k && isPredicate.test(lower(words[m])) && isContent(words[m - 1]))) return m
+    // the noun phrase after its opener (a preposition and determiners, words[o..j)): its content words, up to a word of the arm's
+    // own-verb shape (the NP's own main predicate, ownVerb) or a participle with its own complement (S3); { end, size, part }
+    const nounPhrase = (o, j) => {
+      let k = j
+      while (k < words.length && isContent(words[k]) && (k === j || stepAt(k) === 0)) k += 1
+      const run = words.slice(j, k)
+      const opener = words.slice(o, j).map(lower)
+      for (let n = 1; n < run.length; n += 1) {
+        if (n === run.length - 1 && isParticiple.test(lower(run[n]))) {
+          // S3: a participle with its own complement - a preposition (en: and a determiner; an -ing form may take a
+          // determiner-led object); without one an en -ed form is the NP's own past ('stopped at noon')
+          const ing = headLast && /ing$/iu.test(run[n])
+          const c = opensComplement(words[k]) ? k + 1 : k
+          if (headLast ? (c > k || ing) && c < words.length && isDet.test(words[c]) : c > k) return { end: j + n, size: n, part: j + n }
+        }
+        if (ownVerb(run, n, opener)) return { end: j + n, size: n }
       }
-      return words.length
+      return { end: k, size: run.length }
+    }
+    // a preposition (or en 'to') + up to three determiners + a noun phrase; null when no noun phrase follows
+    const phrase = (o) => {
+      let j = o + 1
+      while (j < words.length && j - o <= 3 && isDet.test(words[j])) j += 1
+      const np = nounPhrase(o, j)
+      return np.size === 0 ? null : { ...np, words: words.slice(j, np.end) }
+    }
+    // fr (isOf): after a noun phrase of more than one word, only the clause end, a relative or the noun's own de complement
+    const follows = (np) => isOf === null || np.size < 2 || np.end >= words.length || isBreak.test(words[np.end]) || isRelWord.test(words[np.end]) || isOf.test(words[np.end])
+    // S3's relative clause: an optional subject, auxiliaries or clitics, its own verb, then its own complement (a determiner-led
+    // noun phrase, read as above; a prepositional one is read by the loop); -1 when it has no verb
+    const relativeClause = (m) => {
+      if (isSubject.test(words[m] ?? '') && isContent(words[m + 1] ?? ',')) m += 1
+      else if (isDet.test(words[m] ?? '') && isContent(words[m + 1] ?? ',') && isContent(words[m + 2] ?? ',')) m += 2
+      while (m < words.length && isAux.test(words[m])) m += 1
+      if (m >= words.length || !isContent(words[m])) return -1
+      m += 1
+      if (m < words.length && (isDet.test(words[m]) || (headLast && /^to$/iu.test(words[m])))) {
+        let j = m
+        while (j < words.length && isDet.test(words[j])) j += 1
+        const np = /^to$/iu.test(words[m]) ? phrase(m) : nounPhrase(m, j)
+        if (np === null || np.size === 0 || !follows(np) || words.slice(m, np.end).some((w) => isScreenWord.test(lower(w)))) return -1
+        m = np.end
+      }
+      return m
     }
     let wide = false
     let noun = false
     for (let i = 0; i < words.length;) {
-      // S3: a relative clause after a preposition's noun phrase, to its clause end
+      // S3: a relative clause after a preposition's noun phrase
       if (noun && isRelWord.test(words[i]) && i + 1 < words.length && !isBreak.test(words[i + 1])) {
-        i = clauseEnd(i + 1)
+        i = relativeClause(i + 1)
+        if (i < 0) return false
         wide = true
         noun = false
         continue
       }
-      if (isPrep.test(words[i])) {
-        let j = i + 1
-        while (j < words.length && j - i <= 3 && isDet.test(words[j])) j += 1
-        let k = j
-        while (k < words.length && isContent(words[k]) && (k === j || stepAt(k) === 0)) k += 1
-        const run = words.slice(j, k)
-        if (run.length > 0) {
-          if (run.some((w) => isScreenWord.test(lower(w)))) return false
-          // S3: a participle after the head, to its clause end
-          const part = run.findIndex((w, n) => n > 0 && isParticiple.test(lower(w)))
-          if (part > 0) {
-            i = clauseEnd(j + part)
-            wide = true
-            noun = false
-            continue
-          }
-          // S1 / S2: more than one content word; what may follow them (above)
-          if (run.length > 1) {
-            const next = words[k]
-            if (next !== undefined && !isBreak.test(next) && !isRelWord.test(next)) {
-              if (isFinite !== null && isFinite.test(lower(run[run.length - 1]))) return false
-              if (isOf !== null && !isOf.test(next)) return false
-            }
-            wide = true
-          }
-          i = k
+      const ph = isPrep.test(words[i]) ? phrase(i) : null
+      if (ph !== null) {
+        if (ph.words.some((w) => isScreenWord.test(lower(w)))) return false
+        if (ph.part !== undefined) {
+          // S3: the participle's own complement, read as a phrase of its own
+          const c = phrase(ph.part + 1)
+          if (c === null || !follows(c) || c.words.some((w) => isScreenWord.test(lower(w)))) return false
+          i = c.end
+          wide = true
           noun = true
           continue
         }
+        // S1 / S2: more than one content word
+        if (ph.size > 1) {
+          if (!follows(ph)) return false
+          wide = true
+        }
+        i = ph.end
+        noun = true
+        continue
       }
       const n = stepAt(i)
       if (n === 0) return wide && coordinated(rest(i))
@@ -2035,11 +2066,12 @@ const CONTRAST_AGENT_ARMS = [
     headLast: true,
     det: String.raw`the|a|an|all|any|some|each|every|its|their|his|her|our|your|my|this|these|those|both|\d+`,
     container: 'icons?|windows?|folders?|menus?|tiles?',
-    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
-    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // (the noun phrase ends before it and the closed tail decides the rest); en: a 3rd-person -s or an -ed form after a word with no adjective
+    // shape - adjectives are short lower-case words (old, new, big, own) or carry an adjective suffix: 'from the external drives' and
+    // 'from your old disks' keep a plural head, 'from the internal disk crashes' has its own predicate
     participle: String.raw`\p{L}+(?:ed|en|ing)`,
-    predicate: String.raw`(?:run|work|operate|start|stop|halt|begin|end|finish|fail|crash|proceed|continue|launch|execute|act|sit|live|stay|remain|sleep|idle|pause|resume|restart|quit|die)s|(?:crash|finish)es|(?:work|operat|start|halt|end|finish|fail|crash|proceed|continu|launch|execut|act|stay|remain|idl|paus|resum|restart|di|liv)ed|stopped|ran|began|sat|slept|quit|went|broke`,
-    finite: String.raw`\p{L}+(?<!s)s`,
+    ownVerb: (run, n) => /^\p{L}+(?:(?<!s)s|ed)$/u.test(run[n].toLowerCase()) && !/^(?:\p{Ll}{1,3}|\p{Ll}{3,}(?:al|ous|ful|less|able|ible|ic|ish|ive|ed|en|ing))$/u.test(run[n - 1]),
     prep: 'of|in|from|inside|within|on|at|by|after|before|during|via|through|for|with|without|under|into|onto|off|over|across|around|until|till|since|per',
     time: (w) => String.raw`(?:every|each)(?:\s+other)?(?:\s+\d+)?\s+${w}|(?:once|twice)\s+(?:a|an|per|every|each)\s+${w}|(?:this|next|last)\s+(?:night|morning|evening|afternoon|day|week|weekend|month|year)`,
     adverb: String.raw`now|today|tonight|tomorrow|overnight|daily|nightly|weekly|hourly|monthly|again|soon|later|first|anyway|instead|too|also|forever|afterwards?|meanwhile|already|right\s+away|(?!\p{L}*(?:ply|fly)(?!\p{L}))\p{L}{3,}ly`,
@@ -2084,11 +2116,11 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`el|la|los|las|lo|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras|todo|toda|todos|todas|\d+`,
     container: String.raw`(?:icono|ícono)s?|ventanas?|carpetas?|men[úu]s?|mosaicos?`,
-    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
-    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // (the noun phrase ends before it and the closed tail decides the rest); es / pt / it: a past form, a singular form after a plural determiner, or an
+    // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco externo', but 'disco funciona')
     participle: String.raw`\p{L}+[ai]d[oa]s?`,
-    of: 'de|del',
-    predicate: String.raw`(?:funcion|arranc|oper|actú|trabaj|termin|acab|fall|gir|march|empiez|comienz)an?|(?:corr|viv|exist)en?|interviene|intervienen|duerme|duermen|\p{L}+ó|\p{L}+(?:aron|ieron)`,
+    ownVerb: (run, n, opener) => /^\p{L}+(?:ó|aron|ieron)$/u.test(run[n].toLowerCase()) || (opener.some((w) => /^(?:los|las|unos|unas|estos|estas|esos|esas|aquellos|aquellas|sus|mis|tus|nuestros|nuestras|todos|todas)$/u.test(w)) && !/s$/u.test(run[n].toLowerCase())) || (/^\p{L}+an?$/u.test(run[n].toLowerCase()) && !/as?$/u.test(run[n - 1].toLowerCase()) && !opener.some((w) => /^(?:la|las|una|unas|esta|estas|esa|esas|aquella|aquellas|nuestra|nuestras|toda|todas)$/u.test(w))),
     prep: 'de|del|en|a|al|desde|con|sin|por|para|tras|durante|hasta|sobre|bajo|entre|dentro|fuera',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todos|todas)\s+(?:los|las)(?:\s+\d+)?\s+${w}|(?:esta|este|la|el)\s+(?:noche|mañana|tarde|semana)`,
     adverb: String.raw`ahora|hoy|mañana|siempre|ya|luego|después|antes|también|pronto|enseguida|todavía|aquí|allí|anoche|\p{L}{3,}mente`,
@@ -2134,11 +2166,11 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|seu|sua|seus|suas|meu|minha|nosso|nossa|todo|toda|todos|todas|\d+`,
     container: String.raw`[íi]cones?|janelas?|pastas?|menus?|blocos?`,
-    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
-    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // (the noun phrase ends before it and the closed tail decides the rest); es / pt / it: a past form, a singular form after a plural determiner, or an
+    // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco externo', but 'disco trava')
     participle: String.raw`\p{L}+[ai]d[oa]s?`,
-    of: 'de|do|da|dos|das',
-    predicate: String.raw`(?:funcion|rod|oper|atu|inici|começ|arranc|termin|acab|falh|trabalh|gir)am?|(?:corr|ag|viv)em?|\p{L}+ou|\p{L}+(?:aram|eram|iram)`,
+    ownVerb: (run, n, opener) => /^\p{L}+(?:ou|aram|eram|iram)$/u.test(run[n].toLowerCase()) || (opener.some((w) => /^(?:os|as|dos|das|nos|nas|aos|às|uns|umas|estes|estas|esses|essas|aqueles|aquelas|seus|suas|meus|minhas|nossos|nossas|todos|todas)$/u.test(w)) && !/s$/u.test(run[n].toLowerCase())) || (/^\p{L}+am?$/u.test(run[n].toLowerCase()) && !/as?$/u.test(run[n - 1].toLowerCase()) && !opener.some((w) => /^(?:a|as|da|das|na|nas|à|às|uma|umas|esta|estas|essa|essas|aquela|aquelas|sua|suas|minha|minhas|nossa|nossas|toda|todas)$/u.test(w))),
     prep: 'de|do|da|dos|das|em|no|na|nos|nas|a|ao|aos|à|às|com|sem|por|pelo|pela|pelos|pelas|para|desde|durante|até|após|sobre|entre|dentro|fora',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todo|toda)(?:\s+(?:o|a))?\s+${w}|(?:todos|todas)\s+(?:os|as)(?:\s+\d+)?\s+${w}|(?:esta|este|nesta|neste)\s+(?:noite|manhã|tarde|semana)`,
     adverb: String.raw`agora|hoje|amanhã|sempre|já|logo|depois|antes|também|cedo|aqui|ali|lá|\p{L}{3,}mente`,
@@ -2185,11 +2217,11 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|tutti|tutte|tutto|tutta|\d+`,
     container: String.raw`icon[ae]|finestr[ae]|cartell[ae]|men[ùu]|riquadr[oi]`,
-    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
-    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // (the noun phrase ends before it and the closed tail decides the rest); es / pt / it: a past form, a singular form after a plural determiner, or an
+    // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco esterno', but 'disco funziona')
     participle: String.raw`\p{L}+[aiu]t[oaie]`,
-    predicate: String.raw`(?:funzion|gir|lavor|oper|inizi|termin|cominci)(?:a|ano)|(?:agisc|finisc|fallisc)(?:e|ono)|interviene|intervengono|(?:viv|dorm)(?:e|ono)|\p{L}+ò`,
-    of: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]`,
+    ownVerb: (run, n, opener) => /^\p{L}+ò$/u.test(run[n].toLowerCase()) || (opener.some((w) => /^(?:i|gli|le|dei|degli|delle|dai|dagli|dalle|ai|agli|alle|nei|negli|nelle|sui|sugli|sulle|questi|queste|quei|quegli|quelle|suoi|sue|tuoi|tue|miei|mie|nostri|nostre|tutti|tutte)$/u.test(w)) && /[ao]$/u.test(run[n].toLowerCase())) || (/^\p{L}+a$/u.test(run[n].toLowerCase()) && !/[ae]$/u.test(run[n - 1].toLowerCase()) && !opener.some((w) => /^(?:la|le|della|delle|dalla|dalle|alla|alle|nella|nelle|sulla|sulle|una|questa|queste|quella|quelle|sua|sue|tua|tue|mia|mie|nostra|nostre|tutta|tutte)$/u.test(w))),
     prep: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|a|al|allo|alla|ai|agli|alle|all['’]|su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|con|senza|per|durante|dopo|entro|tra|fra`,
     time: (w) => String.raw`ogni(?:\s+\d+)?\s+${w}|(?:tutti|tutte)\s+(?:i|gli|le)(?:\s+\d+)?\s+${w}|stanotte|stasera|stamattina`,
     adverb: String.raw`ora|adesso|oggi|domani|sempre|già|poi|dopo|prima|anche|presto|subito|qui|qua|lì|là|\p{L}{3,}mente`,
@@ -2232,10 +2264,13 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|nos|votre|vos|tous|toutes|tout|toute|\d+`,
     container: String.raw`ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
-    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
-    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // (the noun phrase ends before it and the closed tail decides the rest); fr: a singular form after a plural determiner (an adjective agrees in number:
+    // 'vos photos plante'), or a second -e form after an -e adjective ('disque interne fonctionne'); fr has no ending that tells a
+    // singular -e adjective from a verb, so after a two-word noun phrase only the clause end, a relative or the noun's own de
+    // complement follows ('du disque plante chaque nuit' stays free, as on main)
     participle: String.raw`\p{L}+ée?s?`,
-    predicate: String.raw`(?:fonctionn|tourn|démarr|march|opèr|commenc|termin|échou|plant|travaill|continu)(?:e|ent)|(?:ag|fin)(?:it|issent)|intervient|interviennent|(?:vi|dor)t|(?:viv|dorm)ent`,
+    ownVerb: (run, n, opener) => (opener.some((w) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs)$/u.test(w)) && !/[sx]$/u.test(run[n].toLowerCase())) || (n >= 2 && /e$/u.test(run[n - 1].toLowerCase()) && /e$/u.test(run[n].toLowerCase())),
     of: String.raw`de|d['’]|du|des`,
     prep: String.raw`de|d['’]|du|des|dans|en|à|au|aux|sur|par|pour|avec|sans|depuis|après|avant|pendant|vers|chez|sous|dès|hors`,
     time: (w) => String.raw`chaque(?:\s+\d+)?\s+${w}|(?:tous|toutes)\s+les(?:\s+\d+)?\s+${w}|(?:la|le|ce|cette)\s+(?:nuit|soir|matin|semaine)`,
