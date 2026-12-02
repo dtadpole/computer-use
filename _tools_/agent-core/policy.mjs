@@ -1812,6 +1812,11 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 // head after an adjective stays the head; es / pt / it gender or number disagreement, a past form; fr number disagreement or a
 // second -e form) or an auxiliary, modal or clitic, so 'from the internal disk crashes every night', 'that holds your photos runs
 // every night' and 'del disco externo funciona.' stay free, as their bare-source twins do on main.
+// r4 (cu-researcher's call (c), the policy owner's condition), where r3's word shapes could not tell the NP's own verb from a
+// modifier: en irregular past and past-participle forms are a closed class that ends the noun phrase as an -ed form does, and a
+// participle of it with its own complement is S3 (EN_IRREGULAR); fr reads shape first - an ending no finite present form has keeps
+// the ask, a finite-capable ending ends the noun phrase, and only the ambiguous -e slot takes the storage location / kind class
+// (FR_FINITE_ENDING, FR_STORAGE). es / pt / it are unchanged (agreement decides).
 const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, participle, ownVerb, of = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
@@ -2086,6 +2091,29 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     notNeg: notNeg === null ? null : new RegExp(String.raw`(?<!\p{L})(?:${notNeg})(?!\p{L})`, 'giu'),
   }
 }
+// CU-1010 r4 (cu-researcher's call (c) on table r3, with the policy owner's condition), en: the irregular past and past-participle
+// forms are a closed grammatical class, like the auxiliaries and modals. Written in lower case, after a word with no adjective
+// shape, each ends the noun phrase as an -ed form does ('from the disk ran at noon', 'from the internal disk broke last night' stay
+// free, as their bare twins do on main). The policy owner's condition: a past participle of the class with its own complement is
+// S3's participle phrase, exactly as an -ed participle is ('the disk built into your Mac', 'the drive hidden in the closet' keep the
+// ask); a past-only form (ran, froze, hid ...) never opens S3. An S1 head that is a homograph of the class ('the backup set') reads as
+// the NP's own past and keeps main's answer (free).
+const EN_IRREGULAR_PAST = 'arose|ate|awoke|beat|became|began|bit|blew|bore|broke|came|chose|drank|drew|drove|fell|flew|forbade|forgave|forgot|forsook|froze|gave|grew|hid|knew|lay|mistook|overcame|overran|overtook|ran|rang|redid|reran|rewrote|rode|rose|sang|sank|saw|shook|shrank|slew|sprang|stank|stole|strode|strove|swam|swore|threw|took|tore|trod|undertook|underwent|undid|went|withdrew|woke|wore|wove|wrote'
+const EN_IRREGULAR_PARTICIPLE = 'arisen|awoken|beaten|become|begun|bent|bitten|bled|blown|born|borne|bought|bound|bred|broken|brought|built|burnt|burst|cast|caught|chosen|clung|come|cost|crept|cut|dealt|done|drawn|dreamt|driven|drunk|dug|dwelt|eaten|fallen|fed|felt|fled|flown|flung|forbidden|forgiven|forgotten|forsaken|fought|found|frozen|given|gone|got|gotten|ground|grown|heard|held|hidden|hit|hung|hurt|kept|knelt|known|laid|lain|leapt|learnt|led|left|lent|let|lit|lost|made|meant|met|mistaken|overcome|overrun|overtaken|paid|proven|put|quit|read|rebuilt|redone|remade|reset|rewritten|rid|ridden|risen|run|rung|said|sat|seen|sent|set|sewn|shaken|shed|shone|shot|shown|shrunk|shut|slain|slept|slid|slit|slung|smelt|sold|sought|sown|sped|spent|spilt|split|spoilt|spoken|spread|sprung|spun|stolen|stood|striven|struck|strung|stuck|stung|stunk|sung|sunk|swept|swollen|sworn|swum|swung|taken|taught|thought|thrown|thrust|told|torn|trodden|undergone|understood|undertaken|undone|upheld|upset|wept|withdrawn|withheld|woken|won|worn|woven|wound|written'
+const EN_IRREGULAR = new RegExp(String.raw`^(?:${EN_IRREGULAR_PAST}|${EN_IRREGULAR_PARTICIPLE})$`, 'u')
+// CU-1010 r4, fr: shape first. A post-noun word (lower case as written) whose ending cannot be a 3rd-person finite present form
+// keeps the ask by shape, with no list: -al / -el, -if, -eux, -é / -ée / -és, -r ('dur'), -ant, -ent after a singular determiner,
+// -s / -x agreeing with a plural determiner ... A word whose ending a finite present form may have - -e (not -ée), -t (not -ant /
+// -ent), -d, -inc, -a: 'tourne', 'plante', 'ralentit', 'répond' - ends the noun phrase as the NP's own verb, so main's answer
+// (free) stands. Only the ambiguous -e slot (an -e word after the head or after another adjective, which a 3rd-person -er verb may
+// share) takes the one list the call allows: the storage location / kind class below keeps the ask ('du disque interne', 'du disque
+// amovible'); any other -e word there keeps main's answer, so an off-list -e adjective ('du disque rapide') is a residual as on main.
+const FR_STORAGE_ADJECTIVE = {
+  location: 'interne|externe|secondaire|principale|auxiliaire|annexe|locale|distante',
+  kind: 'amovible|portable|mobile|fixe|rigide|souple|magnétique|optique|physique|logique|virtuelle|numérique|hybride|système',
+}
+const FR_STORAGE = new RegExp(String.raw`^(?:${FR_STORAGE_ADJECTIVE.location}|${FR_STORAGE_ADJECTIVE.kind})$`, 'u')
+const FR_FINITE_ENDING = /^[\p{Ll}'’-]*\p{Ll}(?:(?<!é)e|(?<![ae]n)t|d|inc|a)$/u
 const CONTRAST_AGENT_ARMS = [
   contrastAgentArm({ // en
     prevention: PREVENTION_EN,
@@ -2131,9 +2159,10 @@ const CONTRAST_AGENT_ARMS = [
     // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); en: a 3rd-person -s or an -ed form after a word with no adjective
     // shape - adjectives are short lower-case words (old, new, big, own) or carry an adjective suffix: 'from the external drives' and
-    // 'from your old disks' keep a plural head, 'from the internal disk crashes' has its own predicate
-    participle: String.raw`\p{L}+(?:ed|en|ing)`,
-    ownVerb: (run, n) => /^\p{L}+(?:(?<!s)s|ed)$/u.test(run[n].toLowerCase()) && !/^(?:\p{Ll}{1,3}|\p{Ll}{3,}(?:al|ous|ful|less|able|ible|ic|ish|ive|ed|en|ing))$/u.test(run[n - 1]),
+    // 'from your old disks' keep a plural head, 'from the internal disk crashes' has its own predicate; r4: an irregular past or
+    // past participle (EN_IRREGULAR, a closed class) ends it the same way, and a participle of the class opens S3 as an -ed one does
+    participle: String.raw`\p{L}+(?:ed|en|ing)|${EN_IRREGULAR_PARTICIPLE}`,
+    ownVerb: (run, n) => (/^\p{L}+(?:(?<!s)s|ed)$/u.test(run[n].toLowerCase()) || EN_IRREGULAR.test(run[n])) && !/^(?:\p{Ll}{1,3}|\p{Ll}{3,}(?:al|ous|ful|less|able|ible|ic|ish|ive|ed|en|ing))$/u.test(run[n - 1]),
     prep: 'of|in|from|inside|within|on|at|by|after|before|during|via|through|for|with|without|under|into|onto|off|over|across|around|until|till|since|per',
     time: (w) => String.raw`(?:every|each)(?:\s+other)?(?:\s+\d+)?\s+${w}|(?:once|twice)\s+(?:a|an|per|every|each)\s+${w}|(?:this|next|last)\s+(?:night|morning|evening|afternoon|day|week|weekend|month|year)`,
     adverb: String.raw`now|today|tonight|tomorrow|overnight|daily|nightly|weekly|hourly|monthly|again|soon|later|first|anyway|instead|too|also|forever|afterwards?|meanwhile|already|right\s+away|(?!\p{L}*(?:ply|fly)(?!\p{L}))\p{L}{3,}ly`,
@@ -2328,11 +2357,12 @@ const CONTRAST_AGENT_ARMS = [
     container: String.raw`ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
     // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); fr: a singular form after a plural determiner (an adjective agrees in number:
-    // 'vos photos plante'), or a second -e form after an -e adjective ('disque interne fonctionne'); fr has no ending that tells a
-    // singular -e adjective from a verb, so after a two-word noun phrase only the clause end, a relative or the noun's own de
-    // complement follows ('du disque plante chaque nuit' stays free, as on main)
+    // 'vos photos plante'); r4, shape first: a word with an ending a finite present form may have (FR_FINITE_ENDING: 'du disque
+    // fonctionne', 'du disque dur plante', 'du disque externe redémarre'), unless it is of the storage location / kind class that
+    // the ambiguous -e slot takes (FR_STORAGE: 'du disque interne'); after a noun phrase of two words or more only the clause
+    // end, a relative or the noun's own de complement follows ('du disque plante chaque nuit' stays free, as on main)
     participle: String.raw`\p{L}+ée?s?`,
-    ownVerb: (run, n, opener) => (opener.some((w) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs)$/u.test(w)) && !/[sx]$/u.test(run[n].toLowerCase())) || (n >= 2 && /e$/u.test(run[n - 1].toLowerCase()) && /e$/u.test(run[n].toLowerCase())),
+    ownVerb: (run, n, opener) => (opener.some((w) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs)$/u.test(w)) && !/[sx]$/u.test(run[n].toLowerCase())) || (FR_FINITE_ENDING.test(run[n]) && !FR_STORAGE.test(run[n])),
     of: String.raw`de|d['’]|du|des`,
     prep: String.raw`de|d['’]|du|des|dans|en|à|au|aux|sur|par|pour|avec|sans|depuis|après|avant|pendant|vers|chez|sous|dès|hors`,
     time: (w) => String.raw`chaque(?:\s+\d+)?\s+${w}|(?:tous|toutes)\s+les(?:\s+\d+)?\s+${w}|(?:la|le|ce|cette)\s+(?:nuit|soir|matin|semaine)`,

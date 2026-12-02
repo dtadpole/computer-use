@@ -342,7 +342,9 @@ const FREE = [
 // es / pt / it / fr) adjectives after the head, (S3) a participle phrase or relative clause after it, read to its clause end.
 // Screen places stay free (guard (3) read first), and so do container heads, non-removal verbs, negated / past / conditional
 // forms and objects that are not the Trash. Table r3: the NP's own main predicate decides by class - after the modified source
-// (or S3's own complement) only what main's closed tail accepts keeps the ask.
+// (or S3's own complement) only what main's closed tail accepts keeps the ask. Table r4 (the researcher's call (c) with the policy
+// owner's condition): en irregular pasts end the noun phrase (their participles with a complement are S3); fr reads shape first,
+// the storage location / kind class only for the ambiguous -e slot.
 const ASK_1010 = [
   // A (free on main): the finder's rows (A301-A305), S1 (A306-A316), S2 (A317-A324; A322-A324 emptying), S3 (A325-A334).
   ['A301', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne."],
@@ -411,6 +413,15 @@ const ASK_1010 = [
   // bare plural twins ('from the drives every night') ask on main through the closed tail.
   ['A343', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the external drives every night."],
   ['A344', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from your old disks tonight."],
+  // r4 (the policy owner's condition on the researcher's call (c)): an en irregular past participle with its own complement is
+  // S3's participle phrase, exactly as an -ed participle is.
+  ['A345', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk built into your Mac.'],
+  ['A346', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive hidden in the closet.'],
+  // r4 (call (c), fr): the storage location / kind class of the ambiguous -e slot, one off-list member per arm (location
+  // 'secondaire', kind 'magnétique'); an ending no finite present form has keeps the ask by shape, with no list ('principal').
+  ['A347', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque secondaire."],
+  ['A348', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque magnétique."],
+  ['A349', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque principal."],
 ]
 
 const FREE_1010 = [
@@ -466,6 +477,26 @@ const FREE_1010 = [
   ['F178', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque qui contient vos photos plante chaque nuit."],
   ['F179', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino dal disco collegato al Mac si blocca ogni notte.'],
   ['F180', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que retira a lixeira do disco que guarda suas fotos trava toda noite.'],
+  // r4 (the researcher's call (c) on r3's OPEN over-asks): fr reads shape first - an ending a finite present form may have ends the
+  // noun phrase as its own verb, and only the storage location / kind class keeps an -e word in the ambiguous slot; en irregular
+  // past and past-participle forms are a closed class that ends it as an -ed form does. Each is free on main, and its lead with
+  // the bare source alone asks there: the three OPEN twins (F181-F183), the researcher's fresh twins after a bare and a modified
+  // source (F184-F187), the policy owner's bare irregular forms (F188 / F189), a fr -t form and an en past after S3 (F190 / F191).
+  ['F181', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque fonctionne."],
+  ['F182', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque dur plante."],
+  ['F183', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk ran at noon.'],
+  ['F184', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque tourne."],
+  ['F185', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque externe redémarre."],
+  ['F186', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk froze at noon.'],
+  ['F187', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the internal disk broke last night.'],
+  ['F188', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk broke.'],
+  ['F189', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the drive hid at noon.'],
+  ['F190', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque ralentit."],
+  ['F191', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk attached to this Mac froze at noon.'],
+  // r4 residuals, main's reading kept (free on main and after): an -e adjective off the storage class (I2, the call's residual
+  // as on main); an fr -e head after a pre-noun adjective reads as the noun + its own -e verb (I3).
+  ['I2', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque rapide."],
+  ['I3', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du vieux disque."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
