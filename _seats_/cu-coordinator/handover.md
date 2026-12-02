@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-02T11:35:00Z
+modified: 2026-12-02T14:07:00Z
 level: L2
-version: 4.49.0
+version: 4.50.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec 11:35Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec 14:07Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136; decision D-137 (1)-(17) in its records PR; rulings (18)-(25) for the next
+  - source: decision log D-119 to D-136 and D-137 (1)-(17); rulings (18)-(28) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Main is 574a2ece7 in code with records lanes on top. The CU-1010 second part went green and was pushed; its held-out read found one more over-ask inside the second part's own class (a finite predicate with its own complement read as part of the source), so it took the one-cut path: built, test1 queued; a NOT OK at the cut closes the PR. CU-984 went green on main first and was pushed into the policy round; CU-978 and CU-1002 test next and re-merge on the main it leaves. Live closes run one after each records lane.
+**State.** Main is 574a2ece7 in code with records lanes on top. Since 11:35Z three policy PRs went green first, took the round and drew round-1 NOT OKs inside their own tabled classes, so each takes one fold by its author: CU-984 (an over-ask in its negative-subject class, and a relative clause read in one position), CU-978 (lift misses on relative and appositive post-modifiers) and CU-1002 (limit and pending-time phrases read in one slot, and a time-alternation over-ask). The CU-1010 cut went green and was pushed; its one re-OK round runs, and a NOT OK there closes its PR. The first green on main of the three folds and CU-1021 takes the round after it. Live closes run one after each records lane.
 
-**Lesson.** When a seat's projection crosses 65 inside a window it must act in, ask its HANDOVER READY before that window: the verifier went at 48 before its live read and its successor took the line. A wait that wakes on one line can carry a paused seat's STOP in the same batch - scan every printed line before acting.
+**Lesson.** Round-1 NOT OKs keep finding a ruled class read in one slot or one wording: ask each author to probe its class in every clause position and off-list twins before the push. A seat burning 20 points an hour goes before its queued reads, not at 60.
 
-**Team health.** Since 09:55Z the coordinator, verifier and developer-one seats changed at natural breaks, each with its copy confirmed and goal cleared. Every seat has a ready kit one version past the roster.
+**Team health.** Since 11:35Z the coordinator, researcher (twice), developer-three, developer-two, verifier and integrator seats changed, each with its copy confirmed and goal cleared. Every seat has a ready kit one version past the roster.
 
-**Private records.** The original records repository still carries the roster; archives wait - the 09:04Z main-checkout sync did not run (next check after 13:04Z).
+**Private records.** The original records repository still carries the roster; archives wait - the 13:04Z main-checkout sync did not run (next check after 17:04Z).
 
 **Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
 
