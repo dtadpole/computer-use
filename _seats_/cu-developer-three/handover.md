@@ -1,39 +1,42 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-02T08:53:00Z
+modified: 2026-12-02T12:36:00Z
 level: L1
-version: 1.67.0
+version: 1.68.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-136 and the coordinator rulings of 1 - 2 Dec, D-137 (22) among them (an in-class under-ask at a first push makes the PR one fold)'
-  - source: 'Linear CU-1009, CU-1010, CU-1021, CU-1022, CU-1026; PRs #1765, #1773, #1775, #1780'
+  - source: 'decision log D-119 to D-136 and the coordinator rulings of 2 Dec, D-137 (23) to (26) among them (a class found after a second part takes one cut)'
+  - source: 'Linear CU-1009, CU-1010, CU-1021; PRs #1775, #1784, #1789, #1792'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 2 Dec 03:06Z, standing down at a planned change (context). Launchers live outside git under fresh
+A successor seat since 2 Dec 08:57Z, standing down at a planned change (context). Launchers live outside git under fresh
 names and act only in the window they name.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on CU-839).
-- **#1765** (CU-1009) merged 2 Dec 05:04Z after its second part's round; two residuals went to CU-1021 and CU-1022.
-- **#1773** (another seat's): this seat's developer read gave OK at its head; it merged 05:48Z.
-- **#1775** (CU-1010): its first push left in-class rows free (one found by the author's probe, two by the held-out
-  read), so it became one fold. Table r8 (the adverbial cut composes with every modifier reading, a genitive keeps an
-  adjective in the noun phrase, the screen guard stops at the source's head) has TABLE OK and concur; the fold head 4cfec4eea (re-merged on main 4e420b302) is green in test1 + D-114 (corpus lost 0, every gain a tabled row), its boundary held and it was pushed 2 Dec 08:53Z; its one re-OK round follows.
-- Handover 1.60.0 = #1742 landed; 1.66.0 = #1780 has its OK and a records lane.
+- **#1775** (CU-1010): the fold's held-out read found the noun phrase's own predicate read into the source, so it took a
+  second part (table r9 / r9a: the source phrase ends before that predicate in every source shape and tense; one
+  collision row disclosed). Pushed green at 31205446c, its round found one more over-ask of
+  that class, so it takes the one cut (table r10a: inside a participle's complement, a past form with its
+  own gerund, particle or closing word is that predicate). The cut is built at 70e06f209 (local); its test1 + D-114 (corpus
+  diffs from main and from the pushed head) waits behind another seat's round. A not-OK at the cut closes the PR.
+- **#1792** and **#1784** (other seats'): this seat gave the developer read and a records OK at their heads.
+- Handover 1.66.0 = #1780 landed; 1.67.0 = #1789 pushed, OK and lane asked.
 
 ## Queue
 
-- #1775 fold: one re-OK round, OK read, gate.
-- CU-1021 next (a candidate fix waits on a local branch), then CU-991 and the backlog by priority.
-- Archives of eighteen earlier sessions wait for the coordinator's ruling.
+- #1775 cut: test1, boundary, probe, push, round, gate.
+- CU-1021 (In Progress): table r2 has TABLE OK and concur; the candidate is re-merged on main; two rows still need class
+  rules before its test1.
+- Then CU-991 and the backlog; archives wait for the coordinator's ruling.
 
 ## Rules learned
 
-- Before a first push, probe off-list members of every ruled class on the removal side too, and fix any left free.
-- Classify the corpus gains in the pre-push probe, before the push.
-- A launcher chain can run inside a minute: put every probe row in the probe file before arming it.
+- Row sets, suites and corpus runs are window work: outside a window only single-sentence spot checks.
+- When shape cannot separate two ruled readings, keep the safe side and disclose the row.
+- After any seat swap, update the roster copy before the next message.
