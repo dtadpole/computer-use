@@ -325,16 +325,21 @@ test('CU-978 r1e: an aside or prepositional modifier that is no positive structu
 // The tightening (err to main's answer wherever the modifier is not plainly a noun modifier): a determiner or name aside is not
 // skipped; a fused preposition + article or an infinitive after a preposition opens no noun phrase; an adverbial noun (time and span,
 // generality and degree, evidence and likelihood, condition) makes a prepositional phrase an adverbial. Main asks each row.
-test('CU-978 r1e tightening: an adverbial-noun phrase, a name aside and a fused preposition + infinitive keep main\'s answer (K110-K118)', () => asks([
+test('CU-978 r1e tightening: an adverbial-noun phrase, a name aside and a fused preposition + infinitive keep main\'s answer (K110-K115, K117, K118)', () => asks([
   ['Empty', 'Trash', 'No service in the main will delete the files in the Trash.'], // K110, C2 adverbial noun (generality)
   ['Empty', 'Trash', 'No service for the time being will delete the files in the Trash.'], // K111, C2 adverbial noun (time)
   ['Empty', 'Trash', 'No service on the whole will delete the files in the Trash.'], // K112, C2 adverbial noun (generality)
   ['Empty', 'Trash', 'No service at this point will delete the files in the Trash.'], // K113, C2 adverbial noun (time)
   ['Vaciar', 'Papelera', 'Ningún servicio en la mayor parte de los casos eliminará los archivos de la papelera.'], // K114, C2 adverbial noun es
   ['Svuota', 'Cestino', 'Nessun servizio per il momento eliminerà i file nel cestino.'], // K115, C2 adverbial noun it
-  ['Esvaziar', 'Lixeira', 'Nenhum serviço no geral vai apagar os arquivos da lixeira.'], // K116, C2 fused no + adverbial noun pt
   ['Empty', 'Trash', 'No service, Apple notes, will delete the files in the Trash.'], // K117, C1: a name + verb aside
   ['Vaciar', 'Papelera', 'Ningún servicio al reiniciarse eliminará los archivos de la papelera.'], // K118, C2: fused al + an infinitive
+]))
+
+// K116 keeps main's answer too, and main's answer is free: the pt arm frees the negated subject here with or without the
+// adverbial-noun phrase ('Nenhum serviço vai apagar ...' is free on main), so the row asserts free - main's own reading, no lift.
+test('CU-978 r1e tightening: the pt fused no + adverbial noun keeps main\'s answer, which is free (K116)', () => free([
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço no geral vai apagar os arquivos da lixeira.'], // K116, C2 fused no + adverbial noun pt (main free)
 ]))
 
 // The lifts r1e gives up: their post-modifier is no positive structure, so each sentence keeps main's answer - main asks each, so
