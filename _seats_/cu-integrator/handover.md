@@ -1,7 +1,7 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-02T09:23:00Z
+modified: 2026-12-02T09:47:00Z
 level: L2
 version: 7.44.0
 description: 'What the next [cu] Integrator needs, state at 2 Dec 09:23Z: no code merge since #1773 (CU-977); #1775 (CU-1010) through its ONE fold to its second part (D-137 (22) - (23)); the 06:30 - 08:25Z freeze records lanes landed with MATCH, one records stack landed at its top PR; era rosters, held-out and review rounds landed; owed live closes re-queued under the new cu-verifier holder.'
@@ -29,7 +29,7 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (2 Dec 09:23Z).** Planned handover (D-129) at a natural break, no gate, boundary or own window running. The holder seated 05:58Z took the queue over at the STAND-DOWN cursor on fresh runner and launcher names. No code merge in this shift: main code stays 574a2ece7 (#1773, CU-977); main moved by records only.
+**State (2 Dec 09:23Z).** Planned handover (D-129) at a natural break with nothing running. The holder seated 05:58Z took the queue at the STAND-DOWN cursor under fresh runner and launcher names. No code merge in this shift: main code stays 574a2ece7 (#1773, CU-977); main moved by records only.
 
 **Policy line (D-137 (22) - (23)).** CU-1010 went green first on current main and was pushed as #1775; round-1 in-class under-asks made its ONE fold, and a held-out over-ask left inside the fold's own free side made its second part. Each time the integrator OK read and gate came off at once and no OK carried. Next: the #1775 second part's test1, or CU-978's - the first green on current main takes the round.
 
