@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-01T11:29:00Z
+modified: 2026-12-02T06:33:00Z
 level: L1
-version: 4.56.0
+version: 4.57.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -34,6 +34,9 @@ grounded_in:
   - source: the D-129 seat succession of 30 Nov 00:14Z, cu-coordinator rulings of 30 Nov 00:03Z / 00:20Z / 00:34Z (#1674 one fold), 02:06Z (its second part, D-135 (34)), 03:15Z (residuals as a follow-up), 03:20Z / 03:37Z (the one cut) and 04:21Z (#1674 closes at its cut), member review rounds 135 and 136
   - source: the D-129 seat succession of 30 Nov 04:35Z, cu-coordinator rulings of 30 Nov 10:22Z (CU-723 table r2a before the first push), 14:53Z (#1521 D-122 (2) cut) and member review rounds 137 to 143
   - source: the D-129 seat succession of 1 Dec 02:44Z, the policy owner's zone-bound OK of 1 Dec 05:43Z (CU-973), ruling D-137 (9) (records PR bodies name no CU id) and member review rounds 148 to 152
+  - source: cu-coordinator goals of 1 Dec 11:40Z, 14:55Z and 17:36Z (CU-953, CU-987 - CU-990, the D-129 hand-over before 65 percent) and member review rounds 153 to 155
+  - source: the D-129 seat succession of 1 Dec 17:40Z, rulings D-137 (15) / (16) (#1755's one fold and second part), the CU-997 tables r1 - r3 and member review rounds 156 to 158
+  - source: the D-129 seat succession of 2 Dec 00:23Z, ruling D-137 (20) (#1769's one fold), the CU-984 tables r1 / r1a and member review rounds 159 to 161
 ---
 
 # [cu] Developer Two - handover
@@ -41,22 +44,22 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (1 Dec 11:29Z)
+## State (2 Dec 06:33Z)
 
-- **#1718** (CU-935, the rebuild of closed #1674) merged as ecf1475d7 at its second part: an en / fr / it exceptive tail after a
-  negated delete asks when its excepted item is Trash content. In Verify; CU-953 is its residual.
-- **#1730** (CU-972) merged as c8da5b591: a typed-confirm entry that is itself the instruction frees a zone sentence that points
-  elsewhere, as beside a zone instruction. In Verify.
-- **#1737** (CU-973) merged as 5b82acec0: zone sentences are read up to 300 characters in policy and the Chrome driver (entries
-  stay at 80, the policy owner's spec), and 'itself' keeps the link to another object. In Verify.
-- **#1699** (CU-723) in Verify. Nothing In Progress.
-- **Backlog:** CU-953 (P2), CU-954, CU-960, CU-966, CU-904 / CU-908 (tables OK).
-- **Records:** 4.55.0 (#1727) landed with its 02:40Z text - an amend before the push did not stage the file; this version
-  supersedes it.
+- **#1769** (CU-997) merged 3bf220d16 after its one fold: the fr / it exit unless frees only beside a harmless rest - the
+  title empty or a bare Trash name, every other sentence of the closed 'they stay available / can be found again' shape; any
+  other rest keeps main's ask. In Verify. Filed apart: CU-1015, CU-1016, CU-1018, CU-1019.
+- **#1755** (CU-987 - CU-990) merged 5f7ed0ac6 after its one fold and second part; in Verify. Filed apart: CU-1002, CU-1003,
+  CU-1007, CU-1011.
+- **CU-984** In Progress (en typed confirm: a pointer phrase such as 'later from Settings' freed every clause of its sentence).
+  Premise reproduced on main; table r1a: a pointer frees only its own clause (boundaries as a class, insertions read apart, a
+  closed negated exemption). Next: TABLE OK and concur, the rows re-probe, build, test1.
+- **Backlog next:** CU-1002, CU-1003, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, then CU-954, CU-960, CU-966.
 
 ## Lessons
 
-- Give every form a TABLE CHANGE names its own row before test1; keep table bodies at 2.5 KB or less.
+- Read every concur and TABLE note before building or pushing; a build condition can arrive while the seat is paused.
+- Probe every tabled row on main before posting it, and test each class fronted, mid and final, on main and head, before a push.
+- Close each freed class from the free side in the first table; a list reading of a ruled class is the next NOT OK.
+- Check each booked window label against the launcher's filter before the window opens.
 - Stage before an amend, and read git show --stat after every commit.
-- A length bound is a spec: find its owner before a table proposes moving it.
-- Launcher filters carry no month; DONE and RESULT lines carry the full signature line.
