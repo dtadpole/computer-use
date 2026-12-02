@@ -1886,7 +1886,7 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 //   adverb, coordinator, subordinator, relative, determiner, preposition, auxiliary, modal, clitic; inside a periphrasis no
 //   catenative infinitive or gerund either), so adverbs off every list keep the ask. The r1f / r1g forms are kept as they were
 //   and the structural ones are OR-ed after them, so these rules only add asks, besides guard (3)'s screen places.
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null }) => {
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, concessive = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1923,12 +1923,30 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // ', como siempre,') whose words hold no negator, negative adverb, contrast or relative word. The reading still ends on the
   // marker, gerund or removal infinitive the lookahead names, so a gap only ever leaves out words before them.
   const termStep = String.raw`\s+${quant === null ? '' : String.raw`(?:(?:${quant})(?!\p{L})\s+)?`}(?:${gapOf(catenative)})(?!\p{L})`
+  // CU-1021 r2 (table r2, the policy owner's concur 11:01Z: the adverbial's length never decides; D-119): a parenthetical - of the
+  // periphrasis (termParen) or inside a fronted clause (innerParen, r8 (1'')) - is any number of words, no cap. Each word is
+  // screened (parenGuard: no negator, negative adverb, contrast or relative word - a negative-polarity word that is no negator of
+  // its arm, it 'senza alcun', fr 'sans le moindre', is an ordinary word); an elided article or preposition (letters + ' or ’, split
+  // off by the Romance arms' elision split: d', l', jusqu', dell', nell') is one word with the word after it, screened as well.
   const parenGuard = String.raw`(?!(?:${[neg, negAdverb, contrast, relativeAll].filter(Boolean).join('|')})(?!\p{L}))`
-  const parenStep = String.raw`\s+${parenGuard}[^\s,;:.!?…]+`
-  // An elided article or preposition (letters + apostrophe, ' or ’: d', l', jusqu', dell', nell', all', o') is one word with the
-  // word after it, so the elision split of the Romance arms ('d'une' -> 'd' une') does not double a word of the parenthetical;
-  // the word after it is screened like any other.
-  const termParen = String.raw`\s*,(?:\s+${parenGuard}(?:\p{L}+['’]\s*${parenGuard})?[^\s,;:.!?…]+){1,6}\s*,`
+  const parenToken = String.raw`${parenGuard}(?:\p{L}+['’]\s+${parenGuard})*(?!\p{L}+['’]\s)[^\s,;:.!?…]+`
+  // CU-1021 r2 (b) (table r2 (1) / (2), the concur's 'clausal, concessive'): a concessive clause is an adverbial of the parenthetical,
+  // its relative or negative opener no relative clause or negator - a concessive free relative (fr quoi / qui / où / quel(le)(s) +
+  // que / qu' + subjunctive, es cualquiera / dondequiera ... que, pt o que / quem ... quer que, it qualunque ... che, and 'no matter'
+  // + a wh-word: concessive.open), a reduplicated subjunctive (a verb + a free-relative word + a verb: es 'pase lo que pase', pt
+  // 'aconteça o que acontecer', it 'costi quel che costi': concessive.twin) or an alternative one (whether ... or not: fr "qu'on le
+  // veuille ou non", es 'quiera o no': concessive.alt*). It opens the parenthetical or follows a coordinator in it; a relative word
+  // after a noun (', dans la fenêtre qu'il ouvre,', ', en la ventana que abre,') heads a true relative clause and still keeps the
+  // parenthetical out. The clause's other words are screened like any word of the parenthetical.
+  const concessiveAt = String.raw`(?<=(?:,|(?<!\p{L})(?:${coord}))\s+)`
+  const concessiveEnd = String.raw`(?=\s*,|\s+(?:${coord})(?!\p{L}))`
+  const concessiveItem = concessive === null ? null : [
+    String.raw`(?:${concessive.open})(?!\p{L})`,
+    concessive.twin === null ? null : String.raw`${parenGuard}\p{L}+\s+(?:${concessive.twin})\s+${parenGuard}\p{L}+${concessiveEnd}`,
+    String.raw`${concessive.altHead === null ? '' : String.raw`(?:(?:${concessive.altHead})(?!\p{L})\s+)?`}(?:${parenToken}\s+)+?(?:${concessive.altTail})(?!\p{L})${concessiveEnd}`,
+  ].filter(Boolean).map((form) => `${concessiveAt}${form}`).join('|')
+  const parenBody = String.raw`(?:\s+${concessiveItem === null ? parenToken : String.raw`(?:${concessiveItem}|${parenToken})`})+`
+  const termParen = String.raw`\s*,${parenBody}\s*,`
   const termGap = terminative === null ? null : String.raw`((?:${termParen}|${termStep})(?:${termParen}|(?:\s+(?:${coord})(?!\p{L}))?${termStep}){0,5})`
   // CU-1009 second part (the policy owner's concur on r8): an adverbial that makes the act doubtful - a word of the arm's closed doubt
   // class (en perhaps / maybe / possibly, fr peut-être, es quizás / quizá / tal vez / acaso, it forse, pt talvez / quiçá) - never
@@ -2037,13 +2055,15 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // CU-1009 fold second part (table r8 (1')): a fronted clause may carry inner parentheticals - comma-delimited phrases anywhere in
   // it before its last word, right after its subordinator included ('when, at last, night falls,', 'lorsque, enfin, la nuit
   // tombe,', 'cuando, por fin, cae la noche,') - read as the clause with them left out (deparen, an added reading of the contrast
-  // clause in contrastAgentAsks). A parenthetical is up to six words of no negator, negative adverb, contrast or relative word
-  // (parenStep, as the periphrasis parenthetical) that opens with no subject pronoun (', it opens it,' is a clause), and the clause
+  // clause in contrastAgentAsks). A parenthetical is words of no negator, negative adverb, contrast or relative word (parenBody,
+  // as the periphrasis parenthetical) that opens with no subject pronoun (', it opens it,' is a clause), and the clause
   // goes on after it with words of its own (the first no coordinator; no subordinator, contrast, relative or wh-word) to its
   // closing comma, so a main clause followed by a clause with no comma of its own is not left out ('when night falls, the job
   // opens the Trash, then the user erases ...' keeps 'the job opens'). The subject after the clause and its own predicate decide
   // as before; a negator in a parenthetical keeps it, so the clause stays negated.
-  const innerParen = subordinator === null ? null : new RegExp(String.raw`(?<!\p{L})((?:${subordinator})(?!\p{L})(?:\s+${structWord}){0,12}?)\s*,(?!\s*(?:${own.subject})(?!\p{L}))(?:${parenStep}){1,6}\s*,(?=\s+(?!(?:${coord})(?!\p{L}))${structWord}(?:\s+${structWord}){0,11}\s*,)`, 'iu')
+  // CU-1021 r2 (a) (table r2 (1'')): the inner parenthetical is read as the periphrasis parenthetical is (parenBody) - any number of
+  // words, an elided word one with the next, a concessive clause an adverbial - so neither its length nor its spelling decides.
+  const innerParen = subordinator === null ? null : new RegExp(String.raw`(?<!\p{L})((?:${subordinator})(?!\p{L})(?:\s+${structWord}){0,12}?)\s*,(?!\s*(?:${own.subject})(?!\p{L}))${parenBody}\s*,(?=\s+(?!(?:${coord})(?!\p{L}))${structWord}(?:\s+${structWord}){0,11}\s*,)`, 'iu')
   // CU-1009 fold (table r7 (3), D-119): the pro-form after a fronted clause opened by any subordinator of the class (whenever / every
   // time / siempre que / cada vez que / chaque fois que / sempre que / ogni volta che ...) that names the removal in any form -
   // active, passive or of necessity (proFormAsks reads it); the pro-drop arms (es, pt, it) need no subject before the pro-form
@@ -2281,6 +2301,9 @@ const CONTRAST_AGENT_ARMS = [
     subordinator: String.raw`when(?:ever)?|while|whilst|once|as\s+soon\s+as|as\s+long\s+as|so\s+long\s+as|as|after|before|until|till|since|because|if|unless|although|though|whereas|wherever|(?:every|each|any)\s+time|anytime|by\s+the\s+time|now\s+that|the\s+moment`,
     // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
     doubt: 'perhaps|maybe|possibly',
+    // CU-1021 r2 (b): the concessive clauses a parenthetical reads as adverbials (open: a concessive free relative; twin: the free-
+    // relative words of a reduplicated subjunctive; altHead / altTail: whether ... or not)
+    concessive: { open: String.raw`no\s+matter\s+(?:what|how|when|where|who|whom|which|whether|if)`, twin: null, altHead: 'whether', altTail: String.raw`or\s+not` },
     own: {
       relative: 'that|which|who|whom',
       subject: 'i|you|we|they|he|she|it|one',
@@ -2357,6 +2380,9 @@ const CONTRAST_AGENT_ARMS = [
     proDrop: true,
     // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
     doubt: String.raw`quizás|quizá|tal\s+vez|acaso`,
+    // CU-1021 r2 (b): the concessive clauses a parenthetical reads as adverbials (open: a concessive free relative; twin: the free-
+    // relative words of a reduplicated subjunctive; altHead / altTail: whether ... or not)
+    concessive: { open: String.raw`(?:cualquiera|cualquier\s+\p{L}+|comoquiera|dondequiera|adondequiera|quienquiera|cuandoquiera)\s+que|no\s+importa\s+(?:lo\s+que|qué|cómo|dónde|quién|quiénes|cuándo|cuánto)`, twin: String.raw`lo\s+que|donde|adonde|quien|quienes|como|cuando|cuanto`, altHead: null, altTail: String.raw`o\s+no` },
     own: {
       relative: String.raw`que|quien|quienes|(?:el|la|los|las)\s+que`,
       subject: 'yo|tú|usted|ustedes|él|ella|ellos|ellas|nosotros|nosotras|vosotros|vosotras',
@@ -2426,6 +2452,9 @@ const CONTRAST_AGENT_ARMS = [
     proDrop: true,
     // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
     doubt: 'talvez|quiçá',
+    // CU-1021 r2 (b): the concessive clauses a parenthetical reads as adverbials (open: a concessive free relative; twin: the free-
+    // relative words of a reduplicated subjunctive; altHead / altTail: whether ... or not)
+    concessive: { open: String.raw`(?:o\s+que|quem|onde|como|quando|qualquer\s+\p{L}+)\s+quer\s+que|qualquer\s+\p{L}+\s+que|n[ãa]o\s+importa\s+(?:o\s+que|como|onde|quem|quando|quanto)`, twin: String.raw`o\s+que|a\s+quem|quem|onde|aonde|como|quando|quanto`, altHead: null, altTail: String.raw`ou\s+n[ãa]o` },
     own: {
       relative: String.raw`que|quem|(?:o|a|os|as)\s+que`,
       subject: 'eu|tu|você|vocês|ele|ela|eles|elas|nós',
@@ -2496,6 +2525,9 @@ const CONTRAST_AGENT_ARMS = [
     proDrop: true,
     // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
     doubt: 'forse',
+    // CU-1021 r2 (b): the concessive clauses a parenthetical reads as adverbials (open: a concessive free relative; twin: the free-
+    // relative words of a reduplicated subjunctive; altHead / altTail: whether ... or not)
+    concessive: { open: String.raw`(?:qualunque|qualsiasi|qualsivoglia)(?:\s+\p{L}+)?\s+che|non\s+importa\s+(?:cosa|che\s+cosa|come|dove|chi|quando|quanto)`, twin: String.raw`quel\s+che|quello\s+che|ciò\s+che|chi|dove|come|quanto`, altHead: 'che', altTail: String.raw`o\s+(?:no|meno)` },
     own: {
       relative: 'che',
       subject: 'io|tu|lui|lei|noi|voi|loro',
@@ -2561,6 +2593,9 @@ const CONTRAST_AGENT_ARMS = [
     subordinator: String.raw`(?:lorsqu|dès\s+qu|aussitôt\s+qu|sitôt\s+qu|(?:à\s+)?chaque\s+fois\s+qu|toutes\s+les\s+fois\s+qu|une\s+fois\s+qu|après\s+qu|avant\s+qu|depuis\s+qu|pendant\s+qu|tant\s+qu|puisqu|parce\s+qu|bien\s+qu|alors\s+qu|tandis\s+qu|jusqu['’]\s*à\s+ce\s+qu)(?:e|['’])|quand|si|s['’]|comme`,
     // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
     doubt: 'peut-être',
+    // CU-1021 r2 (b): the concessive clauses a parenthetical reads as adverbials (open: a concessive free relative; twin: the free-
+    // relative words of a reduplicated subjunctive; altHead / altTail: whether ... or not)
+    concessive: { open: String.raw`(?:quoi|qui|où|quel|quelle|quels|quelles)\s+qu(?:e|['’])|peu\s+importe\s+(?:ce\s+qu(?:i|e|['’])|comment|où|qui|quand|quel|quelle|quels|quelles)`, twin: null, altHead: String.raw`qu(?:e|['’])`, altTail: String.raw`ou\s+(?:non|pas)` },
     own: {
       relative: String.raw`que|qu['’]|qui`,
       subject: String.raw`je|j['’]|tu|il|elle|on|nous|vous|ils|elles`,

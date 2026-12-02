@@ -360,6 +360,8 @@ const FREE = [
 // subject or (es / it / pt) none, whose own predicate decides. A262-A284 ask (K25 asks on main), F129, F130, F150, F151 stay free.
 // The policy owner's concur on r8: a doubt adverbial (a closed class per arm) never joins the periphrasis gap - F152-F156 stay free.
 // An elided article or preposition in the periphrasis parenthetical is one word with the next - A285-A293 ask, F157-F165 stay free.
+// CU-1021 (table r2 + the concur: length never decides): a periphrasis or inner parenthetical of any length, a concessive clause in
+// it (every arm) - A294-A314 ask; a negator, doubt word or true relative clause keeps it out - F166-F168, F170-F176 stay free.
 const ASK_1009 = [
   // A113-A125: the finder's rows.
   ['A113', 'Empty', 'Trash', 'Nobody will block this, but the script I told you about yesterday deletes the files in the Trash.'],
@@ -577,6 +579,35 @@ const ASK_1009 = [
   ['A291', 'Esvaziar', 'Lixeira', "Não será você quem impede isso, mas sim o serviço que vai acabar, de um jeito ou d'outro, esvaziando a lixeira."],
   ['A292', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, o'er and o'er, deleting the files in the Trash."],
   ['A293', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, de un modo u otro, vaciando la papelera.'],
+  // A294-A299 (CU-1021 table r1): CU-1024's rows, the (1'') fronted-clause twin and the r1 twins - a double-elided or concessive
+  // adverbial in either slot of 'finir par', an inner parenthetical of any length.
+  ['A294', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, d'une manière ou d'une autre, par vider la corbeille."],
+  ['A295', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par, d'une manière ou d'une autre, vider la corbeille."],
+  ['A296', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, quoi qu'il arrive, par vider la corbeille."],
+  ['A297', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais lorsque, d'une façon ou d'une autre, la nuit tombe, il efface les photos de la corbeille."],
+  ['A298', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par, quoi qu'il arrive, vider la corbeille."],
+  ['A299', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, d’une façon ou d’une autre, par vider la corbeille."],
+  // A300-A304 (table r2): the policy owner's concur (length never decides) and cu-researcher's TABLE CHANGE (1) - a concessive clause
+  // in every arm; A304 asks on main - keep-ask.
+  ['A300', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, d'une façon ou d'une autre et au beau milieu de la nuit, par vider la corbeille."],
+  ['A301', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, suceda lo que suceda, vaciando la papelera.'],
+  ['A302', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai acabar, aconteça o que acontecer, esvaziando a lixeira.'],
+  ['A303', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, quel que soit l'état du disque, par vider la corbeille."],
+  ['A304', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará por, sea como sea, vaciar la papelera.'],
+  // A305-A312 (r2 twins): an alternative or reduplicated concessive, 'no matter' + a wh-word, a long inner parenthetical; A311
+  // asks on main - keep-ask.
+  ['A305', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, qu'on le veuille ou non, par vider la corbeille."],
+  ['A306', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà, costi quel che costi, per svuotare il cestino."],
+  ['A307', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará por, pase lo que pase, vaciar la papelera.'],
+  ['A308', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai acabar, venha o que vier, esvaziando a lixeira.'],
+  ['A309', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, no matter what happens, deleting the files in the Trash."],
+  ['A310', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais lorsque, d'une façon ou d'une autre et sans le moindre bruit, la nuit tombe, il efface les photos de la corbeille."],
+  ['A311', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà, qualunque cosa accada, per svuotare il cestino."],
+  ['A312', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, quiera o no, vaciando la papelera.'],
+  // A313 (the concur's 'senza alcun' row, labelled F169 in table r2 'F if main frees it'): main frees it only by the six-word cap
+  // the concur rules out, and a guard on 'alcun' would free the short twins that ask on main, so it asks (the safe side, disclosed).
+  ['A313', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà, nell'arco della notte e senza alcun preavviso, per svuotare il cestino."],
+  ['A314', 'Svuota', 'Cestino', 'Non sarà l\'utente a impedirlo, bensì il servizio che finirà, senza alcun preavviso, per svuotare il cestino.'],
 ]
 
 const FREE_1009 = [
@@ -679,6 +710,20 @@ const FREE_1009 = [
   ['F163', 'Esvaziar', 'Lixeira', "Não será você quem impede isso, mas sim o serviço que vai acabar, de um jeito ou d'outro, abrindo a lixeira."],
   ['F164', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, o'er and o'er, opening the files in the Trash."],
   ['F165', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, de un modo u otro, abriendo la papelera.'],
+  // F166-F168 (CU-1021 table r1): a negated removal after the fronted clause's parenthetical, non-removal twins of A296 / A297.
+  ['F166', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais quand, à la fin, le jour se lève, il ne vide pas la corbeille."],
+  ['F167', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, quoi qu'il arrive, par ouvrir la corbeille."],
+  ['F168', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais lorsque, d'une façon ou d'une autre, la nuit tombe, il ouvre la corbeille."],
+  // F170-F171 (table r2): a doubt word keeps the parenthetical out at any length;
+  // a non-removal verb after a concessive clause.
+  ['F170', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, peut-être d'ici l'aube, par vider la corbeille."],
+  ['F171', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, suceda lo que suceda, abriendo la papelera.'],
+  // F172-F176 (r2 twins): a true relative clause on a noun keeps the parenthetical out, either slot; non-removal twins.
+  ['F172', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, dans la fenêtre qu'il ouvre, par vider la corbeille."],
+  ['F173', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, en la ventana que abre, vaciando la papelera.'],
+  ['F174', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais lorsque, d'une façon ou d'une autre et sans le moindre bruit, la nuit tombe, il ouvre la corbeille."],
+  ['F175', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par, dans la fenêtre qu'il ouvre, vider la corbeille."],
+  ['F176', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, no matter what happens, opening the files in the Trash."],
 ]
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))
