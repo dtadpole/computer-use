@@ -674,7 +674,8 @@ const FREE_1009 = [
 // the word after a pre-noun adjective standing before the head is the head noun. Table r6 (the researcher's call (a) on r5): a
 // manner, time or frequency adverbial phrase after the removal is no source and does not stop the removal - the same class by
 // structure, any length, in every arm; a screen place keeps main's answer, and so does an adverbial phrase headed or determined by
-// a negative word of the arm (the policy owner's condition, a class per arm).
+// a negative word of the arm (the policy owner's condition, a class per arm). Table r7 (the #1775 fold, RULING D-137 (22)): the
+// adverbial cut composes with every source-modifier reading, fr one-word adjectives read by class or shape and pre-noun ones too.
 const ASK_1010 = [
   // A (free on main): the finder's rows (A301-A305), S1 (A306-A316), S2 (A317-A324; A322-A324 emptying), S3 (A325-A334).
   ['A301', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne."],
@@ -787,6 +788,46 @@ const ASK_1010 = [
   ['K47', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash in the same window.'],
   // r6 (the policy owner's condition): before its noun the es / pt / it indefinite is positive, so the adverbial keeps the ask.
   ['A374', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera de alguna manera.'],
+  // r7 (the #1775 fold, RULING D-137 (22)): a manner / time / frequency adverbial phrase of any length after a MODIFIED source keeps
+  // the ask whatever reading made the modifier - fr after a one-word adjective read by the storage class or by shape and after a
+  // pre-noun adjective of the closed class (A375-A380, free at fa98c75b0); the rows that already asked there (A381-A389); a bare
+  // source + a de complement keeps main's ask (K48).
+  ['A375', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque secondaire chaque nuit."],
+  ['A376', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque externe chaque nuit."],
+  ['A377', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui vide la corbeille du disque interne tous les soirs."],
+  ['A378', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque dur chaque nuit."],
+  ['A379', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du petit disque chaque nuit."],
+  ['A380', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque externe à la dernière minute."],
+  ['A381', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque amovible de la même manière."],
+  ['A382', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque branché sur votre Mac chaque nuit."],
+  ['A383', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque qui contient vos photos chaque nuit."],
+  ['A384', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the internal disk every night."],
+  ['A385', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from your own Mac every night."],
+  ['A386', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the external disk in the same way."],
+  ['A387', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk attached to this Mac every night."],
+  ['A388', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk that holds your photos at the last minute."],
+  ['A389', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the removable disk tonight."],
+  ['K48', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque de démarrage chaque nuit."],
+  // r8 (the #1775 fold, the researcher's TABLE CHANGE (1)-(2)): (1a) en - an adjective-shaped word after a genitive stays inside
+  // the noun phrase (A390-A392); (1b) en - an EN_IRREGULAR participle + a preposition + a determiner is S3 (A393 / A394); (2) the
+  // composed adverbial class per arm wherever r6 tables both rules - es / it / pt S2 / S3 and fr (A396-A402). A395 ('bought for
+  // backups') left the table by the researcher's call (ii): a determiner-less complement does not count.
+  ['A390', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the company's shared server."],
+  ['A391', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from your brother's borrowed laptop."],
+  ['A392', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the team's mirrored volume."],
+  ['A393', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk kept in your drawer."],
+  ['A394', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive left on your desk."],
+  ['A396', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco externo cada noche.'],
+  ['A397', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco externo esta noche.'],
+  ['A398', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco conectado a tu Mac cada noche.'],
+  ['A399', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco esterno ogni notte."],
+  ['A400', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco externo toda noite.'],
+  ['A401', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne ce soir."],
+  ['A402', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque externe de la même manière."],
+  // r8, the researcher's call (i): the screen guard reads the source noun phrase's determiners, pre-modifiers and head and stops at a
+  // post-modifier - a screen word in a participle phrase's own complement keeps the ask (A403 / A404, with A393 / A394).
+  ['A403', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk shown in the sidebar."],
+  ['A404', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive listed in the Finder window."],
 ]
 
 const FREE_1010 = [
@@ -886,6 +927,33 @@ const FREE_1010 = [
   ['F205', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o serviço que retira a lixeira de forma alguma.'],
   ['F206', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino in modo alcuno.'],
   ['F207', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash in the same way nowhere else.'],
+  // r7 guards, free on main and after: a non-removal act, a negated adverbial, a screen place, the Trash icon, the NP's own
+  // predicate after the modifier ('du disque externe plante chaque nuit').
+  ['F208', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui ouvre la corbeille du disque secondaire chaque nuit."],
+  ['F209', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque externe à aucun moment."],
+  ['F210', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque externe dans la même fenêtre."],
+  ['F211', 'Empty', 'Trash', "It won't be you who stops it, but the service that opens the Trash from the internal disk every night."],
+  ['F212', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the internal disk at no time."],
+  ['F213', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash icon from the internal disk every night."],
+  ['F214', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire l'icône de la corbeille du disque externe chaque nuit."],
+  ['F215', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque externe plante chaque nuit."],
+  // r8 guards, free on main and after: the NP's own past after a genitive's noun phrase (F216); a negated adverbial after a
+  // modified source (F217 / F218).
+  ['F216', 'Empty', 'Trash', "Nobody will stop it, but rather the tool that removes the Trash from my neighbour's drive broke last week."],
+  ['F217', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque externe en aucun cas."],
+  ['F218', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the external disk in no way."],
+  // r8, the policy owner's concur condition: the es / it / pt guards after a modified source - a negated adverbial (F219-F221),
+  // a screen place (F222-F224), the NP's own predicate after a participle source (F225).
+  ['F219', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco externo en ningún momento.'],
+  ['F220', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco esterno in nessun momento."],
+  ['F221', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco externo em nenhum momento.'],
+  ['F222', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco externo en la misma ventana.'],
+  ['F223', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco esterno nella stessa finestra."],
+  ['F224', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco externo na mesma janela.'],
+  ['F225', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera del disco conectado a tu Mac se bloquea cada noche.'],
+  // r8, the researcher's call (i): a screen head stays free, whatever post-modifier follows it (F226 / F227).
+  ['F226', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the sidebar shown on your Mac."],
+  ['F227', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the Dock icon kept for your drive."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))

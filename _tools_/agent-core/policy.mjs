@@ -1917,7 +1917,10 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 // 'in no way', 'à aucun moment', 'en aucun cas', 'en ningún caso', 'in nessun modo', 'de modo nenhum' - and negPhrase: en
 // 'nowhere', es / pt / it 'alguno' / 'algum' / 'alcuno' after the noun); a screen-element word keeps guard (3)'s reading ('dans la
 // même fenêtre'); and what main's closed tail asks still asks ('in the same window').
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, sourceParticiple, ownVerb, of = null, plural = null, negPhrase = null }) => {
+// r7 / r8 (the #1775 fold, RULING D-137 (22)): the adverbial cut composes with every source-modifier reading in every arm - fr after
+// a one-word adjective read by class or shape and after a pre-noun adjective (follows), es / it / pt after S2 / S3 (no clause-end
+// limit there); en (r8 (1a)): an adjective-shaped word after a genitive stays inside the noun phrase (EN_GENITIVE).
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, sourceParticiple, ownVerb, of = null, plural = null, negPhrase = null, screenAfterHead = true }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -2219,8 +2222,14 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       const np = nounPhrase(o, j)
       return np.size === 0 ? null : { ...np, words: words.slice(j, np.end) }
     }
-    // fr (isOf): after a noun phrase of more than one word, only the clause end, a relative or the noun's own de complement
-    const follows = (np) => isOf === null || np.size < 2 || np.end >= words.length || isBreak.test(words[np.end]) || isRelWord.test(words[np.end]) || isOf.test(words[np.end])
+    // fr (isOf): after a noun phrase of more than one word, only the clause end, a relative or the noun's own de complement;
+    // r7 (the #1775 fold, RULING D-137 (22)): the adverbial cut composes with every modifier reading, so after a one-word adjective
+    // read by the storage class or by shape ('externe', 'secondaire', 'dur') or a pre-noun adjective of the closed class ('petit')
+    // a preposition's phrase or a closed-tail step (a manner / time / frequency adverbial of any length: 'chaque nuit', 'tous les
+    // soirs', 'à la dernière minute') follows too, read by the loop as after a participle, a relative or a de complement. The NP's
+    // own verb still ends the noun phrase first (ownVerb) and is no such word, so '... du disque externe plante chaque nuit.' stays
+    // free; a negator, a screen place, a non-removal act or the icon keep their own guards.
+    const follows = (np) => isOf === null || np.size < 2 || np.end >= words.length || isBreak.test(words[np.end]) || isRelWord.test(words[np.end]) || isOf.test(words[np.end]) || isPrep.test(words[np.end]) || stepAt(np.end) > 0
     // S3's relative clause: an optional subject, auxiliaries or clitics, its own verb, then its own complement (a determiner-led
     // noun phrase, read as above; a prepositional one is read by the loop); -1 when it has no verb
     const relativeClause = (m) => {
@@ -2233,11 +2242,19 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         let j = m
         while (j < words.length && isDet.test(words[j])) j += 1
         const np = /^to$/iu.test(words[m]) ? phrase(m) : nounPhrase(m, j)
-        if (np === null || np.size === 0 || !follows(np) || words.slice(m, np.end).some((w) => isScreenWord.test(lower(w)))) return -1
+        if (np === null || np.size === 0 || !follows(np)) return -1
         m = np.end
       }
       return m
     }
+    // r8 (cu-researcher's call (i) on A393 / A394, 06:35Z): the screen guard reads the source noun phrase only - its determiners,
+    // pre-modifiers and head (and, in the Romance arms, its post-noun adjectives) - and stops at a post-modifier: a participle
+    // phrase's or a relative clause's own complement never frees, in every arm ('the disk kept in your drawer', 'the disk shown in
+    // the sidebar' ask), while a screen head still does ('from the sidebar shown on your Mac', 'from the Dock icon kept for your
+    // drive' stay free). A preposition's phrase after the source's head: en (screenAfterHead false) reads it as a post-modifier
+    // too; fr / es / it / pt keep the guard there, since their tabled screen-place guards after a modified source stay free ('du
+    // disque externe dans la même fenêtre', 'del disco externo en la misma ventana': r7 / r8).
+    let headRead = false
     let wide = false
     let noun = false
     for (let i = 0; i < words.length;) {
@@ -2251,11 +2268,12 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       }
       const ph = isPrep.test(words[i]) ? phrase(i) : null
       if (ph !== null) {
-        if (ph.words.some((w) => isScreenWord.test(lower(w)))) return false
+        if ((!headRead || screenAfterHead) && ph.words.some((w) => isScreenWord.test(lower(w)))) return false
+        headRead = true
         if (ph.part !== undefined) {
-          // S3: the participle's own complement, read as a phrase of its own
+          // S3: the participle's own complement, read as a phrase of its own (a post-modifier: no screen guard, r8 (i))
           const c = phrase(ph.part + 1)
-          if (c === null || !follows(c) || c.words.some((w) => isScreenWord.test(lower(w)))) return false
+          if (c === null || !follows(c)) return false
           i = c.end
           wide = true
           noun = true
@@ -2416,6 +2434,12 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
 const EN_IRREGULAR_PAST = 'arose|ate|awoke|beat|became|began|bit|blew|bore|broke|came|chose|drank|drew|drove|fell|flew|forbade|forgave|forgot|forsook|froze|gave|grew|hid|knew|lay|mistook|overcame|overran|overtook|ran|rang|redid|reran|rewrote|rode|rose|sang|sank|saw|shook|shrank|slew|sprang|stank|stole|strode|strove|swam|swore|threw|took|tore|trod|undertook|underwent|undid|went|withdrew|woke|wore|wove|wrote'
 const EN_IRREGULAR_PARTICIPLE = 'arisen|awoken|beaten|become|begun|bent|bitten|bled|blown|born|borne|bought|bound|bred|broken|brought|built|burnt|burst|cast|caught|chosen|clung|come|cost|crept|cut|dealt|done|drawn|dreamt|driven|drunk|dug|dwelt|eaten|fallen|fed|felt|fled|flown|flung|forbidden|forgiven|forgotten|forsaken|fought|found|frozen|given|gone|got|gotten|ground|grown|heard|held|hidden|hit|hung|hurt|kept|knelt|known|laid|lain|leapt|learnt|led|left|lent|let|lit|lost|made|meant|met|mistaken|overcome|overrun|overtaken|paid|proven|put|quit|read|rebuilt|redone|remade|reset|rewritten|rid|ridden|risen|run|rung|said|sat|seen|sent|set|sewn|shaken|shed|shone|shot|shown|shrunk|shut|slain|slept|slid|slit|slung|smelt|sold|sought|sown|sped|spent|spilt|split|spoilt|spoken|spread|sprung|spun|stolen|stood|striven|struck|strung|stuck|stung|stunk|sung|sunk|swept|swollen|sworn|swum|swung|taken|taught|thought|thrown|thrust|told|torn|trodden|undergone|understood|undertaken|undone|upheld|upset|wept|withdrawn|withheld|woken|won|worn|woven|wound|written'
 const EN_IRREGULAR = new RegExp(String.raw`^(?:${EN_IRREGULAR_PAST}|${EN_IRREGULAR_PARTICIPLE})$`, 'u')
+// CU-1010 r8 (1a), the #1775 fold: a genitive ('the company's', 'your brother's', with ' or ’) is a determiner-like modifier, so an
+// adjective-shaped word after it - an -ed / -en / -al ... form, or a past participle of EN_IRREGULAR used as an adjective - stays
+// inside the noun phrase ('the company's shared server', 'your brother's borrowed laptop' ask); a past-only form after a noun still
+// ends it ('my neighbour's drive broke last week' stays free).
+const EN_GENITIVE = /^\p{L}+(?:['’]s|s['’])$/u
+const EN_ADJECTIVE_AFTER_GENITIVE = new RegExp(String.raw`^(?:\p{L}{3,}(?:al|ous|ful|less|able|ible|ic|ish|ive|ed|en|ing)|${EN_IRREGULAR_PARTICIPLE})$`, 'u')
 // CU-1010 r4, fr: shape first. A post-noun word (lower case as written) whose ending cannot be a 3rd-person finite present form
 // keeps the ask by shape, with no list: -al / -el, -if, -eux, -é / -ée / -és, -r ('dur'), -ant, -ent after a singular determiner,
 // -s / -x agreeing with a plural determiner ... A word whose ending a finite present form may have - -e (not -ée), -t (not -ant /
@@ -2494,6 +2518,8 @@ const CONTRAST_AGENT_ARMS = [
     neg: String.raw`not|never|no|none|nothing|nobody|no-one|neither|nor|cannot|\p{L}+n['’]t`,
     // CU-1010 r6 (the policy owner's condition): the arm's negative words of an adverbial phrase besides its negators
     negPhrase: { word: 'nowhere' },
+    // CU-1010 r8 (call (i)): the screen guard stops at the source's head - a phrase after it is a post-modifier
+    screenAfterHead: false,
     stop: 'and|or|nor|but|so|yet|because|if|when|unless|until|while|although|though|since|whereas',
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause
     subordinator: String.raw`when(?:ever)?|while|whilst|once|as\s+soon\s+as|as\s+long\s+as|so\s+long\s+as|as|after|before|until|till|since|because|if|unless|although|though|whereas|wherever|(?:every|each|any)\s+time|anytime|by\s+the\s+time|now\s+that|the\s+moment`,
@@ -2522,9 +2548,10 @@ const CONTRAST_AGENT_ARMS = [
     // (the noun phrase ends before it and the closed tail decides the rest); en: a 3rd-person -s or an -ed form after a word with no adjective
     // shape - adjectives are short lower-case words (old, new, big, own) or carry an adjective suffix: 'from the external drives' and
     // 'from your old disks' keep a plural head, 'from the internal disk crashes' has its own predicate; r4: an irregular past or
-    // past participle (EN_IRREGULAR, a closed class) ends it the same way, and a participle of the class opens S3 as an -ed one does
+    // past participle (EN_IRREGULAR, a closed class) ends it the same way, and a participle of the class opens S3 as an -ed one does;
+    // r8 (1a): an adjective-shaped word after a genitive stays inside it (EN_GENITIVE)
     sourceParticiple: String.raw`\p{L}+(?:ed|en|ing)|${EN_IRREGULAR_PARTICIPLE}`,
-    ownVerb: (run, n) => (/^\p{L}+(?:(?<!s)s|ed)$/u.test(run[n].toLowerCase()) || EN_IRREGULAR.test(run[n])) && !/^(?:\p{Ll}{1,3}|\p{Ll}{3,}(?:al|ous|ful|less|able|ible|ic|ish|ive|ed|en|ing))$/u.test(run[n - 1]),
+    ownVerb: (run, n) => (/^\p{L}+(?:(?<!s)s|ed)$/u.test(run[n].toLowerCase()) || EN_IRREGULAR.test(run[n])) && !/^(?:\p{Ll}{1,3}|\p{Ll}{3,}(?:al|ous|ful|less|able|ible|ic|ish|ive|ed|en|ing))$/u.test(run[n - 1]) && !(EN_GENITIVE.test(run[n - 1]) && EN_ADJECTIVE_AFTER_GENITIVE.test(run[n].toLowerCase())),
     prep: 'of|in|from|inside|within|on|at|by|after|before|during|via|through|for|with|without|under|into|onto|off|over|across|around|until|till|since|per',
     time: (w) => String.raw`(?:every|each)(?:\s+other)?(?:\s+\d+)?\s+${w}|(?:once|twice)\s+(?:a|an|per|every|each)\s+${w}|(?:this|next|last)\s+(?:night|morning|evening|afternoon|day|week|weekend|month|year)`,
     adverb: String.raw`now|today|tonight|tomorrow|overnight|daily|nightly|weekly|hourly|monthly|again|soon|later|first|anyway|instead|too|also|forever|afterwards?|meanwhile|already|right\s+away|(?!\p{L}*(?:ply|fly)(?!\p{L}))\p{L}{3,}ly`,
