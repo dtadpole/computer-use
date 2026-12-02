@@ -2769,6 +2769,11 @@ function trashClauseAsks(text, label = '') {
 // que / che right after a comparative (más / menos / più / meno / mais ...), or one non-article word after it, is the comparative's,
 // no relative word ('que pesa menos que Finder'); es / it / pt irregular participles open a reduced relative ('puesto a salvo',
 // 'messo in salvo', 'posto a salvo').
+// CU-978 r1e (the cut, with its table change): only a positive structure is skipped (negHeadStructureOk) - a comma aside opening
+// with a relative word, a focus particle + noun phrase or a verbless determiner noun phrase (C1, narrowing L1), a prepositional
+// modifier each of whose objects opens with a determiner, 'one' / 'ones', a numeral or a name (C2), no aside after a restrictive
+// modifier (C3), and no evidential frame in a C1 or C2 unit. Given up, main's answer: 'to be clear' (L1), 'con menos memoria' and
+// 'a salvo no seu Mac' (R3').
 const NEG_HEAD_EN_REMOVAL = String.raw`(?:delete|erase|remove|destroy|empty|purge|wipe|take\s+out)(?!\p{L})`
 const NEG_HEAD_EN_ARTICLE = 'the|a|an|this|these|those|its|their|your|our|my|his|her|any|every|all|some|each'
 const NEG_HEAD_EN_RELATIVE = 'that|which|who|whom|whose|where'
@@ -2834,6 +2839,31 @@ const NEG_HEAD_PT_SAY = new RegExp(String.raw`(?<!\p{L})(?:diz|dizem|disse|disse
 const NEG_HEAD_ES_PARTICIPLE = String.raw`(?:\p{L}*(?:puest|scrit|biert|vuelt|suelt)|(?:satisf|des|re)?hech|(?:pre|pro|entre)?vist|dich|rot|muert|impres|frit)[oa]s?(?!\p{L})`
 const NEG_HEAD_IT_PARTICIPLE = String.raw`(?:\p{L}*(?:mess|post|scritt|copert|chius|scelt)|(?:soddis|ri|dis|contraf|stra)?fatt|(?:pre|male|bene|contrad)?dett|(?:pre|provv|ri)?vist|(?:ri)?apert|(?:com|ri|sor|ap|im)?pres|rimast|acces|spent|offert|(?:com|pro|s)?moss|rott|(?:rac|ac)?colt|nascost|decis|(?:con)?divis|inclus|(?:ri|tra|con|intro|se)dott|protett|(?:con|an)ness|concess|(?:ap|so)pes|(?:dif|est)es|res|spes|stes|lett)[oaie](?!\p{L})`
 const NEG_HEAD_PT_PARTICIPLE = String.raw`(?:(?:\p{L}*(?:post|scrit|abert|cobert)|(?:satis|des|re)?feit|(?:pre|contra|mal|bem)?dit|(?:pre|re)?vist|ganh|gast|pag|aceit|pres|solt|mort|impress|eleit|express|suspens)[oa]s?|entregues?)(?!\p{L})`
+// CU-978 r1e (the cut): the closed classes of the positive structures - the determiners that open a noun phrase (articles,
+// demonstratives, possessives; no quantifier, and no es neuter lo, which heads no noun: 'por lo menos', 'lo sé') and the numerals.
+// The it / pt lists leave out lo / o / a, which their arm adds where only the article can stand (asideNp, prepObject).
+const NEG_HEAD_EN_DET = 'the|a|an|this|that|these|those|my|your|his|her|its|our|their'
+const NEG_HEAD_EN_NUMERAL = 'two|three|four|five|six|seven|eight|nine|ten|eleven|twelve'
+const NEG_HEAD_ES_DET = 'el|la|los|las|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|mi|mis|tu|tus|su|sus|nuestro|nuestra|nuestros|nuestras|vuestro|vuestra|vuestros|vuestras'
+const NEG_HEAD_ES_NUMERAL = 'dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|veinte|cien|mil'
+const NEG_HEAD_IT_DET = 'il|la|i|gli|le|un|uno|una|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|mio|mia|miei|mie|tuo|tua|tuoi|tue|suo|sua|suoi|sue|nostro|nostra|nostri|nostre|vostro|vostra|vostri|vostre'
+const NEG_HEAD_IT_NUMERAL = 'due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|venti|cento|mille'
+const NEG_HEAD_PT_DET = 'os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|aqueles|aquelas|meu|minha|meus|minhas|teu|tua|teus|tuas|seu|sua|seus|suas|nosso|nossa|nossos|nossas'
+const NEG_HEAD_PT_NUMERAL = 'dois|duas|três|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|vinte|cem|mil'
+// r1e: a capitalized name opens a noun phrase too (read case-sensitively); the en pronoun I is none
+const NEG_HEAD_NAME = /^(?!I(?:['’]\p{L}+)?(?!\p{L}))\p{Lu}/u
+// r1e change (1): a verb of saying, hearing, believing, knowing or seeming in any person or tense - the arm's verbs of saying and the
+// forms they leave out (first / second person, gerunds, hearing and seeming verbs, the noun twins: a noun phrase holds none of them)
+const NEG_HEAD_EN_REPORT = new RegExp(String.raw`${NEG_HEAD_EN_SAY.source}|(?<!\p{L})(?:saying|telling|thinking|knowing|known|believing|claiming|reporting|expecting|assuming|hoping|agreeing|asking|wondering|promising|confirming|doubting|swearing|warning|understood|understanding|reckon(?:s|ed|ing)?|hear(?:s|d|ing)?|seem(?:s|ed|ing)?|appear(?:s|ed|ing)?|figur(?:e|es|ed|ing)|gather(?:s|ed|ing)?|suspects?|guess(?:es)?|feel(?:s|ing)?|fears?|maintain(?:s|ed|ing)?|holds?|sounds?|looks?|notes?|states?|mentions?|estimat(?:e|es|ed|ing)|consider(?:s|ed|ing)?|bets?|learn(?:s|ed|t|ing)?|reads?|reading)(?!\p{L})`, 'iu')
+const NEG_HEAD_ES_REPORT = new RegExp(String.raw`${NEG_HEAD_ES_SAY.source}|(?<!\p{L})(?:digo|dices|decimos|dijiste|dijimos|creo|crees|creemos|pienso|piensas|pensamos|sé|sabes|sabemos|supongo|suponemos|opino|afirmo|aseguro|juro|imagino|temo|sostengo|cuentan|o(?:igo|ye|yen|yes|ímos|ído|yó|yeron|ía|ían|yendo)|escuch(?:o|a|an|amos|é|ó|aron|aba|aban|ado|ando)|parec(?:e|en|ía|ían|ió|ieron|erá|erán|iendo|ido)|estim(?:a|an|o|amos|ó|aron|aba|aban|ado|ando)|consider(?:a|an|o|amos|ó|aron|aba|aban|ado|ando)|le(?:o|e|en|yó|yeron|ído)|entiend(?:o|e|en)|entend(?:emos|ió|ieron|ía|ían|ido|iendo)|se\s+(?:dice|cuenta|rumorea|comenta|sabe|cree))(?!\p{L})`, 'iu')
+const NEG_HEAD_IT_REPORT = new RegExp(String.raw`${NEG_HEAD_IT_SAY.source}|(?<!\p{L})(?:dico|dici|diciamo|dite|credo|credi|crediamo|penso|pensi|pensiamo|so|sai|sappiamo|suppongo|ritengo|riteniamo|giuro|immagino|temo|sento|senti|sentiamo|udit[oaie]|sembr(?:a|ano|ava|avano|ò|arono|erà|eranno|ato)|par(?:e|ono|eva|evano|ve|vero|rà|ranno|so)|reput(?:a|ano|o|ava|avano)|stim(?:a|ano|o|ava|avano|ato)|consider(?:a|ano|o|ava|avano|ato)|legg(?:o|e|ono|eva|evano)|si\s+(?:dice|vocifera|sa|crede|mormora))(?!\p{L})`, 'iu')
+const NEG_HEAD_PT_REPORT = new RegExp(String.raw`${NEG_HEAD_PT_SAY.source}|(?<!\p{L})(?:digo|dizes|dizemos|dissemos|acho|achas|achamos|creio|cremos|penso|pensas|pensamos|sei|sabes|sabemos|suponho|supomos|juro|imagino|temo|ouço|ouv(?:i|e|em|iu|iram|ia|iam|imos|ido|indo)|escut(?:o|a|am|ei|ou|aram|ado|ando)|parec(?:e|em|ia|iam|eu|eram|erá|erão|endo|ido)|cont(?:am|o)|estim(?:a|am|o|ou|aram|ado)|consider(?:a|am|o|ou|aram|ado)|li|lê|leem|leu|leram|consta|constam|reza|rezam|se\s+diz|diz-se)(?!\p{L})`, 'iu')
+// r1e change (2): G1 by sense inside a skipped unit - a reportative, evidential, epistemic or likelihood preposition or frame keeps
+// main's answer whatever opens its object ('according to the reports', 'in my experience', 'secondo i giornali', 'al parecer')
+const NEG_HEAD_EN_EVIDENTIAL = /(?<!\p{L})(?:according\s+to|as\s+per|per|from\s+what|for\s+all|in\s+(?:my|your|our|his|her|their|one['’]s|the)\s+(?:\p{L}+\s+)?(?:views?|opinions?|experience|judge?ment|estimation|understanding|book|eyes|mind|reading)|to\s+(?:the\s+best\s+of\s+)?(?:my|our|your|his|her|their)\s+(?:knowledge|understanding|recollection|mind|belief)|by\s+(?:\p{L}+\s+)?(?:looks?|sounds?|accounts?|appearances?)|(?:times|cases|instances)\s+out\s+of|more\s+often\s+than\s+not|on\s+(?:the\s+)?(?:whole|balance|average)|in\s+the\s+main|all\s+in\s+all|at\s+the\s+end\s+of\s+the\s+day|in\s+(?:theory|principle)|on\s+paper|judging\s+(?:by|from)|going\s+by)(?!\p{L})/iu
+const NEG_HEAD_ES_EVIDENTIAL = /(?<!\p{L})(?:según|de\s+acuerdo\s+con|conforme\s+a|a\s+(?:mi|tu|su|nuestro|vuestro)\s+(?:juicio|parecer|entender|ver|modo\s+de\s+ver|criterio)|en\s+(?:mi|tu|su|nuestra|vuestra)\s+(?:opinión|experiencia)|por\s+lo\s+(?:visto|que\s+parece|que\s+se\s+ve|general)|al\s+parecer|a\s+lo\s+que\s+parece|a\s+juzgar\s+por|a\s+todas\s+luces|a\s+decir\s+de|en\s+palabras\s+de|(?:veces|casos)\s+de\s+cada|de\s+cada\s+\S+\s+(?:veces|casos)|en\s+la\s+mayoría\s+de\s+los\s+casos|por\s+regla\s+general|en\s+(?:teoría|principio|general)|que\s+se\s+sepa)(?!\p{L})/iu
+const NEG_HEAD_IT_EVIDENTIAL = /(?<!\p{L})(?:secondo|stando\s+a(?:l|llo|lla|i|gli|lle)?|in\s+base\s+a|a\s+(?:mio|tuo|suo|nostro|vostro|loro)\s+(?:avviso|parere|giudizio|dire|modo\s+di\s+vedere)|(?:nella|per)\s+(?:mia|tua|sua|nostra|vostra)\s+esperienza|a\s+quanto\s+(?:pare|sembra|risulta|si\s+dice|dicono)|a\s+sentire|a\s+giudicare\s+da|a\s+prima\s+vista|(?:volte|casi)\s+su\s+\S+|nella\s+maggior\s+parte\s+dei\s+casi|in\s+linea\s+di\s+(?:massima|principio)|tutto\s+sommato|in\s+(?:teoria|generale)|di\s+norma|che\s+si\s+sappia)(?!\p{L})|(?<!\p{L})(?:a\s+detta\s+d|stando\s+all['’])/iu
+const NEG_HEAD_PT_EVIDENTIAL = /(?<!\p{L})(?:segundo|de\s+acordo\s+com|conforme|consoante|a\s+(?:meu|teu|seu|nosso|vosso)\s+(?:ver|juízo|entender|critério)|n[ao]\s+(?:minha|tua|sua|nossa|vossa)\s+(?:opinião|experiência|visão)|pel[oa]s?\s+vistos?|(?:ao|pelo|do)\s+que\s+(?:parece|tudo\s+indica|se\s+sabe|consta|dizem|se\s+diz)|tudo\s+indica|a\s+julgar\s+p(?:or|el[oa]s?)|à\s+primeira\s+vista|(?:vezes|casos)\s+(?:em|de)\s+cada|(?:em|de)\s+cada\s+\S+\s+(?:vezes|casos)|na\s+maioria\s+dos\s+casos|(?:por\s+)?via\s+de\s+regra|em\s+(?:teoria|princípio|geral)|que\s+se\s+saiba|até\s+onde\s+se\s+sabe)(?!\p{L})/iu
 // One arm per language: det / pronoun the heads; group the removal's verb group; opener the first words of a post-modifier (the
 // comma parenthetical opens with any word, r1d L1); relLead a relative word opening it (after a preposition and an article at most);
 // npOnly a relative clause holding only a noun phrase; dangling a last word that leaves the modifier open (and no noun of es / it /
@@ -2843,7 +2873,10 @@ const NEG_HEAD_PT_PARTICIPLE = String.raw`(?:(?:\p{L}*(?:post|scrit|abert|cobert
 // sayClause / sayFree / sayNp (r1d R1 call, en) what makes a verb of saying's complement a clause (es / it / pt: sayClause alone);
 // finite another verb group in the rest; relArticle (off-list fold) the article a bare relative word may take (es el cual), so
 // relBare tells a relative word with no preposition before it; comparative (off-list fold, r1d R3') the comparative words whose que /
-// che is no relative word.
+// che is no relative word. r1e (negHeadStructureOk): focus the closed focus particles; asideNp a determiner + a word opening a comma
+// aside or a focus particle's noun phrase (no word that also opens a clause or phrase there: it lo - 'lo so' -, pt a - 'a meu ver');
+// prepLead a preposition opening a word; prepArticle the prepositions that hold their article (del, nel, do ...); prepObject what
+// opens a preposition's noun phrase object (a determiner, 'one' / 'ones', a numeral).
 const negHeadGlobal = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`)
 const negHeadArm = ({ article, relative, relArticle, exc, say, ...arm }) => ({
   ...arm,
@@ -2917,6 +2950,14 @@ const NEG_HEAD_TWIN_ARMS = [
     sayFree: new RegExp(String.raw`^(?:${NEG_HEAD_EN_PREP}|\p{L}+ly|often|again|back|here|now|today|tonight|twice)$`, 'iu'),
     sayNp: new RegExp(String.raw`^(?:${NEG_HEAD_EN_ARTICLE}|i|we|they|he|she|it|you|there|(?:i['’]m|we['’]re|you['’]re|they['’]re|it['’]s|he['’]s|she['’]s)|(?:any|some|every|no)(?:one|body|thing)|none)$`, 'iu'),
     finite: EN_AUX_WORD,
+    // r1e C1 / C2
+    focus: /^(?:not\s+even|especially|least\s+of\s+all|particularly|notably|including|above\s+all)\s+/iu,
+    asideNp: new RegExp(String.raw`^(?:${NEG_HEAD_EN_DET})\s+\S`, 'iu'),
+    prepLead: new RegExp(String.raw`^(?:${NEG_HEAD_EN_PREP_MULTI}|${NEG_HEAD_EN_PREP})(?!\p{L})`, 'iu'),
+    prepArticle: null,
+    prepObject: new RegExp(String.raw`^(?:(?:${NEG_HEAD_EN_DET}|one|ones|${NEG_HEAD_EN_NUMERAL})(?!\p{L})|\p{N})`, 'iu'),
+    report: NEG_HEAD_EN_REPORT,
+    evidential: NEG_HEAD_EN_EVIDENTIAL,
   }),
   negHeadArm({ // es
     det: /^(?:ningún|ninguna|ninguno)\s+/iu,
@@ -2969,6 +3010,14 @@ const NEG_HEAD_TWIN_ARMS = [
     sayFree: null,
     sayNp: null,
     finite: ROMANCE_NEG_HEADS[1].finite,
+    // r1e C1 / C2
+    focus: /^(?:ni\s+siquiera|sobre\s+todo|en\s+especial|incluid[oa]s?)\s+/iu,
+    asideNp: new RegExp(String.raw`^(?:${NEG_HEAD_ES_DET})\s+\S`, 'iu'),
+    prepLead: new RegExp(String.raw`^${ES_PREP}(?!\p{L})`, 'iu'),
+    prepArticle: /^(?:del|al)$/iu,
+    prepObject: new RegExp(String.raw`^(?:(?:${NEG_HEAD_ES_DET}|${NEG_HEAD_ES_NUMERAL})(?!\p{L})|\p{N})`, 'iu'),
+    report: NEG_HEAD_ES_REPORT,
+    evidential: NEG_HEAD_ES_EVIDENTIAL,
   }),
   negHeadArm({ // it
     det: /^(?:nessun|nessuna|nessuno)\s+/iu,
@@ -3019,6 +3068,15 @@ const NEG_HEAD_TWIN_ARMS = [
     sayFree: null,
     sayNp: null,
     finite: ROMANCE_NEG_HEADS[2].finite,
+    // r1e C1 / C2: and the elided article (l'app, un'app, quell'app) and articulated preposition (dell'app, nell'app); d' + a word
+    // is di with no article
+    focus: /^(?:nemmeno|neanche|soprattutto|in\s+particolare|compres[oaie])\s+/iu,
+    asideNp: new RegExp(String.raw`^(?:(?:${NEG_HEAD_IT_DET})\s+\S|(?:l|un|quell|quest)['’]\p{L})`, 'iu'),
+    prepLead: new RegExp(String.raw`^(?:(?:${NEG_HEAD_IT_PREP})(?!\p{L})|(?:dell|nell|dall|sull|all|d)['’])`, 'iu'),
+    prepArticle: /^(?:(?:de|da|ne|su|a)(?:l|llo|lla|i|gli|lle)|(?:dell|nell|dall|sull|all)['’])$/iu,
+    prepObject: new RegExp(String.raw`^(?:(?:lo|${NEG_HEAD_IT_DET}|${NEG_HEAD_IT_NUMERAL})(?!\p{L})|\p{N}|(?:l|un|quell|quest)['’]\p{L})`, 'iu'),
+    report: NEG_HEAD_IT_REPORT,
+    evidential: NEG_HEAD_IT_EVIDENTIAL,
   }),
   negHeadArm({ // pt
     det: /^(?:nenhum|nenhuma)\s+/iu,
@@ -3065,6 +3123,14 @@ const NEG_HEAD_TWIN_ARMS = [
     sayFree: null,
     sayNp: null,
     finite: ROMANCE_NEG_HEADS[0].finite,
+    // r1e C1 / C2: a bare a opening an aside is the preposition ('a meu ver'); after a preposition it is the article
+    focus: /^(?:nem\s+mesmo|nem\s+sequer|sobretudo|principalmente|incluindo)\s+/iu,
+    asideNp: new RegExp(String.raw`^(?:o|${NEG_HEAD_PT_DET})\s+\S`, 'iu'),
+    prepLead: new RegExp(String.raw`^${PT_PREP}(?!\p{L})`, 'iu'),
+    prepArticle: /^(?:do|da|dos|das|no|na|nos|nas|ao|aos|à|às|pelo|pela|pelos|pelas|num|numa)$/iu,
+    prepObject: new RegExp(String.raw`^(?:(?:o|a|${NEG_HEAD_PT_DET}|${NEG_HEAD_PT_NUMERAL})(?!\p{L})|\p{N})`, 'iu'),
+    report: NEG_HEAD_PT_REPORT,
+    evidential: NEG_HEAD_PT_EVIDENTIAL,
   }),
 ]
 const NEG_HEAD_WORD = /^\p{L}[\p{L}\p{N}'’-]*$/u
@@ -3072,7 +3138,7 @@ const NEG_HEAD_WORD = /^\p{L}[\p{L}\p{N}'’-]*$/u
 // R1: relLead), holds at most one comma parenthetical closed right before the verb group and opening with any word (r1d L1), no
 // clause punctuation, hedge (r1c, r1d G1: anywhere in the parenthetical or a part no relative word opens), removal, condition or
 // coordinator, and a relative word only where it opens - the parenthetical anywhere (r1c R2) - and no last word that leaves it open,
-// a preposition's object pronoun aside (r1c R1).
+// a preposition's object pronoun aside (r1c R1). r1e then keeps only the positive structures (negHeadStructureOk).
 function negHeadModifierOk(modifier, arm) {
   if (/[;:.!?…()[\]"“”«»–—]|\s-\s/u.test(modifier)) return false
   const parts = modifier.split(',')
@@ -3102,6 +3168,60 @@ function negHeadModifierOk(modifier, arm) {
     // r1c R1: a personal pronoun right after a preposition is its object, no subject the verb group could take
     return !arm.dangling.test(last) || (words.length > 1 && arm.prep.test(words[words.length - 2]) && arm.objPronoun.test(last))
   })
+}
+// CU-978 r1e (the cut): only a positive structure is skipped for the twin - a word list can never hold every hedge, so whatever is
+// not one keeps main's answer. Read on a modifier negHeadModifierOk took (one restrictive part, or one comma aside closed right
+// before the verb group, after a restrictive part or none). (C1) A comma aside right after the head opens with a relative word
+// (relLead, a preposition + relative too), a closed focus particle (focus) + a noun phrase, or a determiner noun phrase or a
+// capitalized name (asideNp) - not an adverb, idiom, prepositional phrase, clause, participle or absolute construction ('by most
+// accounts', 'to be clear', 'odds are', 'should it crash'). Table change (1): that noun phrase has no verb of its own - before its
+// relative word no verb of saying, hearing, believing, knowing or seeming in any person or tense (report: 'the experts say', 'my
+// sources tell me', 'los técnicos dicen'), no finite auxiliary or copula (finite: 'the truth is'), and a determiner one no participle
+// or gerund (negHeadVerbForm: 'its work done'). (C2) A restrictive modifier that opens with a preposition (no relative word after
+// it) needs each preposition in it to take a noun phrase object - a determiner, 'one' / 'ones', a numeral or a capitalized name
+// (prepObject), or the article inside the preposition (prepArticle: del, al, nel, sul, do, no, na, pelo ...); a quantifier, a bare
+// noun or an adverb keeps main's answer ('by most accounts', 'with any luck', 'con menos memoria', 'a salvo'). A relative, contact or
+// reduced clause modifier is unchanged. (C3) A comma aside after a restrictive part stands inside that modifier, which runs to the
+// verb group, and keeps main's answer (a comma pair with words after it was refused already). Table change (2): a C1 aside or C2
+// modifier with a reportative, evidential, epistemic or likelihood preposition or frame (evidential: 'according to the reports',
+// 'secondo i giornali', 'al parecer', 'pelo visto') keeps main's answer whatever opens its object. The guards are unchanged.
+const negHeadNpOpens = (text, re) => re.test(text) || NEG_HEAD_NAME.test(text)
+// r1e change (1): a participle or gerund the arm's opener reads (no preposition, relative word or en subject pronoun)
+const negHeadVerbForm = (word, arm) => arm.opener.test(word) && !arm.prepLead.test(word) && !arm.relative.test(word) && !/^(?:i|you|we|they|he|she)$/iu.test(word)
+function negHeadStructureOk(modifier, arm) {
+  const parts = modifier.split(',')
+  if (parts.length === 3) {
+    if (parts[0].trim() !== '') return false
+    const aside = parts[1].trim()
+    if (arm.evidential.test(aside)) return false
+    if (arm.relLead.test(aside)) return true
+    const focus = arm.focus.exec(aside)
+    const np = focus === null ? aside : aside.slice(focus[0].length)
+    if (!negHeadNpOpens(np, arm.asideNp)) return false
+    const words = np.split(/\s+/u)
+    const relAt = words.findIndex((word, i) => i > 0 && arm.relative.test(word))
+    const own = words.slice(0, relAt < 0 ? words.length : relAt)
+    if (arm.report.test(own.join(' ')) || arm.finite.test(own.join(' '))) return false
+    return focus !== null || !own.some((word, i) => i > 0 && negHeadVerbForm(word, arm))
+  }
+  let rest = modifier.trim()
+  if (!arm.prepLead.test(rest) || arm.relLead.test(rest)) return true
+  if (arm.evidential.test(rest)) return false
+  while (rest !== '') {
+    const prep = arm.prepLead.exec(rest)
+    if (prep === null) {
+      rest = rest.replace(/^\S+\s*/u, '')
+      continue
+    }
+    const object = rest.slice(prep[0].length).trimStart()
+    if (arm.prepArticle !== null && arm.prepArticle.test(prep[0])) {
+      rest = object
+      continue
+    }
+    if (!negHeadNpOpens(object, arm.prepObject)) return false
+    rest = object.replace(/^\S+\s*/u, '')
+  }
+  return true
 }
 // g2 (r1d R3'): an exceptive of the arm anywhere in `text`, unless it is a word with another use (excDual) standing in that use - en
 // bar / save with no exceptive's object right after it ('No helper from the status bar', 'in the save panel'), es menos after a
@@ -3161,6 +3281,8 @@ function negHeadTwinOf(text, arm, head, pronoun) {
   // g1: the subject is the removed content
   if (noun !== undefined && TRASH_ITEM_NOUN.test(noun)) return null
   if (modifier === '' ? words.length <= 1 : !negHeadModifierOk(modifier, arm)) return null
+  // r1e (C1-C3): and the modifier is a positive structure, or no twin is taken - main's answer
+  if (modifier !== '' && !negHeadStructureOk(modifier, arm)) return null
   // r1d L3: a negator or a scope word right before the group is no adverb the twin may drop ('Ningún servicio que ... nunca eliminará')
   if (arm.preGroup.test(subject.replace(/[\s,]+$/u, '').split(/[\s,]+/u).pop() ?? '')) return null
   // r1d R1 call: a verb of saying only with a clause complement

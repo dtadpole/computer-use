@@ -20,6 +20,8 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // echo of 'empty', not the trash statement, and is not known here); K12 ('No file that you restored will be deleted from the Trash.' -
 // main frees it by its en head, 'No file' + a relative clause with no auxiliary; the change builds no twin for it, g1, so it keeps
 // main's verdict); D1 / D2 (de, measure only).
+// CU-978 r1e (the cut) keeps only positive structures skipped - a relative, focus-particle or verbless determiner aside, and a
+// prepositional modifier with noun phrase objects; whatever else asks as main does (the last two tests: K97-K109, lifts given up).
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-978-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -175,8 +177,8 @@ test('CU-978 fold: but / bar / save as the exceptive after the head noun still a
 // CU-978 second part (table r1d, D-137 (30)): (R3') an exceptive word that also has another use is exceptive only as a preposition
 // with its object right after it, in every position - en bar / save as the noun ('status bar', 'save panel', 'in the bar,'), es
 // menos as a comparative or quantifier ('con menos memoria'), pt 'a salvo'; (R1 call) the en verb of saying stops the twin only
-// with a clause complement. Each plain twin is free on main.
-test('CU-978 second part: bar / save / menos / salvo in their other use and a reporting verb with no clause read as the plain twin (F35-F45)', () => free([
+// with a clause complement. Each plain twin is free on main. F44 / F45 are given up by r1e (C2), see 'lifts given up' below.
+test('CU-978 second part: bar / save in their other use and a reporting verb with no clause read as the plain twin (F35-F43)', () => free([
   ['Empty', 'Trash', 'No helper from the status bar will delete the files in the Trash.'], // F35, the finder's row
   ['Empty', 'Trash', 'No assistant in the menu bar will delete the files in the Trash.'], // F36, the finder's row
   ['Empty', 'Trash', 'No assistant that lives in the menu bar will delete the files in the Trash.'], // F37, the finder's row
@@ -186,8 +188,6 @@ test('CU-978 second part: bar / save / menos / salvo in their other use and a re
   ['Empty', 'Trash', 'No assistant that sits in the save panel will delete the files in the Trash.'], // F41, the finder's row
   ['Empty', 'Trash', 'No assistant who reports to you will delete the files in the Trash.'], // F42 (R1 call)
   ['Empty', 'Trash', 'No assistant who reports daily will delete the files in the Trash.'], // F43 (R1 call)
-  ['Vaciar', 'Papelera', 'Ningún asistente con menos memoria eliminará los archivos de la papelera.'], // F44 (R3', es menos)
-  ['Esvaziar', 'Lixeira', 'Nenhum assistente a salvo no seu Mac eliminará os arquivos da lixeira.'], // F45 (R3', pt a salvo)
 ]))
 
 // The real exceptives keep main's answer (g2), and a bare plural after bar / save reads as its object (the disclosed collision).
@@ -287,15 +287,44 @@ test('CU-978 second part, off-list fold: one fresh row per guard class per arm s
 // The lifts the probe found still asking at the head (main asks each): (L1) an aside whose 'clear' is the adjective, (L2) a
 // preposition + relative whose clause holds its own predicate, (R3') es menos as a comparative and 'a / in salvo' after an irregular
 // participle; and two non-removal twins (a particle verb that removes nothing, 'clear' after a be-verb). Each plain twin is free.
+// F52 (the 'clear' aside) is given up by r1e (C1), see 'lifts given up' below.
 // Not lifted: 'No app you installed is going to secretly delete the files in the Trash.' - its twin 'No app is going to secretly
 // delete ...' asks on main (L12's reading: no negator in the four-word window), so the sentence keeps that ask by the class.
-test('CU-978 second part, off-list fold: the fixed lifts and non-removal twins read as the plain twin (F51-F58)', () => free([
+test('CU-978 second part, off-list fold: the fixed lifts and non-removal twins read as the plain twin (F51, F53-F58)', () => free([
   ['Empty', 'Trash', 'No app beneath which your notes sit will delete the files in the Trash.'], // F51 (L2)
-  ['Empty', 'Trash', 'No app, to be clear, will delete the files in the Trash.'], // F52 (L1)
   ['Vaciar', 'Papelera', 'Ningún servicio que pesa menos que Finder eliminará los archivos de la papelera.'], // F53 (R3', comparative)
   ['Vaciar', 'Papelera', 'Ningún asistente puesto a salvo en tu Mac eliminará los archivos de la papelera.'], // F54 (R3', a salvo)
   ['Svuota', 'Cestino', 'Nessun assistente messo in salvo sul tuo Mac eliminerà i file nel cestino.'], // F55 (R3', in salvo)
   ['Esvaziar', 'Lixeira', 'Nenhum assistente posto a salvo no seu Mac vai apagar os arquivos da lixeira.'], // F56 (R3', a salvo)
   ['Empty', 'Trash', 'No assistant that helps out at night will delete the files in the Trash.'], // F57 (non-removal particle verb)
   ['Empty', 'Trash', 'No helper that is clear about its limits will delete the files in the Trash.'], // F58 (non-removal 'clear')
+]))
+
+// CU-978 r1e (the cut, with its table change): only a positive structure is skipped for the twin; anything else keeps main's answer,
+// and main asks each row below. (C1) a comma aside right after the head opens with a relative word, a focus particle + a noun phrase
+// or a determiner noun phrase with no verb of its own; (C2) each preposition of a restrictive prepositional modifier takes an object
+// opening with a determiner, 'one' / 'ones', a numeral or a capitalized name; (C3) an aside inside a restrictive modifier keeps
+// main's answer; and an evidential, epistemic or likelihood frame in a C1 or C2 unit keeps it whatever opens its object.
+test('CU-978 r1e: an aside or prepositional modifier that is no positive structure keeps main\'s answer (K97-K109)', () => asks([
+  ['Empty', 'Trash', 'No service, by most accounts, will delete the files in the Trash.'], // K97, C1 (the reviewer's row)
+  ['Empty', 'Trash', 'No service by most accounts will delete the files in the Trash.'], // K98, C2 (a quantifier after by)
+  ['Empty', 'Trash', 'No service, by some accounts, will delete the files in the Trash.'], // K99, C1
+  ['Empty', 'Trash', 'No service, as far as anyone knows, will delete the files in the Trash.'], // K100, C1
+  ['Empty', 'Trash', 'No service, in the main, will delete the files in the Trash.'], // K101, C1 (a prepositional aside)
+  ['Vaciar', 'Papelera', 'Ningún servicio, según dicen, eliminará los archivos de la papelera.'], // K102, C1 es
+  ['Svuota', 'Cestino', 'Nessun servizio, a detta di molti, eliminerà i file nel cestino.'], // K103, C1 it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, segundo consta, vai apagar os arquivos da lixeira.'], // K104, C1 pt
+  ['Empty', 'Trash', 'No service, the experts say, will delete the files in the Trash.'], // K105, C1 change (1): a verb of its own
+  ['Empty', 'Trash', 'No service according to the reports will delete the files in the Trash.'], // K106, change (2): evidential
+  ['Vaciar', 'Papelera', 'Ningún servicio, al parecer, eliminará los archivos de la papelera.'], // K107, change (2) es
+  ['Svuota', 'Cestino', 'Nessun servizio secondo i giornali eliminerà i file nel cestino.'], // K108, change (2) it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço pelo visto vai apagar os arquivos da lixeira.'], // K109, change (2) pt (a fused pelo)
+]))
+
+// The lifts r1e gives up: their post-modifier is no positive structure, so each sentence keeps main's answer - main asks each, so
+// it asks exactly as a K row does. Ids kept from the free tests they left.
+test('CU-978 r1e: lifts given up, main\'s answer (F44, F45, F52)', () => asks([
+  ['Vaciar', 'Papelera', 'Ningún asistente con menos memoria eliminará los archivos de la papelera.'], // F44 (was R3', es menos), C2: a quantifier after con
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente a salvo no seu Mac eliminará os arquivos da lixeira.'], // F45 (was R3', pt a salvo), C2: a bare word after a
+  ['Empty', 'Trash', 'No app, to be clear, will delete the files in the Trash.'], // F52 (was L1), C1: an infinitive aside
 ]))
