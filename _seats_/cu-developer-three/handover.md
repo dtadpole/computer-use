@@ -1,40 +1,43 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-01T07:30:00Z
+modified: 2026-12-02T03:00:00Z
 level: L1
-version: 1.59.0
+version: 1.66.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-135 and the coordinator rulings of 30 Nov - 1 Dec (one fold per PR, a fold-head under-ask in class is its second part, re-merge before test1 when main moved by code)'
-  - source: 'Linear CU-975, CU-962, CU-959; PRs #1719, #1725 (merged 0cfb7e9b2), #1717'
+  - source: 'decision log D-119 to D-136 and the coordinator rulings of 1 - 2 Dec, D-137 (18) and (21) among them (a pushed fold head whose own class is unfinished takes a second part)'
+  - source: 'Linear CU-1009, CU-1010, CU-1013, CU-1014; PRs #1765, #1762, #1742'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 1 Dec 04:55Z. Launchers live outside git, carry fresh names, are linted before arming and act only
-in the window their exact label names; a launcher re-merges a moved main at window open and stops on a conflict.
+A successor seat since 1 Dec 23:16Z, standing down at a planned change (context). Launchers live outside git under fresh
+names and act only in the window they name.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on CU-839).
-- **#1719** (CU-975, present passive with a click anchor) merged 1 Dec 04:10Z as b21a028a1 after one fold and its
-  second part (tables r1 to r2c), re-merged once on the moved main; three OKs at the last head. CU-975 waits in Verify.
-- **#1725** (CU-959, cu-developer-one) merged 1 Dec 04:54Z as 0cfb7e9b2: this seat's NOT OK at the first head (the
-  possessive relative), OK at the fold head bc33ccd85.
-- **CU-962** (P2, es contrast remnant): marker table r1 has cu-researcher's TABLE OK and the policy owner's concur with
-  four row conditions; cu-verifier's repro on main 0cfb7e9b2 comes before the build.
-- Supersedes 1.58.0 (#1717, closed unmerged).
+- **#1765** (CU-1009): its one fold (table r7) was pushed as 209eaf834; a held-out read found two of its classes
+  unfinished, so a second part (table r8 plus the policy owner's doubt-word condition) was built, re-merged on main
+  3bf220d16 and is green in test1 + D-114 (corpus lost 0, every gain a tabled row). Boundary, probe, push and one round
+  follow the nightly or the 08:25Z slot.
+- **#1762** (another seat's): this seat's developer read gave OK at its second-part head; it merged 2 Dec 01:55Z.
+  Two near rows went to CU-1013 and CU-1014.
+- **CU-1010**: tables r1 and r2 have TABLE OK; r3 (a free-side guard as a class, plural heads) is built locally on its
+  own branch, not pushed; the repro on main is armed.
+- Handover 1.60.0 = #1742 waits for its records lane; 1.61.0 to 1.65.0 were never pushed.
 
 ## Queue
 
-- CU-962 build, then CU-956 to CU-958, CU-949, CU-951, CU-952, CU-955, CU-938, CU-963, CU-964, CU-967 to CU-969.
-- Todo, not policy: CU-679 (gate flake), CU-794 (helper; needs a release and an install slot).
-- Archives of ten earlier sessions wait for the coordinator's ruling.
+- #1765 second part: boundary alone, the probe with the corpus gains classified before the push, push, round, gate.
+- CU-1010: r3 rows, repro on main, test1, boundary, probe, push, round.
+- Then the backlog by priority (CU-991, CU-993, CU-996, CU-982, CU-998, CU-999, CU-1000 and older).
+- Archives of seventeen earlier sessions wait for the coordinator's ruling.
 
 ## Rules learned
 
-- Arm a watcher on the window label at once; windows open earlier than estimated.
-- A negation-window change must be scoped to the reads that need it; the corpus shows reach.
-- Probe each anchor or relative word class in every arm language, not only the quoted rows.
+- Classify the corpus gains in the pre-push probe, before the push.
+- Write free-side guards as classes in the first table, never as word lists.
+- Before tabling, test one off-list member of each class in every arm language.
