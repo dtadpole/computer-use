@@ -1886,9 +1886,10 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 //   adverb, coordinator, subordinator, relative, determiner, preposition, auxiliary, modal, clitic; inside a periphrasis no
 //   catenative infinitive or gerund either), so adverbs off every list keep the ask. The r1f / r1g forms are kept as they were
 //   and the structural ones are OR-ed after them, so these rules only add asks, besides guard (3)'s screen places.
-// CU-1021 r3 (c'): the neutral mark a concessive clause's frame is read as inside a parenthetical (a private-use character: no word
-// of any class, and never in a written text)
-const CONCESSIVE_MARK = '\uE000'
+// CU-1021 r3 (c'): the neutral mark a concessive clause's frame is read as inside a parenthetical - a control character: no word of
+// any class, never in a written text, and one-byte, so a marked reading stays a one-byte string (a two-byte one, a private-use
+// mark's, makes V8 compile a second native copy of every large pattern that reads it)
+const CONCESSIVE_MARK = '\u0001'
 const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, concessive = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
