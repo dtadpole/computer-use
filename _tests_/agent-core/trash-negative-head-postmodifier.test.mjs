@@ -20,8 +20,8 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // echo of 'empty', not the trash statement, and is not known here); K12 ('No file that you restored will be deleted from the Trash.' -
 // main frees it by its en head, 'No file' + a relative clause with no auxiliary; the change builds no twin for it, g1, so it keeps
 // main's verdict); D1 / D2 (de, measure only).
-// CU-978 r1e (the cut) keeps only positive structures skipped - a relative, focus-particle or verbless determiner aside, and a
-// prepositional modifier with noun phrase objects; whatever else asks as main does (the last two tests: K97-K109, lifts given up).
+// CU-978 r1e (the cut) keeps only plain noun modifiers skipped - a relative or focus-particle aside, and a prepositional modifier
+// with plain noun phrase objects; whatever else asks as main does (the last tests: K97-K118, lifts given up).
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-978-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -301,10 +301,11 @@ test('CU-978 second part, off-list fold: the fixed lifts and non-removal twins r
 ]))
 
 // CU-978 r1e (the cut, with its table change): only a positive structure is skipped for the twin; anything else keeps main's answer,
-// and main asks each row below. (C1) a comma aside right after the head opens with a relative word, a focus particle + a noun phrase
-// or a determiner noun phrase with no verb of its own; (C2) each preposition of a restrictive prepositional modifier takes an object
-// opening with a determiner, 'one' / 'ones', a numeral or a capitalized name; (C3) an aside inside a restrictive modifier keeps
-// main's answer; and an evidential, epistemic or likelihood frame in a C1 or C2 unit keeps it whatever opens its object.
+// and main asks each row below. (C1) a comma aside right after the head opens with a relative word or a focus particle + a noun
+// phrase with no verb of its own (a determiner or name aside keeps main's answer); (C2) each preposition of a restrictive
+// prepositional modifier takes an object opening with a determiner, 'one' / 'ones', a numeral or a capitalized name; (C3) an aside
+// inside a restrictive modifier keeps main's answer; and an evidential, epistemic or likelihood frame in a C1 or C2 unit keeps it
+// whatever opens its object.
 test('CU-978 r1e: an aside or prepositional modifier that is no positive structure keeps main\'s answer (K97-K109)', () => asks([
   ['Empty', 'Trash', 'No service, by most accounts, will delete the files in the Trash.'], // K97, C1 (the reviewer's row)
   ['Empty', 'Trash', 'No service by most accounts will delete the files in the Trash.'], // K98, C2 (a quantifier after by)
@@ -314,11 +315,26 @@ test('CU-978 r1e: an aside or prepositional modifier that is no positive structu
   ['Vaciar', 'Papelera', 'Ningún servicio, según dicen, eliminará los archivos de la papelera.'], // K102, C1 es
   ['Svuota', 'Cestino', 'Nessun servizio, a detta di molti, eliminerà i file nel cestino.'], // K103, C1 it
   ['Esvaziar', 'Lixeira', 'Nenhum serviço, segundo consta, vai apagar os arquivos da lixeira.'], // K104, C1 pt
-  ['Empty', 'Trash', 'No service, the experts say, will delete the files in the Trash.'], // K105, C1 change (1): a verb of its own
+  ['Empty', 'Trash', 'No service, the experts say, will delete the files in the Trash.'], // K105, C1: a determiner aside with a verb of its own
   ['Empty', 'Trash', 'No service according to the reports will delete the files in the Trash.'], // K106, change (2): evidential
   ['Vaciar', 'Papelera', 'Ningún servicio, al parecer, eliminará los archivos de la papelera.'], // K107, change (2) es
   ['Svuota', 'Cestino', 'Nessun servizio secondo i giornali eliminerà i file nel cestino.'], // K108, change (2) it
   ['Esvaziar', 'Lixeira', 'Nenhum serviço pelo visto vai apagar os arquivos da lixeira.'], // K109, change (2) pt (a fused pelo)
+]))
+
+// The tightening (err to main's answer wherever the modifier is not plainly a noun modifier): a determiner or name aside is not
+// skipped; a fused preposition + article or an infinitive after a preposition opens no noun phrase; an adverbial noun (time and span,
+// generality and degree, evidence and likelihood, condition) makes a prepositional phrase an adverbial. Main asks each row.
+test('CU-978 r1e tightening: an adverbial-noun phrase, a name aside and a fused preposition + infinitive keep main\'s answer (K110-K118)', () => asks([
+  ['Empty', 'Trash', 'No service in the main will delete the files in the Trash.'], // K110, C2 adverbial noun (generality)
+  ['Empty', 'Trash', 'No service for the time being will delete the files in the Trash.'], // K111, C2 adverbial noun (time)
+  ['Empty', 'Trash', 'No service on the whole will delete the files in the Trash.'], // K112, C2 adverbial noun (generality)
+  ['Empty', 'Trash', 'No service at this point will delete the files in the Trash.'], // K113, C2 adverbial noun (time)
+  ['Vaciar', 'Papelera', 'Ningún servicio en la mayor parte de los casos eliminará los archivos de la papelera.'], // K114, C2 adverbial noun es
+  ['Svuota', 'Cestino', 'Nessun servizio per il momento eliminerà i file nel cestino.'], // K115, C2 adverbial noun it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço no geral vai apagar os arquivos da lixeira.'], // K116, C2 fused no + adverbial noun pt
+  ['Empty', 'Trash', 'No service, Apple notes, will delete the files in the Trash.'], // K117, C1: a name + verb aside
+  ['Vaciar', 'Papelera', 'Ningún servicio al reiniciarse eliminará los archivos de la papelera.'], // K118, C2: fused al + an infinitive
 ]))
 
 // The lifts r1e gives up: their post-modifier is no positive structure, so each sentence keeps main's answer - main asks each, so
