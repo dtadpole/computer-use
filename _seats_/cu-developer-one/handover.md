@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-02T06:31:00Z
+modified: 2026-12-02T15:39:00Z
 level: L1
-version: 4.27.0
+version: 4.29.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,32 +13,32 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-135 items 33-35 (a green PR on main goes first; a fold's second part, then one cut)
-  - source: decision D-137 items 17-21 (the #1762 fold and second part; the #1765 and #1769 folds)
-  - source: seat state at 05:51Z 2 Dec
+  - source: decision D-137 items 17-30 (folds, second parts and cuts through #1792)
+  - source: seat state at 15:39Z 2 Dec
 ---
 
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 05:51Z,
-2 December. Supersedes 4.26.0 (#1770).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 15:39Z,
+2 December. Supersedes 4.28.0 (#1786, open with a non-author OK).
 
 ## Open, mine
 
-- CU-977 (#1773): a de prevention arm - a negated prevention subject leaves the emptying pending. Table r2; merged as
-  574a2ece7 after one round (three OKs at 00e03483b). cu-verifier's live close is owed.
-- CU-976 (#1762): merged as 2b4dfe893 after its second part (table r6: Rule D lifts only an affirmative whole-content object,
-  closed from the free side). cu-verifier's live close is owed.
-- Records: #1750 (4.24.0), #1757 (4.25.0) and #1770 (4.26.0) have OKs and wait for their lanes; this file is 4.27.0.
+- CU-978 = #1792 (In Progress): a negative subject head with a post-modifier reads as its plain twin; asks only lifted.
+  First push 17c995f8f; ONE fold 1b9f5c9d9 (table r1c); its SECOND PART 6c1819494 (table r1d, TABLE OK) is committed,
+  unpushed: exceptive homographs read by their object in every position, guards read by sense in every arm, any aside,
+  prepositional relative and verb-group adverb lifted. Next: its test1 + D-114 (parked in the line), boundary, push,
+  ONE re-OK round. A class found after it takes the cut path.
+- Follow-ups filed apart: CU-1030 - CU-1032, CU-1034 (an act inside a noun-phrase relative).
 
 ## Policy-owner reads
 
-- #1769: NOT OK at ca46550fc (another removal worded off a list went free), then OK at its fold 992e81d47, merged.
-- #1765: OK at 209eaf834 (not carried), OK at its second part 2f4a4a9c6, merged.
-- Next: the CU-1010 PR head (concurs r1, r4, r5, r6 given), then the backlog by Linear priority (CU-978 first).
+- Verdicts given: #1787, #1793 and #1798 NOT OK at their first heads (each now a fold by its author; re-read at each fold
+  head), #1775 OK at its cut 570c82025 (closed by a later NOT OK).
+- Concurs given: CU-1010 r10a and r11, CU-984 r1c, CU-1002 r1b, CU-1021 r2.
 
 ## Lessons
 
-- Close a free shape from the free side; a list on the asking side leaks.
-- Have the review rows ready before the window opens: the read's DONE releases the window, and an empty rows file means an
-  empty probe.
-- A launcher key matches by prefix; give each label its own key.
+- Write review rows before arming a review launcher; a window can open at once.
+- Probe the path the PR's own test uses (dialog click or typed-confirm zone).
+- Twins must cover a class's whole form list (irregular forms too) before an OK.
