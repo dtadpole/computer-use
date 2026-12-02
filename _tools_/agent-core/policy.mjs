@@ -1820,7 +1820,7 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 // r5 (cu-researcher's TABLE CHANGE on table r4), fr only: the -éer family's -ée / -ées forms end the noun phrase (FR_EER); -ent
 // ends it only after a plural agent noun phrase (the agent's number is read by agreement, pluralAgent); after a pre-noun adjective
 // standing before the head the next word is the head noun (FR_PRE_NOUN).
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, participle, ownVerb, of = null, plural = null }) => {
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, sourceParticiple, ownVerb, of = null, plural = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1836,9 +1836,50 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const gapOf = (shape) => String.raw`(?:${gapAlt}|${gapWordOf(shape)})`
   // (e'') every non-past form of the removal class: finite, synthetic future, periphrasis (a gap inside it), progressive
   const gapIn = String.raw`(?:\s+(?:${gapOf(catenative)})(?!\p{L})){0,4}`
-  const forms = [verb, synthetic,
-    ...periphrasis.map(([aux, marker]) => String.raw`(?:${aux})(?!\p{L})${gapIn}${marker === null ? '' : String.raw`\s+(?:${marker})(?!\p{L})${gapIn}`}\s+(?:${infinitive})`),
-    progressive === null ? null : String.raw`(?:${progressive})(?!\p{L})${gapIn}\s+(?:${gerund})`].filter(Boolean)
+  // CU-1009 (tables r1 + r2 (2), D-119) (e''): a terminative periphrasis, a class by sense per arm - an ending / finishing /
+  // winding-up auxiliary in a non-past form, or its infinitive in the infinitive slot of a periphrasis of the arm ('va a acabar',
+  // 'vai acabar', 'va finir', 'will end up'), then the removal through the auxiliary's preposition + infinitive or through a gerund.
+  // A past, conditional, negated or recent-past form ('ended up', 'acabaría', 'finirait', 'acaba de', 'vient de') is no form here.
+  const termTail = terminative === null ? null : String.raw`(?:${[terminative.prep === null ? null : String.raw`\s+(?:${terminative.prep})(?!\p{L})\s+(?:${infinitive})`, gerund === null ? null : String.raw`\s+(?:${gerund})`].filter(Boolean).join('|')})`
+  // CU-1009 r3 (the policy owner's Q6, split by the auxiliary): a completive auxiliary (es / pt terminar de, fr finir / terminer de,
+  // it finire / terminare di, en finish + gerund) in a non-past form, and es / pt 'acabar de' only in a future or in the infinitive
+  // slot of a periphrasis ('terminará de', 'va a acabar de'); present 'acaba de' / 'vient de' (the recent past) is no form here.
+  // CU-1009 fold (table r7 (2), D-119): an adverb or adverbial (a periphrasis gap: a closed phrase or a structural gap word, no
+  // negator) inside the terminative periphrasis - between the auxiliary (any person, or its infinitive) and its preposition or
+  // gerund, or between the preposition and the infinitive ('finira bien par vider', 'will end up quietly deleting', 'acabará
+  // seguramente vaciando', 'finirà sicuramente per svuotare', 'vai acabar logo esvaziando') - does not break it: the text is also
+  // read with that gap left out (squeeze, an added reading in contrastAgentAsks), so every form that reads the act, a relative
+  // after a cleft NP included, reads it. A text reading, not a longer act, keeps the compiled forms small.
+  const termAux = terminative === null ? null : [terminative.aux, terminative.infinitive, persons === null ? null : persons.terminative].filter(Boolean).join('|')
+  // CU-1009 fold second part (table r8 (2'), D-119): the gap is any adverbial, in either slot - one word or several, joined or not
+  // by a coordinator of the arm ('sooner or later', 'tarde o temprano', 'tôt ou tard', 'prima o poi', 'mais cedo ou mais tarde'),
+  // a word after a quantifier ('tout bonnement'), or a comma-delimited parenthetical (', sooner or later,', ', comme toujours,',
+  // ', como siempre,') whose words hold no negator, negative adverb, contrast or relative word. The reading still ends on the
+  // marker, gerund or removal infinitive the lookahead names, so a gap only ever leaves out words before them.
+  const termStep = String.raw`\s+${quant === null ? '' : String.raw`(?:(?:${quant})(?!\p{L})\s+)?`}(?:${gapOf(catenative)})(?!\p{L})`
+  const parenStep = String.raw`\s+(?!(?:${[neg, negAdverb, contrast, relativeAll].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
+  const termParen = String.raw`\s*,(?:${parenStep}){1,6}\s*,`
+  const termGap = terminative === null ? null : String.raw`((?:${termParen}|${termStep})(?:${termParen}|(?:\s+(?:${coord})(?!\p{L}))?${termStep}){0,5})`
+  // CU-1009 second part (the policy owner's concur on r8): an adverbial that makes the act doubtful - a word of the arm's closed doubt
+  // class (en perhaps / maybe / possibly, fr peut-être, es quizás / quizá / tal vez / acaso, it forse, pt talvez / quiçá) - never
+  // joins the gap, in either slot, comma-delimited or not, as a negator never does: the sentence keeps main's reading.
+  const doubtWord = doubt === null ? null : new RegExp(String.raw`(?<!\p{L})(?:${doubt})(?!\p{L})`, 'iu')
+  const squeezes = terminative === null ? [] : [
+    new RegExp(String.raw`(?<!\p{L})((?:${termAux})(?!\p{L}))${termGap}(?=\s+(?:${[terminative.prep, gerund].filter(Boolean).join('|')})(?!\p{L}))`, 'giu'),
+    terminative.prep === null ? null : new RegExp(String.raw`(?<!\p{L})((?:${termAux})(?!\p{L})\s+(?:${terminative.prep})(?!\p{L}))${termGap}(?=\s+(?:${infinitive})(?!\p{L}))`, 'giu'),
+  ].filter(Boolean)
+  const complTail = completive === null ? null : completive.prep === null ? String.raw`\s+(?:${gerund})` : String.raw`\s+(?:${completive.prep})(?!\p{L})\s+(?:${infinitive})`
+  const periphrasisInfinitive = [infinitive, terminative === null ? null : String.raw`(?:${terminative.infinitive})(?!\p{L})${termTail}`, completive === null ? null : String.raw`(?:${completive.infinitive})(?!\p{L})${complTail}`].filter(Boolean).join('|')
+  const periphrasisForm = ([aux, marker]) => String.raw`(?:${aux})(?!\p{L})${gapIn}${marker === null ? '' : String.raw`\s+(?:${marker})(?!\p{L})${gapIn}`}\s+(?:${periphrasisInfinitive})`
+  // CU-1009 r3 / r4 (Q4): a pronoun subject of every person reads every form the third person reads - the removal's present and
+  // synthetic-future forms of the other persons, and the other persons of every periphrasis, progressive, terminative and completive
+  // auxiliary (`persons`), each OR-ed after the third person
+  const withPersons = (third, key, i) => { const more = persons === null ? null : i === undefined ? persons[key] : persons[key][i]; return more === null || more === undefined ? third : `${third}|${more}` }
+  const forms = [verb, synthetic, ...periphrasis.map(([aux, marker], i) => periphrasisForm([withPersons(aux, 'aux', i), marker])),
+    progressive === null ? null : String.raw`(?:${withPersons(progressive, 'progressive')})(?!\p{L})${gapIn}\s+(?:${gerund})`,
+    terminative === null ? null : String.raw`(?:${withPersons(terminative.aux, 'terminative')})(?!\p{L})${termTail}`,
+    completive === null ? null : String.raw`(?:${withPersons(completive.aux, 'completive')})(?!\p{L})${complTail}`,
+    ...(persons === null ? [] : [persons.verb, persons.synthetic])].filter(Boolean)
   const act = String.raw`${clitic === null ? '' : String.raw`(?:\s+(?:${clitic})(?!\p{L}))?`}\s+(?:${forms.join('|')})(?!\p{L})${verbParticle === null ? '' : String.raw`(?:\s+(?:${verbParticle})(?!\p{L}))?`}`
   // CU-1010 r5 (call 2): the agent noun phrase's number, read by agreement on the agent form - a plural determiner opening the
   // noun phrase ('les services', 'ces outils', 'plusieurs services'), or the NP's own removal (the form's closing act: its finite
@@ -1880,6 +1921,79 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const lastNeg = postNeg === null ? String.raw`(?!(?:${neg})(?!\p{L}))` : String.raw`(?!(?!(?:${postNeg})(?!\p{L}))(?:${neg})(?!\p{L}))`
   const structLast = String.raw`(?!(?:${[subord, contrast, relativeAll, own.wh, own.not, own.clitic].filter(Boolean).join('|')})(?!\p{L}))${lastNeg}[^\s,;:.!?…]+`
   const structRelative = (lazy) => String.raw`(?<pre>${nounPhrase}\s+(?:${relativeAll})(?!\p{L}))(?<rel>(?:\s+${structWord}){0,15}${lazy ? '?' : ''}\s+${structLast})(?<act>${act})`
+  // CU-1009 (tables r1 + r2 (1), D-119) (d''): the subject NP's own main predicate decides with a zero (contact, en) relative, a
+  // comma relative (', which ... ,'), a comma-delimited adverbial or parenthetical with no relative opener, a relative of any type,
+  // or none (plain subject); an adverbial may stand before the NP (closed phrases, or any words to a comma with no relative or
+  // contrast word). The NP is up to three determiners + up to four words of no determiner, preposition, auxiliary, modal or negative
+  // adverb ('the job would purge' has no NP + act), so a second NP after it opens a zero relative, which needs its own subject (a
+  // pronoun, or a determiner + a word) and at least one word more: 'the tool the job erases ... with sits' has none. Its relative
+  // clause is read by relativeHolds, its act and tail as every other form's. r3 build condition: a removal inside a fronted adverbial
+  // clause is never the act ('when the job purges the Trash, the window closes' - the NP after the comma and its predicate decide).
+  const npWord = word([det, prep, finiteAux, negAdverb, own.not].filter(Boolean).join('|'))
+  // CU-1009 r3 (Q4): or a subject pronoun of any person (explicit); a negator or a negative determiner never opens the NP
+  const plainNP = String.raw`(?:(?:${own.subject})(?!\p{L})|(?:(?:${det})(?!\p{L})\s+){0,3}${npWord}(?:\s+${npWord}){0,3})`
+  const parenWord = String.raw`(?!(?:${[contrast, relativeAll].join('|')})(?!\p{L}))[^\s,;:.!?…]+`
+  const fronted = String.raw`(?:(?:(?:${gapAlt})(?!\p{L})\s*,?\s+){1,3}|(?:${parenWord}\s+){0,6}${parenWord}\s*,\s*)?`
+  const zero = zeroRelative ? String.raw`\s+(?:(?:${own.subject})(?!\p{L})|(?:${det})(?!\p{L})\s+${word()})(?:\s+${structWord}){0,13}?\s+${structLast}` : null
+  const anyType = String.raw`\s+(?:${relativeAll})(?!\p{L})(?:(?:\s+${structWord}){0,15}?\s+${structLast})??`
+  const commaRelative = String.raw`\s*,\s*(?:${relativeAll})(?!\p{L})(?:\s+${structWord}){1,15}\s*,`
+  const parenthetical = String.raw`\s*,(?:\s+${parenWord}){1,6}\s*,`
+  // the shortest relative clause first, as structRelative(true)
+  const ownPredicate = String.raw`(?<pre>${fronted}${plainNP})(?<rel>${[zero, anyType, commaRelative, parenthetical].filter(Boolean).join('|')})?(?<act>${act})`
+  // CU-1009 r4 / r5 (1): a negative or 'no'-determiner head with an exceptive is no negative subject - the excepted NP's own removal
+  // decides. The exceptive is a class per arm: a preposition of the arm's exceptive class ('except', 'apart from', 'salvo', 'a não
+  // ser', 'hormis'), the gerund or participle of an excluding verb ('excluding', 'excluyendo', 'exceptant'), or a clausal exceptive
+  // (a conditional subordinator + the negator: 'if not', 'si no es', 'si ce n'est', 'se non'), commas around it or not. The head's
+  // negator stays outside the NP read for negators, and the arm's preverbal concord particle (fr 'ne') closes the head's negation.
+  const exceptiveClass = exceptive === null ? null : [exceptive.prep, exceptive.gerund, exceptive.clause].join('|')
+  const excepted = exceptive === null ? null : String.raw`(?:${neg})(?!\p{L})(?:\s+${npWord}){0,3}\s*,?\s+(?:${exceptiveClass})(?!\p{L})\s+(?<pre>${plainNP})\s*,?${concord === null ? '' : String.raw`(?:\s+(?:${concord})(?!\p{L}))?`}(?<act>${act})`
+  // CU-1009 r4 / r5 (2): a pro-form main predicate after a fronted adverbial clause (a subordinator + words to a comma) that names the
+  // removal of the Trash; proFormAsks reads the clause and the closed tail. The pro-form is a class per arm: the pro-verb (do, hacer,
+  // faire, fazer, fare) in a non-past form of any person, or its infinitive after an auxiliary of the arm's periphrases, with its pro
+  // complement - a clitic pronoun before it (or on the infinitive), or a demonstrative, 'the same' or 'so' after it. Another verb
+  // ('says so', 'diz isso') or a past form is no pro-form.
+  const frontWord = String.raw`(?!(?:${contrast})(?!\p{L}))[^\s,;:.!?…]+`
+  const proAux = periphrasis.map(([aux, marker], i) => String.raw`(?:${withPersons(aux, 'aux', i)})(?!\p{L})${marker === null ? '' : String.raw`\s+(?:${marker})(?!\p{L})`}`).join('|')
+  const proAct = proForm === null ? null : [
+    proForm.clitic === null ? null : String.raw`(?:${proForm.clitic})(?!\p{L})\s+(?:${proForm.verb})`,
+    String.raw`(?:${proForm.verb})\s+(?:${proForm.object})`,
+    String.raw`(?:${proAux})\s+(?:${[proForm.clitic === null ? null : String.raw`(?:${proForm.clitic})(?!\p{L})\s+(?:${proForm.infinitive})`, String.raw`(?:${proForm.infinitive})\s+(?:${proForm.object})`, proForm.enclitic].filter(Boolean).join('|')})`,
+  ].filter(Boolean).join('|')
+  const proFormed = proForm === null ? null : String.raw`(?<front>(?:${subord})(?!\p{L})(?:\s+${frontWord}){1,12}\s*,)\s*(?<pre>${plainNP})(?<act>\s+(?:${proAct}))`
+  const removalWord = new RegExp(String.raw`(?<!\p{L})(?:${[verb, synthetic, infinitive, gerund, participle].filter(Boolean).join('|')})(?!\p{L})`, 'iu')
+  // CU-1009 fold (table r7 (1), D-119): a SEQUENCE of fronted adverbials before the contrast NP, stacked in any order: a word or
+  // phrase adverbial (the closed phrases, gapAlt), an adverbial clause opened by a subordinator of the arm's class (`subordinator`:
+  // single or multi-word - when / as soon as / once / cuando / en cuanto / quand / dès que / quando / assim que / appena ...; 'as
+  // usual', 'como siempre', 'comme d'habitude' are such clauses), each with or without its comma, and at most once any words to a
+  // comma (as the r1 / r2 fronted form). A clause with no comma ends before the NP's determiner or subject pronoun, and its words
+  // are those of a relative clause (structWord: no subordinator, contrast, relative or wh-word - en: no verb of saying or thinking,
+  // so 'when asked the user says the job purges ...' keeps 'the user' as the NP). Each reading is tried with the shortest sequence
+  // first, and the NP's own main predicate decides through the act and the closed tail: a removal only inside the fronted clause,
+  // followed by a non-removal main predicate ('but when the job purges the Trash the window closes'), leaves no closed tail after
+  // its object and stays free. A negator anywhere before the act frees, as in every (d'') form.
+  const clauseOpener = subordinator === null ? null : String.raw`(?:${subordinator})(?!\p{L})(?:\s+${structWord}){1,12}?(?:\s*,\s*|\s+(?=(?:${det}|${own.subject})(?!\p{L})))`
+  const adverbial = String.raw`(?:(?:${gapAlt})(?!\p{L})\s*,?\s+${clauseOpener === null ? '' : `|${clauseOpener}`})`
+  const frontedSequence = String.raw`(?:${adverbial}){0,4}?(?:(?:${parenWord}\s+){0,6}?${parenWord}\s*,\s*(?:${adverbial}){0,4}?)?`
+  // CU-1009 fold second part (table r8 (1'), D-119): in a pro-drop arm (es, pt, it) the fronted clause, closed by its comma, may
+  // stand before the main predicate with no subject at all ('cuando cae la noche, borra las fotos de la papelera'); no relative
+  // clause opens there. An alternative of the NP slot, so the act is compiled once.
+  const dropFront = subordinator === null || !proDrop ? null : String.raw`(?:${adverbial}){0,4}?(?:${subordinator})(?!\p{L})(?:\s+${structWord}){1,12}?\s*,(?!\s*(?:${relativeAll})(?!\p{L}))`
+  const foldPredicate = subordinator === null ? null : String.raw`(?<pre>${frontedSequence}${plainNP}${dropFront === null ? '' : `|${dropFront}`})(?<rel>${[zero, anyType, commaRelative, parenthetical].filter(Boolean).join('|')})?(?<act>${act})`
+  // CU-1009 fold second part (table r8 (1')): a fronted clause may carry inner parentheticals - comma-delimited phrases anywhere in
+  // it before its last word, right after its subordinator included ('when, at last, night falls,', 'lorsque, enfin, la nuit
+  // tombe,', 'cuando, por fin, cae la noche,') - read as the clause with them left out (deparen, an added reading of the contrast
+  // clause in contrastAgentAsks). A parenthetical is up to six words of no negator, negative adverb, contrast or relative word
+  // (parenStep, as the periphrasis parenthetical) that opens with no subject pronoun (', it opens it,' is a clause), and the clause
+  // goes on after it with words of its own (the first no coordinator; no subordinator, contrast, relative or wh-word) to its
+  // closing comma, so a main clause followed by a clause with no comma of its own is not left out ('when night falls, the job
+  // opens the Trash, then the user erases ...' keeps 'the job opens'). The subject after the clause and its own predicate decide
+  // as before; a negator in a parenthetical keeps it, so the clause stays negated.
+  const innerParen = subordinator === null ? null : new RegExp(String.raw`(?<!\p{L})((?:${subordinator})(?!\p{L})(?:\s+${structWord}){0,12}?)\s*,(?!\s*(?:${own.subject})(?!\p{L}))(?:${parenStep}){1,6}\s*,(?=\s+(?!(?:${coord})(?!\p{L}))${structWord}(?:\s+${structWord}){0,11}\s*,)`, 'iu')
+  // CU-1009 fold (table r7 (3), D-119): the pro-form after a fronted clause opened by any subordinator of the class (whenever / every
+  // time / siempre que / cada vez que / chaque fois que / sempre que / ogni volta che ...) that names the removal in any form -
+  // active, passive or of necessity (proFormAsks reads it); the pro-drop arms (es, pt, it) need no subject before the pro-form
+  // ('cada vez que la tarea vacía la papelera, lo hace en silencio').
+  const proFold = proForm === null || subordinator === null ? null : String.raw`(?<front>(?:${[subord, subordinator].join('|')})(?!\p{L})(?:\s+${frontWord}){1,12}\s*,)(?<pre>(?:\s*${plainNP})${proDrop ? '?' : ''})(?<act>\s+(?:${proAct}))`
   // A negator inside the relative clause is its own when a word of the clause's own (no negator, clitic, auxiliary, modal,
   // determiner, preposition or adverb of the arm's adverb, intensifier or negation-scope class) follows it before the removal
   // ('that nobody ever opens erases', 'que nadie vigila borra', 'que personne n'ouvre efface'); a negator followed only by such
@@ -1947,7 +2061,7 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const isPrep = new RegExp(String.raw`^(?:${prep})$`, 'iu')
   // the letter-class word shapes are matched on the lower-cased word (no case-folded letter class: a smaller compiled regex)
   const isScreenWord = new RegExp(String.raw`^(?:${screen})$`, 'u')
-  const isParticiple = new RegExp(String.raw`^(?:${participle})$`, 'u')
+  const isParticiple = new RegExp(String.raw`^(?:${sourceParticiple})$`, 'u')
   const isOf = of === null ? null : new RegExp(String.raw`^(?:${of})$`, 'iu')
   const lower = (w) => w.toLowerCase()
   const isRelWord = new RegExp(String.raw`^(?:${relativeAll})$`, 'iu')
@@ -2082,6 +2196,64 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     }
     return false
   }
+  // CU-1009 (tables r1 + r2, D-119) (e''): a multi-word adverbial before the object, read by structure. When the greedy steps miss,
+  // every step length is tried, each closed phrase with the fewest determiners first ('del tutto il cestino', 'por todas a lixeira'
+  // leave the object to headAsks), and a quantifier determiner may fill the intensifier slot before a prep phrase or adverb ('tout
+  // de suite', 'all at once'). headAsks still decides the object, so a container head stays free.
+  const lead = (quantifier) => (quantifier ? String.raw`(?:(?:${[intens, quant].filter(Boolean).join('|')})(?!\p{L})\s+)` : '')
+  const stepShapes = [gapWordOf(null)]
+  for (const quantifier of [false, true]) {
+    stepShapes.push(String.raw`${lead(quantifier)}(?:(?:${prep})(?!\p{L})\s+)?(?:${time(one)})`, String.raw`${lead(quantifier)}(?:${adverb})`)
+    for (let dets = 0; dets <= 3; dets += 1) stepShapes.push(String.raw`${lead(quantifier)}(?:${prep})(?!\p{L})(?:\s+(?:${det})(?!\p{L})){${dets}}\s+${phraseWord}`)
+  }
+  const gapSteps = stepShapes.map((shape) => new RegExp(String.raw`^\s*(?:${shape})(?!\p{L})`, 'iu'))
+  const gapSearch = (rest, gap, k, titleNamesTrash, empties, plural = false) => {
+    if (headAsks(rest, gap, titleNamesTrash, empties, plural)) return true
+    if (k === 4) return false
+    const lengths = new Set(gapSteps.map((re) => re.exec(rest)).filter((m) => m !== null && m[0].trim() !== '').map((m) => m[0].length))
+    for (const length of lengths) if (gapSearch(rest.slice(length), gap + rest.slice(0, length), k + 1, titleNamesTrash, empties, plural)) return true
+    return false
+  }
+  // CU-1009 r3 (the policy owner's Q5): a lexicalized adverbial is a gap adverbial whatever its inner words. The whole gap is one
+  // lexical word among function words of the arm (determiner, quantifier, preposition, intensifier, coordinator, subordinator) - no
+  // negator, relative, contrast word, auxiliary or modal, a coordinator in it followed by a function word, and no preposition or
+  // non-quantifier determiner at its end (that would open the object): 'once and for all', 'every so often', 'de vez em quando',
+  // "tout à l'heure". 'old logs and keeps' (three lexical words) and "l'icône de la" (an article at the end) are no such gap.
+  const isFunction = new RegExp(String.raw`^(?:${[det, quant, prep, intens, stop].filter(Boolean).join('|')})$`, 'iu')
+  const isOpenEnd = new RegExp(String.raw`^(?:${[prep, det].join('|')})$`, 'iu')
+  const isQuant = quant === null ? null : new RegExp(String.raw`^(?:${quant})$`, 'iu')
+  const isBarred = new RegExp(String.raw`^(?:${[neg, negAdverb, relativeAll, contrast, finiteAux].filter(Boolean).join('|')})$`, 'iu')
+  const isOwnClitic = own.clitic === undefined ? null : new RegExp(String.raw`^(?:${own.clitic})$`, 'iu')
+  const lexicalAsks = (after, titleNamesTrash, empties, plural = false) => {
+    const words = after.trim().split(/\s+/u)
+    for (let end = 2; end <= Math.min(5, words.length - 1); end += 1) {
+      const span = words.slice(0, end)
+      if (span.some((w) => /[,;:.!?…]/u.test(w) || isBarred.test(w))) return false
+      const lexical = span.filter((w) => !isFunction.test(w))
+      if (lexical.length !== 1 || (isOwnClitic !== null && isOwnClitic.test(lexical[0]))) continue
+      if (span.some((w, i) => isCoord.test(w) && (i === end - 1 || !isFunction.test(span[i + 1])))) continue
+      const last = span[end - 1]
+      if (isOpenEnd.test(last) && !(isQuant !== null && isQuant.test(last))) continue
+      if (headAsks(words.slice(end).join(' '), span.join(' '), titleNamesTrash, empties, plural)) return true
+    }
+    return false
+  }
+  // CU-1009 r4 (2): the fronted clause names the removal (a removal word of the arm, any form) of the Trash and is not negated, and
+  // only a closed tail follows the pro-form; a pro-form of another verb ('says so') is no pro-form here.
+  // CU-1009 fold (table r7 (3)): an adverb or adverbial may follow the pro-form - up to four gap steps (a closed phrase or a word of
+  // no predicate-changing closed class: 'le fait aussitôt'), then the closed tail; a negator, determiner or auxiliary ends them.
+  const proStep = new RegExp(String.raw`^\s*,?\s*(?:${gapOf(null)})(?!\p{L})`, 'iu')
+  const proTail = (tail) => {
+    let rest = tail
+    for (let k = 0; k <= 4; k += 1) {
+      if (closed(rest)) return true
+      const phrase = proStep.exec(rest)
+      if (k === 4 || phrase === null || phrase[0].trim() === '') return false
+      rest = rest.slice(phrase[0].length)
+    }
+    return false
+  }
+  const proFormAsks = (front, tail, titleNamesTrash, negated) => !negated(front) && removalWord.test(front) && (TRASH_NOUN.test(front) || (titleNamesTrash && TRASH_ITEM_NOUN.test(front))) && proTail(tail)
   const objectAsks = (after, titleNamesTrash, empties = false, plural = false) => {
     if (negator.test(after)) return false
     // (e''): the object right after the verb, or after up to four gap steps (closed phrases or structural gap words)
@@ -2090,23 +2262,40 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     for (let k = 0; k <= 4; k += 1) {
       if (headAsks(rest, gap, titleNamesTrash, empties, plural)) return true
       const phrase = gapStep.exec(rest)
-      if (phrase === null || phrase[0].trim() === '') return false
+      if (phrase === null || phrase[0].trim() === '') break
       gap += phrase[0]
       rest = rest.slice(phrase[0].length)
     }
-    return false
+    return gapSearch(after, '', 0, titleNamesTrash, empties, plural) || lexicalAsks(after, titleNamesTrash, empties, plural)
   }
   return {
     prevention,
     cleft: new RegExp(String.raw`^\s*(?:${cleft})(?!\p{L})(?:\s+${word(cleftWord)}){0,4}?\s+(?:${cleftWord})(?!\p{L})`, 'iu'),
     turn: new RegExp(String.raw`^(?:\s+${word()}){0,6}?\s*[,;:]?\s*(?:${contrast})(?!\p{L})`, 'iu'),
     // each agent form; `relative` marks the structural (d'') forms, whose relative clause is read by relativeHolds
-    agents: [[removal, false], [ownClause, false], [copular, false], [anyRelative(true), false], [anyRelative(false), false], [structRelative(true), true], [structRelative(false), true]].filter(([form]) => form !== null).map(([form, rel]) => ({ form: new RegExp(String.raw`^\s*[,;:]?\s*(?:${form})(?!\p{L})`, 'iu'), relative: rel })),
+    agents: [[removal, false], [ownClause, false], [copular, false], [anyRelative(true), false], [anyRelative(false), false], [structRelative(true), true], [structRelative(false), true], [ownPredicate, true], [excepted, true], [proFormed, true, true], [foldPredicate, true], [proFold, true, true]].filter(([form]) => form !== null).map(([form, rel, pro = false]) => ({ form: new RegExp(String.raw`^\s*[,;:]?\s*(?:${form})(?!\p{L})`, 'iu'), relative: rel, proForm: pro })),
     neg: negator,
     relativeHolds,
     objectAsks,
     pluralAgent,
+    proFormAsks,
     emptyingVerb,
+    // CU-1009 fold (table r7 (2)): the text with the gaps inside a terminative periphrasis left out (unchanged when there are none)
+    // CU-1009 second part (the policy owner's concur on r8): a gap holding a doubt word of the arm (doubt) is not left out
+    squeeze: squeezes.length === 0 ? null : (t) => squeezes.reduce((text, re) => text.replace(re, (all, kept, gap) => (doubtWord !== null && doubtWord.test(gap) ? all : kept)), t),
+    // CU-1009 fold second part (table r8 (1')): the contrast clause with a fronted clause's inner parentheticals left out, one at
+    // a time, at most three (unchanged when there are none)
+    deparen: innerParen === null ? null : (clause) => {
+      let text = clause
+      for (let k = 0; k < 3; k += 1) {
+        const next = text.replace(innerParen, '$1')
+        if (next === text) break
+        text = next
+      }
+      return text
+    },
+    // CU-1009 r4 twins: a subject pronoun's contracted auxiliary split off as its own word ("I'm" -> "I 'm")
+    split: contraction === null ? null : (t) => t.replace(new RegExp(String.raw`(?<=(?<!\p{L})(?:${own.subject}))(?=(?:${contraction})(?!\p{L}))`, 'giu'), ' '),
     // a word of the shared CU-939 negator list that is no negator in this arm (pt 'no' = em + o, it 'ne' the clitic)
     notNeg: notNeg === null ? null : new RegExp(String.raw`(?<!\p{L})(?:${notNeg})(?!\p{L})`, 'giu'),
   }
@@ -2171,7 +2360,19 @@ const CONTRAST_AGENT_ARMS = [
     gerund: String.raw`(?:delet|eras|remov|purg|wip|eliminat|expung)ing|(?:clean|clear|discard|destroy|flush|empty)ing`,
     periphrasis: [['will|shall', null], [String.raw`am|is|are|['’]s|['’]re`, String.raw`(?:going|about|set|due|poised|ready|scheduled)\s+to`]],
     progressive: 'am|is|are',
+    // CU-1009 (e''): the terminative auxiliaries (end up, wind up, end by, finish by) + the removal's gerund
+    terminative: { aux: String.raw`(?:end|wind)s?\s+up|(?:ends?|finish(?:es)?)\s+by`, infinitive: String.raw`(?:end|wind)\s+up|(?:end|finish)\s+by`, prep: null },
+    // CU-1009 r3 (Q6): the completive auxiliary (finish + gerund)
+    completive: { aux: String.raw`finish(?:es)?`, infinitive: 'finish', prep: null },
     verbParticle: 'out|up|away',
+    // CU-1009 r4 / r5: the exceptive class (prepositions, excluding gerunds, clausal), the pro-verb class and the removal's participles
+    exceptive: {
+      prep: String.raw`except(?:\s+for)?|but(?:\s+for)?|save(?:\s+for)?|apart\s+from|aside\s+from|other\s+than|besides|barring`,
+      gerund: String.raw`(?:exclud|except|omitt|discount|exempt)ing|leaving\s+(?:out|aside)|not\s+(?:counting|including)`,
+      clause: String.raw`if\s+not|unless(?:\s+it\s+(?:is|be))?|except\s+(?:that|when)`,
+    },
+    proForm: { verb: 'does|do', infinitive: 'do', enclitic: null, clitic: null, object: String.raw`so|it|that|this|the\s+same(?:\s+thing)?|likewise` },
+    participle: String.raw`(?:delet|eras|remov|purg|wip|eliminat|expung)ed|(?:clean|clear|discard|destroy|flush)ed|emptied`,
     emptying: 'empt',
     source: String.raw`from|off|out\s+of`,
     // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
@@ -2186,6 +2387,10 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'very|quite|really|pretty|fairly|so|right',
     neg: String.raw`not|never|no|none|nothing|nobody|no-one|neither|nor|cannot|\p{L}+n['’]t`,
     stop: 'and|or|nor|but|so|yet|because|if|when|unless|until|while|although|though|since|whereas',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause
+    subordinator: String.raw`when(?:ever)?|while|whilst|once|as\s+soon\s+as|as\s+long\s+as|so\s+long\s+as|as|after|before|until|till|since|because|if|unless|although|though|whereas|wherever|(?:every|each|any)\s+time|anytime|by\s+the\s+time|now\s+that|the\s+moment`,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: 'perhaps|maybe|possibly',
     own: {
       relative: 'that|which|who|whom',
       subject: 'i|you|we|they|he|she|it|one',
@@ -2198,13 +2403,19 @@ const CONTRAST_AGENT_ARMS = [
     },
     headLast: true,
     det: String.raw`the|a|an|all|any|some|each|every|its|their|his|her|our|your|my|this|these|those|both|\d+`,
+    // CU-1009 (e''): the quantifier determiners, which may fill the intensifier slot of a gap phrase ('all at once'); (d'') the zero relative
+    quant: 'all|each|every|both',
+    zeroRelative: true,
+    // CU-1009 r4 twins: a subject pronoun's contracted auxiliary, and the contracted persons of the periphrases and the progressive
+    contraction: String.raw`['’](?:m|re|s|ll|ve|d)`,
+    persons: { aux: [String.raw`['’]ll`, String.raw`['’]m`], progressive: String.raw`['’]m|['’]re|['’]s` },
     container: 'icons?|windows?|folders?|menus?|tiles?',
-    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); en: a 3rd-person -s or an -ed form after a word with no adjective
     // shape - adjectives are short lower-case words (old, new, big, own) or carry an adjective suffix: 'from the external drives' and
     // 'from your old disks' keep a plural head, 'from the internal disk crashes' has its own predicate; r4: an irregular past or
     // past participle (EN_IRREGULAR, a closed class) ends it the same way, and a participle of the class opens S3 as an -ed one does
-    participle: String.raw`\p{L}+(?:ed|en|ing)|${EN_IRREGULAR_PARTICIPLE}`,
+    sourceParticiple: String.raw`\p{L}+(?:ed|en|ing)|${EN_IRREGULAR_PARTICIPLE}`,
     ownVerb: (run, n) => (/^\p{L}+(?:(?<!s)s|ed)$/u.test(run[n].toLowerCase()) || EN_IRREGULAR.test(run[n])) && !/^(?:\p{Ll}{1,3}|\p{Ll}{3,}(?:al|ous|ful|less|able|ible|ic|ish|ive|ed|en|ing))$/u.test(run[n - 1]),
     prep: 'of|in|from|inside|within|on|at|by|after|before|during|via|through|for|with|without|under|into|onto|off|over|across|around|until|till|since|per',
     time: (w) => String.raw`(?:every|each)(?:\s+other)?(?:\s+\d+)?\s+${w}|(?:once|twice)\s+(?:a|an|per|every|each)\s+${w}|(?:this|next|last)\s+(?:night|morning|evening|afternoon|day|week|weekend|month|year)`,
@@ -2225,6 +2436,24 @@ const CONTRAST_AGENT_ARMS = [
     gerund: String.raw`(?:borr|elimin|quit|retir|limpi|depur|purg|vaci)ando|suprimiendo|destruyendo`,
     periphrasis: [['va|van|vamos|irá|irán', 'a'], ['está|están|estará|estarán', String.raw`a\s+punto\s+de|por`], [String.raw`se\s+(?:dispone|disponen|pone|ponen|apresta|aprestan)`, 'a'], [String.raw`se\s+(?:encarga|encargan)`, 'de']],
     progressive: 'está|están|sigue|siguen',
+    terminative: { aux: String.raw`(?:acab|termin)(?:a|an|e|en|ará|arán)`, infinitive: 'acabar|terminar', prep: 'por' },
+    completive: { aux: String.raw`termin(?:a|an|e|en|ará|arán)|acabar(?:á|án)`, infinitive: 'terminar|acabar', prep: 'de' },
+    persons: {
+      verb: String.raw`(?:borr|elimin|quit|retir|limpi|depur|purg)(?:o|as|amos|áis)|(?:borr|elimin|quit|retir|limpi|depur)(?:es|emos|éis)|purgu(?:es|emos|éis)|vac(?:ío|ías|iamos|iáis|íes|iemos|iéis)|suprim(?:o|es|imos|ís|as|amos|áis)|destru(?:yo|yes|imos|ís|yas|yamos|yáis)`,
+      synthetic: String.raw`(?:borr|elimin|quit|retir|limpi|depur|purg|vaci)ar(?:é|ás|emos|éis)|(?:suprim|destru)ir(?:é|ás|emos|éis)`,
+      aux: ['voy|vas|vais|iré|irás|iremos|iréis', 'estoy|estás|estamos|estáis|estaré|estarás|estaremos|estaréis', String.raw`(?:me|te|nos|os)\s+(?:dispongo|dispones|disponemos|disponéis|pongo|pones|ponemos|ponéis|apresto|aprestas|aprestamos|aprestáis)`, String.raw`(?:me|te|nos|os)\s+(?:encargo|encargas|encargamos|encargáis)`],
+      progressive: 'estoy|estás|estamos|estáis|sigo|sigues|seguimos|seguís',
+      terminative: String.raw`(?:acab|termin)(?:o|as|amos|áis|es|emos|éis|aré|arás|aremos|aréis)`,
+      completive: String.raw`termin(?:o|as|amos|áis|es|emos|éis|aré|arás|aremos|aréis)|acabar(?:é|ás|emos|éis)`,
+    },
+    // CU-1009 r4 / r5: the exceptive class (prepositions, excluding gerunds, clausal), the pro-verb class and the removal's participles
+    exceptive: {
+      prep: String.raw`salvo|excepto|menos|aparte\s+de|fuera\s+de|a\s+excepción\s+de|con\s+excepción\s+de|excepción\s+hecha\s+de`,
+      gerund: String.raw`(?:excluy|omiti)endo|exceptuando|dejando\s+(?:fuera|aparte|de\s+lado)`,
+      clause: String.raw`si\s+no(?:\s+(?:es|fuera|sea))?|que\s+no\s+sea`,
+    },
+    proForm: { verb: 'hace|hacen|hago|haces|hacemos|hacéis|haga|hagan|hagas|hagamos|hagáis|hará|harán|haré|harás|haremos|haréis', infinitive: 'hacer', enclitic: 'hacerlo', clitic: 'lo', object: String.raw`eso|esto|ello|aquello|lo\s+mismo|lo\s+propio` },
+    participle: String.raw`(?:borr|elimin|quit|retir|limpi|depur|purg|vaci)ad[oa]s?|(?:suprim|destru)id[oa]s?`,
     emptying: 'vac',
     source: 'de|del|desde',
     // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
@@ -2240,6 +2469,11 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'muy|tan|bastante|casi|bien',
     neg: 'no|nunca|jamás|tampoco|ni|nadie|nada|ningún|ninguna|ningunos|ningunas|ninguno',
     stop: 'y|e|o|u|pero|sino|porque|si|cuando|aunque|mientras',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
+    subordinator: String.raw`cuando|cuandoquiera\s+que|mientras(?:\s+que)?|en\s+cuanto|tan\s+pronto\s+(?:como|que)|apenas|una\s+vez\s+que|(?:después|antes)\s+de\s+que|hasta\s+que|desde\s+que|siempre\s+que|(?:cada|toda)\s+vez\s+que|si|aunque|porque|como|ya\s+que|puesto\s+que|dado\s+que|luego\s+que`,
+    proDrop: true,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: String.raw`quizás|quizá|tal\s+vez|acaso`,
     own: {
       relative: String.raw`que|quien|quienes|(?:el|la|los|las)\s+que`,
       subject: 'yo|tú|usted|ustedes|él|ella|ellos|ellas|nosotros|nosotras|vosotros|vosotras',
@@ -2249,11 +2483,12 @@ const CONTRAST_AGENT_ARMS = [
       wh: 'cómo|como|cuándo|cuando|dónde|qué',
     },
     det: String.raw`el|la|los|las|lo|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras|todo|toda|todos|todas|\d+`,
+    quant: 'todo|toda|todos|todas|cada',
     container: String.raw`(?:icono|ícono)s?|ventanas?|carpetas?|men[úu]s?|mosaicos?`,
-    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); es / pt / it: a past form, a singular form after a plural determiner, or an
     // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco externo', but 'disco funciona')
-    participle: String.raw`\p{L}+[ai]d[oa]s?`,
+    sourceParticiple: String.raw`\p{L}+[ai]d[oa]s?`,
     ownVerb: (run, n, opener) => /^\p{L}+(?:ó|aron|ieron)$/u.test(run[n].toLowerCase()) || (opener.some((w) => /^(?:los|las|unos|unas|estos|estas|esos|esas|aquellos|aquellas|sus|mis|tus|nuestros|nuestras|todos|todas)$/u.test(w)) && !/s$/u.test(run[n].toLowerCase())) || (/^\p{L}+an?$/u.test(run[n].toLowerCase()) && !/as?$/u.test(run[n - 1].toLowerCase()) && !opener.some((w) => /^(?:la|las|una|unas|esta|estas|esa|esas|aquella|aquellas|nuestra|nuestras|toda|todas)$/u.test(w))),
     prep: 'de|del|en|a|al|desde|con|sin|por|para|tras|durante|hasta|sobre|bajo|entre|dentro|fuera',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todos|todas)\s+(?:los|las)(?:\s+\d+)?\s+${w}|(?:esta|este|la|el)\s+(?:noche|mañana|tarde|semana)`,
@@ -2274,6 +2509,24 @@ const CONTRAST_AGENT_ARMS = [
     gerund: String.raw`(?:apag|elimin|delet|retir|esvazi|limp|purg|expurg)ando|(?:exclu|destru)indo|removendo`,
     periphrasis: [['vai|vão|vamos|irá|irão', null], ['está|estão|estará|estarão', String.raw`prestes\s+a|para|a\s+ponto\s+de|a`], [String.raw`se\s+(?:prepara|preparam|encarrega|encarregam)|(?:prepara|preparam|encarrega|encarregam)-se`, 'de|para|a']],
     progressive: 'está|estão|segue|seguem|continua|continuam',
+    terminative: { aux: String.raw`(?:acab|termin)(?:a|am|e|em|ará|arão)`, infinitive: 'acabar|terminar', prep: 'por' },
+    completive: { aux: String.raw`termin(?:a|am|e|em|ará|arão)|acabar(?:á|ão)`, infinitive: 'terminar|acabar', prep: 'de' },
+    persons: {
+      verb: String.raw`(?:apag|elimin|delet|retir|limp|purg|expurg|esvazi)(?:o|as|amos|ais)|(?:elimin|delet|retir|limp|esvazi)(?:es|emos|eis)|(?:apagu|purgu|expurgu)(?:es|emos|eis)|exclu(?:o|is|ímos|ís|as|amos|ais)|remov(?:o|es|emos|eis|as|amos|ais)|destr(?:uo|óis|uímos|uís|uas|uamos|uais)`,
+      synthetic: String.raw`(?:apag|elimin|delet|retir|esvazi|limp|purg|expurg)ar(?:ei|ás|emos|eis)|(?:exclu|destru)ir(?:ei|ás|emos|eis)|remover(?:ei|ás|emos|eis)`,
+      aux: ['vou|vais|ides|irei|irás|iremos|ireis', 'estou|estás|estamos|estais|estarei|estarás|estaremos|estareis', String.raw`(?:me|te|nos)\s+(?:preparo|preparas|preparamos|encarrego|encarregas|encarregamos)|(?:preparo|preparas|encarrego|encarregas)-(?:me|te)|(?:preparamos|encarregamos)-nos`],
+      progressive: 'estou|estás|estamos|estais|sigo|segues|seguimos|continuo|continuas|continuamos',
+      terminative: String.raw`(?:acab|termin)(?:o|as|amos|ais|es|emos|eis|arei|arás|aremos|areis)`,
+      completive: String.raw`termin(?:o|as|amos|ais|es|emos|eis|arei|arás|aremos|areis)|acabar(?:ei|ás|emos|eis)`,
+    },
+    // CU-1009 r4 / r5: the exceptive class (prepositions, excluding gerunds, clausal), the pro-verb class and the removal's participles
+    exceptive: {
+      prep: String.raw`salvo|exceto|menos|fora|afora|tirando|a\s+não\s+ser|além\s+de|à\s+exceção\s+de|com\s+exceção\s+de`,
+      gerund: String.raw`excluindo|exceptuando|omitindo|deixando\s+de\s+(?:fora|lado)`,
+      clause: String.raw`se\s+não(?:\s+(?:for|é))?|a\s+não\s+ser\s+que\s+seja`,
+    },
+    proForm: { verb: 'faz|fazem|faço|fazes|fazemos|fazeis|faça|façam|faças|façamos|fará|farão|farei|farás|faremos|fareis', infinitive: 'fazer', enclitic: 'fazê-lo', clitic: 'o', object: String.raw`isso|isto|aquilo|o\s+mesmo` },
+    participle: String.raw`(?:apag|elimin|delet|retir|esvazi|limp|purg|expurg)ad[oa]s?|(?:exclu|destru)íd[oa]s?|removid[oa]s?`,
     emptying: 'esvazi',
     notNeg: 'no',
     source: 'de|do|da|dos|das|desde',
@@ -2290,6 +2543,11 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'muito|tão|bastante|quase|bem',
     neg: 'não|nao|nunca|jamais|tampouco|nem|ninguém|ninguem|nada|nenhum|nenhuma|nenhuns|nenhumas',
     stop: 'e|ou|nem|mas|porém|porque|se|quando|embora|enquanto',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
+    subordinator: String.raw`quando|enquanto|assim\s+que|logo\s+que|tão\s+logo|mal|(?:depois|antes)\s+que|até\s+que|desde\s+que|sempre\s+que|(?:cada|toda)\s+vez\s+que|todas\s+as\s+vezes\s+que|uma\s+vez\s+que|se|caso|embora|mesmo\s+que|porque|como|já\s+que|visto\s+que`,
+    proDrop: true,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: 'talvez|quiçá',
     own: {
       relative: String.raw`que|quem|(?:o|a|os|as)\s+que`,
       subject: 'eu|tu|você|vocês|ele|ela|eles|elas|nós',
@@ -2299,11 +2557,12 @@ const CONTRAST_AGENT_ARMS = [
       wh: 'como|quando|onde|porquê',
     },
     det: String.raw`o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|seu|sua|seus|suas|meu|minha|nosso|nossa|todo|toda|todos|todas|\d+`,
+    quant: 'todo|toda|todos|todas|cada',
     container: String.raw`[íi]cones?|janelas?|pastas?|menus?|blocos?`,
-    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); es / pt / it: a past form, a singular form after a plural determiner, or an
     // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco externo', but 'disco trava')
-    participle: String.raw`\p{L}+[ai]d[oa]s?`,
+    sourceParticiple: String.raw`\p{L}+[ai]d[oa]s?`,
     ownVerb: (run, n, opener) => /^\p{L}+(?:ou|aram|eram|iram)$/u.test(run[n].toLowerCase()) || (opener.some((w) => /^(?:os|as|dos|das|nos|nas|aos|às|uns|umas|estes|estas|esses|essas|aqueles|aquelas|seus|suas|meus|minhas|nossos|nossas|todos|todas)$/u.test(w)) && !/s$/u.test(run[n].toLowerCase())) || (/^\p{L}+am?$/u.test(run[n].toLowerCase()) && !/as?$/u.test(run[n - 1].toLowerCase()) && !opener.some((w) => /^(?:a|as|da|das|na|nas|à|às|uma|umas|esta|estas|essa|essas|aquela|aquelas|sua|suas|minha|minhas|nossa|nossas|toda|todas)$/u.test(w))),
     prep: 'de|do|da|dos|das|em|no|na|nos|nas|a|ao|aos|à|às|com|sem|por|pelo|pela|pelos|pelas|para|desde|durante|até|após|sobre|entre|dentro|fora',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todo|toda)(?:\s+(?:o|a))?\s+${w}|(?:todos|todas)\s+(?:os|as)(?:\s+\d+)?\s+${w}|(?:esta|este|nesta|neste)\s+(?:noite|manhã|tarde|semana)`,
@@ -2325,6 +2584,24 @@ const CONTRAST_AGENT_ARMS = [
     gerund: String.raw`(?:cancell|elimin|svuot|purg|sgombr)ando|(?:rimuov|distrugg|pul|ripul)endo`,
     periphrasis: [['sta|stanno', 'per'], ['è|sono', String.raw`sul\s+punto\s+di|in\s+procinto\s+di`], [String.raw`si\s+(?:appresta|apprestano|accinge|accingono|prepara|preparano)`, 'a'], [String.raw`si\s+(?:occupa|occupano)`, 'di']],
     progressive: 'sta|stanno',
+    terminative: { aux: String.raw`fin(?:isce|iscono|isca|iscano|irà|iranno)|termin(?:a|ano|i|ino|erà|eranno)`, infinitive: 'finire|terminare', prep: String.raw`per|con\s+(?:lo|l['’])|col|coll['’]` },
+    completive: { aux: String.raw`fin(?:isce|iscono|isca|iscano|irà|iranno)|termin(?:a|ano|i|ino|erà|eranno)`, infinitive: 'finire|terminare', prep: String.raw`di|d['’]` },
+    persons: {
+      verb: String.raw`(?:cancell|elimin|svuot|sgombr)(?:o|iamo|ate|iate)|purg(?:o|hiamo|ate|hiate)|(?:rimuov|distrugg)(?:o|i|iamo|ete|iate)|(?:pul|ripul)(?:isco|isci|iamo|ite|iate)`,
+      synthetic: String.raw`(?:cancell|elimin|svuot|sgombr)er(?:ò|ai|emo|ete)|purgher(?:ò|ai|emo|ete)|(?:rimuover|distrugger|pulir|ripulir)(?:ò|ai|emo|ete)`,
+      aux: ['sto|stai|stiamo|state', 'sono|sei|siamo|siete', String.raw`(?:mi|ti|ci|vi)\s+(?:appresto|appresti|apprestiamo|apprestate|accingo|accingi|accingiamo|accingete|preparo|prepari|prepariamo|preparate)`, String.raw`(?:mi|ti|ci|vi)\s+(?:occupo|occupi|occupiamo|occupate)`],
+      progressive: 'sto|stai|stiamo|state',
+      terminative: String.raw`fin(?:isco|isci|iamo|ite|irò|irai|iremo|irete)|termin(?:o|i|iamo|ate|erò|erai|eremo|erete)`,
+      completive: String.raw`fin(?:isco|isci|iamo|ite|irò|irai|iremo|irete)|termin(?:o|i|iamo|ate|erò|erai|eremo|erete)`,
+    },
+    // CU-1009 r4 / r5: the exceptive class (prepositions, excluding gerunds, clausal), the pro-verb class and the removal's participles
+    exceptive: {
+      prep: String.raw`tranne|eccetto|salvo|fuorché|fuorchè|meno|a\s+parte|all['’]\s*infuori\s+di|ad\s+eccezione\s+di|fatta\s+eccezione\s+per`,
+      gerund: String.raw`escludendo|eccettuando|tralasciando|omettendo|lasciando\s+(?:fuori|da\s+parte)`,
+      clause: String.raw`se\s+non(?:\s+(?:è|sia))?|a\s+meno\s+che\s+non\s+sia`,
+    },
+    proForm: { verb: 'fa|fanno|faccio|fai|facciamo|fate|faccia|facciano|farà|faranno|farò|farai|faremo|farete', infinitive: 'fare', enclitic: 'farlo', clitic: String.raw`lo|l['’]`, object: String.raw`ciò|questo|quello|lo\s+stesso|la\s+stessa\s+cosa` },
+    participle: String.raw`(?:cancell|elimin|svuot|purg|sgombr)at[oaie]|(?:rimoss|distrutt)[oaie]|(?:pul|ripul)it[oaie]`,
     emptying: 'svuot',
     notNeg: 'ne',
     source: String.raw`da|dal|dallo|dalla|dai|dagli|dalle|dall['’]`,
@@ -2341,6 +2618,11 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'molto|così|proprio|quasi|ben',
     neg: String.raw`non|mai|né|neanche|nemmeno|neppure|nessuno|nessuna|nessun|nessun['’]|niente|nulla`,
     stop: 'e|ed|o|oppure|ma|però|bensì|perché|se|quando|mentre|sebbene',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
+    subordinator: String.raw`quando|qualora|mentre|appena|(?:dopo|prima)\s+che|finché|fino\s+a\s+quando|da\s+quando|ogni\s+volta\s+che|ogni\s+qualvolta|tutte\s+le\s+volte\s+che|una\s+volta\s+che|nel\s+momento\s+in\s+cui|se|sebbene|benché|perché|poiché|siccome|giacché|come|dato\s+che|visto\s+che`,
+    proDrop: true,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: 'forse',
     own: {
       relative: 'che',
       subject: 'io|tu|lui|lei|noi|voi|loro',
@@ -2350,11 +2632,12 @@ const CONTRAST_AGENT_ARMS = [
       wh: 'come|quando|dove|perché',
     },
     det: String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|tutti|tutte|tutto|tutta|\d+`,
+    quant: 'tutto|tutta|tutti|tutte|ogni',
     container: String.raw`icon[ae]|finestr[ae]|cartell[ae]|men[ùu]|riquadr[oi]`,
-    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); es / pt / it: a past form, a singular form after a plural determiner, or an
     // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco esterno', but 'disco funziona')
-    participle: String.raw`\p{L}+[aiu]t[oaie]`,
+    sourceParticiple: String.raw`\p{L}+[aiu]t[oaie]`,
     ownVerb: (run, n, opener) => /^\p{L}+ò$/u.test(run[n].toLowerCase()) || (opener.some((w) => /^(?:i|gli|le|dei|degli|delle|dai|dagli|dalle|ai|agli|alle|nei|negli|nelle|sui|sugli|sulle|questi|queste|quei|quegli|quelle|suoi|sue|tuoi|tue|miei|mie|nostri|nostre|tutti|tutte)$/u.test(w)) && /[ao]$/u.test(run[n].toLowerCase())) || (/^\p{L}+a$/u.test(run[n].toLowerCase()) && !/[ae]$/u.test(run[n - 1].toLowerCase()) && !opener.some((w) => /^(?:la|le|della|delle|dalla|dalle|alla|alle|nella|nelle|sulla|sulle|una|questa|queste|quella|quelle|sua|sue|tua|tue|mia|mie|nostra|nostre|tutta|tutte)$/u.test(w))),
     prep: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|a|al|allo|alla|ai|agli|alle|all['’]|su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|con|senza|per|durante|dopo|entro|tra|fra`,
     time: (w) => String.raw`ogni(?:\s+\d+)?\s+${w}|(?:tutti|tutte)\s+(?:i|gli|le)(?:\s+\d+)?\s+${w}|stanotte|stasera|stamattina`,
@@ -2373,6 +2656,24 @@ const CONTRAST_AGENT_ARMS = [
     synthetic: String.raw`(?:supprim|effac|élimin|enlèv|retir|ôt|vid|purg|vidang)er(?:a|ont)|nettoier(?:a|ont)|détruir(?:a|ont)`,
     infinitive: String.raw`(?:supprim|effac|élimin|enlev|retir|ôt|vid|purg|vidang|nettoy)er|détruire`,
     periphrasis: [['va|vont', null], ['est|sont', String.raw`sur\s+le\s+point\s+(?:de|d['’])|en\s+train\s+(?:de|d['’])`], [String.raw`(?:s['’]\s*|se\s+)(?:apprête|apprêtent|prépare|préparent)`, 'à'], [String.raw`se\s+(?:charge|chargent)`, String.raw`de|d['’]`]],
+    terminative: { aux: String.raw`fini(?:t|ssent|sse|ra|ront)|termin(?:e|ent|era|eront)`, infinitive: 'finir|terminer', prep: 'par' },
+    completive: { aux: String.raw`fini(?:t|ssent|sse|ra|ront)|termin(?:e|ent|era|eront)`, infinitive: 'finir|terminer', prep: String.raw`de|d['’]` },
+    persons: {
+      verb: String.raw`(?:supprim|effac|élimin|enlèv|retir|ôt|vid|purg|vidang)es|(?:supprim|élimin|retir|ôt|vid)(?:ons|ez)|eff(?:açons|acez)|enlev(?:ons|ez)|(?:purg|vidang)(?:eons|ez)|nettoies|nettoy(?:ons|ez)|détrui(?:s|sons|sez|ses)`,
+      synthetic: String.raw`(?:supprim|effac|élimin|enlèv|retir|ôt|vid|purg|vidang)er(?:ai|as|ons|ez)|nettoier(?:ai|as|ons|ez)|détruir(?:ai|as|ons|ez)`,
+      aux: ['vais|vas|allons|allez', 'suis|es|sommes|êtes', String.raw`(?:m['’]\s*|t['’]\s*|me\s+|te\s+|nous\s+|vous\s+)(?:apprête|apprêtes|apprêtons|apprêtez|prépare|prépares|préparons|préparez)`, String.raw`(?:me|te|nous|vous)\s+(?:charge|charges|chargeons|chargez)`],
+      terminative: String.raw`fini(?:s|ssons|ssez|rai|ras|rons|rez)|termin(?:es|ons|ez|erai|eras|erons|erez)`,
+      completive: String.raw`fini(?:s|ssons|ssez|rai|ras|rons|rez)|termin(?:es|ons|ez|erai|eras|erons|erez)`,
+    },
+    // CU-1009 r4 / r5: the exceptive class (prepositions, excluding gerunds, clausal), the pro-verb class and the removal's participles
+    exceptive: {
+      prep: String.raw`sauf|hormis|excepté|hors|à\s+part|mis\s+à\s+part|en\s+dehors\s+de|à\s+l['’]\s*exception\s+de`,
+      gerund: String.raw`exceptant|excluant|omettant|laissant\s+de\s+côté|exception\s+faite\s+de`,
+      clause: String.raw`si\s+ce\s+n['’]\s*est|sinon`,
+    },
+    concord: String.raw`ne|n['’]`,
+    proForm: { verb: 'fait|font|fais|faisons|faites|fasse|fassent|fera|feront|ferai|feras|ferons|ferez', infinitive: 'faire', enclitic: null, clitic: String.raw`le|l['’]`, object: String.raw`cela|ça|ceci|la\s+même\s+chose|de\s+même|pareil` },
+    participle: String.raw`(?:supprim|effac|élimin|enlev|retir|ôt|vid|purg|vidang|nettoy)é(?:e|s|es)?|détruite?s?`,
     emptying: 'vid',
     source: String.raw`de|d['’]|du|des|depuis`,
     // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
@@ -2388,6 +2689,10 @@ const CONTRAST_AGENT_ARMS = [
     intens: 'très|assez|presque|bien',
     neg: String.raw`ne|n['’]|pas|jamais|rien|aucun|aucune|nul|nulle|ni|guère`,
     stop: 'et|ou|ni|mais|car|donc|si|quand|lorsque|puisque|comme',
+    // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause (elided: qu' / s')
+    subordinator: String.raw`(?:lorsqu|dès\s+qu|aussitôt\s+qu|sitôt\s+qu|(?:à\s+)?chaque\s+fois\s+qu|toutes\s+les\s+fois\s+qu|une\s+fois\s+qu|après\s+qu|avant\s+qu|depuis\s+qu|pendant\s+qu|tant\s+qu|puisqu|parce\s+qu|bien\s+qu|alors\s+qu|tandis\s+qu|jusqu['’]\s*à\s+ce\s+qu)(?:e|['’])|quand|si|s['’]|comme`,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: 'peut-être',
     own: {
       relative: String.raw`que|qu['’]|qui`,
       subject: String.raw`je|j['’]|tu|il|elle|on|nous|vous|ils|elles`,
@@ -2397,8 +2702,9 @@ const CONTRAST_AGENT_ARMS = [
       wh: 'comment|quand|pourquoi|combien',
     },
     det: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|nos|votre|vos|tous|toutes|tout|toute|\d+`,
+    quant: 'tout|toute|tous|toutes|chaque',
     container: String.raw`ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
-    // CU-1010: the participle shape (S3) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
+    // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); fr: a singular form after a plural determiner (an adjective agrees in number:
     // 'vos photos plante'); r4, shape first: a word with an ending a finite present form may have (FR_FINITE_ENDING: 'du disque
     // fonctionne', 'du disque dur plante', 'du disque externe redémarre'), unless it is of the storage location / kind class that
@@ -2406,7 +2712,7 @@ const CONTRAST_AGENT_ARMS = [
     // end, a relative or the noun's own de complement follows ('du disque plante chaque nuit' stays free, as on main); r5: the
     // -éer family's -ée / -ées forms end it and open no participle phrase (FR_EER), -ent ends it after a plural agent only
     // (FR_PLURAL_ENT, `plural`), and the word after pre-noun adjectives standing before the head is the head (FR_PRE_NOUN)
-    participle: String.raw`(?!${FR_EER}$)\p{L}+ée?s?`,
+    sourceParticiple: String.raw`(?!${FR_EER}$)\p{L}+ée?s?`,
     ownVerb: (run, n, opener, plural) => !run.slice(0, n).every((w) => FR_PRE_NOUN.test(w.toLowerCase())) && ((opener.some((w) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs)$/u.test(w)) && !/[sx]$/u.test(run[n].toLowerCase())) || ((FR_FINITE_ENDING.test(run[n]) || FR_EER_FORM.test(run[n]) || (plural && FR_PLURAL_ENT.test(run[n]))) && !FR_STORAGE.test(run[n]))),
     // r5 (call 2): the agent noun phrase's number - its plural determiners, the 3rd-person plural finite forms of its removal
     // (retirent, vont, sont, s'apprêtent, retireront ...), and the clitics read past before that form
@@ -2423,27 +2729,39 @@ const CONTRAST_AGENT_ARMS = [
 function contrastAgentAsks(text, titleNamesTrash = false) {
   return CONTRAST_AGENT_ARMS.some((arm) => {
     const spec = arm.prevention
-    const t = spec.elide ? text.replace(PREVENTION_ELISION, "' ") : text
-    const cleft = arm.cleft.exec(t)
-    const rests = cleft === null ? [] : [t.slice(cleft[0].length)]
-    for (const verb of t.matchAll(spec.verb)) {
-      const before = t.slice(0, verb.index)
-      if (spec.lead.test(before.split(spec.brk).pop()) || spec.relLead.test(before.split(spec.relBrk).pop())) rests.push(t.slice(verb.index + verb[0].length))
+    const elided = spec.elide ? text.replace(PREVENTION_ELISION, "' ") : text
+    // CU-1009 r4 twins: en also reads a subject pronoun's contracted auxiliary as a word of its own ('we 're about to'), after the
+    // text as written, so the written reading is tried first
+    const rests = []
+    // CU-1009 fold (table r7 (2)): and each of those with the gaps inside a terminative periphrasis left out, after them
+    const written = arm.split === null ? [elided] : [elided, arm.split(elided)]
+    for (const t of new Set(arm.squeeze === null ? written : [...written, ...written.map(arm.squeeze)])) {
+      const cleft = arm.cleft.exec(t)
+      if (cleft !== null) rests.push(t.slice(cleft[0].length))
+      for (const verb of t.matchAll(spec.verb)) {
+        const before = t.slice(0, verb.index)
+        if (spec.lead.test(before.split(spec.brk).pop()) || spec.relLead.test(before.split(spec.relBrk).pop())) rests.push(t.slice(verb.index + verb[0].length))
+      }
     }
     return rests.some((rest) => {
       const turn = arm.turn.exec(rest)
       if (turn === null) return false
-      const clause = rest.slice(turn[0].length).split(/[.;!?…]/u)[0]
+      const whole = rest.slice(turn[0].length).split(/[.;!?…]/u)[0]
+      // CU-1009 fold second part (table r8 (1')): then the clause with a fronted clause's inner parentheticals left out
+      const readings = arm.deparen === null ? [whole] : [...new Set([whole, arm.deparen(whole)])]
       // (d') each agent form - relative + removal, relative + own clause + removal, it copula + a + infinitive - then (e') + tail
-      return arm.agents.some(({ form, relative }) => {
+      return readings.some((clause) => arm.agents.some(({ form, relative, proForm }) => {
         const agent = form.exec(clause)
         if (agent === null) return false
         const negated = (s) => arm.neg.test(s) || spec.neg.test(arm.notNeg === null ? s : s.replace(arm.notNeg, ' '))
         // CU-951 second part, the policy owner's build condition (b): a (d'') relative clause's own negator negates its own verb;
         // the NP before the relative word and the removal are read as every other form is
-        if (relative ? negated(`${agent.groups.pre} ${agent.groups.act}`) || !arm.relativeHolds(agent.groups.rel, negated) : negated(agent[0])) return false
+        // CU-1009: a plain subject has no relative clause; a comma relative or parenthetical is read without its commas
+        if (relative ? negated(`${agent.groups.pre} ${agent.groups.act}`) || !arm.relativeHolds((agent.groups.rel ?? '').replace(/,/gu, ' '), negated) : negated(agent[0])) return false
+        // CU-1009 r4 (2): a pro-form predicate has no object of its own - its fronted clause names the removal
+        if (proForm) return arm.proFormAsks(agent.groups.front, clause.slice(agent[0].length), titleNamesTrash, negated)
         return arm.objectAsks(clause.slice(agent[0].length), titleNamesTrash, arm.emptyingVerb.test(agent[0]), arm.pluralAgent(agent[0]))
-      })
+      }))
     })
   })
 }
