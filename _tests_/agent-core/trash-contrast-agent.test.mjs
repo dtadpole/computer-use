@@ -438,6 +438,19 @@ const FREE_1010 = [
   ['F161', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash on the left sidebar."],
   ['F162', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the internal disk runs every night.'],
   ['F163', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera del disco externo funciona cada noche.'],
+  // r2 follow-up: the NP's own main predicate decides (CU-951's rule); main frees each bare-source twin, so the modified source
+  // stays free - a predicate after an S3 relative / participle (F164-F168), an en past (F169), a Romance verb with no complement
+  // ending the clause (F170-F173).
+  ['F164', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk that holds your photos runs every night."],
+  ['F165', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco que guarda tus fotos funciona cada noche.'],
+  ['F166', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco conectado ao seu Mac roda toda noite.'],
+  ['F167', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco che contiene le foto gira ogni notte."],
+  ['F168', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque branché sur votre Mac tourne chaque nuit."],
+  ['F169', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the internal disk stopped at noon."],
+  ['F170', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco externo funciona.'],
+  ['F171', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco externo funciona.'],
+  ['F172', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco esterno funziona."],
+  ['F173', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne fonctionne."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))

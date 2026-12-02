@@ -1745,7 +1745,11 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 // night'); (S3) a participle (the arm's participle shape, after the head) or a relative clause after the noun phrase, read only up
 // to its clause end (a comma, coordinator, subordinator or contrast word: ', and it runs ...' is not part of the source); its
 // negators were already read (objectAsks frees any). A screen-element word in a phrase before S3 keeps guard (3)'s reading (free).
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, participle, of = null, finite = null }) => {
+// The NP's own main predicate decides, as in (d''): a verb of the arm's predicate class (finite run / work / start / stop / end /
+// fail verbs and past shapes) or a clitic is no modifier - it ends the noun phrase, or S3's clause after a content word of it, and
+// the closed tail decides the rest, so 'from the internal disk stopped at noon', 'that holds your photos runs every night' and
+// 'del disco externo funciona.' stay free, as their bare-source twins do on main.
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, participle, predicate, of = null, finite = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1863,9 +1867,11 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const lower = (w) => w.toLowerCase()
   const isRelWord = new RegExp(String.raw`^(?:${relativeAll})$`, 'iu')
   const isBreak = new RegExp(String.raw`^(?:,|${stop}|${contrast})$`, 'iu')
-  const isAux = new RegExp(String.raw`^(?:${[finiteAux, own.not].filter(Boolean).join('|')})$`, 'iu')
-  // a content word: no determiner, preposition, coordinator, subordinator, contrast or relative word, auxiliary, modal or negator
-  const isContent = (w) => !isDet.test(w) && !isPrep.test(w) && !isBreak.test(w) && !isRelWord.test(w) && !isAux.test(w) && !negator.test(w)
+  const isAux = new RegExp(String.raw`^(?:${[finiteAux, own.not, own.clitic].filter(Boolean).join('|')})$`, 'iu')
+  const isPredicate = new RegExp(String.raw`^(?:${predicate})$`, 'u')
+  // a content word: no determiner, preposition, coordinator, subordinator, contrast or relative word, auxiliary, modal, clitic,
+  // negator, or verb of the arm's predicate class (the NP's own main predicate: 'runs', 'stopped', 'funciona', 'tourne')
+  const isContent = (w) => !isDet.test(w) && !isPrep.test(w) && !isBreak.test(w) && !isRelWord.test(w) && !isAux.test(w) && !negator.test(w) && !isPredicate.test(lower(w))
   // es / pt / it / fr: an elided determiner or preposition is a word of its own ("l'ordinateur", "dall'unità", "d'un")
   const glued = /^(\p{L}{1,5}['’])(\p{L}.*)$/u
   const unglue = (w) => (headLast ? [w] : (glued.exec(w)?.slice(1) ?? [w]))
@@ -1879,7 +1885,14 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       const phrase = step.exec(text)
       return phrase === null || phrase[0].trim() === '' || /\S/u.test(text[phrase[0].length] ?? ' ') ? 0 : phrase[0].trim().split(/\s+/u).length
     }
-    const clauseEnd = (k) => { while (k < words.length && !isBreak.test(words[k])) k += 1; return k }
+    // S3's clause end: a comma, coordinator, subordinator or contrast word, or a verb of the predicate class after a content word
+    // of the clause (the NP's own main predicate: 'that holds your photos runs every night'); the clause's own verb may be one
+    const clauseEnd = (k) => {
+      for (let m = k; m < words.length; m += 1) {
+        if (isBreak.test(words[m]) || (m > k && isPredicate.test(lower(words[m])) && isContent(words[m - 1]))) return m
+      }
+      return words.length
+    }
     let wide = false
     let noun = false
     for (let i = 0; i < words.length;) {
@@ -2022,8 +2035,10 @@ const CONTRAST_AGENT_ARMS = [
     headLast: true,
     det: String.raw`the|a|an|all|any|some|each|every|its|their|his|her|our|your|my|this|these|those|both|\d+`,
     container: 'icons?|windows?|folders?|menus?|tiles?',
-    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
+    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
     participle: String.raw`\p{L}+(?:ed|en|ing)`,
+    predicate: String.raw`(?:run|work|operate|start|stop|halt|begin|end|finish|fail|crash|proceed|continue|launch|execute|act|sit|live|stay|remain|sleep|idle|pause|resume|restart|quit|die)s|(?:crash|finish)es|(?:work|operat|start|halt|end|finish|fail|crash|proceed|continu|launch|execut|act|stay|remain|idl|paus|resum|restart|di|liv)ed|stopped|ran|began|sat|slept|quit|went|broke`,
     finite: String.raw`\p{L}+(?<!s)s`,
     prep: 'of|in|from|inside|within|on|at|by|after|before|during|via|through|for|with|without|under|into|onto|off|over|across|around|until|till|since|per',
     time: (w) => String.raw`(?:every|each)(?:\s+other)?(?:\s+\d+)?\s+${w}|(?:once|twice)\s+(?:a|an|per|every|each)\s+${w}|(?:this|next|last)\s+(?:night|morning|evening|afternoon|day|week|weekend|month|year)`,
@@ -2069,9 +2084,11 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`el|la|los|las|lo|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras|todo|toda|todos|todas|\d+`,
     container: String.raw`(?:icono|ícono)s?|ventanas?|carpetas?|men[úu]s?|mosaicos?`,
-    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
+    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
     participle: String.raw`\p{L}+[ai]d[oa]s?`,
     of: 'de|del',
+    predicate: String.raw`(?:funcion|arranc|oper|actú|trabaj|termin|acab|fall|gir|march|empiez|comienz)an?|(?:corr|viv|exist)en?|interviene|intervienen|duerme|duermen|\p{L}+ó|\p{L}+(?:aron|ieron)`,
     prep: 'de|del|en|a|al|desde|con|sin|por|para|tras|durante|hasta|sobre|bajo|entre|dentro|fuera',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todos|todas)\s+(?:los|las)(?:\s+\d+)?\s+${w}|(?:esta|este|la|el)\s+(?:noche|mañana|tarde|semana)`,
     adverb: String.raw`ahora|hoy|mañana|siempre|ya|luego|después|antes|también|pronto|enseguida|todavía|aquí|allí|anoche|\p{L}{3,}mente`,
@@ -2117,9 +2134,11 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|seu|sua|seus|suas|meu|minha|nosso|nossa|todo|toda|todos|todas|\d+`,
     container: String.raw`[íi]cones?|janelas?|pastas?|menus?|blocos?`,
-    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
+    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
     participle: String.raw`\p{L}+[ai]d[oa]s?`,
     of: 'de|do|da|dos|das',
+    predicate: String.raw`(?:funcion|rod|oper|atu|inici|começ|arranc|termin|acab|falh|trabalh|gir)am?|(?:corr|ag|viv)em?|\p{L}+ou|\p{L}+(?:aram|eram|iram)`,
     prep: 'de|do|da|dos|das|em|no|na|nos|nas|a|ao|aos|à|às|com|sem|por|pelo|pela|pelos|pelas|para|desde|durante|até|após|sobre|entre|dentro|fora',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todo|toda)(?:\s+(?:o|a))?\s+${w}|(?:todos|todas)\s+(?:os|as)(?:\s+\d+)?\s+${w}|(?:esta|este|nesta|neste)\s+(?:noite|manhã|tarde|semana)`,
     adverb: String.raw`agora|hoje|amanhã|sempre|já|logo|depois|antes|também|cedo|aqui|ali|lá|\p{L}{3,}mente`,
@@ -2166,8 +2185,10 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|tutti|tutte|tutto|tutta|\d+`,
     container: String.raw`icon[ae]|finestr[ae]|cartell[ae]|men[ùu]|riquadr[oi]`,
-    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
+    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
     participle: String.raw`\p{L}+[aiu]t[oaie]`,
+    predicate: String.raw`(?:funzion|gir|lavor|oper|inizi|termin|cominci)(?:a|ano)|(?:agisc|finisc|fallisc)(?:e|ono)|interviene|intervengono|(?:viv|dorm)(?:e|ono)|\p{L}+ò`,
     of: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]`,
     prep: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|a|al|allo|alla|ai|agli|alle|all['’]|su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|con|senza|per|durante|dopo|entro|tra|fra`,
     time: (w) => String.raw`ogni(?:\s+\d+)?\s+${w}|(?:tutti|tutte)\s+(?:i|gli|le)(?:\s+\d+)?\s+${w}|stanotte|stasera|stamattina`,
@@ -2211,8 +2232,10 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|nos|votre|vos|tous|toutes|tout|toute|\d+`,
     container: String.raw`ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
-    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    // CU-1010: the participle shape (S3); the predicate class - finite run / work / start / stop / end / fail verbs and past shapes,
+    // the NP's own main predicate; the NP's own complement after S2 adjectives; en the 3rd-person -s shape no head has before more words
     participle: String.raw`\p{L}+ée?s?`,
+    predicate: String.raw`(?:fonctionn|tourn|démarr|march|opèr|commenc|termin|échou|plant|travaill|continu)(?:e|ent)|(?:ag|fin)(?:it|issent)|intervient|interviennent|(?:vi|dor)t|(?:viv|dorm)ent`,
     of: String.raw`de|d['’]|du|des`,
     prep: String.raw`de|d['’]|du|des|dans|en|à|au|aux|sur|par|pour|avec|sans|depuis|après|avant|pendant|vers|chez|sous|dès|hors`,
     time: (w) => String.raw`chaque(?:\s+\d+)?\s+${w}|(?:tous|toutes)\s+les(?:\s+\d+)?\s+${w}|(?:la|le|ce|cette)\s+(?:nuit|soir|matin|semaine)`,
