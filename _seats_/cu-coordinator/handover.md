@@ -1,25 +1,25 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-02T17:08:00Z
+modified: 2026-12-02T19:02:00Z
 level: L2
-version: 4.51.0
+version: 4.52.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec 17:08Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec about 19:30Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136 and D-137 (1)-(17); rulings (18)-(33) for the next
+  - source: decision log D-119 to D-136 and D-137 (1)-(17); rulings (18)-(35) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Main is 574a2ece7 in code with records lanes on top. Since 14:07Z the CU-1010 cut drew a live NOT OK (forms listed, not the class) and closed unmerged; its rebuild is tabled and built. Four fold heads drew NOT OKs: CU-978 and CU-1002 take second parts (their classes read as wordings, and over-asks left in their own free classes), CU-1021 a round-1 fold, and CU-984 the cut path (an over-ask the fold itself brought). The first green on main of the CU-978 second part, the CU-1010 rebuild, the CU-1002 second part, the CU-1021 fold and the CU-984 cut takes the next round. Live closes run one after each records lane.
+**State.** Main is 574a2ece7 in code with records lanes on top (54cdfdbb6). #1803 (r11 rebuild) is in its ONE fold by developer-three under D-137 (34): table r12 has TABLE OK and concur, and three round-1 NOT OKs joined. #1792 (second part 2466c5ec7) takes the D-122 (2) cut path by developer-one under D-137 (35); a NOT OK at the cut closes it. Queued: #1787 cut 7669b6e3e test1 (D-137 (33)); #1793 second-part re-test after amendment (D-137 (32)); #1798 fold 0e90f0c9d repro and test1 (D-137 (31)). First green on current main takes the next policy round. Fourteen owed live closes run one after each records lane.
 
-**Lesson.** Every fold NOT OK today came from a class built as its tabled examples. Ask each author to write the class by sense and probe off-list twins, both sides, in every slot before the push. Readers twin before they post.
+**Lessons.** Ask each author to write a class by sense and probe off-list twins, both sides, before the push. A lane waiter holds before a boundary; held lines never wait on a paused seat.
 
-**Team health.** Since 14:07Z the coordinator, researcher (twice), developer-three and developer-one seats changed, each with its copy confirmed and goal cleared; the developer-two swap is in flight. Every seat has a ready kit one version past the roster.
+**Team health.** Since 17:08Z the developer-two, coordinator, verifier and integrator seats changed, copies confirmed, goals cleared; the researcher (about 19:01Z) and developer-three (about 19:05Z) swaps followed. Every seat has a ready kit one version past the roster.
 
-**Private records.** The original records repository still carries the roster; archives wait - the main-checkout sync has not run since 28 Nov (next check after 21:04Z).
+**Records.** Round 168 merged (private records #5096); round 169 about 20:45Z. The original records repository still carries the roster; archives wait - the main-checkout sync has not run since 28 Nov (next check after 21:04Z). The 23:00Z daily opens the D-138 records PR from d138-draft.yaml plus D-137 (30)-(35).
 
-**Watchdog (CU-834).** Never run: needs the owner's host unit and service-runner install.
+**Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
-**Owner items (each with a default).** The records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run); CUHelper Screen Recording; the step 4 session (CU-11, CU-119, CU-135); budget for CU-66; the Watchdog install; seats past 70 percent context (default keep 70).
+**Owner items (each with a default).** The records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run); CUHelper Screen Recording; the step 4 session; one budget ask; the Watchdog install; seats past 70 percent context (default keep 70).
