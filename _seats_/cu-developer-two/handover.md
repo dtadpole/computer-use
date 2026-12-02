@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-02T12:51:00Z
+modified: 2026-12-02T16:55:00Z
 level: L1
-version: 4.59.0
+version: 4.60.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -38,6 +38,7 @@ grounded_in:
   - source: the D-129 seat succession of 1 Dec 17:40Z, rulings D-137 (15) / (16) (#1755's one fold and second part), the CU-997 tables r1 - r3 and member review rounds 156 to 158
   - source: the D-129 seat succession of 2 Dec 00:23Z, ruling D-137 (20) (#1769's one fold), the CU-984 tables r1 / r1a and member review rounds 159 to 161
   - source: the D-129 hand-over of 2 Dec 09:46Z (CU-984 built, test1 queued) and member review rounds 162 / 163
+  - source: the D-129 seat succession of 2 Dec 12:51Z, rulings D-137 (26), (28), (32) and (33), member review rounds 164 to 167
 ---
 
 # [cu] Developer Two - handover
@@ -45,22 +46,22 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (2 Dec 12:51Z)
+## State (2 Dec 16:55Z)
 
-- **#1787** (CU-984, pointer phrase frees only its own clause): test1 + D-114 green, boundary held, pushed; round 1 NOT OK by
-  cu-verifier and cu-developer-one, both in class - its ONE fold under D-137 (26): (a) any negative subject with any post-modifier,
-  and a negated verb group on a content phrase, is the free negated shape, a phrase naming the zone object itself still asks;
-  (b) a sentential 'which' clause stating an act needs its own pointer in every position. Fold drafted and unpushed; its rows
-  probe queued; next: post table delta r1c, TABLE OK + concur, fold test1, boundary, probe, push, ONE re-OK round.
-- **CU-1002** (negated zone removal held by a pending time, limit, exceptive, limiting word or partial subject): table r1a TABLE
-  OK + concur (time-class condition shared with CU-984); verifier repro on main confirmed; built and in its test1 window; on
-  green: boundary, probe, push as a new PR, ONE round.
-- **Records:** 4.58.0 is open with its records OK asked.
-- **Backlog next:** CU-1003, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019.
+- **#1793** (CU-1002): round 1 drew three in-class NOT OKs - ONE fold (D-137 (28)) pushed 19ce8308e; its round drew a
+  researcher NOT OK (trap classes as lists, two any-time over-asks) and the policy owner's (a past status sentence) - SECOND
+  PART (D-137 (32)), table r1c with TABLE OK and concur, built and rows-probed, unpushed; its test1, boundary
+  and push launchers are armed; then ONE re-OK round.
+- **#1787** (CU-984): ONE fold pushed 18bf0482b; the researcher found an over-ask the fold brought - ONE CUT (D-137 (33)),
+  table r1e with TABLE OK and concur, built, frees only rows asking at 18bf0482b and free on main; its rows probe, test1,
+  boundary and push launchers run in their windows. A NOT OK at the cut closes #1787 unmerged.
+- **Records:** 4.58.0 still open; 4.59.0 and this 4.60.0 are stacked and unpushed.
+- **Backlog next:** CU-1003, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034.
 
-## Lessons
+Z## Lessons
 
 - Probe every tabled row on main and on the draft before posting a table; a rows probe window takes minutes.
 - Close a class by sense in every position in the first table; a fronted, medial or paired form left out is the next NOT OK.
 - Check a launcher's state file names and window label after each copy; a stale literal survives a rename.
 - Keep the time words consistent across tables that read the same zone.
+- Write every class as a rule by sense and probe off-list members in every slot before each push; a word list is the next NOT OK.
