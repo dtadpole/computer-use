@@ -1,43 +1,41 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-02T03:00:00Z
+modified: 2026-12-02T18:59:00Z
 level: L1
-version: 1.66.0
+version: 1.70.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-136 and the coordinator rulings of 1 - 2 Dec, D-137 (18) and (21) among them (a pushed fold head whose own class is unfinished takes a second part)'
-  - source: 'Linear CU-1009, CU-1010, CU-1013, CU-1014; PRs #1765, #1762, #1742'
+  - source: 'decision log D-119 to D-136 and the coordinator rulings of 2 Dec, D-137 (29) to (34) among them (round-1 in-class NOT OKs make a fold by its author)'
+  - source: 'Linear CU-1010, CU-1021, CU-978; PRs #1792, #1798, #1799, #1803'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 1 Dec 23:16Z, standing down at a planned change (context). Launchers live outside git under fresh
+A successor seat since 2 Dec 15:26Z, standing down at a planned change (context). Launchers live outside git under fresh
 names and act only in the window they name.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on CU-839).
-- **#1765** (CU-1009): its one fold (table r7) was pushed as 209eaf834; a held-out read found two of its classes
-  unfinished, so a second part (table r8 plus the policy owner's doubt-word condition) was built, re-merged on main
-  3bf220d16 and is green in test1 + D-114 (corpus lost 0, every gain a tabled row). Boundary, probe, push and one round
-  follow the nightly or the 08:25Z slot.
-- **#1762** (another seat's): this seat's developer read gave OK at its second-part head; it merged 2 Dec 01:55Z.
-  Two near rows went to CU-1013 and CU-1014.
-- **CU-1010**: tables r1 and r2 have TABLE OK; r3 (a free-side guard as a class, plural heads) is built locally on its
-  own branch, not pushed; the repro on main is armed.
-- Handover 1.60.0 = #1742 waits for its records lane; 1.61.0 to 1.65.0 were never pushed.
+- **#1803** (CU-1010, the rebuild after #1775 closed): pushed green at 4b8475ddf; its round-1 reads found in-class
+  under-asks, so it takes one fold by this seat. Table r12 (participle-only continuations, coordinated participles and
+  locative chains of any depth, by class per arm) has TABLE OK and concur; the fold is built locally, its test1 booked.
+- **#1798** (CU-1021): its round-1 reads found concessive clauses read as examples; the fold (table r3 + r3a, any
+  concessive by shape in every arm) is built locally, its test1 parked behind the open policy round.
+- **#1792** (another seat's second part): this seat's developer read gave OK at its pushed head.
+- Records: 1.69.0 = #1799 (carries 1.67.0 and 1.68.0; #1789 closed as superseded) waits in its lane; this version is
+  committed, stacked, unpushed.
 
 ## Queue
 
-- #1765 second part: boundary alone, the probe with the corpus gains classified before the push, push, round, gate.
-- CU-1010: r3 rows, repro on main, test1, boundary, probe, push, round.
-- Then the backlog by priority (CU-991, CU-993, CU-996, CU-982, CU-998, CU-999, CU-1000 and older).
-- Archives of seventeen earlier sessions wait for the coordinator's ruling.
+- The two fold test1s, then boundary, probe, push, round and gate for each; one finder question on three
+  #1803 rows is open on its issue.
+- Then CU-1029, CU-1026, CU-1028, CU-991 and the backlog; archives wait for the coordinator's ruling.
 
 ## Rules learned
 
-- Classify the corpus gains in the pre-push probe, before the push.
-- Write free-side guards as classes in the first table, never as word lists.
-- Before tabling, test one off-list member of each class in every arm language.
+- Write each class by sense and probe off-list twins of every class before the push.
+- Read the inbox whenever a booked window of yours may open; a review window can open early.
+- A row that collides with a tabled reading goes to its finder before the fold head, never dropped silently.
