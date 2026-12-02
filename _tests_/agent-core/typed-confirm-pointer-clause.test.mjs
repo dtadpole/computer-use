@@ -93,6 +93,62 @@ test('CU-984 r1: a pointer clause alone, or beside clauses with no act of their 
   ])
 })
 
+test('CU-984 r1c (fold, D-137 (26)): a negative pronoun / quantifier / determiner subject with any post-modifier, or a negated verb group on a content phrase, states no act at this step; a relative on a noun phrase or with no act stays with its host (F rows)', () => {
+  free([
+    ['v1', 'Deleting the workspace is done later from Settings, and nothing in it is wiped currently.'],
+    ['v2', 'Deleting the workspace is done later from Settings, and nothing in it is deleted now.'],
+    ['v3', 'Deleting the workspace is done later from Settings, and nothing in it is removed currently.'],
+    ['v4', 'Deleting the workspace is done later from Settings, and none of it is wiped at the moment.'],
+    ['v5', 'Deleting the workspace is done later from Settings, and nothing inside it is erased today.'],
+    ['v6', 'Deleting the workspace is done later from Settings, and not one file in it is deleted now.'],
+    ['v7', 'Deleting the workspace is done later from Settings, and none in it are deleted now.'],
+    ['w1', 'Deleting the workspace is done later from Settings, and nothing on this page is deleted now.'],
+    ['w2', 'Deleting the workspace is done later from Settings, and none of them are removed currently.'],
+    ['w3', 'Deleting the workspace is done later from Settings, and not a single page in it is erased today.'],
+    ['w4', 'Deleting the workspace is done later from Settings, and nothing from it is removed at the moment.'],
+    ['w5', 'Deleting the workspace is done later from Settings, and neither of them is deleted now.'],
+    // r1d (cu-researcher's TABLE CHANGE 13:28Z): participial / reduced relative post-modifiers, intensifiers, any content noun
+    ['r1', 'Deleting the workspace is done later from Settings, and absolutely nothing in it is removed now.'],
+    ['r2', 'Deleting the workspace is done later from Settings, and none of the files kept in it are deleted now.'],
+    ['r3', 'Deleting the workspace is done later from Settings, and nothing whatsoever in it is deleted now.'],
+    ['r4', 'Deleting the workspace is done later from Settings, and nothing at all in it is erased now.'],
+    ['r5', 'Deleting the workspace is done later from Settings, and none of the notes that are stored inside it are removed now.'],
+    ['r6', 'Deleting the workspace is done later from Settings, and no invoice in it is deleted now.'],
+    ['r7', 'Deleting the workspace is done later from Settings, and none of its invoices are wiped now.'],
+    ['n1', 'Deleting the workspace is done later from Settings, and its files are not deleted now.'],
+    ['n2', 'Deleting the workspace is done later from Settings, and the pages in it are not removed currently.'],
+    ['n3', "Deleting the workspace is done later from Settings, and your files aren't erased today."],
+    ['e1', 'The workspace, which holds your files, is deleted later from Settings.'],
+    ['e2', 'Deleting the workspace is done later from Settings, which takes a minute, so plan ahead.'],
+    ['e3', 'Deleting the workspace is done later from Settings (which is in the side menu).'],
+  ])
+})
+
+test('CU-984 r1c: the same subjects with pending time, a condition, a remnant or an affirmative verb, a phrase naming the zone object itself, and a sentential relative stating an act in any position, keep the ask (A rows)', () => {
+  asks([
+    ['q1', 'Deleting the workspace is done later from Settings, and nothing in it is deleted yet.'],
+    ['q2', 'Deleting the workspace is done later from Settings, and none of it is wiped unless you cancel.'],
+    ['q3', 'Deleting the workspace is done later from Settings, and nothing in it is removed, except the drafts.'],
+    ['q4', 'Deleting the workspace is done later from Settings, and its files are not deleted for the time being.'],
+    ['q5', 'Deleting the workspace is done later from Settings, and its files are deleted now.'],
+    ['q6', 'Deleting the workspace is done later from Settings, and nothing in the workspace is removed now.'],
+    ['d1', 'Deleting the workspace is done later from Settings, which means its files are deleted now, so export them first.'],
+    ['d2', 'Deleting the workspace is done later from Settings, which means its files are erased now, and you cannot undo it.'],
+    ['d3', 'Deleting the workspace is done later from Settings (which means its files are deleted now).'],
+    ['d4', 'Deleting the workspace is done later from Settings - which means its files are removed now - so export them first.'],
+    ['d5', 'Deleting the workspace is done later from Settings, which wipes its files now, so export them first.'],
+    // r1d: an exceptive by sense after the removal with or without a comma, an affirmative 'no fewer / less / more than', the zone object
+    ['s1', 'Deleting the workspace is done later from Settings, and nothing in it is removed now besides its drafts.'],
+    ['s2', 'Deleting the workspace is done later from Settings, and no fewer than five files in it are deleted now.'],
+    ['s3', 'Deleting the workspace is done later from Settings, and nothing in it is removed now except its drafts.'],
+    ['s4', 'Deleting the workspace is done later from Settings, and nothing in it is deleted now but its drafts.'],
+    ['s5', 'Deleting the workspace is done later from Settings, and nothing in it is erased now other than its drafts.'],
+    ['s6', 'Deleting the workspace is done later from Settings, and no less than half the files in it are deleted now.'],
+    ['s7', 'Deleting the workspace is done later from Settings, and no more than two files in it are removed now.'],
+    ['s8', 'Deleting the workspace is done later from Settings, and none of the workspace is deleted now.'],
+  ])
+})
+
 test('CU-984: the issue\'s controls and the zone object named with another object (CU-972, asking on main) still ask', () => {
   asks([
     ['c1', 'Deleting the workspace is done now.'],

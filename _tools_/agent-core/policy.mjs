@@ -6464,23 +6464,54 @@ const SPLIT_RELATIVE_PAIR = /,\s*((?:which|who|whom|whose)(?![\p{L}\p{N}])[^,.;:
 const SPLIT_RELATIVE = /^(?:which|who|whom|whose)(?![\p{L}\p{N}])/iu
 const SPLIT_CLAUSE_PREDICATE = /(?<![\p{L}\p{N}])(?:is|are|was|were|be|been|being|will|would|shall|should|can|could|may|might|must|gets?|got|gotten|has|have|had|(?:delet|remov|eras|destroy|wip|purg|clear|discard|transferr?|mov)(?:es|s|ed|e)?)(?![\p{L}\p{N}])/iu
 const SPLIT_ACT_FORM = /(?<![\p{L}\p{N}])(?:delet|remov|eras|destroy|wip|purg|discard|transferr?)(?:es|s|ed|e)?(?![\p{L}\p{N}])/giu
-// r1a (3): a negative subject (nothing / none of <det> <noun> / no <noun>, with 'in it' or a short of / from modifier), any form
-// of a removal verb (is / are / was / were, 'being', get(s) / got, has / have been) and nothing more, or one present-time adverbial
-// by sense (now, right now, here, at this point, at the moment, currently, today, on this page, at / by this step), states no act at
-// this step. A remnant after a comma (only / just / except / save / apart / besides / other than), pending time ('yet', 'so far',
-// 'for the time being'), a limit or a condition fail the shape and keep the ask.
-const SPLIT_CLAUSE_NEGATED_FREE = /^(?:(?:and|but|or|so|nor|while|whereas|although|though)\s+)?(?:nothing|none\s+of\s+(?:its|the|your|these|those|their)\s+[\p{L}-]+|no\s+[\p{L}-]+(?:\s+(?:in|of|from)\s+(?:it|them|the\s+[\p{L}-]+))?)\s+(?:(?:is|are|was|were)(?:\s+being)?|gets?|got|ha(?:s|ve)\s+been)\s+(?:deleted|removed|erased|destroyed|wiped|purged|cleared|discarded)(?:\s+(?:now|right\s+now|here|at\s+this\s+point|at\s+the\s+moment|currently|today|on\s+this\s+page|(?:at|by)\s+this\s+step))?[.!]?$/iu
+// r1a (3), with the fold r1c (D-137 (26); cu-verifier's NOT OK at ba30b1fc0): a clause negated by sense states no act at this step.
+// Its subject is a negative pronoun, quantifier or determiner phrase as a class (nothing / nobody / no one / none / neither / not one /
+// not a single <noun> / no <noun> / none of it / them / <det> <noun>) with any post-modifier (in / inside / within / of / from / on +
+// it / them / a determiner phrase of the closed content nouns: 'nothing in it', 'none in it', 'not one file in it'), or such a
+// determiner phrase whose own verb group is negated ('its files are not deleted now'); a phrase naming the zone's object itself
+// ('nothing in the workspace') keeps main's answer, which asks. Then any form of a removal verb (is / are / was / were, 'being', get(s) / got, has /
+// have been) and nothing more, or one present-time adverbial by sense (now, right now, here, at this point, at the moment, currently,
+// today, on this page, at / by this step). A remnant after a comma (only / just / except / save / apart / besides / other than),
+// pending time ('yet', 'so far', 'for the time being'), a limit or a condition fail the shape and keep the ask.
+// r1d (1) (cu-researcher's TABLE CHANGE 13:28Z): the content noun is any noun naming the zone's content, not a closed list; a phrase
+// naming the zone object itself keeps main's answer (splitNegatedFree). The post-modifier may be a participial or reduced relative
+// ('kept in it', 'that are stored inside it'); an intensifier on the negative word counts ('absolutely nothing', 'nothing at all in
+// it', 'nothing whatsoever'). r1d (3): 'no fewer / less / more than' quantifies affirmatively and is no negative subject.
+const SPLIT_NEG_CONTENT = String.raw`[\p{L}-]+`
+const SPLIT_NEG_INTENS = String.raw`(?:(?:absolutely|literally|really|truly|simply|practically|virtually)\s+)?`
+const SPLIT_NEG_DET_PHRASE = String.raw`(?:its|the|your|these|those|their|this|that|our|my)(?:\s+[\p{L}-]+)?\s+${SPLIT_NEG_CONTENT}`
+const SPLIT_NEG_POSTMOD = String.raw`(?:\s+(?:at\s+all|whatsoever))?(?:\s+(?:(?:that|which)\s+(?:is|are|was|were)\s+)?\p{L}+(?:ed|en|wn|t|d)(?=\s+(?:in|inside|within|on|from)(?![\p{L}\p{N}])))?(?:\s+(?:in|inside|within|of|from|on)\s+(?:it|them|${SPLIT_NEG_DET_PHRASE}))?`
+const SPLIT_NEG_SUBJECT = String.raw`(?:${SPLIT_NEG_INTENS}(?:nothing|nobody|no\s+one|none|neither|not\s+(?:one|a\s+single)(?:\s+[\p{L}-]+)?|no\s+(?!(?:fewer|less|more)(?![\p{L}\p{N}]))[\p{L}-]+|(?:none|neither)\s+of\s+(?:it|them|${SPLIT_NEG_DET_PHRASE}))${SPLIT_NEG_POSTMOD}\s+(?:(?:is|are|was|were)(?:\s+being)?|gets?|got|ha(?:s|ve)\s+been)|${SPLIT_NEG_DET_PHRASE}${SPLIT_NEG_POSTMOD}\s+(?:(?:is|are|was|were)\s+(?:not|never)|(?:isn|aren|wasn|weren)['\u2019]t)(?:\s+being)?)`
+const SPLIT_CLAUSE_NEGATED_FREE = new RegExp(String.raw`^(?:(?:and|but|or|so|nor|while|whereas|although|though)\s+)?(${SPLIT_NEG_SUBJECT})\s+(?:deleted|removed|erased|destroyed|wiped|purged|cleared|discarded)(?:\s+(?:now|right\s+now|here|at\s+this\s+point|at\s+the\s+moment|currently|today|on\s+this\s+page|(?:at|by)\s+this\s+step))?[.!]?$`, 'iu')
+const SPLIT_NEG_CONTAINER = /(?<![\p{L}\p{N}])(?:workspaces?|folders?|repositor(?:y|ies)|repos?|projects?|accounts?|organi[sz]ations?|databases?|buckets?|vaults?|drives?|librar(?:y|ies)|collections?|namespaces?|channels?|sites?|spaces?)(?![\p{L}\p{N}])/iu
+function splitNegatedFree(text, zone) {
+  const m = SPLIT_CLAUSE_NEGATED_FREE.exec(text)
+  if (m === null) return false
+  if (zone === null || zone === undefined || zone.length < 3) return !SPLIT_NEG_CONTAINER.test(m[1])
+  const forms = [escapeRegExp(zone), ...(zone.endsWith('y') ? [escapeRegExp(`${zone.slice(0, -1)}ies`)] : [])]
+  return !new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'iu').test(m[1])
+}
 const SPLIT_REMNANT = /^(?:only|just|except|save|apart|besides|other\s+than|until|till|before|unless|if|when|whenever|once|after|as\s+(?:soon|long)\s+as)(?![\p{L}\p{N}])/iu
 const splitActClause = (text) => (typedDestroyAct(text) || typedTransfer(text)) && SPLIT_CLAUSE_PREDICATE.test(text)
-function splitPointerCoversActs(other) {
+// Fold r1c (D-137 (26); cu-developer-one's NOT OK at ba30b1fc0): a sentential relative - 'which ...' after a complete clause (its host
+// before it, in the sentence, has a predicate of its own), referring to that clause - is an act clause in any position: paired by
+// commas before a further clause or a coordinator, inside a dash pair or brackets, or final. Only a relative on a noun phrase ('The
+// workspace, which holds your files, ...') is read with its host, as before (r1b (2b)).
+const splitSententialHost = (text, offset) => {
+  const before = text.slice(0, offset).replace(/[\u0001\u0002]/gu, ' ')
+  return SPLIT_CLAUSE_PREDICATE.test(before.slice(before.search(/[^.!?;:]*$/u)))
+}
+function splitPointerCoversActs(other, zone = null) {
   const inserted = []
-  const mark = (piece) => {
-    inserted.push(String(piece ?? '').trim())
+  const mark = (piece, sentential) => {
+    inserted.push({ text: String(piece ?? '').trim(), sentential })
     return SPLIT_POINTER.test(String(piece ?? '')) ? ' \u0001 ' : ' \u0002 '
   }
-  const main = String(other ?? '').replace(SPLIT_INSERTED, (_, a, b, c) => mark(a ?? b ?? c)).replace(SPLIT_RELATIVE_PAIR, (_, a) => ` ${mark(a)} `)
-  for (const piece of inserted) {
-    if (!SPLIT_POINTER.test(piece) && !SPLIT_RELATIVE.test(piece) && !SPLIT_CLAUSE_NEGATED_FREE.test(piece) && splitActClause(piece)) return false
+  const main = String(other ?? '')
+    .replace(SPLIT_INSERTED, (_, a, b, c, offset, text) => mark(a ?? b ?? c, splitSententialHost(text, offset)))
+    .replace(SPLIT_RELATIVE_PAIR, (_, a, offset, text) => ` ${mark(a, splitSententialHost(text, offset))} `)
+  for (const { text: piece, sentential } of inserted) {
+    if (!SPLIT_POINTER.test(piece) && !(SPLIT_RELATIVE.test(piece) && !sentential) && !splitNegatedFree(piece, zone) && splitActClause(piece)) return false
   }
   const parts = main.split(SPLIT_CLAUSE_CUT).flatMap(splitCoordinated).map((part) => part.trim()).filter((part) => part !== '' && !/^[\u0001\u0002]$/u.test(part))
   const clauses = []
@@ -6500,12 +6531,12 @@ function splitPointerCoversActs(other) {
         && (holds(unit) || (!sub && subPointer) || !splitActClause(plain(unit))))
     }
     const text = plain(pieces.join(' '))
-    if (SPLIT_CLAUSE_NEGATED_FREE.test(text) && !(k + 1 < clauses.length && SPLIT_REMNANT.test(clauses[k + 1][0]))) return true
+    if (splitNegatedFree(text, zone) && !(k + 1 < clauses.length && SPLIT_REMNANT.test(clauses[k + 1][0]))) return true
     return !splitActClause(text)
   })
 }
 function splitPointsElsewhere(instruction, other) {
-  return SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other) && !splitZoneWithOther(instruction, other) && splitPointerCoversActs(other)
+  return SPLIT_POINTER.test(other) && !SPLIT_PENDING.test(other) && !splitZoneWithOther(instruction, other) && splitPointerCoversActs(other, splitInstructionNoun(instruction))
 }
 // CU-972: the instruction shapes the split branch reads (zoneInstruction in typedConfirmClasses) - a typing / possessive / label /
 // question shape that is confirm-shaped or strong. The entry shape takes an entry as the instruction by this same test.
