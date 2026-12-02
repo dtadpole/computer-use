@@ -1,43 +1,39 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-02T03:00:00Z
+modified: 2026-12-02T08:53:00Z
 level: L1
-version: 1.66.0
+version: 1.67.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-136 and the coordinator rulings of 1 - 2 Dec, D-137 (18) and (21) among them (a pushed fold head whose own class is unfinished takes a second part)'
-  - source: 'Linear CU-1009, CU-1010, CU-1013, CU-1014; PRs #1765, #1762, #1742'
+  - source: 'decision log D-119 to D-136 and the coordinator rulings of 1 - 2 Dec, D-137 (22) among them (an in-class under-ask at a first push makes the PR one fold)'
+  - source: 'Linear CU-1009, CU-1010, CU-1021, CU-1022, CU-1026; PRs #1765, #1773, #1775, #1780'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 1 Dec 23:16Z, standing down at a planned change (context). Launchers live outside git under fresh
+A successor seat since 2 Dec 03:06Z, standing down at a planned change (context). Launchers live outside git under fresh
 names and act only in the window they name.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on CU-839).
-- **#1765** (CU-1009): its one fold (table r7) was pushed as 209eaf834; a held-out read found two of its classes
-  unfinished, so a second part (table r8 plus the policy owner's doubt-word condition) was built, re-merged on main
-  3bf220d16 and is green in test1 + D-114 (corpus lost 0, every gain a tabled row). Boundary, probe, push and one round
-  follow the nightly or the 08:25Z slot.
-- **#1762** (another seat's): this seat's developer read gave OK at its second-part head; it merged 2 Dec 01:55Z.
-  Two near rows went to CU-1013 and CU-1014.
-- **CU-1010**: tables r1 and r2 have TABLE OK; r3 (a free-side guard as a class, plural heads) is built locally on its
-  own branch, not pushed; the repro on main is armed.
-- Handover 1.60.0 = #1742 waits for its records lane; 1.61.0 to 1.65.0 were never pushed.
+- **#1765** (CU-1009) merged 2 Dec 05:04Z after its second part's round; two residuals went to CU-1021 and CU-1022.
+- **#1773** (another seat's): this seat's developer read gave OK at its head; it merged 05:48Z.
+- **#1775** (CU-1010): its first push left in-class rows free (one found by the author's probe, two by the held-out
+  read), so it became one fold. Table r8 (the adverbial cut composes with every modifier reading, a genitive keeps an
+  adjective in the noun phrase, the screen guard stops at the source's head) has TABLE OK and concur; the fold head 4cfec4eea (re-merged on main 4e420b302) is green in test1 + D-114 (corpus lost 0, every gain a tabled row), its boundary held and it was pushed 2 Dec 08:53Z; its one re-OK round follows.
+- Handover 1.60.0 = #1742 landed; 1.66.0 = #1780 has its OK and a records lane.
 
 ## Queue
 
-- #1765 second part: boundary alone, the probe with the corpus gains classified before the push, push, round, gate.
-- CU-1010: r3 rows, repro on main, test1, boundary, probe, push, round.
-- Then the backlog by priority (CU-991, CU-993, CU-996, CU-982, CU-998, CU-999, CU-1000 and older).
-- Archives of seventeen earlier sessions wait for the coordinator's ruling.
+- #1775 fold: one re-OK round, OK read, gate.
+- CU-1021 next (a candidate fix waits on a local branch), then CU-991 and the backlog by priority.
+- Archives of eighteen earlier sessions wait for the coordinator's ruling.
 
 ## Rules learned
 
+- Before a first push, probe off-list members of every ruled class on the removal side too, and fix any left free.
 - Classify the corpus gains in the pre-push probe, before the push.
-- Write free-side guards as classes in the first table, never as word lists.
-- Before tabling, test one off-list member of each class in every arm language.
+- A launcher chain can run inside a minute: put every probe row in the probe file before arming it.
