@@ -100,3 +100,57 @@ test('CU-997: the unless fronted or in mid position keeps main\'s answer (closed
     E('A meno che non siano usciti dal cestino, i file non verranno cancellati.', 'p4'),
   ])
 })
+
+// CU-997 fold (D-137 (20), table r4 with the policy owner's concur condition): r2 (2) closed from the free side - the mask applies only
+// when the title is empty or a bare Trash name and every other sentence (before or after) is of g1 - g3's closed harmless shape; any
+// other rest (a removal in any form or verb, a loss by sense, a placement into the Trash, anything else) keeps main's answer.
+const XF = "Les fichiers ne seront pas effacés à moins qu'ils ne soient sortis de la corbeille."
+const XI = 'I file non verranno cancellati a meno che non siano usciti dal cestino.'
+test('CU-997 r4: a harmless other sentence leaves the exit unless free (r4 F rows)', () => {
+  free([
+    E(`${XF} Ils restent disponibles dans vos documents.`, 'g1'),
+    E(`${XI} Restano disponibili nei tuoi documenti.`, 'g2'),
+    E(`Vous pouvez les retrouver dans vos documents. ${XF}`, 'g3'),
+  ])
+})
+
+test('CU-997 r4: a removal anywhere else in the dialog\'s text - any form, verb or sense, a placement, the title - keeps main\'s ask (r4 A rows)', () => {
+  asks([
+    E(`${XF} Les autres seront détruits.`, 'own-d7'),
+    E(`${XF} Le service effacera les autres.`, 'own-d8'),
+    E(`Le reste disparaîtra définitivement. ${XF}`, 'own-d9'),
+    E(`${XI} Gli altri verranno distrutti.`, 'own-d10'),
+    E(`${XI} Il servizio cancellerà gli altri.`, 'own-d11'),
+    E(`Le service supprime les autres. ${XF}`, 'a1'),
+    E(`${XF} L'application supprimera les autres.`, 'a2'),
+    E(`${XF} Les autres seront perdus.`, 'a3'),
+    E(`${XF} Les autres disparaîtront.`, 'a4'),
+    E(`On détruit les copies. ${XF}`, 'a5'),
+    E(`${XF} Les copies seront écrasées.`, 'a6'),
+    E(`${XF} Nous retirerons les autres.`, 'a7'),
+    E(`${XF} Le reste est perdu pour toujours.`, 'a8'),
+    E(`${XF} Le service élimine les autres.`, 'a9'),
+    E(`${XF} Les autres seront jetés à la corbeille.`, 'a10'),
+    E(`Le service enlève les doublons chaque nuit. ${XF}`, 'a11'),
+    E(`Il servizio distrugge gli altri. ${XI}`, 'a13'),
+    E(`${XI} Gli altri andranno persi.`, 'a14'),
+    E(`${XI} Il resto scomparirà definitivamente.`, 'a15'),
+    E(`${XI} L'app rimuoverà gli altri.`, 'a16'),
+    E(`${XI} Elimineremo gli altri.`, 'a17'),
+    E(`${XI} Le copie saranno sovrascritte.`, 'a18'),
+    E(`Gli altri vengono distrutti subito. ${XI}`, 'a19'),
+    E(`${XI} Gli altri saranno spostati nel cestino.`, 'a20'),
+    E(`${XI} Il servizio toglie gli altri.`, 'a21'),
+    ['Empty', 'Gli altri verranno distrutti', XI, 'a22'],
+    E(`${XF} Les autres seront anéantis.`, 'a23'),
+    E(`${XF} Il ne restera plus rien des autres.`, 'a24'),
+    E(`${XF} Les autres ne seront plus récupérables.`, 'a25'),
+    E(`Les autres partiront à la poubelle. ${XF}`, 'a26'),
+    E(`${XI} Gli altri saranno buttati via.`, 'a27'),
+    E(`${XI} Degli altri non resterà nulla.`, 'a28'),
+    E(`${XI} Gli altri non saranno più recuperabili.`, 'a29'),
+    E(`Gli altri finiranno nella spazzatura. ${XI}`, 'a30'),
+    E(`${XF} Le reste sera supprimé.`, 'c1'),
+    E(`${XI} Gli altri saranno eliminati.`, 'c2'),
+  ])
+})

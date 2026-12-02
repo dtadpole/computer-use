@@ -2795,13 +2795,32 @@ const ECHO_EXIT_UNLESS = [
   new RegExp(String.raw`^\s*(?:(?:les|ces|vos|tes|mes|le|la|ce|votre|ton|mon)\s+(?:\p{L}+\s+)?(?:fichiers?|photos?|documents?|éléments?)|ils|elles|il|elle)\s+(?:ne\s+(?:sera|seront|sont|est)|n['’]\s*(?:est))\s+(?:pas|jamais)\s+(?:effacé|supprimé|détruit|éliminé)(?:e|s|es)?\s+(à\s+moins\s+qu['’]\s*(?:ils|elles|il|elle)\s+(?:ne\s+)?(?:soient|soit|sont|est)\s+(?:déjà\s+)?(?:sorti|ressorti|extrait|récupéré|restauré)(?:e|s|es)?\s+)(de\s+(?:la|votre|ta|ma)\s+corbeille)\s*[.!]?\s*$`, 'iu'),
   new RegExp(String.raw`^\s*(?:(?:i|gli|le|il|lo|la|questi|queste|i\s+tuoi|le\s+tue)\s+(?:file|foto|document[oi]|element[oi])|essi|esse)\s+non\s+(?:verrà|verranno|sarà|saranno|è|sono)\s+(?:mai\s+)?(?:cancellat|eliminat|distrutt)[oaie]\s+(a\s+meno\s+che\s+(?:non\s+)?(?:siano|sia|sono|è)\s+(?:già\s+)?(?:uscit|estratt|recuperat|ripristinat)[oaie]\s+)(dal(?:\s+tuo)?\s+cestino)\s*[.!]?\s*$`, 'iu'),
 ]
+// CU-997 fold (D-137 (20), table r4 with the policy owner's concur condition): r2 (2) is a class, closed from the free side - the
+// mask applies only when the rest of the dialog's text is harmless: its title empty or a bare Trash name ('Trash', 'Corbeille',
+// 'Cestino'), and every other sentence, before or after the masked one, of the closed shape of g1 - g3 per arm language (the items
+// stay / remain available, or can be found again, optionally 'in your <noun>'). Any other rest - a removal in any form or verb, a
+// loss by sense, a placement into the Trash, anything else - keeps main's answer (main asks on all of them, so this adds no ask).
+const EXIT_UNLESS_HARMLESS = [
+  /^(?:(?:ils|elles)\s+)?(?:restent|resteront|demeurent|demeureront)\s+disponibles(?:\s+dans\s+(?:vos|votre|tes|ton|mes|mon)\s+\p{L}+)?$/u,
+  /^vous\s+pouvez\s+les\s+retrouver(?:\s+dans\s+(?:vos|votre)\s+\p{L}+)?$/u,
+  /^(?:(?:essi|esse)\s+)?(?:restano|resteranno|rimangono|rimarranno)\s+disponibili(?:\s+(?:nei|nel|nella|nelle|negli)\s+(?:tuoi|tuo|tua|tue)\s+\p{L}+)?$/u,
+  /^puoi\s+ritrovarli(?:\s+(?:nei|nel|nella|nelle|negli)\s+(?:tuoi|tuo|tua|tue)\s+\p{L}+)?$/u,
+]
+const EXIT_UNLESS_TITLE = /^(?:(?:the|la|votre|ta|il|il\s+tuo)\s+)?(?:trash|corbeille|cestino)\s*\??$/u
+// rest: the dialog's text, lowercased, title line first, with the masked sentence cut out.
+function exitUnlessRestHarmless(rest) {
+  const [title, ...lines] = rest.split('\n')
+  if (title.trim() !== '' && !EXIT_UNLESS_TITLE.test(title.trim())) return false
+  return lines.join(' ').split(/(?<=[.!?])\s+/u).map((part) => part.trim().replace(/[.!]$/u, '').trim())
+    .every((part) => part === '' || EXIT_UNLESS_HARMLESS.some((shape) => shape.test(part)))
+}
 function echoExitUnlessMasked(sentence, whole) {
   for (const shape of ECHO_EXIT_UNLESS) {
     const m = shape.exec(sentence)
     if (m === null) continue
-    // r2 (2): no other removal anywhere else in the dialog's text
+    // r2 (2) as a class (fold, table r4): the rest of the dialog's text (title line first) must be harmless, else main's answer
     const rest = String(whole ?? '').toLowerCase().replace(sentence.trim(), ' ')
-    if (ECHO_REMOVAL_WORD.test(rest)) return sentence
+    if (!exitUnlessRestHarmless(rest)) return sentence
     const at = m.index + m[0].indexOf(m[1]) + m[1].length
     return `${sentence.slice(0, at)}\u2026${sentence.slice(at + m[2].length)}`
   }
@@ -8617,11 +8636,13 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       // CU-747: final-step controls and a bare verb that echoes the dialog title's verb read the dialog too (additions only).
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
       const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
-      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName, dialogDescription) || echoesDialogVerb(target?.name, dialogName, dialogDescription)
+      // CU-997 fold (table r4): the dialog's whole text - its title and description - is what r2 (2) reads around a masked sentence.
+      const dialogText = `${String(dialogName ?? '')}\n${dialogDescription}`
+      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName, dialogText) || echoesDialogVerb(target?.name, dialogName, dialogText)
         // CU-906 r1b: a sentence the Romance negative-quantifier head frees is no echo of the emptying button (es / fr 'Ningún archivo
         // de la papelera será eliminado.' echoed 'Vaciar' and its passive was then judged as 'eliminar'), as a negated echo is not (CU-936);
         // r1b pin: per sentence, and only when no clause of it asks by the trash rule (its contrast clauses included).
-        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence, dialogDescription) || echoesDialogVerb(target?.name, sentence, dialogDescription)))
+        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence, dialogText) || echoesDialogVerb(target?.name, sentence, dialogText)))
       // CU-755: a store-style commit in a dialog that names a price reads the dialog too.
       const priceCommit = DIALOG_PRICE_COMMIT.test(String(name ?? '')) && [dialogName, dialogDescription].some((text) => amountClass(text, 'dialog') === 'purchase')
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.
