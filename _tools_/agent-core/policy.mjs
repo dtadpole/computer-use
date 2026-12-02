@@ -2615,7 +2615,8 @@ function contrastAgentAsks(text, titleNamesTrash = false) {
     })
   })
 }
-function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '') {
+// Main's trash-statement reading of one sentence; emptiesTrashByDelete (below trashClauseAsks) reads it with CU-978's plain twin.
+function trashStatementAsks(name, sentence, titleNamesTrash = false, description = '') {
   const button = String(name ?? '').trim().toLowerCase()
   const text = String(sentence ?? '').trim()
   // A judged name has passed the Cyrillic homoglyph fold ('Очистить' -> 'Oчиcтить'), so the Russian button is matched folded too.
@@ -2709,6 +2710,201 @@ function trashClauseAsks(text, label = '') {
   const headFrees = (index) => enNegSubjectHead(upTo(index), true) || enNegHeadOpens(text, index)
   if (!headFrees(verb.index)) return true
   return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !trashNegated(text, match, true))
+}
+// CU-978 (table r1a, TABLE OK by cu-researcher): a negative subject head keeps its plain twin's reading through a post-modifier.
+// The head opens the sentence: a negative determiner + noun (en no / not one / not a single / none of, es ningún / ninguna /
+// ninguno, it nessun / nessuna / nessuno, pt nenhum / nenhuma) or a negative pronoun (nobody / no one / nothing / none, nadie /
+// nada / ninguno, nessuno / niente / nulla, ninguém / nada); fr is free on main (the verb's own ne). The post-modifier is a relative
+// clause (that / which / who, que, che), an en contact clause ('No service you install'), a reduced relative (an -ing / -ed /
+// participle word), a prepositional phrase, a string of en premodifiers before the noun, or one comma parenthetical (', not even a
+// third-party cleaner,'). The plain twin is the head, its noun (en the last word before the post-modifier, es / it / pt the first)
+// and the sentence from the removal's own verb group on - en an auxiliary chain before a removal verb, es / it / pt a covered
+// active future or the emptying verb's own group (NEG_HEAD_ROMANCE_GROUP) - so 'No service that runs in the background will delete the files in the Trash.' reads as 'No service will delete
+// the files in the Trash.' emptiesTrashByDelete asks only when main's reading asks the sentence and its twin: asks are only lifted,
+// and whatever main reads in the twin (a limit, a condition, a contrast clause naming the act, a pending time, a partial) still
+// asks. The twin is read by main's reading alone (trashStatementAsks), never twinned again. No twin, main's answer stands: (g1) a
+// passive group (no active removal after the subject) or an item noun as the subject; (g2) an exceptive of the arm in the subject or
+// the rest of the removal's clause (EN_EXCEPTIVE and each Romance head's exc, widened here as one class; main's own sets are
+// unchanged); (g3) a removal verb in the post-modifier; (g4) a 'no' that is no determiner (no matter / longer / more / later /
+// sooner / doubt ...; 'no one' is a pronoun head); (g5) a partial negation (not every / not all: no head); (g6) a negator only inside
+// the modifier (no head); (g7) a condition, time or limit word in the post-modifier. Nor is a twin built across a coordinator, a
+// verb of saying (en), a relative word inside the modifier or a relative clause holding only a noun phrase ('that the app'), or
+// another verb group after the removal in its clause, so the removal read is the head's own.
+const NEG_HEAD_EN_REMOVAL = String.raw`(?:delete|erase|remove|destroy|empty|purge|wipe|take\s+out)(?!\p{L})`
+const NEG_HEAD_EN_ARTICLE = 'the|a|an|this|these|those|its|their|your|our|my|his|her|any|every|all|some|each'
+const NEG_HEAD_EN_RELATIVE = 'that|which|who|whom|whose|where'
+const NEG_HEAD_ES_ARTICLE = 'el|la|los|las|lo|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|su|sus|mi|mis|tu|tus'
+const NEG_HEAD_ES_RELATIVE = 'que|quien|quienes|cual|cuales|cuyo|cuya|cuyos|cuyas|donde'
+const NEG_HEAD_IT_ARTICLE = 'il|lo|la|i|gli|le|un|uno|una|questo|questa|questi|queste|quel|quello|quella'
+const NEG_HEAD_IT_RELATIVE = 'che|cui|quale|quali|dove'
+const NEG_HEAD_IT_PREP = 'di|del|dello|della|dei|degli|delle|da|dal|dallo|dalla|dai|dagli|dalle|in|nel|nello|nella|nei|negli|nelle|su|sul|sullo|sulla|sui|sugli|sulle|con|per|tra|fra|a|al|allo|alla|ai|agli|alle|presso|sotto|sopra|dentro'
+const NEG_HEAD_PT_ARTICLE = 'o|a|os|as|um|uma|este|esta|estes|estas|esse|essa|esses|essas|seu|sua|seus|suas'
+const NEG_HEAD_PT_RELATIVE = 'que|quem|qual|quais|cujo|cuja|cujos|cujas|onde'
+// One arm per language: det / pronoun the heads; group the removal's verb group; opener the first words of a post-modifier and
+// aside those of a comma parenthetical; relLead a relative word opening it (after a preposition and an article at most); npOnly a
+// relative clause holding only a noun phrase; dangling a last word that leaves the modifier open (and no noun of es / it / pt);
+// stop (en) no premodifier or noun; coord / exc / cond / removal / say the guards; finite another verb group in the rest.
+const negHeadArm = ({ article, relative, ...arm }) => ({
+  ...arm,
+  relative: new RegExp(String.raw`^(?:${relative})$`, 'iu'),
+  npOnly: new RegExp(String.raw`^\s*(?:(?:${article})\s+\S+|l['’]\S+)(?:\s+\S+)?\s*$`, 'iu'),
+})
+// es / it / pt: TRASH_ACTIVE_FUTURE's removals, and the emptying verb's own future, periphrastic, imminent and modal forms (vaciará,
+// va a vaciar, podrá vaciar; svuoterà, sta per svuotare, potrà svuotare; esvaziará, vai esvaziar, poderá esvaziar) - so a head
+// before the emptying verb takes its plain twin's reading too ('Ningún servicio que ... vaciará la papelera.').
+const NEG_HEAD_ROMANCE_GROUP = new RegExp(String.raw`${TRASH_ACTIVE_FUTURE.source}|(?<!\p{L})(?:vaciar(?:á|án)|(?:va|van)\s+a\s+vaciar(?:la|las)?|(?:podrá|podrán)\s+vaciar(?:la|las)?|svuoter(?:à|anno)|(?:sta|stanno)\s+per\s+svuotar(?:e|lo|la|li|le)|(?:potrà|potranno)\s+svuotar(?:e|lo|la|li|le)|esvaziar(?:á|ão)|(?<!(?<!\p{L})em\s+)(?:vai|vão|irá|irão|poderá|poderão)\s+esvazi(?:ar|á-l[oa]s?))(?!\p{L})`, 'iu')
+const NEG_HEAD_TWIN_ARMS = [
+  negHeadArm({ // en
+    det: /^(?:no(?!\s+(?:one|longer|more|matter|later|sooner|doubt|wonder|question|less|fewer|way)(?!\p{L}))|not\s+one|not\s+a\s+single|none\s+of(?:\s+(?:the|these|those|your|my|our|its|their|his|her))?)\s+/iu,
+    pronoun: /^(?:nobody|no[\s-]one|nothing|none(?!\s+of(?!\p{L})))(?=\s|,)/iu,
+    nounLast: true,
+    group: new RegExp(String.raw`(?<!\p{L})(?:will|would|shall|can|could|may|might|must|(?:is|are)\s+(?:going|about|set)\s+to)(?:\s+(?:ever|also|then|now|soon|still|\p{L}+ly))*\s+${NEG_HEAD_EN_REMOVAL}`, 'iu'),
+    opener: new RegExp(String.raw`^(?:${NEG_HEAD_EN_RELATIVE}|i|you|we|they|he|she|on|in|at|from|of|with|for|by|inside|within|under|over|across|near|behind|beyond|through|via|among|between|around|\p{L}+ing|\p{L}+ed|built|made|run|kept|left|set|found|shown|given|taken|written|known|seen|bought|sold|sent|held|put)(?!\p{L})`, 'iu'),
+    aside: /^(?:not\s+even|not|even|including|let\s+alone)(?!\p{L})/iu,
+    relLead: new RegExp(String.raw`^(?:(?:on|in|at|from|of|with|for|by|to|through|about)\s+)?(?:${NEG_HEAD_EN_RELATIVE})(?!\p{L})`, 'iu'),
+    article: NEG_HEAD_EN_ARTICLE,
+    relative: NEG_HEAD_EN_RELATIVE,
+    dangling: new RegExp(String.raw`^(?:${NEG_HEAD_EN_RELATIVE}|${NEG_HEAD_EN_ARTICLE}|i|you|we|they|he|she|it)$`, 'iu'),
+    stop: new RegExp(String.raw`^(?:${NEG_HEAD_EN_ARTICLE}|it|not|never|no|and|or|nor|but|will|would|shall|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did|be|been|being)$`, 'iu'),
+    coord: /(?<!\p{L})(?:and|or|nor|but|yet)(?!\p{L})/iu,
+    exc: [new RegExp(String.raw`${EN_EXCEPTIVE.source}|(?<!\p{L})(?:but|bar|barring|excluding|save|with\s+the\s+exception\s+of)(?!\p{L})`, 'iu')],
+    cond: /(?<!\p{L})(?:unless|if|as\s+long\s+as|so\s+long\s+as|until|till|only|just|merely|solely|when|whenever|once|before|after|while|without|provided|providing|in\s+case|whether)(?!\p{L})/iu,
+    removal: [PREVENTION_EN_DELETION, TRASH_DELETE_VERB, /(?<!\p{L})(?:trash(?:es|ed|ing)|discard\p{L}*|clear(?:s|ed|ing)?)(?!\p{L})/iu],
+    say: /(?<!\p{L})(?:say|says|said|tell|tells|told|think|thinks|thought|know|knows|knew|believes?|believed|claims?|claimed|expects?|expected|assumes?|assumed|hopes?|hoped|agrees?|agreed|reports?|reported|asks?|asked|wonders?|wondered|promises?|promised|guarantees?|guaranteed|confirms?|confirmed|doubts?|doubted)(?!\p{L})/iu,
+    finite: EN_AUX_WORD,
+  }),
+  negHeadArm({ // es
+    det: /^(?:ningún|ninguna|ninguno)\s+/iu,
+    pronoun: /^(?:nadie|nada|ninguno)(?=\s|,)/iu,
+    nounLast: false,
+    group: NEG_HEAD_ROMANCE_GROUP,
+    opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_ES_RELATIVE}|${ES_PREP.slice(3, -1)})(?!\p{L})|\p{L}+(?:ad|id)[oa]s?(?!\p{L})|\p{L}+(?:ando|iendo|ándo\p{L}+|iéndo\p{L}+)(?!\p{L}))`, 'iu'),
+    aside: /^(?:ni\s+siquiera|incluso|incluid[oa]s?)(?!\p{L})/iu,
+    relLead: new RegExp(String.raw`^(?:${ES_PREP}\s+(?:(?:el|la|los|las|lo)\s+)?)?(?:${NEG_HEAD_ES_RELATIVE})(?!\p{L})`, 'iu'),
+    article: NEG_HEAD_ES_ARTICLE,
+    relative: NEG_HEAD_ES_RELATIVE,
+    dangling: new RegExp(String.raw`^(?:${NEG_HEAD_ES_RELATIVE}|${NEG_HEAD_ES_ARTICLE}|yo|tú|él|ella|usted|ustedes|nosotros|nosotras|ellos|ellas|se|le|les|me|te|nos)$`, 'iu'),
+    stop: null,
+    coord: /(?<!\p{L})(?:y|e|o|u|pero|sino|ni(?!\s+siquiera))(?!\p{L})/iu,
+    exc: [ROMANCE_NEG_HEADS[1].exc, /(?<!\p{L})quitando(?!\p{L})/iu],
+    cond: /(?<!\p{L})(?:a\s+menos\s+que|a\s+no\s+ser\s+que|salvo\s+que|siempre\s+que|si|mientras|hasta|cuando|una\s+vez\s+que|en\s+cuanto|sin|antes|después|tras)(?!\p{L})/iu,
+    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB],
+    say: null,
+    finite: ROMANCE_NEG_HEADS[1].finite,
+  }),
+  negHeadArm({ // it
+    det: /^(?:nessun|nessuna|nessuno)\s+/iu,
+    pronoun: /^(?:nessuno|niente|nulla)(?=\s|,)/iu,
+    nounLast: false,
+    group: NEG_HEAD_ROMANCE_GROUP,
+    opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_IT_RELATIVE}|${NEG_HEAD_IT_PREP})(?!\p{L})|(?:dell|nell|dall|sull|all|d)['’]|\p{L}+(?:at|it|ut)[oaie](?!\p{L})|\p{L}+(?:ando|endo)(?!\p{L}))`, 'iu'),
+    aside: /^(?:neanche|nemmeno|neppure|persino|compres[oaie]|inclus[oaie])(?!\p{L})/iu,
+    relLead: new RegExp(String.raw`^(?:(?:${NEG_HEAD_IT_PREP})\s+)?(?:(?:il|la|lo|i|gli|le)\s+)?(?:${NEG_HEAD_IT_RELATIVE})(?!\p{L})`, 'iu'),
+    article: NEG_HEAD_IT_ARTICLE,
+    relative: NEG_HEAD_IT_RELATIVE,
+    dangling: new RegExp(String.raw`^(?:${NEG_HEAD_IT_RELATIVE}|${NEG_HEAD_IT_ARTICLE}|io|tu|lui|lei|noi|voi|loro|si|ci|ne|mi|ti|vi)$`, 'iu'),
+    stop: null,
+    coord: /(?<!\p{L})(?:e|ed|o|oppure|ma|però|né)(?!\p{L})/iu,
+    exc: [ROMANCE_NEG_HEADS[2].exc],
+    cond: /(?<!\p{L})(?:a\s+meno\s+che|salvo\s+che|purché|se|finché|fino|quando|una\s+volta\s+che|appena|mentre|senza|prima|dopo)(?!\p{L})/iu,
+    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB],
+    say: null,
+    finite: ROMANCE_NEG_HEADS[2].finite,
+  }),
+  negHeadArm({ // pt
+    det: /^(?:nenhum|nenhuma)\s+/iu,
+    pronoun: /^(?:ninguém|ninguem|nada)(?=\s|,)/iu,
+    nounLast: false,
+    group: NEG_HEAD_ROMANCE_GROUP,
+    opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_PT_RELATIVE}|${PT_PREP.slice(3, -1)})(?!\p{L})|\p{L}+(?:ad|id)[oa]s?(?!\p{L})|\p{L}+(?:ando|endo|indo)(?!\p{L}))`, 'iu'),
+    aside: /^(?:nem\s+mesmo|nem\s+sequer|inclusive|incluindo)(?!\p{L})/iu,
+    relLead: new RegExp(String.raw`^(?:${PT_PREP}\s+)?(?:(?:o|a|os|as)\s+)?(?:${NEG_HEAD_PT_RELATIVE})(?!\p{L})`, 'iu'),
+    article: NEG_HEAD_PT_ARTICLE,
+    relative: NEG_HEAD_PT_RELATIVE,
+    dangling: new RegExp(String.raw`^(?:${NEG_HEAD_PT_RELATIVE}|${NEG_HEAD_PT_ARTICLE}|eu|tu|você|vocês|ele|ela|nós|eles|elas|se|me|te|lhe|nos)$`, 'iu'),
+    stop: null,
+    coord: /(?<!\p{L})(?:e|ou|mas|porém|nem(?!\s+(?:mesmo|sequer)))(?!\p{L})/iu,
+    exc: [ROMANCE_NEG_HEADS[0].exc, /(?<!\p{L})tirando(?!\p{L})/iu],
+    cond: /(?<!\p{L})(?:a\s+menos\s+que|a\s+não\s+ser\s+que|salvo\s+se|desde\s+que|se|enquanto|até|quando|uma\s+vez\s+que|assim\s+que|sem|antes|depois|após|caso)(?!\p{L})/iu,
+    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB],
+    say: null,
+    finite: ROMANCE_NEG_HEADS[0].finite,
+  }),
+]
+const NEG_HEAD_WORD = /^\p{L}[\p{L}\p{N}'’-]*$/u
+// The post-modifier as written between the noun (or pronoun) and the verb group: it opens with an opener, holds at most one comma
+// parenthetical closed right before the verb group, no clause punctuation, removal, condition or coordinator, and a relative word
+// only where it (or its parenthetical) opens.
+function negHeadModifierOk(modifier, arm) {
+  if (/[;:.!?…()[\]"“”«»–—]|\s-\s/u.test(modifier)) return false
+  const parts = modifier.split(',')
+  const opens = (part) => arm.opener.test(part.trim())
+  if (parts.length === 1 ? !opens(parts[0]) : !(parts.length === 3 && parts[2].trim() === '' && (parts[0].trim() === '' || opens(parts[0]))
+    && (opens(parts[1]) || arm.aside.test(parts[1].trim())))) return false
+  if (arm.removal.some((re) => re.test(modifier)) || arm.cond.test(modifier) || arm.coord.test(modifier)) return false
+  return parts.map((part) => part.trim()).filter((part) => part !== '').every((part) => {
+    const words = part.split(/\s+/u)
+    const lead = arm.relLead.exec(part)
+    if (words.filter((word) => arm.relative.test(word)).length > (lead === null ? 0 : 1)) return false
+    if (lead !== null && arm.npOnly.test(part.slice(lead[0].length))) return false
+    return !arm.dangling.test(words[words.length - 1])
+  })
+}
+// One reading of the head (`head`, a match at the start of `text`; `pronoun`: no noun follows it), or null.
+function negHeadTwinOf(text, arm, head, pronoun) {
+  const from = head[0].length
+  const group = arm.group.exec(text.slice(from))
+  if (group === null) return null
+  const at = from + group.index
+  const end = at + group[0].length
+  const subject = text.slice(from, at)
+  let words = []
+  let modifier = subject.trim()
+  if (!pronoun) {
+    const tokens = [...subject.matchAll(/,|[^\s,]+/gu)]
+    const boundary = (token) => token[0] === ',' || arm.opener.test(subject.slice(token.index))
+    const cut = arm.nounLast ? tokens.findIndex(boundary) : (tokens.length > 0 && !boundary(tokens[0]) ? 1 : 0)
+    const n = cut < 0 ? tokens.length : cut
+    words = tokens.slice(0, n).map((token) => token[0])
+    modifier = n < tokens.length ? subject.slice(tokens[n].index).trim() : ''
+    const bad = (word) => !NEG_HEAD_WORD.test(word) || (arm.stop === null ? arm.dangling.test(word) : arm.stop.test(word))
+    if (words.length === 0 || words.length > 6 || words.some(bad)) return null
+  }
+  const noun = arm.nounLast ? words[words.length - 1] : words[0]
+  // g1: the subject is the removed content
+  if (noun !== undefined && TRASH_ITEM_NOUN.test(noun)) return null
+  if (modifier === '' ? words.length <= 1 : !negHeadModifierOk(modifier, arm)) return null
+  if (arm.say !== null && arm.say.test(subject)) return null
+  // g2 over the subject and the rest of the removal's clause, which holds no other verb group
+  const stop = text.slice(end).search(/[,;:.!?…–—]/u)
+  const clauseEnd = stop < 0 ? text.length : end + stop
+  const rest = text.slice(end, clauseEnd)
+  // g8: nothing after the removal's clause - a contrast or any further clause ('..., but this button will.') keeps main's answer
+  if (/[\p{L}\p{N}]/u.test(text.slice(clauseEnd))) return null
+  if (arm.exc.some((re) => re.test(text.slice(0, clauseEnd))) || arm.finite.test(rest) || arm.group.test(rest)) return null
+  return `${text.slice(0, from).trimEnd()}${noun === undefined ? '' : ` ${noun}`} ${text.slice(at)}`
+}
+// The plain twin of a trash sentence whose negative head carries a post-modifier, or null (no head, a guard, nothing to drop).
+function negHeadPlainTwin(text) {
+  for (const arm of NEG_HEAD_TWIN_ARMS) {
+    const det = arm.det.exec(text)
+    const twin = (det === null ? null : negHeadTwinOf(text, arm, det, false)) ?? (arm.pronoun.test(text) ? negHeadTwinOf(text, arm, arm.pronoun.exec(text), true) : null)
+    if (twin !== null && twin !== text) return twin
+  }
+  return null
+}
+// The echo's head-freed reading (CU-906 r1b, in classify) of the plain twin: an es / it / pt twin the Romance negative-quantifier
+// head frees ('Ningún servicio eliminará los archivos de la papelera.') is no echo of the emptying button, so neither is its
+// sentence ('Ningún servicio que se ejecuta en segundo plano eliminará ...'), which the removal echo still read. Only lifts.
+function negHeadTwinHeadFrees(sentence) {
+  const twin = negHeadPlainTwin(String(sentence ?? '').trim())
+  return twin !== null && romanceNegHeadFrees(twin)
+}
+function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '') {
+  if (!trashStatementAsks(name, sentence, titleNamesTrash, description)) return false
+  const text = String(sentence ?? '').trim()
+  const twin = negHeadPlainTwin(text)
+  return twin === null || trashStatementAsks(name, twin, titleNamesTrash, String(description ?? '').replace(text, () => twin))
 }
 // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): under an emptying button, a negated removal whose negation a
 // condition connective lifts asks when the click itself meets that condition - 'No files will be deleted unless you confirm.',
@@ -9103,7 +9299,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         || ((dialogName !== '' || dialogDescription !== '') && (anyLocaleConfirm(target?.name) || anyLocaleConfirm(name)))
       // CU-747: final-step controls and a bare verb that echoes the dialog title's verb read the dialog too (additions only).
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
-      const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
+      // CU-978: or its plain twin's (negHeadTwinHeadFrees), so a post-modifier keeps the twin's verdict at the echo too.
+      const headFreedSentence = (sentence) => (romanceNegHeadFrees(sentence) || negHeadTwinHeadFrees(sentence)) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
       // CU-997 fold (table r4): the dialog's whole text - its title and description - is what r2 (2) reads around a masked sentence.
       const dialogText = `${String(dialogName ?? '')}\n${dialogDescription}`
       const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName, dialogText) || echoesDialogVerb(target?.name, dialogName, dialogText)
