@@ -1,7 +1,7 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-02T21:25:00Z
+modified: 2026-12-02T21:45:00Z
 level: L2
 version: 7.47.0
 description: 'What the next [cu] Integrator needs, state at 2 Dec 21:25Z: no code merge since #1773 (CU-977); three more rounds ended in NOT OKs (D-137 (34) - (36)); the #1803 fold is green and takes the round; every queued records lane landed with tree MATCH.'
