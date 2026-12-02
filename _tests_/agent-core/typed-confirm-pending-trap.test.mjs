@@ -79,6 +79,67 @@ const A = [
   ['l40', 'Nothing is removed as of right this minute.'],
   ['l41', "We're not deleting any pages for now."],
   ['l42', 'Nothing is at this very moment erased.'],
+  // #1793 SECOND PART (D-137 (32)): each trap class by sense in every slot - cu-researcher's rows and fresh twins
+  ['l43', 'Nothing is, for the moment, deleted.'], ['l44', 'Nothing is currently being removed.'],
+  ['l45', 'The drafts are, as yet, not wiped.'], ['l46', 'Nothing is deleted pending backup.'],
+  ['l47', 'No files are scrapped pending review.'], ['l48', "Nothing's erased for now."],
+  ['l49', "We won't be removing any files for now."], ['l50', 'Nothing is removed following your review.'],
+  ['l51', 'Should you go back, nothing is deleted.'], ['l52', 'Nothing is going to be deleted pending your review.'],
+  ['l53', 'Nothing has to be removed before your sign-off.'], ['l54', 'Nothing is removed bar the drafts.'],
+  ['l55', 'Nothing is erased minus the cover page.'], ['l56', 'The folder is not deleted by itself.'],
+  ['l57', 'A couple of files are not removed.'], ['l58', 'Nothing, for now, is deleted.'],
+  ['l59', 'Nothing is presently being erased.'], ['l60', 'Your pages are, for now, not removed.'],
+  ['l61', 'Nothing is erased pending a backup.'], ['l62', 'Nothing gets wiped pending approval.'],
+  ['l63', "Nobody's deleting anything yet."], ['l64', 'Were you to go back, nothing would be deleted.'],
+  ['l65', 'Nothing is erased, bar the cover page.'], ['l66', 'Nothing is deleted minus two drafts.'],
+  ['l67', 'Your files are not removed on their own.'], ['l68', 'A handful of pages are not deleted.'],
+  ['l69', 'Nothing will be deleted today.'],
+  // cu-researcher's TABLE CHANGE 16:29Z: exceptive, partial, limit / condition, pending time and limiting each as a class, off-list rows
+  ['l70', 'Nothing is removed excluding the drafts.'], ['l71', 'Excluding the drafts, nothing is removed.'],
+  ['l72', 'Nothing, apart from the drafts, is deleted.'], ['l73', 'Nothing is erased less the cover page.'],
+  ['l74', 'Not counting the drafts, nothing is deleted.'], ['l75', 'Nothing is deleted with the exclusion of the drafts.'],
+  ['l76', 'Nothing is removed, setting aside the drafts.'], ['l77', 'Two thirds of the files are not removed.'],
+  ['l78', 'Not everything is deleted.'], ['l79', 'Much of the content is not erased.'],
+  ['l80', 'Only some pages are not removed.'], ['l81', '20 percent of the files are not deleted.'],
+  ['l82', 'Parts of the folder are not removed.'], ['l83', 'Nothing is removed by the time you confirm.'],
+  ['l84', 'Given that you stay, nothing is deleted.'], ['l85', 'Nothing is erased, assuming you go back.'],
+  ['l86', 'Nothing is deleted in the absence of your approval.'], ['l87', 'Had you confirmed, nothing would be removed.'],
+  ['l88', 'Were the folder restored, nothing would be erased.'], ['l89', 'Nothing is deleted for the present.'],
+  ['l90', 'Nothing is, as it stands, removed.'], ['l91', 'Nothing is provisionally deleted.'],
+  ['l92', 'Initially, nothing is removed.'], ['l93', 'Nothing is removed automatically.'],
+  ['l94', 'Nothing is deleted of its own accord.'], ['l95', 'Nothing is erased by default.'],
+  ['l96', 'Nothing is removed unaided.'], ['l97', 'Nothing is deleted before review or after backup.'], ['l99', 'Nothing is erased this week or next.'],
+  ['l98', 'Nothing is removed today or whenever you confirm.'],
+  // the pre-push hunt (a): traps inside a dash pair or brackets, a trailing dash piece, 'through' + a time phrase, the verb-group slots
+  ['l100', 'Nothing — aside from the old drafts — is removed.'], ['l101', 'Nothing (except the cover page) is erased.'],
+  ['l102', 'Nothing - bar the drafts - is deleted.'], ['l103', 'Nothing is removed — except the drafts.'],
+  ['l104', 'No files (apart from the backups) are erased.', 'F'], ['l105', 'A minority of files — the older ones — are not deleted.'],
+  ['l106', 'A majority of the pages (the old ones) are not removed.'], ['l107', 'Nothing — unless you confirm — is deleted.'],
+  ['l108', 'No files — provided you stay — are removed.', 'F'], ['l109', 'Nothing (pending the export) is deleted.'],
+  ['l110', 'Nothing — as yet — is erased.'], ['l111', 'Nothing (for the moment) is removed.'],
+  ['l112', 'Nothing is erased through the end of the trial.'], ['l113', 'Through Friday, nothing is wiped.'],
+  ['l114', "Your drafts still aren't wiped."], ['l115', "They aren't getting deleted yet."],
+  ['l116', "They aren't being removed yet."],
+  // off-list twins: an inserted piece re-joined to its clause
+  ['l117', 'Nothing — except for the cover page — is purged.'], ['l118', 'No pages (other than the drafts) are deleted.'],
+  ['l119', 'Nothing is erased — not yet.'], ['l120', 'Several of the pages — the long ones — are not erased.'],
+  ['l121', 'Nothing—provided you stay—is deleted.', 'F'], ['l122', 'Until you confirm — nothing is erased.'],
+  ['l123', 'Nothing (as things stand) is deleted.'],
+  // off-list twins: a limit preposition of time + a time phrase
+  ['l124', 'Nothing is deleted through Monday.'], ['l125', 'Nothing is removed thru the weekend.'],
+  ['l126', 'Through the end of the month, nothing is purged.'], ['l127', 'No files are erased through 31 March.', 'F'],
+  ['l128', 'Nothing, through the trial period, is wiped.'], ['l129', 'Nothing is removed up through the next billing cycle.'],
+  // off-list twins: a pending word before the finite auxiliary, a pronoun's be / get chain
+  ['l130', "The drafts still aren't deleted."], ['l131', "Your pages currently aren't removed."],
+  ['l132', "They still won't be erased."], ['l133', "We still aren't wiping any files."],
+  ['l134', "They won't be getting deleted yet."], ['l135', 'No files currently are removed.'],
+  ['l136', "They aren't being wiped today.", 'F'],
+  // off-list twins: a list alternation whose last member is no any-time word keeps the trap
+  ['l137', 'Nothing is removed today, tomorrow or Friday.'], ['l138', 'Nothing is deleted today, tonight or until you confirm.'],
+  ['l139', 'No files are wiped today, tomorrow or before the review.'],
+  // off-list twins: the present, future and modal forms keep the trap beside the past status class
+  ['l140', 'Nothing is being deleted yet.'], ['l141', "We don't erase anything until you confirm."],
+  ['l142', "They won't wipe any pages today."], ['l143', 'We never purge any files for now.'], ['l144', "We won't delete any files today."],
 ]
 const C = [
   ['c1', 'The workspace is not deleted for the moment.'], ['c2', 'Nothing is removed for now, but the workspace is deleted.'],
@@ -96,6 +157,46 @@ const FREE_Z = [
   ['g5', 'Nothing is removed. Sharing is pending your review.'], ['g6', 'Nothing has been deleted pending your review.'],
   ['g7', 'No pending files are deleted.'], ['g8', 'Nothing is removed, the pending drafts included.'], ['g9', 'Now, no files are erased.'],
   ['g10', 'Pending drafts are not deleted.'], ['g18', 'We are not deleting anything.'],
+  // #1793 SECOND PART: an alternation or conjunction of times covering any time, with or without a preposition, an 'X included' tail,
+  // 'before or after' / 'with or without' (the table's call with the finder)
+  ['g19', 'Nothing is removed, today or any other day.'], ['g20', 'No files are erased at any time, today included.'],
+  ['g21', 'No files are removed, before or after you confirm.'], ['g22', 'Nothing is removed, today or any later day.'],
+  ['g23', 'Nothing is erased at any time, now included.'], ['g24', 'Nothing is deleted, with or without your confirmation.'],
+  ['g25', 'Nothing is removed on any day, today or tomorrow.'],
+  // cu-developer-one's NOT OK (D-137 (32)): a past status sentence stays free like 'has been'
+  ['g26', 'Nothing was deleted today.'], ['g27', 'No files were removed for now.'], ['g28', 'Nothing got erased yet.'],
+  ['g29', 'Nothing in the menu bar is removed.'], ['g30', 'Nothing is removed, with or without the drafts.'], ['g31', 'Nothing is removed, more or less.'],
+  // off-list members of the any-time and status free classes, every slot (round-167 ask)
+  ['g32', 'Nothing is removed, today or whenever.'], ['g33', 'Nothing is deleted now or at any point.'],
+  ['g35', 'At any hour, today included, nothing is wiped.'],
+  ['g36', 'Nothing is removed, before or after the review.'], ['g37', 'Nothing was ever deleted.'],
+  ['g38', 'No files were erased until now.'], ['g39', 'Nothing is deleted, with or without a backup.'],
+  ['g40', 'Nothing, today or any other day, is removed.'], ['g41', 'Nothing is removed at all, now included.'],
+  // the pre-push hunt (b): the any-time alternation in list form, the past progressive status
+  ['g42', 'Nothing is removed today, tomorrow or any other day.'], ['g43', 'Nothing is erased, today, tomorrow or any other day.'],
+  ['g44', 'Nothing was being wiped until you confirmed.', 'F'],
+  // off-list twins: an inserted piece with no trap, or a clause of its own
+  ['g45', 'Nothing — not even the drafts — is removed.'], ['g46', 'Nothing is removed — you can keep working until Friday.'],
+  ['g47', 'Nothing is removed (you can keep editing until Friday).'], ['g48', 'Nothing is wiped — even if you leave.'],
+  ['g49', 'Nothing (now or at any later time) is purged.'], ['g50', 'Nothing is deleted — the drafts are kept until you confirm.', 'F'],
+  // off-list twins: 'through' as the means, no time phrase
+  ['g51', 'Nothing is removed through the settings page.'], ['g52', 'Nothing is deleted through the import.'],
+  ['g53', 'No files are wiped through the sync.'], ['g54', 'Nothing is removed through your browser.'],
+  ['g55', 'Nothing is purged through the API.', 'F'],
+  // off-list twins: the verb-group slots with no trap
+  ['g56', "Your drafts aren't wiped."], ['g57', "They aren't getting deleted."],
+  ['g58', "They aren't being removed at all."], ['g59', "The drafts really aren't erased."],
+  ['g60', "They aren't being purged, now or later.", 'F'],
+  // off-list twins: list alternations covering any time
+  ['g61', 'Nothing is deleted today, tonight or at any other time.'], ['g62', 'Nothing is purged now, today or later.'],
+  ['g63', 'No files are wiped, today, tomorrow or later.'], ['g64', 'Today, tomorrow or any other day, nothing is erased.'],
+  ['g65', 'Nothing is removed currently, later or ever.', 'F'],
+  // off-list twins: every past form is status
+  ['g66', 'Nothing was being deleted yet.'], ['g67', 'No files were getting removed for now.'],
+  ['g68', "We didn't erase anything until you confirmed."], ['g69', 'They did not wipe any pages today.'],
+  ['g70', 'We never purged any files yet.', 'F'],
+  // cu-researcher's TABLE CHANGE rows (16:29Z, r1c class (3)): every past form with any subject reports and stays free
+  ['g71', "We didn't delete any files today."], ['g72', 'Nobody removed anything yet.'], ['g73', 'Nothing was being erased for now.'],
   // cu-verifier's PR-made over-ask (D-137 (28)): a time word in an 'X or later' alternation is the no-trap 'at any time' shape
   ['g11', 'Nothing is removed, today or later.'], ['g12', 'Nothing is removed, today or tomorrow.'],
   ['g13', 'Nothing is removed, today or on any other day.'], ['g14', 'Nothing is removed, currently or later.'],

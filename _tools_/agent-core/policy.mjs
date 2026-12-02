@@ -6460,37 +6460,103 @@ const SPLIT_DET = String.raw`(?:the|this|these|those|your|its|their|our|my)`
 const SPLIT_PP = String.raw`(?:\s+(?:in|on|from|inside|within|of)\s+${SPLIT_DET}${SPLIT_NP_WORDS})?`
 const SPLIT_PARTIAL_HEAD = String.raw`(?:some|most|many|several|certain|few|a\s+few|a\s+number\s+of|a\s+lot\s+of|half(?:\s+of)?|not\s+(?:all|every|each)(?:\s+of)?|(?:a|one)\s+(?:third|quarter|half|fifth|tenth|fraction|part|portion)\s+of|(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+of)(?:\s+${SPLIT_DET})?${SPLIT_NP_WORDS}`
 const SPLIT_NEG_HEAD = String.raw`(?:nothing|nobody|no\s+one|(?:none|neither)(?:\s+of\s+${SPLIT_DET}${SPLIT_NP_WORDS})?|(?:no|neither)${SPLIT_NP_WORDS}|not\s+(?:a\s+single|one)${SPLIT_NP_WORDS})`
-const SPLIT_AFF_VG = String.raw`(?:is|are|was|were|will|would|shall|should|can|could|may|might|must|gets?|got)(?:\s+(?:be|being|get|getting))*`
-const SPLIT_NEG_VG = String.raw`(?:(?:is|are|was|were|will|would|shall|should|can|could|may|might|must|do|does|did|gets?|got)(\s+(?:still|yet|\p{L}+ly))?\s+(?:not|never)|(?:isn|aren|wasn|weren|won|wouldn|shouldn|can|couldn|doesn|don|didn|mustn|mightn)['\u2019]t|cannot|never)(?:\s+(?:be|being|get|gets|getting))*`
+const SPLIT_AFF_VG = String.raw`(?:(?:is|are|was|were)\s+going\s+to|(?:has|have|had|needs?)\s+to|is|are|was|were|will|would|shall|should|can|could|may|might|must|gets?|got)(\s+\p{L}+ly|\s*,[^,]{1,60},)?(?:\s+(?:be|being|get|getting))*`
+const SPLIT_NEG_VG = String.raw`(?:(?:is|are|was|were|will|would|shall|should|can|could|may|might|must|do|does|did|gets?|got)(\s+(?:still|yet|\p{L}+ly)|\s*,[^,]{1,60},)?\s+(?:not|never)|(?:isn|aren|wasn|weren|won|wouldn|shouldn|can|couldn|doesn|don|didn|mustn|mightn)['\u2019]t|cannot|never)(?:\s+(?:be|being|get|gets|getting))*`
 const SPLIT_PAREN = String.raw`(\s*,[^,]{1,60},)?`
 // cu-developer-one's #1793 NOT OK (D-137 (28)): a pending-time phrase also sits between the verb group and the removal verb
 // ('Nothing is at present deleted.'), as a single -ly adverb did.
-const SPLIT_MEDIAL_TIME = String.raw`(?:at\s+(?:the\s+)?(?:present(?:\s+(?:time|moment))?|moment|current\s+(?:time|moment|stage))|at\s+this\s+(?:very\s+)?(?:minute|moment|time|point|stage|juncture)|for\s+(?:now|the\s+(?:moment|time\s+being|present))|as\s+(?:yet|of\s+(?:(?:right|just)\s+)?(?:now|yet|today|the\s+moment|this\s+(?:very\s+)?(?:minute|moment|point|time|second)))|right\s+this\s+(?:minute|moment|second)|right\s+now|just\s+yet|not\s+yet|yet|still|so\s+far|thus\s+far|to\s+date|today|tonight)`
-const SPLIT_NEG_ACTIVE = String.raw`(?:(?:we|they|you)['\u2019]re\s+not|i['\u2019]m\s+not|(?:he|she|it)['\u2019]s\s+not|(?:we|they|you|i|he|she|it)\s+(?:(?:do|does|did|will|would|shall|should|can|could|may|might|must|am|is|are|was|were)\s+(?:not|never)|(?:isn|aren|wasn|weren)['\u2019]t|(?:don|doesn|didn|won|wouldn|shouldn|can|couldn|mustn|mightn)['\u2019]t|cannot|never))`
-const SPLIT_NEG_CORE = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${SPLIT_NEG_ACTIVE}|(?:${SPLIT_NEG_HEAD}|not\s+(?:all|every|each)(?:\s+of)?(?:\s+${SPLIT_DET})?${SPLIT_NP_WORDS})${SPLIT_PP}${SPLIT_PAREN}\s+${SPLIT_AFF_VG}|(?:${SPLIT_PARTIAL_HEAD}|${SPLIT_DET}${SPLIT_NP_WORDS}|[\p{L}'\u2019-]+s)${SPLIT_PP}${SPLIT_PAREN}\s+${SPLIT_NEG_VG})(\s+(?:ever|\p{L}+ly|${SPLIT_MEDIAL_TIME}))?\s+(?:delet\w*|remov\w*|eras(?:e|es|ed|ing)|destroy\w*|purg(?:e|es|ed|ing)|wip(?:e|es|ed|ing)|discard\w*)(?![\p{L}\p{N}])`, 'iu')
-const SPLIT_PARTIAL_START = /^(?:some|most|many|several|certain|few|a\s+few|a\s+number\s+of|a\s+lot\s+of|half|not\s+(?:all|every|each)|(?:a|one)\s+(?:third|quarter|half|fifth|tenth|fraction|part|portion)\s+of|(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+of)(?![\p{L}\p{N}])/iu
+const SPLIT_MEDIAL_TIME = String.raw`(?:at\s+(?:the\s+)?(?:present(?:\s+(?:time|moment))?|moment|current\s+(?:time|moment|stage))|at\s+this\s+(?:very\s+)?(?:minute|moment|time|point|stage|juncture)|for\s+(?:now|the\s+(?:moment|time\s+being|present))|as\s+(?:yet|of\s+(?:(?:right|just)\s+)?(?:now|yet|today|the\s+moment|this\s+(?:very\s+)?(?:minute|moment|point|time|second)))|right\s+this\s+(?:minute|moment|second)|right\s+now|just\s+yet|not\s+yet|yet|still|so\s+far|thus\s+far|to\s+date|as\s+(?:things|it)\s+(?:stand|stands|are)|at\s+first|today|tonight)`
+// The pre-push hunt (D-137 (32)): a pending-time word or an -ly adverb also sits between the subject and its finite auxiliary
+// ("Your drafts still aren't wiped.", 'They currently aren't removed.') - the verb group's first slot, read as its own group, so
+// the subject phrase never swallows it; a pronoun's negated auxiliary takes any be / being / get / getting chain ("They aren't
+// getting deleted yet.", "They aren't being removed yet.").
+const SPLIT_PRE_VG = String.raw`(\s+(?:still|yet|\p{L}+ly|${SPLIT_MEDIAL_TIME}))?`
+const SPLIT_NEG_ACTIVE = String.raw`(?:(?:we|they|you)['\u2019]re\s+not|i['\u2019]m\s+not|(?:he|she|it)['\u2019]s\s+not|(?:we|they|you|i|he|she|it)${SPLIT_PRE_VG}\s+(?:(?:do|does|did|will|would|shall|should|can|could|may|might|must|am|is|are|was|were)\s+(?:not|never)|(?:isn|aren|wasn|weren)['\u2019]t|(?:don|doesn|didn|won|wouldn|shouldn|can|couldn|mustn|mightn)['\u2019]t|cannot|never))(?:\s+(?:be|being|get|getting))*`
+const SPLIT_NEG_CORE = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${SPLIT_NEG_ACTIVE}|(?:${SPLIT_NEG_HEAD}|not\s+(?:everything|everyone|everybody)|not\s+(?:all|every|each)(?:\s+of)?(?:\s+${SPLIT_DET})?${SPLIT_NP_WORDS})${SPLIT_PP}${SPLIT_PAREN}${SPLIT_PRE_VG}\s+${SPLIT_AFF_VG}|(?:${SPLIT_PARTIAL_HEAD}|${SPLIT_DET}${SPLIT_NP_WORDS}|[\p{L}'\u2019-]+s)${SPLIT_PP}${SPLIT_PAREN}${SPLIT_PRE_VG}\s+${SPLIT_NEG_VG})(\s*,[^,]{1,60},|\s+(?:ever|\p{L}+ly|${SPLIT_MEDIAL_TIME}))?\s+(?:delet\w*|remov\w*|eras(?:e|es|ed|ing)|destroy\w*|purg(?:e|es|ed|ing)|wip(?:e|es|ed|ing)|discard\w*|scrap(?:s|ped|ping)?|nuk(?:e|es|ed|ing)|trash(?:es|ed|ing)?)(?![\p{L}\p{N}])`, 'iu')
+const SPLIT_PARTIAL_START = /^(?:(?:thirds|quarters|fifths|tenths|halves|portions)\s+of|(?:only\s+)?(?:some|most|many|much|several|certain|parts?)(?:\s+of)?|few|a\s+few|not\s+(?:everything|everyone|the\s+whole)|(?:two|three|four|five)\s+(?:thirds|quarters|fifths|tenths)\s+of|\d+\s*(?:%|percent|per\s+cent)\s+of|a\s+(?:good|great|large|small)\s+(?:many|part|deal)(?:\s+of)?|a\s+(?:couple|handful|minority|majority|subset|selection|small\s+number|portion|share)\s+of|part\s+of|one\s+or\s+two|a\s+number\s+of|a\s+lot\s+of|half|not\s+(?:all|every|each)|(?:a|one)\s+(?:third|quarter|half|fifth|tenth|fraction|part|portion)\s+of|(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+of)(?![\p{L}\p{N}])/iu
+// The pre-push hunt (D-137 (32)): a limit preposition of time by sense - 'through' / 'thru', as 'until' / 'till' / 'up to'
+// already are - bounds the negation when a time phrase follows it: a clock time or date, or a noun phrase headed by a day,
+// month, time-unit or period noun ('Friday', 'the weekend', 'the trial period', 'the next billing cycle'), or 'the end / rest /
+// remainder ... of' ('Nothing is erased through the end of the trial.', 'Through Friday, nothing is wiped.'). 'through' + any
+// other noun phrase ('through the settings page', 'through the date picker') is the means and no limit.
+const SPLIT_TIME_NOUN = String.raw`(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|may|june|july|august|september|october|november|december|today|tonight|tomorrow|noon|midday|midnight|morning|afternoon|evening|night|weekend|week|fortnight|month|quarter|year|day|hour|minute|period|trial|semester|season|session|cycle|sprint|deadline|holiday|vacation|date)s?`
+const SPLIT_TIME_END = String.raw`(?![\p{L}\p{N}])(?=\s*(?:[.,;:!?)]|$)|\s+(?:of|and|or|nothing|no|none|is|are|will|ends?|starts?|begins?|closes?)(?![\p{L}\p{N}]))`
+const SPLIT_TIME_PHRASE = String.raw`\s+(?:\d[\d:./-]*(?:\s*(?:am|pm|st|nd|rd|th)(?![\p{L}\p{N}]))?(?:\s+(?:of\s+)?${SPLIT_TIME_NOUN})?${SPLIT_TIME_END}|(?:(?:the|this|that|next|its|your|their|our|my|a|an)\s+)?(?:(?:end|rest|remainder|close|course|duration|length|middle|start|beginning|life|lifetime|span)\s+of(?![\p{L}\p{N}])|(?:[\p{L}-]+\s+){0,2}${SPLIT_TIME_NOUN}${SPLIT_TIME_END}))`
 const SPLIT_TRAP = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:` + [
-  String.raw`(?:as|just|not)\s+yet|yet(?=\s*$)|for\s+now|for\s+(?:the\s+)?(?:moment|time\s+being|present|today|tonight|a\s+while)|at\s+(?:the\s+moment|present|this\s+(?:moment|time|point|stage|juncture))|at\s+the\s+present(?:\s+(?:time|moment))?|at\s+(?:the\s+)?current\s+(?:time|moment|stage)|as\s+of\s+(?:(?:right|just)\s+)?(?:now|yet|today|the\s+moment|this\s+(?:very\s+)?(?:minute|moment|point|time|second))|at\s+this\s+very\s+(?:minute|moment|time)|right\s+this\s+(?:minute|moment|second)|as\s+things\s+stand|thus\s+far|to\s+date|in\s+the\s+interim|for\s+the\s+foreseeable\s+future|still|right\s+now|in\s+the\s+meantime|meanwhile|temporarily|currently|presently|so\s+far|up\s+to\s+now|today|tonight|tomorrow`,
-  String.raw`(?<!(?:even|as)\s+)(?:until|till|'?til|before|after|unless|if|when|whenever|once|as\s+soon\s+as|as\s+long\s+as|so\s+long\s+as|provided|providing|in\s+case|while|whilst|without|within|during|throughout|up\s+to|(?<!(?:no|the|a|an|any|all|its|your|their|our|my|his|her|these|those|this|that|some|every|each)\s+)pending(?=\s+(?:your|the|a|an|its|their|our|my|his|her|this|that|these|those|any|further|final|(?:review|approval|confirmation|verification|validation|investigation|completion|cancellation|sign-?off|appeal|payment|decision|resolution|audit|clearance|authori[sz]ation|consent|acceptance|processing|notice)(?![\p{L}\p{N}])))|awaiting|absent|upon|subject\s+to|(?:conditional|contingent|dependent)(?:ly)?\s+(?:up)?on|depending\s+(?:up)?on|on\s+(?:the\s+)?condition|in\s+the\s+event|prior\s+to|ahead\s+of|short\s+of)|for\s+good(?!\s+(?:measure|reason|cause))|for\s+the\s+(?:next|coming|first|following)|for\s+(?:a|an|one|two|three|four|five|several|a\s+few|\d+)\s+(?:minutes?|hours?|days?|weeks?|months?|years?|while)`,
-  String.raw`except(?:ing)?|save|apart\s+from|aside\s+from|other\s+than|besides|barring|excluding|but\s+for|with\s+the\s+exception\s+of`,
-  String.raw`alone|only|merely|solely`,
+  String.raw`(?:as|just|not)\s+yet|yet(?=\s*$)|for\s+now|for\s+(?:the\s+)?(?:moment|time\s+being|present|today|tonight|a\s+while)|at\s+(?:the\s+moment|present|this\s+(?:moment|time|point|stage|juncture))|at\s+the\s+present(?:\s+(?:time|moment))?|at\s+(?:the\s+)?current\s+(?:time|moment|stage)|as\s+of\s+(?:(?:right|just)\s+)?(?:now|yet|today|the\s+moment|this\s+(?:very\s+)?(?:minute|moment|point|time|second))|at\s+this\s+very\s+(?:minute|moment|time)|right\s+this\s+(?:minute|moment|second)|as\s+(?:things|it)\s+(?:stand|stands|are)|thus\s+far|to\s+date|(?:up\s+)?until\s+now|in\s+the\s+interim|in\s+the\s+short\s+term|for\s+the\s+foreseeable\s+future|for\s+starters|at\s+first|to\s+begin\s+with|initially|provisionally|tentatively|interim|still|right\s+now|in\s+the\s+meantime|meanwhile|temporarily|currently|presently|so\s+far|up\s+to\s+now|today|tonight|tomorrow`,
+  String.raw`(?<!(?:even|as)\s+)(?:until|till|'?til|before|after|unless|if|when|whenever|once|as\s+soon\s+as|as\s+long\s+as|so\s+long\s+as|provided|providing|in\s+case|while|whilst|without|within|during|throughout|up\s+to|(?:(?:up|all|right)\s+)?(?:through|thru)(?=${SPLIT_TIME_PHRASE})|(?<!(?:no|the|a|an|any|all|its|your|their|our|my|his|her|these|those|this|that|some|every|each|of)\s+)pending(?=\s+[\p{L}\p{N}])(?!\s+[\p{L}'\u2019-]+\s+(?:is|are|was|were|will|would|have|has|get|gets|stay|stays|remain|remains)(?![\p{L}\p{N}]))|awaiting|absent|upon|subject\s+to|(?:conditional|contingent|dependent)(?:ly)?\s+(?:up)?on|depending\s+(?:up)?on|on\s+(?:the\s+)?condition|in\s+the\s+event|prior\s+to|ahead\s+of|short\s+of|following|subsequent\s+to|in\s+advance\s+of|by\s+the\s+time|given(?:\s+that)?|assuming|supposing|in\s+the\s+absence\s+of|on\s+the\s+basis\s+that|(?:should|were|had)\s+(?:you|we|they|it|i|he|she|the|this|that|these|those|your|its|their|our|my|any|anyone|someone|anything|a|an)(?![\p{L}\p{N}]))|for\s+good(?!\s+(?:measure|reason|cause))|for\s+the\s+(?:next|coming|first|following)|for\s+(?:a|an|one|two|three|four|five|several|a\s+few|\d+)\s+(?:minutes?|hours?|days?|weeks?|months?|years?|while)`,
+  String.raw`except(?:ing)?|save|minus|not\s+(?:including|counting)|without\s+counting|leaving\s+(?:out|aside)|setting\s+aside|exclusive\s+of|with\s+the\s+exclusion\s+of|omitting|sparing|less(?=\s+(?:the|its|your|their|our|this|that|these|those)(?![\p{L}\p{N}]))|(?<!(?:the|a|this|that|side|tool|menu|status|search|title|address)\s+)bar(?=\s+(?:the|its|your|their|our|a|an|one|this|that|these|those|[\p{L}-]+s)(?![\p{L}\p{N}]))|apart\s+from|aside\s+from|other\s+than|besides|barring|excluding|but\s+for|with\s+the\s+exception\s+of`,
+  String.raw`alone|only|merely|solely|by\s+(?:it|them|your|him|her|my|our)sel(?:f|ves)|on\s+(?:its|their|your|my|our|his|her)\s+own|of\s+(?:its|their|his|her)\s+own\s+accord|automatically|unaided|unassisted|single-?handedly|by\s+default`,
 ].join('|') + String.raw`)(?![\p{L}\p{N}])`, 'iu')
-const SPLIT_TRAP_PERFECT = /(?<![\p{L}\p{N}])(?:has|have|had)(?:\s+(?:not|never))?\s+been(?![\p{L}\p{N}])|n['\u2019]t\s+been(?![\p{L}\p{N}])/iu
+// cu-developer-one's NOT OK at the fold head (D-137 (32)): the status class by sense - a past passive or 'got' + a removal verb
+// ('Nothing was deleted today.') reports what happened, as 'has been' does, and stays free. The pre-push hunt and
+// cu-developer-one's concur condition (16:26Z): every past form, passive or active - the past progressive ('Nothing was being
+// wiped until you confirmed.'), a negated 'did' ("We didn't delete any files today.") and 'never' + a past removal verb after a
+// pronoun or negative subject ('We never deleted any files yet.'); the present, future and modal forms keep the trap classes.
+const SPLIT_REMOVAL_STEM = String.raw`(?:delet|remov|eras|destroy|purg|wip|discard|scrap|nuk|trash)`
+const SPLIT_TRAP_PERFECT = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:has|have|had)(?:\s+(?:not|never))?\s+been(?![\p{L}\p{N}])|n['\u2019]t\s+been(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:(?:was|were|got)(?:\s+(?:not|never)|n['\u2019]t)?(?:\s+\p{L}+ly)?(?:\s+(?:being|getting))?|did(?:\s+(?:not|never)|n['\u2019]t)(?:\s+\p{L}+ly)?)\s+${SPLIT_REMOVAL_STEM}\p{L}*|(?<![\p{L}\p{N}])(?:we|they|you|i|he|she|it|nobody|no\s+one)\s+never\s+${SPLIT_REMOVAL_STEM}\p{L}*ed(?![\p{L}\p{N}])`, 'iu')
 const SPLIT_CLAUSE_CUT = /[.!?;:]+|\s[-\u2013\u2014]\s|,?\s+(?:but|and|or|so|yet|whereas)\s+(?=(?:you|we|i|it|they|he|she|this|that|the|your|its|their|our|my|there)(?![\p{L}\p{N}]))/iu
 // cu-verifier's #1793 NOT OK (D-137 (28)): a time word in an 'X or later' alternation (', today or later', ', currently or on any
 // other day', ', not today and not later') is the no-trap 'at any time' shape, as ', now or later' was; a bare 'but' before a short
 // noun phrase that ends the clause ('Nothing is removed but the drafts.') is an exceptive, not a coordinator.
-const SPLIT_TIME_ALT = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:not\s+)?(?:now|today|tonight|tomorrow|currently|presently|right\s+now|at\s+present|for\s+now|yet|later)\s*,?\s+(?:or|nor|and(?:\s+not)?)\s+(?:not\s+)?(?:later|tomorrow|today|ever|afterwards|in\s+the\s+future|after\s+that|(?:at|on|in)\s+any\s+(?:other\s+|later\s+|future\s+)?(?:time|day|point|moment|date))(?![\p{L}\p{N}])`, 'giu')
+// The pre-push hunt (D-137 (32)): the alternation in list form - any number of time words joined by commas before the last
+// 'or / and' ('today, tomorrow or any other day', ', now, later or at any other time') - is the same any-time shape.
+const SPLIT_TIME_WORD = String.raw`(?:not\s+)?(?:now|today|tonight|tomorrow|currently|presently|right\s+now|at\s+present|for\s+now|yet|later)`
+const SPLIT_TIME_ALT = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${SPLIT_TIME_WORD}\s*,\s*)*${SPLIT_TIME_WORD}\s*,?\s+(?:or|nor|and(?:\s+not)?)\s+(?:not\s+)?(?:later|tomorrow|today|ever|whenever(?=\s*(?:[.,;!?]|$))|any\s*time|afterwards|in\s+the\s+future|after\s+that|(?:(?:at|on|in)\s+)?any\s+(?:other\s+|later\s+|future\s+)?(?:time|day|hour|point|moment|date|stage))(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:before\s+or\s+after|with\s+or\s+without)(?![\p{L}\p{N}])(?:\s+(?:you|we|they|it)\s+[\p{L}'\u2019-]+|\s+(?:the|your|its|their)\s+[\p{L}-]+)?`, 'giu')
+const SPLIT_ANYTIME_INCL = /,?\s*(?:(?:now|today|tonight|tomorrow|currently)\s+included|including\s+(?:now|today|tonight|tomorrow))(?![\p{L}\p{N}])/giu
 const SPLIT_BUT_EXCEPT = /(?<=[\p{L}\p{N}]\s+)but(?=\s+(?!(?:you|we|i|it|they|he|she|there|this|that)(?![\p{L}\p{N}]))(?:(?:the|its|your|their|our|my|these|those|one|two|some|a|an)\s+)?(?![\p{L}\p{N}]*\s+(?:can|will|is|are|was|were|has|have|may|must|should|do|does)(?![\p{L}\p{N}]))[\p{L}'\u2019-]+(?:\s+(?!(?:can|will|is|are|was|were|has|have|may|must|should|do|does)(?![\p{L}\p{N}]))[\p{L}'\u2019-]+){0,2}\s*(?:[.!?;:]|$))/giu
+const SPLIT_PARTIAL_BEFORE = /(?:^|\s)(?:a\s+(?:couple|handful|minority|majority|subset|selection|small\s+number|portion|share|few|number|lot|third|quarter|fifth|fraction)|(?:two|three|four)\s+(?:thirds|quarters|fifths)|\d+\s*(?:%|percent|per\s+cent)|parts?|much|some|most|many|several|half|one\s+or\s+two)\s+of\s+(?:(?:the|your|its|their|these|those)\s+)?$/iu
+// The pre-push hunt (D-137 (32)): an inserted piece - a dash pair, brackets, or one dash piece that opens or closes the sentence
+// - is part of the clause it sits in, so the trap test reads 'Nothing — aside from the old drafts — is removed.', 'Nothing
+// (pending the export) is deleted.', 'A minority of files — the older ones — are not deleted.' and 'Nothing is removed — except
+// the drafts.' as their comma twins. A piece that is a clause of its own - a personal-pronoun subject with its verb ('— you can
+// keep working until Friday —'), or a piece opened by no preposition, subordinator or trap head that holds a subject and a
+// finite verb ('— the drafts are kept until you confirm —') - is read as a sentence apart, as the dash cut read it before; so is
+// a dash piece after a complete clause that no preposition, subordinator, negation or trap head opens ('Nothing is removed — the
+// drafts stay until Friday.' starts a new statement; '... — except the drafts.', '... — not yet.' belong to the clause).
+const SPLIT_DASH = /\s[-\u2013\u2014]\s|\s*\u2014\s*/u
+const SPLIT_OPENER = /^(?:about|above|across|after|against|along|amid|among|around|as|at|before|behind|below|beneath|beside|besides|between|beyond|by|despite|down|during|even|except|for|from|in|including|inside|instead|into|like|near|not|of|off|on|onto|out|outside|over|past|per|rather|since|than|through|thru|to|toward|towards|under|underneath|unlike|until|up|upon|via|with|within|without|if|unless|when|whenever|while|whilst|once|because|although|though|whether|provided|providing)(?![\p{L}\p{N}])/iu
+const SPLIT_FINITE = /(?<![\p{L}\p{N}])(?:am|is|are|was|were|will|would|shall|should|can|could|may|might|must|do|does|did|has|have|had|gets?|got|cannot|\p{L}+n['\u2019]t)(?![\p{L}\p{N}])|['\u2019](?:re|ll|ve|d|m)(?![\p{L}\p{N}])/iu
+const splitOpened = (piece) => SPLIT_OPENER.test(piece.trim()) || SPLIT_TRAP.exec(piece.trim())?.index === 0
+function splitOwnClause(piece) {
+  const p = piece.trim()
+  if (/^(?:you|we|i|they|he|she|it|there)(?:['\u2019](?:re|ll|ve|d|m|s))?\s+\p{L}/iu.test(p)) return true
+  if (splitOpened(p)) return false
+  const first = /^[\p{L}\p{N}'\u2019-]+(?=\s)/u.exec(p)
+  return first !== null && SPLIT_FINITE.test(p.slice(first[0].length))
+}
+function splitInsertsJoined(text) {
+  const apart = []
+  const bracketed = text.replace(/\s*\(([^()]{1,80})\)(?=(\s*(?:[.!?;:]|$))?)/gu, (whole, inner, end) => {
+    if (!splitOwnClause(inner)) return `, ${inner.trim()}${end === undefined ? ',' : ''}`
+    apart.push(inner)
+    return ''
+  })
+  const joined = bracketed.replace(/[^.!?;:]+/gu, (sentence) => {
+    const segs = sentence.split(SPLIT_DASH)
+    if (segs.length === 2) return splitOwnClause(segs[0]) && !splitOpened(segs[1]) ? `${segs[0]} . ${segs[1]}` : `${segs[0]}, ${segs[1]}`
+    if (segs.length !== 3) return segs.join(' . ')
+    const [before, piece, after] = segs
+    const bothOwn = splitOwnClause(before) && (after.trim() === '' || splitOwnClause(after))
+    if (splitOwnClause(piece)) {
+      if (bothOwn) return segs.join(' . ')
+      apart.push(piece)
+      return `${before} ${after}`
+    }
+    return bothOwn ? `${before}, ${piece} . ${after}` : `${before}, ${piece}, ${after}`
+  })
+  return apart.length > 0 ? `${joined} . ${apart.join(' . ')}` : joined
+}
 function splitTrapPending(other) {
-  for (const clause of other.replace(SPLIT_BUT_EXCEPT, 'except').split(SPLIT_CLAUSE_CUT)) {
+  for (const clause of splitInsertsJoined(other.replace(SPLIT_BUT_EXCEPT, 'except').replace(/(?<=(?<![\p{L}\p{N}])(?:nothing|nobody|none|no\s+one))['\u2019]s(?=\s)/giu, ' is')).split(SPLIT_CLAUSE_CUT)) {
     if (clause === undefined || SPLIT_TRAP_PERFECT.test(clause)) continue
     const core = SPLIT_NEG_CORE.exec(clause)
     if (core === null) continue
     const head = clause.slice(core.index).trimStart()
-    if (SPLIT_PARTIAL_START.test(head)) return true
+    if (SPLIT_PARTIAL_START.test(head) || SPLIT_PARTIAL_BEFORE.test(clause.slice(0, core.index))) return true
     const rest = `${clause.slice(0, core.index)} ${core.slice(1).map((g) => g ?? '').join(' ')} ${clause.slice(core.index + core[0].length)}`.replace(/\s+/gu, ' ').trim()
-    if (SPLIT_TRAP.test(rest.replace(SPLIT_TIME_ALT, ' '))) return true
+    const anyTime = /(?<![\p{L}\p{N}])(?:(?:at|on|in)\s+any\s+(?:other\s+)?(?:time|hour|moment|point|day|stage)|any\s*time|any\s+(?:other\s+)?day|at\s+all(?:\s+times)?|ever|whenever)(?![\p{L}\p{N}])/iu.test(rest)
+    if (SPLIT_TRAP.test((anyTime ? rest.replace(SPLIT_ANYTIME_INCL, ' ') : rest).replace(SPLIT_TIME_ALT, ' '))) return true
   }
   return false
 }
