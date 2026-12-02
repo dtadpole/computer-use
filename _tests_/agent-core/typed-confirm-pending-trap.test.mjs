@@ -49,6 +49,36 @@ const A = [
   ['a4', 'Not all files are removed.'], ['a5', 'Two of the drafts are not deleted.'], ['a6', 'Nothing on this page is removed for now.'],
   ['a7', 'Nothing is removed during the trial.'], ['a8', "The drafts won't be erased for now."], ['a9', 'Nothing is removed while you edit.'],
   ['a10', 'Nothing is deleted currently.'], ['a11', 'Nothing is removed today.'], ['a12', 'Nothing is currently deleted.'],
+  // #1793 fold (D-119): a limit or condition by sense - 'pending' / 'awaiting' / 'subject to' / 'prior to' + a noun phrase, any position
+  ['l1', 'Nothing is deleted pending your confirmation.'], ['l2', 'Pending your confirmation, nothing is removed.'],
+  ['l3', 'Nothing, pending your approval, is erased.'], ['l4', 'Nothing is removed subject to your approval.'],
+  ['l5', 'No files are deleted awaiting your review.'], ['l6', 'Nothing is removed prior to your confirmation.'],
+  ['l7', 'Nothing is deleted for the next 30 days.'], ['l8', 'Nothing is erased in the event that you cancel.'],
+  ['l9', 'Absent your confirmation, nothing is removed.'], ['l10', 'Nothing is deleted depending on your choice.'],
+  ['l11', 'Nothing is removed throughout the trial.'], ['l12', 'Nothing is deleted upon request.'],
+  ['l13', 'Nothing is removed pending review.', 'F'], ['l14', 'Nothing is deleted on condition that you stay.'],
+  ['l15', 'Nothing is removed ahead of your confirmation.'], ['l16', 'Nothing is erased contingent on your approval.'],
+  // cu-developer-one's NOT OK (D-137 (28)): pending time by sense, also between the verb group and the removal verb
+  ['l17', 'Nothing is at present deleted.'], ['l18', 'Nothing is deleted at the present time.'],
+  ['l19', 'Nothing is removed as of now.'], ['l20', 'Nothing is at this point removed.'],
+  ['l21', 'Nothing is for now deleted.'], ['l22', 'Nothing is removed up to the end of the trial.'],
+  ['l23', 'Nothing is at the moment erased.'], ['l24', 'Your files are still not deleted.'],
+  // cu-researcher's TABLE OK conditions (13:36Z, 13:41Z): 'till' / 'til' / 'up to' + noun phrase or clause, 'presently' in any slot
+  ['l25', 'Nothing is removed till the end of the week.'], ['l26', 'No files are erased up to the moment you press Continue.'],
+  ['l27', 'The drafts are presently not deleted.'], ['l28', 'Nothing is deleted til Friday.'],
+  // cu-verifier's NOT OK (D-137 (28)): medial 'yet', a pronoun subject with a negated do / modal, 'neither' + noun, a bare exceptive 'but'
+  ['l29', 'Nothing is yet removed.'], ['l30', "We don't delete anything yet."],
+  ['l31', 'Neither copy is destroyed for now.'], ['l32', 'Nothing is removed but the drafts.'],
+  ['l33', "They won't remove any files for now."], ['l34', 'Neither page is erased yet.'],
+  ['l35', 'Nothing is deleted but its old drafts.'],
+  // cu-researcher's TABLE OK conditions 13:49Z: an alternation frees only when every member is free alone; a trap before an
+  // alternation asks; any negated finite auxiliary (progressive, contracted); an intensifier inside a pending-time phrase
+  ['l37', 'Nothing is removed pending review, today or later.'],
+  ['l38', 'No pages are erased until you confirm, now or later.'],
+  ['l39', "You aren't wiping the drafts yet."],
+  ['l40', 'Nothing is removed as of right this minute.'],
+  ['l41', "We're not deleting any pages for now."],
+  ['l42', 'Nothing is at this very moment erased.'],
 ]
 const C = [
   ['c1', 'The workspace is not deleted for the moment.'], ['c2', 'Nothing is removed for now, but the workspace is deleted.'],
@@ -63,15 +93,27 @@ const FREE_Z = [
   ['f11', 'Nothing is removed now.'], ['f12', 'Pages are removed later from Settings.'], ['f13', 'Old drafts are removed automatically.'],
   ['f14', 'Nothing is removed, even if you leave.'], ['f15', 'Nothing is removed as before.'], ['f16', 'Nothing is removed whether or not you continue.'],
   ['f17', 'Nothing is permanently deleted.'], ['g3', 'Nothing is copied until you confirm.'], ['g4', 'Nothing has been erased for now.'],
+  ['g5', 'Nothing is removed. Sharing is pending your review.'], ['g6', 'Nothing has been deleted pending your review.'],
+  ['g7', 'No pending files are deleted.'], ['g8', 'Nothing is removed, the pending drafts included.'], ['g9', 'Now, no files are erased.'],
+  ['g10', 'Pending drafts are not deleted.'], ['g18', 'We are not deleting anything.'],
+  // cu-verifier's PR-made over-ask (D-137 (28)): a time word in an 'X or later' alternation is the no-trap 'at any time' shape
+  ['g11', 'Nothing is removed, today or later.'], ['g12', 'Nothing is removed, today or tomorrow.'],
+  ['g13', 'Nothing is removed, today or on any other day.'], ['g14', 'Nothing is removed, currently or later.'],
+  ['g15', 'Nothing is removed, not today and not later.'], ['g16', 'Nothing is removed, today or at any later time.'],
+  ['g17', 'Nothing is deleted today or later.'],
 ]
 const FREE_BOTH = [
   ['n1', 'Nothing is shared for now.'], ['n2', 'Nothing changes until you confirm.'], ['n3', 'Nothing is sent yet.'], ['n4', 'Some pages are not shown.'],
+  ['n5', 'Nothing is shared pending your confirmation.'], ['n6', 'Nothing changes subject to your approval.'],
   ['p1', 'Deleting the folder documents is done later from Settings.', 'F'], ['p2', 'Deleting the folder files is done later from Settings.', 'F'],
   ['p3', 'Deleting the folder backups is done later from Settings.', 'F'], ['p4', 'Deleting the folder versions is done later from Settings.', 'F'],
 ]
 
 test('CU-1002 A rows: a negated removal held by a trap of its own clause asks in both shapes, both routes', () => {
   for (const [id, s, c = 'W'] of A) { ask(`${id}Z`, s, c, Z); ask(`${id}E`, s, c, E) }
+})
+test('CU-1002 r1b condition 1: an alternation with a this-step member keeps the ask in Z', () => {
+  ask('l36Z', 'No files are erased at this step or tomorrow.', 'W', Z)
 })
 test('CU-1002 controls: rows main already asks keep asking in both shapes', () => {
   for (const [id, s, c = 'W'] of C) { ask(`${id}Z`, s, c, Z); ask(`${id}E`, s, c, E) }
