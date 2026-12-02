@@ -15,7 +15,7 @@ grounded_in:
 
 Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.29.0 follows 5.28.0 (#1781).
 
-- **State:** a fresh holder since 11:07Z 2 Dec; since 5.28.0 #1636 (CU-923 + CU-921), #1637 (CU-866), #1707 (CU-941 + CU-948) and #1656 (CU-929) CLOSED live, mutants killed 11/11, 12/12 (two windows), 9/9 and 5/5.
+- **State:** new holder since 11:07Z 2 Dec; since 5.28.0 #1636, #1637, #1707 and #1656 CLOSED live, mutants killed 11/11, 12/12 (two windows), 9/9 and 5/5.
 - **Done since 5.28.0:** repros CU-978 61/61, CU-984 and CU-1002 confirmed; #1787 (CU-984) NOT OK at ba30b1fc0 (PR-made negated-subject over-asks, ruling asked); #1775's second-part read came off unrun (D-137 (25), its D-122 (2) cut); verdict 0.9.376.
 - **Where:** a git-ignored tools folder (kit logs too) in the session worktree; none in `/tmp`.
 - **Inbox:** only the guarded wrapper (the reflection HEAD's roster must name this session).
