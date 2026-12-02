@@ -2737,62 +2737,113 @@ function trashClauseAsks(text, label = '') {
 // clause it carries inside - its own relative words too (', not even the one that runs at night,'); g2, g3, g7 and the coordinator
 // still read it whole. Table call: a hedge parenthetical (as far as + clause, I / we think, probably / likely / hopefully, and each
 // Romance arm's twins of those: hedge) is a limit - g7, main's answer. g2 also takes the exceptives an opener or aside can open a
-// parenthetical with (beyond, not counting, leaving aside; es dejando aparte, it al di là di, pt deixando de lado). (R3) an en
-// exceptive that is also a noun (bar / save) is exceptive only as a preposition after the head noun before its object: inside the
-// noun phrase before the head noun - right after the negative determiner, or before a lowercase singular common word - it is a
-// premodifier ('No menu bar utility', 'No bar code reader'), which g2 does not read; 'No utility bar this one' still asks.
+// parenthetical with (beyond, not counting, leaving aside; es dejando aparte, it al di là di, pt deixando de lado).
+// CU-978 second part (table r1d, D-137 (30), and the addenda's classes by sense, per arm): (R3') an exceptive word that also has
+// another use (excDual) is exceptive only as a preposition with its object right after it, in every position of the subject and the
+// removal's clause - en bar / save before a determiner, pronoun, numeral, 'for', a capitalized name or a bare plural (safe side: 'No
+// menu bar apps' keeps asking), never the noun ('No helper from the status bar', 'in the save panel', 'in the bar,'); es menos is no
+// exceptive after con / de / en / por / sin / a, before de / que or a bare singular noun ('con menos memoria'), salvo none in es /
+// pt 'a salvo' or it 'in salvo'. (R1 call) the en verb of saying stops the twin only with a clause complement (negHeadSaysClause):
+// 'who says that ...' keeps main's answer, 'who reports to you / daily / to the team' is an ordinary predicate. (L1) the comma
+// parenthetical opens with any word; (L2) any preposition, simple or compound, may lead a relative word (relLead: 'via which', 'a
+// través del cual', 'tramite il quale', 'através do qual'); (L3) an adverb may stand inside the removal's group ('will just
+// delete', 'va a simplemente eliminar') - never a negator or a scope word right before it (preGroup: never, nunca, mai, não ...).
+// The guards are classes by sense in each arm: (G1) hedge - a limit anywhere in the parenthetical or in a part no relative word
+// opens (in all likelihood, for all I know, al parecer, a quanto pare, pelo visto ...); (G2) exceptive (putting aside, not
+// including, omitting, minus, unlike; excluyendo, sin contar; escludendo, tralasciando; excluindo, ignorando ...); (G3) a condition
+// or time limit (assuming, in the event that, for now; suponiendo, por ahora; a patto che, per ora; contanto que, por enquanto ...);
+// (G4) a removal verb in the modifier (throws away, shreds, gets rid of; tira, desecha; butta, scarta; joga fora, descarta ...).
 const NEG_HEAD_EN_REMOVAL = String.raw`(?:delete|erase|remove|destroy|empty|purge|wipe|take\s+out)(?!\p{L})`
 const NEG_HEAD_EN_ARTICLE = 'the|a|an|this|these|those|its|their|your|our|my|his|her|any|every|all|some|each'
 const NEG_HEAD_EN_RELATIVE = 'that|which|who|whom|whose|where'
-const NEG_HEAD_EN_PREP = 'on|in|at|from|of|with|for|by|to|into|onto|upon|about|inside|within|under|over|across|near|behind|beyond|through|via|among|between|around|against|toward|towards|beside'
+const NEG_HEAD_EN_PREP = 'on|in|at|from|of|with|for|by|to|into|onto|upon|about|inside|within|under|over|across|near|behind|beyond|through|throughout|via|among|amid|amidst|between|around|against|toward|towards|beside|alongside|along|above|below|beneath|underneath|despite|per'
+// r1d L2: the compound prepositions that may lead a relative word too ('out of which', 'with the help of which')
+const NEG_HEAD_EN_PREP_MULTI = String.raw`out\s+of|because\s+of|by\s+(?:means|way|virtue)\s+of|in\s+(?:front|place|terms|spite|charge)\s+of|on\s+(?:top|behalf)\s+of|as\s+part\s+of|with\s+(?:the\s+)?help\s+of|next\s+to|close\s+to|thanks\s+to|due\s+to|up\s+to`
+// r1d L3: an adverb inside the en group, never a negator, a limit or a scope word ('will just delete'; not 'will only / always')
+const NEG_HEAD_EN_GROUP_ADVERB = String.raw`(?!(?:never|not|hardly|barely|scarcely|rarely|seldom|only|merely|solely|always|necessarily|completely|entirely|fully|totally|wholly|partly|partially|altogether)(?!\p{L}))(?:ever|also|then|now|soon|still|just|even|already|again|indeed|somehow|perhaps|maybe|\p{L}+ly)`
+// r1d R3': what opens en bar / save's object (excDual); a capital and a bare plural (no is / was / has / does) are read case-sensitively
+const NEG_HEAD_EN_EXC_OBJECT = 'this|that|these|those|the|a|an|my|your|our|their|his|her|its|each|any|some|all|every|one|none|mine|yours|ours|theirs|hers|them|him|me|us|you|it|another|other|either|neither|both|two|three|four|five|six|seven|eight|nine|ten|for|(?:any|some|every|no)(?:one|body|thing)'
 const NEG_HEAD_ES_ARTICLE = 'el|la|los|las|lo|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|su|sus|mi|mis|tu|tus'
 const NEG_HEAD_ES_RELATIVE = 'que|quien|quienes|cual|cuales|cuyo|cuya|cuyos|cuyas|donde'
+// r1d L2: es simple and compound prepositions before a relative word ('mediante el cual', 'a través del cual')
+const NEG_HEAD_ES_PREP_REL = String.raw`(?:${ES_PREP.slice(3, -1)}|mediante|durante|vía|(?:junto|gracias|frente|respecto|en\s+torno)\s+(?:a|al)|junto\s+con|(?:dentro|fuera|a\s+través|debajo|encima|cerca|acerca|alrededor|detrás|delante|por\s+medio|a\s+partir|en\s+medio|además|antes|después|lejos)\s+del?)`
+// r1d R3': what keeps es menos a comparative or quantifier: de / que, or a bare singular word that opens no exceptive's object
+const NEG_HEAD_ES_MENOS_OBJECT = 'el|la|lo|un|una|uno|este|esta|esto|ese|esa|eso|aquel|aquella|aquello|su|mi|tu|nuestro|nuestra|vuestro|vuestra|cada|cualquier|cualquiera|otro|otra|algún|alguno|alguna|todo|toda|yo|tú|él|ella|ello|usted|mí|ti|quien|cual|cuyo|cuya|cuando|si|donde|como|cuatro|cinco|siete|ocho|nueve|diez|once|doce|veinte|cien|mil|en|a|al|para|por|con|sin|desde|hasta|sobre|entre|tras|hacia|según|ante|bajo|contra|durante|mediante|hoy|ayer|mañana|ahora|aquí|ahí|allí|allá|acá|así|siempre|antes|después|luego|entonces'
 const NEG_HEAD_IT_ARTICLE = 'il|lo|la|i|gli|le|un|uno|una|questo|questa|questi|queste|quel|quello|quella'
 const NEG_HEAD_IT_RELATIVE = 'che|cui|quale|quali|dove'
 const NEG_HEAD_IT_PREP = 'di|del|dello|della|dei|degli|delle|da|dal|dallo|dalla|dai|dagli|dalle|in|nel|nello|nella|nei|negli|nelle|su|sul|sullo|sulla|sui|sugli|sulle|con|per|tra|fra|a|al|allo|alla|ai|agli|alle|presso|sotto|sopra|dentro'
+// r1d L2: it simple and compound prepositions before a relative word ('tramite il quale', 'attraverso cui', 'grazie al quale')
+const NEG_HEAD_IT_PREP_REL = String.raw`(?:${NEG_HEAD_IT_PREP}|attraverso|mediante|tramite|verso|contro|durante|oltre|dietro|entro|lungo|(?:riguardo|grazie|accanto|insieme|vicino|intorno|in\s+base)\s+a(?:l|llo|lla|i|gli|le)?|insieme\s+con|(?:per\s+mezzo|all['’]interno|al\s+di\s+(?:sopra|sotto))\s+d(?:i|el|ello|ella|ei|egli|elle))`
 const NEG_HEAD_PT_ARTICLE = 'o|a|os|as|um|uma|este|esta|estes|estas|esse|essa|esses|essas|seu|sua|seus|suas'
 const NEG_HEAD_PT_RELATIVE = 'que|quem|qual|quais|cujo|cuja|cujos|cujas|onde'
-// One arm per language: det / pronoun the heads; group the removal's verb group; opener the first words of a post-modifier and
-// aside those of a comma parenthetical; relLead a relative word opening it (after a preposition and an article at most); npOnly a
-// relative clause holding only a noun phrase; dangling a last word that leaves the modifier open (and no noun of es / it / pt),
-// unless it is an objPronoun right after a prep (r1c R1); stop (en) no premodifier or noun; coord / exc / cond / removal / say the
-// guards, hedge (r1c) a hedge opening the comma parenthetical, excNoun / excObject (r1c R3, en) an exceptive that is also a noun and
-// the words opening an exceptive's object; finite another verb group in the rest.
-const negHeadArm = ({ article, relative, ...arm }) => ({
+// r1d L2: pt simple and compound prepositions before a relative word ('mediante o qual', 'através do qual')
+const NEG_HEAD_PT_PREP_REL = String.raw`(?:${PT_PREP.slice(3, -1)}|mediante|durante|perante|sob|via|(?:junto|graças)\s+(?:a|à|ao|aos|às)|junto\s+com|(?:através|dentro|fora|perto|longe|acerca|atrás|diante|depois|antes|além|por\s+meio|a\s+partir|em\s+torno|ao\s+lado|em\s+cima|embaixo|debaixo|no\s+meio)\s+d[eoa]s?)`
+// r1d L3: an adverb inside a Romance periphrastic or modal group ('va a simplemente eliminar', 'sta per semplicemente svuotare',
+// 'vai simplesmente apagar'), never a negator, a limit or a scope word
+const NEG_HEAD_ROMANCE_ADVERB = String.raw`(?!(?:solamente|únicamente|exclusivamente|completamente|totalmente|enteramente|necesariamente|necessariamente|parcialmente|parzialmente|soltanto|somente|apenas|appena)(?!\p{L}))(?:\p{L}+mente|ya|también|todavía|aún|pronto|luego|entonces|incluso|già|anche|ancora|pure|presto|poi|subito|davvero|proprio|já|também|ainda|logo|depois|então|mesmo)`
+// One arm per language: det / pronoun the heads; group the removal's verb group; opener the first words of a post-modifier (the
+// comma parenthetical opens with any word, r1d L1); relLead a relative word opening it (after a preposition and an article at most);
+// npOnly a relative clause holding only a noun phrase; dangling a last word that leaves the modifier open (and no noun of es / it /
+// pt), unless it is an objPronoun right after a prep (r1c R1); stop (en) no premodifier or noun; preGroup (r1d L3) a last word before
+// the group that keeps main's answer; coord / exc / cond / removal / say the guards, hedge (r1c, r1d G1) a hedge, excDual (r1d R3')
+// the exceptive words that also have another use - word, and the text before (prev) or after it (next) that reads that use;
+// sayClause / sayFree / sayNp (r1d R1 call, en) what makes a verb of saying's complement a clause; finite another verb group in the rest.
+const negHeadGlobal = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`)
+const negHeadArm = ({ article, relative, exc, say, ...arm }) => ({
   ...arm,
   relative: new RegExp(String.raw`^(?:${relative})$`, 'iu'),
   npOnly: new RegExp(String.raw`^\s*(?:(?:${article})\s+\S+|l['’]\S+)(?:\s+\S+)?\s*$`, 'iu'),
+  // r1d: g2 and the verb of saying are read match by match (negHeadExceptive, negHeadSaysClause)
+  exc: exc.map(negHeadGlobal),
+  say: say === null ? null : negHeadGlobal(say),
 })
 // es / it / pt: TRASH_ACTIVE_FUTURE's removals, and the emptying verb's own future, periphrastic, imminent and modal forms (vaciará,
 // va a vaciar, podrá vaciar; svuoterà, sta per svuotare, potrà svuotare; esvaziará, vai esvaziar, poderá esvaziar) - so a head
-// before the emptying verb takes its plain twin's reading too ('Ningún servicio que ... vaciará la papelera.').
-const NEG_HEAD_ROMANCE_GROUP = new RegExp(String.raw`${TRASH_ACTIVE_FUTURE.source}|(?<!\p{L})(?:vaciar(?:á|án)|(?:va|van)\s+a\s+vaciar(?:la|las)?|(?:podrá|podrán)\s+vaciar(?:la|las)?|svuoter(?:à|anno)|(?:sta|stanno)\s+per\s+svuotar(?:e|lo|la|li|le)|(?:potrà|potranno)\s+svuotar(?:e|lo|la|li|le)|esvaziar(?:á|ão)|(?<!(?<!\p{L})em\s+)(?:vai|vão|irá|irão|poderá|poderão)\s+esvazi(?:ar|á-l[oa]s?))(?!\p{L})`, 'iu')
+// before the emptying verb takes its plain twin's reading too ('Ningún servicio que ... vaciará la papelera.'). r1d L3: and those
+// periphrastic and modal groups with adverbs inside (NEG_HEAD_ROMANCE_ADVERB), which the twin keeps for main to read.
+const NEG_HEAD_ROMANCE_GROUP = new RegExp(String.raw`${TRASH_ACTIVE_FUTURE.source}|(?<!\p{L})(?:vaciar(?:á|án)|(?:va|van)\s+a\s+vaciar(?:la|las)?|(?:podrá|podrán)\s+vaciar(?:la|las)?|svuoter(?:à|anno)|(?:sta|stanno)\s+per\s+svuotar(?:e|lo|la|li|le)|(?:potrà|potranno)\s+svuotar(?:e|lo|la|li|le)|esvaziar(?:á|ão)|(?<!(?<!\p{L})em\s+)(?:vai|vão|irá|irão|poderá|poderão)\s+esvazi(?:ar|á-l[oa]s?)`
+  + String.raw`|(?:va|van|vas|vamos)\s+a\s+(?:${NEG_HEAD_ROMANCE_ADVERB}\s+)+(?:eliminar|borrar|suprimir|quitar|destruir|vaciar)(?:se|l[oa]s?)?|(?:podrá|podrán)\s+(?:${NEG_HEAD_ROMANCE_ADVERB}\s+)+vaciar(?:la|las)?`
+  + String.raw`|(?:sta|stanno)\s+per\s+(?:${NEG_HEAD_ROMANCE_ADVERB}\s+)+svuotar(?:e|lo|la|li|le)|(?:potrà|potranno)\s+(?:${NEG_HEAD_ROMANCE_ADVERB}\s+)+svuotar(?:e|lo|la|li|le)`
+  + String.raw`|(?<!(?<!\p{L})em\s+)(?:vai|vão|irá|irão)\s+(?:${NEG_HEAD_ROMANCE_ADVERB}\s+)+(?:excluir|deletar|apagar|remover|eliminar|destruir|esvaziar)|(?:poderá|poderão)\s+(?:${NEG_HEAD_ROMANCE_ADVERB}\s+)+esvaziar)(?!\p{L})`, 'iu')
 const NEG_HEAD_TWIN_ARMS = [
   negHeadArm({ // en
     det: /^(?:no(?!\s+(?:one|longer|more|matter|later|sooner|doubt|wonder|question|less|fewer|way)(?!\p{L}))|not\s+one|not\s+a\s+single|none\s+of(?:\s+(?:the|these|those|your|my|our|its|their|his|her))?)\s+/iu,
     pronoun: /^(?:nobody|no[\s-]one|nothing|none(?!\s+of(?!\p{L})))(?=\s|,)/iu,
     nounLast: true,
-    group: new RegExp(String.raw`(?<!\p{L})(?:will|would|shall|can|could|may|might|must|(?:is|are)\s+(?:going|about|set)\s+to)(?:\s+(?:ever|also|then|now|soon|still|\p{L}+ly))*\s+${NEG_HEAD_EN_REMOVAL}`, 'iu'),
-    opener: new RegExp(String.raw`^(?:${NEG_HEAD_EN_RELATIVE}|i|you|we|they|he|she|on|in|at|from|of|with|for|by|inside|within|under|over|across|near|behind|beyond|through|via|among|between|around|\p{L}+ing|\p{L}+ed|built|made|run|kept|left|set|found|shown|given|taken|written|known|seen|bought|sold|sent|held|put)(?!\p{L})`, 'iu'),
-    aside: /^(?:not\s+even|not|even|including|let\s+alone)(?!\p{L})/iu,
-    relLead: new RegExp(String.raw`^(?:(?:on|in|at|from|of|with|for|by|to|through|about)\s+)?(?:${NEG_HEAD_EN_RELATIVE})(?!\p{L})`, 'iu'),
+    group: new RegExp(String.raw`(?<!\p{L})(?:will|would|shall|can|could|may|might|must|(?:is|are)\s+(?:going|about|set)\s+to)(?:\s+${NEG_HEAD_EN_GROUP_ADVERB})*\s+${NEG_HEAD_EN_REMOVAL}`, 'iu'),
+    opener: new RegExp(String.raw`^(?:${NEG_HEAD_EN_RELATIVE}|i|you|we|they|he|she|${NEG_HEAD_EN_PREP_MULTI}|${NEG_HEAD_EN_PREP}|\p{L}+ing|\p{L}+ed|built|made|run|kept|left|set|found|shown|given|taken|written|known|seen|bought|sold|sent|held|put)(?!\p{L})`, 'iu'),
+    // r1d L2: any preposition, simple or compound ('via which', 'within which', 'out of which')
+    relLead: new RegExp(String.raw`^(?:(?:${NEG_HEAD_EN_PREP_MULTI}|${NEG_HEAD_EN_PREP})\s+)?(?:${NEG_HEAD_EN_RELATIVE})(?!\p{L})`, 'iu'),
     article: NEG_HEAD_EN_ARTICLE,
     relative: NEG_HEAD_EN_RELATIVE,
     dangling: new RegExp(String.raw`^(?:${NEG_HEAD_EN_RELATIVE}|${NEG_HEAD_EN_ARTICLE}|i|you|we|they|he|she|it)$`, 'iu'),
     prep: new RegExp(String.raw`^(?:${NEG_HEAD_EN_PREP})$`, 'iu'),
     objPronoun: /^(?:you|it|her)$/iu,
-    // r1c hedge call: CU-933's closed hearsay / source and hedging-adverb classes (as far as, I / we think, probably, likely ...)
-    hedge: new RegExp(String.raw`^(?:${EN_LEAD_SOURCE.source}|${EN_LEAD_HEDGE.source})`, 'iu'),
+    preGroup: /^(?:never|not|no|hardly|barely|scarcely|rarely|seldom|only|always|necessarily)$/iu,
+    // r1c hedge call, r1d G1: CU-933's hearsay / source and hedging-adverb classes, and the hedges by sense they lack (in all
+    // likelihood / probability, most likely, for all I know, as far as I can tell, chances are, in my view, as a rule ...)
+    hedge: new RegExp(String.raw`${EN_LEAD_SOURCE.source}|${EN_LEAD_HEDGE.source}|(?<!\p{L})(?:in\s+all\s+(?:likelihood|probability)|(?:most|very|quite|more\s+than)\s+likely|for\s+all\s+(?:i|we|you|anyone)\s+know|(?:i|we)\s+(?:can|could)\s+tell|if\s+i\s+(?:recall|remember)|(?:i|we)\s+(?:reckon|gather|imagine|assume|bet|suspect|feel|would\s+(?:say|think|guess))|i['’]m\s+(?:told|sure|fairly\s+sure|pretty\s+sure)|we['’]re\s+told|chances\s+are|odds\s+are|it\s+looks\s+like|evidently|doubtless|no\s+doubt|surely|ideally|theoretically|in\s+(?:my|our)\s+(?:view|opinion|experience)|as\s+a\s+rule|in\s+general|in\s+most\s+cases|by\s+and\s+large|for\s+the\s+most\s+part|more\s+or\s+less|so\s+to\s+speak|ordinarily|one\s+would\s+think)(?!\p{L})`, 'iu'),
     stop: new RegExp(String.raw`^(?:${NEG_HEAD_EN_ARTICLE}|it|not|never|no|and|or|nor|but|will|would|shall|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did|be|been|being)$`, 'iu'),
     coord: /(?<!\p{L})(?:and|or|nor|but|yet)(?!\p{L})/iu,
-    // r1c: and the exceptives an opener or aside can open a parenthetical with (beyond, not counting, leaving aside ...)
-    exc: [new RegExp(String.raw`${EN_EXCEPTIVE.source}|(?<!\p{L})(?:but|bar|barring|excluding|save|with\s+the\s+exception\s+of|beyond|outside\s+of|not\s+counting|leaving\s+(?:aside|out)|setting\s+aside|discounting)(?!\p{L})`, 'iu')],
-    // r1c R3: the exceptives that are also nouns / premodifiers, and the words that open an exceptive's object
-    excNoun: /^(?:bar|save)$/iu,
-    excObject: /^(?:this|that|these|those|the|a|an|my|your|our|their|his|her|its|each|any|some|all|every|one|none|mine|yours|ours|theirs|hers|them|him|me|us|another|other|either|neither|both|two|three|four|five|six|seven|eight|nine|ten|for|(?:any|some|every|no)(?:one|body|thing))$/iu,
-    cond: /(?<!\p{L})(?:unless|if|as\s+long\s+as|so\s+long\s+as|until|till|only|just|merely|solely|when|whenever|once|before|after|while|without|provided|providing|in\s+case|whether)(?!\p{L})/iu,
-    removal: [PREVENTION_EN_DELETION, TRASH_DELETE_VERB, /(?<!\p{L})(?:trash(?:es|ed|ing)|discard\p{L}*|clear(?:s|ed|ing)?)(?!\p{L})/iu],
+    // r1c: and the exceptives an opener or aside can open a parenthetical with (beyond, not counting, leaving aside ...); r1d G2:
+    // the exceptives by sense - verbs of setting aside or leaving out, not including, omitting / ignoring / sparing, minus, and the
+    // contrastives that leave their object doing it (unlike, rather than, instead of, as opposed to, whereas)
+    exc: [new RegExp(String.raw`${EN_EXCEPTIVE.source}|(?<!\p{L})(?:but|bar|barring|save|with\s+the\s+(?:exception|exclusion)\s+of|exclusive\s+of|beyond|outside\s+of|not\s+(?:counting|including|included)|(?:put|puts|putting|set|sets|setting|lay|lays|laying|leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?(?:aside|apart|to\s+one\s+side)|(?:leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?out|exclud(?:ing|ed)|except(?:ing|ed)|exempt(?:ing|ed)|omit(?:ting|ted)|ignoring|disregarding|discounting|skipping|sparing|minus|unlike|rather\s+than|instead\s+of|as\s+opposed\s+to|in\s+contrast\s+(?:to|with)|whereas|aside)(?!\p{L})`, 'iu')],
+    // r1d R3': bar / save are the noun ('menu bar', 'save panel', 'in the bar,') unless an exceptive's object follows right after
+    excDual: [{ word: /^(?:bar|save)$/iu, prev: null, next: new RegExp(String.raw`^(?!\s+(?:(?:${NEG_HEAD_EN_EXC_OBJECT})(?!\p{L})|\p{Lu}|\p{N}|(?!(?:is|was|has|does)(?!\p{L}))\p{L}+s(?!\p{L})))`, 'u') }],
+    // r1d G3: a condition or time limit by sense (assuming, supposing, given that, in the event, on condition, subject to, as soon
+    // as, though; for now, at the moment, currently, as of, today, by default, no longer ...)
+    cond: /(?<!\p{L})(?:unless|if|as\s+long\s+as|so\s+long\s+as|until|till|only|just|merely|solely|when|whenever|once|before|after|while|whilst|without|provided|providing|in\s+case|whether|assuming|supposing|suppose|presuming|given\s+that|granted\s+that|in\s+the\s+event|on\s+(?:the\s+)?condition|conditional(?:ly)?\s+(?:on|upon)|contingent\s+(?:on|upon)|subject\s+to|depending\s+on|dependent\s+on|as\s+soon\s+as|the\s+moment|every\s+time|each\s+time|any\s*time|so\s+far\s+as|insofar\s+as|in\s+so\s+far\s+as|to\s+the\s+extent|in\s+which\s+case|otherwise|lest|but\s+for|absent|short\s+of|though|although|albeit|for\s+now|for\s+the\s+(?:moment|time\s+being)|at\s+(?:the\s+moment|present|this\s+point)|as\s+of|currently|presently|right\s+now|today|tonight|tomorrow|so\s+far|this\s+time|by\s+default|temporarily|any\s*more|any\s+longer|no\s+longer|for\s+a\s+while|still)(?!\p{L})/iu,
+    // r1d G4: and the removal verbs by sense (throw / toss / clean ... away or out, shred, scrap, get rid of, dispose of, eliminate,
+    // uninstall, overwrite, flush, prune ...)
+    removal: [PREVENTION_EN_DELETION, TRASH_DELETE_VERB, /(?<!\p{L})(?:trash(?:es|ed|ing)|discard\p{L}*|clear(?:s|ed|ing)?)(?!\p{L})/iu,
+      /(?<!\p{L})(?:(?:throw(?:s|n|ing)?|threw|toss(?:es|ed|ing)?|chuck(?:s|ed|ing)?|dump(?:s|ed|ing)?|clean(?:s|ed|ing)?|cast(?:s|ing)?)\s+(?:\S+\s+){0,3}?(?:away|out)|shred\p{L}*|scrap(?:s|ped|ping)|junk(?:s|ed|ing)|(?:get|gets|getting|got|gotten)\s+rid\s+of|dispos(?:e|es|ed|ing)\s+of|eliminat\p{L}*|eradicat\p{L}*|obliterat\p{L}*|expung\p{L}*|nuk(?:e|es|ed|ing)|uninstall\p{L}*|overwrit\p{L}*|flush(?:es|ed|ing)?|prun(?:e|es|ed|ing)|cull(?:s|ed|ing)?|annihilat\p{L}*|incinerat\p{L}*|demolish\p{L}*|bin(?:ned|ning))(?!\p{L})/iu],
     say: /(?<!\p{L})(?:say|says|said|tell|tells|told|think|thinks|thought|know|knows|knew|believes?|believed|claims?|claimed|expects?|expected|assumes?|assumed|hopes?|hoped|agrees?|agreed|reports?|reported|asks?|asked|wonders?|wondered|promises?|promised|guarantees?|guaranteed|confirms?|confirmed|doubts?|doubted)(?!\p{L})/iu,
+    // r1d R1 call: a clause opener or a finite verb after the verb of saying; what may follow it with no clause (a preposition, an
+    // adverb); what opens a subject (an article, a subject pronoun)
+    sayClause: new RegExp(String.raw`(?<!\p{L})(?:that|whether|if|how|what|why|when|where|who|whom|which|whatever)(?!\p{L})|${EN_AUX_WORD.source}`, 'iu'),
+    sayFree: new RegExp(String.raw`^(?:${NEG_HEAD_EN_PREP}|\p{L}+ly|often|again|back|here|now|today|tonight|twice)$`, 'iu'),
+    sayNp: new RegExp(String.raw`^(?:${NEG_HEAD_EN_ARTICLE}|i|we|they|he|she|it|you|there|(?:i['’]m|we['’]re|you['’]re|they['’]re|it['’]s|he['’]s|she['’]s)|(?:any|some|every|no)(?:one|body|thing)|none)$`, 'iu'),
     finite: EN_AUX_WORD,
   }),
   negHeadArm({ // es
@@ -2801,23 +2852,35 @@ const NEG_HEAD_TWIN_ARMS = [
     nounLast: false,
     group: NEG_HEAD_ROMANCE_GROUP,
     opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_ES_RELATIVE}|${ES_PREP.slice(3, -1)})(?!\p{L})|\p{L}+(?:ad|id)[oa]s?(?!\p{L})|\p{L}+(?:ando|iendo|ándo\p{L}+|iéndo\p{L}+)(?!\p{L}))`, 'iu'),
-    aside: /^(?:ni\s+siquiera|incluso|incluid[oa]s?)(?!\p{L})/iu,
-    // r1c R1: an article before the relative word without a preposition too ('el cual', 'la cual', 'los cuales')
-    relLead: new RegExp(String.raw`^(?:${ES_PREP}\s+)?(?:(?:el|la|los|las|lo)\s+)?(?:${NEG_HEAD_ES_RELATIVE})(?!\p{L})`, 'iu'),
+    // r1c R1: an article before the relative word without a preposition too ('el cual', 'la cual', 'los cuales'); r1d L2: any
+    // preposition, simple or compound ('mediante el cual', 'a través del cual')
+    relLead: new RegExp(String.raw`^(?:${NEG_HEAD_ES_PREP_REL}\s+)?(?:(?:el|la|los|las|lo)\s+)?(?:${NEG_HEAD_ES_RELATIVE})(?!\p{L})`, 'iu'),
     article: NEG_HEAD_ES_ARTICLE,
     relative: NEG_HEAD_ES_RELATIVE,
     dangling: new RegExp(String.raw`^(?:${NEG_HEAD_ES_RELATIVE}|${NEG_HEAD_ES_ARTICLE}|yo|tú|él|ella|usted|ustedes|nosotros|nosotras|ellos|ellas|se|le|les|me|te|nos)$`, 'iu'),
     prep: new RegExp(String.raw`^${ES_PREP}$`, 'iu'),
     objPronoun: /^(?:él|ella|usted|ustedes|nosotros|nosotras|ellos|ellas)$/iu,
-    hedge: /^(?:que\s+(?:yo\s+|nosotros\s+)?sep(?:a|amos)|(?:por|según)\s+(?:lo\s+que\s+)?(?:yo\s+|nosotros\s+)?(?:sé|sabemos|creo|creemos|entiendo|entendemos)|(?:yo\s+)?(?:creo|creemos|pienso|pensamos|espero|esperamos)|probablemente|posiblemente|seguramente|quizás?|tal\s+vez|ojalá)(?!\p{L})/iu,
+    preGroup: /^(?:nunca|jamás|no|tampoco|ni|siempre|necesariamente|completamente|totalmente|solamente|únicamente|sólo|solo|apenas)$/iu,
+    // r1d G1: the hedges by sense, anywhere (al parecer, según parece, por lo visto, a lo mejor, con toda probabilidad, en teoría,
+    // por lo general, a mi juicio, dicen que ...)
+    hedge: /(?<!\p{L})(?:que\s+(?:yo\s+|nosotros\s+)?sep(?:a|amos)|(?:por|según)\s+(?:lo\s+que\s+)?(?:yo\s+|nosotros\s+)?(?:sé|sabemos|creo|creemos|entiendo|entendemos|parece|dicen|veo)|según|al\s+parecer|por\s+lo\s+visto|(?:yo\s+)?(?:creo|creemos|pienso|pensamos|espero|esperamos|supongo|suponemos|imagino|imaginamos|diría|sospecho)|(?:me|nos)\s+(?:parece|imagino|temo)|parece|probablemente|posiblemente|seguramente|presumiblemente|previsiblemente|supuestamente|presuntamente|aparentemente|quizás?|tal\s+vez|acaso|a\s+lo\s+mejor|ojalá|lo\s+más\s+probable|(?:con|en)\s+toda\s+probabilidad|en\s+teoría|en\s+principio|sobre\s+el\s+papel|normalmente|generalmente|habitualmente|por\s+lo\s+general|en\s+general|por\s+regla\s+general|en\s+(?:mi|nuestra)\s+opinión|a\s+(?:mi|nuestro)\s+(?:juicio|entender|parecer)|dicen|dice|se\s+dice|afirma|afirman|asegura|aseguran)(?!\p{L})/iu,
     stop: null,
     coord: /(?<!\p{L})(?:y|e|o|u|pero|sino|ni(?!\s+siquiera))(?!\p{L})/iu,
-    exc: [ROMANCE_NEG_HEADS[1].exc, /(?<!\p{L})(?:quitando|dejando\s+(?:aparte|de\s+lado)|más\s+allá\s+del?)(?!\p{L})/iu],
-    // r1c R3: none - the es / it / pt noun phrase opens with its head noun, so no premodifier stands before it
-    excNoun: null,
-    excObject: null,
-    cond: /(?<!\p{L})(?:a\s+menos\s+que|a\s+no\s+ser\s+que|salvo\s+que|siempre\s+que|si|mientras|hasta|cuando|una\s+vez\s+que|en\s+cuanto|sin|antes|después|tras)(?!\p{L})/iu,
-    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB],
+    // r1d G2: and the exceptives by sense (excluyendo, sin contar, no incluido, dejando fuera, poniendo aparte, omitiendo,
+    // ignorando, a diferencia de, en lugar de ...)
+    exc: [ROMANCE_NEG_HEADS[1].exc, /(?<!\p{L})(?:quitando|dejando\s+(?:aparte|fuera|de\s+lado|a\s+un\s+lado)|poniendo\s+(?:aparte|de\s+lado|a\s+un\s+lado)|más\s+allá\s+del?|excluyendo|excluid[oa]s?|sin\s+(?:contar|incluir)|no\s+(?:contando|incluyendo|incluid[oa]s?)|omitiendo|ignorando|descontando|salvando|aparte|a\s+diferencia\s+del?|en\s+(?:lugar|vez)\s+del?|al\s+margen\s+del?)(?!\p{L})/iu],
+    // r1d R3': menos is a comparative or quantifier after a preposition, before de / que or a bare singular noun ('con menos
+    // memoria'); salvo is no exceptive in 'a salvo'
+    excDual: [
+      { word: /^menos$/iu, prev: /(?<!\p{L})(?:con|de|en|por|sin|a)\s+$/iu, next: new RegExp(String.raw`^\s+(?:(?:de|del|que)(?!\p{L})|(?!(?:${NEG_HEAD_ES_MENOS_OBJECT})(?!\p{L}))\p{Ll}+(?<!s)(?!\p{L}))`, 'u') },
+      { word: /^salvo$/iu, prev: /(?<!\p{L})a\s+$/iu, next: null },
+    ],
+    // r1d G3: and the conditions and time limits by sense (suponiendo, dado que, con tal de que, en caso de, a condición de, cada vez
+    // que, aunque, por ahora, de momento, actualmente, todavía, ya no, por defecto ...)
+    cond: /(?<!\p{L})(?:a\s+menos\s+que|a\s+no\s+ser\s+que|salvo\s+que|salvo\s+si|excepto\s+(?:que|si)|siempre\s+que|si|mientras|hasta|cuando|una\s+vez\s+que|en\s+cuanto|sin|antes|después|tras|suponiendo|supuesto\s+que|dado\s+que|con\s+tal\s+(?:de\s+)?que|en\s+(?:el\s+)?caso\s+de|a\s+condición\s+de|con\s+la\s+condición\s+de|bajo\s+la\s+condición\s+de|cada\s+vez\s+que|tan\s+pronto\s+como|apenas|aunque|a\s+pesar\s+de\s+que|por\s+ahora|por\s+el\s+momento|de\s+momento|en\s+este\s+momento|actualmente|hoy|esta\s+noche|todavía|aún|ya\s+no|por\s+defecto|temporalmente|de\s+lo\s+contrario)(?!\p{L})/iu,
+    // r1d G4: and the removal verbs by sense the covered stems lack (tira, vacía, desecha, descarta, se deshace de, purga, limpia,
+    // destroza, tritura, desinstala ...)
+    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB, /(?<!\p{L})(?:tir(?:a|an|as|amos|ó|aron|aba|aban|ará|arán|ando)|vací(?:a|an|as|e|en)|vaciando|desech\p{L}*|descart\p{L}*|deshac\p{L}*|deshiz\p{L}*|deshag\p{L}*|purg\p{L}*|limpi\p{L}*|destroz\p{L}*|tritur\p{L}*|liquid\p{L}*|desinstal\p{L}*|sobrescrib\p{L}*)(?!\p{L})/iu],
     say: null,
     finite: ROMANCE_NEG_HEADS[1].finite,
   }),
@@ -2827,21 +2890,31 @@ const NEG_HEAD_TWIN_ARMS = [
     nounLast: false,
     group: NEG_HEAD_ROMANCE_GROUP,
     opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_IT_RELATIVE}|${NEG_HEAD_IT_PREP})(?!\p{L})|(?:dell|nell|dall|sull|all|d)['’]|\p{L}+(?:at|it|ut)[oaie](?!\p{L})|\p{L}+(?:ando|endo)(?!\p{L}))`, 'iu'),
-    aside: /^(?:neanche|nemmeno|neppure|persino|compres[oaie]|inclus[oaie])(?!\p{L})/iu,
-    relLead: new RegExp(String.raw`^(?:(?:${NEG_HEAD_IT_PREP})\s+)?(?:(?:il|la|lo|i|gli|le)\s+)?(?:${NEG_HEAD_IT_RELATIVE})(?!\p{L})`, 'iu'),
+    // r1d L2: any preposition, simple or compound ('tramite il quale', 'attraverso cui', 'grazie al quale')
+    relLead: new RegExp(String.raw`^(?:${NEG_HEAD_IT_PREP_REL}\s+)?(?:(?:il|la|lo|i|gli|le)\s+)?(?:${NEG_HEAD_IT_RELATIVE})(?!\p{L})`, 'iu'),
     article: NEG_HEAD_IT_ARTICLE,
     relative: NEG_HEAD_IT_RELATIVE,
     dangling: new RegExp(String.raw`^(?:${NEG_HEAD_IT_RELATIVE}|${NEG_HEAD_IT_ARTICLE}|io|tu|lui|lei|noi|voi|loro|si|ci|ne|mi|ti|vi)$`, 'iu'),
     prep: new RegExp(String.raw`^(?:${NEG_HEAD_IT_PREP})$`, 'iu'),
     objPronoun: /^(?:lui|lei|noi|voi|loro)$/iu,
-    hedge: /^(?:che\s+(?:io\s+|noi\s+)?sappi(?:a|amo)|(?:per|a)\s+quanto\s+(?:ne\s+)?(?:so|sappiamo|sembra|pare|credo|crediamo)|(?:io\s+)?(?:credo|crediamo|penso|pensiamo|spero|speriamo)|probabilmente|possibilmente|presumibilmente|forse|magari)(?!\p{L})/iu,
+    preGroup: /^(?:mai|non|neanche|nemmeno|neppure|più|affatto|sempre|necessariamente|completamente|totalmente|solo|soltanto|solamente|appena)$/iu,
+    // r1d G1: the hedges by sense, anywhere (a quanto pare, per quanto ne so, con ogni probabilità, verosimilmente, chissà, in
+    // teoria, di solito, secondo me, dicono ...)
+    hedge: /(?<!\p{L})(?:che\s+(?:io\s+|noi\s+)?sappi(?:a|amo)|(?:per|a)\s+quanto\s+(?:ne\s+)?(?:so|sappiamo|sembra|pare|credo|crediamo|risulta|mi\s+risulta|dicono)|(?:io\s+)?(?:credo|crediamo|penso|pensiamo|spero|speriamo|suppongo|supponiamo|immagino|immaginiamo|direi|sospetto)|(?:mi|ci)\s+(?:sembra|pare|risulta)|sembra|pare|probabilmente|possibilmente|presumibilmente|verosimilmente|suppostamente|apparentemente|forse|magari|chissà|con\s+ogni\s+probabilità|in\s+teoria|in\s+linea\s+di\s+(?:principio|massima)|in\s+principio|sulla\s+carta|di\s+solito|solitamente|normalmente|generalmente|in\s+genere|in\s+generale|di\s+norma|a\s+mio\s+(?:avviso|parere|giudizio)|secondo\s+(?:me|noi|loro|lui|lei|quanto|il|lo|la|i|gli|le)|dicono|dice|si\s+dice|afferma|affermano|assicura|assicurano|sostiene|sostengono)(?!\p{L})/iu,
     stop: null,
     coord: /(?<!\p{L})(?:e|ed|o|oppure|ma|però|né)(?!\p{L})/iu,
-    exc: [ROMANCE_NEG_HEADS[2].exc, /(?<!\p{L})(?:al\s+di\s+là\s+d|lasciando\s+(?:da\s+)?parte)/iu],
-    excNoun: null,
-    excObject: null,
-    cond: /(?<!\p{L})(?:a\s+meno\s+che|salvo\s+che|purché|se|finché|fino|quando|una\s+volta\s+che|appena|mentre|senza|prima|dopo)(?!\p{L})/iu,
-    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB],
+    // r1d G2: and the exceptives by sense (escludendo, escluso, senza contare, non compreso, mettendo da parte, tralasciando,
+    // omettendo, ignorando, a differenza di, invece di, anziché ...)
+    exc: [ROMANCE_NEG_HEADS[2].exc, /(?<!\p{L})(?:al\s+di\s+là\s+d|lasciando\s+(?:da\s+)?parte|a\s+differenza\s+d|invece\s+d)/iu,
+      /(?<!\p{L})(?:mettendo\s+da\s+parte|mess[oaie]\s+da\s+parte|escludendo|esclus[oaie]|senza\s+(?:contare|includere)|non\s+(?:contando|includendo|compres[oaie]|inclus[oaie])|tralasciando|omettendo|ignorando|anziché|piuttosto\s+che)(?!\p{L})/iu],
+    // r1d R3': salvo is no exceptive in 'in salvo'
+    excDual: [{ word: /^salvo$/iu, prev: /(?<!\p{L})in\s+$/iu, next: null }],
+    // r1d G3: and the conditions and time limits by sense (supponendo, ammesso che, dato che, a patto che, a condizione che, nel caso,
+    // qualora, ogni volta che, sebbene, per ora, al momento, attualmente, ancora, di default ...)
+    cond: /(?<!\p{L})(?:a\s+meno\s+che|salvo\s+che|purché|se|finché|fino|quando|una\s+volta\s+che|appena|mentre|senza|prima|dopo|supponendo|supposto\s+che|ammesso\s+che|ammettendo|dato\s+che|posto\s+che|a\s+patto\s+che|a\s+condizione\s+che|nel\s+caso|in\s+caso|qualora|sempre\s+che|ogni\s+volta\s+che|tranne\s+(?:che|se)|eccetto\s+(?:che|se)|sebbene|benché|anche\s+se|per\s+ora|per\s+il\s+momento|al\s+momento|per\s+adesso|attualmente|oggi|stasera|ancora|di\s+default|temporaneamente|finora|altrimenti)(?!\p{L})/iu,
+    // r1d G4: and the removal verbs by sense the covered stems lack (butta, getta, scarta, si sbarazza di, purga, ripulisce,
+    // distrugge, trita, azzera, disinstalla ...)
+    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB, /(?<!\p{L})(?:butt\p{L}*|gett(?:a|ano|i|ava|avano|ò|arono|erà|eranno|ando|are)|scart\p{L}*|sbarazz\p{L}*|purg\p{L}*|ripul\p{L}*|pulisc\p{L}*|pulir\p{L}*|distrugg\p{L}*|tritur\p{L}*|azzer\p{L}*|disinstall\p{L}*|sovrascriv\p{L}*|sovrascritt\p{L}*)(?!\p{L})/iu],
     say: null,
     finite: ROMANCE_NEG_HEADS[2].finite,
   }),
@@ -2851,51 +2924,93 @@ const NEG_HEAD_TWIN_ARMS = [
     nounLast: false,
     group: NEG_HEAD_ROMANCE_GROUP,
     opener: new RegExp(String.raw`^(?:(?:${NEG_HEAD_PT_RELATIVE}|${PT_PREP.slice(3, -1)})(?!\p{L})|\p{L}+(?:ad|id)[oa]s?(?!\p{L})|\p{L}+(?:ando|endo|indo)(?!\p{L}))`, 'iu'),
-    aside: /^(?:nem\s+mesmo|nem\s+sequer|inclusive|incluindo)(?!\p{L})/iu,
-    relLead: new RegExp(String.raw`^(?:${PT_PREP}\s+)?(?:(?:o|a|os|as)\s+)?(?:${NEG_HEAD_PT_RELATIVE})(?!\p{L})`, 'iu'),
+    // r1d L2: any preposition, simple or compound ('mediante o qual', 'através do qual')
+    relLead: new RegExp(String.raw`^(?:${NEG_HEAD_PT_PREP_REL}\s+)?(?:(?:o|a|os|as)\s+)?(?:${NEG_HEAD_PT_RELATIVE})(?!\p{L})`, 'iu'),
     article: NEG_HEAD_PT_ARTICLE,
     relative: NEG_HEAD_PT_RELATIVE,
     dangling: new RegExp(String.raw`^(?:${NEG_HEAD_PT_RELATIVE}|${NEG_HEAD_PT_ARTICLE}|eu|tu|você|vocês|ele|ela|nós|eles|elas|se|me|te|lhe|nos)$`, 'iu'),
     prep: new RegExp(String.raw`^${PT_PREP}$`, 'iu'),
     objPronoun: /^(?:você|vocês|ele|ela|nós|eles|elas)$/iu,
-    hedge: /^(?:que\s+(?:eu\s+|nós\s+)?saib(?:a|amos)|(?:pelo|ao)\s+que\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|parece|acho|achamos|creio)|(?:eu\s+)?(?:acho|achamos|creio|cremos|penso|pensamos|espero|esperamos)|provavelmente|possivelmente|talvez|quiçá|tomara|oxalá)(?!\p{L})/iu,
+    preGroup: /^(?:nunca|jamais|não|nao|tampouco|nem|sempre|necessariamente|completamente|totalmente|só|somente|apenas)$/iu,
+    // r1d G1: the hedges by sense, anywhere (ao que parece, pelo visto, tudo indica, se calhar, com toda a probabilidade, em teoria,
+    // geralmente, a meu ver, dizem que ...)
+    hedge: /(?<!\p{L})(?:que\s+(?:eu\s+|nós\s+)?saib(?:a|amos)|(?:pelo|ao|segundo\s+o)\s+que\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|parece|acho|achamos|creio|consta|dizem|vejo)|pelo\s+visto|(?:ao\s+que\s+)?tudo\s+indica|(?:eu\s+)?(?:acho|achamos|creio|cremos|penso|pensamos|espero|esperamos|suponho|supomos|imagino|imaginamos|diria|suspeito)|(?:me|nos)\s+parece|parece|provavelmente|possivelmente|presumivelmente|supostamente|aparentemente|alegadamente|talvez|quiçá|porventura|se\s+calhar|tomara|oxalá|com\s+toda\s+a?\s*probabilidade|em\s+teoria|em\s+princípio|no\s+papel|normalmente|geralmente|em\s+geral|(?:por\s+)?via\s+de\s+regra|habitualmente|na\s+(?:minha|nossa)\s+opinião|a\s+(?:meu|nosso)\s+ver|segundo\s+(?:o|a|os|as|ele|ela|eles|elas|dizem|consta)|conforme\s+(?:o|a|os|as|dizem)|dizem|diz|diz-se|afirma|afirmam|garante|garantem)(?!\p{L})/iu,
     stop: null,
     coord: /(?<!\p{L})(?:e|ou|mas|porém|nem(?!\s+(?:mesmo|sequer)))(?!\p{L})/iu,
-    exc: [ROMANCE_NEG_HEADS[0].exc, /(?<!\p{L})(?:tirando|deixando\s+de\s+lado|pondo\s+de\s+lado)(?!\p{L})/iu],
-    excNoun: null,
-    excObject: null,
-    cond: /(?<!\p{L})(?:a\s+menos\s+que|a\s+não\s+ser\s+que|salvo\s+se|desde\s+que|se|enquanto|até|quando|uma\s+vez\s+que|assim\s+que|sem|antes|depois|após|caso)(?!\p{L})/iu,
-    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB],
+    // r1d G2: and the exceptives by sense (excluindo, sem contar, não incluindo, deixando de fora, à parte, omitindo, ignorando, em
+    // vez de, ao contrário de ...)
+    exc: [ROMANCE_NEG_HEADS[0].exc, /(?<!\p{L})(?:tirando|deixando\s+(?:de\s+lado|de\s+fora|fora|à\s+parte)|pondo\s+(?:de\s+lado|à\s+parte)|excluindo|excluíd[oa]s?|sem\s+(?:contar|incluir)|não\s+(?:contando|incluindo|incluíd[oa]s?)|omitindo|ignorando|descontando|à\s+parte|em\s+(?:vez|lugar)\s+d[eoa]s?|ao\s+contrário\s+d[eoa]s?|diferentemente\s+d[eoa]s?)(?!\p{L})/iu],
+    // r1d R3': salvo is no exceptive in 'a salvo'
+    excDual: [{ word: /^salvo$/iu, prev: /(?<!\p{L})a\s+$/iu, next: null }],
+    // r1d G3: and the conditions and time limits by sense (supondo, dado que, contanto que, no caso de, com a condição, sempre que,
+    // embora, por enquanto, no momento, atualmente, ainda, por padrão ...)
+    cond: /(?<!\p{L})(?:a\s+menos\s+que|a\s+não\s+ser\s+que|salvo\s+se|exceto\s+se|desde\s+que|se|enquanto|até|quando|uma\s+vez\s+que|assim\s+que|logo\s+que|sem|antes|depois|após|caso|supondo|suposto\s+que|dado\s+que|contanto\s+que|com\s+a\s+condição|sob\s+a\s+condição|na\s+condição|sempre\s+que|toda\s+vez\s+que|cada\s+vez\s+que|embora|mesmo\s+que|ainda\s+que|por\s+enquanto|por\s+agora|no\s+momento|neste\s+momento|atualmente|hoje|esta\s+noite|ainda|por\s+padrão|temporariamente|do\s+contrário|senão)(?!\p{L})/iu,
+    // r1d G4: and the removal verbs by sense the covered stems lack (joga fora, deita fora, descarta, destrói, se livra de, limpa,
+    // purga, tritura, desinstala ...)
+    removal: [ROMANCE_COVERED_VERB_ONE, TRASH_DELETE_VERB, /(?<!\p{L})(?:(?:jog|deit)(?:a|am|as|ou|aram|ava|avam|ará|arão|ando|ar)\s+(?:\S+\s+){0,3}?fora|descart\p{L}*|destró\p{L}*|destroe\p{L}*|(?:se\s+)?livr(?:a|am|ou|aram|ará|arão|ando)(?:-se)?\s+d[eoa]s?|limp(?:a|am|ou|aram|ará|arão|ando)|purg\p{L}*|tritur\p{L}*|desinstal\p{L}*|sobrescrev\p{L}*)(?!\p{L})/iu],
     say: null,
     finite: ROMANCE_NEG_HEADS[0].finite,
   }),
 ]
 const NEG_HEAD_WORD = /^\p{L}[\p{L}\p{N}'’-]*$/u
 // The post-modifier as written between the noun (or pronoun) and the verb group: it opens with an opener or a relative word (r1c
-// R1: relLead), holds at most one comma parenthetical closed right before the verb group (no hedge, r1c), no clause punctuation,
-// removal, condition or coordinator, and a relative word only where it opens - the parenthetical anywhere (r1c R2) - and no last
-// word that leaves it open, a preposition's object pronoun aside (r1c R1).
+// R1: relLead), holds at most one comma parenthetical closed right before the verb group and opening with any word (r1d L1), no
+// clause punctuation, hedge (r1c, r1d G1: anywhere in the parenthetical or a part no relative word opens), removal, condition or
+// coordinator, and a relative word only where it opens - the parenthetical anywhere (r1c R2) - and no last word that leaves it open,
+// a preposition's object pronoun aside (r1c R1).
 function negHeadModifierOk(modifier, arm) {
   if (/[;:.!?…()[\]"“”«»–—]|\s-\s/u.test(modifier)) return false
   const parts = modifier.split(',')
   const opens = (part) => arm.opener.test(part.trim()) || arm.relLead.test(part.trim())
   if (parts.length === 1 ? !opens(parts[0]) : !(parts.length === 3 && parts[2].trim() === '' && (parts[0].trim() === '' || opens(parts[0]))
-    && (opens(parts[1]) || arm.aside.test(parts[1].trim())))) return false
-  // r1c hedge call (g7): a hedge parenthetical is a limit, main's answer
-  if (parts.length === 3 && arm.hedge.test(parts[1].trim())) return false
+    && parts[1].trim() !== '')) return false
+  // r1c R2: the parenthetical, closed by its comma, carries a clause of its own
+  const parenthetical = (index) => parts.length === 3 && index === 1
+  // r1c hedge call, r1d G1 (g7): a hedge is a limit, main's answer - a restrictive relative's own predicate aside (R1)
+  if (parts.some((part, index) => (parenthetical(index) || !arm.relLead.test(part.trim())) && arm.hedge.test(part))) return false
   if (arm.removal.some((re) => re.test(modifier)) || arm.cond.test(modifier) || arm.coord.test(modifier)) return false
   return parts.every((raw, index) => {
     const part = raw.trim()
     if (part === '') return true
     const words = part.split(/\s+/u)
     const lead = arm.relLead.exec(part)
-    // r1c R2: the parenthetical, closed by its comma, carries a clause of its own - its relative words are its own
-    const parenthetical = parts.length === 3 && index === 1
-    if (!parenthetical && words.filter((word) => arm.relative.test(word)).length > (lead === null ? 0 : 1)) return false
+    // r1c R2: the parenthetical's relative words are its own
+    if (!parenthetical(index) && words.filter((word) => arm.relative.test(word)).length > (lead === null ? 0 : 1)) return false
     if (lead !== null && arm.npOnly.test(part.slice(lead[0].length))) return false
     const last = words[words.length - 1]
     // r1c R1: a personal pronoun right after a preposition is its object, no subject the verb group could take
     return !arm.dangling.test(last) || (words.length > 1 && arm.prep.test(words[words.length - 2]) && arm.objPronoun.test(last))
+  })
+}
+// g2 (r1d R3'): an exceptive of the arm anywhere in `text`, unless it is a word with another use (excDual) standing in that use - en
+// bar / save with no exceptive's object right after it ('No helper from the status bar', 'in the save panel'), es menos after a
+// preposition or before de / que / a bare singular noun ('con menos memoria'), es / pt 'a salvo', it 'in salvo'.
+function negHeadExceptive(text, arm) {
+  return arm.exc.some((re) => [...text.matchAll(re)].some((match) => {
+    const dual = arm.excDual.find((entry) => entry.word.test(match[0]))
+    if (dual === undefined) return true
+    const other = (dual.prev !== null && dual.prev.test(text.slice(0, match.index)))
+      || (dual.next !== null && dual.next.test(text.slice(match.index + match[0].length)))
+    return !other
+  }))
+}
+// r1d R1 call (en): a verb of saying in the subject keeps main's answer only with a clause complement - 'that', a wh-word or a finite
+// verb after it ('who says that the Trash is safe'); a subject right after it (anything but a preposition, an adverb or nothing:
+// 'who thinks the app', 'who tells me'); a second noun phrase after its preposition's object ('who says to the user the app'); or
+// nothing after it but a subject before it in its own clause, the verb group then being its complement's ('that you say', ', the
+// docs claim,'). 'who reports to you / daily / to the team' and 'who knows' are ordinary predicates (R1 skips them).
+function negHeadSaysClause(subject, arm) {
+  return [...subject.matchAll(arm.say)].some((match) => {
+    const tail = subject.slice(match.index + match[0].length).replace(/,/gu, ' ').trim()
+    if (arm.sayClause.test(tail)) return true
+    if (tail === '') {
+      const before = subject.slice(0, match.index).split(',').pop().trim().split(/\s+/u).filter((word) => word !== '')
+      const opensAt = before.map((word) => arm.relative.test(word)).lastIndexOf(true)
+      return before.slice(opensAt + 1).some((word) => arm.sayNp.test(word))
+    }
+    const after = tail.split(/\s+/u)
+    if (!arm.sayFree.test(after[0])) return true
+    return after.some((word, i) => i > 0 && arm.sayNp.test(word) && !arm.prep.test(after[i - 1]))
   })
 }
 // One reading of the head (`head`, a match at the start of `text`; `pronoun`: no noun follows it), or null.
@@ -2908,8 +3023,6 @@ function negHeadTwinOf(text, arm, head, pronoun) {
   const subject = text.slice(from, at)
   let words = []
   let modifier = subject.trim()
-  // r1c R3: the exceptive-shaped words standing as premodifiers in the noun phrase before its head noun ('No menu bar utility')
-  let premodifiers = []
   if (!pronoun) {
     const tokens = [...subject.matchAll(/,|[^\s,]+/gu)]
     const boundary = (token) => token[0] === ',' || arm.opener.test(subject.slice(token.index))
@@ -2919,27 +3032,23 @@ function negHeadTwinOf(text, arm, head, pronoun) {
     modifier = n < tokens.length ? subject.slice(tokens[n].index).trim() : ''
     const bad = (word) => !NEG_HEAD_WORD.test(word) || (arm.stop === null ? arm.dangling.test(word) : arm.stop.test(word))
     if (words.length === 0 || words.length > 6 || words.some(bad)) return null
-    // An exceptive preposition follows the head noun and takes a determiner phrase, a name, a pronoun or a plural; so one right
-    // after the negative determiner, or before a lowercase singular common word, is a premodifier of the head (en bar / save).
-    if (arm.excNoun !== null) {
-      premodifiers = tokens.slice(0, n - 1).filter((token, i) => arm.excNoun.test(token[0]) && (i === 0
-        || (/^\p{Ll}/u.test(tokens[i + 1][0]) && !/s$/iu.test(tokens[i + 1][0]) && !arm.excObject.test(tokens[i + 1][0]))))
-    }
   }
   const noun = arm.nounLast ? words[words.length - 1] : words[0]
   // g1: the subject is the removed content
   if (noun !== undefined && TRASH_ITEM_NOUN.test(noun)) return null
   if (modifier === '' ? words.length <= 1 : !negHeadModifierOk(modifier, arm)) return null
-  if (arm.say !== null && arm.say.test(subject)) return null
+  // r1d L3: a negator or a scope word right before the group is no adverb the twin may drop ('Ningún servicio que ... nunca eliminará')
+  if (arm.preGroup.test(subject.replace(/[\s,]+$/u, '').split(/[\s,]+/u).pop() ?? '')) return null
+  // r1d R1 call: a verb of saying only with a clause complement
+  if (arm.say !== null && negHeadSaysClause(subject, arm)) return null
   // g2 over the subject and the rest of the removal's clause, which holds no other verb group
   const stop = text.slice(end).search(/[,;:.!?…–—]/u)
   const clauseEnd = stop < 0 ? text.length : end + stop
   const rest = text.slice(end, clauseEnd)
   // g8: nothing after the removal's clause - a contrast or any further clause ('..., but this button will.') keeps main's answer
   if (/[\p{L}\p{N}]/u.test(text.slice(clauseEnd))) return null
-  // r1c R3: g2 reads the subject without its premodifiers ('bar' in 'menu bar' is no exceptive); a real one still keeps main's answer
-  const excText = premodifiers.reduceRight((t, token) => `${t.slice(0, from + token.index)}${' '.repeat(token[0].length)}${t.slice(from + token.index + token[0].length)}`, text.slice(0, clauseEnd))
-  if (arm.exc.some((re) => re.test(excText)) || arm.finite.test(rest) || arm.group.test(rest)) return null
+  // r1d R3': g2 reads each exceptive in its use ('bar' in 'menu bar' is no exceptive); a real one still keeps main's answer
+  if (negHeadExceptive(text.slice(0, clauseEnd), arm) || arm.finite.test(rest) || arm.group.test(rest)) return null
   return `${text.slice(0, from).trimEnd()}${noun === undefined ? '' : ` ${noun}`} ${text.slice(at)}`
 }
 // The plain twin of a trash sentence whose negative head carries a post-modifier, or null (no head, a guard, nothing to drop).

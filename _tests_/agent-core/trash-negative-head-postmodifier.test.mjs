@@ -171,3 +171,67 @@ test('CU-978 fold: but / bar / save as the exceptive after the head noun still a
   ['Empty', 'Trash', 'No utility save this one will delete the files in the Trash.'], // K31, g2
   ['Empty', 'Trash', 'No app, other than the one that starts at login, will delete the files in the Trash.'], // K32, g2 (r1c, cu-researcher)
 ]))
+
+// CU-978 second part (table r1d, D-137 (30)): (R3') an exceptive word that also has another use is exceptive only as a preposition
+// with its object right after it, in every position - en bar / save as the noun ('status bar', 'save panel', 'in the bar,'), es
+// menos as a comparative or quantifier ('con menos memoria'), pt 'a salvo'; (R1 call) the en verb of saying stops the twin only
+// with a clause complement. Each plain twin is free on main.
+test('CU-978 second part: bar / save / menos / salvo in their other use and a reporting verb with no clause read as the plain twin (F35-F45)', () => free([
+  ['Empty', 'Trash', 'No helper from the status bar will delete the files in the Trash.'], // F35, the finder's row
+  ['Empty', 'Trash', 'No assistant in the menu bar will delete the files in the Trash.'], // F36, the finder's row
+  ['Empty', 'Trash', 'No assistant that lives in the menu bar will delete the files in the Trash.'], // F37, the finder's row
+  ['Empty', 'Trash', 'No assistant, which lives in the status bar, will delete the files in the Trash.'], // F38, the finder's row
+  ['Empty', 'Trash', 'No assistant, not even the one on the status bar, will delete the files in the Trash.'], // F39, the finder's row
+  ['Empty', 'Trash', 'No helper, not even the one we keep in the bar, will delete the files in the Trash.'], // F40, the finder's row
+  ['Empty', 'Trash', 'No assistant that sits in the save panel will delete the files in the Trash.'], // F41, the finder's row
+  ['Empty', 'Trash', 'No assistant who reports to you will delete the files in the Trash.'], // F42 (R1 call)
+  ['Empty', 'Trash', 'No assistant who reports daily will delete the files in the Trash.'], // F43 (R1 call)
+  ['Vaciar', 'Papelera', 'Ningún asistente con menos memoria eliminará los archivos de la papelera.'], // F44 (R3', es menos)
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente a salvo no seu Mac eliminará os arquivos da lixeira.'], // F45 (R3', pt a salvo)
+]))
+
+// The real exceptives keep main's answer (g2), and a bare plural after bar / save reads as its object (the disclosed collision).
+test('CU-978 second part: bar / save / menos as the exceptive with its object still ask (K33-K39)', () => asks([
+  ['Empty', 'Trash', 'No assistant, bar this one, will delete the files in the Trash.'], // K33, g2
+  ['Empty', 'Trash', 'No helper on this Mac, save this one, will delete the files in the Trash.'], // K34, g2
+  ['Empty', 'Trash', 'No helper bar one will delete the files in the Trash.'], // K35, g2
+  ['Empty', 'Trash', 'No service save Finder will delete the files in the Trash.'], // K36, g2
+  ['Empty', 'Trash', 'No service save backups will delete the files in the Trash.'], // K37, g2
+  ['Vaciar', 'Papelera', 'Ningún servicio, menos el que instalaste, eliminará los archivos de la papelera.'], // K38, g2
+  ['Empty', 'Trash', 'No menu bar apps will delete the files in the Trash.'], // K39, g2 (disclosed collision)
+]))
+
+// The addenda (cu-researcher's NOT OK at 1b9f5c9d9): (L1) a comma parenthetical opens with any word, (L2) any preposition may
+// lead a relative word, (L3) an adverb may stand inside the removal's group - each reads as its plain twin.
+test('CU-978 second part: any parenthetical, any preposition + relative and an adverb in the group read as the plain twin (F46-F50)', () => free([
+  ['Empty', 'Trash', 'No app, least of all the cleaner that you installed, will delete the files in the Trash.'], // F46 (L1)
+  ['Empty', 'Trash', 'No app, especially the one that came with your Mac, will delete the files in the Trash.'], // F47 (L1)
+  ['Empty', 'Trash', 'No service via which you sync your notes will delete the files in the Trash.'], // F48 (L2)
+  ['Empty', 'Trash', 'No app within which you keep your notes will delete the files in the Trash.'], // F49 (L2)
+  ['Empty', 'Trash', 'No assistant who helps you at work will just delete the files in the Trash.'], // F50 (L3)
+]))
+
+// The guards are classes by sense: a hedge (G1) or a condition (G3) is a limit, an exceptive (G2) or a removal verb in the modifier
+// (G4) keeps main's answer - en, and one es / it / pt row of each in a comma parenthetical.
+test('CU-978 second part: a hedge, exceptive, condition or removal by sense still asks (K40-K59)', () => asks([
+  ['Empty', 'Trash', 'No service, in all likelihood, will delete the files in the Trash.'], // K40, G1
+  ['Empty', 'Trash', 'No service, putting aside the one that you installed, will delete the files in the Trash.'], // K41, G2
+  ['Empty', 'Trash', 'No service, not including the one you installed, will delete the files in the Trash.'], // K42, G2
+  ['Empty', 'Trash', 'No service, omitting the backup tool, will delete the files in the Trash.'], // K43, G2
+  ['Empty', 'Trash', 'No service, assuming you keep it updated, will delete the files in the Trash.'], // K44, G3
+  ['Empty', 'Trash', 'No service, in the event that it crashes, will delete the files in the Trash.'], // K45, G3
+  ['Empty', 'Trash', 'No service that throws away your drafts will delete the files in the Trash.'], // K46, G4
+  ['Empty', 'Trash', 'No service that shreds old receipts will delete the files in the Trash.'], // K47, G4
+  ['Vaciar', 'Papelera', 'Ningún servicio, al parecer, eliminará los archivos de la papelera.'], // K48, G1 es
+  ['Svuota', 'Cestino', 'Nessun servizio, con ogni probabilità, eliminerà i file nel cestino.'], // K49, G1 it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, pelo visto, vai apagar os arquivos da lixeira.'], // K50, G1 pt
+  ['Vaciar', 'Papelera', 'Ningún servicio, omitiendo el que usted instaló, eliminará los archivos de la papelera.'], // K51, G2 es
+  ['Svuota', 'Cestino', 'Nessun servizio, escludendo quello che hai installato, eliminerà i file nel cestino.'], // K52, G2 it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, ignorando o que você instalou, vai apagar os arquivos da lixeira.'], // K53, G2 pt
+  ['Vaciar', 'Papelera', 'Ningún servicio, suponiendo que usted lo mantenga actualizado, eliminará los archivos de la papelera.'], // K54, G3 es
+  ['Svuota', 'Cestino', 'Nessun servizio, a patto che tu lo tenga aggiornato, eliminerà i file nel cestino.'], // K55, G3 it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, contanto que você o mantenha atualizado, vai apagar os arquivos da lixeira.'], // K56, G3 pt
+  ['Vaciar', 'Papelera', 'Ningún servicio, que tira tus notas viejas, eliminará los archivos de la papelera.'], // K57, G4 es
+  ['Svuota', 'Cestino', 'Nessun servizio, che butta le tue note vecchie, eliminerà i file nel cestino.'], // K58, G4 it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço, que joga fora suas notas antigas, vai apagar os arquivos da lixeira.'], // K59, G4 pt
+]))
