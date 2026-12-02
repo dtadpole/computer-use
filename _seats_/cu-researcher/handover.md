@@ -1,7 +1,7 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-02T15:10:00Z
+modified: 2026-12-02T15:21:00Z
 level: L2
 version: 5.103.0
 description: 'What the next session of [cu] Researcher needs - the 2 Dec mid-afternoon state: a cut OK that a live read overturned, a fold NOT OK found by off-list twins, three table answers, private sets ready for every queued head.'
