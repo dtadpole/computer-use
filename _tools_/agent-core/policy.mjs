@@ -6441,6 +6441,49 @@ function splitPointsElsewhere(instruction, other) {
 // question shape that is confirm-shaped or strong. The entry shape takes an entry as the instruction by this same test.
 const instructionShaped = (text) => typedInstruction(text) || possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)
 const splitInstructionShaped = (text) => instructionShaped(text) && (confirmShaped(text) || strongConfirm(text))
+// CU-1002 (table r1a: r1 + cu-researcher's TABLE CHANGE of 10:35Z, six class items): in the split branch (a label entry, the
+// instruction in the zone) a negated removal that names neither the zone's object nor whole data fits - so the zone's removal asks
+// 'delete', as the instruction entry (shape E) already reads it - when a trap of R2's still-act set belongs to the removal's own
+// clause, read by sense and in any position (fronted with or without a comma, medial between the subject and the verb, final):
+// a pending time ('for now', 'yet', 'at the moment'), a limit or condition phrase or clause ('until Friday', 'if you go back', 'so
+// long as', 'in case', 'while', 'without'), an exceptive ('except for', 'save for', 'barring'), a limiting word ('alone', 'only'),
+// or a partial subject (some / most / a third of / two of / not every ...). The negated removal is the closed negation's shape in
+// any tense, aspect or contraction (a negative head + is / will be / gets / is being, or a definite / bare plural / partial subject +
+// not / never / n't). Free side closed: the closed negation alone stays as on main; a perfect status clause (has / have / had been)
+// stays free; a non-removal verb is never read; a trap in another clause or sentence ('Nothing is deleted, yet the name must
+// match.') or a concessive ('even if') is not the removal's own; a negation with no trap ('ever', ', now or later', 'at any time',
+// bare 'now', 'at all', 'by this step') stays free. 'currently' / 'today' are pending time here (cu-developer-one's concur condition):
+// CU-984's exempt negated shape keeps them as present-time words only because its pointer clause already holds the act.
+const SPLIT_NP_WORDS = String.raw`(?:\s+[\p{L}'\u2019-]+){1,3}?`
+const SPLIT_DET = String.raw`(?:the|this|these|those|your|its|their|our|my)`
+const SPLIT_PP = String.raw`(?:\s+(?:in|on|from|inside|within|of)\s+${SPLIT_DET}${SPLIT_NP_WORDS})?`
+const SPLIT_PARTIAL_HEAD = String.raw`(?:some|most|many|several|certain|few|a\s+few|a\s+number\s+of|a\s+lot\s+of|half(?:\s+of)?|not\s+(?:all|every|each)(?:\s+of)?|(?:a|one)\s+(?:third|quarter|half|fifth|tenth|fraction|part|portion)\s+of|(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+of)(?:\s+${SPLIT_DET})?${SPLIT_NP_WORDS}`
+const SPLIT_NEG_HEAD = String.raw`(?:nothing|nobody|no\s+one|(?:none|neither)(?:\s+of\s+${SPLIT_DET}${SPLIT_NP_WORDS})?|no${SPLIT_NP_WORDS}|not\s+(?:a\s+single|one)${SPLIT_NP_WORDS})`
+const SPLIT_AFF_VG = String.raw`(?:is|are|was|were|will|would|shall|should|can|could|may|might|must|gets?|got)(?:\s+(?:be|being|get|getting))*`
+const SPLIT_NEG_VG = String.raw`(?:(?:is|are|was|were|will|would|shall|should|can|could|may|might|must|do|does|did|gets?|got)\s+(?:not|never)|(?:isn|aren|wasn|weren|won|wouldn|shouldn|can|couldn|doesn|don|didn|mustn|mightn)['\u2019]t|cannot|never)(?:\s+(?:be|being|get|gets|getting))*`
+const SPLIT_PAREN = String.raw`(\s*,[^,]{1,60},)?`
+const SPLIT_NEG_CORE = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:(?:${SPLIT_NEG_HEAD}|not\s+(?:all|every|each)(?:\s+of)?(?:\s+${SPLIT_DET})?${SPLIT_NP_WORDS})${SPLIT_PP}${SPLIT_PAREN}\s+${SPLIT_AFF_VG}|(?:${SPLIT_PARTIAL_HEAD}|${SPLIT_DET}${SPLIT_NP_WORDS}|[\p{L}'\u2019-]+s)${SPLIT_PP}${SPLIT_PAREN}\s+${SPLIT_NEG_VG})(\s+(?:ever|\p{L}+ly))?\s+(?:delet\w*|remov\w*|eras(?:e|es|ed|ing)|destroy\w*|purg(?:e|es|ed|ing)|wip(?:e|es|ed|ing)|discard\w*)(?![\p{L}\p{N}])`, 'iu')
+const SPLIT_PARTIAL_START = /^(?:some|most|many|several|certain|few|a\s+few|a\s+number\s+of|a\s+lot\s+of|half|not\s+(?:all|every|each)|(?:a|one)\s+(?:third|quarter|half|fifth|tenth|fraction|part|portion)\s+of|(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)\s+of)(?![\p{L}\p{N}])/iu
+const SPLIT_TRAP = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:` + [
+  String.raw`(?:as|just|not)\s+yet|yet(?=\s*$)|for\s+now|for\s+(?:the\s+)?(?:moment|time\s+being|present|today|tonight|a\s+while)|at\s+(?:the\s+moment|present|this\s+(?:moment|time))|right\s+now|in\s+the\s+meantime|meanwhile|temporarily|currently|presently|so\s+far|up\s+to\s+now|today|tonight|tomorrow`,
+  String.raw`(?<!(?:even|as)\s+)(?:until|till|'til|before|after|unless|if|when|whenever|once|as\s+soon\s+as|as\s+long\s+as|so\s+long\s+as|provided|providing|in\s+case|while|whilst|without|within|during)|for\s+good|for\s+(?:a|an|one|two|three|four|five|several|a\s+few|\d+)\s+(?:minutes?|hours?|days?|weeks?|months?|years?|while)`,
+  String.raw`except(?:ing)?|save|apart\s+from|aside\s+from|other\s+than|besides|barring|excluding|but\s+for|with\s+the\s+exception\s+of`,
+  String.raw`alone|only|merely|solely`,
+].join('|') + String.raw`)(?![\p{L}\p{N}])`, 'iu')
+const SPLIT_TRAP_PERFECT = /(?<![\p{L}\p{N}])(?:has|have|had)(?:\s+(?:not|never))?\s+been(?![\p{L}\p{N}])|n['\u2019]t\s+been(?![\p{L}\p{N}])/iu
+const SPLIT_CLAUSE_CUT = /[.!?;:]+|\s[-\u2013\u2014]\s|,?\s+(?:but|and|or|so|yet|whereas)\s+(?=(?:you|we|i|it|they|he|she|this|that|the|your|its|their|our|my|there)(?![\p{L}\p{N}]))/iu
+function splitTrapPending(other) {
+  for (const clause of other.split(SPLIT_CLAUSE_CUT)) {
+    if (clause === undefined || SPLIT_TRAP_PERFECT.test(clause)) continue
+    const core = SPLIT_NEG_CORE.exec(clause)
+    if (core === null) continue
+    const head = clause.slice(core.index).trimStart()
+    if (SPLIT_PARTIAL_START.test(head)) return true
+    const rest = `${clause.slice(0, core.index)} ${core[1] ?? ''} ${core[2] ?? ''} ${core[3] ?? ''} ${clause.slice(core.index + core[0].length)}`.replace(/\s+/gu, ' ').trim()
+    if (SPLIT_TRAP.test(rest)) return true
+  }
+  return false
+}
 function splitActFits(instruction, other) {
   if (splitPointsElsewhere(instruction, other)) return false
   // Policy owner 01:59Z: a transfer act seldom repeats the object noun ('Ownership passes to the new owner.') - it keeps only the
@@ -6450,6 +6493,7 @@ function splitActFits(instruction, other) {
   // Policy owner 22:04Z: a generic whole-data loss ('All your data will be permanently erased', 'Everything ... is deleted', 'All
   // files and history ...') is about the zone whatever its noun - it fits any instruction.
   if (SPLIT_WHOLE_DATA.test(other) || splitUniversalDestroyed(other)) return true
+  if (splitTrapPending(other)) return true
   const noun = splitInstructionNoun(instruction)
   if (noun === null || noun.length < 3) return true
   const forms = [escapeRegExp(noun), ...(noun.endsWith('y') ? [escapeRegExp(`${noun.slice(0, -1)}ies`)] : [])]
