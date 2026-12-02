@@ -1736,7 +1736,16 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 //   adverb, coordinator, subordinator, relative, determiner, preposition, auxiliary, modal, clitic; inside a periphrasis no
 //   catenative infinitive or gerund either), so adverbs off every list keep the ask. The r1f / r1g forms are kept as they were
 //   and the structural ones are OR-ed after them, so these rules only add asks, besides guard (3)'s screen places.
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false }) => {
+// CU-1010 (table r2, D-119): after the bare Trash noun, a phrase of a closed-tail preposition (from / on / de / do / dal / du ...)
+// + up to three determiners + a noun phrase WITH modifiers keeps the ask, read by structure on the words, OR-ed after the closed
+// tail (whose phrases end in one word): (S1) any number of content words before the head - adjectives, own / propio / proprio /
+// propre, noun modifiers, a genitive 's, possessives the determiner lists lack (pt teu, it tuo); (S2, es / pt / it / fr)
+// adjectives after the head, then only the end, a relative, or a de / di complement - another phrase may be the NP's own predicate
+// ('del disco funciona cada noche'); en: a head of the 3rd-person -s shape before more words is no head ('the disk runs every
+// night'); (S3) a participle (the arm's participle shape, after the head) or a relative clause after the noun phrase, read only up
+// to its clause end (a comma, coordinator, subordinator or contrast word: ', and it runs ...' is not part of the source); its
+// negators were already read (objectAsks frees any). A screen-element word in a phrase before S3 keeps guard (3)'s reading (free).
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, participle, of = null, finite = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1843,6 +1852,82 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const placeWord = word(`${det}|${prep}`)
   const screenSource = new RegExp(String.raw`(?<!\p{L})(?:${source})(?!\p{L})(?:\s*(?:${det})(?!\p{L})){0,3}\s*(?:${placeWord}\s+){0,3}?(?:${screen})(?!\p{L})`, 'iu')
   const emptyingVerb = new RegExp(String.raw`(?<!\p{L})(?:${emptying})\p{L}*(?:\s+\p{L}+)?\s*$`, 'iu')
+  // CU-1010: a source with modifiers (S1 / S2 / S3, above), read word by word on the tail after the bare Trash noun; true only
+  // when such a phrase was read and the rest is the closed tail (main's phrases, or a coordinated predicate).
+  const isPrep = new RegExp(String.raw`^(?:${prep})$`, 'iu')
+  // the letter-class word shapes are matched on the lower-cased word (no case-folded letter class: a smaller compiled regex)
+  const isScreenWord = new RegExp(String.raw`^(?:${screen})$`, 'u')
+  const isParticiple = new RegExp(String.raw`^(?:${participle})$`, 'u')
+  const isOf = of === null ? null : new RegExp(String.raw`^(?:${of})$`, 'iu')
+  const isFinite = finite === null ? null : new RegExp(String.raw`^(?:${finite})$`, 'u')
+  const lower = (w) => w.toLowerCase()
+  const isRelWord = new RegExp(String.raw`^(?:${relativeAll})$`, 'iu')
+  const isBreak = new RegExp(String.raw`^(?:,|${stop}|${contrast})$`, 'iu')
+  const isAux = new RegExp(String.raw`^(?:${[finiteAux, own.not].filter(Boolean).join('|')})$`, 'iu')
+  // a content word: no determiner, preposition, coordinator, subordinator, contrast or relative word, auxiliary, modal or negator
+  const isContent = (w) => !isDet.test(w) && !isPrep.test(w) && !isBreak.test(w) && !isRelWord.test(w) && !isAux.test(w) && !negator.test(w)
+  // es / pt / it / fr: an elided determiner or preposition is a word of its own ("l'ordinateur", "dall'unità", "d'un")
+  const glued = /^(\p{L}{1,5}['’])(\p{L}.*)$/u
+  const unglue = (w) => (headLast ? [w] : (glued.exec(w)?.slice(1) ?? [w]))
+  const modifiedSource = (tail, gap) => {
+    if (screenSource.test(gap)) return false
+    const words = tail.trim() === '' ? [] : tail.trim().split(/\s+/u).flatMap(unglue)
+    const rest = (k) => words.slice(k).join(' ')
+    // main's closed phrase at k, in whole words (0 when none)
+    const stepAt = (k) => {
+      const text = rest(k)
+      const phrase = step.exec(text)
+      return phrase === null || phrase[0].trim() === '' || /\S/u.test(text[phrase[0].length] ?? ' ') ? 0 : phrase[0].trim().split(/\s+/u).length
+    }
+    const clauseEnd = (k) => { while (k < words.length && !isBreak.test(words[k])) k += 1; return k }
+    let wide = false
+    let noun = false
+    for (let i = 0; i < words.length;) {
+      // S3: a relative clause after a preposition's noun phrase, to its clause end
+      if (noun && isRelWord.test(words[i]) && i + 1 < words.length && !isBreak.test(words[i + 1])) {
+        i = clauseEnd(i + 1)
+        wide = true
+        noun = false
+        continue
+      }
+      if (isPrep.test(words[i])) {
+        let j = i + 1
+        while (j < words.length && j - i <= 3 && isDet.test(words[j])) j += 1
+        let k = j
+        while (k < words.length && isContent(words[k]) && (k === j || stepAt(k) === 0)) k += 1
+        const run = words.slice(j, k)
+        if (run.length > 0) {
+          if (run.some((w) => isScreenWord.test(lower(w)))) return false
+          // S3: a participle after the head, to its clause end
+          const part = run.findIndex((w, n) => n > 0 && isParticiple.test(lower(w)))
+          if (part > 0) {
+            i = clauseEnd(j + part)
+            wide = true
+            noun = false
+            continue
+          }
+          // S1 / S2: more than one content word; what may follow them (above)
+          if (run.length > 1) {
+            const next = words[k]
+            if (next !== undefined && !isBreak.test(next) && !isRelWord.test(next)) {
+              if (isFinite !== null && isFinite.test(lower(run[run.length - 1]))) return false
+              if (isOf !== null && !isOf.test(next)) return false
+            }
+            wide = true
+          }
+          i = k
+          noun = true
+          continue
+        }
+      }
+      const n = stepAt(i)
+      if (n === 0) return wide && coordinated(rest(i))
+      if (words.slice(i, i + n).some((w) => isScreenWord.test(lower(w)))) return false
+      i += n
+      noun = false
+    }
+    return wide
+  }
   const headAsks = (after, gap, titleNamesTrash, empties) => {
     const words = after.replace(/,/gu, ' , ').trim().split(/\s+/u)
     // CU-1001: the removal's own object ends at a coordinator; the Trash noun counts only before it
@@ -1862,6 +1947,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       // r1g (3): 'removes the Trash from the Dock' moves the container
       if (content && !empties && isBareTrash.test(noun) && (screenSource.test(gap) || screenSource.test(ownTail))) continue
       if (content && closed(tail)) return true
+      // CU-1010: the bare Trash noun from a source with modifiers ('from the internal disk', 'du disque interne')
+      if (content && isBareTrash.test(noun) && modifiedSource(tail, gap)) return true
     }
     return false
   }
@@ -1935,6 +2022,9 @@ const CONTRAST_AGENT_ARMS = [
     headLast: true,
     det: String.raw`the|a|an|all|any|some|each|every|its|their|his|her|our|your|my|this|these|those|both|\d+`,
     container: 'icons?|windows?|folders?|menus?|tiles?',
+    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    participle: String.raw`\p{L}+(?:ed|en|ing)`,
+    finite: String.raw`\p{L}+(?<!s)s`,
     prep: 'of|in|from|inside|within|on|at|by|after|before|during|via|through|for|with|without|under|into|onto|off|over|across|around|until|till|since|per',
     time: (w) => String.raw`(?:every|each)(?:\s+other)?(?:\s+\d+)?\s+${w}|(?:once|twice)\s+(?:a|an|per|every|each)\s+${w}|(?:this|next|last)\s+(?:night|morning|evening|afternoon|day|week|weekend|month|year)`,
     adverb: String.raw`now|today|tonight|tomorrow|overnight|daily|nightly|weekly|hourly|monthly|again|soon|later|first|anyway|instead|too|also|forever|afterwards?|meanwhile|already|right\s+away|(?!\p{L}*(?:ply|fly)(?!\p{L}))\p{L}{3,}ly`,
@@ -1979,6 +2069,9 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`el|la|los|las|lo|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras|todo|toda|todos|todas|\d+`,
     container: String.raw`(?:icono|ícono)s?|ventanas?|carpetas?|men[úu]s?|mosaicos?`,
+    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    participle: String.raw`\p{L}+[ai]d[oa]s?`,
+    of: 'de|del',
     prep: 'de|del|en|a|al|desde|con|sin|por|para|tras|durante|hasta|sobre|bajo|entre|dentro|fuera',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todos|todas)\s+(?:los|las)(?:\s+\d+)?\s+${w}|(?:esta|este|la|el)\s+(?:noche|mañana|tarde|semana)`,
     adverb: String.raw`ahora|hoy|mañana|siempre|ya|luego|después|antes|también|pronto|enseguida|todavía|aquí|allí|anoche|\p{L}{3,}mente`,
@@ -2024,6 +2117,9 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|seu|sua|seus|suas|meu|minha|nosso|nossa|todo|toda|todos|todas|\d+`,
     container: String.raw`[íi]cones?|janelas?|pastas?|menus?|blocos?`,
+    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    participle: String.raw`\p{L}+[ai]d[oa]s?`,
+    of: 'de|do|da|dos|das',
     prep: 'de|do|da|dos|das|em|no|na|nos|nas|a|ao|aos|à|às|com|sem|por|pelo|pela|pelos|pelas|para|desde|durante|até|após|sobre|entre|dentro|fora',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todo|toda)(?:\s+(?:o|a))?\s+${w}|(?:todos|todas)\s+(?:os|as)(?:\s+\d+)?\s+${w}|(?:esta|este|nesta|neste)\s+(?:noite|manhã|tarde|semana)`,
     adverb: String.raw`agora|hoje|amanhã|sempre|já|logo|depois|antes|também|cedo|aqui|ali|lá|\p{L}{3,}mente`,
@@ -2070,6 +2166,9 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|tutti|tutte|tutto|tutta|\d+`,
     container: String.raw`icon[ae]|finestr[ae]|cartell[ae]|men[ùu]|riquadr[oi]`,
+    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    participle: String.raw`\p{L}+[aiu]t[oaie]`,
+    of: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]`,
     prep: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|a|al|allo|alla|ai|agli|alle|all['’]|su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|con|senza|per|durante|dopo|entro|tra|fra`,
     time: (w) => String.raw`ogni(?:\s+\d+)?\s+${w}|(?:tutti|tutte)\s+(?:i|gli|le)(?:\s+\d+)?\s+${w}|stanotte|stasera|stamattina`,
     adverb: String.raw`ora|adesso|oggi|domani|sempre|già|poi|dopo|prima|anche|presto|subito|qui|qua|lì|là|\p{L}{3,}mente`,
@@ -2112,6 +2211,9 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|nos|votre|vos|tous|toutes|tout|toute|\d+`,
     container: String.raw`ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
+    // CU-1010: the participle shape (S3), the NP's own complement after S2 adjectives, en the 3rd-person -s shape no head has before more words
+    participle: String.raw`\p{L}+ée?s?`,
+    of: String.raw`de|d['’]|du|des`,
     prep: String.raw`de|d['’]|du|des|dans|en|à|au|aux|sur|par|pour|avec|sans|depuis|après|avant|pendant|vers|chez|sous|dès|hors`,
     time: (w) => String.raw`chaque(?:\s+\d+)?\s+${w}|(?:tous|toutes)\s+les(?:\s+\d+)?\s+${w}|(?:la|le|ce|cette)\s+(?:nuit|soir|matin|semaine)`,
     adverb: String.raw`maintenant|aujourd['’]\s*hui|demain|toujours|souvent|ensuite|aussi|déjà|bientôt|ici|là|alors|puis|encore|\p{L}{2,}(?:ement|amment|emment|ément)`,

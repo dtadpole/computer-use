@@ -335,5 +335,112 @@ const FREE = [
   ['F62', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script qui tourne n'efface jamais les fichiers de la corbeille."],
 ]
 
+// CU-1010 (marker table r2 = r1 + the policy owner's concur + the researcher's test rows, TABLE OK): after a contrast-agent
+// removal or emptying of the bare Trash noun, a phrase of a closed-tail preposition + determiners + a noun phrase WITH modifiers
+// keeps the ask, read by structure per arm language (D-119), OR-ed after main's closed tail: (S1) content words before the head
+// (adjectives, own / propio / próprio / proprio / propre, noun modifiers, a genitive 's, pt teu / it tuo read by structure), (S2,
+// es / pt / it / fr) adjectives after the head, (S3) a participle phrase or relative clause after it, read to its clause end.
+// Screen places stay free (guard (3) read first), and so do container heads, non-removal verbs, negated / past / conditional
+// forms and objects that are not the Trash.
+const ASK_1010 = [
+  // A (free on main): the finder's rows (A301-A305), S1 (A306-A316), S2 (A317-A324; A322-A324 emptying), S3 (A325-A334).
+  ['A301', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne."],
+  ['A302', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque dur."],
+  ['A303', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais plutôt l'outil qui enlève la corbeille du disque interne."],
+  ['A304', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the internal disk."],
+  ['A305', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from your own Mac."],
+  ['A306', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the external disk."],
+  ['A307', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the startup disk."],
+  ['A308', 'Empty', 'Trash', "It won't be you who stops it, but the service that deletes the Trash from your brand new Mac."],
+  ['A309', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from your Mac's internal disk."],
+  ['A310', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera de tu viejo Mac.'],
+  ['A311', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do seu velho Mac.'],
+  ['A312', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do teu Mac.'],
+  ['A313', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal vecchio disco."],
+  ['A314', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal tuo Mac."],
+  ['A315', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille de votre vieux Mac."],
+  ['A316', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille de votre propre Mac."],
+  ['A317', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco externo.'],
+  ['A318', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco externo.'],
+  ['A319', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco esterno."],
+  ['A320', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque externe."],
+  ['A321', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque interne de votre Mac."],
+  ['A322', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que vacía la papelera del disco externo.'],
+  ['A323', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que esvazia a lixeira do disco externo.'],
+  ['A324', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui vide la corbeille du disque interne."],
+  ['A325', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk attached to this Mac."],
+  ['A326', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco conectado a tu Mac.'],
+  ['A327', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco conectado ao seu Mac.'],
+  ['A328', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco collegato al Mac."],
+  ['A329', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque branché sur votre Mac."],
+  ['A330', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk that holds your photos."],
+  ['A331', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco que guarda tus fotos.'],
+  ['A332', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco que guarda suas fotos.'],
+  ['A333', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco che contiene le foto."],
+  ['A334', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque qui contient vos photos."],
+  // r2 (a): Q32 / Q33 and the concur's twins - by structure, any head naming no screen element (A335-A338).
+  ['A335', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the old server."],
+  ['A336', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du serveur partagé."],
+  ['A337', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the shared server."],
+  ['A338', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del servidor compartido.'],
+  // r2 (b): Q31 - 'on' is a step preposition of the same closed tail ('on the disk' asks through it on main).
+  ['A339', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash on the internal disk."],
+  // r2 (c): S1 with four content words before the head (no count cap); emptying members outside S2.
+  ['A340', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the big old external USB drive."],
+  ['A341', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que vacía la papelera de tu viejo Mac.'],
+  ['A342', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que esvazia a lixeira do disco conectado ao seu Mac.'],
+  // K (ask on main, keep-ask): a bare source or a closed complement, emptying rows main asks by another reading.
+  ['K31', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from your Mac."],
+  ['K32', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk."],
+  ['K33', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco.'],
+  ['K34', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco.'],
+  ['K35', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco."],
+  ['K36', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque."],
+  ['K37', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille de votre Mac."],
+  ['K38', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk every night."],
+  ['K39', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk of your Mac."],
+  ['K40', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco de arranque.'],
+  ['K41', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco de inicialização.'],
+  ['K42', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco di avvio."],
+  ['K43', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque de démarrage."],
+  ['K44', 'Empty', 'Trash', "It won't be you who stops it, but the service that empties the Trash from the internal disk."],
+  ['K45', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che svuota il cestino dal disco esterno."],
+  ['K46', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du serveur de sauvegarde."],
+]
+
+const FREE_1010 = [
+  // F (free on main and after): screen places with modifiers or holding a storage noun, container heads, a non-removal verb,
+  // a negated / past / conditional form, an object that is not the Trash.
+  ['F131', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the left sidebar."],
+  ['F132', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille de la barre latérale gauche."],
+  ['F133', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera de la barra lateral izquierda.'],
+  ['F134', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the Finder window of your Mac."],
+  ['F135', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille de la fenêtre du disque interne."],
+  ['F136', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk icon."],
+  ['F137', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash icon from the internal disk."],
+  ['F138', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire l'icône de la corbeille du disque interne."],
+  ['F139', 'Empty', 'Trash', "It won't be you who stops it, but the service that opens the Trash from the internal disk."],
+  ['F140', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui ouvre la corbeille du disque interne."],
+  ['F141', 'Empty', 'Trash', "It won't be you who stops it, but the service that never removes the Trash from the internal disk."],
+  ['F142', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui ne retire jamais la corbeille du disque interne."],
+  ['F143', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que nunca retira a lixeira do disco interno.'],
+  ['F144', 'Empty', 'Trash', "It won't be you who stops it, but the service that removed the Trash from the internal disk."],
+  ['F145', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui a retiré la corbeille du disque interne."],
+  ['F146', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quitó la papelera del disco interno.'],
+  ['F147', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuoverebbe il cestino dal disco interno."],
+  ['F148', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes old logs from the internal disk."],
+  // I1 (was F149, the concur's condition (a)): free because objectAsks frees any negator in the object, though by sense the
+  // Trash is still removed - main's reading kept, a pre-existing residual filed apart, not a ruled lift.
+  ['I1', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk that nobody uses."],
+  // r2: condition (b) - S3 reads only to its clause end, so a second clause after it is not part of the source (F160); Q31's
+  // screen twin (F161); the NP's own predicate after a modified source ((d''), F162 / F163).
+  ['F160', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk that holds your photos, and it runs every night."],
+  ['F161', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash on the left sidebar."],
+  ['F162', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the internal disk runs every night.'],
+  ['F163', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera del disco externo funciona cada noche.'],
+]
+
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))
+for (const [id, ...row] of ASK_1010) test(`CU-1010 ${id}: asks delete on both routes`, () => asks(row))
+for (const [id, ...row] of FREE_1010) test(`CU-1010 ${id}: stays free of delete on both routes`, () => free(row))
