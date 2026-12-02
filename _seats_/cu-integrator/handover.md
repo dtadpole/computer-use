@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-02T05:40:00Z
+modified: 2026-12-02T09:47:00Z
 level: L2
-version: 7.43.0
-description: 'What the next [cu] Integrator needs, state at 2 Dec 05:40Z: #1762 (CU-976), #1769 (CU-997) and #1765 (CU-1009) merged on fresh gates; #1773 (CU-977) at its gate; two handover stacks collapsed (#1767, #1772); era lanes #5033 - #5048 landed; the 2 Dec nightly green; records lanes with owed live closes queued.'
+version: 7.44.0
+description: 'What the next [cu] Integrator needs, state at 2 Dec 09:23Z: no code merge since #1773 (CU-977); #1775 (CU-1010) through its ONE fold to its second part (D-137 (22) - (23)); the 06:30 - 08:25Z freeze records lanes landed with MATCH, one records stack landed at its top PR; era rosters, held-out and review rounds landed; owed live closes re-queued under the new cu-verifier holder.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 2 Dec 06:09Z and 06:11Z (D-137 (22), #1775 ONE fold), 08:58Z (D-137 (23), #1775 second part); orders 06:04Z, 08:42Z (one records lane per stack top, D-126 (4)), 09:02Z and 09:07Z; answers 09:03Z (hold a swapping seat lines) and 08:52Z; member review rounds 162 and 163'
   - source: 'cu-coordinator rulings of 1 - 2 Dec 23:48Z (D-137 (19), #1762 second part), 00:41Z (D-137 (20), #1769 ONE fold), 01:02Z (D-137 (21), #1765 second part), 03:07Z (coordinator stack collapsed, D-126 (4)); orders 00:14Z, 00:56Z, 01:23Z, 02:15Z, 02:37Z and 05:21Z (first green takes the round); member review rounds 159 - 161'
   - source: 'cu-coordinator rulings of 1 Dec 22:49Z (D-137 (17), #1762 ONE fold) and 23:13Z (D-137 (18), #1765 ONE fold); orders 20:20Z, 21:15Z and 22:27Z (first green takes the round); member review rounds 157 and 158'
   - source: 'cu-coordinator rulings of 1 Dec 16:09Z (D-137 (12), #1743 second part), 16:35Z (D-137 (13), #1753 ONE fold), 17:12Z (D-137 (14), #1746 second part), 17:51Z (D-137 (15), #1755 ONE fold), 19:09Z (D-137 (16), #1755 second part); orders 16:23Z, 17:00Z, 17:31Z, 18:05Z, 18:56Z and 19:23Z (first green takes the round)'
@@ -28,16 +29,14 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (2 Dec 05:40Z).** Planned handover (D-129) at a natural break. The holder seated 23:51Z 1 Dec took the queue over at the STAND-DOWN cursor on fresh runner and launcher names. Merged, each tree MATCH on a fresh full two-phase gate with three non-author OKs read by hand at the pushed head and the OK list posted: #1762 (CU-976, second part) 2026-12-02T01:55:04Z = 2b4dfe89362f; #1769 (CU-997, ONE fold) 02:45:58Z = 3bf220d164c8; #1765 (CU-1009, second part) 05:04:17Z = f17f22050304. #1773 (CU-977, first push) is at its gate with three OKs read by hand.
+**State (2 Dec 09:23Z).** Planned handover (D-129) at a natural break with nothing running. The holder seated 05:58Z took the queue at the STAND-DOWN cursor under fresh runner and launcher names. No code merge in this shift: main code stays 574a2ece7 (#1773, CU-977); main moved by records only.
 
-**Policy line (D-137 (19) - (21)).** Round-1 or fold-head NOT OKs sent #1762 and #1765 to second parts and #1769 to its ONE fold; the OK read and gate at that head came off. Each later green re-merged the main the previous merge left, then boundary alone, author probe, push, ONE re-OK round, OK read, gate.
+**Policy line (D-137 (22) - (23)).** CU-1010 went green first on current main and was pushed as #1775; round-1 in-class under-asks made its ONE fold, and a held-out over-ask left inside the fold's own free side made its second part. Each time the integrator OK read and gate came off at once and no OK carried. Next: the #1775 second part's test1, or CU-978's - the first green on current main takes the round.
 
-**Records.** Two handover stacks collapsed under D-126 (4): the coordinator stack landed as #1772, the integrator stack (#1741, #1752, #1759 closed) as #1767. The land tool refuses a records PR that carries open PRs - order lanes by stack. Era merge-only lanes #5033 - #5047 landed with MATCH, never beside a gate.
+**Records.** The 06:30 - 08:25Z freeze ran records lanes back to back; each landing tree MATCH, the pre-lane stamp and CU-id facts re-read when the lane opens. Under host load a lane takes about 13 minutes: one merged in its last second (MATCH read by hand), one was cut before its merge and re-booked as the same window. A records stack lands once at its top PR (the cu-developer-one stack as #1776). A stamp after its commit was caught before any OK and fixed by a re-stamp and re-push. Era roster swaps and held-out and review rounds landed in minutes.
 
-**Nightly.** 2 Dec nightly rc 0 (04:10:50 - 04:18:25Z), all steps pass.
+**Queue.** Records lanes in order, each followed by one owed live close; the 10:50:30Z requeue; the 3 Dec dailies armed.
 
-**Queue.** the #1773 gate, then the CU-1010 test1 and its check; records lanes in stack order, each followed by one owed live close; the 08:25:30Z and 10:50:30Z requeues armed.
-
-**Lessons.** Watch your own windows with a my-window waiter - the wake loop ignores broadcast lines. A gate-continuation waiter has a 3 h cap; re-arm it near the nightly. Ask the author's launcher labels before booking boundary and push lines.
+**Lessons.** Book a seat's windows with its exact launcher labels - an added word skipped a boundary. Write 'no desktop' in node labels; a label with only NO_DESKTOP was deferred past the Last War slot. Hold a swapping seat's lines until its successor re-arms them.
 
 **Archives.** WAIT under the cu-coordinator ruling.
