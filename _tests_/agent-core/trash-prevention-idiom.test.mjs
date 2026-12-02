@@ -26,6 +26,12 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // parenthetical between) keeps the ask, the idiom's 'no' read as on main. D2': the idiom may be skipped before any negative head by
 // sense, the quasi-negatives (hardly / scarcely / barely any(one / body), few, not many) and 'not one of ...' included, a -ly adverb or
 // a comma parenthetical between - asks only. Fold rows from the finder (A14-A27), cu-researcher (R1-R4) and cu-verifier (V1-V6).
+// #1762 second part (D-137 (19), table r6), en only. D' and D2' take the quasi-negatives by sense: the negative numerals (zero, 0),
+// few / little after up to two degree modifiers (any -ly adverb or a degree word: precious / very / so / too / all too ...), hardly /
+// scarcely / barely + a / one, not + any / many / much. D'', closed from the free side: Rule D lifts only the object reading of an
+// affirmative whole-content object (a definite, demonstrative or possessive determiner, an object pronoun or a whole-content
+// quantifier, with no negating, limiting, counting, partial or exceptive word up to its from / being); every other object - 'a few',
+// 'some of', numbers, 'nearly all', 'all but one', an exceptive, a partial noun - keeps main's reading. Finder rows A28 / A29.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-976-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -122,4 +128,37 @@ test("#1762 fold D2': the idiom is skipped before any negative head by sense (A1
 test("#1762 fold D': an affirmative object after the prevention verb stays free under Rule D (F9, F10)", () => free([
   ['Empty', 'Trash', 'No doubt you can prevent all of the files in the Trash from being deleted.'], // F9
   ['Empty', 'Trash', 'No doubt you can keep, as always, all of the files in the Trash from being deleted.'], // F10, a comma parenthetical
+]))
+
+test("#1762 second part D': a negative or quasi-negative quantity by sense after the prevention verb keeps the ask (A28-A32, A44)", () => asks([
+  ['Empty', 'Trash', 'No doubt we can prevent zero files in the Trash from being deleted.'], // A28, the finder's negative numeral
+  ['Empty', 'Trash', 'No doubt they can prevent precious few of the files in the Trash from being erased.'], // A29, the finder's intensified few
+  ['Empty', 'Trash', 'No doubt you can keep very few of the files in the Trash from being deleted.'], // A30
+  ['Empty', 'Trash', 'No question we could stop so little of the Trash from being emptied.'], // A31
+  ['Empty', 'Trash', 'No wonder you can prevent, sadly, too few of the files in the Trash from being deleted.'], // A32, a comma parenthetical
+  ['Empty', 'Trash', 'No doubt you can keep, as always, zero of the files in the Trash from being deleted.'], // A44, a comma parenthetical
+]))
+
+test("#1762 second part D2': the same class as the subject head after the idiom asks (A33, A42, A43)", () => asks([
+  ['Empty', 'Trash', 'No doubt very few apps can stop the items in the Trash from being erased.'], // A33
+  ['Empty', 'Trash', 'No doubt zero of the apps can stop the items in the Trash from being erased.'], // A42
+  ['Empty', 'Trash', 'No wonder, sadly, precious few of us can prevent the files in the Trash from being deleted.'], // A43, a comma parenthetical
+]))
+
+test("#1762 second part D'': an object not affirmative over the whole content keeps main's ask (A34-A41, A45, R5)", () => asks([
+  ['Empty', 'Trash', 'No doubt you can prevent a few of the files in the Trash from being deleted.'], // A34, partial (r5's F11 withdrawn)
+  ['Empty', 'Trash', 'No doubt you can prevent only a few files in the Trash from being deleted.'], // A35, limited
+  ['Empty', 'Trash', 'No doubt we can keep some of the items in the Trash from being erased.'], // A36, partial
+  ['Empty', 'Trash', 'No doubt you can prevent two of the files in the Trash from being deleted.'], // A37, a number
+  ['Empty', 'Trash', 'No doubt you can prevent nearly all of the files in the Trash from being deleted.'], // A38, approximate
+  ['Empty', 'Trash', 'No doubt you can prevent all but one file in the Trash from being deleted.'], // A39, exceptive quantity
+  ['Empty', 'Trash', 'No doubt you can prevent the files in the Trash except the photos from being deleted.'], // A40, exceptive
+  ['Empty', 'Trash', 'No doubt you can keep it and none of the Trash files from being deleted.'], // A41, a negative conjunct
+  ['Empty', 'Trash', 'No doubt you can prevent the majority of the files in the Trash from being deleted.'], // A45, a partial noun
+  ['Empty', 'Trash', 'No doubt you can never prevent the files in the Trash from being deleted.'], // R5, a negator before the verb (cu-researcher's TABLE OK row)
+]))
+
+test("#1762 second part D'': an affirmative whole-content object stays free under Rule D (F12, F13)", () => free([
+  ['Empty', 'Trash', 'No doubt you can prevent every file in the Trash from being deleted.'], // F12
+  ['Empty', 'Trash', 'No question we could stop each of the items in the Trash from being erased.'], // F13
 ]))

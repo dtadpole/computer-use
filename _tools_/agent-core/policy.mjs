@@ -1386,8 +1386,9 @@ const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|n
 // contact (en) the subject pronouns of a contact clause, not (en) the idioms that head no subject, brk brk without the relative words,
 // say the verbs of saying / thinking / knowing after which a relative word opens a complement clause.
 // CU-976 (en): idiom the idiom (word), the negative heads by sense it may stand before (neg) and the quasi-negative heads read as
-// negated subjects after it (head); mainHead the head without Rule D's lookahead; negObject the objects negative by sense (D').
-const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
+// negated subjects after it (head); mainHead the head without Rule D's lookahead; negObject the objects negative by sense (D');
+// wholeObject the heads of an affirmative whole-content object and objectLimit the words that negate, limit, except or count it (D'').
+const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, wholeObject = null, objectLimit = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
   const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
   const nounPhrase = String.raw`(?:\s+(?:${determiner})(?!\p{L})(?:\s+${word}){1,4})?`
   // Rule E: bounded counts and whole words only (each word ends before a letter, hyphen or apostrophe), so it backtracks little
@@ -1436,6 +1437,9 @@ const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject 
     // #1762 fold D': main's lead (mainHead), read when lead fails only with an object negative by sense right after the verb
     leadMain: mainHead === null ? null : leadOf(mainHead),
     negObject: negObject === null ? null : new RegExp(String.raw`^(?:\s*,(?:\s+[^\s,;:.!?]+){1,4}\s*,|\s+\p{L}+ly(?!\p{L}))?\s+(?:${negObject})(?!\p{L})`, 'iu'),
+    // #1762 second part D'' (D-137 (19), table r6): the object Rule D may lift - its head, and no limiting word up to its from / being
+    wholeObject: wholeObject === null ? null : new RegExp(String.raw`^\s+(?:${wholeObject})(?!\p{L})`, 'iu'),
+    objectLimit: objectLimit === null ? null : new RegExp(String.raw`(?<!\p{L})(?:${objectLimit})(?!\p{L})`, 'iu'),
     idiomComma: idiom === null ? null : new RegExp(String.raw`(?<!\p{L})(${idiom.word})\s*,(?:\s+[^\s,;:.!?]+){1,4}\s*,(?=\s+(?:${idiom.neg})(?!\p{L}))`, 'giu'),
     // CU-959: the second lead - the negated subject, its clause slot, then (fr) ne and the frames as in lead - on the text cut by relBrk
     relLead: new RegExp(String.raw`^\s*${skip}${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*\s*$`, 'iu'),
@@ -1586,7 +1590,18 @@ const PREVENTION_EN_IDIOM_WORD = 'doubt|wonder|question|matter|surprise'
 const PREVENTION_EN_RULE_D = String.raw`(?!\s+(?:${PREVENTION_EN_IDIOM_WORD})\s+(?:${PREVENTION_EN_PRONOUN})(?:['’](?:re|s))?(?:\s+(?:${PREVENTION_EN_FRAME})(?!\p{L}))*\s*$)`
 const PREVENTION_EN_PARTITIVE = String.raw`\s+of\s+(?:them|us|(?:the|these|those|its|their|your|our|my|his|her)\s+\p{L}+)`
 const preventionEnHead = (ruleD) => String.raw`(?:nobody|nothing|no\s+one|(?:none|neither)(?:${PREVENTION_EN_PARTITIVE})?|not\s+one|not\s+a\s+single(?:\s+\p{L}+){1,3}|no(?!\s+\p{L}+\s+(?:${PREVENTION_EN_DETERMINER})(?!\p{L}))${ruleD}(?:\s+\p{L}+){1,3})(?:['’](?:s|ll|re))?`
-const PREVENTION_EN_QUASI = String.raw`(?:hardly|scarcely|barely)\s+any(?:one|body|thing)?|few|not\s+many`
+// #1762 second part (D-137 (19), CU-976 table r6): the quasi-negatives by sense - hardly / scarcely / barely + any(one / body /
+// thing) / a / one; few or little after up to two degree modifiers - any -ly adverb or a degree word ('precious few', 'all too
+// few', 'so little', 'extremely few', 'as few'; 'a few', 'the few', 'quite a few', 'little by little' are not); not + many / much /
+// any; the negative numerals zero and 0.
+const PREVENTION_EN_FEW_MODIFIER = String.raw`(?:all\s+too|very|so|too|precious|rather|pretty|fairly|far|way|how|as|but|\p{L}+ly)`
+const PREVENTION_EN_QUASI = String.raw`(?:hardly|scarcely|barely)\s+(?:any(?:one|body|thing)?|a|one)|(?:${PREVENTION_EN_FEW_MODIFIER}\s+){0,2}(?:few|little(?!\s+by\s+little))|not\s+(?:many|much|any)|zero|0`
+// #1762 second part D'' (table r6), closed from the free side: Rule D lifts only the object reading of an affirmative whole-content
+// object - it starts with a definite, demonstrative or possessive determiner, an object pronoun or a whole-content quantifier, and up
+// to its from / being no word negates, limits, excepts or counts it ('a few', 'some of', 'two of', 'nearly all', 'all but one', 'the
+// files except ...', 'the majority of' keep main's reading). Every other object keeps main's reading, however it is worded.
+const PREVENTION_EN_WHOLE = String.raw`the|this|that|these|those|its|their|your|our|my|his|her|it|them|all|every|each|both|any|everything|anything`
+const PREVENTION_EN_LIMIT = String.raw`not|never|no|none|nothing|nobody|neither|nor|zero|few|fewer|fewest|little|less|least|some|most|several|many|much|half|part|parts|partly|partially|portion|portions|fraction|majority|minority|bulk|share|percent|only|just|merely|mostly|nearly|almost|hardly|scarcely|barely|but|except|excepting|excluding|save|bar|barring|minus|besides|apart|other|others|or|handful|couple|first|last|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|dozens|hundred|hundreds|thousand|thousands|\p{N}+|\p{L}+n['’]t`
 // Rule L (fold part 2): the en object before from + V-ing may be an N-item list (items of up to four words joined by commas,
 // ended by and / or, an Oxford comma allowed); no list word is a modal or auxiliary, so a comma before a clause still cuts.
 const PREVENTION_EN_OBJECT_WORD = String.raw`(?!(?:from|being|getting|not|never|no)(?!\p{L}))[^\s,;:.!?]+`
@@ -1605,7 +1620,9 @@ const PREVENTION_EN = preventionSpec({
   subject: { det: String.raw`no|not\s+a\s+single`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: PREVENTION_EN_PRONOUN },
   // CU-976 Rule D2, #1762 fold D2' (neg, head) and D' (negObject): the negative heads and objects by sense, as classes
   idiom: { word: String.raw`no\s+(?:${PREVENTION_EN_IDIOM_WORD})`, neg: String.raw`nothing|nobody|no\s+\p{L}+|none|neither|not\s+(?:one|a\s+single)|${PREVENTION_EN_QUASI}`, head: String.raw`(?:${PREVENTION_EN_QUASI})(?:\s+\p{L}+){0,3}|not\s+one${PREVENTION_EN_PARTITIVE}` },
-  negObject: String.raw`none|nothing|neither|no\s+\p{L}+|not\s+(?:one|a\s+single)|${PREVENTION_EN_QUASI}|little`,
+  negObject: String.raw`none|nothing|neither|no\s+\p{L}+|not\s+(?:one|a\s+single)|${PREVENTION_EN_QUASI}`,
+  wholeObject: PREVENTION_EN_WHOLE, // #1762 second part D''
+  objectLimit: PREVENTION_EN_LIMIT,
   relative: {
     word: 'that|which|who|whom|whose|where',
     prep: 'on|in|from|of|with|at|to|for|by|through|about',
@@ -1675,15 +1692,22 @@ function preventionVerbBetween(text, spec) {
     // #1762 fold D2': an idiom's comma parenthetical before a negative head is dropped, so the clause keeps its idiom
     const before = spec.idiomComma === null ? t.slice(0, verb.index) : t.slice(0, verb.index).replace(spec.idiomComma, '$1')
     let after = t.slice(verb.index + verb[0].length)
+    let lifted = false
     if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop())) {
-      // #1762 fold D': Rule D alone failed the lead and the object is negative by sense - read on from the object's rest, as main
-      const object = spec.leadMain === null ? null : spec.negObject.exec(after)
-      if (object === null || !spec.leadMain.test(before.split(spec.brk).pop())) continue
-      after = after.slice(object[0].length)
+      // #1762 fold D': Rule D alone failed the lead (main's lead holds); an object negative by sense reads on from its rest, as main
+      if (spec.leadMain === null || !spec.leadMain.test(before.split(spec.brk).pop())) continue
+      const object = spec.negObject.exec(after)
+      if (object !== null) after = after.slice(object[0].length)
+      else {
+        // #1762 second part D'' (table r6): only an affirmative whole-content object is lifted, and only its object reading - any
+        // other object, and the clause's contrast / let reading, stay main's
+        const whole = spec.opener.exec(after)
+        lifted = whole !== null && spec.wholeObject.test(after) && !spec.objectLimit.test(whole[0])
+      }
     }
     const open = spec.opener.exec(after)
     const expletive = spec.expletive !== undefined && spec.expletive.verb.test(verb[0])
-    if (open !== null && preventedDeletion(after.slice(open[0].length), spec, spec.adjacent === true, expletive)) return true
+    if (!lifted && open !== null && preventedDeletion(after.slice(open[0].length), spec, spec.adjacent === true, expletive)) return true
     const turn = spec.contrast.exec(after)
     const lets = turn === null ? null : spec.letLead.exec(after.slice(turn[0].length))
     if (lets !== null && !spec.neg.test(lets[1]) && !spec.brk.test(lets[1])
