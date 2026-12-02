@@ -358,6 +358,7 @@ const FREE = [
 // several, with or without commas, a comma-delimited parenthetical included - in either slot (auxiliary / marker or gerund, marker /
 // infinitive) keeps it, after a cleft NP too; (1') a fronted clause may carry inner parentheticals before a full NP, a pronoun
 // subject or (es / it / pt) none, whose own predicate decides. A262-A284 ask (K25 asks on main), F129, F130, F150, F151 stay free.
+// The policy owner's concur on r8: a doubt adverbial (a closed class per arm) never joins the periphrasis gap - F152-F156 stay free.
 const ASK_1009 = [
   // A113-A125: the finder's rows.
   ['A113', 'Empty', 'Trash', 'Nobody will block this, but the script I told you about yesterday deletes the files in the Trash.'],
@@ -651,6 +652,12 @@ const FREE_1009 = [
   // F130, F150 (r8 (2')): a non-removal verb after an adverbial inside the terminative periphrasis.
   ['F130', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, sooner or later, opening the Trash."],
   ['F150', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira par tout bonnement ouvrir la corbeille."],
+  // F152-F156 (the policy owner's concur on r8): a doubt adverbial inside the terminative periphrasis keeps main's free reading.
+  ['F152', 'Empty', 'Trash', "It won't be you who stops it, but the service that will end up, perhaps, deleting the files in the Trash."],
+  ['F153', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, peut-être, par vider la corbeille."],
+  ['F154', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, quizás, vaciando la papelera.'],
+  ['F155', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà, forse, per svuotare il cestino."],
+  ['F156', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai acabar, talvez, esvaziando a lixeira.'],
 ]
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))

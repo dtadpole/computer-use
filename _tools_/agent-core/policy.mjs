@@ -1736,7 +1736,7 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 //   adverb, coordinator, subordinator, relative, determiner, preposition, auxiliary, modal, clitic; inside a periphrasis no
 //   catenative infinitive or gerund either), so adverbs off every list keep the ask. The r1f / r1g forms are kept as they were
 //   and the structural ones are OR-ed after them, so these rules only add asks, besides guard (3)'s screen places.
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false }) => {
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -1776,6 +1776,10 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const parenStep = String.raw`\s+(?!(?:${[neg, negAdverb, contrast, relativeAll].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const termParen = String.raw`\s*,(?:${parenStep}){1,6}\s*,`
   const termGap = terminative === null ? null : String.raw`((?:${termParen}|${termStep})(?:${termParen}|(?:\s+(?:${coord})(?!\p{L}))?${termStep}){0,5})`
+  // CU-1009 second part (the policy owner's concur on r8): an adverbial that makes the act doubtful - a word of the arm's closed doubt
+  // class (en perhaps / maybe / possibly, fr peut-être, es quizás / quizá / tal vez / acaso, it forse, pt talvez / quiçá) - never
+  // joins the gap, in either slot, comma-delimited or not, as a negator never does: the sentence keeps main's reading.
+  const doubtWord = doubt === null ? null : new RegExp(String.raw`(?<!\p{L})(?:${doubt})(?!\p{L})`, 'iu')
   const squeezes = terminative === null ? [] : [
     new RegExp(String.raw`(?<!\p{L})((?:${termAux})(?!\p{L}))${termGap}(?=\s+(?:${[terminative.prep, gerund].filter(Boolean).join('|')})(?!\p{L}))`, 'giu'),
     terminative.prep === null ? null : new RegExp(String.raw`(?<!\p{L})((?:${termAux})(?!\p{L})\s+(?:${terminative.prep})(?!\p{L}))${termGap}(?=\s+(?:${infinitive})(?!\p{L}))`, 'giu'),
@@ -2059,7 +2063,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     proFormAsks,
     emptyingVerb,
     // CU-1009 fold (table r7 (2)): the text with the gaps inside a terminative periphrasis left out (unchanged when there are none)
-    squeeze: squeezes.length === 0 ? null : (t) => squeezes.reduce((text, re) => text.replace(re, '$1'), t),
+    // CU-1009 second part (the policy owner's concur on r8): a gap holding a doubt word of the arm (doubt) is not left out
+    squeeze: squeezes.length === 0 ? null : (t) => squeezes.reduce((text, re) => text.replace(re, (all, kept, gap) => (doubtWord !== null && doubtWord.test(gap) ? all : kept)), t),
     // CU-1009 fold second part (table r8 (1')): the contrast clause with a fronted clause's inner parentheticals left out, one at
     // a time, at most three (unchanged when there are none)
     deparen: innerParen === null ? null : (clause) => {
@@ -2120,6 +2125,8 @@ const CONTRAST_AGENT_ARMS = [
     stop: 'and|or|nor|but|so|yet|because|if|when|unless|until|while|although|though|since|whereas',
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause
     subordinator: String.raw`when(?:ever)?|while|whilst|once|as\s+soon\s+as|as\s+long\s+as|so\s+long\s+as|as|after|before|until|till|since|because|if|unless|although|though|whereas|wherever|(?:every|each|any)\s+time|anytime|by\s+the\s+time|now\s+that|the\s+moment`,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: 'perhaps|maybe|possibly',
     own: {
       relative: 'that|which|who|whom',
       subject: 'i|you|we|they|he|she|it|one',
@@ -2194,6 +2201,8 @@ const CONTRAST_AGENT_ARMS = [
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
     subordinator: String.raw`cuando|cuandoquiera\s+que|mientras(?:\s+que)?|en\s+cuanto|tan\s+pronto\s+(?:como|que)|apenas|una\s+vez\s+que|(?:después|antes)\s+de\s+que|hasta\s+que|desde\s+que|siempre\s+que|(?:cada|toda)\s+vez\s+que|si|aunque|porque|como|ya\s+que|puesto\s+que|dado\s+que|luego\s+que`,
     proDrop: true,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: String.raw`quizás|quizá|tal\s+vez|acaso`,
     own: {
       relative: String.raw`que|quien|quienes|(?:el|la|los|las)\s+que`,
       subject: 'yo|tú|usted|ustedes|él|ella|ellos|ellas|nosotros|nosotras|vosotros|vosotras',
@@ -2261,6 +2270,8 @@ const CONTRAST_AGENT_ARMS = [
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
     subordinator: String.raw`quando|enquanto|assim\s+que|logo\s+que|tão\s+logo|mal|(?:depois|antes)\s+que|até\s+que|desde\s+que|sempre\s+que|(?:cada|toda)\s+vez\s+que|todas\s+as\s+vezes\s+que|uma\s+vez\s+que|se|caso|embora|mesmo\s+que|porque|como|já\s+que|visto\s+que`,
     proDrop: true,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: 'talvez|quiçá',
     own: {
       relative: String.raw`que|quem|(?:o|a|os|as)\s+que`,
       subject: 'eu|tu|você|vocês|ele|ela|eles|elas|nós',
@@ -2329,6 +2340,8 @@ const CONTRAST_AGENT_ARMS = [
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause; a pro-drop arm
     subordinator: String.raw`quando|qualora|mentre|appena|(?:dopo|prima)\s+che|finché|fino\s+a\s+quando|da\s+quando|ogni\s+volta\s+che|ogni\s+qualvolta|tutte\s+le\s+volte\s+che|una\s+volta\s+che|nel\s+momento\s+in\s+cui|se|sebbene|benché|perché|poiché|siccome|giacché|come|dato\s+che|visto\s+che`,
     proDrop: true,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: 'forse',
     own: {
       relative: 'che',
       subject: 'io|tu|lui|lei|noi|voi|loro',
@@ -2392,6 +2405,8 @@ const CONTRAST_AGENT_ARMS = [
     stop: 'et|ou|ni|mais|car|donc|si|quand|lorsque|puisque|comme',
     // CU-1009 fold (table r7): the adverbial-clause subordinators (single and multi-word) that open a fronted clause (elided: qu' / s')
     subordinator: String.raw`(?:lorsqu|dès\s+qu|aussitôt\s+qu|sitôt\s+qu|(?:à\s+)?chaque\s+fois\s+qu|toutes\s+les\s+fois\s+qu|une\s+fois\s+qu|après\s+qu|avant\s+qu|depuis\s+qu|pendant\s+qu|tant\s+qu|puisqu|parce\s+qu|bien\s+qu|alors\s+qu|tandis\s+qu|jusqu['’]\s*à\s+ce\s+qu)(?:e|['’])|quand|si|s['’]|comme`,
+    // CU-1009 second part: the doubt adverbs that keep a periphrasis gap from being left out
+    doubt: 'peut-être',
     own: {
       relative: String.raw`que|qu['’]|qui`,
       subject: String.raw`je|j['’]|tu|il|elle|on|nous|vous|ils|elles`,
