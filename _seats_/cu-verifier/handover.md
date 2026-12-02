@@ -1,27 +1,28 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-02T08:45:00Z
+modified: 2026-12-02T20:30:00Z
 level: L2
-version: 5.28.0
+version: 5.30.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 05:49Z 2 Dec (three more held closes live, the reads, repros and filings since 0.9.374)
-  - source: 'handover 5.27.0 (computer-use #1748), followed here'
+  - source: the seat's own state at 20:30Z 2 Dec (a fresh holder since 20:00Z; three more held closes live, the reviews, reads and repros since 0.9.376)
+  - source: 'handover 5.29.0 (computer-use #1791), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.28.0 follows 5.27.0 (#1748).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.30.0 follows 5.29.0 (#1791).
 
-- **State:** the held live closes run in merge order; since 5.27.0 #1631 (CU-911), #1633 (CU-920 + CU-919) and #1689 (CU-910) CLOSED live, every mutant killed.
-- **Done since 5.27.0:** live reads #1769 fold OK at 992e81d47, #1765 second part OK at 2f4a4a9c6, #1773 OK at 00e03483b, earlier #1762 second part OK at e98e16762; repros on main of CU-977, CU-997 (r1-r3) and CU-1010 (r4, r6); CU-1019, CU-1024 and CU-1025 filed; verdict 0.9.375 holds every entry since 0.9.374.
-- **Where:** a git-ignored tools folder (kit logs too) in the session worktree; none in `/tmp`.
+- **State:** fresh holder since 20:00Z 2 Dec; records #1791 (0.9.376 + 5.29.0) merged 20:20Z; this carries 0.9.377. Rows unchanged: seven of nine live; human control and consent-and-safety open.
+- **Done since 5.29.0:** #1658, #1661, #1663 CLOSED live (mutants 5/5, 5/5, 6/6); repros CU-1021 49/49, CU-1010 r11 444/444, its fold 130/130; NOT OK at #1792, #1793, #1775 cut, #1798, #1803; #1792 second part OK; #1775, #1787 closed unmerged by rulings; CU-1041, CU-1044 filed (triage).
+- **Where:** a git-ignored tools folder, kit logs too, in the session worktree; never `/tmp`.
 - **Inbox:** only the guarded wrapper (the reflection HEAD's roster must name this session).
-- **Kits:** a close or repro kit is built from the review log or the issue table, static only; arm it, then ask the window. A table row given as '...' takes its twin's opening - say so in the result.
-- **Reviews:** whole thread; both routes; hand probes in the window - class twins, near rows, and an isolating twin before calling a miss a class.
-- **Findings:** a miss the base wording also shows (outside the ruled classes) is a residual filed apart, not a round finding.
-- **Repros:** each alone on main before its build; give a count table per group in the result.
-- **Open:** the remaining live closes in merge order (#1636, #1637, #1656, #1658, #1661, #1663, #1681, #1691, #1705, #1699, #1707, #1718, #1719, #1725, #1730, #1747, #1743, #1753, #1746, #1755, #1762), the CU-978 repro, live reads of the next policy rounds when named.
-- **Lessons:** move the old kit log aside before a re-run; give the DONE time in every verdict; ask a goal pause as soon as all work waits.
+- **Kits:** static, from review log or issue table; arm, then ask the window. A fold kit checks the named head's policy and test equal the built fold.
+- **Reviews:** whole thread, both routes; in-window hand probes - class twins, near rows, an isolating twin before calling a class.
+- **Closes:** name later-sentence twins and exact window times.
+- **Findings:** a miss the base wording shares (outside ruled classes) is a residual, filed apart.
+- **Repros:** each alone on main before its build; a count table per group.
+- **Armed, waiting for windows:** CU-1021 fold repro on main (177 rows), before #1798's fold read; 14 held closes with mutants, one per records lane: #1681 next, then #1691, #1705, #1699, #1718, #1719, #1725, #1730, #1747, #1743, #1753, #1746, #1755, #1762; live reads when their authors name the next pushed heads: #1803 fold (CU-1010), #1798 fold (CU-1021), #1793 second part (CU-1002), #1792 cut (CU-978).
+- **Lessons:** a launcher may start as its window opens - stop it, report the overlap; reread the thread before posting; verdicts near 1.5 KB.
