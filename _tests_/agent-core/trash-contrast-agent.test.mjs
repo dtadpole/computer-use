@@ -1668,6 +1668,23 @@ const FREE_1010 = [
   ['F449', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque chauffé et ensuite a été déplacé à la cave."],
   ['F450', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco aquecido e depois foi levado para a cave.'],
   ['F451', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera del disco guardado en la caja y después fue llevado al sótano.'],
+  // r13 fix (an r13-made over-ask, free on main and at 793a8ffcd): after a participle + a place adverb the source noun phrase is
+  // complete, and a finite shape - a clitic and an auxiliary, an auxiliary, or a finite verb with an END follower - is its own
+  // predicate (F452; F453-F460 its twins per arm, with a clitic or auxiliary form and a plain finite verb; F461-F464 a place adverb
+  // of the arm's class before an auxiliary in en / fr / es / pt).
+  ['F452', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco riposto altrove si è bloccato."],
+  ['F453', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk stored elsewhere has crashed."],
+  ['F454', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk stored elsewhere crashed."],
+  ['F455', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque rangé ailleurs s'est arrêté."],
+  ['F456', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque rangé ailleurs plante."],
+  ['F457', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco guardado en otra parte se ha colgado.'],
+  ['F458', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco guardado en otra parte falló.'],
+  ['F459', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco guardado noutro lugar travou.'],
+  ['F460', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco guardado noutro lugar se desligou.'],
+  ['F461', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk stored elsewhere has gone offline."],
+  ['F462', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque rangé ailleurs a planté."],
+  ['F463', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco guardado lejos se ha colgado.'],
+  ['F464', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco guardado longe tem falhado.'],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))

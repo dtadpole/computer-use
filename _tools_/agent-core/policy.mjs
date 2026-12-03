@@ -2193,6 +2193,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const isSubject = new RegExp(String.raw`^(?:${own.subject})$`, 'iu')
   // CU-1010 r13 (Basis 1): an auxiliary, modal or clitic of the arm opens a finite predicate
   const isVerbAux = new RegExp(String.raw`^(?:${[finiteAux, own.clitic].filter(Boolean).join('|')})$`, 'iu')
+  // CU-1010 r13 fix (place adverb + finite shape): the arm's finite auxiliaries and modals alone
+  const isFiniteAux = new RegExp(String.raw`^(?:${finiteAux})$`, 'iu')
   // CU-1010 r13: the arm's time-word class (en / fr / it / es / pt)
   const isTimeWord = (w) => w !== undefined && (headLast ? enTimeWord(w) : timeWord !== null && timeWord(w))
   // a content word: no determiner, preposition, coordinator, subordinator, contrast or relative word, auxiliary, modal, clitic
@@ -2451,6 +2453,13 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // with an END follower (r11), of a break, or the clause end
     // r13: `first` - read straight after the participle-only form, with no complement of its own
     const firstFinite = isOf !== null ? /(?:[^ée]a|it|ut|èrent|irent|urent|ront|aient|ait)$/u : /(?:ó|ò|ou|aron|ieron|aram|eram|iram|iu|rá|rán|rão|rà|ranno)$/u
+    // CU-1010 r13 fix (r11's END class at P): right after a participle + a place adverb of the arm (r12's safe side, r13's
+    // participle-only opening, a second conjunct), the source noun phrase is complete, and a finite shape at w is its own predicate -
+    // an auxiliary, modal or clitic of the arm (Basis 1's isVerbAux: 'si è', 'se ha', "s'est", 'has', 'tem'; a determiner-shaped
+    // object clitic only before an auxiliary + participle), or a word of the arm's finite shape with an END follower. It ends the
+    // source only where main's closed tail then reads it free: no step, connective, preposition, locative or relative at w. The
+    // clause end or a continuing complement after the place adverb keeps today's reading ('dal disco spedito altrove.' asks)
+    const placeFinite = (w) => w >= 2 && isPlace(words[w - 1]) && partShape(words[w - 2]) && stepAt(w) === 0 && coordAt(w) < 0 && !isPrep.test(words[w]) && !isRelWord.test(words[w]) && !locativeAt(w, true) && ((isVerbAux.test(words[w]) && (!isDet.test(words[w]) || (isFiniteAux.test(words[w + 1] ?? '') && partShape(words[w + 2] ?? '')))) || (isContent(words[w]) && !partOnly(words[w]) && (headLast ? enOwnVerb([words[w - 1], words[w]], 1) : ownVerb([words[w - 1], words[w]], 1, [], plural, true)) && followerAt(w + 1) === 'end'))
     const ownFollowers = (m, first = false) => {
       for (let w = m; w < words.length; w += 1) {
         if (isBreak.test(words[w]) || isRelWord.test(words[w])) return w
@@ -2467,6 +2476,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // CU-1010 r13 (c1): a time word of the arm's class is a follower ('ieri sera', 'hier soir'), and so is the one word after it
         // that closes a Romance time phrase ('la semaine dernière', 'la settimana scorsa')
         if (isTimeWord(words[w]) || (!headLast && w > m && isTimeWord(words[w - 1]) && (w + 1 >= words.length || isBreak.test(words[w + 1])))) continue
+        // CU-1010 r13 fix: a finite shape after a participle + a place adverb ends the source ('dal disco riposto altrove si è bloccato')
+        if (placeFinite(w)) return w
         // CU-1010 r13 (c1, es / pt / it / fr; r12's TABLE CHANGE 1 reading): the word right after the participle-only form is its own
         // follower - a predicative or an adverb ('rendu illisible') - unless a finite-only ending of the arm makes it finite
         if (first && !headLast && w === m && isContent(words[w]) && !firstFinite.test(lower(words[w]))) continue
