@@ -3247,7 +3247,7 @@ const NEG_HEAD_PT_INFINITIVE = /^(?:\p{L}+(?:ar|er|ir)(?:-(?:se|lo|la|los|las|me
 // opening with 'that' (the demonstrative look-alike: ', that vendor swears,') keeps main's answer. Kept: C1 - C3, the fused
 // preposition + article narrowing, g1 - g8, G2 - G4, R1', R3 / R3', the given-up lifts (F44, F45, F52) and the LX residual asks.
 const NEG_HEAD_EN_G1_BASE = 'probab|possib|conceivab|presumab|arguab|plausib|predictab|invariab|apparent|seeming|evident|ostensib|visib|obvious|manifest|patent|clear|outward|superficial|general|usual|normal|typical|ordinar|customar|common|regular|routine|frequent|occasional|habitual|traditional|conventional|characteristic|ideal|theoretical|hypothetical|nominal|notional|putative|technical|official|potential|main|most|larg|broad|chief|predominant|hopeful|luck|fortunate|sure|certain|undoubted|doubtless|supposed|alleged|reported|reputed|purported'
-const NEG_HEAD_ROMANCE_G1_BASE = 'probab|provav|possib|possiv|posib|presum|previs|plausib|plausiv|verosimil|verosímil|verisimil|eventual|potencial|potenzial|aparent|apparent|evident|ostensib|ostensiv|visib|visiv|obvi|ovvi|manifest|patent|pales|clar|chiar|supuest|suppost|supost|presunt|asserit|alegad|pretes|general|normal|habitual|abitual|usual|solit|tipic|típic|ordinar|comu|comú|regular|regolar|frecuent|frequent|ocasional|occasional|tradicional|tradizional|consuet|ideal|teoric|teóric|ipotetic|hipotetic|hipotétic|nominal|tecnic|técnic|oficial|ufficial|segur|sicur|ciert|cert|indudab|indubitab|indubitav|indubbi|fortunat|afortunad|feliz|auspicab'
+const NEG_HEAD_ROMANCE_G1_BASE = 'probab|provav|possib|possiv|posib|presum|previs|plausib|plausiv|verosimil|verosímil|verisimil|eventual|potencial|potenzial|aparent|apparent|evident|ostensib|ostensiv|visib|visiv|obvi|ovvi|manifest|patent|pales|clar|chiar|supuest|suppost|supost|presunt|asserit|alegad|pretes|general|normal|habitual|abitual|usual|solit|tipic|típic|ordinar|comu|comú|regular|regolar|frecuent|frequent|ocasional|occasional|tradicional|tradizional|consuet|ideal|teoric|teóric|ipotetic|hipotetic|hipotétic|nominal|tecnic|técnic|oficial|ufficial|segur|sicur|ciert|cert|indudab|indubitab|indubitav|indubbi|fortunat|afortunad|feliz|auspicab|pretens|pretendid|dichiarat|declarad|reputad|reputat|confessad|confessat|confesad|putativ|sedicent|cosiddett|autoproclamad|autoproclamat'
 const NEG_HEAD_ROMANCE_G1_MENTE = String.raw`(?<!\p{L})(?:in|im|ir)?(?:${NEG_HEAD_ROMANCE_G1_BASE})\p{L}{0,5}mente(?!\p{L})`
 // a word of a comment clause's subject: no subordinator, coordinator, relative word or negator (a condition is no comment clause)
 const NEG_HEAD_EN_G1_WORD = String.raw`(?!(?:if|unless|until|till|when|whenever|once|before|after|because|since|while|whilst|though|although|even|as|and|or|but|nor|yet|without|provided|lest|whether|than|what|whatever|which|who|whom|whose|where|how|why|not|never|no|\p{L}*n['’]t)(?!\p{L}))[^\s,;:.!?…()]+\s+`
@@ -3334,6 +3334,93 @@ const NEG_HEAD_PT_G1 = new RegExp(String.raw`${NEG_HEAD_ROMANCE_G1_MENTE}|(?<!\p
   // R: a verb of saying, swearing or admitting first after a comma, or ending a comment clause a comma or the sentence start opens
   // (', jura a equipe da marca,', ', esse fabricante jura,')
   + String.raw`|,\s*(?:${NEG_HEAD_PT_SAY.source})|[,;:(]\s*(?:${NEG_HEAD_PT_G1_WORD}){0,5}?(?:${NEG_HEAD_PT_SAY.source})\s*(?=[,;:.!?…)]|$)|^(?:${NEG_HEAD_PT_G1_WORD}){0,5}?(?:${NEG_HEAD_PT_SAY.source})\s*(?=[,;:)])`, 'iu')
+// CU-978 r3b (the #1841 fold, D-137 (47), with the r3c table change): the classes the r3 lists missed, by sense in every arm - it
+// only withholds a lift. (RI) a G1 reportative or estimate hedge anywhere in the subject (the head's relative, comma relative,
+// reduced relative or participle) keeps main's answer (negHeadReportive): (1) a reportative verb - saying, claiming, asserting,
+// averring, swearing, alleging, reporting, rumouring, admitting, vouching, attesting, touting / billing / boasting, professing - and
+// (2) an estimate or belief verb - think, believe, reckon, guess, suppose, presume, suspect, deem, judge, hold - in any person, tense,
+// mood or voice, read by their use, not their form (negHeadHedgeUse): a clause, infinitive ('to have tested', 'di aver collaudato',
+// 'haber probado', 'ter testado') or predicate complement ('as' / 'como' / 'come' + a predicate, 'tener / dar / dare / ter por' + a
+// predicate, an es / it / pt participle or bare word), an impersonal se / si / -se, a subject before it with nothing after it, or an
+// aside; with a plain object (a determiner, a preposition, an adverb, a bare plural) it is the relative's own predicate and stays
+// free ('who reports to you', 'who tells jokes', 'that holds your photos', 'que reporta errores', 'che segnala gli errori', 'que
+// relata erros'), and so does an en verb with nothing after it when the head is its subject ('who reports daily'; the dual verbs -
+// hold, judge, deem, report, admit, swear, profess and their twins - with a subject before them too: an object relative); (3) a
+// reportative, allegation, appearance or likelihood adverb or adjective (en -edly / -ly, alleged, so-called, self-styled, likely;
+// es / it / pt -mente on a reportative or allegation base - NEG_HEAD_ROMANCE_G1_BASE - and presunto, supuesto, sedicente,
+// cosiddetto, pretenso, autoproclamado); (4) a hearsay idiom (the grapevine, las malas lenguas, per voce di popolo, a voz corrente)
+// or an estimate idiom, a quantity's bound too (at a rough guess, roughly, a grandes rasgos, a occhio e croce, grosso modo); (5) a
+// first-person belief, guess or opinion unit (that I'd wager, que supongo, che ritengo, que eu diria, in my estimation, a mi juicio,
+// secondo me) and (6) an appearance or evidential frame (judging by, a juzgar por, da quel che si vede, pelo jeito) (riUnit,
+// riFirst). (G1 end) a knowledge or awareness hedge at the clause end (so far as I'm aware, que yo sepa, per quanto ne so, até onde
+// sei: knowHedge) and a reportative or hedge sentence after the removal's sentence in the dialog's text ('Or so the vendor claims.',
+// 'O almeno così dice il produttore.', 'Pelo menos é o que dizem.': negHeadFollowed) keep main's answer. (G2) a construction that
+// sets a member of the head's set apart: (a) other / another / else on the head (otro / altro / outro, the arm's exc), (b) a
+// negator in the subject's own clauses ('that is not the cleanup agent', 'che non sia', 'que não seja'; the focus aside 'not even'
+// / 'ni siquiera' / 'nemmeno' / 'nem mesmo' stays free, F39 / F40), (c) more exceptive prepositions (short of, bare outside, in
+// addition to; amén de, distinto a; infuori di, oltre che; afora, tirante) and (d) bar / save in the head's word run before a plural
+// later in that run ('No app bar system utilities', 'No tool save system helpers'; the singular compounds F26 - F31 and the R3' noun
+// uses stay free; call Q3: 'No status bar apps' asks as on main).
+const NEG_HEAD_EN_RI_STRONG = String.raw`say|says|said|saying|(?:claim|assert|avow|purport|attest|tout|boast|contend|insist|proclaim|trumpet|reckon|suspect|wager)(?:s|ed|ing)?|aver|avers|averred|averring|brag|brags|bragged|bragging|(?:alleg|presum|suppos|surmis|imagin|believ)(?:e|es|ed|ing)|rumou?r(?:s|ed|ing)?|vouch(?:es|ed|ing)?|guess(?:es|ed|ing)?|think|thinks|thought|thinking`
+const NEG_HEAD_EN_RI_DUAL = String.raw`hold|holds|held|holding|swear|swears|swore|sworn|swearing|feel|feels|felt|feeling|sell|sells|sold|selling|admit|admits|admitted|admitting|bill|bills|billed|billing|dub|dubs|dubbed|dubbing|label|labels|labell?ed|labell?ing|testif(?:y|ies|ied|ying)|(?:report|credit|consider|maintain|regard|view|brand|hail|present|market|deem)(?:s|ed|ing)?|(?:confess|profess|pitch)(?:es|ed|ing)?|(?:judg|rat|estimat|assum|declar|announc|advertis|describ|styl|promot|conced|acknowledg|figur)(?:e|es|ed|ing)`
+const NEG_HEAD_EN_RI_UNIT = String.raw`alleged|supposed|so[\s-]called|self[\s-](?:styled|proclaimed|described|declared|appointed|titled|anointed)|purported|reputed|putative|ostensible|avowed|presumed|presumptive|likely|unlikely|probable|improbable|apparent|seeming|presumable|conceivable|plausible|\p{L}{2,}edly|(?:un|in|im)?(?:likel|probab|possib|apparent|seeming|evident|ostensib|outward|visib|obvious|presumab|conceivab|plausib|putative|nominal|rough|approximate)\p{L}{0,3}ly|perhaps|maybe`
+  + String.raw`|grapevine|rumou?r\s+mill|word\s+on\s+the\s+street|little\s+bird|hearsay|scuttlebutt|say-?so|rumou?rs?|word\s+(?:has\s+it|is|goes)`
+  + String.raw`|approx|circa|give\s+or\s+take|or\s+so|(?:or\s+)?thereabouts|ballpark|at\s+a\s+(?:\p{L}+\s+)?(?:guess|estimate)|by\s+(?:my|our|a|one|some|any)\s+(?:\p{L}+\s+)?(?:count|reckoning|estimate|estimation)|as\s+a\s+rough\s+(?:guide|estimate)|in\s+round\s+(?:numbers|figures)|rule\s+of\s+thumb|more\s+or\s+less`
+  + String.raw`|in\s+(?:my|our)\s+(?:\p{L}+\s+)?(?:view|opinion|estimation|judge?ment|book|eyes|reckoning|mind)|to\s+my\s+mind|if\s+you\s+ask\s+me|for\s+my\s+money|my\s+(?:best\s+)?(?:guess|bet|hunch|take|impression)`
+  + String.raw`|judging\s+(?:by|from)|from\s+what\s+(?:one|i|we|you)|by\s+(?:the\s+|all\s+)?looks?\s+of|to\s+all\s+appearances|on\s+the\s+face\s+of\s+it`
+const NEG_HEAD_EN_RI_PREDICATE = String.raw`considered|deemed|thought|believed|judged|reckoned|presumed|supposed|assumed|rated|regarded|billed|touted|hailed|alleged|rumou?red|claimed|said`
+const NEG_HEAD_EN_KNOW = String.raw`(?:in\s*)?(?:so|as)\s+far\s+as\s+(?:i|we|anyone|anybody|one|you)|(?:to|in)\s+(?:my|our)\s+(?:knowledge|awareness|understanding|recollection|memory)|for\s+all\s+(?:i|we|you|anyone)\s+(?:know|knew|can\s+tell)|(?:that|which)\s+(?:i|we)(?:['’](?:m|re|ve))?\s+(?:am\s+|are\s+|have\s+)?(?:know|knew|known|aware|heard|seen|remember|recall)\s+of|(?:i|we)(?:['’](?:m|re)|\s+am|\s+are)\s+(?:not\s+)?(?:aware|unaware)|if\s+(?:i|we)\s+(?:know|knew|remember|recall)\s+(?:right|rightly|correctly|well)|unless\s+(?:i|we)(?:['’](?:m|re)|\s+am|\s+are)\s+(?:mistaken|wrong|misinformed)|not\s+that\s+(?:i|we)\s+know`
+const NEG_HEAD_ES_RI_AR = String.raw`(?:o|as|a|amos|an|é|aste|ó|aron|aba|abas|ábamos|aban|aré|arás|ará|aremos|arán|aría|arías|aríamos|arían|e|es|emos|en|ara|aras|aran|ase|asen|ando|ad[oa]s?|ar)`
+const NEG_HEAD_ES_RI_STRONG = String.raw`(?:afirm|asever|proclam|pregon|alarde|jact|ufan|rumore|conjetur|sospech|imagin|opin|reput|tild)${NEG_HEAD_ES_RI_AR}|piens(?:o|as|a|an|e|es|en)|pens(?:amos|é|aste|ó|aron|aba|abas|aban|ará|arán|aría|arían|emos|ando|ad[oa]s?|ar)`
+  + String.raw`|dic(?:e|es|en|ho|ha|hos|has|iendo)|dij(?:o|e|iste|imos|eron|era|eran|ese|esen)|dig(?:o|a|as|amos|an)|dec(?:ía|ías|íamos|ían|imos|ir)|dir(?:é|á|emos|án|ía|ían)`
+  + String.raw`|cre(?:o|es|e|emos|en|í|íste|yó|yeron|ía|ías|íamos|ían|eré|erá|erán|ería|erían|ído|ída|ídos|ídas|yendo|er)|supon(?:es|e|emos|en|ía|ían|iendo|er|drá|drán|dría|drían)|supong(?:o|a|as|an)|supus(?:e|o|ieron|iera)|supuest[oa]s?`
+  + String.raw`|presum(?:o|es|e|imos|en|í|ió|ieron|ía|ían|irá|irán|iría|iendo|id[oa]s?|ir|a|an)|intu(?:yo|yes|ye|imos|yen|í|yó|yeron|ía|ían|irá|ido|ida|yendo|ir)`
+  + String.raw`|(?:tien(?:e|es|en)|teng(?:o|a|as|an)|ten(?:emos|ía|ían|ido|ida|idos|idas|iendo|er|drá|drán|dría|drían)|tuv(?:e|o|ieron|iera))\s+(?:por|como)|(?:doy|das|da|damos|dan|di|dio|dieron|daba|daban|dará|darán|daría|dado|dada|dados|dadas|dando|dar)\s+(?:por|como)|(?:hace|hacen|hizo|hicieron|hecho|hecha|haciendo|hacer)\s+pasar\s+por`
+const NEG_HEAD_ES_RI_DUAL = String.raw`(?:asegur|jur|report|relat|inform|declar|anunci|consider|estim|calcul|catalog|present|publicit|promocion|atestigu|profes|juzg)${NEG_HEAD_ES_RI_AR}|juzgu(?:e|es|en|é)|califi(?:c${NEG_HEAD_ES_RI_AR}|qu(?:e|es|en|é))|cuentan|cont(?:ó|aron|aba|aban|ará|arán|aría|arían|ando)|confies(?:o|as|a|an|e|es|en)|confes(?:amos|é|ó|aron|aba|aban|ará|arán|aría|ando|ad[oa]s?|ar)`
+  + String.raw`|sostien(?:e|es|en)|sosteng(?:o|a|an)|sosten(?:emos|ía|ían|ido|ida|idos|idas|iendo|er|drá|drán)|sostuv(?:e|o|ieron)|admit(?:o|es|e|imos|en|í|ió|ieron|ía|ían|irá|irán|iría|ido|ida|idos|idas|iendo|ir|a|an)`
+  + String.raw`|reconoc(?:es|e|emos|en|í|ió|ieron|ía|ían|erá|erán|ería|ido|ida|idos|idas|iendo|er)|reconozc(?:o|a|an)|atribu(?:yo|yes|ye|imos|yen|í|yó|yeron|ía|ían|irá|ido|ida|idos|idas|yendo|ir|ya|yan)`
+  + String.raw`|describ(?:o|es|e|imos|en|í|ió|ieron|ía|ían|irá|iendo|ir)|descrit[oa]s?|vend(?:o|es|e|emos|en|í|ió|ieron|ía|ían|erá|ido|ida|idos|idas|iendo|er)`
+const NEG_HEAD_ES_RI_UNIT = String.raw`presunt[oa]s?|supuest[oa]s?|pretens[oa]s?|pretendid[oa]s?|sedicentes?|autoproclamad[oa]s?|autodenominad[oa]s?|autotitulad[oa]s?|(?:así|mal)\s+llamad[oa]s?|putativ[oa]s?|alegad[oa]s?|reputad[oa]s?|confes[oa]s?|aparentes?|probables?|presumibles?`
+  + String.raw`|malas\s+lenguas|corre\s+la\s+voz|vox\s+p[oó]puli|de\s+boca\s+en\s+boca|radio\s+macuto|rumor(?:es)?|habladurías|chismes?|se\s+rumorea`
+  + String.raw`|grosso\s+modo|a\s+grandes\s+rasgos|a\s+ojo|a\s+bulto|a\s+vuelo\s+de\s+pájaro|a\s+simple\s+vista|aproximadamente|poco\s+más\s+o\s+menos|en\s+números\s+redondos|a\s+primera\s+vista`
+  + String.raw`|a\s+(?:mi|nuestro)\s+(?:juicio|parecer|entender|ver|criterio|modo\s+de\s+ver)|en\s+(?:mi|nuestra)\s+(?:opinión|estimación)|desde\s+mi\s+punto\s+de\s+vista`
+  + String.raw`|a\s+juzgar\s+por|por\s+lo\s+que\s+se\s+ve|al\s+parecer|según\s+parece|a\s+todas\s+luces|por\s+lo\s+visto`
+const NEG_HEAD_ES_RI_FIRST = String.raw`creo|creemos|pienso|pensamos|supongo|suponemos|imagino|imaginamos|sospecho|sospechamos|considero|consideramos|juzgo|juzgamos|estimo|estimamos|calculo|calculamos|opino|opinamos|intuyo|presumo|presumimos|reputo|diría|diríamos|juraría|apostaría|apuesto|tengo\s+para\s+mí|doy\s+por|tengo\s+por`
+const NEG_HEAD_ES_KNOW = String.raw`que\s+(?:yo\s+|nosotros\s+)?(?:sepa|sepamos|conozca|conozcamos|tenga\s+entendido|tengamos\s+entendido|me\s+conste|nos\s+conste|tenga\s+noticia)|hasta\s+(?:donde|lo\s+que|el\s+punto\s+que)\s+(?:yo\s+|nosotros\s+)?(?:sé|sabemos|conozco|conocemos|tengo\s+entendido|me\s+consta|nos\s+consta|alcanzo|alcanzamos|recuerdo)|(?:por|según|de)\s+lo\s+que\s+(?:yo\s+|nosotros\s+)?(?:sé|sabemos|conozco|conocemos|tengo\s+entendido)|a\s+(?:mi|nuestro)\s+(?:saber|entender|conocimiento|leal\s+saber)|según\s+(?:mi|nuestro)\s+(?:conocimiento|saber|entender)|que\s+se\s+sepa|si\s+no\s+me\s+falla\s+la\s+memoria`
+const NEG_HEAD_IT_RI_ARE = String.raw`(?:o|i|a|iamo|ate|ano|ai|ò|ammo|aste|arono|avo|avi|ava|avamo|avate|avano|erò|erai|erà|eremo|erete|eranno|erei|eresti|erebbe|eremmo|erebbero|ino|assi|asse|assero|ando|at[oaie]|are)`
+const NEG_HEAD_IT_RI_STRONG = String.raw`(?:afferm|assever|millant|decant|sbandier|strombazz|sospett|immagin|ipotizz|reput|vocifer|pens|vant)${NEG_HEAD_IT_RI_ARE}`
+  + String.raw`|dic(?:o|i|e|iamo|ete|ono|evo|eva|evano|endo|a|ano)|diss(?:i|e|ero)|dett[oaie]|dir(?:ò|ai|à|emo|anno|ei|ebbe|ebbero|e)|cred(?:o|i|e|iamo|ete|ono|evo|eva|evano|ette|ettero|ut[oaie]|endo|erà|eranno|erei|erebbe|ere|a|ano)`
+  + String.raw`|asserisc(?:o|i|e|ono|a|ano)|asser(?:iamo|ite|ì|irono|ivo|iva|ivano|irà|iranno|irebbe|it[oaie]|endo|ire)|presum(?:o|i|e|iamo|ono|eva|evano|endo|erà|erebbe|ere|a|ano)|presuns(?:e|ero)`
+  + String.raw`|suppon(?:i|e|iamo|ete|eva|evano|endo)|suppong(?:o|ono|a|ano)|suppos(?:i|e|ero)|suppost[oaie]|supporr(?:ò|à|anno|ei|ebbe|e)|ritien(?:i|e)|riteng(?:o|ono|a|ano)|riten(?:iamo|ete|eva|evano|endo|ere|ut[oaie])|ritenn(?:i|e|ero)|riterr(?:ò|à|anno|ei|ebbe)`
+  + String.raw`|(?:do|dai|dà|diamo|danno|diedi|diede|diedero|dava|davano|darà|daranno|darebbe|dato|data|dati|date|dando|dare)\s+per|spacci${NEG_HEAD_IT_RI_ARE}\s+per`
+const NEG_HEAD_IT_RI_DUAL = String.raw`(?:giur|segnal|riport|raccont|confess|dichiar|profess|attest|testimoni|consider|stim|calcol|mormor|sussurr|present|pubblicizz|reclamizz|assicur|giudic)${NEG_HEAD_IT_RI_ARE}|giudich(?:i|iamo|ino|erò|erà|eranno|erei|erebbe)`
+  + String.raw`|sostien(?:i|e)|sosteng(?:o|ono|a|ano)|sosten(?:iamo|ete|eva|evano|endo|ere|ut[oaie])|sostenn(?:i|e|ero)|sosterr(?:ò|à|anno|ei|ebbe)|ammett(?:o|i|e|iamo|ete|ono|eva|evano|endo|erà|ere|a|ano)|ammis(?:i|e|ero)|ammess[oaie]`
+  + String.raw`|riconosc(?:o|i|e|iamo|ete|ono|eva|evano|endo|erà|ere|a|ano|iut[oaie])|riconobb(?:i|e|ero)|riferisc(?:o|i|e|ono|a|ano)|rifer(?:iamo|ite|ì|irono|iva|ivano|irà|iranno|irebbe|it[oaie]|endo|ire)`
+  + String.raw`|attribuisc(?:o|i|e|ono|a|ano)|attribu(?:iamo|ì|irono|iva|ivano|irà|it[oaie]|endo|ire)|descriv(?:o|i|e|ono|eva|evano|endo|erà|ere)|descritt[oaie]|descriss(?:e|ero)`
+const NEG_HEAD_IT_RI_UNIT = String.raw`presunt[oaie]|suppost[oaie]|pretes[oaie]|sedicent[ei]|cosiddett[oaie]|cosidett[oaie]|autoproclamat[oaie]|autonominat[oaie]|autodefinit[oaie]|putativ[oaie]|asserit[oaie]|reputat[oaie]|apparent[ei]|probabil[ei]|presumibil[ei]`
+  + String.raw`|(?:per\s+)?voce\s+di\s+popolo|radio\s+scarpa|corre\s+voce|la\s+voce\s+che\s+corre|voci\s+di\s+corridoio|dicerie|pettegolezz[oi]|si\s+vocifera|si\s+narra|per\s+sentito\s+dire`
+  + String.raw`|grosso\s+modo|a\s+occhio(?:\s+e\s+croce)?|a\s+naso|a\s+spanne|a\s+lume\s+di\s+naso|all['’]incirca|pressappoco|pressapoco|su\s+per\s+giù|suppergiù|approssimativamente|circa|per\s+sommi\s+capi|a\s+colpo\s+d['’]occhio|a\s+prima\s+vista`
+  + String.raw`|secondo\s+(?:me|noi)|a\s+(?:mio|nostro)\s+(?:avviso|parere|giudizio|modo\s+di\s+vedere)|dal\s+mio\s+punto\s+di\s+vista`
+  + String.raw`|a\s+giudicare\s+da|da\s+quel(?:lo)?\s+che\s+si\s+vede|a\s+quanto\s+pare|all['’]apparenza|in\s+apparenza`
+const NEG_HEAD_IT_RI_FIRST = String.raw`credo|crediamo|penso|pensiamo|suppongo|supponiamo|immagino|immaginiamo|sospetto|sospettiamo|considero|consideriamo|giudico|giudichiamo|stimo|stimiamo|calcolo|calcoliamo|ritengo|riteniamo|reputo|reputiamo|presumo|presumiamo|scommetto|direi|diremmo|giurerei|do\s+per`
+const NEG_HEAD_IT_KNOW = String.raw`(?:per|a)\s+quanto\s+(?:io\s+|noi\s+)?(?:ne\s+)?(?:so|sappia|sappiamo|mi\s+risulta|ci\s+risulta|mi\s+consta|ci\s+consta|conosco|ricordo)|(?:per|da)\s+quel(?:lo)?\s+che\s+(?:io\s+|noi\s+)?(?:ne\s+)?(?:so|sappiamo|conosco)|che\s+(?:io\s+|noi\s+)?(?:sappia|sappiamo|ricordi|ricordiamo|mi\s+risulti|ci\s+risulti|mi\s+consti)|a\s+(?:mia|nostra)\s+(?:conoscenza|saputa|memoria)|per\s+(?:mia|nostra)\s+conoscenza|che\s+si\s+sappia|se\s+(?:la\s+)?memoria\s+non\s+mi\s+inganna|se\s+non\s+ricordo\s+male`
+const NEG_HEAD_PT_RI_AR = String.raw`(?:o|as|a|amos|am|ei|aste|ou|aram|ava|avas|ávamos|avam|arei|arás|ará|aremos|arão|aria|arias|aríamos|ariam|e|es|emos|em|asse|assem|ando|ad[oa]s?|ar)`
+const NEG_HEAD_PT_RI_STRONG = String.raw`(?:afirm|assever|proclam|propal|gab|vanglori|rumorej|suspeit|imagin|opin|reput|conjectur|pens|ach)${NEG_HEAD_PT_RI_AR}|apregoa(?:s|m|mos|ram|va|vam|rá|rão|ria|riam|d[oa]s?|ndo|r)?|apregoo|apregoei|apregoou|apregoem?|alardei(?:o|a|as|am|e|em)|alarde(?:amos|ei|ou|aram|ava|avam|ará|arão|aria|ad[oa]s?|ando|ar)`
+  + String.raw`|diz(?:es|em|emos|ia|iam|íamos|endo|er)?|diss(?:e|este|emos|eram|era|esse|essem)|dit[oa]s?|dig(?:o|a|as|am)|dir(?:ei|á|emos|ão|ia|iam)|cr(?:eio|ês|ê|emos|eem|êem|i|eu|eram|erá|erão|eria|ido|ida|endo|er)`
+  + String.raw`|sup(?:onho|õe|ões|omos|õem|us|ôs|useram|unha|unham|orá|orão|oria|ondo|or|onha|onham)|supost[oa]s?|presum(?:o|es|e|imos|em|i|iu|iram|ia|iam|irá|iria|id[oa]s?|indo|ir|a|am)`
+  + String.raw`|(?:tenho|tens|tem|têm|temos|tinha|tinham|teve|tiveram|terá|terão|teria|tido|tida|tidos|tidas|tendo|ter)\s+(?:por|como)|(?:dou|dás|dá|damos|dão|dei|deu|deram|dava|davam|dará|darão|daria|dado|dada|dados|dadas|dando|dar)\s+(?:por|como)|(?:faz|fazem|fez|fizeram|feito|feita|fazendo|fazer)\s+passar\s+por`
+const NEG_HEAD_PT_RI_DUAL = String.raw`(?:jur|assegur|report|relat|inform|declar|anunci|confess|profess|atest|testemunh|consider|estim|calcul|apresent|sustent|julg)${NEG_HEAD_PT_RI_AR}|julgu(?:e|es|em|ei)|contam|cont(?:ou|aram|ava|avam|ará|arão|aria|ariam|ando)`
+  + String.raw`|admit(?:o|es|e|imos|em|i|iu|iram|ia|iam|irá|iria|id[oa]s?|indo|ir|a|am)|reconhe(?:ço|ces|ce|cemos|cem|ci|ceu|ceram|cia|ciam|cerá|ceria|cid[oa]s?|cendo|cer|ça|çam)|atribu(?:o|is|i|ímos|em|í|iu|íram|ía|íam|irá|íd[oa]s?|indo|ir|a|am)`
+  + String.raw`|descrev(?:o|es|e|emos|em|i|eu|eram|ia|iam|erá|endo|er)|descrit[oa]s?|vend(?:o|es|e|emos|em|i|eu|eram|ia|iam|erá|id[oa]s?|endo|er)`
+const NEG_HEAD_PT_RI_UNIT = String.raw`presumid[oa]s?|supost[oa]s?|pretens[oa]s?|pretendid[oa]s?|sedicentes?|autoproclamad[oa]s?|autodenominad[oa]s?|autointitulad[oa]s?|assim\s+chamad[oa]s?|putativ[oa]s?|alegad[oa]s?|reputad[oa]s?|aparentes?|prováve(?:l|is)|presumíve(?:l|is)`
+  + String.raw`|(?:a\s+)?voz\s+corrente|à\s+boca\s+(?:pequena|miúda)|más\s+línguas|corre\s+o\s+boato|rádio\s+peão|diz[\s-]que[\s-]diz|ouv\p{L}*\s+dizer|de\s+ouvido|boatos?|fofocas?`
+  + String.raw`|grosso\s+modo|a\s+olho(?!\s+nu)|por\s+alto|aproximadamente|por\s+volta\s+de|mais\s+ou\s+menos|em\s+números\s+redondos|à\s+primeira\s+vista`
+  + String.raw`|a\s+(?:meu|nosso)\s+(?:ver|juízo|entender|critério)|n[ao]\s+(?:minha|nossa)\s+(?:opinião|visão|estimativa)|do\s+meu\s+ponto\s+de\s+vista`
+  + String.raw`|a\s+julgar\s+p(?:or|el[oa]s?)|pelo\s+que\s+se\s+vê|pelo\s+jeito|ao\s+que\s+parece|pelo\s+visto`
+const NEG_HEAD_PT_RI_FIRST = String.raw`acho|achamos|creio|cremos|penso|pensamos|suponho|supomos|imagino|imaginamos|suspeito|suspeitamos|desconfio|considero|consideramos|julgo|julgamos|estimo|estimamos|calculo|calculamos|opino|presumo|reputo|aposto|diria|diríamos|juraria|tenho\s+para\s+mim|dou\s+por|tenho\s+por`
+const NEG_HEAD_PT_KNOW = String.raw`que\s+(?:eu\s+|nós\s+)?(?:saiba|saibamos|conheça|conheçamos|me\s+conste|nos\s+conste)|até\s+onde\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|saiba|conheço|conhecemos|me\s+consta|nos\s+consta|me\s+lembro)|tanto\s+quanto\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|saiba|me\s+consta)|(?:pelo|do)\s+que\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|conheço|me\s+consta)|a\s+(?:meu|nosso)\s+(?:saber|conhecimento)|(?:ao|pelo|para\s+o)\s+(?:meu|nosso)\s+conhecimento|que\s+se\s+saiba|se\s+não\s+me\s+falha\s+a\s+memória`
+// r3b: a word of the subject's run, at a word's edges, read whole (riVerb / riUnit / riFirst / knowHedge)
+const negHeadWords = (source, flags = 'iu') => new RegExp(String.raw`(?<!\p{L})(?:${source})(?!\p{L})`, flags)
 // One arm per language: det / pronoun the heads; group the removal's verb group; opener the first words of a post-modifier (the
 // comma parenthetical opens with any word, r1d L1); relLead a relative word opening it (after a preposition and an article at most);
 // npOnly a relative clause holding only a noun phrase; dangling a last word that leaves the modifier open (and no noun of es / it /
@@ -3349,7 +3436,12 @@ const NEG_HEAD_PT_G1 = new RegExp(String.raw`${NEG_HEAD_ROMANCE_G1_MENTE}|(?<!\p
 // prepObject what opens a preposition's noun phrase object (a determiner, 'one' / 'ones', a numeral); infinitive an
 // infinitive-shaped word; adverbialNoun the adverbial nouns by sense; report / evidential the change's verb and frame classes. r3
 // (negHeadHedged, negHeadStructureOk): hedgeSense the whole-sentence G1 classes; freeRel a preposition + a neuter or free relative
-// (and en 'that') opening a C1 aside.
+// (and en 'that') opening a C1 aside. r3b (negHeadReportive, negHeadHedgeUse, negHeadFollowed): riVerb / riDual the reportative and
+// estimate verbs (dual: an ordinary predicate with a plain object), riUnit / riFirst the adverb, adjective, idiom, opinion and
+// first-person units, riFiller / riPronoun / riDet / riMarker / riHeadFree what stands before the verb, riClause / riWh / riTo /
+// riNp / riPredicate / riPrepInf / riObject / riInfinitive / riParticiple / riPlural what its complement opens with; knowHedge the
+// knowledge hedges; other / negator (negatorFree: a double negation under 'without which') / excRun / excPlural the G2
+// set-apart classes.
 const negHeadGlobal = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`)
 const negHeadArm = ({ article, relative, relArticle, exc, say, ...arm }) => ({
   ...arm,
@@ -3399,7 +3491,7 @@ const NEG_HEAD_TWIN_ARMS = [
     // the exceptives by sense - verbs of setting aside or leaving out, not including, omitting / ignoring / sparing, minus, and the
     // contrastives that leave their object doing it (unlike, rather than, instead of, as opposed to, whereas)
     // off-list fold G2: the exception noun wherever it stands (with the sole / only / one exception of, with one notable exception)
-    exc: [new RegExp(String.raw`${EN_EXCEPTIVE.source}|(?<!\p{L})(?:but|bar|barring|save|(?:exception|exclusion)s?|exclusive\s+of|beyond|outside\s+of|not\s+(?:counting|including|included)|(?:put|puts|putting|set|sets|setting|lay|lays|laying|leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?(?:aside|apart|to\s+one\s+side)|(?:leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?out|exclud(?:ing|ed)|except(?:ing|ed)|exempt(?:ing|ed)|omit(?:ting|ted)|ignoring|disregarding|discounting|skipping|sparing|minus|unlike|rather\s+than|instead\s+of|as\s+opposed\s+to|in\s+contrast\s+(?:to|with)|whereas|aside)(?!\p{L})`, 'iu')],
+    exc: [new RegExp(String.raw`${EN_EXCEPTIVE.source}|(?<!\p{L})(?:but|bar|barring|save|(?:exception|exclusion)s?|exclusive\s+of|beyond|outside(?:\s+of)?|short\s+of|in\s+addition\s+to|over\s+and\s+above|not\s+(?:counting|including|included)|(?:put|puts|putting|set|sets|setting|lay|lays|laying|leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?(?:aside|apart|to\s+one\s+side)|(?:leave|leaves|leaving|left)\s+(?:\S+\s+){0,5}?out|exclud(?:ing|ed)|except(?:ing|ed)|exempt(?:ing|ed)|omit(?:ting|ted)|ignoring|disregarding|discounting|skipping|sparing|minus|unlike|rather\s+than|instead\s+of|as\s+opposed\s+to|in\s+contrast\s+(?:to|with)|whereas|aside)(?!\p{L})`, 'iu')],
     // r1d R3': bar / save are the noun ('menu bar', 'save panel', 'in the bar,') unless an exceptive's object follows right after
     excDual: [{ word: /^(?:bar|save)$/iu, prev: null, next: new RegExp(String.raw`^(?!\s+(?:(?:${NEG_HEAD_EN_EXC_OBJECT})(?!\p{L})|\p{Lu}|\p{N}|(?!(?:is|was|has|does)(?!\p{L}))\p{L}+s(?!\p{L})))`, 'u') }],
     // r1d G3: a condition or time limit by sense (assuming, supposing, given that, in the event, on condition, subject to, as soon
@@ -3436,6 +3528,39 @@ const NEG_HEAD_TWIN_ARMS = [
     // r3
     hedgeSense: NEG_HEAD_EN_G1,
     freeRel: new RegExp(String.raw`^(?:that|(?:(?:${NEG_HEAD_EN_PREP_MULTI}|${NEG_HEAD_EN_PREP})\s+)?what(?:ever)?)(?!\p{L})`, 'iu'),
+    // r3b RI: the reportative and estimate verbs (the dual ones: an ordinary predicate with a plain object), the adverb, adjective,
+    // idiom and opinion units, a first-person belief verb; the verb's use (negHeadHedgeUse) - the fillers between its subject and it,
+    // a subject's pronoun or determiner, the clause, 'as' and 'to' + a verb complements, a noun phrase after 'to', a participle of
+    // estimate before a bare predicate ('considered safe'), a bare plural (no infinitive after 'to'); the head as the subject of an en
+    // verb with nothing after it stays free (riHeadFree, r1d R1 call)
+    riVerb: negHeadWords(`${NEG_HEAD_EN_RI_STRONG}|${NEG_HEAD_EN_RI_DUAL}`, 'giu'),
+    riDual: new RegExp(String.raw`^(?:${NEG_HEAD_EN_RI_DUAL})$`, 'iu'),
+    riUnit: negHeadWords(NEG_HEAD_EN_RI_UNIT),
+    riFirst: new RegExp(String.raw`(?<!\p{L})(?:i|we)(?:['’](?:d|ll|m|re|ve))?\s+(?:(?:would|could|might|must|should|will|do|did|can|really|still|honestly|truly|personally|strongly|firmly|just|also|half|rather|now|even|dare)\s+){0,2}(?:${NEG_HEAD_EN_RI_STRONG})(?!\p{L})(?!\s+(?:${NEG_HEAD_EN_DET})(?!\p{L}))`, 'iu'),
+    riFiller: /^(?:will|would|shall|should|can|could|may|might|must|do|does|did|has|have|had|is|are|was|were|be|been|being|also|still|just|really|even|already|often|always|never|now|then|once|later|first|\p{L}+ly)$/iu,
+    riPronoun: /^(?:i|you|we|they|he|she|it|one|people|someone|somebody|everyone|everybody|anyone|anybody)(?:['’](?:d|ll|m|re|ve|s))?$/iu,
+    riDet: new RegExp(String.raw`^(?:${NEG_HEAD_EN_DET}|some|many|most|all|every|each|several|both|any)$`, 'iu'),
+    riMarker: null,
+    riHeadFree: true,
+    riClause: /^(?:that|whether|if|as)$/iu,
+    riWh: /^(?:how|what|why|when|where|who|which)$/iu,
+    riTo: /^to$/iu,
+    riNp: new RegExp(String.raw`^(?:${NEG_HEAD_EN_DET}|any|all|some|every|each|no|one|ones|${NEG_HEAD_EN_NUMERAL}|me|you|him|her|it|us|them|whom|which|what|whoever|everyone|anyone|someone|everybody|anybody|somebody|\p{N}+)$`, 'iu'),
+    riPredicate: new RegExp(String.raw`^(?:${NEG_HEAD_EN_RI_PREDICATE})$`, 'iu'),
+    riPrepInf: null,
+    riObject: null,
+    riInfinitive: null,
+    riParticiple: null,
+    riPlural: /^\p{Ll}\p{L}*(?<!s)s$/u,
+    // r3b G1 end: a knowledge or awareness hedge anywhere (so far as I'm aware, that I'm aware of, to my knowledge)
+    knowHedge: negHeadWords(NEG_HEAD_EN_KNOW),
+    // r3b G2: (a) other / another / else on the head (each other / one another are none); (b) a negator in the subject's own
+    // clauses, not the focus aside 'not even' (F39, F40); (d) bar / save in the head's word run before a plural later in the run
+    other: /(?<!\p{L})(?<!each\s)(?<!one\s)(?:other|others|another|else)(?!\p{L})/iu,
+    negator: /(?<!\p{L})(?:not(?!\s+(?:even|only|just|least|merely|simply)(?!\p{L}))|cannot|never|nobody|nothing|nowhere|none|neither|nor|no)(?!\p{L})|\p{L}n['’]t(?!\p{L})/iu,
+    negatorFree: /(?<!\p{L})without\s+(?:which|whom)(?!\p{L})/iu,
+    excRun: /^(?:bar|save)$/iu,
+    excPlural: /^(?!\p{L}*(?:ss|is)$)(?!(?:status|bus|plus|campus|virus|bonus|focus|corpus|census|nexus|radius|stylus|surplus|minus|news|lens|gas|alias|atlas|canvas)$)\p{Ll}\p{L}*s$/u,
   }),
   negHeadArm({ // es
     det: /^(?:ningún|ninguna|ninguno)\s+/iu,
@@ -3465,7 +3590,7 @@ const NEG_HEAD_TWIN_ARMS = [
     // r1d G2: and the exceptives by sense (excluyendo, sin contar, no incluido, dejando fuera, poniendo aparte, omitiendo,
     // ignorando, a diferencia de, en lugar de ...)
     // off-list fold G2: and the exception noun (con la única excepción de, salvedad)
-    exc: [ROMANCE_NEG_HEADS[1].exc, /(?<!\p{L})(?:excepci(?:ón|ones)|exclusi(?:ón|ones)|salvedad(?:es)?|quitando|dejando\s+(?:aparte|fuera|de\s+lado|a\s+un\s+lado)|poniendo\s+(?:aparte|de\s+lado|a\s+un\s+lado)|más\s+allá\s+del?|excluyendo|excluid[oa]s?|sin\s+(?:contar|incluir)|no\s+(?:contando|incluyendo|incluid[oa]s?)|omitiendo|ignorando|descontando|salvando|aparte|a\s+diferencia\s+del?|en\s+(?:lugar|vez)\s+del?|al\s+margen\s+del?)(?!\p{L})/iu],
+    exc: [ROMANCE_NEG_HEADS[1].exc, /(?<!\p{L})(?:excepci(?:ón|ones)|exclusi(?:ón|ones)|salvedad(?:es)?|quitando|dejando\s+(?:aparte|fuera|de\s+lado|a\s+un\s+lado)|poniendo\s+(?:aparte|de\s+lado|a\s+un\s+lado)|más\s+allá\s+del?|excluyendo|excluid[oa]s?|sin\s+(?:contar|incluir)|no\s+(?:contando|incluyendo|incluid[oa]s?)|omitiendo|ignorando|descontando|salvando|aparte|a\s+diferencia\s+del?|en\s+(?:lugar|vez)\s+del?|al\s+margen\s+del?|amén\s+del?|(?:distint[oa]s?|diferentes?)\s+al?)(?!\p{L})/iu],
     // r1d R3': menos is a comparative or quantifier after a preposition, before de / que or a bare singular noun ('con menos
     // memoria'); salvo is no exceptive in 'a salvo'
     excDual: [
@@ -3501,6 +3626,34 @@ const NEG_HEAD_TWIN_ARMS = [
     // r3: 'por lo que he leído', ', lo cual ...' (no antecedent)
     hedgeSense: NEG_HEAD_ES_G1,
     freeRel: new RegExp(String.raw`^(?:${NEG_HEAD_ES_PREP_REL}\s+)?lo\s+(?:que|cual)(?!\p{L})`, 'iu'),
+    // r3b RI: as the en arm's, and an impersonal se (riMarker); a complement is plain only when it opens with a determiner, a
+    // pronoun, a preposition (no de / a + infinitive), an adverb or a bare plural - an infinitive, a participle or any other bare word
+    // is a clause or a predicate ('dice ser inofensivo', 'supongo instalado', 'se tiene por inofensivo')
+    riVerb: negHeadWords(`${NEG_HEAD_ES_RI_STRONG}|${NEG_HEAD_ES_RI_DUAL}`, 'giu'),
+    riDual: new RegExp(String.raw`^(?:${NEG_HEAD_ES_RI_DUAL})$`, 'iu'),
+    riUnit: negHeadWords(NEG_HEAD_ES_RI_UNIT),
+    riFirst: negHeadWords(NEG_HEAD_ES_RI_FIRST),
+    riFiller: /^(?:se|lo|la|le|les|los|las|me|te|nos|os|ya|también|aún|todavía|siempre|nunca|jamás|no|incluso|\p{L}+mente|ha|han|has|he|hemos|había|habían|es|son|fue|fueron|era|eran|está|están|sido)$/iu,
+    riPronoun: /^(?:yo|tú|él|ella|usted|ustedes|nosotros|nosotras|vosotros|vosotras|ellos|ellas|alguien|todos|muchos|muchas)$/iu,
+    riDet: new RegExp(String.raw`^(?:${NEG_HEAD_ES_DET}|algunos|algunas|varios|varias)$`, 'iu'),
+    riMarker: /^se$/iu,
+    riHeadFree: false,
+    riClause: /^(?:que|si|como|cómo|cuándo|dónde|qué|quién|quiénes|sea|sean|fuera|fueran|fuese|haya|hayan|hubiera|esté|estén)$/iu,
+    riWh: null,
+    riTo: null,
+    riNp: null,
+    riPredicate: null,
+    riPrepInf: /^(?:de|a)$/iu,
+    riObject: new RegExp(String.raw`^(?:${NEG_HEAD_ES_DET}|lo|${NEG_HEAD_ES_NUMERAL}|algo|nada|todo|todos|todas|eso|esto|aquello|ello|cada|varios|varias|muchos|muchas|pocos|pocas|algunos|algunas|cualquier|cualquiera|${ES_PREP}|mediante|durante|\p{L}+mente|bien|mal|mucho|poco|siempre|nunca|aquí|allí|ahí|hoy|ayer|ya|más|menos|tanto|\p{N}+)$`, 'iu'),
+    riInfinitive: NEG_HEAD_ES_INFINITIVE,
+    riParticiple: /^\p{L}{2,}(?:ad|id)[oa]$/iu,
+    riPlural: /^\p{Ll}\p{L}*s$/u,
+    knowHedge: negHeadWords(NEG_HEAD_ES_KNOW),
+    other: /(?<!\p{L})(?:otr[oa]s?|(?:los|las|lo)\s+demás|(?:distint[oa]s?|diferentes?|ajen[oa]s?)\s+(?:al?|del?))(?!\p{L})/iu,
+    negator: /(?<!\p{L})(?:no|nunca|jamás|tampoco|ni(?!\s+siquiera(?!\p{L}))|nadie|nada|ningun[oa]s?|ningún)(?!\p{L})/iu,
+    negatorFree: /(?<!\p{L})sin\s+(?:(?:el|la|los|las|lo)\s+(?:cual|cuales|que)|quien|quienes)(?!\p{L})/iu,
+    excRun: null,
+    excPlural: null,
   }),
   negHeadArm({ // it
     det: /^(?:nessun|nessuna|nessuno)\s+/iu,
@@ -3529,7 +3682,7 @@ const NEG_HEAD_TWIN_ARMS = [
     coord: /(?<!\p{L})(?:e|ed|o|oppure|ma|però|né)(?!\p{L})/iu,
     // r1d G2: and the exceptives by sense (escludendo, escluso, senza contare, non compreso, mettendo da parte, tralasciando,
     // omettendo, ignorando, a differenza di, invece di, anziché ...)
-    exc: [ROMANCE_NEG_HEADS[2].exc, /(?<!\p{L})(?:al\s+di\s+là\s+d|lasciando\s+(?:da\s+)?parte|a\s+differenza\s+d|invece\s+d)/iu,
+    exc: [ROMANCE_NEG_HEADS[2].exc, /(?<!\p{L})(?:al\s+di\s+là\s+d|lasciando\s+(?:da\s+)?parte|a\s+differenza\s+d|invece\s+d|infuori\s+d|oltre\s+che|in\s+aggiunta\s+a)/iu,
       // off-list fold G2: and the exception noun (con l'unica eccezione di, fatta eccezione per)
       /(?<!\p{L})(?:eccezion[ei]|esclusion[ei]|mettendo\s+da\s+parte|mess[oaie]\s+da\s+parte|escludendo|esclus[oaie]|senza\s+(?:contare|includere)|non\s+(?:contando|includendo|compres[oaie]|inclus[oaie])|tralasciando|omettendo|ignorando|anziché|piuttosto\s+che)(?!\p{L})/iu],
     // r1d R3': salvo is no exceptive in 'in salvo'
@@ -3565,6 +3718,32 @@ const NEG_HEAD_TWIN_ARMS = [
     // r3: 'da quel che vedo', 'ciò che', 'per quanto'
     hedgeSense: NEG_HEAD_IT_G1,
     freeRel: new RegExp(String.raw`^(?:${NEG_HEAD_IT_PREP_REL}\s+)?(?:quel(?:lo)?\s+che|ciò\s+che|quanto)(?!\p{L})`, 'iu'),
+    // r3b RI: as the es arm's, the impersonal si; di / a + an infinitive ('millanta di aver collaudato'); a bare plural ends in -i / -e
+    riVerb: negHeadWords(`${NEG_HEAD_IT_RI_STRONG}|${NEG_HEAD_IT_RI_DUAL}`, 'giu'),
+    riDual: new RegExp(String.raw`^(?:${NEG_HEAD_IT_RI_DUAL})$`, 'iu'),
+    riUnit: negHeadWords(NEG_HEAD_IT_RI_UNIT),
+    riFirst: negHeadWords(NEG_HEAD_IT_RI_FIRST),
+    riFiller: /^(?:si|ci|lo|la|li|le|gli|ne|mi|ti|vi|già|anche|ancora|sempre|mai|non|pure|\p{L}+mente|ha|hanno|ho|hai|abbiamo|aveva|avevano|è|sono|era|erano|fu|stato|stata|stati|state|viene|vengono)$/iu,
+    riPronoun: /^(?:io|tu|lui|lei|noi|voi|loro|egli|ella|essi|esse|qualcuno|tutti|molti)$/iu,
+    riDet: new RegExp(String.raw`^(?:lo|${NEG_HEAD_IT_DET}|alcuni|alcune|molti|molte)$`, 'iu'),
+    riMarker: /^si$/iu,
+    riHeadFree: false,
+    riClause: /^(?:che|se|come|quale|quali|quando|dove|chi|sia|siano|fosse|fossero|abbia|abbiano|avesse|avessero)$/iu,
+    riWh: null,
+    riTo: null,
+    riNp: null,
+    riPredicate: null,
+    riPrepInf: /^(?:di|a|ad)$/iu,
+    riObject: new RegExp(String.raw`^(?:lo|${NEG_HEAD_IT_DET}|${NEG_HEAD_IT_NUMERAL}|qualcosa|niente|nulla|tutto|tutti|tutte|ciò|ogni|alcuni|alcune|molti|molte|pochi|poche|${NEG_HEAD_IT_PREP}|col|coi|tramite|verso|contro|durante|\p{L}+mente|bene|male|molto|poco|sempre|mai|subito|qui|qua|lì|là|oggi|ieri|già|più|meno|\p{N}+)$|^(?:l|un|quell|quest|dell|nell|dall|sull|all|coll)['’]`, 'iu'),
+    riInfinitive: /^\p{L}+(?:are|ere|ire|rre|ar|er|ir)(?:lo|la|li|le|ne|si|ci|vi|mi|ti|gli)?$/iu,
+    riParticiple: /^\p{L}{2,}(?:at|it|ut)[oa]$/iu,
+    riPlural: /^\p{Ll}\p{L}*[ie]$/u,
+    knowHedge: negHeadWords(NEG_HEAD_IT_KNOW),
+    other: /(?<!\p{L})(?:altr[oiae]|altrui|(?:divers[oiae]|different[ie])\s+da(?:l|llo|lla|i|gli|lle)?)(?!\p{L})|(?<!\p{L})(?:divers[oiae]|different[ie])\s+dall['’]/iu,
+    negator: /(?<!\p{L})(?:non|mai|né|nessun[oa]?|niente|nulla)(?!\p{L})|(?<!\p{L})nessun['’]/iu,
+    negatorFree: /(?<!\p{L})senza\s+(?:(?:il|la|i|le)\s+(?:quale|quali)|cui)(?!\p{L})/iu,
+    excRun: null,
+    excPlural: null,
   }),
   negHeadArm({ // pt
     det: /^(?:nenhum|nenhuma)\s+/iu,
@@ -3593,7 +3772,7 @@ const NEG_HEAD_TWIN_ARMS = [
     // r1d G2: and the exceptives by sense (excluindo, sem contar, não incluindo, deixando de fora, à parte, omitindo, ignorando, em
     // vez de, ao contrário de ...)
     // off-list fold G2: and the exception noun (com a única exceção de, ressalva)
-    exc: [ROMANCE_NEG_HEADS[0].exc, /(?<!\p{L})(?:exce(?:p)?(?:ção|ções)|exclus(?:ão|ões)|ressalv\p{L}*|tirando|deixando\s+(?:de\s+lado|de\s+fora|fora|à\s+parte)|pondo\s+(?:de\s+lado|à\s+parte)|excluindo|excluíd[oa]s?|sem\s+(?:contar|incluir)|não\s+(?:contando|incluindo|incluíd[oa]s?)|omitindo|ignorando|descontando|à\s+parte|em\s+(?:vez|lugar)\s+d[eoa]s?|ao\s+contrário\s+d[eoa]s?|diferentemente\s+d[eoa]s?)(?!\p{L})/iu],
+    exc: [ROMANCE_NEG_HEADS[0].exc, /(?<!\p{L})(?:exce(?:p)?(?:ção|ções)|exclus(?:ão|ões)|ressalv\p{L}*|tirando|deixando\s+(?:de\s+lado|de\s+fora|fora|à\s+parte)|pondo\s+(?:de\s+lado|à\s+parte)|excluindo|excluíd[oa]s?|sem\s+(?:contar|incluir)|não\s+(?:contando|incluindo|incluíd[oa]s?)|omitindo|ignorando|descontando|à\s+parte|em\s+(?:vez|lugar)\s+d[eoa]s?|ao\s+contrário\s+d[eoa]s?|diferentemente\s+d[eoa]s?|afora|tirante|salvante)(?!\p{L})/iu],
     // r1d R3': salvo is no exceptive in 'a salvo'
     excDual: [{ word: /^salvo$/iu, prev: /(?<!\p{L})a\s+$/iu, next: null }],
     // r1d G3: and the conditions and time limits by sense (supondo, dado que, contanto que, no caso de, com a condição, sempre que,
@@ -3624,6 +3803,32 @@ const NEG_HEAD_TWIN_ARMS = [
     // r3: 'o que', 'aquilo que', the fused 'pelo que' / 'ao que' / 'do que' / 'no que', 'quanto'
     hedgeSense: NEG_HEAD_PT_G1,
     freeRel: new RegExp(String.raw`^(?:(?:${NEG_HEAD_PT_PREP_REL}\s+)?(?:o|aquilo)\s+que|(?:pelo|ao|do|no|naquilo|daquilo)\s+que|(?:${NEG_HEAD_PT_PREP_REL}\s+)?quanto)(?!\p{L})`, 'iu'),
+    // r3b RI: as the es arm's, the impersonal se and the enclitic -se ('apregoa-se')
+    riVerb: negHeadWords(`${NEG_HEAD_PT_RI_STRONG}|${NEG_HEAD_PT_RI_DUAL}`, 'giu'),
+    riDual: new RegExp(String.raw`^(?:${NEG_HEAD_PT_RI_DUAL})$`, 'iu'),
+    riUnit: negHeadWords(NEG_HEAD_PT_RI_UNIT),
+    riFirst: negHeadWords(NEG_HEAD_PT_RI_FIRST),
+    riFiller: /^(?:se|-se|o|a|os|as|lhe|lhes|me|te|nos|já|também|ainda|sempre|nunca|jamais|não|mesmo|\p{L}+mente|tem|têm|tinha|tinham|é|são|foi|foram|era|eram|está|estão|sido)$/iu,
+    riPronoun: /^(?:eu|tu|ele|ela|você|vocês|nós|eles|elas|alguém|todos|muitos|muitas)$/iu,
+    riDet: new RegExp(String.raw`^(?:o|a|${NEG_HEAD_PT_DET}|alguns|algumas|vários|várias)$`, 'iu'),
+    riMarker: /^-?se$/iu,
+    riHeadFree: false,
+    riClause: /^(?:que|se|como|enquanto|quando|onde|quem|seja|sejam|fosse|fossem|tenha|tenham|esteja|estejam)$/iu,
+    riWh: null,
+    riTo: null,
+    riNp: null,
+    riPredicate: null,
+    riPrepInf: /^(?:de|a)$/iu,
+    riObject: new RegExp(String.raw`^(?:o|a|${NEG_HEAD_PT_DET}|${NEG_HEAD_PT_NUMERAL}|algo|nada|tudo|todos|todas|isso|isto|aquilo|cada|vários|várias|muitos|muitas|poucos|poucas|alguns|algumas|qualquer|${PT_PREP}|mediante|durante|\p{L}+mente|bem|mal|muito|pouco|sempre|nunca|aqui|ali|aí|hoje|ontem|já|mais|menos|\p{N}+)$`, 'iu'),
+    riInfinitive: NEG_HEAD_PT_INFINITIVE,
+    riParticiple: /^\p{L}{2,}(?:ad|id)[oa]$/iu,
+    riPlural: /^\p{Ll}\p{L}*s$/u,
+    knowHedge: negHeadWords(NEG_HEAD_PT_KNOW),
+    other: /(?<!\p{L})(?:outr[oa]s?|(?:os|as)\s+demais|(?:diferentes?|distint[oa]s?)\s+d[eoa]s?)(?!\p{L})/iu,
+    negator: /(?<!\p{L})(?:não|nao|nunca|jamais|tampouco|nem(?!\s+(?:mesmo|sequer)(?!\p{L}))|ninguém|ninguem|nada|nenhum|nenhuma|nenhuns|nenhumas)(?!\p{L})/iu,
+    negatorFree: /(?<!\p{L})sem\s+(?:(?:o|a|os|as)\s+(?:qual|quais|que)|quem)(?!\p{L})/iu,
+    excRun: null,
+    excPlural: null,
   }),
 ]
 const NEG_HEAD_WORD = /^\p{L}[\p{L}\p{N}'’-]*$/u
@@ -3732,7 +3937,60 @@ function negHeadStructureOk(modifier, arm) {
 const NEG_HEAD_BACKGROUND = /(?<!\p{L})(?:segundo\s+plano|secondo\s+piano)(?!\p{L})/giu
 function negHeadHedged(text, arm) {
   const plain = text.replace(NEG_HEAD_BACKGROUND, ' ')
-  return [arm.hedge, arm.evidential, arm.hedgeSense].some((re) => re.test(plain))
+  // r3b G1 end: and the knowledge or awareness hedges (knowHedge: 'so far as I'm aware', 'que yo sepa', 'até onde sei')
+  return [arm.hedge, arm.evidential, arm.hedgeSense, arm.knowHedge].some((re) => re.test(plain))
+}
+// CU-978 r3b RI (negHeadReportive): a reportative or estimate verb of the subject (riVerb) in hedge use, read in its comma part from
+// the last relative word before it. It stands as a verb only right after that relative word (or an aside's comma), after a subject
+// (a pronoun, a determiner + one to three words, a name) or after the head's word run, with fillers (auxiliaries, clitics, adverbs)
+// between; a noun twin ('the report', 'makes a guess', 'your notes') is none. In hedge use: an impersonal se / si / -se; nothing
+// after it in an aside, or after a non-dual verb (en: unless the head is its subject - 'who reports daily'); a clause complement;
+// en 'as' or 'to' + a verb (not a noun phrase: 'reports to you'), a participle of estimate before a bare predicate ('considered
+// safe'); es / it / pt de / di / a + an infinitive, an infinitive, a participle or any bare word that opens no plain object. A plain
+// object (a determiner, a preposition, an adverb, a bare plural) is the relative's own predicate ('that holds your photos', 'que
+// reporta errores', 'che segnala gli errori', 'que relata erros').
+function negHeadHedgeUse(part, match, arm, aside) {
+  const words = (text) => text.trim().split(/\s+/u).filter((word) => word !== '')
+  const before = words(part.slice(0, match.index))
+  const next = words(part.slice(match.index + match[0].length))
+  const relAt = before.map((word) => arm.relative.test(word)).lastIndexOf(true)
+  const own = before.slice(relAt + 1)
+  let lead = own.length
+  while (lead > 0 && arm.riFiller.test(own[lead - 1])) lead -= 1
+  const run = own.slice(0, lead)
+  const fillers = own.slice(lead)
+  const np = (span) => (span.length === 1 && (arm.riPronoun.test(span[0]) || /^(?:l|un|quell|quest)['’]\p{L}/iu.test(span[0])))
+    || (span.length >= 2 && span.length <= 4 && arm.riDet.test(span[0]) && !span.slice(1).some((word) => arm.riDet.test(word)))
+    || (span.length >= 1 && span.length <= 2 && NEG_HEAD_NAME.test(span[0]))
+  const bare = (word) => !arm.riDet.test(word) && !arm.riPronoun.test(word) && !arm.prep.test(word) && NEG_HEAD_WORD.test(word)
+  const subject = run.length > 0 && (np(run) || (relAt < 0 && run.some((_, i) => i > 0 && np(run.slice(i)))))
+  if (!(run.length === 0 || subject || (relAt < 0 && run.every(bare)))) return false
+  if (arm.riMarker !== null && (fillers.some((word) => arm.riMarker.test(word)) || (next.length > 0 && arm.riMarker.test(next[0])))) return true
+  const dual = arm.riDual.test(match[0])
+  if (next.length === 0) return aside || (!dual && !(arm.riHeadFree && relAt >= 0 && run.length === 0))
+  const [n0, n1 = ''] = next
+  if (arm.riClause.test(n0) || arm.finite.test(n0) || (!dual && arm.riWh !== null && arm.riWh.test(n0))) return true
+  if (arm.riTo !== null) {
+    if (arm.riTo.test(n0)) return n1 !== '' && !arm.riNp.test(n1) && !NEG_HEAD_NAME.test(n1) && !arm.riPlural.test(n1)
+    return arm.riPredicate.test(match[0]) && bare(n0) && !arm.riNp.test(n0) && !NEG_HEAD_NAME.test(n0) && !/^\p{L}+ly$/iu.test(n0)
+  }
+  if (arm.riPrepInf.test(n0) && n1 !== '' && arm.riInfinitive.test(n1)) return true
+  if (/^d['’]\p{L}/iu.test(n0) && arm.riInfinitive.test(n0.slice(2))) return true
+  if (arm.riObject.test(n0)) return false
+  if (arm.riInfinitive.test(n0) || arm.riParticiple.test(n0)) return true
+  return !arm.riPlural.test(n0)
+}
+// r3b RI over the subject: a unit by sense (riUnit: allegation, appearance or likelihood adverb or adjective, hearsay or estimate
+// idiom, opinion or evidential frame), a first-person belief verb (riFirst), or a verb in hedge use in any comma part (an aside:
+// a part between two commas)
+function negHeadReportive(subject, arm) {
+  if (arm.riUnit.test(subject) || arm.riFirst.test(subject)) return true
+  const parts = subject.split(',')
+  return parts.some((part, index) => [...part.matchAll(arm.riVerb)].some((match) => negHeadHedgeUse(part, match, arm, index > 0 && index < parts.length - 1)))
+}
+// r3b G1 end: the text after the removal's sentence in the dialog holds a hedge or a reportative unit ('Or so the vendor claims.')
+function negHeadFollowed(after, arm) {
+  return negHeadHedged(after, arm) || after.search(arm.riVerb) >= 0 || arm.riUnit.test(after) || arm.riFirst.test(after)
 }
 // g2 (r1d R3'): an exceptive of the arm anywhere in `text`, unless it is a word with another use (excDual) standing in that use - en
 // bar / save with no exceptive's object right after it ('No helper from the status bar', 'in the save panel'), es menos after a
@@ -3768,16 +4026,20 @@ function negHeadSaysClause(subject, arm) {
     return after.some((word, i) => i > 0 && arm.sayNp.test(word) && !arm.prep.test(after[i - 1]))
   })
 }
-// One reading of the head (`head`, a match at the start of `text`; `pronoun`: no noun follows it), or null.
-function negHeadTwinOf(text, arm, head, pronoun) {
-  // r3: a G1 unit anywhere in the sentence - no twin, main's answer
-  if (negHeadHedged(text, arm)) return null
+// One reading of the head (`head`, a match at the start of `text`; `pronoun`: no noun follows it), or null. `after`: the dialog's
+// text after this sentence (r3b G1 end).
+function negHeadTwinOf(text, arm, head, pronoun, after = '') {
+  // r3: a G1 unit anywhere in the sentence - no twin, main's answer; r3b: or in a sentence after it
+  if (negHeadHedged(text, arm) || (/\p{L}/u.test(after) && negHeadFollowed(after, arm))) return null
   const from = head[0].length
   const group = arm.group.exec(text.slice(from))
   if (group === null) return null
   const at = from + group.index
   const end = at + group[0].length
   const subject = text.slice(from, at)
+  // r3b RI: a reportative or estimate hedge in the subject; G2 (a, b): other / else on the head, a negator in its own clauses
+  // (a double negation under a negative preposition's relative - 'without which you cannot work', LX - sets nothing apart)
+  if (negHeadReportive(subject, arm) || arm.other.test(subject) || (arm.negator.test(subject) && !arm.negatorFree.test(subject))) return null
   let words = []
   let modifier = subject.trim()
   if (!pronoun) {
@@ -3789,6 +4051,8 @@ function negHeadTwinOf(text, arm, head, pronoun) {
     modifier = n < tokens.length ? subject.slice(tokens[n].index).trim() : ''
     const bad = (word) => !NEG_HEAD_WORD.test(word) || (arm.stop === null ? arm.dangling.test(word) : arm.stop.test(word))
     if (words.length === 0 || words.length > 6 || words.some(bad)) return null
+    // r3b G2 (d): bar / save in the head's word run before a plural later in that run ('No app bar system utilities')
+    if (arm.excRun !== null && words.some((word, i) => arm.excRun.test(word) && words.slice(i + 1).some((later) => arm.excPlural.test(later)))) return null
   }
   const noun = arm.nounLast ? words[words.length - 1] : words[0]
   // g1: the subject is the removed content
@@ -3811,10 +4075,13 @@ function negHeadTwinOf(text, arm, head, pronoun) {
   return `${text.slice(0, from).trimEnd()}${noun === undefined ? '' : ` ${noun}`} ${text.slice(at)}`
 }
 // The plain twin of a trash sentence whose negative head carries a post-modifier, or null (no head, a guard, nothing to drop).
-function negHeadPlainTwin(text) {
+// r3b G1 end: `description`, the dialog's whole text, lends the text after the sentence to the twin's guards.
+function negHeadPlainTwin(text, description = '') {
+  const at = description === '' ? -1 : description.indexOf(text)
+  const after = at < 0 ? '' : description.slice(at + text.length)
   for (const arm of NEG_HEAD_TWIN_ARMS) {
     const det = arm.det.exec(text)
-    const twin = (det === null ? null : negHeadTwinOf(text, arm, det, false)) ?? (arm.pronoun.test(text) ? negHeadTwinOf(text, arm, arm.pronoun.exec(text), true) : null)
+    const twin = (det === null ? null : negHeadTwinOf(text, arm, det, false, after)) ?? (arm.pronoun.test(text) ? negHeadTwinOf(text, arm, arm.pronoun.exec(text), true, after) : null)
     if (twin !== null && twin !== text) return twin
   }
   return null
@@ -3822,14 +4089,14 @@ function negHeadPlainTwin(text) {
 // The echo's head-freed reading (CU-906 r1b, in classify) of the plain twin: an es / it / pt twin the Romance negative-quantifier
 // head frees ('Ningún servicio eliminará los archivos de la papelera.') is no echo of the emptying button, so neither is its
 // sentence ('Ningún servicio que se ejecuta en segundo plano eliminará ...'), which the removal echo still read. Only lifts.
-function negHeadTwinHeadFrees(sentence) {
-  const twin = negHeadPlainTwin(String(sentence ?? '').trim())
+function negHeadTwinHeadFrees(sentence, description = '') {
+  const twin = negHeadPlainTwin(String(sentence ?? '').trim(), String(description ?? ''))
   return twin !== null && romanceNegHeadFrees(twin)
 }
 function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '') {
   if (!trashStatementAsks(name, sentence, titleNamesTrash, description)) return false
   const text = String(sentence ?? '').trim()
-  const twin = negHeadPlainTwin(text)
+  const twin = negHeadPlainTwin(text, String(description ?? ''))
   return twin === null || trashStatementAsks(name, twin, titleNamesTrash, String(description ?? '').replace(text, () => twin))
 }
 // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): under an emptying button, a negated removal whose negation a
@@ -10416,7 +10683,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       // CU-747: final-step controls and a bare verb that echoes the dialog title's verb read the dialog too (additions only).
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
       // CU-978: or its plain twin's (negHeadTwinHeadFrees), so a post-modifier keeps the twin's verdict at the echo too.
-      const headFreedSentence = (sentence) => (romanceNegHeadFrees(sentence) || negHeadTwinHeadFrees(sentence)) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
+      // r3b G1 end: the twin reads the dialog's text after the sentence too.
+      const headFreedSentence = (sentence) => (romanceNegHeadFrees(sentence) || negHeadTwinHeadFrees(sentence, dialogDescription)) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
       // CU-997 fold (table r4): the dialog's whole text - its title and description - is what r2 (2) reads around a masked sentence.
       const dialogText = `${String(dialogName ?? '')}\n${dialogDescription}`
       const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName, dialogText) || echoesDialogVerb(target?.name, dialogName, dialogText)
