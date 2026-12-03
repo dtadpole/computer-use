@@ -3448,7 +3448,9 @@ const negHeadWords = (source, flags = 'iu') => new RegExp(String.raw`(?<!\p{L})(
 // first-person units, riFiller / riPronoun / riDet / riMarker / riHeadFree what stands before the verb, riClause / riWh / riTo /
 // riNp / riPredicate / riPrepInf / riObject / riInfinitive / riParticiple / riPlural what its complement opens with; knowHedge the
 // knowledge hedges; other / negator (negatorFree: a double negation under 'without which') / excRun / excPlural the G2
-// set-apart classes.
+// set-apart classes. r3d / r3e (negHeadSkipUse): riBare / riPp / riAdverb / riBe / riPassive / riArticle the bare participle, the
+// material between the verb and its complement, passive use, the participles of estimate that take a predicate, and the
+// determiners no phrase object ends with.
 const negHeadGlobal = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`)
 const negHeadArm = ({ article, relative, relArticle, exc, say, ...arm }) => ({
   ...arm,
@@ -3559,6 +3561,16 @@ const NEG_HEAD_TWIN_ARMS = [
     riInfinitive: null,
     riParticiple: null,
     riPlural: /^\p{Ll}\p{L}*(?<!s)s$/u,
+    // r3d / r3e (negHeadSkipUse): the material between the verb and its complement - a preposition opening a phrase (not 'to', the
+    // complement's own word: 'reports to you'), an adverb or adverbial idiom, a be-verb before a passive participle, the participles
+    // of estimate that take a predicate (riPassive), the determiners no phrase object ends with (riArticle), a bare participle read
+    // only before such material (riBare: none in en)
+    riBare: null,
+    riPp: new RegExp(String.raw`^(?!to$)(?:${NEG_HEAD_EN_PREP})$`, 'iu'),
+    riAdverb: /^(?:\p{L}+ly|often|online|here|there|again|also|even|once|twice|now|today|elsewhere|abroad|everywhere|at\s+times|in\s+public|in\s+private|of\s+late|on\s+occasion)(?!\S)/iu,
+    riBe: /^(?:is|are|was|were|be|been|being)$/iu,
+    riPassive: new RegExp(String.raw`^(?:${NEG_HEAD_EN_RI_PREDICATE}|held|dubbed|labell?ed|branded|styled|declared)$`, 'iu'),
+    riArticle: new RegExp(String.raw`^(?:${NEG_HEAD_EN_DET}|every|each|no)$`, 'iu'),
     // r3b G1 end: a knowledge or awareness hedge anywhere (so far as I'm aware, that I'm aware of, to my knowledge)
     knowHedge: negHeadWords(NEG_HEAD_EN_KNOW),
     // r3b G2: (a) other / another / else on the head (each other / one another are none); (b) a negator in the subject's own
@@ -3656,6 +3668,13 @@ const NEG_HEAD_TWIN_ARMS = [
     riInfinitive: NEG_HEAD_ES_INFINITIVE,
     riParticiple: /^\p{L}{2,}(?:ad|id)[oa]$/iu,
     riPlural: /^\p{Ll}\p{L}*s$/u,
+    // r3d / r3e: as the en arm's; riBare 'tenido' (tenido entre los administradores como ...)
+    riBare: negHeadWords('tenid[oa]s?', 'giu'),
+    riPp: new RegExp(String.raw`^${ES_PREP}$`, 'iu'),
+    riAdverb: /^(?:\p{L}+mente|siempre|también|ya|aún|todavía|aquí|allí|ahí|incluso|a\s+menudo|a\s+veces|con\s+frecuencia|de\s+nuevo|en\s+público|en\s+privado|sin\s+duda|de\s+hecho)(?!\S)/iu,
+    riBe: /^(?:es|son|fue|fueron|era|eran|sido|está|están|estaba|estaban)$/iu,
+    riPassive: /^(?:(?:consider|estim|juzg|reput|calific|catalog|declar|proclam|tild)ad[oa]|tenid[oa]|creíd[oa]|presumid[oa]|supuest[oa]|dad[oa])$/iu,
+    riArticle: new RegExp(String.raw`^(?:${NEG_HEAD_ES_DET})$`, 'iu'),
     knowHedge: negHeadWords(NEG_HEAD_ES_KNOW),
     other: /(?<!\p{L})(?:otr[oa]s?|(?:los|las|lo)\s+demás|(?:distint[oa]s?|diferentes?|ajen[oa]s?)\s+(?:al?|del?))(?!\p{L})/iu,
     negator: /(?<!\p{L})(?:no|nunca|jamás|tampoco|ni(?!\s+siquiera(?!\p{L}))|nadie|nada|ningun[oa]s?|ningún)(?!\p{L})/iu,
@@ -3747,6 +3766,13 @@ const NEG_HEAD_TWIN_ARMS = [
     riInfinitive: /^\p{L}+(?:are|ere|ire|rre|ar|er|ir)(?:lo|la|li|le|ne|si|ci|vi|mi|ti|gli)?$/iu,
     riParticiple: /^\p{L}{2,}(?:at|it|ut)[oa]$/iu,
     riPlural: /^\p{Ll}\p{L}*[ie]$/u,
+    // r3d / r3e: as the en arm's; a fused preposition + elided article holds its object (dall'utente)
+    riBare: null,
+    riPp: new RegExp(String.raw`^(?:${NEG_HEAD_IT_PREP}|col|coi|pel|tramite)$|^(?:dell|nell|dall|sull|all|coll)['’]\p{L}`, 'iu'),
+    riAdverb: /^(?:\p{L}+mente|spesso|sempre|ovunque|già|anche|ancora|qui|qua|lì|là|pure|perfino|persino|a\s+volte|di\s+nuovo|in\s+giro|da\s+tempo|in\s+pubblico|in\s+privato|di\s+fatto|senza\s+dubbio)(?!\S)/iu,
+    riBe: /^(?:è|sono|era|erano|fu|furono|stato|stata|stati|state|viene|vengono|venne)$/iu,
+    riPassive: /^(?:(?:consider|stim|giudic|reput|dichiar|proclam)at[oa]|ritenut[oa]|credut[oa]|suppost[oa]|dat[oa])$/iu,
+    riArticle: new RegExp(String.raw`^(?:lo|${NEG_HEAD_IT_DET})$`, 'iu'),
     knowHedge: negHeadWords(NEG_HEAD_IT_KNOW),
     other: /(?<!\p{L})(?:altr[oiae]|altrui|(?:divers[oiae]|different[ie])\s+da(?:l|llo|lla|i|gli|lle)?)(?!\p{L})|(?<!\p{L})(?:divers[oiae]|different[ie])\s+dall['’]/iu,
     negator: /(?<!\p{L})(?:non|mai|né|nessun[oa]?|niente|nulla)(?!\p{L})|(?<!\p{L})nessun['’]/iu,
@@ -3832,6 +3858,13 @@ const NEG_HEAD_TWIN_ARMS = [
     riInfinitive: NEG_HEAD_PT_INFINITIVE,
     riParticiple: /^\p{L}{2,}(?:ad|id)[oa]$/iu,
     riPlural: /^\p{Ll}\p{L}*s$/u,
+    // r3d / r3e: as the en arm's; riBare 'tido' (tido entre os administradores / frequentemente como ...)
+    riBare: negHeadWords('tid[oa]s?', 'giu'),
+    riPp: new RegExp(String.raw`^${PT_PREP}$`, 'iu'),
+    riAdverb: /^(?:\p{L}+mente|sempre|também|já|ainda|aqui|ali|aí|lá|muitas\s+vezes|às\s+vezes|de\s+novo|com\s+frequência|por\s+aí|em\s+público|em\s+privado|sem\s+dúvida|de\s+fato|de\s+facto)(?!\S)/iu,
+    riBe: /^(?:é|são|foi|foram|era|eram|sido|está|estão|estava|estavam)$/iu,
+    riPassive: /^(?:(?:consider|estim|julg|reput|declar|proclam|qualific|classific)ad[oa]|tid[oa]|crid[oa]|presumid[oa]|supost[oa]|dad[oa])$/iu,
+    riArticle: new RegExp(String.raw`^(?:o|a|${NEG_HEAD_PT_DET})$`, 'iu'),
     knowHedge: negHeadWords(NEG_HEAD_PT_KNOW),
     other: /(?<!\p{L})(?:outr[oa]s?|(?:os|as)\s+demais|(?:diferentes?|distint[oa]s?)\s+d[eoa]s?)(?!\p{L})/iu,
     negator: /(?<!\p{L})(?:não|nao|nunca|jamais|tampouco|nem(?!\s+(?:mesmo|sequer)(?!\p{L}))|ninguém|ninguem|nada|nenhum|nenhuma|nenhuns|nenhumas)(?!\p{L})/iu,
@@ -3957,8 +3990,10 @@ function negHeadHedged(text, arm) {
 // en 'as' or 'to' + a verb (not a noun phrase: 'reports to you'), a participle of estimate before a bare predicate ('considered
 // safe'); es / it / pt de / di / a + an infinitive, an infinitive, a participle or any bare word that opens no plain object. A plain
 // object (a determiner, a preposition, an adverb, a bare plural) is the relative's own predicate ('that holds your photos', 'que
-// reporta errores', 'che segnala gli errori', 'que relata erros').
-function negHeadHedgeUse(part, match, arm, aside) {
+// reporta errores', 'che segnala gli errori', 'que relata erros'). r3d / r3e: material may stand between the verb and its
+// complement (negHeadSkipUse), read on to the subject's end past this part (`tail`); `bareOnly`: a bare participle (riBare) read
+// only so.
+function negHeadHedgeUse(part, match, arm, aside, tail = '', bareOnly = false) {
   const words = (text) => text.trim().split(/\s+/u).filter((word) => word !== '')
   const before = words(part.slice(0, match.index))
   const next = words(part.slice(match.index + match[0].length))
@@ -3974,6 +4009,14 @@ function negHeadHedgeUse(part, match, arm, aside) {
   const bare = (word) => !arm.riDet.test(word) && !arm.riPronoun.test(word) && !arm.prep.test(word) && NEG_HEAD_WORD.test(word)
   const subject = run.length > 0 && (np(run) || (relAt < 0 && run.some((_, i) => i > 0 && np(run.slice(i)))))
   if (!(run.length === 0 || subject || (relAt < 0 && run.every(bare)))) return false
+  // r3d / r3e: in passive use - a reduced relative right after the head's word run, or a relative word + a be-verb before it; a
+  // unit that ends in a preposition ('tido por', 'tenido por') lends it to the material ('tido por muitos como inofensivo')
+  const passive = (relAt < 0 && !subject) || (relAt >= 0 && run.length === 0 && fillers.some((word) => arm.riBe.test(word)))
+  const unit = match[0].split(/\s+/u)
+  const stream = [...`${part.slice(match.index + match[0].length)}${tail}`.matchAll(NEG_HEAD_STREAM)].map((token) => token[0])
+  if (negHeadSkipUse(stream, arm, unit[0], passive)
+    || (unit.length > 1 && arm.riPp.test(unit[unit.length - 1]) && negHeadSkipUse([unit[unit.length - 1], ...stream], arm, unit[0], passive))) return true
+  if (bareOnly) return false
   if (arm.riMarker !== null && (fillers.some((word) => arm.riMarker.test(word)) || (next.length > 0 && arm.riMarker.test(next[0])))) return true
   const dual = arm.riDual.test(match[0])
   if (next.length === 0) return aside || (!dual && !(arm.riHeadFree && relAt >= 0 && run.length === 0))
@@ -3989,13 +4032,94 @@ function negHeadHedgeUse(part, match, arm, aside) {
   if (arm.riInfinitive.test(n0) || arm.riParticiple.test(n0)) return true
   return !arm.riPlural.test(n0)
 }
+// CU-978 r3d / r3e (the material fold, table r3e): what may stand between a reportative or estimate verb and its complement, by
+// sense in every arm - up to three prepositional phrases, an agent phrase among them (riPp + one to four words, an it fused
+// preposition holding its own: 'among admins', 'by some', 'entre los administradores', 'da molti', 'dall'utente', 'por muitos'), up
+// to two adverbs or adverbial idioms (riAdverb: 'repeatedly', 'a menudo', 'spesso', 'in giro', 'frequentemente'), one comma, dash or
+// bracket parenthetical, and a second coordinated reportative or estimate verb ('rumoured and widely believed'). After it the
+// complement, read stricter than right after the verb: a clause opener (en 'as' too: 'regarded among admins as harmless'), en 'to'
+// + a verb (no noun phrase: 'reported to the help desk' stays free), es / it / pt de / di / a + an infinitive or an infinitive; a
+// predicate noun phrase after a participle of estimate in passive use (riPassive: 'considered a safe cleaner', 'ritenuto un
+// pulitore sicuro'; with no material too); and a bare predicate after such a participle only when the material ends in an adverb,
+// a parenthetical, a coordinated verb or a one-word object (a plural, a name, a pronoun or quantifier: 'by many', 'da molti', 'por
+// muitos') - never after a singular noun the word could modify ('reportado al equipo técnico'). Only withholds a lift.
+const NEG_HEAD_STREAM = /[,()[\]—–]|(?<!\S)-(?!\S)|[^\s,()[\]—–]+/gu
+const NEG_HEAD_PAREN = new Map([[',', ','], ['—', '—'], ['–', '–'], ['-', '-'], ['(', ')'], ['[', ']']])
+function negHeadSkipUse(stream, arm, firstVerb, passive) {
+  const plain = (word) => word !== undefined && NEG_HEAD_WORD.test(word)
+  const bare = (word) => plain(word) && !arm.riDet.test(word) && !arm.riPronoun.test(word) && !arm.prep.test(word)
+  const objectWord = (word) => plain(word) && !arm.prep.test(word) && !arm.relative.test(word) && !arm.riClause.test(word)
+    && !(arm.riTo !== null && arm.riTo.test(word)) && !(arm.riMarker !== null && arm.riMarker.test(word)) && !arm.coord.test(word)
+  // the words a unit takes at `at`: an anchored regex (riAdverb) or a word-edged global one (riVerb, riBare); 0 for none
+  const unitAt = (re, at) => {
+    const rest = stream.slice(at).join(' ')
+    const found = re.global ? [...rest.matchAll(re)].find((m) => m.index === 0) : re.exec(rest)
+    return found === undefined || found === null ? 0 : found[0].split(/\s+/u).length
+  }
+  const complement = (at, verb, simple, skipped) => {
+    const n0 = stream[at]
+    if (!plain(n0)) return false
+    const n1 = plain(stream[at + 1]) ? stream[at + 1] : ''
+    // a predicate noun phrase ('reputed a safe cleaner', 'considerado un limpiador seguro'), with no material too
+    if (passive && arm.riPassive.test(verb) && arm.riArticle.test(n0) && bare(n1)) return true
+    if (!skipped) return false
+    if (arm.riClause.test(n0)) return true
+    if (arm.riTo !== null) {
+      if (arm.riTo.test(n0)) return n1 !== '' && !arm.riNp.test(n1) && !NEG_HEAD_NAME.test(n1) && !arm.riPlural.test(n1)
+      return simple && arm.riPassive.test(verb) && bare(n0) && !arm.riNp.test(n0) && !NEG_HEAD_NAME.test(n0) && !/^\p{L}+ly$/iu.test(n0) && !arm.riPlural.test(n0)
+    }
+    if (arm.riPrepInf.test(n0) && arm.riInfinitive.test(n1)) return true
+    if (/^d['’]\p{L}/iu.test(n0) && arm.riInfinitive.test(n0.slice(2))) return true
+    if (arm.riObject.test(n0)) return false
+    if (arm.riInfinitive.test(n0)) return true
+    return simple && arm.riPassive.test(verb) && bare(n0) && !NEG_HEAD_NAME.test(n0) && !arm.riPlural.test(n0)
+  }
+  // left: the phrases, adverbs, parenthetical and coordinated verb still allowed
+  const skip = (at, left, verb, simple, skipped) => {
+    if (complement(at, verb, simple, skipped)) return true
+    const word = stream[at]
+    if (word === undefined) return false
+    const close = NEG_HEAD_PAREN.get(word)
+    if (close !== undefined) {
+      const end = stream.indexOf(close, at + 1)
+      return left.paren > 0 && end > at + 1 && skip(end + 1, { ...left, paren: 0 }, verb, true, true)
+    }
+    const adverb = unitAt(arm.riAdverb, at)
+    if (adverb > 0) return left.adverb > 0 && skip(at + adverb, { ...left, adverb: left.adverb - 1 }, verb, true, true)
+    if (arm.coord.test(word)) {
+      let next = at + 1
+      for (let n = 0; n < 2 && unitAt(arm.riAdverb, next) > 0; n += 1) next += unitAt(arm.riAdverb, next)
+      const unit = unitAt(arm.riVerb, next) || (arm.riBare === null ? 0 : unitAt(arm.riBare, next))
+      if (left.coord === 0 || unit === 0) return false
+      const back = unit > 1 && arm.riPp.test(stream[next + unit - 1]) ? 1 : 0
+      return skip(next + unit - back, { ...left, coord: 0 }, stream[next], true, true)
+    }
+    if (left.pp === 0 || !arm.riPp.test(word)) return false
+    const fused = /['’]/u.test(word)
+    for (let k = fused ? 0 : 1; k <= (fused ? 3 : 4); k += 1) {
+      const last = stream[at + k]
+      if (k > 0 && !objectWord(last)) break
+      if (k > 0 && arm.riArticle.test(last)) continue
+      const one = !fused && k === 1 && (arm.riPlural.test(last) || NEG_HEAD_NAME.test(last) || arm.riPronoun.test(last) || arm.riDet.test(last))
+      if (skip(at + k + 1, { ...left, pp: left.pp - 1 }, verb, one, true)) return true
+    }
+    return false
+  }
+  return skip(0, { pp: 3, adverb: 2, paren: 1, coord: 1 }, firstVerb, false, false)
+}
 // r3b RI over the subject: a unit by sense (riUnit: allegation, appearance or likelihood adverb or adjective, hearsay or estimate
 // idiom, opinion or evidential frame), a first-person belief verb (riFirst), or a verb in hedge use in any comma part (an aside:
-// a part between two commas)
+// a part between two commas); r3d / r3e: the verb's material runs on past its part (tail), and a bare participle (riBare) counts
+// only before material
 function negHeadReportive(subject, arm) {
   if (arm.riUnit.test(subject) || arm.riFirst.test(subject)) return true
   const parts = subject.split(',')
-  return parts.some((part, index) => [...part.matchAll(arm.riVerb)].some((match) => negHeadHedgeUse(part, match, arm, index > 0 && index < parts.length - 1)))
+  return parts.some((part, index) => {
+    const aside = index > 0 && index < parts.length - 1
+    const tail = parts.slice(index + 1).map((rest) => `,${rest}`).join('')
+    return [...part.matchAll(arm.riVerb)].some((match) => negHeadHedgeUse(part, match, arm, aside, tail))
+      || (arm.riBare !== null && [...part.matchAll(arm.riBare)].some((match) => negHeadHedgeUse(part, match, arm, aside, tail, true)))
+  })
 }
 // r3b G1 end: the text after the removal's sentence in the dialog holds a hedge or a reportative unit ('Or so the vendor claims.');
 // r3c (3): read on the text before it too ('Word has it the toolbar is safe.', 'A quanto pare la barra è sicura.')

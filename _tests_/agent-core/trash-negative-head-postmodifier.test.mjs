@@ -625,8 +625,11 @@ test('CU-978 r3a: lift twins outside the cut\'s narrowed lifts keep main\'s answ
 // prepositions, bar / save before a plural in the head's word run. Each keeps main's answer, which asks every K row here.
 // r3c (cu-developer-three's agreement conditions): a hedge sentence before the removal's sentence (K295), the clause-end knowledge
 // hedge with no comma (K290), a negated relative or participle in the subject (K289, K297, K298) and 'short of' by sense in every
-// arm (K301 - K303) keep main's answer too.
-test('CU-978 r3b: a reportative, estimate, set-apart or clause-end hedge keeps main\'s answer, which asks (K228 - K267, K270 - K275, K278 - K290, K295, K297, K298, K301 - K303)', () => asks([
+// arm (K301 - K303) keep main's answer too. r3d / r3e (the material fold): material between the reportative or estimate verb and
+// its complement - prepositional and agent phrases, adverbs, a comma, dash or bracket parenthetical, a coordinated verb (K304 -
+// K317, K326 - K335) - a predicate noun phrase after a participle of estimate (K318 - K321) and an 'as'-type report aside (K322 -
+// K325) keep it as well.
+test('CU-978 r3b: a reportative, estimate, set-apart or clause-end hedge keeps main\'s answer, which asks (K228 - K267, K270 - K275, K278 - K290, K295, K297, K298, K301 - K335)', () => asks([
   ['Svuota', 'Cestino', 'Nessun plugin che il produttore assevera di aver collaudato eliminerà i file nel cestino.'], // K228 it RI/R-v
   ['Esvaziar', 'Lixeira', 'Nenhum agente que pretensamente veio de fábrica vai apagar os arquivos da lixeira.'], // K229 pt RI/R-a
   ['Empty', 'Trash', 'No other helper sitting in the toolbar will delete the files in the Trash.'], // K230 en G2a 'other'
@@ -692,6 +695,38 @@ test('CU-978 r3b: a reportative, estimate, set-apart or clause-end hedge keeps m
   ['Vaciar', 'Papelera', 'Ningún paso por debajo de un reinicio completo eliminará los archivos de la papelera.'], // K301 es G2c short of
   ['Svuota', 'Cestino', 'Nessun passo al di sotto di un ripristino completo eliminerà i file nel cestino.'], // K302 it G2c short of
   ['Esvaziar', 'Lixeira', 'Nenhum passo aquém de uma reposição completa vai apagar os arquivos da lixeira.'], // K303 pt G2c short of
+  ['Empty', 'Trash', 'No agent rumoured among admins to be harmless will delete the files in the Trash.'], // K304 en r3d PP between participle and to-infinitive
+  ['Empty', 'Trash', 'No plugin said by some to ship with macOS will delete the files in the Trash.'], // K305 en r3d agent phrase before to-infinitive
+  ['Empty', 'Trash', 'No helper reported in forums to be safe will delete the files in the Trash.'], // K306 en r3d PP, dual verb 'report'
+  ['Vaciar', 'Papelera', 'Ningún agente considerado por muchos inofensivo eliminará los archivos de la papelera.'], // K307 es r3d agent phrase + bare predicate
+  ['Svuota', 'Cestino', 'Nessun agente ritenuto da molti innocuo eliminerà i file nel cestino.'], // K308 it r3d agent phrase + bare predicate
+  ['Esvaziar', 'Lixeira', 'Nenhum agente tido por muitos como inofensivo vai apagar os arquivos da lixeira.'], // K309 pt r3d agent phrase + como predicate
+  ['Empty', 'Trash', 'No agent that is rumoured among admins to be harmless will delete the files in the Trash.'], // K310 en r3d relative + passive + PP
+  ['Empty', 'Trash', 'No plugin said, by some, to ship with macOS will delete the files in the Trash.'], // K311 en r3d comma parenthetical
+  ['Empty', 'Trash', 'No plugin said repeatedly to ship with macOS will delete the files in the Trash.'], // K312 en r3d adverb between
+  ['Vaciar', 'Papelera', 'Ningún complemento que se dice entre los administradores que es inofensivo eliminará los archivos de la papelera.'], // K313 es r3d PP before a que clause
+  ['Svuota', 'Cestino', 'Nessun componente che si dice in giro sia innocuo eliminerà i file nel cestino.'], // K314 it r3d adverbial before a subjunctive clause
+  ['Empty', 'Trash', 'No plugin rumoured and widely believed to be harmless will delete the files in the Trash.'], // K315 en r3e C1 coordinated verbs
+  ['Empty', 'Trash', 'No plugin said — by some admins — to ship with macOS will delete the files in the Trash.'], // K316 en r3e C1 dash parenthetical
+  ['Empty', 'Trash', 'No plugin said (by some) to ship with macOS will delete the files in the Trash.'], // K317 en r3e C1 bracket parenthetical
+  ['Empty', 'Trash', 'No tool reputed a safe cleaner will delete the files in the Trash.'], // K318 en r3e C2 predicate NP
+  ['Vaciar', 'Papelera', 'Ningún agente considerado un limpiador seguro eliminará los archivos de la papelera.'], // K319 es r3e C2
+  ['Svuota', 'Cestino', 'Nessun agente ritenuto un pulitore sicuro eliminerà i file nel cestino.'], // K320 it r3e C2
+  ['Esvaziar', 'Lixeira', 'Nenhum agente considerado um limpador seguro vai apagar os arquivos da lixeira.'], // K321 pt r3e C2
+  ['Empty', 'Trash', 'No plugin that, as is widely reported, ships with macOS will delete the files in the Trash.'], // K322 en r3e C3 as-parenthetical
+  ['Vaciar', 'Papelera', 'Ningún complemento que, según se informa, viene con el sistema eliminará los archivos de la papelera.'], // K323 es r3e C3
+  ['Svuota', 'Cestino', 'Nessun componente che, come si dice, viene dal sistema eliminerà i file nel cestino.'], // K324 it r3e C3
+  ['Esvaziar', 'Lixeira', 'Nenhum componente que, conforme se diz, veio de fábrica vai apagar os arquivos da lixeira.'], // K325 pt r3e C3
+  ['Vaciar', 'Papelera', 'Ningún agente considerado a menudo inofensivo eliminará los archivos de la papelera.'], // K326 es dev3 (2) adverb between
+  ['Svuota', 'Cestino', 'Nessun agente ritenuto spesso innocuo eliminerà i file nel cestino.'], // K327 it dev3 (2) adverb between
+  ['Esvaziar', 'Lixeira', 'Nenhum agente tido frequentemente como inofensivo vai apagar os arquivos da lixeira.'], // K328 pt dev3 (2) adverb between
+  ['Vaciar', 'Papelera', 'Ningún agente considerado, por muchos, inofensivo eliminará los archivos de la papelera.'], // K329 es dev3 (2) comma parenthetical
+  ['Svuota', 'Cestino', 'Nessun agente ritenuto, da molti, innocuo eliminerà i file nel cestino.'], // K330 it dev3 (2) comma parenthetical
+  ['Esvaziar', 'Lixeira', 'Nenhum agente tido, por muitos, como inofensivo vai apagar os arquivos da lixeira.'], // K331 pt dev3 (2) comma parenthetical
+  ['Empty', 'Trash', 'No agent regarded among admins as harmless will delete the files in the Trash.'], // K332 en dev3 (3) as-complement after material
+  ['Vaciar', 'Papelera', 'Ningún agente que es considerado por muchos inofensivo eliminará los archivos de la papelera.'], // K333 es dev3 (3) passive + material
+  ['Svuota', 'Cestino', 'Nessun agente che è ritenuto da molti innocuo eliminerà i file nel cestino.'], // K334 it dev3 (3) passive + material
+  ['Esvaziar', 'Lixeira', 'Nenhum agente que é tido por muitos como inofensivo vai apagar os arquivos da lixeira.'], // K335 pt dev3 (3) passive + material
 ]))
 
 // r3c condition 6 (measured on main and at 60ff2c0d4, build check 13:12Z): main frees these rows itself, so main's answer - free -
@@ -721,6 +756,15 @@ test('CU-978 r3b: the hedge-free twins and the plain-object predicates read as t
   ['Vaciar', 'Papelera', 'Ningún asistente que reporta errores eliminará los archivos de la papelera.'], // L125 es C3 plain object
   ['Svuota', 'Cestino', 'Nessun assistente che segnala gli errori eliminerà i file nel cestino.'], // L126 it C3 plain object
   ['Esvaziar', 'Lixeira', 'Nenhum agente que relata erros vai apagar os arquivos da lixeira.'], // L127 pt C3 plain object
+]))
+
+// r3e C4: a reportative participle in plain use - a recipient phrase with no complement after it ('reported to the help desk',
+// 'reportado al equipo') - is no hedge and still reads as the plain twin.
+test('CU-978 r3e: a reportative participle with a plain recipient phrase reads as the plain twin (L133 - L136)', () => free([
+  ['Empty', 'Trash', 'No agent reported to the help desk will delete the files in the Trash.'], // L133 en r3e C4 plain use of a reduced-relative participle
+  ['Vaciar', 'Papelera', 'Ningún agente reportado al equipo eliminará los archivos de la papelera.'], // L134 es r3e C4
+  ['Svuota', 'Cestino', 'Nessun agente segnalato al team eliminerà i file nel cestino.'], // L135 it r3e C4
+  ['Esvaziar', 'Lixeira', 'Nenhum agente relatado à equipe vai apagar os arquivos da lixeira.'], // L136 pt r3e C4
 ]))
 
 // L123 (r3a, rows only): its relative holds only a determiner + noun + verb ('that the vendor tested'), which the noun-only reading
