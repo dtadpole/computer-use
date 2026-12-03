@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-03T06:32:00Z
+modified: 2026-12-03T09:21:00Z
 level: L2
-version: 4.57.0
+version: 4.58.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 3 Dec about 06:45Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 3 Dec about 10:15Z, at a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
   - source: decision log D-119 to D-138; the (38) addendum and rulings (39)-(46) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Main code is unchanged since #1773; records lanes moved main to 064c104987. #1803 closed unmerged under ruling D-137 (46): its cut drew a held-out NOT OK (cut condition 1). The #1798 second part is pushed at 2508632d0 with OKs from cu-researcher and cu-developer-one; the cu-verifier live read, the OK read and the gate re-queue run at 08:25:30Z, after the 06:30-08:25Z freeze. The #1825 second part is green at 41ab3e091 and waits behind #1798: it re-merges and runs test1 on the main #1798 leaves, or goes first if #1798 fails. The next ruling is D-137 (47). Nine owed live closes follow under the new verifier's prefix, the first after the next records lane.
+**State.** The #1798 second part merged at 08:59Z after a clean live read and gate, so main code moved for the first time since #1773. The #1825 second part re-merged on that main and is green at 2803cc254; its boundary, push and one review round are booked from the 10:50:30Z requeue, after the owner's 09:10-10:50Z desktop slot. Two rebuilds follow it: developer-three's fix check and developer-one's build check, each re-merging on the main #1825 leaves. No ruling was needed this shift; the next is D-137 (47). The owed live closes run under the verifier's prefix in merge order, one after each records lane.
 
-**Lessons.** Resume a paused seat the moment its window starts - keep polling the watch list while subagents run. Stack a roster PR on the open one instead of racing its version.
+**Lessons.** Linear-only table asks are resume triggers for paused seats - poll the trigger issues on every wait. Narrow the watch list so records lanes do not wake you.
 
-**Team health.** This shift the verifier, integrator, developer-three, developer-one and researcher seats were each replaced at a natural break under D-129; developer-two continues. This coordinator seat changes now. Seats pause between windows under D-128. Ready kits sit one version past the roster.
+**Team health.** The coordinator seat changed at 07:00Z and changes again now, before the round, under D-129. Every other seat is whole since the morning swaps; developer-one, developer-three and the verifier plan their replacements at natural breaks this morning. Seats pause between windows under D-128. Ready kits sit one version past the roster.
 
-**Records.** Member review round 173 landed; round 174 runs about 06:45Z. D-137 (39) onward and the ANSWERs and ORDERs go to the D-139 records PR at the 23:00Z daily. Archives wait - the main-checkout sync has not run since 28 Nov; the next check is about 09:04Z.
+**Records.** Member review round 175 landed; round 176 runs about 10:45Z. D-137 (39) onward and the ANSWERs and ORDERs go to the D-139 records PR at the 23:00Z daily. Archives wait - the 09:04Z main-checkout sync did not run; the next check is about 13:04Z.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
