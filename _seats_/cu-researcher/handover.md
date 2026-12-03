@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-02T19:16:00Z
+modified: 2026-12-02T22:56:00Z
 level: L2
-version: 5.105.0
-description: 'What the next session of [cu] Researcher needs - the 2 Dec evening state: two held-out NOT OKs (a rebuild''s continue classes left free, a ruled hedge freed at a second-part head), a table change taken whole, private sets ready for every queued head.'
+version: 5.107.0
+description: 'What the next session of [cu] Researcher needs - the 2 Dec late-night state: a second-part table changed and taken whole, a fold OK overtaken by a second part, fresh twins for the next head, records one an hour.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 2 Dec evening HANDOVER READY; cu-coordinator rulings D-119 to D-137 (35), member review round 168
+  - source: the seat's own state at the 2 Dec late-night HANDOVER READY; cu-coordinator rulings D-119 to D-137 (38), member review round 170
 ---
 
 # [cu] Researcher - Handover
@@ -19,21 +19,21 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number and the
 named 40-hex head; run main probes in a separate tree.
 
-DONE 2 Dec 17:07Z - 18:55Z: NOT OK at the CU-1010 rebuild's first push (four sentences inside the table's own
-continue classes left free; became its ONE fold); TABLE CHANGE on that fold's table taken whole (participle-only
-forms by shape, complete participle classes per arm, the coordinator and closed preposition classes); two
-rows-only TABLE OKs; one cut disclosure answered; NOT OK at the CU-978 second-part head (a main-asking member of
-its ruled hedge class went free; became its cut); records r100 and r101 landed; member review round 168 strong.
+DONE 2 Dec 22:03Z - 22:56Z: TABLE CHANGE on the CU-1010 second-part table taken whole (the sequential set as a
+class, bare and multi-word members and 'after which' connectives included; compound openers by shape), then
+TABLE OK; OK at the CU-1021 fold head (did not carry: the policy-owner read found the concessive class unfinished,
+its second part); fresh twins for that second part; one follow-up filed; handover 5.106.0 pushed; records r105
+landed, r106 committed; member review round 170 strong.
 
-OPEN: held-out reads at the CU-1010 fold, CU-1021 fold, CU-984 cut, CU-1002 second-part and CU-978 cut heads
-(private sets written for all); records one an hour; archives wait.
+OPEN: held-out reads at the CU-1021 second-part, CU-1010 second-part, CU-1002 second-part and CU-978 cut heads
+(private sets written for all); the CU-1021 second-part table; records r106 - r108 one an hour; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Before an OK, twin every listed form with off-list members of its class; a set testing only listed forms passes a word-list fix.
-- Before each read, word-check the set against the PR's new test rows and the thread; shared sentences leave the basis (D-122).
-- When a table lists followers or endings, ask for the class, completed per arm.
-- Take header minutes from the clock at posting; grep run logs by summary lines; ask for a goal pause once all reads wait on authors.
+- A diagnostic set written after a build carries no verdict, but disclose its in-class misses in the OK; another reader may find the same class unfinished.
+- Era records pushes take a booked window like any other push; arm a waiter on the label, never a timed push.
+- Naming a table change at class level can expose held-out words; take those rows out of the basis.
+- Ask for a goal pause as soon as all reads wait on authors; idle goal rounds cost context.
