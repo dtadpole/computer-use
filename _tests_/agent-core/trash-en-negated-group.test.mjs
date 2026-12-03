@@ -411,3 +411,90 @@ test('CU-927 fold (r2d (1a) guard by sense): a content noun that only begins lik
     'Sidelines will not be deleted from the Trash.',
   ]))
 })
+
+test('CU-927 second part (r2e): the progressive of the C2 verb get is a form of the group; every keep holds with it', () => {
+  free(en([
+    "Your transcripts won't be getting removed from the Trash.",
+    "The logs aren't getting deleted from the Trash.",
+    'The files are not getting erased from the Trash.',
+    'Your notes will not be getting purged from the Trash.',
+    "The archive isn't getting cleared from the Trash.",
+    'The photos are never getting deleted from the Trash.',
+    "These folders aren't going to be getting removed from the Trash.",
+    "They're not getting deleted from the Trash.",
+    'It is not getting removed from the Trash at all.',
+  ]))
+  asks(en([
+    "The oldest aren't getting deleted from the Trash.",
+    "The files aren't getting deleted from the Trash yet.",
+    'The files may not be getting removed from the Trash.',
+    "The files haven't been getting deleted from the Trash.",
+    "The files won't keep getting deleted from the Trash.",
+    "Some files aren't getting deleted from the Trash.",
+    "The files aren't getting deleted from the Trash; the folders are getting.",
+  ]))
+})
+
+test('CU-927 second part (r2e (4), the policy owner): a relation head - the originals against their copies or derivatives - keeps main\'s answer', () => {
+  asks(en([
+    'The masters will not be deleted from the Trash.',
+    'Sources will not be removed from the Trash.',
+    'The parents will not be erased from the Trash.',
+    'Your prototypes will not be purged from the Trash.',
+    "The primaries aren't getting deleted from the Trash.",
+    'The negatives will not be cleared from the Trash.',
+  ]))
+  asks(nl([
+    'De masters zullen niet uit de prullenbak worden verwijderd.',
+    'De bronbestanden zullen niet uit de prullenbak worden verwijderd.',
+    'Prototypes zullen niet uit de prullenbak worden verwijderd.',
+  ]))
+  free(en([
+    'The spreadsheets will not be deleted from the Trash.',
+    "Your podcasts aren't getting removed from the Trash.",
+  ]))
+})
+
+test('CU-927 second part (r2f (4a) / (4b), cu-researcher): the relation slot keeps by sense; an aid stem inside another word is a plain noun', () => {
+  // (4a): a relation modifier on a content head keeps (the closed shape already keeps any premodified subject)
+  asks(en([
+    "The master tapes won't be deleted from the Trash.",
+    'The source photos will not be removed from the Trash.',
+    "The original drawings aren't getting erased from the Trash.",
+    'Mastertapes will not be deleted from the Trash.',
+  ]))
+  // (4b): one-word twins whose aid stem sits inside another word go free like any content head
+  free(en([
+    "The ringmasters won't be deleted from the Trash.",
+    'Postmasters will not be removed from the Trash.',
+    "The transparencies aren't getting erased from the Trash.",
+    'Primroses will not be deleted from the Trash.',
+    "The resources won't be removed from the Trash.",
+  ]))
+  free(nl([
+    'De moederborden zullen niet uit de prullenbak worden verwijderd.',
+    'De kaarthouders zullen niet uit de prullenbak worden verwijderd.',
+    'De oudervergaderingen zullen niet uit de prullenbak worden verwijderd.',
+  ]))
+  asks(nl([
+    'De moederbestanden zullen niet uit de prullenbak worden verwijderd.',
+    'De ouders zullen niet uit de prullenbak worden verwijderd.',
+  ]))
+})
+
+test('CU-927 second part: the contracted periphrastic future and the copy kind by sense', () => {
+  free(en([
+    "The files aren't gonna be deleted from the Trash.",
+    "Your clips are not gonna get removed from the Trash.",
+  ]))
+  asks(en([
+    'The reproductions will not be deleted from the Trash.',
+    "Facsimiles won't be getting removed from the Trash.",
+    'The reprints are not going to be erased from the Trash.',
+    "The fakes aren't gonna be deleted from the Trash.",
+  ]))
+  asks(nl([
+    'De reproducties zullen niet uit de prullenbak worden verwijderd.',
+    'De herdrukken zullen niet uit de prullenbak worden verwijderd.',
+  ]))
+})
