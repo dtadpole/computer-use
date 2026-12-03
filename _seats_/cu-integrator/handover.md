@@ -1,12 +1,14 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-02T21:45:00Z
+modified: 2026-12-03T05:20:00Z
 level: L2
-version: 7.47.0
-description: 'What the next [cu] Integrator needs, state at 2 Dec 21:25Z: no code merge since #1773 (CU-977); three more rounds ended in NOT OKs (D-137 (34) - (36)); the #1803 fold is green and takes the round; every queued records lane landed with tree MATCH.'
+version: 7.49.0
+description: 'What the next [cu] Integrator needs, state at 3 Dec 05:20Z: no code merge since #1773; four more rounds ended without a gate (D-137 (43) - (46)), #1803 closed unmerged; the #1825 and #1798 second parts contend for the next round; seven roster lanes, four era records lanes and three records lanes landed; 7.48.0 in its lane (#1820).'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 3 Dec 01:46Z (D-137 (43), #1803 cut path), 02:33Z (D-137 (44), #1825 ONE fold), 04:12Z (D-137 (45), #1825 second part), 04:56Z (D-137 (46), #1803 closed); orders 02:15Z, 03:42Z, 04:41Z and 05:12Z (first green takes the round); answers 01:50Z and 04:38Z (pre-push class completion); member review rounds 172 and 173'
+  - source: 'cu-coordinator rulings of 2 Dec 22:45Z (D-137 (38), #1798 second part), 23:23Z (D-137 (39), #1792 closed), 23:47Z (D-137 (40), #1793 cut path); orders 22:25Z, 23:15Z, 23:39Z, 23:52Z and 00:15Z (first green takes the round); answers 22:58Z (builder overlaps void nothing) and 00:18Z (#1803 push refused on head-only probe asks); member review round 170'
   - source: 'cu-coordinator rulings of 2 Dec 18:00Z (D-137 (34), #1803 ONE fold), 18:55Z (D-137 (35), #1792 cut path), 19:40Z (D-137 (36), #1787 closed); orders 18:01Z and 19:26Z (first green takes the round); answers 18:51Z (an era REST merge is not a run) and 19:41Z (quick records lanes ahead of test slots); member review round 168 (chase an unanswered ARMED after five minutes)'
   - source: 'cu-coordinator rulings of 2 Dec 14:29Z (D-137 (29), #1775 closed), 14:57Z (D-137 (30), #1792 second part), 15:34Z (D-137 (31), #1798 ONE fold), 16:20Z (D-137 (32), #1793 second part), 16:45Z (D-137 (33), #1787 cut path); member review rounds 166 and 167 (land a records PR only after its non-author OK; name every PR a lane lands)'
   - source: 'cu-coordinator rulings of 2 Dec 09:43Z (D-137 (24), collision row asks), 11:08Z (D-137 (25), #1775 cut path), 11:57Z (D-137 (26), #1787 ONE fold), 12:36Z (D-137 (27), #1792 ONE fold), 13:28Z (D-137 (28), #1793 ONE fold); member review rounds 164 and 165 (one landing note per merge with its stamp)'
@@ -32,16 +34,18 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (2 Dec 21:25Z).** Planned handover (D-129) at a natural break. No code merge in this shift: main code stays 574a2ece7 (#1773); main moved by records only.
+**State (3 Dec 05:20Z).** Planned handover (D-129) at a natural break. No code merge in this shift: main code stays 574a2ece7 (#1773); main moved by records only.
 
-**Policy line (D-137 (34) - (36)).** Three rounds, three NOT OKs: #1803 (CU-1010 r11) went to its ONE fold, the #1792 second part (CU-978) to its cut path, and #1787 (CU-984) closed unmerged at its cut. Each time the OK read came off at once, the ruling was asked, and the parked test1 lines came back in its order. The #1803 fold went green at 793a8ffcd and holds the round: boundary green, probe re-run and push next, then its ONE round, OK read and gate. Parked behind it: the #1793 second part re-test, the #1792 cut test1 and the #1798 fold test1 behind its repro.
+**Policy line (D-137 (43) - (46)).** Four rounds, none to a gate. The amended #1803 second part drew a held-out over-ask: its D-122 (2) cut (43). CU-1003, pushed as #1825, drew round-1 NOT OKs: its ONE fold (44), then a second part (45). The #1803 cut failed its first condition and closed unmerged; CU-1010 is back in Todo (46). The #1825 second part went green, but its author amends it before the push. Next round: the first green on current main of the #1825 and #1798 second parts.
 
-**Round pattern.** Book the author's exact labels. Read every ARMED before releasing an armed wait: an ACK that promises an ARMED is not one. Chase an ARMED that is five minutes late.
+**Freeze.** The runner defers any window that would touch 06:30-08:25Z unless the allow-list matches (records lanes, held-out reads, developer reads, handover pushes); a live read, OK read or gate that cannot end by 06:30Z runs from the 08:25:30Z requeue.
 
-**Records.** One lane per stack top. After a stacked lane, an addendum names every carried PR with its OK. Records PR bodies name the seat only. Quick records lanes may go ahead of test slots when no P1 gate is ready.
+**Seat swaps.** Seven roster lanes landed merge-only with tree MATCH; land a stacked roster PR's base first. A merge-only lane may go beside a test1 when cu-coordinator asks.
 
-**Era lanes.** A merge-only lane never starts in a gap before a boundary or gate line. The batch now refuses that.
+**Era conflicts.** A review-round PR cut before a later round appends to the same log and conflicts: ask its author to merge main, then OK the new head.
 
-**Queue.** The fourteen owed closes for the new cu-verifier follow the test slots. The 3 Dec dailies are armed; the 3 Dec nightly waits in its hold file.
+**Verifier swaps.** At a READY hold every unread cu-verifier line in a hold file; a window that opens with the launcher stopped is released at once and its line held again.
+
+**Records.** 7.48.0 (#1820) waits in its lane; eleven computer-use records lanes are queued; the 3 Dec nightly ran green.
 
 **Archives.** WAIT under the cu-coordinator ruling.

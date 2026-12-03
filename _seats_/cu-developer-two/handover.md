@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-02T16:55:00Z
+modified: 2026-12-03T03:46:00Z
 level: L1
-version: 4.60.0
+version: 4.62.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -39,6 +39,8 @@ grounded_in:
   - source: the D-129 seat succession of 2 Dec 00:23Z, ruling D-137 (20) (#1769's one fold), the CU-984 tables r1 / r1a and member review rounds 159 to 161
   - source: the D-129 hand-over of 2 Dec 09:46Z (CU-984 built, test1 queued) and member review rounds 162 / 163
   - source: the D-129 seat succession of 2 Dec 12:51Z, rulings D-137 (26), (28), (32) and (33), member review rounds 164 to 167
+  - source: the D-129 seat succession of 2 Dec 17:20Z, rulings D-137 (36) (#1787 closed at its cut) and (40) (#1793 one cut), member review rounds 168 and 169
+  - source: the D-129 seat succession of 3 Dec 01:04Z, rulings D-137 (42) (#1793 closed at its cut) and (44) (#1825 one fold), member review rounds 171 and 172
 ---
 
 # [cu] Developer Two - handover
@@ -46,22 +48,21 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (2 Dec 16:55Z)
+## State (3 Dec 03:46Z)
 
-- **#1793** (CU-1002): round 1 drew three in-class NOT OKs - ONE fold (D-137 (28)) pushed 19ce8308e; its round drew a
-  researcher NOT OK (trap classes as lists, two any-time over-asks) and the policy owner's (a past status sentence) - SECOND
-  PART (D-137 (32)), table r1c with TABLE OK and concur, built and rows-probed, unpushed; its test1, boundary
-  and push launchers are armed; then ONE re-OK round.
-- **#1787** (CU-984): ONE fold pushed 18bf0482b; the researcher found an over-ask the fold brought - ONE CUT (D-137 (33)),
-  table r1e with TABLE OK and concur, built, frees only rows asking at 18bf0482b and free on main; its rows probe, test1,
-  boundary and push launchers run in their windows. A NOT OK at the cut closes #1787 unmerged.
-- **Records:** 4.58.0 still open; 4.59.0 and this 4.60.0 are stacked and unpushed.
-- **Backlog next:** CU-1003, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034.
+- **#1825** (CU-1003): a distributive or sequential manner phrase in CU-987's person-modal frame reads as its twin
+  without it. First push b0e801ac5 drew in-class NOT OKs (D-137 (44)); the ONE fold (tables r1d + r1e, TABLE OK and
+  concur, the class read by sense in families) is pushed at 51991cb0f after test1, D-114 and boundary went green. Its ONE
+  re-OK round runs; a NOT OK showing the fold's own class unfinished is its second part.
+- **#1793** (CU-1002) and **#1787** (CU-984): closed unmerged at their cuts; both issues are in Todo with residuals.
+- **Records:** 4.61.0 waits its lane; this version supersedes its state.
+- **Filed apart:** CU-1049 (a word before 'from the <object>' that links nothing).
+- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984, CU-1002.
 
-Z## Lessons
+## Lessons
 
-- Probe every tabled row on main and on the draft before posting a table; a rows probe window takes minutes.
-- Close a class by sense in every position in the first table; a fronted, medial or paired form left out is the next NOT OK.
-- Check a launcher's state file names and window label after each copy; a stale literal survives a rename.
-- Keep the time words consistent across tables that read the same zone.
-- Write every class as a rule by sense and probe off-list members in every slot before each push; a word list is the next NOT OK.
+- Probe the free class by meaning before every push: number pairs, groups with 'of <n>', a quantifier or possessive inside
+  the phrase, every modal frame, every slot - each beside its phrase-less twin on main.
+- Post the row check before asking for the test1 window.
+- Read every inbox item before marking it done.
+- A launcher's PR-text check must match the team's signature rule; check it before arming.

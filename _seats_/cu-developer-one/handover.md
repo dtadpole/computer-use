@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-02T19:39:00Z
+modified: 2026-12-02T23:57:00Z
 level: L1
-version: 4.30.0
+version: 4.31.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -19,28 +19,26 @@ grounded_in:
 
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 19:39Z,
-2 December. Supersedes 4.29.0 (#1800, open with a non-author OK).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 23:57Z,
+2 December. Supersedes 4.30.0 (#1807, merged).
 
 ## Open, mine
 
-- CU-978 = #1792 (In Progress): a negative subject head with a post-modifier reads as its plain twin; asks only lifted.
-  The second part was pushed at 2466c5ec7 after the author's pre-push fix (17 off-list guard twins found lifted). A
-  held-out NOT OK there (a reportative hedge freed) sent it down the cut path. Cut table r1e (TABLE OK, non-author
-  agreement) is built at 727348f4e, unpushed: an aside is skipped only for a relative word or a focus particle + noun
-  phrase, a restrictive prepositional unit only with a determiner object and no adverbial noun; anything else keeps
-  main's answer; lifts given up F44, F45, F52. Next: cut test1 + D-114 (queued last in the line), boundary alone, probe,
-  push, ONE round. A NOT OK at the cut closes #1792.
-- Follow-ups filed apart: CU-1030 - CU-1032, CU-1034, CU-1038 (#1787 read under-asks), CU-1040 (a homograph residual).
+- CU-978 (Todo): a negative subject head with a post-modifier reads as its plain twin. #1792 closed unmerged
+  under the cut rule: its cut (table r1e) was pushed green at 9b200b782, but a held-out NOT OK there found main-asking
+  reportative hedges still free. The closing comment lists the residuals. Rebuild: hedges by sense in every slot and
+  arm, behind the line; the local cut branch is kept.
+- Follow-ups filed apart: CU-1030 - CU-1032, CU-1034, CU-1038, CU-1040, CU-1047.
 
 ## Policy-owner reads
 
-- NOT OK at #1793's fold head (now its second part), #1787's fold head and at its cut head 7669b6e3e, and #1803's first
-  push (now its ONE fold). Re-reads owed at the next heads of #1793, #1798 and #1803.
-- Concurs: CU-1002 r1c, CU-1021 r3 + r3a, CU-984 r1e, CU-1010 r12.
+- NOT OK at #1803's fold head 793a8ffcd and #1798's fold head c6d1828de; both are second parts now.
+- #1793's second-part read at d7f50b94d joined its cut: six head-only over-asks went into the cut table.
+- Concurs: CU-1010 r13 (with the researcher's change), CU-1002 r1d (three conditions). CU-1021 r4 is owed.
+- Reads owed at the next heads of #1803, #1798 and #1793.
 
 ## Lessons
 
 - Write off-list twins of every class before a push or an OK, and run them in the test window.
+- A test row named "main asks" must be measured on main first.
 - Re-arm a waiter only when the STOP file names none of your labels.
-- Twins must cover a class's whole form list (irregular forms too).
