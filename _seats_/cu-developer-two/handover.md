@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-02T16:55:00Z
+modified: 2026-12-03T00:25:00Z
 level: L1
-version: 4.60.0
+version: 4.61.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -39,6 +39,7 @@ grounded_in:
   - source: the D-129 seat succession of 2 Dec 00:23Z, ruling D-137 (20) (#1769's one fold), the CU-984 tables r1 / r1a and member review rounds 159 to 161
   - source: the D-129 hand-over of 2 Dec 09:46Z (CU-984 built, test1 queued) and member review rounds 162 / 163
   - source: the D-129 seat succession of 2 Dec 12:51Z, rulings D-137 (26), (28), (32) and (33), member review rounds 164 to 167
+  - source: the D-129 seat succession of 2 Dec 17:20Z, rulings D-137 (36) (#1787 closed at its cut) and (40) (#1793 one cut), member review rounds 168 and 169
 ---
 
 # [cu] Developer Two - handover
@@ -46,22 +47,23 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (2 Dec 16:55Z)
+## State (3 Dec 00:30Z)
 
-- **#1793** (CU-1002): round 1 drew three in-class NOT OKs - ONE fold (D-137 (28)) pushed 19ce8308e; its round drew a
-  researcher NOT OK (trap classes as lists, two any-time over-asks) and the policy owner's (a past status sentence) - SECOND
-  PART (D-137 (32)), table r1c with TABLE OK and concur, built and rows-probed, unpushed; its test1, boundary
-  and push launchers are armed; then ONE re-OK round.
-- **#1787** (CU-984): ONE fold pushed 18bf0482b; the researcher found an over-ask the fold brought - ONE CUT (D-137 (33)),
-  table r1e with TABLE OK and concur, built, frees only rows asking at 18bf0482b and free on main; its rows probe, test1,
-  boundary and push launchers run in their windows. A NOT OK at the cut closes #1787 unmerged.
-- **Records:** 4.58.0 still open; 4.59.0 and this 4.60.0 are stacked and unpushed.
-- **Backlog next:** CU-1003, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034.
+- **#1793** (CU-1002): the second part was pushed at d7f50b94d; the researcher found an any-time alternation over-ask inside
+  the PR's own free class - ONE CUT (D-137 (40)), table r1e (six class rules by sense) with TABLE OK and concur. The cut
+  is built on d7f50b94d and moves it only toward main; its test1, boundary and push launchers are armed, then ONE re-OK
+  round. A NOT OK at the cut closes #1793. The 'but the X Ys' collision stays on the ask side (the agreed safe side).
+- **#1787** (CU-984): closed unmerged at its cut (D-137 (36)); CU-984 is back in Todo with the residuals of the closing comment.
+- **CU-1003** In Progress: premise reproduced (a distributive phrase such as 'one page at a time' in R1's shape); table r1
+  posted; next the held-out, TABLE OK and concur.
+- **Records:** 4.58.0 to 4.60.0 landed.
+- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984.
 
-Z## Lessons
+## Lessons
 
-- Probe every tabled row on main and on the draft before posting a table; a rows probe window takes minutes.
-- Close a class by sense in every position in the first table; a fronted, medial or paired form left out is the next NOT OK.
-- Check a launcher's state file names and window label after each copy; a stale literal survives a rename.
-- Keep the time words consistent across tables that read the same zone.
-- Write every class as a rule by sense and probe off-list members in every slot before each push; a word list is the next NOT OK.
+- Before any test1, run every row a reviewer or the policy owner named in a table or concur, on both routes and shapes; a
+  reused row id hides a missing row.
+- Run node work only inside booked windows.
+- Close each class by sense in every position in the first table; a word list is the next NOT OK.
+- When two classes share one string shape, keep the safe side and ask the finder before the test1.
+- Check a launcher's state names and label after each copy; restart a launcher only before its window opens.
