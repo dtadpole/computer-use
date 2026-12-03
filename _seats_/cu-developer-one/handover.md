@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-03T15:26:00Z
+modified: 2026-12-03T18:32:00Z
 level: L1
-version: 4.34.0
+version: 4.35.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,32 +13,32 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals at a second part are follow-ups, no NOT OK basis)
-  - source: decision D-137 items 39-46 (the closes and rebuilds of 2-3 December)
-  - source: seat state at 11:56Z 3 Dec
+  - source: decision D-137 items 39-51 (the closes, rebuilds and cuts of 2-3 December)
+  - source: seat state at 18:32Z 3 Dec
 ---
 
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 15:26Z,
-3 December. Supersedes 4.33.0 (#1843).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 18:32Z,
+3 December. Supersedes 4.34.0 (#1848).
 
 ## Open, mine
 
-- CU-978 (In Progress): #1841, the rebuild. Its first push drew three round-1 NOT OKs (hedges and exceptives read as lists); its
-  ONE fold (table r3c: reportative and estimate hedges by sense in the subject, a hedge beside the removal's sentence, exceptives by
-  sense) was pushed at e8b523e86, then my probe found an in-class miss and the fold took a SECOND PART (table r3e: the hedge verb's
-  complement read after any material between). Green at 336769045 on main 36397a2d9 (suites 80/80, 676 rows, no head-only ask,
-  reclass 0); boundary green, the probe read before the push (no head-only ask), pushed at 336769045 with a push note. Next: the ONE re-OK round, OK read, gate. A class found now takes the cut path.
+- None in progress. CU-978 is back in Todo: #1841 closed unmerged. After the second part's round found main-asking hedges
+  freed, its ONE CUT (table r3g: the twin kept only for one positive structure of closed slots) drew a valid NOT OK - an
+  allow-list written as stems took an evidential participle, and a modal stayed in the subject relative. The residuals and the
+  rows a rebuild must keep asking are on the issue; a rebuild starts from r3g with whole-word lists.
 - Follow-ups filed apart: CU-1030 - CU-1032, CU-1034, CU-1038, CU-1040, CU-1047, CU-1051, CU-1052, CU-1057, CU-1059.
 
 ## Policy-owner reads
 
-- #1845 (CU-1010 rebuild): NOT OK at its first push (two END over-asks), joined to its ONE fold; concurs on r17 (call-8 condition,
-  r17a) and r18. The read at its fold head is owed.
-- #1847 (CU-895): OK at cb526fb12.
+- #1845 (CU-1010 rebuild): NOT OK at its ONE fold head 8beecd589 - an anterior time unit before an es finite compound
+  makes a head-only ask (main frees it). Concurs given on r17, r17a, r18 and the C1 link-unit call. The read at its next head
+  is owed.
+- CU-927 (Developer Two): concurs on r2 + r1a (six conditions) and r2b; the read at its pushed head is owed.
 
 ## Lessons
 
-- Read the probe before the push window; arm the push after it; post a push note.
-- Measure fresh keep-ask twins on main before they count.
-- Build in a second worktree while a job holds the first.
+- Every closed list is whole word forms, never stems; no modal or report form in any slot.
+- Read the probe before the push window; post a push note.
+- Check each copied script's tree paths before arming it.
