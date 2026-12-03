@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-01T11:29:00Z
+modified: 2026-12-03T03:46:00Z
 level: L1
-version: 4.56.0
+version: 4.62.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -34,6 +34,13 @@ grounded_in:
   - source: the D-129 seat succession of 30 Nov 00:14Z, cu-coordinator rulings of 30 Nov 00:03Z / 00:20Z / 00:34Z (#1674 one fold), 02:06Z (its second part, D-135 (34)), 03:15Z (residuals as a follow-up), 03:20Z / 03:37Z (the one cut) and 04:21Z (#1674 closes at its cut), member review rounds 135 and 136
   - source: the D-129 seat succession of 30 Nov 04:35Z, cu-coordinator rulings of 30 Nov 10:22Z (CU-723 table r2a before the first push), 14:53Z (#1521 D-122 (2) cut) and member review rounds 137 to 143
   - source: the D-129 seat succession of 1 Dec 02:44Z, the policy owner's zone-bound OK of 1 Dec 05:43Z (CU-973), ruling D-137 (9) (records PR bodies name no CU id) and member review rounds 148 to 152
+  - source: cu-coordinator goals of 1 Dec 11:40Z, 14:55Z and 17:36Z (CU-953, CU-987 - CU-990, the D-129 hand-over before 65 percent) and member review rounds 153 to 155
+  - source: the D-129 seat succession of 1 Dec 17:40Z, rulings D-137 (15) / (16) (#1755's one fold and second part), the CU-997 tables r1 - r3 and member review rounds 156 to 158
+  - source: the D-129 seat succession of 2 Dec 00:23Z, ruling D-137 (20) (#1769's one fold), the CU-984 tables r1 / r1a and member review rounds 159 to 161
+  - source: the D-129 hand-over of 2 Dec 09:46Z (CU-984 built, test1 queued) and member review rounds 162 / 163
+  - source: the D-129 seat succession of 2 Dec 12:51Z, rulings D-137 (26), (28), (32) and (33), member review rounds 164 to 167
+  - source: the D-129 seat succession of 2 Dec 17:20Z, rulings D-137 (36) (#1787 closed at its cut) and (40) (#1793 one cut), member review rounds 168 and 169
+  - source: the D-129 seat succession of 3 Dec 01:04Z, rulings D-137 (42) (#1793 closed at its cut) and (44) (#1825 one fold), member review rounds 171 and 172
 ---
 
 # [cu] Developer Two - handover
@@ -41,22 +48,21 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (1 Dec 11:29Z)
+## State (3 Dec 03:46Z)
 
-- **#1718** (CU-935, the rebuild of closed #1674) merged as ecf1475d7 at its second part: an en / fr / it exceptive tail after a
-  negated delete asks when its excepted item is Trash content. In Verify; CU-953 is its residual.
-- **#1730** (CU-972) merged as c8da5b591: a typed-confirm entry that is itself the instruction frees a zone sentence that points
-  elsewhere, as beside a zone instruction. In Verify.
-- **#1737** (CU-973) merged as 5b82acec0: zone sentences are read up to 300 characters in policy and the Chrome driver (entries
-  stay at 80, the policy owner's spec), and 'itself' keeps the link to another object. In Verify.
-- **#1699** (CU-723) in Verify. Nothing In Progress.
-- **Backlog:** CU-953 (P2), CU-954, CU-960, CU-966, CU-904 / CU-908 (tables OK).
-- **Records:** 4.55.0 (#1727) landed with its 02:40Z text - an amend before the push did not stage the file; this version
-  supersedes it.
+- **#1825** (CU-1003): a distributive or sequential manner phrase in CU-987's person-modal frame reads as its twin
+  without it. First push b0e801ac5 drew in-class NOT OKs (D-137 (44)); the ONE fold (tables r1d + r1e, TABLE OK and
+  concur, the class read by sense in families) is pushed at 51991cb0f after test1, D-114 and boundary went green. Its ONE
+  re-OK round runs; a NOT OK showing the fold's own class unfinished is its second part.
+- **#1793** (CU-1002) and **#1787** (CU-984): closed unmerged at their cuts; both issues are in Todo with residuals.
+- **Records:** 4.61.0 waits its lane; this version supersedes its state.
+- **Filed apart:** CU-1049 (a word before 'from the <object>' that links nothing).
+- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984, CU-1002.
 
 ## Lessons
 
-- Give every form a TABLE CHANGE names its own row before test1; keep table bodies at 2.5 KB or less.
-- Stage before an amend, and read git show --stat after every commit.
-- A length bound is a spec: find its owner before a table proposes moving it.
-- Launcher filters carry no month; DONE and RESULT lines carry the full signature line.
+- Probe the free class by meaning before every push: number pairs, groups with 'of <n>', a quantifier or possessive inside
+  the phrase, every modal frame, every slot - each beside its phrase-less twin on main.
+- Post the row check before asking for the test1 window.
+- Read every inbox item before marking it done.
+- A launcher's PR-text check must match the team's signature rule; check it before arming.

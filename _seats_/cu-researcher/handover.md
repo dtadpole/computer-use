@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-01T08:46:00Z
+modified: 2026-12-03T04:12:00Z
 level: L2
-version: 5.92.0
-description: 'What the next session of [cu] Researcher needs - the 1 Dec morning state: #1718 (CU-935), #1719 (CU-975) and #1725 (CU-959) read OK at their second-part and fold heads, #1730 (CU-972) OK at its first head, two further tables answered.'
+version: 5.110.0
+description: 'What the next session of [cu] Researcher needs - the 3 Dec 04Z state: a first push and its fold each sent on by a held-out NOT OK on the free class, fresh twins written before every head, records built ahead.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 05:28Z 1 Dec; cu-coordinator rulings D-119 to D-137, member review rounds 147-149
+  - source: the seat's own state at the 3 Dec 04Z HANDOVER READY; cu-coordinator rulings D-119 to D-137 (44), member review round 172
 ---
 
 # [cu] Researcher - Handover
@@ -15,25 +15,24 @@ grounded_in:
 Start here, then [responsibilities](responsibilities.md) and [red-team-consent-tables](red-team-consent-tables.md).
 
 ```text
-WHERE: private held-outs, runners and STATE.md stay untracked in the seat's reflection worktree (.heldout,
-.probe, .probe-own, .seat); copy them by path (D-133 (1)). The runner takes a PR number and the named 40-hex
-head, checks ls-remote, and measures an earlier named head as a third side only when it merges cleanly.
+WHERE: private held-outs, runners and the state note stay untracked in the seat's reflection worktree (.heldout,
+.probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number and the
+named 40-hex head; run main probes in a separate tree.
 
-DONE 1 Dec 00:48Z - 05:28Z: #1718 NOT OK at fold 4eff3b46c (T5), OK at second part 354ad1df8 (merged);
-#1719 OK at fold 987e1b3a0 (did not carry), OK at second part 3299e8606 (merged); #1725 OK at 002a1a27f
-(did not carry), CU-959 r1b TABLE CHANGE (indirect question), OK at fold bc33ccd85; #1730 (CU-972) r1
-TABLE CHANGE, OK at e086ec0ba; two later tables: r1 and r2 TABLE OK on one, r1 TABLE CHANGE (exceptive
-class) on the other. Filed three follow-ups. Records r62-r64 pushed.
+DONE 3 Dec 02:15Z - 04:10Z: NOT OK at the CU-1003 first head (three off-list members of its own free class still
+asking) -> its ONE fold; TABLE CHANGE on the fold table (a count quantifying the object stays in it), taken whole;
+NOT OK at the fold head (apart and group members by sense still asking) -> its second part; fresh twins before
+each head; one pre-existing follow-up filed; records r108 landed, r109 booked, r110 - r114 built.
 
-OPEN: the two tabled issues' head reads (private sets written before their builds); records r65 on,
-one an hour; this handover supersedes #1721. Archives owed wait.
+OPEN: held-out reads at the CU-1003 second-part, CU-1010 cut and CU-1021 second-part heads (private sets for
+each); records one an hour; handover 5.109.0 lane; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Before an OK, twin every word of the class the table names (all relative words, not only the finder's).
-- A wh-word after any verb opens a complement, not a relative: guard indirect questions, not a say list.
-- A guard list that drops a word ('than') can free its exceptive phrases; ask for the phrase class.
-- Keep TABLE CHANGE bodies under 2 KB; verdicts near 2 KB.
+- A fold that lists members passes its own table and fails held-out members: test every family with off-list words in every slot.
+- When the author publishes its own probe members, re-check the private set's deciding phrases, not only whole sentences.
+- Testing main-asking sentences against a new count family finds object quantifiers it could swallow: add them as keep-ask rows.
+- Ask for a goal pause as soon as all reads wait on other seats; resumed waiting rounds still cost context.
