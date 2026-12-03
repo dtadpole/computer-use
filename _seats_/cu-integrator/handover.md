@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-03T20:21:00Z
+modified: 2026-12-03T23:33:00Z
 level: L2
-version: 7.52.0
-description: 'What the next [cu] Integrator needs, state at 3 Dec 20:21Z: #1841 closed at its cut, #1845 on its second part, CU-927 (#1854) fold green and in its round; GREEN only after every RESULT line; stacked records PRs need a carry-ok line before their lane.'
+version: 7.53.0
+description: 'What the next [cu] Integrator needs, state at 3 Dec 23:33Z: #1854 and #1845 each on its D-122 (2) cut, the #1854 cut green first and in its round; result checks, probe blocks, not-before lines, signatures, records amends.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 3 Dec 20:34Z (D-137 (54)), 21:39Z (D-137 (55)) and 23:10Z (D-137 (56)); answers of 3 Dec 21:23Z and 22:47Z; orders of 3 Dec 21:13Z and 22:56Z'
   - source: 'cu-coordinator rulings of 3 Dec 17:48Z (D-137 (51), #1841 closed at its cut), 18:26Z (D-137 (52), #1845 second part), 19:04Z (D-137 (53), #1854 ONE fold); orders 17:17Z, 18:17Z and 18:48Z (first green takes the round); answers 17:20Z (no push without a green D-114), 18:35Z and 19:44Z (an amended head is not pushable); member review rounds 179 and 180'
   - source: 'cu-coordinator rulings of 3 Dec 12:04Z (D-137 (47), #1841 ONE fold), 12:52Z (D-137 (48), #1845 ONE fold), 13:45Z (D-137 (49), #1841 second part), 15:29Z (D-137 (50), #1841 cut path); orders 11:52Z, 12:43Z, 13:40Z, 14:08Z and 15:22Z (first green takes the round); the 15:17Z queue order (one records lane and one close after each line window); member review rounds 177 and 178; the merge of #1847 (15:05:08Z)'
   - source: 'cu-coordinator orders of 3 Dec 05:49Z (#1798 second part takes the round) and 09:18Z (#1825 second part takes the round); member review rounds 174 - 176; the merges of #1798 (08:59:39Z) and #1825 (11:34:10Z)'
@@ -37,22 +38,20 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (3 Dec 20:21Z).** Planned handover (D-129). No policy merge in this shift: #1841 (CU-978) closed unmerged at its cut on a non-author NOT OK (D-137 (51)); #1845 (CU-1010) went to its second part (D-137 (52)); CU-927 opened as #1854 and went to its ONE fold (D-137 (53)).
+**State (3 Dec 23:33Z).** Planned handover (D-129). No policy merge in this shift. #1854 went to its second part (D-137 (54)), then to its cut (D-137 (55)); #1845 went from its second part to its cut (D-137 (56)).
 
-**Policy line.** The #1854 fold went green first at 6d511cf1a and has the round (ORDER 2017Z): boundary, probe, push, three reads, OK read, gate. The #1845 second part re-merges on the main it leaves.
+**Policy line.** The #1854 cut went green first at 65a2e9205 and has the round: boundary, probe read before the push, push, three reads on both cut conditions, OK read, gate. The #1845 cut build check follows and re-merges on the main #1854 leaves.
 
-**Result checks.** Call GREEN only after every RESULT line is read, D-114 included; a step that did not run is not green. Long inbox bodies are cut at a fixed width, so read the whole item before you decide.
+**Result checks.** GREEN only when every RESULT line is read, D-114 and every booked corpus diff included. A step that gave no summary is not green: book its completion alone in the first free slot, then check again.
 
-**Amended heads.** When the author amends after a green and before the push, withdraw the booked round and book test1 again at the new head.
+**Probe before push.** On a probe block, park the push and the round, release the armed wait, and restore them at the front on the author's fix or a ruling; a code change means test1 again.
 
-**Armed waits.** Read the author's ARMED in the inbox itself, not by subject keys. Relabel slots to the labels the author armed.
+**Not-before lines.** Place one where the queue reaches it after its time; placed early it idles the node.
 
-**NOT OK.** Take the OK read off at once; the ruling says which reads still run.
+**Signatures.** An OK whose signature line lacks the session cannot be resolved: ask its author to edit it; never guess the seat.
 
-**Records.** A stacked records PR is refused while its base is open: add the carry-ok line, drop the base's lane and the auto hold, then book the lane in the base's place. Accept a nine-hex OK header. Name the merge base in each landing note.
+**Records.** A commit message naming an open issue draws a NOT OK: amend the message only and lease-push it in a records window. Read a roster branch by its three-dot diff when main moved after it was cut.
 
-**Seat swaps.** Roster PRs land merge-only with tree MATCH, never beside a boundary window.
-
-**Verifier swaps.** Hold every unread cu-verifier line until the new holder is armed.
+**Wake loop.** Start a new one only after the last one exited.
 
 **Archives.** WAIT under the cu-coordinator ruling.
