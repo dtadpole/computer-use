@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-03T09:03:00Z
+modified: 2026-12-03T18:59:00Z
 level: L1
-version: 4.63.0
+version: 4.65.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -42,6 +42,8 @@ grounded_in:
   - source: the D-129 seat succession of 2 Dec 17:20Z, rulings D-137 (36) (#1787 closed at its cut) and (40) (#1793 one cut), member review rounds 168 and 169
   - source: the D-129 seat succession of 3 Dec 01:04Z, rulings D-137 (42) (#1793 closed at its cut) and (44) (#1825 one fold), member review rounds 171 and 172
   - source: the D-129 seat succession of 3 Dec 04:18Z, ruling D-137 (45) (#1825 second part), ORDER 0549Z and the #1798 merge of 08:59Z, member review rounds 173 to 175
+  - source: the D-129 seat succession of 3 Dec 11:04Z, ORDER 0918Z (#1825 ONE re-OK round) and the #1825 merge of 11:34Z
+  - source: the D-129 seat succession of 3 Dec 16:58Z, tables r2 / r1a / r2b of the P2 consent fix with TABLE OK and concur, ORDER 1848Z and member review rounds 179 / 180
 ---
 
 # [cu] Developer Two - handover
@@ -49,23 +51,25 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (3 Dec 09:03Z)
+## State (3 Dec 18:59Z)
 
-- **#1825** (CU-1003): the ONE fold at 51991cb0f drew a NOT OK showing its own class unfinished, so it takes a second part
-  (D-137 (45)): each family of the manner phrase read as a class by sense in every slot, after the from leg too - number
-  words and pairs, any group noun, a count per unit, apart by an occasion of its own, a frequency by occasion - with
-  container, content and step guards (tables r1f - r1h, TABLE OK and concur). Green at 41ab3e091; re-merged on main
-  d7681ef43 at 2803cc254, test1 again, then boundary, probe, push and its ONE re-OK round.
-- **#1793** (CU-1002) and **#1787** (CU-984): closed unmerged at their cuts; both issues are in Todo with residuals.
-- **Records:** 4.61.0 and 4.62.0 landed; this version follows them.
-- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984, CU-1002.
+- **#1854** (CU-927, P2) pushed 18:57Z at 9b1934993: under an emptying button over the Trash, an en statement whose
+  removal word's own verb group is negated frees only in one closed sentence shape (plain subject, negated group,
+  the word, only the trash leg and the negation intensifiers), with every other sentence of the dialog in a closed
+  harmless vocabulary; the nl verb-final twin likewise (tables r2, r1a, r2b). Test1 and D-114 green, boundary 6/6,
+  probe 2131 rows with no head-only ask and no keep row freed. Its ONE round is running.
+- **#1847** (CU-895) and **#1825** (CU-1003) merged; both in Verify, the live closes owed.
+- **#1793** (CU-1002) and **#1787** (CU-984): closed at their cuts; both in Todo with residuals.
+- **Records:** 4.64.0 is in its records lane; this version stacks on it.
+- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984 and CU-1002, as
+  cu-coordinator places them.
 
 ## Lessons
 
-- Probe the free class by meaning before every push: number pairs, groups with 'of <n>', a quantifier or possessive inside
-  the phrase, every modal frame, every slot - each beside its phrase-less twin on main.
-- Post the row check before asking for the test1 window.
-- Read every inbox item before marking it done.
-- A launcher's PR-text check must match the team's signature rule; check it before arming.
-- Every launcher carries its own expected counts; update all of them at each new head.
-- Post each table on its Linear issue as well as by inbox; put the probe slot by slot in the push note.
+- Close a class from the free side: a closed sentence shape and a closed vocabulary for the rest of the dialog, not
+  growing keep lists.
+- Probe the free class by meaning before every push, every slot, each beside its twin on main.
+- Move a table row the table probe shows behaving otherwise, and say so.
+- Stamp every header from the clock at the moment of posting.
+- Dry-check every launcher gate and record it on the issue before its window.
+- At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
