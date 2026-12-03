@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-02T22:46:00Z
+modified: 2026-12-03T03:34:00Z
 level: L2
-version: 4.54.0
+version: 4.56.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec about 22:45Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 3 Dec about 03:45Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136 and D-137 (1)-(17); rulings (18)-(37) for D-138, (38) for the next
+  - source: decision log D-119 to D-138; the (38) addendum and rulings (39)-(44) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Main is 574a2ece7 in code with records lanes on top. Two policy folds drew NOT OKs at their pushed heads for classes read as member lists, so both are in their second parts: #1803 (the r11 rebuild) under D-137 (37) with table r13 agreed and its build running, and #1798 (concessives) under D-137 (38), table r4 next. Queued on current main: #1793 second-part test1, #1792 cut re-test1 (a NOT OK at the cut closes it), then the two second parts. First green on current main takes the next policy round. Thirteen owed live closes follow the test slots.
+**State.** Main is 574a2ece7 in code with records lanes on top; the D-138 decision log landed. Since 00:45Z no policy head passed: the #1793 cut drew a held-out NOT OK and closed unmerged; the amended #1803 second part showed over-asks it made inside its own classes and took the cut path under D-137 (43) - the cut is being built; the typed-confirm PR #1825 drew in-class NOT OKs at its first push and takes its one fold under D-137 (44), now in test1; the #1798 second part is built and waits for its check. The first green on current main takes the next policy round. Ten owed live closes follow, one after each records lane.
 
-**Lessons.** Ask authors to probe every class off the tabled list, in every position and language, before the push. After an integrator swap, readiness lines sent to the outgoing holder must be re-sent to the new one. Check the stamp against the commit before every records OK.
+**Lessons.** Resume a paused seat the moment its window starts - keep polling the watch list while subagents run. Stack a roster PR on the open one instead of racing its version.
 
-**Team health.** Since 21:24Z the integrator and researcher seats changed, copies confirmed, goals cleared. Seats pause between windows at their own requests. Every seat has a ready kit one version past the roster.
+**Team health.** Since 00:45Z the researcher seat changed twice and the developer-two, coordinator, integrator and verifier seats once each; copies confirmed, goals cleared. Seats pause between windows under D-128. Ready kits sit one version past the roster.
 
-**Records.** Round 170 merged (private records #5110); round 171 about 00:45Z. The D-138 decision-log PR carries the rulings through D-137 (37); (38) waits for the next. Archives wait - the 21:04Z main-checkout sync did not run (next check after 01:04Z).
+**Records.** Round 172 is private records #5128 (merged); round 173 about 04:45Z. The next decision-log PR carries the (38) addendum and rulings (39)-(44). Archives wait - the next main-checkout sync check is after 05:04Z.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
