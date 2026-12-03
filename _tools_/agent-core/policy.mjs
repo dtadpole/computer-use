@@ -2444,6 +2444,9 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   const isSeqNoun = (w) => w !== undefined && (isTimeWord(w) || (cut !== null && cut.seqNoun.test(w.toLowerCase())))
   const isTimePrep = (w) => w !== undefined && cut !== null && cut.timePrep.test(w.toLowerCase())
   const seqStart = cut === null ? null : new RegExp(String.raw`^(?:${cut.seq})(?!\p{L})`, 'iu')
+  // r18 X3 / C1: the arm's link unit by sense (`cut.link`), read right after a bare coordinator (c1At in modifiedSource)
+  const linkStart = cut === null || cut.link === undefined ? null : new RegExp(String.raw`^(?:${cut.link})(?!\p{L})`, 'iu')
+  const linkAnywhere = cut === null || cut.link === undefined ? null : new RegExp(String.raw`(?<!\p{L})(?:${cut.link})(?!\p{L})`, 'giu')
   // CU-1010 r12: a participle by shape - regular (sourceParticiple), the participle-only class, or a strong homograph
   const partShape = (w) => isParticiple.test(w.toLowerCase()) || (!headLast && (participleOnly?.(w.toLowerCase()) === true || strongHomograph?.(w.toLowerCase()) === true))
   const partOnly = (w) => (headLast ? enParticipleOnly(w) : participleOnly?.(w.toLowerCase()) === true || (isParticiple.test(w.toLowerCase()) && !FR_EER_FORM.test(w.toLowerCase())))
@@ -2460,7 +2463,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // CU-1010 r16 fix (E3c): the arm's own perfect auxiliaries (own.aux: 'tinha', 'havia', 'had')
   const isOwnAux = own.aux ? new RegExp(String.raw`^(?:${own.aux})$`, 'iu') : null
   // CU-1010 r13: the arm's time-word class (en / fr / it / es / pt)
-  const isTimeWord = (w) => w !== undefined && (headLast ? enTimeWord(w) : timeWord !== null && timeWord(w))
+  // r18 X2a / C2: and a time noun by category or a prefixed / compound time word (`cut.timeNoun`), for K1 and E4 alike
+  const isTimeWord = (w) => w !== undefined && ((headLast ? enTimeWord(w) : timeWord !== null && timeWord(w)) || (cut !== null && cut.timeNoun !== undefined && cut.timeNoun(w.toLowerCase())))
   // a content word: no determiner, preposition, coordinator, subordinator, contrast or relative word, auxiliary, modal, clitic
   // or negator
   const isContent = (w) => !isDet.test(w) && !isPrep.test(w) && !isBreak.test(w) && !isRelWord.test(w) && !isAux.test(w) && !negator.test(w)
@@ -2494,7 +2498,23 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // forms) a noun; a finite-capable member only inside a chain or after a participle (`chain`)
     // CU-1010 r16 (C5): a verb-form relative-position word - a gerund of the arm before a determiner ('facing the window', 'longeant
     // la cloison', 'bordeando la pared') - is a chain link too (K4 / E1); a preposition or time word of that shape never is ('during')
-    const gerundLink = (k) => cut !== null && cut.gerund.test(lower(words[k])) && !isPrep.test(words[k]) && !isTimeWord(words[k]) && isDet.test(words[k + 1] ?? '')
+    // r18 X1 / C4 (E3b catenative, en / es / pt): a finite form of any morphology right before a gerund takes the gerund (+ its
+    // object) as its own complement and ends the source ('keeps dropping its connection', 'stopped spinning its fans', 'sigue
+    // perdiendo la conexión', 'segue perdendo a ligação'): en an -s / -ed / irregular form, es / pt any tense by finiteForm (a
+    // strong past also when participle-shaped) or a 3rd-person present (`cut.present`). It follows a content word (a word after a
+    // determiner or preposition is the head itself: 'the boxes facing ...'), and a place or time word, a participle-only form or
+    // a place-run member is no such form - after a place run the gerund stays a C5 / K4 link ('abandoned nearby facing the
+    // stairwell' asks). The gerund is then no C5 link and no en c4 opener (gerundLink, ownLocative, opensAt, the S3 opening)
+    const catFinite = (x) => {
+      const w = words[x]
+      if (cut === null || cut.catenative !== true || x < 1 || w === undefined || !isContent(w) || !(isContent(words[x - 1]) || isPlace(words[x - 1])) || isPlace(w) || isTimeWord(w) || partOnly(w) || placeAt(x)) return false
+      // r18 fix (X1): or a verb of the aspectual / progressive-periphrasis class by sense, in a bare or irregular form ('begin making',
+      // 'resume sending', 'vem enviando', 'anda perdiendo')
+      if (CAT_ASPECT.test(lower(w))) return true
+      return headLast ? enVerbShape(w) : (!partShape(w) || strongPast(w)) && (finiteForm(w) || cut.present(lower(w)) !== null)
+    }
+    const catenative = (k) => k > 0 && k < words.length && cut !== null && cut.catenative === true && cut.gerund.test(lower(words[k])) && !isPrep.test(words[k]) && !isTimeWord(words[k]) && catFinite(k - 1)
+    const gerundLink = (k) => cut !== null && cut.gerund.test(lower(words[k])) && !isPrep.test(words[k]) && !isTimeWord(words[k]) && isDet.test(words[k + 1] ?? '') && !catenative(k)
     const locativeAt = (k, chain = false) => k < words.length && ((((isLocative !== null && isLocative.test(words[k])) || (chain && isFiniteLocative !== null && isFiniteLocative.test(words[k]))) && (isDet.test(words[k + 1] ?? '') || opensComplement(words[k + 1]))) || gerundLink(k))
     // CU-1010 r13 (c4, cu-researcher's TABLE CHANGE 2): a compound opener by shape - after the opener (a preposition or locative),
     // a run of up to three prepositions, locatives, place adverbs or fused forms ending in a preposition or fused form of the arm
@@ -2517,32 +2537,95 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // form, not K2's non-time noun ('sold after the auction', 'suelto tras la mudanza')
     // r16 fix: a hyphenated compound closed by a time word is a time word ('avant-hier', 'après-demain')
     const timeAt = (w) => isTimeWord(w) || (w !== undefined && /^\p{L}+-\p{L}+$/u.test(w) && isTimeWord(w.split('-').pop()))
+    // r18 fix3 (C2, a season): after a preposition or a determiner of the adverbial, a season noun of the arm is a time noun - the
+    // season class whole, its homographs included ('cet été', 'en été', 'this fall', 'in the spring'); never bare, so the participle
+    // 'été' ('a été') and the verbs 'fall' / 'spring' stay what they are
+    const timeNounAt = (k) => isTimeWord(words[k]) || (cut?.season !== undefined && words[k] !== undefined && cut.season.test(lower(words[k])))
     const timeFollows = (x) => {
       if (timeAt(words[x])) return true
+      // r18 fix3 (C2, a time adverb): the arm's 'ago' construction - pt há / faz, es hace + any quantity + a time noun, or a bare
+      // quantity of time ('há pouco', 'há dois dias', 'hace un rato', 'hace mucho tiempo')
+      if (cut?.ago !== undefined && cut.ago.test(rest(x))) return true
       const timePrep = isTimePrep(words[x])
       let t = opensComplement(words[x]) || timePrep ? linkRun(x) + 1 : x
       while (t < words.length && isDet.test(words[t])) t += 1
-      if (t > x && isTimeWord(words[t])) return true
+      if (t > x && timeNounAt(t)) return true
+      // r18 fix (C2): a preposition + one bare modifier + a time noun ('en plena canícula', 'in piena canicola', 'au petit jour')
+      if (t > x && opensComplement(words[x]) && !isDet.test(words[t - 1]) && isContent(words[t] ?? ',') && !isTimeWord(words[t]) && timeNounAt(t + 1)) return true
       // a determiner + one modifier + a time word ("l'altro ieri", 'la scorsa notte', 'el pasado lunes')
       // r16 fix (I2, A409): only when the determiner opens the adverbial itself or follows a time preposition - after any other
       // preposition the content word is that preposition's noun ('attached to your Mac tonight' keeps K2)
-      if (t > x && (timePrep || !opensComplement(words[x])) && isDet.test(words[t - 1]) && isContent(words[t] ?? ',') && isTimeWord(words[t + 1])) return true
+      if (t > x && (timePrep || !opensComplement(words[x])) && isDet.test(words[t - 1]) && isContent(words[t] ?? ',') && timeNounAt(t + 1)) return true
       return timePrep && t < words.length && isContent(words[t]) && words.slice(x + 1, t).some((w) => isDet.test(w) || (isArticulated !== null && isArticulated.test(w)))
     }
-    const opensAt = (m, only = false) => m < words.length && (opensComplement(words[m]) || locativeAt(m, true) || (only && isContent(words[m]) && !enVerbShape(words[m]) && isDet.test(words[m + 1] ?? '')))
+    // r18 X1: a gerund after a finite form is no en c4 opener (catenative)
+    const opensAt = (m, only = false) => m < words.length && (opensComplement(words[m]) || locativeAt(m, true) || (only && isContent(words[m]) && !enVerbShape(words[m]) && isDet.test(words[m + 1] ?? '') && !catenative(m)))
+    // r18 X3 / C1: the link unit by sense at c (`cut.link`: an adverbial of immediate or subsequent time - a deictic + quantity link,
+    // a preposition / determiner + time noun with or without its 'next' / 'after' word, a quantity + time noun + later, a set idiom,
+    // a sequence or immediacy adverb), stacked units read as one ('el lunes por la mañana'); the index after it, or c
+    // r18 fix3n (C1 + C4, the 17:45Z TABLE CHANGE + concur): a preposition of subsequent, immediate, anterior or simultaneous time of the arm (`cut.linkPrep`,
+    // the C4 members of that sense, single or compound: 'after', 'following', 'après', 'tras', 'después de', 'dopo', 'depois de',
+    // 'após') + its determiner + a noun phrase is one link unit whatever its noun - an event noun included ('après la réunion',
+    // 'after the meeting', 'tras la mudanza', 'dopo la riunione', 'depois da reunião'), as C4 / X2a read it ('sold after the
+    // auction'). The prior, simultaneous and limit members (before, during, until, since, avant, pendant, antes, durante, prima, fino
+    // ...) open no such unit; C4's own adverbial reading (timeFollows) keeps them all. The first word after the determiner is its
+    // noun whatever its shape (as X4 reads a head: 'la llegada', 'the meeting'; en never an -ed / irregular form), and its words end
+    // before a participle, a finite or own-verb form, a closed step or a non-content word (the second conjunct); the index after
+    // it, or x
+    const eventWord = (k, first) => {
+      const w = words[k]
+      if (w === undefined || !isContent(w) || finiteForm(w) || isScreenWord.test(lower(w))) return false
+      if (first) return !headLast || !(/ed$/u.test(lower(w)) || EN_IRREGULAR.test(lower(w)))
+      return !partShape(w) && stepAt(k) === 0 && !(headLast && enVerbShape(w))
+    }
+    const timeEventAt = (x) => {
+      if (words[x] === undefined || cut?.linkPrep === undefined || !cut.linkPrep.test(lower(words[x]))) return x
+      let t = linkRun(x) + 1
+      while (t < words.length && isDet.test(words[t])) t += 1
+      if (!words.slice(x + 1, t).some((w) => isDet.test(w) || (isArticulated !== null && isArticulated.test(w)))) return x
+      let e = t
+      while (e < t + 3 && eventWord(e, e === t)) e += 1
+      return e > t ? e : x
+    }
+    // r18 fix3: the longer of the two readings at each step - the link regex or the C4 time adverbial ('y después | de la reunión')
+    const c1At = (c) => {
+      let u = c
+      for (let s = 0; s < 3 && u < words.length; s += 1) {
+        const found = linkStart === null ? null : linkStart.exec(rest(u))
+        const next = Math.max(found === null ? u : u + found[0].trim().split(/\s+/u).length, timeEventAt(u))
+        if (next === u) break
+        u = next
+      }
+      return u
+    }
     // CU-1010 r12 (c3): the coordinator phrase at m (the arm's coordinator class with its sequential / disjunctive forms) - the
     // index of the second conjunct, or -1
+    // r18 X3 / C1 (K3): after a bare coordinator, a link unit by sense (c1At) stands between it and the second conjunct - a
+    // participle there continues the source as straight after the coordinator ('e no minuto seguinte transportado para a cave',
+    // 'and the next minute wrapped in a towel', 'et la minute suivante emballé'); before any other word the index stays right after
+    // the coordinator, and linkFinite reads a finite form after the unit (E2)
     const coordAt = (m) => {
       if (coordStart === null || m >= words.length) return -1
       const found = coordStart.exec(words.slice(m).join(' '))
-      return found === null ? -1 : m + found[0].trim().split(/\s+/u).length
+      if (found === null) return -1
+      let c = m + found[0].trim().split(/\s+/u).length
+      // r18 fix2 (C1): a bare coordinator + a sequential member of the arm that only opens a longer link unit by sense - the member
+      // is the unit's own preposition or first word ('et après le dîner', 'e dopo cena', 'y después de la cena', 'e depois do
+      // almoço'), not a bare sequence adverb - is the coordinator + that unit, read the same on both sides (K3 / E2)
+      if (c > m + 1 && isCoordWord.test(words[m]) && c1At(m + 1) > c) c = m + 1
+      if (c === m + 1 && isCoordWord.test(words[m])) {
+        const u = c1At(c)
+        if (u > c && secondConjunct(u)) return u
+      }
+      return c
     }
     // the second conjunct continues the source: a participle-only form, or a participle / finite shape with a CONTINUE follower
     // safe side: after a participle-shaped second conjunct the clause end or a place adverb is no END follower
     // r13: a participle-shaped second conjunct also continues before a preposition + bare noun outside the time class ('wrapped in
     // foil', TABLE CHANGE 1's complement); Basis 1: a form of no participle shape (a finite-only form) never continues
     const bareComplement = (x) => x + 1 < words.length && opensComplement(words[x]) && !isDet.test(words[x + 1]) && isContent(words[x + 1]) && !isTimeWord(words[x + 1])
-    const secondConjunct = (h) => h >= 0 && h < words.length && isContent(words[h]) && (partOnly(words[h]) || (partShape(words[h]) && (followerAt(h + 1) === 'continue' || bareComplement(h + 1))) || (partShape(words[h]) && (h + 1 >= words.length || isPlace(words[h + 1]))))
+    // r18 fix (C1): a word that opens the arm's link unit is the link, never a participle-shaped second conjunct ('y rápido colgó')
+    const secondConjunct = (h) => h >= 0 && h < words.length && isContent(words[h]) && c1At(h) === h && (partOnly(words[h]) || (partShape(words[h]) && (followerAt(h + 1) === 'continue' || bareComplement(h + 1))) || (partShape(words[h]) && (h + 1 >= words.length || isPlace(words[h + 1]))))
     // CU-1010 r13 Basis 1 (cu-developer-one's NOT OK, ANSWER 2152Z): after a connective, a finite second conjunct in any tense - an
     // auxiliary, modal or clitic first, a form of no participle shape, or a homograph before an END follower - is its own predicate
     // and ends the source, with its own object or complement or at the clause end
@@ -2560,7 +2643,11 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     const linkFinite = (c) => {
       if (c < 0 || c >= words.length || coordStart === null || !isCoordWord.test(words[c - 1] ?? '')) return false
       let h = c
-      for (let k = 0; k < 2; k += 1) {
+      // r18 X3 / C1 (E2): the link unit by sense is read first, as one unit ('e di lì a poco bloccò', 'y al minuto siguiente
+      // bloqueó', 'e no minuto seguinte travou', 'et la minute suivante a bloqué'); r14's stepped adverbial otherwise
+      const unit = c1At(c)
+      if (unit > c) h = unit
+      else for (let k = 0; k < 2; k += 1) {
         const s = stepAt(h)
         const ws = words.slice(h, h + s)
         const timeNoun = s > 0 && isSeqNoun(ws.at(-1))
@@ -2596,7 +2683,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       const w = words[p]
       if (w === undefined) return false
       const opener = opensComplement(w) || locativeAt(p, true)
-      if (opener ? isDet.test(w) : !(headLast && isContent(w) && !enVerbShape(w) && isDet.test(words[p + 1] ?? ''))) return false
+      // r18 X1: a gerund right after a finite form is its catenative complement, no en c4 opener ('keeps dropping its connection')
+      if (opener ? isDet.test(w) : !(headLast && isContent(w) && !enVerbShape(w) && isDet.test(words[p + 1] ?? '') && !catenative(p))) return false
       // r12 (c4): a compound preposition's own preposition ('next to', 'cerca del'); a fused preposition + article before its noun
       // r13 (c4): a compound opener reads as one ('dentro de', 'inside of')
       const q = opener ? linkRun(p) : p
@@ -2664,7 +2752,13 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // straight before a time adverbial of the arm (C4 included) is the noun phrase's own predicate: END, as on main. Every other
         // follower of a K1 form keeps the ask,
         // and after a connective (L) a homograph ends only with its own object (C8)
-        if (!complement && e4Form(run[n], run[n - 1]) && (isOf === null || partShape(run[n])) && timeFollows(j + n + 1)) return { end: j + n, size: n }
+        // r18 fix (X4): es / pt / it - a finite auxiliary of the arm + a participle shape right after the noun phrase is its own
+        // compound predicate in any tense ('abandonado ha dado', 'abandonado tem falhado', 'abbandonato ha ceduto'): END, as on main
+        if (!headLast && !complement && isFiniteAux.test(words[j + n + 1] ?? '') && partShape(words[j + n + 2] ?? '')) return { end: j + n, size: n }
+        // r18 fix3 (E4 / C3 overlap): a form of a fr C3 participle family counts as participle-shaped here, so a family form equal to a
+        // finite form ('saisis' = je / tu saisis, any person in T, r15 call 1) before a time adverbial is E4's END - C3 reads E4
+        // overlaps by follower; a family form with no equal finite form ('saisie', 'remplies', 'perdues') keeps K1 below
+        if (!complement && e4Form(run[n], run[n - 1]) && (isOf === null || partShape(run[n]) || cut?.family?.(lower(run[n])) === true) && timeFollows(j + n + 1)) return { end: j + n, size: n }
         // r12 (c1): a participle-only form of the arm (es / pt / it / fr, by its completed class) opens S3 as a regular one does
         if (n === run.length - 1 && (isParticiple.test(lower(run[n])) || (!headLast && partOnly(run[n])))) {
           // S3: a participle with its own complement - a preposition (en: and a determiner; an -ing form may take a
@@ -2683,6 +2777,16 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // post-modifier with any follower or none ('perdu la semaine dernière', 'rendu illisible', 'spento ieri sera'); P comes after
         // its own followers (ownFollowers)
         if (!headLast && !complement && partOnly(run[n])) return { end: j + n, size: n, part: j + n, only: true }
+        // r18 X5 / C3 (fr, K1 in every gender and number): a feminine or plural form of the -u / -i participle families (`cut.family`:
+        // 'reçue', 'perdue', 'vendues', 'finie') that agrees with the source noun phrase (`cut.agrees`) is the K1 form before a time
+        // adverbial (C2: 'de la clé reçue dimanche à l'aube'); the -uer presents and the nouns of that shape are read by their
+        // follower and by agreement, as call 3 reads them ('de la clé continue de clignoter', 'du disque remue beaucoup' stay END)
+        if (!headLast && !complement && cut?.family !== undefined && !isTimeWord(run[n]) && cut.family(lower(run[n])) && cut.agrees(lower(run[n]), opener, run[0]) && timeFollows(j + n + 1)) return { end: j + n, size: n, part: j + n, only: true }
+        // r18 X6 (r17a, S0): a present finite form of any ending agreeing with the source noun phrase, before an END follower of its
+        // own, is the noun phrase's own predicate (presentEnds: 'do disco aquece demais', 'del disco duro envejece mucho', 'dal disco
+        // vecchio impazzisce spesso'); END wins over an adjective homograph, since it only returns main's answer
+        // r18 fix2 (X6, en): the en head is the word right before the form ('from the old disks shake badly at weekends')
+        if (!complement && !chain && presentEnds(j + n, opener, headLast ? run[n - 1] : run[0])) return { end: j + n, size: n }
         // r9a (2): an en participle-only form after the head opens a post-modifier participle phrase (S3) with or without a
         // complement of its own ('hidden behind the boxes', 'given to you last year'); after an adjective-shaped word only when
         // it closes the noun phrase's words or a complement follows - before a noun it pre-modifies ('the old hidden folder')
@@ -2698,7 +2802,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
             const m = n + 1 < run.length && pointParticle?.test(run[n + 1]) ? n + 2 : n + 1
             // r13 (S3): the particle's preposition may be any of the arm's, a locative of the completed class included ('tucked away
             // behind the books')
-            if (m === run.length - 1 ? isDet.test(words[k] ?? '') && !enVerbShape(run[m]) && !pointParticle?.test(run[m]) : m === run.length && m > n + 1 && (opensComplement(words[k]) || locativeAt(k, true)) && (isDet.test(words[linkRun(k) + 1] ?? '') || bareNoun(linkRun(k) + 1))) return { end: j + n, size: n, part: j + m - 1, open: true }
+            // r18 X1: never a gerund right after a finite form ('stopped spinning its fans' - catenative, END)
+            if (m === run.length - 1 ? isDet.test(words[k] ?? '') && !enVerbShape(run[m]) && !pointParticle?.test(run[m]) && !catenative(j + m) : m === run.length && m > n + 1 && (opensComplement(words[k]) || locativeAt(k, true)) && (isDet.test(words[linkRun(k) + 1] ?? '') || bareNoun(linkRun(k) + 1))) return { end: j + n, size: n, part: j + m - 1, open: true }
             if (n === run.length - 1 && pointParticle?.test(words[k] ?? '') && opensComplement(words[k]) && (opensComplement(words[k + 1]) || locativeAt(k + 1, true)) && (isDet.test(words[linkRun(k + 1) + 1] ?? '') || bareNoun(linkRun(k + 1) + 1))) return { end: j + n, size: n, part: k, open: true }
           } else if (n === run.length - 2 && isFiniteLocative !== null && isFiniteLocative.test(run[n + 1]) && isDet.test(words[k] ?? '')) return { end: j + n, size: n, part: j + n, open: true }
         }
@@ -2711,7 +2816,10 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         if (!complement && n + 1 < run.length && partShape(run[n]) && isPlace(run[n + 1])) return { end: j + n, size: n, part: j + n + 1, only: true }
         // CU-1010 r12 (TABLE CHANGE 1, es / pt / it): the word right after a participle-only form is one of its own followers
         // ('buttato via', 'dejado atrás'), unless an ending of the arm's preterite / future class makes it finite
-        if (!headLast && bareObject && !complement && partOnly(run[n - 1]) && !/(?:ó|ò|ou|aron|ieron|aram|eram|iram|iu|rá|rán|rão|rà|ranno)$/u.test(lower(run[n]))) continue
+        // r18 X4 (E1): the first word after a phrase's opener and determiners (run[0]) is its head noun, never a participle ('junto
+        // à escada aquecia demais', 'junto a la entrada fallaba mucho'), and finiteness is read by finiteForm in any tense or mood
+        // (call 6), not only by the preterite / future endings
+        if (!headLast && bareObject && !complement && n > 1 && partOnly(run[n - 1]) && !/(?:ó|ò|ou|aron|ieron|aram|eram|iram|iu|rá|rán|rão|rà|ranno)$/u.test(lower(run[n])) && !finiteForm(run[n])) continue
         if (atP === 'continue') continue
         // CU-1010 cut (1, RULING D-137 (43), cut table r14, c4 END): a locative chain's noun phrase (any depth, compound openers
         // included: 'em cima do', 'encima del', 'in cima all'', 'au-dessus de', 'on top of') closed by a finite predicate with an END
@@ -2824,6 +2932,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       const f = words[x]
       // r16 fix (E3c, F628): the arm's own perfect auxiliary ('tinha', 'havia') + a participle is a finite form as built
       if (f !== undefined && isOwnAux !== null && isOwnAux.test(f) && partShape(words[x + 1] ?? '')) return true
+      // r18 X1 / C4 (E3b): a finite form of any morphology + a gerund (+ its object) - catenative, END
+      if (catenative(x + 1)) return true
       if (f === undefined || !finiteForm(f)) return false
       const shaped = partShape(f)
       if (shaped && !strongPast(f)) return false
@@ -2837,6 +2947,33 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       // the arm's linking class (de / di / of kind, so 'cheio de' never ends) + its bare non-time noun ends the source
       if (strongPast(f) && opensComplement(next) && !(isLink !== null && isLink.test(next)) && !locativeAt(x + 1, true) && !isDet.test(words[x + 2] ?? '') && isContent(words[x + 2] ?? ',') && !isTimeWord(words[x + 2])) return true
       return !opensComplement(next) && !locativeAt(x + 1, true)
+    }
+    // r18 X6 (r17a, cu-developer-one's call-8 condition; es / pt / it, and the en plural present (r18 fix2) - en's singular and fr
+    // read it by ownVerb already): in S0 a 3rd-person present
+    // of any ending (`cut.present`) that agrees in number with the source noun phrase (its determiners, es / pt also its head) ends
+    // the source before an END follower of its own - a C1 degree, manner or frequency adverb (`cut.degree`: 'aquece demais', 'calienta
+    // demasiado', 'scalda troppo'); an inchoative present no noun or adjective shares (`cut.surePresent`: 'arrefece', 'envejece',
+    // 'impazzisce') also before a time adverbial or at the clause end. Participle-shaped forms never ('aquecido demais' keeps K1);
+    // an adjective homograph + a degree adverb ends too ('quente demais'): END only returns main's answer. A determiner-led own
+    // object already ends the noun phrase's words (main's loop reads it free)
+    const presentEnds = (x, opener, head) => {
+      const w = words[x]
+      if (cut === null || cut.present === undefined || w === undefined || !isContent(w) || partShape(w) || isPlace(w) || isTimeWord(w)) return false
+      const number = cut.present(lower(w))
+      if (number === null) return false
+      const pluralNP = opener.some((d) => cut.pluralDet.test(d)) || (cut.pluralHead !== undefined && cut.pluralHead.test(lower(head)))
+      if ((number === 'pl') !== pluralNP) return false
+      const next = words[x + 1]
+      if (next !== undefined && cut.degree.test(lower(next))) {
+        // r18 fix2 (X6, en): the bare form is shared with nouns, so - as a shared-ending present elsewhere - a frequency adverb on a
+        // time noun ('daily', 'nightly') is a time adverbial, no degree follower ('from the photos drive daily' keeps S1), and the
+        // degree adverb's own follower must end the clause: the clause end, a break, a closed step or a time adverbial ('from the
+        // old disks still badly damaged' keeps the ask)
+        const f = words[x + 2]
+        if (headLast && (isTimeWord(lower(next).replace(/ily$/u, 'y').replace(/ly$/u, '')) || !(f === undefined || isBreak.test(f) || isRelWord.test(f) || stepAt(x + 2) > 0 || timeFollows(x + 2)))) return false
+        return followerAt(x + 1) === 'end'
+      }
+      return cut.surePresent !== undefined && cut.surePresent.test(lower(w)) && (next === undefined || timeFollows(x + 1))
     }
     // CU-1010 r16 (C7): a time-succession link of the arm at x, single or multi-word, read as one unit ('poco tempo dopo', 'a short
     // while later', 'instantes depois'); the index after it, or x
@@ -2861,6 +2998,14 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // CU-1010 r16 fix (K6, A839 / A886 / A898 / A904): a place adverb of the arm's class, a run member included ('là-haut', 'lá em
         // cima'), is a follower, never the finite form
         if (placeAt(w)) continue
+        // r18 fix (X6): after a place run or a time word, a present of the arm + a degree follower (single or idiomatic: 'sofre à
+        // brava', 'soffre un sacco') is the noun phrase's own predicate - END
+        if (!headLast && w > m && (placeAt(w - 1) || isTimeWord(words[w - 1])) && cut?.present !== undefined && isContent(words[w]) && !partShape(words[w]) && !isPlace(words[w]) && !isTimeWord(words[w]) && cut.present(lower(words[w])) !== null && (cut.degree.test(lower(words[w + 1] ?? '')) || DEGREE_IDIOM.test(rest(w + 1)))) return w
+        // r18 fix3 (X4 / E3c, call 6): in the same slot, a finite auxiliary or the arm's own perfect auxiliary (never one of its
+        // closed adverbs: 'ya', 'já', 'déjà', 'già' are steps) + a participle shape is the noun phrase's own compound predicate in any
+        // tense ('prestado ayer ha estado enviando', 'deixado ontem tinha falhado', 'lasciato ieri ha ceduto') - END, as change 9
+        // reads it straight after the participle
+        if (!headLast && w > m && (placeAt(w - 1) || isTimeWord(words[w - 1])) && (isFiniteAux.test(words[w]) || (isOwnAux !== null && isOwnAux.test(words[w]) && stepAt(w) === 0)) && partShape(words[w + 1] ?? '')) return w
         // CU-1010 r13 (c1): a preposition + determiner-led noun phrase is one follower, its complement ('remise hier à un collègue')
         if (opensAt(w) && isDet.test(words[w + 1] ?? '')) {
           const c = phrase(w, true)
@@ -2880,7 +3025,11 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         if (placeFinite(w)) return w
         // CU-1010 r13 (c1, es / pt / it / fr; r12's TABLE CHANGE 1 reading): the word right after the participle-only form is its own
         // follower - a predicative or an adverb ('rendu illisible') - unless a finite-only ending of the arm makes it finite
-        if (first && !headLast && w === m && isContent(words[w]) && !firstFinite.test(lower(words[w]))) continue
+        // r18 X4 (call 6): finiteness by finiteForm in any tense or mood - a finite form there with its END follower (finiteEnds:
+        // 'dejado funcionaba mal', 'deixado aquecia demais', 'lasciato scaldava troppo') ends the source as a preterite already
+        // does; such a form is never skipped as the participle's follower
+        if (first && !headLast && w === m && isContent(words[w]) && finiteEnds(w)) return w
+        if (first && !headLast && w === m && isContent(words[w]) && !firstFinite.test(lower(words[w])) && !finiteForm(words[w])) continue
         // r16 fix (A855): a word right after a preposition of the arm is that preposition's noun ('ao cliente de Braga'), never finite
         if (w > 0 && isContent(words[w]) && !(opensComplement(words[w - 1]) && !placeAt(w - 1) && !(pointParticle !== null && pointParticle.test(words[w - 1]))) && !partOnly(words[w]) && (headLast ? enOwnVerb([words[w - 1], words[w]], 1) : ownVerb([words[w - 1], words[w]], 1, [], plural, true)) && followerAt(w + 1) === 'end') return w
       }
@@ -3096,8 +3245,10 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     return false
   }
   const proFormAsks = (front, tail, titleNamesTrash, negated) => !negated(front) && removalWord.test(front) && (TRASH_NOUN.test(front) || (titleNamesTrash && TRASH_ITEM_NOUN.test(front))) && proTail(tail)
+  // r18 fix (C1, A964): a negative word inside the arm's link unit negates nothing ('in no time', 'not long after') - masked
+  // before the negator test; only more rows reach the object reading (I2 safe)
   const objectAsks = (after, titleNamesTrash, empties = false, plural = false) => {
-    if (negator.test(after)) return false
+    if (negator.test(linkAnywhere === null ? after : after.replace(linkAnywhere, ' '))) return false
     // (e''): the object right after the verb, or after up to four gap steps (closed phrases or structural gap words)
     let rest = after
     let gap = ''
@@ -3319,6 +3470,54 @@ const FR_SEQ = String.raw`${FR_SEQ_UNIT}|puis|ensuite|enfin|alors|après\s+(?:qu
 const ES_SEQ = String.raw`${ES_SEQ_UNIT}|luego|después(?:\s+de\s+(?:eso|esto|ello))?|entonces|finalmente|posteriormente|seguidamente|enseguida|en\s+seguida|más\s+tarde|por\s+(?:último|fin)|al\s+final|a\s+continuación|acto\s+seguido|(?:poco|justo|inmediatamente)\s+después|tras\s+(?:lo\s+cual|eso|esto|ello)|a\s+su\s+vez|en\s+(?:último|segundo|tercer)\s+lugar|en\s+un\s+(?:segundo|posterior)\s+momento|con\s+lo\s+cual`
 const IT_SEQ = String.raw`${IT_SEQ_UNIT}|poi|dopodiché|dopo(?:\s+di\s+(?:che|ciò))?|quindi|infine|successivamente|in\s+seguito|più\s+tardi|alla\s+fine|(?:subito|poco|immediatamente|appena)\s+dopo|subito|finalmente|a\s+sua\s+volta|allora|al\s+che|in\s+(?:ultimo|secondo|terzo)\s+luogo|per\s+ultimo|in\s+un\s+(?:secondo|successivo)\s+momento`
 const PT_SEQ = String.raw`${PT_SEQ_UNIT}|depois(?:\s+disso)?|então|logo(?:\s+(?:depois|após|em\s+seguida|a\s+seguir))?|em\s+seguida|a\s+seguir|mais\s+tarde|por\s+(?:fim|último)|finalmente|posteriormente|seguidamente|(?:pouco|imediatamente)\s+(?:depois|após)|após\s+(?:o\s+que|isso)|por\s+sua\s+vez|em\s+(?:último|segundo|terceiro)\s+lugar|(?:num|em\s+um)\s+(?:segundo|outro|posterior)\s+momento|ao\s+que`
+// CU-1010 r18 (table r18 = r17 + r17a + cu-researcher's TABLE CHANGE C1 - C4, accepted in full; cu-developer-one's concur; the
+// #1845 fold, RULING D-137 (48)). Classes by sense (D-119): the members below are category members, never the tabled examples.
+// r18 X3/C1: the arm's time nouns by category (durations, dayparts, named and relative days, months, seasons, feasts and holidays,
+// calendar and harvest periods) and its link unit - any adverbial of immediate or subsequent time between a bare coordinator and
+// the second conjunct, read as one unit on both sides (K3 before a participle, E2 before a finite form): a deictic + quantity
+// link ('di lì a poco', 'de ahí a poco', 'daí a pouco', 'from then on'); a preposition and / or determiner (a quantity included) +
+// a time noun with or without a 'next' / 'following' / 'after' / 'same' word ('no minuto seguinte', 'il minuto dopo', 'the next
+// minute', 'al amanecer', 'le lendemain', 'two hours later'); a set idiom of immediacy or sequence ('right away', 'de inmediato',
+// 'na hora', 'di colpo', 'tout de suite'); a single adverb of sequence or immediacy, the -ly / -mente / -ment adverbs included.
+// The generic time-noun form comes first so the longest reading wins.
+const EN_TIME_NOUN = String.raw`(?:breakfast|brunch|lunch|dinner|supper|teatime|minute|hour|day|week|fortnight|month|year|decade|moment|instant|morning|afternoon|evening|night|noon|midnight|midday|dawn|dusk|daybreak|sunrise|sunset|sundown|nightfall|twilight|lunchtime|weekend|midweek|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|april|june|july|august|september|october|november|december|summer|winter|autumn|springtime|christmas|easter|holiday|vacation|harvest|eve)s?`
+const EN_LINK = String.raw`in\s+(?:a|the)\s+(?:flash|jiffy|trice|heartbeat|twinkling|blink)(?:\s+of\s+an\s+eye)?|(?:from|since)\s+(?:then|there|now|that\s+(?:point|moment|time|day|night))(?:\s+on(?:wards?)?)?|(?:(?:on|at|in|by|during|over|around|towards?|until|till|from|after|within)\s+)?(?:(?:the|that|this|a|an|one|two|three|four|five|ten|few|several|some|\d+)\s+)?(?:(?:next|following|same|very|early|late|few|couple\s+of|short|little|subsequent)\s+){0,2}${EN_TIME_NOUN}(?:\s+(?:after(?:wards?)?|later|on(?:wards?)?|thereafter))?|(?:a|one|\d+|a\s+few|several)\s+seconds?\s+(?:later|after(?:wards?)?)|a\s+(?:little|bit)\s+later|(?:not\s+)?long\s+after(?:wards?)?|much\s+later|right\s+away|straight\s+away|at\s+once|all\s+at\s+once|in\s+no\s+time|on\s+the\s+spot|without\s+(?:delay|warning)|all\s+of\s+a\s+sudden|today|tonight|tomorrow|overnight|soon|now|instantly|immediately|promptly|suddenly|presently|directly|forthwith|straightaway|again|(?!\p{L}*(?:ply|fly)(?!\p{L}))\p{L}{3,}ly`
+const ES_TIME_NOUN = String.raw`(?:desayunos?|almuerzos?|comidas?|meriendas?|cenas?|minutos?|horas?|ratos?|instantes?|momentos?|días?|semanas?|quincenas?|mes(?:es)?|años?|trimestres?|semestres?|décadas?|mañanas?|tardes?|noches?|madrugadas?|mediodía|medianoche|amanecer|anochecer|atardecer|alba|aurora|ocaso|crepúsculo|lunes|martes|miércoles|jueves|viernes|sábados?|domingos?|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre|primaveras?|veranos?|otoños?|inviernos?|navidad(?:es)?|nochebuena|nochevieja|pascuas?|vacaciones|feriados?|fiestas|vendimias?|vísperas?|finde)`
+const ES_LINK = String.raw`en\s+un\s+(?:dos\s+por\s+tres|santiamén|periquete|suspiro|abrir\s+y\s+cerrar\s+de\s+ojos)|rápido|deprisa|(?:de|desde)\s+(?:ahí|allí|aquí|entonces|ese\s+momento|ahora)(?:\s+(?:a\s+(?:poco|breve|pocos?\s+\p{L}+|pocas?\s+\p{L}+|un\s+\p{L}+|una\s+\p{L}+)|en\s+adelante))?|(?:(?:a|al|en|por|de|del|hacia|para|tras|durante|desde|hasta)\s+)?(?:(?:el|la|los|las|un|una|unos|unas|ese|esa|esos|esas|aquel|aquella|este|esta|pocos|pocas|dos|tres|cuatro|cinco|diez|varios|varias|algunos|algunas|\d+)\s+){0,2}(?:(?:mismo|misma|próximo|próxima|siguiente|otro|otra)\s+)?${ES_TIME_NOUN}(?:\s+(?:siguientes?|después|más\s+tarde|posteriores?|mismos?|mismas?))?|al\s+cabo\s+de\s+(?:(?:un|una|unos|unas|pocos|pocas|dos|tres|\d+)\s+)?${ES_TIME_NOUN}|de\s+(?:inmediato|repente|pronto|golpe|súbito)|en\s+el\s+acto|sin\s+(?:demora|tardar)|al\s+(?:poco(?:\s+rato)?|instante|punto)|en\s+(?:breve|seguida|un\s+(?:santiamén|periquete))|acto\s+seguido|a\s+renglón\s+seguido|ayer|anteayer|anoche|hoy|mañana|luego|pronto|enseguida|ya|entonces|después|ahora|\p{L}{3,}mente`
+const PT_TIME_NOUN = String.raw`(?:pequeno-almoço|almoços?|lanches?|jantares|jantar|ceias?|minutos?|horas?|instantes?|momentos?|dias?|semanas?|quinzenas?|mês|meses|anos?|trimestres?|semestres?|décadas?|manhãs?|tardes?|noites?|madrugadas?|meio-dia|meia-noite|alvorada|aurora|entardecer|anoitecer|crepúsculo|segunda(?:-feira)?|terça(?:-feira)?|quarta(?:-feira)?|quinta(?:-feira)?|sexta(?:-feira)?|sábados?|domingos?|janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|primaveras?|verões|verão|outonos?|invernos?|natal|páscoa|carnaval|férias|feriados?|vindimas?|colheitas?|vésperas?)`
+const PT_LINK = String.raw`num\s+(?:ápice|piscar\s+de\s+olhos|abrir\s+e\s+fechar\s+de\s+olhos|instante|segundo)|em\s+um\s+(?:ápice|piscar\s+de\s+olhos)|rápido|depressa|(?:daí|dali|daqui|desde\s+(?:aí|ali|então|esse\s+momento|logo)|de\s+(?:aí|ali|então))(?:\s+(?:a\s+(?:pouco|breve|pouquinho|poucos?\s+\p{L}+|poucas?\s+\p{L}+|um\s+\p{L}+|uma\s+\p{L}+|uns\s+\p{L}+)|em\s+diante|para\s+a\s+frente))?|(?:(?:a|à|ao|às|aos|em|no|na|nos|nas|de|do|da|dos|das|pela|pelo|pelas|pelos|por|para|durante|após|até|desde|num|numa)\s+)?(?:(?:o|a|os|as|um|uma|uns|umas|esse|essa|este|esta|aquele|aquela|poucos|poucas|dois|duas|três|quatro|cinco|dez|vários|várias|alguns|algumas|\d+)\s+){0,2}(?:(?:mesmo|mesma|próximo|próxima|seguinte|outro|outra)\s+)?${PT_TIME_NOUN}(?:\s+(?:seguintes?|depois|após|mais\s+tarde|posteriores?|mesmos?|mesmas?))?|(?:ao\s+(?:fim|cabo)\s+de|passad[oa]s)\s+(?:(?:um|uma|uns|umas|poucos|poucas|dois|duas|três|\d+)\s+)?${PT_TIME_NOUN}|de\s+(?:imediato|repente|súbito|seguida)|na\s+hora|no\s+ato|sem\s+(?:demora|tardar)|em\s+(?:breve|seguida)|(?:logo|pouco|imediatamente)\s+a\s+seguir|num\s+piscar\s+de\s+olhos|ontem|anteontem|hoje|amanhã|logo|cedo|já|então|depois|agora|\p{L}{3,}mente`
+const IT_TIME_NOUN = String.raw`(?:colazion[ei]|pranz[oi]|merend[ae]|cen[ae]|minut[oi]|or[ae]|istant[ei]|moment[oi]|attim[oi]|giorn[oi]|giornat[ae]|settiman[ae]|quindicin[ae]|mes[ei]|ann[oi]|trimestr[ei]|semestr[ei]|decenni[oi]|mattin[aoei]|mattinat[ae]|pomerigg(?:io|i)|ser[ae]|serat[ae]|nott[ei]|nottat[ae]|mezzogiorno|mezzanotte|alb[ae]|aurora|tramont[oi]|crepuscol[oi]|vespr[oi]|lunedì|martedì|mercoledì|giovedì|venerdì|sabat[oi]|domenic(?:a|he)|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre|primaver[ae]|estat[ei]|autunn[oi]|invern[oi]|natale|pasqua|capodanno|ferragosto|vacanz[ae]|ferie|vendemmi[ae]|vigili[ae]|indomani|weekend|fine\s+settimana)`
+const IT_LINK = String.raw`in\s+un\s+(?:batter\s+d['’]\s*occhio|baleno|lampo|attimo|istante)|(?:di|da)\s+(?:lì|là|qui|qua|allora|quel\s+momento|ora)(?:\s+(?:a\s+(?:poco|breve|pochi\s+\p{L}+|poche\s+\p{L}+|un\s+\p{L}+|una\s+\p{L}+|qualche\s+\p{L}+)|in\s+(?:poi|avanti)))?|d['’]\s*ora\s+in\s+(?:poi|avanti)|(?:(?:a|al|allo|alla|ai|alle|in|nel|nella|nei|nelle|di|del|della|da|dal|dalla|verso|per|entro|dopo|durante)\s+|(?:all|nell|dell|dall)['’]\s*)?(?:(?:il|lo|la|i|gli|le|un|uno|una|quel|quello|quella|quei|questo|questa|pochi|poche|due|tre|quattro|cinque|dieci|alcuni|alcune|qualche|\d+)\s+|(?:l|un)['’]\s*){0,2}(?:(?:stesso|stessa|prossimo|prossima|seguente|successivo|successiva|altro|altra)\s+)?${IT_TIME_NOUN}(?:\s+(?:dopo|seguent[ei]|successiv[oaie]|più\s+tardi|appresso|stess[oa]))?|(?:nel\s+giro|a\s+distanza|nell['’]\s*arco)\s+di\s+(?:(?:un|una|pochi|poche|qualche|due|tre|\d+)\s+)?${IT_TIME_NOUN}|all['’]\s*(?:istante|improvviso)|sul\s+(?:momento|colpo)|di\s+colpo|d['’]\s*un\s+tratto|(?:tutto\s+)?(?:a|ad)\s+un\s+tratto|in\s+un\s+(?:baleno|lampo)|senza\s+indugio|seduta\s+stante|su\s+due\s+piedi|di\s+seguito|(?:in|a)\s+breve|ieri|avantieri|oggi|domani|dopodomani|stamattina|stasera|stanotte|subito|presto|poi|dopo|ora|allora|\p{L}{3,}mente`
+const FR_TIME_NOUN = String.raw`(?:petit-déjeuner|déjeuners?|goûters?|dîners?|soupers?|minutes?|heures?|instants?|moments?|jours?|journées?|semaines?|quinzaines?|mois|ans|an|années?|trimestres?|semestres?|décennies?|matins?|matinées?|après-midi|soirs?|soirées?|nuits?|nuitées?|midi|minuit|aube|aurore|crépuscule|lundis?|mardis?|mercredis?|jeudis?|vendredis?|samedis?|dimanches?|janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|printemps|automnes?|hivers?|noël|pâques|toussaint|réveillon|vacances|congés|vendanges|moissons?|veilles?|lendemains?|surlendemain|week-ends?)`
+const FR_LINK = String.raw`en\s+un\s+(?:éclair|instant|rien\s+de\s+temps)|dans\s+la\s+foulée|illico(?:\s+presto)?|(?:de|dès|depuis|à\s+partir\s+de)\s+(?:là|lors|ce\s+moment(?:-là)?|cet\s+instant|maintenant)|(?:(?:à|au|aux|en|dans|vers|pour|dès|après|avant|pendant|durant|depuis|de|du|des)\s+|d['’]\s*)?(?:(?:le|la|les|un|une|ce|cet|cette|ces|quelques|deux|trois|quatre|cinq|dix|plusieurs|\d+)\s+|l['’]\s*){0,2}(?:(?:même|prochain|prochaine|suivant|suivante|autre)\s+)?${FR_TIME_NOUN}(?:\s+(?:suivant|suivante|suivants|suivantes|après|d['’]\s*après|plus\s+tard|même|ultérieur|ultérieure))?|au\s+bout\s+(?:de\s+|d['’]\s*)(?:(?:une?|quelques|deux|trois|quatre|cinq|dix|\d+)\s+)?${FR_TIME_NOUN}|sur\s+le\s+coup|tout\s+de\s+suite|sur[-\s]le[-\s]champ|sans\s+(?:tarder|délai|attendre)|d['’]\s*un\s+coup|tout\s+à\s+coup|du\s+coup|sur\s+ce|en\s+un\s+clin\s+d['’]\s*œil|sous\s+peu|peu\s+de\s+temps\s+après|hier|avant-hier|aujourd['’]\s*hui|demain|après-demain|aussitôt|bientôt|soudain|maintenant|alors|ensuite|puis|\p{L}{2,}(?:ement|amment|emment|ément)`
+// r18 X2a/C2: the time adverbial by sense, for K1 and E4 alike (`timeNoun`, read beside the arm's closed time words in
+// modifiedSource's isTimeWord only - main's closed tail keeps its own lists): a noun of time by category missing from those lists
+// (a duration, a daypart, a named or relative day - 'veille', 'lendemain', 'víspera', 'véspera', 'vigilia', 'indomani', 'eve' -, a
+// season, a feast or holiday, a calendar or harvest period), and a prefixed or compound form whose base is a time word of the arm
+// ('trasanteayer', 'anteanoche', 'trasanteontem', 'avantieri', 'dopodomani', 'surlendemain', 'midweek'). Homographs of a
+// participle or an ordinal stay out ('été', 'raccolto', 'second', 'secondo'), so a missing word decides neither way.
+const EN_TIME_EXTRA = /^(?:(?:day|hour|minute|moment|instant|fortnight|decade|holiday|vacation|semester|summer|winter|autumn)s?|daybreak|sundown|sunup|twilight|forenoon|eve|springtime|summertime|wintertime|christmas|easter|thanksgiving|halloween|lent|advent|pentecost|whitsun(?:tide)?|passover|ramadan|harvest(?:time)?s?|haymaking|seedtime|\p{L}{2,}(?:day|time)s?)$/u
+const ES_TIME_EXTRA = /^(?:instantes?|momentos?|alba|aurora|atardecer|ocaso|crepúsculo|vísperas?|antevísperas?|nochebuena|nochevieja|navidad(?:es)?|pascuas?|vacaciones|feriados?|primaveras?|veranos?|otoños?|inviernos?|vendimias?|trimestres?|semestres?|quincenas?|décadas?|finde|reyes|epifanía|pentecostés|cuaresma|carnavales|cosechas?|siegas?|zafras?|canículas?|siestas?|mediados)$/u
+const PT_TIME_EXTRA = /^(?:instantes?|momentos?|alvorada|aurora|entardecer|anoitecer|crepúsculo|vésperas?|antevésperas?|natal|páscoa|carnaval|férias|feriados?|primaveras?|verão|verões|outonos?|invernos?|vindimas?|colheitas?|trimestres?|semestres?|quinzenas?|décadas?|reis|epifania|pentecostes|quaresma|safras?|ceifas?|canículas?|sestas?|meados|lusco-fusco|épocas?)$/u
+const IT_TIME_EXTRA = /^(?:minut[oi]|or[ae]|giorn[oi]|giornat[ae]|settimane|mesi|anni|attim[oi]|istant[ei]|moment[oi]|nottat[ae]|vigili[ae]|indomani|aurora|crepuscol[oi]|vespr[oi]|primaver[ae]|estat[ei]|autunn[oi]|invern[oi]|natale|pasqua|capodanno|ferragosto|vacanz[ae]|ferie|vendemmi[ae]|mietitur[ae]|trimestr[ei]|semestr[ei]|quindicin[ae]|decenni[oi]|epifania|pentecoste|quaresima|carnevale|fienagion[ei]|canicol[ae]|imbrunire|controra)$/u
+const FR_TIME_EXTRA = /^(?:minutes?|heures?|jours?|journées?|instants?|moments?|veilles?|lendemains?|printemps|automnes?|hivers?|noël|pâques|toussaint|réveillon|vacances|congés|vendanges|moissons?|trimestres?|semestres?|quinzaines?|décennies?|nuitées?|pentecôte|ascension|assomption|épiphanie|chandeleur|carême|avent|rentrées?|canicules?|fenaisons?)$/u
+// a prefixed / compound time word: the arm's time prefixes, then a base that is a time word of the arm (closed list or category)
+// r18 fix (X1): aspectual / progressive-periphrasis verbs (en / es / pt) whose form shows no finite morphology of its own
+const CAT_ASPECT = /^(?:begin|start|keep|continue|resume|finish|stop|quit|cease|commence|viene|vienen|venía|venían|anda|andan|andaba|andaban|lleva|llevan|llevaba|llevaban|continúa|continúan|seguía|seguían|iba|iban|vem|vêm|vinha|vinham|andava|andavam|seguia|seguiam|ia|iam|ficava|ficavam)$/u
+// r18 fix (X6): idiomatic degree adverbials (es / pt / it); never a quantifier before 'de' / 'di'
+const DEGREE_IDIOM = /^(?:una\s+barbaridad|horrores|un\s+montón|a\s+lo\s+bestia|de\s+lo\s+lindo|à\s+brava|imenso|pra\s+caramba|um\s+monte|un\s+sacco|un\s+casino|assai|un\s+mucchio|da\s+matti)(?!\p{L})(?!\s+(?:de|di|d['’])(?!\p{L}))/iu
+const prefixedTime = (w, prefix, base) => {
+  const found = prefix.exec(w)
+  return found !== null && base(found[1])
+}
+const EN_TIME_PREFIX = /^(?:mid|pre|post)-?(\p{L}{3,})$/u
+const ROMANCE_TIME_PREFIX = /^(?:tras|ante)+(\p{L}{3,})$/u
+const IT_TIME_PREFIX = /^(?:avant|altr[oa]|stra|dopo|ante)+['’]?(\p{L}{3,})$/u
+const FR_TIME_PREFIX = /^(?:sur|avant|arrière|mi)-?(\p{L}{3,})$/u
+// r18 X6 (r17a): a 3rd-person present by ending (`present`: 'sg' / 'pl' / null - any ending, adjective homographs included, since
+// the END reading only returns main's answer), the inchoative presents no noun or adjective shares (`surePresent`), the C1 degree,
+// manner and frequency adverbs (`degree`), the plural determiners and the plural head ending (agreement with the source NP)
+const romancePresent = (sg, pl) => (w) => (sg.test(w) ? 'sg' : pl.test(w) ? 'pl' : null)
 // CU-1010 r16 (table r16, RULING D-137 (46)): the arm's source END classes by morphology and sense (the arm's `cut`), replacing the
 // cut's member lists. Each test reads a lower-cased word; every regex is anchored, one \p{L} run + fixed endings (linear time).
 // - finite: a finite form besides ownVerb's, any tense or person, regular or strong (E0) - es -ó / -aron / -aba / -ía / -rá / -ría
@@ -3345,7 +3544,7 @@ const EN_R16 = {
   finite: EN_PAST_FORM,
   strong: EN_PAST_FORM,
   sure: EN_PAST_FORM,
-  e4: (w) => (/^\p{L}{2,}ed$/u.test(w) || EN_PARTICIPLE_FORM.test(w)) && !enParticipleOnly(w),
+  e4: (w) => (/^\p{L}{2,}ed$/u.test(w) || EN_PARTICIPLE_FORM.test(w) || EN_PARTICIPLE_FORM.test(w.replace(/^(?:re|un|out|over|mis|pre|under|up)(?=\p{L}{3})/u, ""))) && !enParticipleOnly(w) && !enParticipleOnly(w.replace(/^(?:re|un|out|over|mis|pre|under|up)(?=\p{L}{3})/u, "")),
   toInf: /^(?:to \p{L}{2,}|\p{L}{2,}ing .*)$/u,
   place: /^(?:yonder|afar|far|away|ahead|aside)$/u,
   posNoun: /^(?:top|bottom|front|back)$/u,
@@ -3353,6 +3552,22 @@ const EN_R16 = {
   gerund: /^\p{L}{3,}ing$/u,
   seqNoun: /^(?:end|ending|close|finish|conclusion|last|turn)$/u,
   seq: EN_SEQ,
+  // r18: C1 link unit, C2 time nouns, X1 catenative (a finite form + a gerund is END)
+  link: EN_LINK,
+  timeNoun: (w) => EN_TIME_EXTRA.test(w) || prefixedTime(w, EN_TIME_PREFIX, (b) => enTimeWord(b) || EN_TIME_EXTRA.test(b)),
+  // r18 fix3 (C2): the season class (timeFollows reads it after a preposition or determiner only: 'fall' / 'spring' are verbs too)
+  season: /^(?:spring|summer|autumn|fall|winter)$/u,
+  // r18 fix3n (C1, narrow): the time prepositions of immediate or subsequent sense - the C1 event-noun unit opens only with these
+  linkPrep: /^(?:after|following|before|during)$/u,
+  catenative: true,
+  // r18 fix2 (X6, r17a call 8 'in every arm'; S0, presentEnds): the en plural present is the bare form - an -s form is the 3rd
+  // person singular enOwnVerb reads, or a noun; -ed / -ing / -ly forms, the irregular pasts and participles and the participle-only
+  // forms are none. It agrees with a plural head (-s, not -ss / -us / -is) or a plural demonstrative and ends the source before a
+  // degree or manner adverb ('from the old disks shake badly at weekends'; participle-only 'shaken badly' keeps the ask)
+  present: (w) => (/^\p{L}{2,}$/u.test(w) && !/(?:s|ed|ing|ly)$/u.test(w) && !EN_IRREGULAR.test(w) && !enParticipleOnly(w) ? 'pl' : null),
+  degree: /^(?:too|much|hard|often|(?!\p{L}*(?:ply|fly)$)\p{L}{3,}ly)$/u,
+  pluralDet: /^(?:these|those)$/u,
+  pluralHead: /^\p{L}{2,}(?<![sui])s$/u,
 }
 const ES_R16 = {
   finite: /^(?:\p{L}+(?:ó|aron|ieron|aba|aban|ía|ían|rá|rán|ría|rían)|\p{L}*(?:uv|is|uj|aj|ij|iz|us|up|ud|ub)o|fue|fueron|[dv]io|\p{L}*vino|\p{L}+jeron)$/u,
@@ -3370,6 +3585,21 @@ const ES_R16 = {
   gerund: /^\p{L}{2,}(?:ando|iendo|yendo)$/u,
   seqNoun: /^(?:final|fin|postre|cabo|término|larga|último|vez)$/u,
   seq: ES_SEQ,
+  // r18: C1 link unit, C2 time nouns, X1 / C4 catenative, X6 present + agreement
+  link: ES_LINK,
+  timeNoun: (w) => ES_TIME_EXTRA.test(w) || prefixedTime(w, ROMANCE_TIME_PREFIX, (b) => esTimeWord(b) || ES_TIME_EXTRA.test(b)),
+  // r18 fix3 (C2): the season class, read after a preposition or determiner; the 'ago' construction (hace + any quantity + a
+  // time noun, or a bare quantity of time)
+  season: /^(?:primaveras?|veranos?|otoños?|inviernos?)$/u,
+  // r18 fix3n (C1, narrow): the time prepositions of immediate or subsequent sense ('después de' by linkRun)
+  linkPrep: /^(?:tras|después|antes|durante)$/u,
+  ago: new RegExp(String.raw`^hace\s+(?:[^\s,;:.!?…]+\s+){0,3}?(?:poco|poquito|mucho|bastante|tiempo|${ES_TIME_NOUN})(?!\p{L})`, 'iu'),
+  catenative: true,
+  present: romancePresent(/^\p{L}{2,}[ae]$/u, /^\p{L}{2,}[ae]n$/u),
+  surePresent: /^\p{L}{3,}ec(?:e|en)$/u,
+  degree: /^(?:demasiado|mucho|poco|bastante|tanto|menos|más|mal|bien|siempre|nunca|casi|apenas|todavía|\p{L}{3,}mente)$/u,
+  pluralDet: /^(?:los|las|unos|unas|estos|estas|esos|esas|aquellos|aquellas|sus|mis|tus|nuestros|nuestras|todos|todas)$/u,
+  pluralHead: /s$/u,
 }
 const PT_R16 = {
   finite: /^(?:\p{L}+(?:ou|eu|iu|[aei]ram|avam?|iam?|ara|era|ira|rá|rão|riam?)|\p{L}*(?:ez|ôs|eve|eio|isse|ouxe|oube|ouve|ôde|uis)|foi|foram)$/u,
@@ -3384,12 +3614,30 @@ const PT_R16 = {
   gerund: /^\p{L}{2,}(?:ando|endo|indo|ondo)$/u,
   seqNoun: /^(?:fim|final|cabo|termo|término|último|vez)$/u,
   seq: PT_SEQ,
+  // r18: C1 link unit, C2 time nouns, X1 / C4 catenative, X6 present + agreement
+  link: PT_LINK,
+  timeNoun: (w) => PT_TIME_EXTRA.test(w) || prefixedTime(w, ROMANCE_TIME_PREFIX, (b) => ptTimeWord(b) || PT_TIME_EXTRA.test(b)),
+  // r18 fix3 (C2): the season class, read after a preposition or determiner; the 'ago' construction (há / faz + any quantity +
+  // a time noun, or a bare quantity of time)
+  season: /^(?:primaveras?|verão|verões|outonos?|invernos?)$/u,
+  // r18 fix3n (C1, narrow): the time prepositions of immediate or subsequent sense ('depois de' by linkRun)
+  linkPrep: /^(?:após|depois|antes|durante)$/u,
+  ago: new RegExp(String.raw`^(?:há|faz)\s+(?:[^\s,;:.!?…]+\s+){0,3}?(?:pouco|pouquinho|muito|bastante|tempo|bocado|${PT_TIME_NOUN})(?!\p{L})`, 'iu'),
+  catenative: true,
+  present: romancePresent(/^\p{L}{2,}[ae]$/u, /^\p{L}{2,}[ae]m$/u),
+  surePresent: /^\p{L}{3,}ec(?:e|em)$/u,
+  degree: /^(?:demais|muito|pouco|bastante|tanto|menos|mais|mal|bem|sempre|nunca|quase|ainda|\p{L}{3,}mente)$/u,
+  pluralDet: /^(?:os|as|dos|das|nos|nas|aos|às|pelos|pelas|uns|umas|estes|estas|esses|essas|aqueles|aquelas|seus|suas|meus|minhas|nossos|nossas|todos|todas)$/u,
+  pluralHead: /s$/u,
 }
 const IT_R16 = {
   finite: /^(?:\p{L}+(?:ò|ì|ette|ettero|[aei]rono|[aei]va|[aei]vano|rà|ranno|rebbe|rebbero)|\p{L}*(?:[aeiou]s|[lnr]s|ss|cqu|[aeiou][dc])e(?:ro)?|\p{L}*([bcdfglmnprtvz])\1e(?:ro)?|fu|furono)$/u,
   strong: /^(?:\p{L}*(?:[aeiou]s|[lnr]s|ss|cqu|[aeiou][dc])e(?:ro)?|\p{L}*([bcdfglmnprtvz])\1e(?:ro)?|fu|furono)$/u,
   sure: /^(?:\p{L}+(?:ò|ettero|[aei]rono|[aei]vano|rà|ranno|rebbe|rebbero|sero|cquero)|fu|furono)$/u,
-  e4: (w, prev) => /^\p{L}{2,}[ai]te$/u.test(w) || IT_STRONG_HOMOGRAPH.test(w) || /^(?:(?:scaric|caric|stanc)(?:o|a|hi|he)|gonfi[oa]|guast[oaie]|(?:ri|av)?vist[oa]|dett[oa]|post[oa]|volt[oa]|tratt[oa])$/u.test(w) || (/^\p{L}{2,}(?:[aeiou]s|[lnr]s|ss)e$/u.test(w) && /e$/u.test(prev ?? '')),
+  // r18 X2b (call 4 as cu-researcher ruled): a strong masculine plural -si / -ssi after a masculine plural head equals the 1sg
+  // passato remoto ('io resi / presi / accesi / chiusi / corsi'), any person (r15 call 1), mirroring r16's feminine rule; the
+  // -mettere family has its remoto in -misi, so its -messi equals no finite form and stays a participle-only K1 form ('messi' asks)
+  e4: (w, prev) => /^\p{L}{2,}[ai]te$/u.test(w) || IT_STRONG_HOMOGRAPH.test(w) || /^(?:(?:scaric|caric|stanc)(?:o|a|hi|he)|gonfi[oa]|guast[oaie]|(?:ri|av)?vist[oa]|dett[oa]|post[oa]|volt[oa]|tratt[oa])$/u.test(w) || (/^\p{L}{2,}(?:[aeiou]s|[lnr]s|ss)e$/u.test(w) && /e$/u.test(prev ?? '')) || (/^\p{L}+(?:[aeiou]s|[lnr]s|ss)i$/u.test(w) && IT_STRONG_PARTICIPLE.test(w) && !/mess[oi]$/u.test(w) && /i$/u.test(prev ?? '')),
   toInf: /^(?:a|ad|di|d['’]) \p{L}{2,}(?:are|ere|ire|rre|rsi)$/u,
   place: /^(?:\p{L}*(?:ggiù|ssù)|giù|costì|costà|colà|indietro|avanti|dappertutto)$/u,
   posNoun: /^(?:alto|basso|cima|fondo|dietro|giù|disparte)$/u,
@@ -3397,6 +3645,17 @@ const IT_R16 = {
   gerund: /^\p{L}{2,}(?:ando|endo)$/u,
   seqNoun: /^(?:fine|termine|lunga|ultimo|seguito|volta)$/u,
   seq: IT_SEQ,
+  // r18: C1 link unit, C2 time nouns, X6 present + agreement
+  link: IT_LINK,
+  timeNoun: (w) => IT_TIME_EXTRA.test(w) || prefixedTime(w, IT_TIME_PREFIX, (b) => itTimeWord(b) || IT_TIME_EXTRA.test(b)),
+  // r18 fix3 (C2): the season class, read after a preposition or determiner
+  season: /^(?:primaver[ae]|estat[ei]|autunn[oi]|invern[oi])$/u,
+  // r18 fix3n (C1, narrow): the time prepositions of immediate or subsequent sense
+  linkPrep: /^(?:dopo|prima|durante)$/u,
+  present: romancePresent(/^\p{L}{2,}[ae]$/u, /^\p{L}{2,}[ao]no$/u),
+  surePresent: /^\p{L}{2,}isc(?:e|ono)$/u,
+  degree: /^(?:troppo|molto|poco|parecchio|tanto|meno|più|male|bene|spesso|sempre|mai|ancora|quasi|\p{L}{3,}mente)$/u,
+  pluralDet: /^(?:i|gli|le|dei|degli|delle|dai|dagli|dalle|ai|agli|alle|nei|negli|nelle|sui|sugli|sulle|questi|queste|quei|quegli|quelle|suoi|sue|tuoi|tue|miei|mie|nostri|nostre|tutti|tutte)$/u,
 }
 const FR_R16 = {
   finite: /^\p{L}+(?:[^éi]a|it|ut|int|èrent|irent|urent|inrent|ait|aient|ra|ront|rait|raient)$/u,
@@ -3410,6 +3669,23 @@ const FR_R16 = {
   gerund: /^\p{L}{3,}ant$/u,
   seqNoun: /^(?:fin|bout|compte|final|terme|longue|issue|suite|tour)$/u,
   seq: FR_SEQ,
+  // r18: C1 link unit, C2 time nouns
+  link: FR_LINK,
+  timeNoun: (w) => FR_TIME_EXTRA.test(w) || prefixedTime(w, FR_TIME_PREFIX, (b) => frTimeWord(b) || FR_TIME_EXTRA.test(b)),
+  // r18 fix3 (C2): the season class, read after a preposition or determiner ('cet été', 'en été'; the participle 'été' never
+  // follows one)
+  season: /^(?:printemps|étés?|automnes?|hivers?)$/u,
+  // r18 fix3n (C1, narrow): the time prepositions of immediate or subsequent sense
+  linkPrep: /^(?:après|avant|pendant|durant)$/u,
+  // r18 X5 / C3 (K1 in every gender and number): the feminine and plural forms of the -u and -i participle families ('reçue',
+  // 'perdues', 'finie', 'finis', 'incluse'; the -é, -is, -it, -ert families already take every form), with `agrees` - the form's
+  // gender and number against the source noun phrase's determiners and head ('de la clé reçue', never 'du disque remue')
+  family: (w) => /^[\p{Ll}'’-]*(?:[^aeiouéèêyqg\s'’-]u(?:e|s|es)|(?:[^aeiouéèêy\s'’-]|ou)i(?:e|s|es)|clu(?:se|ses))$/u.test(w),
+  agrees: (w, opener, head) => {
+    const plural = opener.some((d) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs|aux|quelques|plusieurs)$/u.test(d)) || /[sx]$/u.test(head.toLowerCase())
+    if (/es$/u.test(w) || /s$/u.test(w)) return plural
+    return !plural && !opener.some((d) => /^(?:le|du|au|un|ce|cet|mon|ton|son|tout)$/u.test(d))
+  },
 }
 const CONTRAST_AGENT_ARMS = [
   contrastAgentArm({ // en
