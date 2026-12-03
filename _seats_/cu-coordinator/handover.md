@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-03T00:38:00Z
+modified: 2026-12-03T03:34:00Z
 level: L2
-version: 4.55.0
+version: 4.56.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 3 Dec about 00:45Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 3 Dec about 03:45Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136 and D-137 (1)-(17); rulings (18)-(38) in D-138, the (38) addendum and (39)-(40) for the next
+  - source: decision log D-119 to D-138; the (38) addendum and rulings (39)-(44) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Main is 574a2ece7 in code with records lanes on top. Since 22:45Z no policy head passed: the #1792 cut drew a held-out NOT OK and closed unmerged under D-137 (39); the #1793 second part showed a PR-made over-ask in its own free class and took the cut path under D-137 (40) - its cut is built and in test1, and a NOT OK at the cut closes it; the #1803 second part went green, but the author's own probe found two head-only asks, so the push launcher refused and a pre-push fix and re-test come next; the #1798 second part has its table agreed and is building. The first green on current main takes the next policy round. Thirteen owed live closes follow.
+**State.** Main is 574a2ece7 in code with records lanes on top; the D-138 decision log landed. Since 00:45Z no policy head passed: the #1793 cut drew a held-out NOT OK and closed unmerged; the amended #1803 second part showed over-asks it made inside its own classes and took the cut path under D-137 (43) - the cut is being built; the typed-confirm PR #1825 drew in-class NOT OKs at its first push and takes its one fold under D-137 (44), now in test1; the #1798 second part is built and waits for its check. The first green on current main takes the next policy round. Ten owed live closes follow, one after each records lane.
 
-**Lessons.** Read the push DONE line, not the STOP clear: a refused push gives up the round. A shape that cannot be told apart by sense is a table call by agreement, else the safe side asks.
+**Lessons.** Resume a paused seat the moment its window starts - keep polling the watch list while subagents run. Stack a roster PR on the open one instead of racing its version.
 
-**Team health.** Since 22:45Z the developer-three, verifier, coordinator, researcher and developer-one seats changed; copies confirmed, goals cleared. Ready kits sit one version past the roster.
+**Team health.** Since 00:45Z the researcher seat changed twice and the developer-two, coordinator, integrator and verifier seats once each; copies confirmed, goals cleared. Seats pause between windows under D-128. Ready kits sit one version past the roster.
 
-**Records.** Round 171 is private records #5119 (OK asked); round 172 about 02:45Z. The D-138 decision-log PR waits for its lane; the (38) addendum and rulings (39)-(40) wait for the next. Archives wait - the next main-checkout sync check is after 01:04Z.
+**Records.** Round 172 is private records #5128 (merged); round 173 about 04:45Z. The next decision-log PR carries the (38) addendum and rulings (39)-(44). Archives wait - the next main-checkout sync check is after 05:04Z.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
