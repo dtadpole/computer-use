@@ -237,3 +237,177 @@ test('CU-927 r2b dialog rule, closed from the free side: another sentence frees 
     'De bestanden zullen niet uit de prullenbak worden verwijderd. Dat verandert vannacht.',
   ]))
 })
+
+test('CU-927 fold (r2c): the plain subject by sense - any one noun - and a comma-set intensifier after the trash leg free; the finder rows', () => {
+  free(en([
+    'Your exports will NOT be removed from the Trash.',
+    'Your mail would no longer be purged from the Trash.',
+    'Your clips will not get removed from the Trash.',
+    'The logs are not going to get purged from the Trash.',
+    'The receipts are not being cleared from the Trash.',
+    'The backups are not about to be erased from the Trash.',
+    "The archive isn't going to be erased from the Trash.",
+    'The clips will not be removed from the Trash at all.',
+    'Your albums will not be erased from the Trash, ever.',
+    'Your drafts and recordings WON’T be deleted from the Trash.',
+    'Spreadsheets shall not be deleted from the Trash.',
+  ]))
+  free(nl([
+    'Er zullen geen bestanden meer uit de prullenbak worden verwijderd.',
+    'Er zal geen bestand meer uit de prullenbak worden gewist.',
+    'De bestanden zullen niet uit de prullenbak worden vernietigd.',
+    'De opnames zullen niet uit de prullenbak worden verwijderd.',
+  ]))
+  // a limiting, quantifying or second premodifier word is no plain subject
+  asks(en([
+    'Locked clips will not be removed from the Trash.',
+    'Two backups will not be removed from the Trash.',
+    'Your old exports will not be erased from the Trash.',
+    'Some will not be removed from the Trash.',
+    'The remaining logs will not be purged from the Trash.',
+    'Most receipts will not be cleared from the Trash.',
+    'Your mail archives will not be deleted from the Trash.',
+  ]))
+  asks(nl([
+    'Enkele opnames zullen niet uit de prullenbak worden verwijderd.',
+    'Er zullen geen oude bestanden meer uit de prullenbak worden verwijderd.',
+  ]))
+})
+
+test('CU-927 fold (r2c): another sentence needs a harmless predicate and no clause ending on an auxiliary (the policy owner rows)', () => {
+  asks(en([
+    'The files will not be deleted from the Trash. The folders are to be.',
+    'The files will not be deleted from the Trash. The folder is to be.',
+    'The files will not be deleted from the Trash. They are to.',
+    'The files will not be deleted from the Trash. Your folders will be in the Trash.',
+    'The files will not be deleted from the Trash. They will be put back.',
+    'The files will not be deleted from the Trash. You can restore them and the folders can.',
+  ]))
+  asks(nl([
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. De mappen kunnen.',
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. Het bestand kan.',
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. Die kunnen.',
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. De mappen zijn.',
+  ]))
+  free(en([
+    'The files will not be deleted from the Trash. Your files are safe.',
+  ]))
+  free(nl([
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. Ze blijven in de prullenbak.',
+  ]))
+})
+
+test('CU-927 fold (r2c, the policy owner conditions (1a) / (1b) / (5a)): a head or determiner that limits keeps main\'s answer', () => {
+  asks(en([
+    // determiners outside the closed set, a genitive
+    'A file will not be deleted from the Trash.',
+    'Any receipt will not be removed from the Trash.',
+    "Today's exports will not be erased from the Trash.",
+    "The app's logs will not be purged from the Trash.",
+    // nominalized adjectives, participles, superlatives and ordinals - listed and off-list
+    'The oldest will not be deleted from the Trash.',
+    'The smallest will not be removed from the Trash.',
+    'The locked will not be deleted from the Trash.',
+    'The pinned will not be cleared from the Trash.',
+    'The forgotten will not be erased from the Trash.',
+    'The first will not be deleted from the Trash.',
+    'The tenth will not be removed from the Trash.',
+    'The latter will not be purged from the Trash.',
+    'The large will not be deleted from the Trash.',
+    // subset, part and relation nouns
+    'Copies will not be deleted from the Trash.',
+    'Duplicates will not be removed from the Trash.',
+    'Originals will not be erased from the Trash.',
+    'Favourites will not be purged from the Trash.',
+    'Leftovers will not be cleared from the Trash.',
+    'The remainder will not be deleted from the Trash.',
+    'Spares will not be removed from the Trash.',
+    // indefinite and possessive pronouns
+    'Something will not be deleted from the Trash.',
+    'One will not be removed from the Trash.',
+    'Mine will not be erased from the Trash.',
+    'Theirs will not be purged from the Trash.',
+    // (5a) the same subject rule in another sentence
+    'The files will not be deleted from the Trash. The oldest stay.',
+    'The files will not be deleted from the Trash. Favorites remain.',
+  ]))
+  asks(nl([
+    'Het oudste zal niet uit de prullenbak worden verwijderd.',
+    'De grootste zullen niet uit de prullenbak worden gewist.',
+    'De eerste zullen niet uit de prullenbak worden verwijderd.',
+    'De gedeelde zullen niet uit de prullenbak worden weggehaald.',
+    'Kopieën zullen niet uit de prullenbak worden verwijderd.',
+    'Duplicaten zullen niet uit de prullenbak worden gewist.',
+    'Onderdelen zullen niet uit de prullenbak worden verwijderd.',
+    'Iets zal niet uit de prullenbak worden verwijderd.',
+    'Een bestand zal niet uit de prullenbak worden verwijderd.',
+  ]))
+})
+
+test('CU-927 fold (r2d, cu-researcher (1a) / (5a) / (5b)): a part or share head and a second or limited predicate keep main\'s answer', () => {
+  asks(en([
+    'The majority will not be deleted from the Trash.',
+    'The bulk will not be removed from the Trash.',
+    'The rest will not be erased from the Trash.',
+    'Others will not be purged from the Trash.',
+    'Shares will not be cleared from the Trash.',
+    'The files will not be deleted from the Trash. You can restore them and they stay in the Trash.',
+    'The files will not be deleted from the Trash. They cannot be recovered.',
+    'The files will not be deleted from the Trash. They will not stay.',
+    'The files will not be deleted from the Trash. It is no longer safe.',
+    'The files will not be deleted from the Trash. You may restore them.',
+  ]))
+  asks(nl([
+    'De helft zal niet uit de prullenbak worden verwijderd.',
+    'De rest zal niet uit de prullenbak worden gewist.',
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. Ze blijven niet.',
+  ]))
+})
+
+test('CU-927 fold (r2d (1a)): only a head naming the content as a whole frees; off-list copy, order and share heads keep', () => {
+  free(en([
+    'Your screenshots will not be deleted from the Trash.',
+    "The invoices won't be removed from the Trash.",
+  ]))
+  asks(en([
+    'Dupes will not be deleted from the Trash.',
+    'Seconds will not be deleted from the Trash.',
+    'Halves will not be removed from the Trash.',
+    'Clones will not be erased from the Trash.',
+    'Replicas will not be purged from the Trash.',
+    'Variants will not be cleared from the Trash.',
+  ]))
+})
+
+test('CU-927 fold (r2d (1a) guard by sense): off-list part, relation and order heads keep main\'s answer', () => {
+  asks(en([
+    'Residuals will not be deleted from the Trash.',
+    'Excerpts will not be removed from the Trash.',
+    'Highlights will not be erased from the Trash.',
+    'Offcuts will not be purged from the Trash.',
+    'Byproducts will not be cleared from the Trash.',
+    'Carryovers will not be deleted from the Trash.',
+    'Fourths will not be removed from the Trash.',
+  ]))
+  asks(nl([
+    'Uittreksels zullen niet uit de prullenbak worden verwijderd.',
+    'Hoogtepunten zullen niet uit de prullenbak worden verwijderd.',
+    'Reservekopieën zullen niet uit de prullenbak worden verwijderd.',
+  ]))
+})
+
+test('CU-927 fold (r2d (1a) guard by sense): a content noun that only begins like a relation compound is a plain subject and frees', () => {
+  free(en([
+    'Outputs will not be deleted from the Trash.',
+    'Overviews will not be removed from the Trash.',
+    'The outlines will not be deleted from the Trash.',
+    'The sidebars will not be erased from the Trash.',
+    'Runbooks will not be deleted from the Trash.',
+  ]))
+  asks(en([
+    'Afterthoughts will not be deleted from the Trash.',
+    'Offshoots will not be removed from the Trash.',
+    'The spillovers will not be deleted from the Trash.',
+    'Sidelines will not be deleted from the Trash.',
+  ]))
+})

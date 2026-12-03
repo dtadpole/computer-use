@@ -601,16 +601,26 @@ function trashNegated(text, match, imminentAsWill = false, whole = text) {
 // the window, so the participle asked; there the window reads the text before the participle without the locative and 'worden'.
 // It frees only when the participle's whole sentence is one closed shape (NL_CLOSED_SHAPE, any letter case):
 //   SUBJECT zal / zullen niet / nooit / niet meer uit (de) prullenbak / prullenmand / vuilnisbak (worden PART | PART worden) [.!]
-// SUBJECT is an optional de / het / deze / die / dit / dat / uw / je / jouw + bestand(en) / foto's / item(s) / document(en) /
-// map(pen) / onderdelen, or ze / het / dit / dat / deze; PART is verwijderd / gewist / weggehaald. Any other word ('Enkele',
+// (or 'Er zal / zullen geen NOUN meer uit ...'). SUBJECT is an optional de / het / deze / die / dit / dat / uw / je / jouw + ONE
+// noun (any noun; not a quantifying, limiting or ordinal word - NL_CLOSED_NOT_NOUN), or ze / het / dit / dat / deze; PART is
+// verwijderd / gewist / weggehaald / vernietigd. Any other word ('Enkele',
 // 'Vergrendelde', 'nog', 'meteen', 'alleen', ', denk ik,', 'totdat ...') keeps main's answer, and so does a dialog whose other
 // sentences are not clear (closedDialogClear: removal, rest, hedge, time, condition and exception words of nl and en - 'Dat denken
 // we tenminste.'). The same sentence is no echo of an emptying button either (echoRemovalHeadFreed, nlClosedTitleFrees), as its en
 // twin is none. The question, keep-word and second-removal checks below stay as a second guard; they free nothing.
-const NL_CLOSED_SHAPE = /^(?:(?:(?:de|het|deze|die|dit|dat|uw|je|jouw)\s+)?(?:bestand(?:en)?|foto['’]s|items?|document(?:en)?|map(?:pen)?|onderdelen)|ze|het|dit|dat|deze)\s+(?:zal|zullen)\s+(?:niet(?:\s+meer)?|nooit)\s+uit\s+(?:de\s+)?(?:prullenbak|prullenmand|vuilnisbak)\s+(?:worden\s+(?:verwijderd|gewist|weggehaald)|(?:verwijderd|gewist|weggehaald)\s+worden)\s*[.!]?$/iu
+// CU-927 fold (r2c): the plain subject by sense - an optional determiner + ONE noun (no noun list) - and the 'Er zal / zullen
+// geen <noun> meer ...' form; a quantifying, limiting or ordinal word (NL_CLOSED_NOT_NOUN) is no plain subject.
+const NL_CLOSED_NOT_NOUN = String.raw`(?:de|het|een|één|deze|die|dit|dat|uw|je|jouw|hun|ons|onze|mijn|zijn|haar|mijne|jouwe|hunne|er|geen|niets|niemand|iets|iemand|alles|wat|welke|sommige|sommigen|enkele|alle|allemaal|beide|elk|elke|ieder|iedere|veel|vele|weinig|weinige|meeste|meer|minder|andere|overige|rest|resten|restanten?|deel|delen|helft|meerderheid|minderheid|aandeel|aandelen|overschot|kopieën|kopies|duplicaten|duplicaat|originelen|origineel|uitzonderingen|uitzondering|favorieten|favoriet|extra['’]s|extra|versies|onderdelen|delen|stukken|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|alleen|slechts|enkel|ook|nog|wel)`
+// a nominalized adjective, participle, superlative or ordinal by its form ends in -e ('De oude', 'Het oudste', 'De eerste', 'De gedeelde')
+// r2d (1a) in nl: ONE noun, any noun; the guard by sense with its aids - the closed set (NL_CLOSED_NOT_NOUN), the -e form of a
+// nominalized adjective, superlative, ordinal or participle, and compounds ending in a part, copy, version, half or rest noun.
+const NL_CLOSED_NOT_NOUN_SUFFIX = String.raw`[\p{L}'’]*(?:kopie(?:ën|s|tjes)?|versies?|helft(?:en)?|rest(?:en|jes)?|deel|delen|duplica(?:at|ten)|klonen|kloon|varianten|variant|overblijfsel(?:en|s)?|overschot(?:ten)?|extraatjes|selectie(?:s)?|uittreksel(?:s)?|fragment(?:en)?|stukje(?:s)?|restant(?:en)?|uitschieter(?:s)?|hoogtepunt(?:en)?|afval|uitzondering(?:en)?|dubbel(?:en)?|duplicaat|kopie)`
+const NL_CLOSED_NOUN = String.raw`(?!${NL_CLOSED_NOT_NOUN}(?![\p{L}'’]))(?!${NL_CLOSED_NOT_NOUN_SUFFIX}(?![\p{L}'’]))(?![\p{L}'’]*e(?![\p{L}'’]))[\p{L}][\p{L}'’]*`
+const NL_CLOSED_PART = String.raw`(?:verwijderd|gewist|weggehaald|vernietigd)`
+const NL_CLOSED_SHAPE = new RegExp(String.raw`^(?:(?:(?:(?:de|het|deze|die|dit|dat|uw|je|jouw)\s+)?${NL_CLOSED_NOUN}|ze|het|dit|dat|deze)\s+(?:zal|zullen)\s+(?:niet(?:\s+meer)?|nooit)|er\s+(?:zal|zullen)\s+geen\s+${NL_CLOSED_NOUN}\s+meer)\s+uit\s+(?:de\s+)?(?:prullenbak|prullenmand|vuilnisbak)\s+(?:worden\s+${NL_CLOSED_PART}|${NL_CLOSED_PART}\s+worden)\s*[.!]?$`, 'iu')
 const NL_VERB_FINAL_NEG = /(?<!\p{L})(?:zal|zullen)(?:\s+(?:er|ze|zij|hij|het|dit|dat|deze|die|(?:de|het|deze|die|dit|dat|uw|je|jouw|onze|ons)\s+[\p{L}'’]+))?\s+(?:niet(?:\s+meer)?|nooit|geen(?:\s+[\p{L}'’]+){1,3}?\s+meer)\s+uit\s+(?:de\s+)?(?:prullen(?:bak|mand)|vuil(?:nis)?bak)(\s+worden)?\s*$/iu
 const NL_VERB_FINAL_TAIL = /\s+uit\s+(?:de\s+)?(?:prullen(?:bak|mand)|vuil(?:nis)?bak)(?:\s+worden)?\s*$/iu
-const NL_VERB_FINAL_PARTICIPLE = /^(?:verwijderd|gewist|weggehaald)$/iu
+const NL_VERB_FINAL_PARTICIPLE = /^(?:verwijderd|gewist|weggehaald|vernietigd)$/iu
 const NL_VERB_FINAL_KEEP = /(?<!\p{L})(?:nog|pas|eerst|later|straks|totdat|tot|voordat|voor|na|binnen|zodra|direct|meteen|onmiddellijk|voorlopig|vandaag|morgen|tenzij|als|indien|wanneer|zolang|mits|ingeval|zonder|anders|behalve|uitgezonderd|uitzondering|buiten|enkele|sommige|paar|bepaalde|verscheidene|meerdere|helft|half|halve|meeste|veel|vele|aantal|alle|allemaal|elk|elke|ieder|iedere|alleen|slechts|enkel|uitsluitend|wel|denk|denken|denkt|geloof|geloven|gelooft|verwacht|verwachten|waarschijnlijk|misschien|mogelijk|vermoedelijk|blijkbaar|kennelijk|schijnbaar|lijkt|lijken|wellicht|allicht|hopelijk|zogenaamd|verluidt|per\s+se|helemaal|definitief)(?!\p{L})/iu
 // true when the nl participle at `index` of `text` stands in a closed-shape sentence and every other sentence of `text` and `whole`
 // is clear.
@@ -3657,8 +3667,8 @@ function echoRemovalHeadFreed(title, whole = title) {
 // stripped first) is the word's whole sentence:  (From the / your TRASH ,)? SUBJECT NEGATED-GROUP WORD TAIL* [.!]?
 // - TRASH: the trash nouns of the en echo leg (trash, bin, recycle bin). The leg stands exactly once: fronted, in the subject or in
 //   the tail.
-// - SUBJECT: an optional the / these / those / your / its / their / our / my / this / that + a closed content noun (file, item,
-//   document, photo, picture, image, folder, video, movie, song, content, data, attachment, download, note, message, object, record),
+// - SUBJECT: an optional the / these / those / your / its / their / our / my / this / that + ONE noun by sense (any noun, fold
+//   r2c; not a determiner, quantifier, numeral, ordinal or limiting word - EN_CLOSED_NOT_NOUN),
 //   optionally 'in / from the / your TRASH', optionally 'and / or' + an optional the / these / those / your + a second such noun; or
 //   it / they / these / those. No adjective, numeral, quantifier, relative clause or possessive noun ('Locked items', 'Two files',
 //   'A few files', 'Files you don't need').
@@ -3687,13 +3697,28 @@ function enRemovalNegGroup(text, index) {
 }
 const EN_CLOSED_TRASH = String.raw`(?:trash|bin|recycle\s+bin)`
 const EN_CLOSED_LEG = String.raw`from\s+(?:the|your)\s+${EN_CLOSED_TRASH}`
-const EN_CLOSED_NOUN = String.raw`(?:files?|items?|documents?|photos?|pictures?|images?|folders?|videos?|movies?|songs?|contents?|data|attachments?|downloads?|notes?|messages?|objects?|records?)`
+// CU-927 fold (r2c): the plain subject's noun by sense - ONE word that is no determiner, quantifier, numeral, ordinal or limiting
+// word (EN_CLOSED_NOT_NOUN); a second premodifier word fails the shape by itself.
+const EN_CLOSED_NOT_NOUN = String.raw`(?:the|a|an|your|its|their|our|my|his|her|hers|mine|yours|ours|theirs|this|that|these|those|it|they|some|any|all|both|each|every|either|neither|none|no|not|never|nothing|everything|anything|something|someone|anyone|everyone|nobody|everybody|anybody|somebody|half|most|many|much|few|fewer|several|certain|various|other|others|another|rest|remainder|remainders|remaining|remnants?|leftovers?|majority|minority|parts?|portions?|pieces?|fragments?|subsets?|shares?|bulk|balance|residue|surplus|excess|fractions?|segments?|sections?|chunks?|slices?|copies|copy|duplicates?|originals?|exceptions?|favou?rites?|extras?|spares?|versions?|samples?|one|ones|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens?|hundreds?|thousands?|first|last|second|third|next|previous|former|latter|older|newer|recent|selected|chosen|same|such|only|just|even|also|too|still|more|less|lot|lots|plenty|enough|own|large|small|big|huge|tiny|old|new|active|inactive|passive|current|final|initial|local|remote|private|public|personal|important|temporary|permanent|empty|full|open|single|multiple|individual|entire|whole|similar|different|real|bad|good|main|primary|secondary|visible|invisible|unread|read|there|here|which|what|who|whatever|whichever)`
+// a nominalized participle, superlative or ordinal by its form ('The locked', 'The oldest', 'The hidden', 'The fourth', 'The pending')
+const EN_CLOSED_NOT_NOUN_FORM = String.raw`\p{L}*(?:ed|est|en|ing|th)`
+// r2d (1a), as cu-researcher wrote it: ONE noun, any noun - no inclusion list; the guard decides by sense which heads keep main's
+// answer: a part, remainder, share, order, copy or contrast of the content, a nominalized adjective, comparative, superlative,
+// participle or ordinal, an indefinite or possessive pronoun. Its aids: the closed set (EN_CLOSED_NOT_NOUN, EN_CLOSED_NOT_NOUN_MORE)
+// and the forms (EN_CLOSED_NOT_NOUN_FORM, EN_CLOSED_NOT_NOUN_SUFFIX).
+const EN_CLOSED_NOT_NOUN_MORE = String.raw`(?:dupes?|clones?|replicas?|variants?|mirrors?|alternates?|alternatives?|revisions?|iterations?|editions?|instances?|twins?|doubles?|counterparts?|derivatives?|previews?|thumbnails?|firsts|seconds|thirds|lasts|halves|quarters|remains|scraps?|dregs|odds|ends|bits|crumbs|tails|outliers?|strays?|orphans?|stragglers?|rejects?|discards?|overflow|backlog|lot|lots|bunch|batch|batches|handful|couple|pair|pairs|set|sets|group|groups|selection|selections|choice|choices|picks?|favs?|faves?|keepers?|survivors?|exempt|exemptions?|obsolete|redundant|corrupt|stale|blank|secret|sensitive|urgent|critical|essential|optional|rare|common|frequent|popular|preferred|past|future|earlier|later|prior|subsequent|above|below|top|bottom|upper|lower|inner|outer|bigger|smaller|larger|longer|shorter|heavier|lighter|faster|slower|greater|lesser|higher|better|worse|fresher|unnecessary|extraneous|superfluous|spare|junk|trash|waste|clutter|debris|garbage|rubbish|mine|yours|ours|theirs|hers|whose|residuals?|residues?|extracts?|excerpts?|specimens?|shards?|morsels?|tidbits?|snippets?|highlights?|finalists?|winners?|losers?|newcomers?|latecomers?|plurality|oddments?|sweepings|leavings|trimmings|clippings|cuttings|rejects?|seconds|irregulars?|misfits?|exceptions?|special|specials|selected|subset|minimum|maximum|least|fewest|whole|entirety|totality|remainder|balance|stragglers?)`
+// relation compounds by their form, not by a first part alone: a verb with a remainder particle ('leftovers', 'carryovers',
+// 'holdovers', 'spillover', 'castoffs', 'spinoffs', 'runoffs', 'cutoffs', 'throwaways') or a particle with a part, product or
+// excess noun ('offcuts', 'offshoots', 'outtakes', 'outliers', 'overruns', 'byproducts', 'overflows', 'afterthoughts', 'sidelines');
+// a content noun that only begins like one ('outputs', 'overviews', 'outlines', 'sidebars', 'runbooks') is a plain noun
+const EN_CLOSED_NOT_NOUN_SUFFIX = String.raw`(?:\p{L}*(?:ths|less|ful|ous|ible|able|ish)|(?:left|carry|hold|spill|cast|run|spin|write|throw|cut|knock)-?(?:over|off|away)s?|(?:off|out|by|after|under|over)-?(?:cuts?|shoots?|takes?|liers?|products?|runs?|thoughts?|flows?|spills?|effects?|maths?|casts?|growths?)|sidelines?)`
+const EN_CLOSED_NOUN = String.raw`(?!${EN_CLOSED_NOT_NOUN}(?!\p{L}))(?!${EN_CLOSED_NOT_NOUN_MORE}(?!\p{L}))(?!${EN_CLOSED_NOT_NOUN_FORM}(?!\p{L}))(?!${EN_CLOSED_NOT_NOUN_SUFFIX}(?!\p{L}))\p{L}+`
 const EN_CLOSED_SHAPE = new RegExp(String.raw`^(?:${EN_CLOSED_LEG}\s*,\s*)?`
   + String.raw`(?:(?:(?:the|these|those|your|its|their|our|my|this|that)\s+)?${EN_CLOSED_NOUN}(?:\s+(?:in|from)\s+(?:the|your)\s+${EN_CLOSED_TRASH})?(?:\s+(?:and|or)\s+(?:(?:the|these|those|your)\s+)?${EN_CLOSED_NOUN})?|it|they|these|those)`
   + String.raw`(?<neg>\s+(?:(?:will|would|shall|is|are|am|can|do|does)\s+(?:not|never|no\s+longer)|(?:won|wouldn|shan|isn|aren|can|don|doesn)['’]t|cannot)|['’](?:ll|s|re|m)\s+(?:not|never|no\s+longer))`
   + String.raw`(?:\s+(?:be|being|get|going\s+to|about\s+to|able\s+to|ever|at\s+all|in\s+any\s+way|by\s+any\s+means))*`
   + String.raw`\s+(?:removed|deleted|erased|purged|cleared|taken\s+out)`
-  + String.raw`(?:\s+(?:${EN_CLOSED_LEG}|ever|at\s+all|in\s+any\s+way|by\s+any\s+means|whatsoever))*\s*[.!]?$`, 'iu')
+  + String.raw`(?:\s*,?\s+(?:${EN_CLOSED_LEG}|ever|at\s+all|in\s+any\s+way|by\s+any\s+means|whatsoever))*\s*[.!]?$`, 'iu')
 const EN_CLOSED_LEG_ALL = new RegExp(String.raw`(?<!\p{L})(?:in|from)\s+(?:the|your)\s+${EN_CLOSED_TRASH}(?!\p{L})`, 'giu')
 const EN_CLOSED_PAREN = /\s*,\s*(?:in\s+fact|indeed|of\s+course)\s*,\s*/giu
 // The sentence of `text` that holds `index` (cut at a line break or after . ! ?, as the dialog rule cuts).
@@ -3741,11 +3766,22 @@ const NL_DIALOG_KEEP = /\p{Nd}|(?<!\p{L})(?:rest|overige|overig|andere|ander|ook
 // main's answer. The keep lists below still apply on top (they can only keep).
 const CLOSED_DIALOG_WORDS = new Set(('the a an your you we they them it its this that these those their our files file items item documents document ' +
   'photos photo pictures picture images image folders folder videos video data contents content trash bin are is be will can ll s re stay stays ' +
-  'remain remains safe in there restore restored open opened view see find use access recover recovered put back and click ok to close ' +
+  'remain remains safe in there restore restored open opened view see find use access recover recovered click ok to close ' +
   'de het een uw je u ze zij dit dat deze die hun bestanden bestand foto items documenten mappen map prullenbak prullenmand blijven blijft ' +
   'staan staat zijn kunt kan kunnen terugzetten herstellen openen bekijken veilig daar').split(' '))
+// r2d (5a): no 'and' / 'en' - a second clause or predicate in that sentence keeps main's answer, as a negated, modal or limited one does.
+// CU-927 fold (r2c, the policy owner's NOT OK): such a sentence also needs a harmless predicate of its own (CLOSED_DIALOG_PREDICATE)
+// and no clause ending on an auxiliary, a modal or 'to' / 'be to' ('The folders are to be.', 'De mappen kunnen.' - an elliptical
+// positive clause); a piece without a predicate passes only as a bare trash-noun title ('Trash', 'Prullenbak').
+const CLOSED_DIALOG_PREDICATE = new Set('stay stays remain remains safe restore restored open opened view see find use access recover recovered click close blijven blijft staan staat terugzetten herstellen openen bekijken veilig'.split(' '))
+const CLOSED_DIALOG_TITLE = new Set('the your trash bin recycle de uw prullenbak prullenmand vuilnisbak'.split(' '))
+const CLOSED_DIALOG_AUX_END = /(?<!\p{L})(?:is|are|be|been|being|am|was|were|will|would|shall|can|could|may|might|must|should|do|does|did|has|have|had|to|ll|s|re|kunnen|kan|kunt|zijn|is|zullen|zal|zult|worden|wordt|moeten|moet|mogen|mag|willen|wil)\s*(?=[,;:]|$|\s+(?:and|en)(?!\p{L}))/iu
 function closedDialogWords(piece) {
-  return !/\p{Nd}/u.test(piece) && piece.toLowerCase().split(/[^\p{L}]+/u).filter((word) => word !== '').every((word) => CLOSED_DIALOG_WORDS.has(word))
+  const words = piece.toLowerCase().split(/[^\p{L}]+/u).filter((word) => word !== '')
+  if (/\p{Nd}/u.test(piece) || !words.every((word) => CLOSED_DIALOG_WORDS.has(word) || CLOSED_DIALOG_TITLE.has(word))) return false
+  if (words.every((word) => CLOSED_DIALOG_TITLE.has(word))) return true
+  return words.every((word) => CLOSED_DIALOG_WORDS.has(word)) && words.some((word) => CLOSED_DIALOG_PREDICATE.has(word)) &&
+    !CLOSED_DIALOG_AUX_END.test(piece.replace(/[\s.!?。！？]+$/u, ''))
 }
 // The dialog rule: true when every sentence of `text` and `whole` other than `sentence` (the freed one) is clear (see above).
 function closedDialogClear(text, sentence, whole, nl = false) {
