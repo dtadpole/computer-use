@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-03T18:59:00Z
+modified: 2026-12-03T20:38:00Z
 level: L1
-version: 4.65.0
+version: 4.66.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -44,6 +44,7 @@ grounded_in:
   - source: the D-129 seat succession of 3 Dec 04:18Z, ruling D-137 (45) (#1825 second part), ORDER 0549Z and the #1798 merge of 08:59Z, member review rounds 173 to 175
   - source: the D-129 seat succession of 3 Dec 11:04Z, ORDER 0918Z (#1825 ONE re-OK round) and the #1825 merge of 11:34Z
   - source: the D-129 seat succession of 3 Dec 16:58Z, tables r2 / r1a / r2b of the P2 consent fix with TABLE OK and concur, ORDER 1848Z and member review rounds 179 / 180
+  - source: the D-129 seat succession of 3 Dec 19:45Z, ruling D-137 (53) (the ONE fold of the P2 consent fix, tables r2c / r2d), ANSWER 1944Z, ORDER 2017Z and ruling D-137 (54) (its second part)
 ---
 
 # [cu] Developer Two - handover
@@ -51,25 +52,23 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (3 Dec 18:59Z)
+## State (3 Dec 20:38Z)
 
-- **#1854** (CU-927, P2) pushed 18:57Z at 9b1934993: under an emptying button over the Trash, an en statement whose
-  removal word's own verb group is negated frees only in one closed sentence shape (plain subject, negated group,
-  the word, only the trash leg and the negation intensifiers), with every other sentence of the dialog in a closed
-  harmless vocabulary; the nl verb-final twin likewise (tables r2, r1a, r2b). Test1 and D-114 green, boundary 6/6,
-  probe 2131 rows with no head-only ask and no keep row freed. Its ONE round is running.
+- **#1854** (CU-927, P2): its first push drew two in-class findings; its ONE fold was pushed 20:27Z at 6d511cf1a. The plain subject is any one noun, with a guard by sense
+  (a limiting head - part, share, copy, order, relation compound, nominalized adjective - keeps main's answer); another sentence of the dialog frees only with harmless predicates and no clause
+  ending on an auxiliary, a modal or 'to'. Test1 and D-114 green, boundary 6/6, probe 2357 rows: no head-only ask,
+  no keep row freed, no class row short. The held-out read found the progressive of get unfinished: its
+  second part (table r2e) is being tabled.
 - **#1847** (CU-895) and **#1825** (CU-1003) merged; both in Verify, the live closes owed.
 - **#1793** (CU-1002) and **#1787** (CU-984): closed at their cuts; both in Todo with residuals.
-- **Records:** 4.64.0 is in its records lane; this version stacks on it.
+- **Records:** 4.64.0 and 4.65.0 are in their records lanes; this version stacks on them.
 - **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984 and CU-1002, as
   cu-coordinator places them.
 
 ## Lessons
 
-- Close a class from the free side: a closed sentence shape and a closed vocabulary for the rest of the dialog, not
-  growing keep lists.
+- An open class decides by sense; a guard's aids must not catch the free class by spelling alone.
 - Probe the free class by meaning before every push, every slot, each beside its twin on main.
-- Move a table row the table probe shows behaving otherwise, and say so.
 - Stamp every header from the clock at the moment of posting.
 - Dry-check every launcher gate and record it on the issue before its window.
-- At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
+- At a seat change, copy the predecessor's tools whole, confirm the copy by relay, re-read its last amend.
