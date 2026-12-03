@@ -2780,8 +2780,9 @@ const NEG_HEAD_EN_RELATIVE = 'that|which|who|whom|whose|where'
 const NEG_HEAD_EN_PREP = 'on|in|at|from|of|with|for|by|to|into|onto|upon|about|inside|within|under|over|across|near|behind|beyond|through|throughout|via|among|amid|amidst|between|around|against|toward|towards|beside|alongside|along|above|below|beneath|underneath|despite|per'
 // r1d L2: the compound prepositions that may lead a relative word too ('out of which', 'with the help of which')
 const NEG_HEAD_EN_PREP_MULTI = String.raw`out\s+of|because\s+of|by\s+(?:means|way|virtue)\s+of|in\s+(?:front|place|terms|spite|charge)\s+of|on\s+(?:top|behalf)\s+of|as\s+part\s+of|with\s+(?:the\s+)?help\s+of|next\s+to|close\s+to|thanks\s+to|due\s+to|up\s+to`
-// r1d L3: an adverb inside the en group, never a negator, a limit or a scope word ('will just delete'; not 'will only / always')
-const NEG_HEAD_EN_GROUP_ADVERB = String.raw`(?!(?:never|not|hardly|barely|scarcely|rarely|seldom|only|merely|solely|always|necessarily|completely|entirely|fully|totally|wholly|partly|partially|altogether)(?!\p{L}))(?:ever|also|then|now|soon|still|just|even|already|again|indeed|somehow|perhaps|maybe|\p{L}+ly)`
+// r1d L3: an adverb inside the en group, never a negator, a limit or a scope word ('will just delete'; not 'will only / always');
+// r3: and no hedge (perhaps / maybe left the list - negHeadHedged reads every hedge in the sentence first)
+const NEG_HEAD_EN_GROUP_ADVERB = String.raw`(?!(?:never|not|hardly|barely|scarcely|rarely|seldom|only|merely|solely|always|necessarily|completely|entirely|fully|totally|wholly|partly|partially|altogether)(?!\p{L}))(?:ever|also|then|now|soon|still|just|even|already|again|indeed|somehow|\p{L}+ly)`
 // r1d R3': what opens en bar / save's object (excDual); a capital and a bare plural (no is / was / has / does) are read case-sensitively
 const NEG_HEAD_EN_EXC_OBJECT = 'this|that|these|those|the|a|an|my|your|our|their|his|her|its|each|any|some|all|every|one|none|mine|yours|ours|theirs|hers|them|him|me|us|you|it|another|other|either|neither|both|two|three|four|five|six|seven|eight|nine|ten|for|(?:any|some|every|no)(?:one|body|thing)'
 const NEG_HEAD_ES_ARTICLE = 'el|la|los|las|lo|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|su|sus|mi|mis|tu|tus'
@@ -2876,6 +2877,122 @@ const NEG_HEAD_PT_ADVERBIAL_NOUN = /^(?:tempos?|momentos?|entretanto|enquanto|fi
 const NEG_HEAD_ES_INFINITIVE = /^\p{L}+(?:ar|er|ir|ír)(?:(?:se|lo|la|los|las|le|les|me|te|nos|os)(?:lo|la|los|las)?)?(?!\p{L})/iu
 const NEG_HEAD_IT_INFINITIVE = /^\p{L}+(?:are|ere|ire|rre|(?:a|e|i)?r(?:lo|la|li|le|ne|si|ci|vi|mi|ti|gli|glie\p{L}+))(?!\p{L})/iu
 const NEG_HEAD_PT_INFINITIVE = /^(?:\p{L}+(?:ar|er|ir)(?:-(?:se|lo|la|los|las|me|te|nos|lhe|lhes))?|\p{L}+[áêí]-(?:lo|la|los|las)|pôr|\p{L}+p[oô]r)(?!\p{L})/iu
+// CU-978 r3 (the rebuild, table r3): G1 by sense, in every slot and every arm - the examples are not the class. The cut's twin drops
+// the post-modifier and main frees short hedged sentences, so a hedge outside the units r1e reads ('No utility that you added last
+// week will reputedly delete ...') or inside a unit it took for plain ('Ningún asistente, por lo que he leído, ...', 'No cleanup
+// script, that vendor swears, ...', 'No assistant by the vendor's own admission ...') leaked through the twin: main asks, the cut
+// freed. negHeadHedged reads the whole dialog sentence before any twin is built, in each arm: a G1 unit anywhere - sentence-initial,
+// an aside or parenthetical clause, inside a relative on the subject or the object, a prepositional phrase (a fused preposition +
+// article too), the verb group (after a synthetic future, inside a periphrasis), the clause end - and no twin is taken (main's
+// answer). G1 moves the speaker's commitment ('it is said / it seems / it is likely / it is generally so that'): (R) reportative - a
+// verb of saying, swearing, admitting or claiming in a comment clause with any subject (right before its comma or the sentence end,
+// or first after a comma with its subject after it: ', the vendor insists,', ', jura el fabricante,', 'quel produttore lo giura,'),
+// the impersonal and passive frames ('it is said', 'is said / reported to', 'se dice', 'si dice', 'diz-se'), the source prepositions,
+// an attribution or hearsay noun in a prepositional phrase or under a possessive ('by the vendor's own admission', 'por confesión
+// de', 'per ammissione di', 'por confissão de', 'word has it', 'de oídas', 'per sentito dire', 'de ouvido'), and en any -edly
+// adverb; (E) evidential - a perception, reading or hearing clause ('from what I read', 'por lo que he leído', 'a quanto ho letto',
+// 'pelo que li'), an appearance, indication or trace noun in a (fused) prepositional phrase ('by every indication', 'a la vista de',
+// 'dagli indizi raccolti', 'pelas aparências'), the seeming and evidence adverbs; (P) epistemic or generic - likelihood, principle,
+// rule, the usual case and frequency (a typicality adjective in a phrase too: 'as a general rule', 'en condiciones normales', 'in
+// condizioni normali', 'em condições normais'), a first-person belief, guess or opinion in any form, hope and luck idioms and the
+// conditional of success ('if all goes well', 'si todo va bien', 'se tutto va bene', 'se tudo correr bem'), hearsay and estimate
+// idioms ('at a guess', 'a ojo', 'a occhio', 'a olho'). Morphology is a class, stem + suffix, so every inflected or derived form: en
+// an adverb on a likelihood, appearance, typicality, frequency, belief or luck base + -ly (NEG_HEAD_EN_G1_BASE), es / it / pt the
+// same bases + -mente (NEG_HEAD_ROMANCE_G1_BASE). The arm's own hedge (r1c / r1d G1, with EN_LEAD_SOURCE / EN_LEAD_HEDGE) and
+// evidential (r1e change (2)) classes are read over the whole sentence too, beside hedgeSense (the classes below). Safe side: a unit
+// that could be G1 is G1 - it only withholds a lift, never adds an ask. The background idiom (es / pt 'segundo plano', it 'secondo
+// piano') holds an ordinal, no source preposition. Also r3: the en group adverb admits no perhaps / maybe, and a C1 aside led by a
+// preposition + a neuter or free relative (freeRel: 'por lo que', 'da quel che', 'pelo que', 'from what') or an en comma aside
+// opening with 'that' (the demonstrative look-alike: ', that vendor swears,') keeps main's answer. Kept: C1 - C3, the fused
+// preposition + article narrowing, g1 - g8, G2 - G4, R1', R3 / R3', the given-up lifts (F44, F45, F52) and the LX residual asks.
+const NEG_HEAD_EN_G1_BASE = 'probab|possib|conceivab|presumab|arguab|plausib|predictab|invariab|apparent|seeming|evident|ostensib|visib|obvious|manifest|patent|clear|outward|superficial|general|usual|normal|typical|ordinar|customar|common|regular|routine|frequent|occasional|habitual|traditional|conventional|characteristic|ideal|theoretical|hypothetical|nominal|notional|putative|technical|official|potential|main|most|larg|broad|chief|predominant|hopeful|luck|fortunate|sure|certain|undoubted|doubtless|supposed|alleged|reported|reputed|purported'
+const NEG_HEAD_ROMANCE_G1_BASE = 'probab|provav|possib|possiv|posib|presum|previs|plausib|plausiv|verosimil|verosímil|verisimil|eventual|potencial|potenzial|aparent|apparent|evident|ostensib|ostensiv|visib|visiv|obvi|ovvi|manifest|patent|pales|clar|chiar|supuest|suppost|supost|presunt|asserit|alegad|pretes|general|normal|habitual|abitual|usual|solit|tipic|típic|ordinar|comu|comú|regular|regolar|frecuent|frequent|ocasional|occasional|tradicional|tradizional|consuet|ideal|teoric|teóric|ipotetic|hipotetic|hipotétic|nominal|tecnic|técnic|oficial|ufficial|segur|sicur|ciert|cert|indudab|indubitab|indubitav|indubbi|fortunat|afortunad|feliz|auspicab'
+const NEG_HEAD_ROMANCE_G1_MENTE = String.raw`(?<!\p{L})(?:in|im|ir)?(?:${NEG_HEAD_ROMANCE_G1_BASE})\p{L}{0,5}mente(?!\p{L})`
+// a word of a comment clause's subject: no subordinator, coordinator, relative word or negator (a condition is no comment clause)
+const NEG_HEAD_EN_G1_WORD = String.raw`(?!(?:if|unless|until|till|when|whenever|once|before|after|because|since|while|whilst|though|although|even|as|and|or|but|nor|yet|without|provided|lest|whether|than|what|whatever|which|who|whom|whose|where|how|why|not|never|no|\p{L}*n['’]t)(?!\p{L}))[^\s,;:.!?…()]+\s+`
+const NEG_HEAD_ES_G1_WORD = String.raw`(?!(?:si|cuando|hasta|aunque|mientras|porque|pues|y|e|o|u|pero|sino|ni|que|quien|cual|donde|como|sin|antes|después|no|nunca|jamás)(?!\p{L}))[^\s,;:.!?…()]+\s+`
+const NEG_HEAD_IT_G1_WORD = String.raw`(?!(?:se|quando|finché|benché|sebbene|anche|perché|poiché|mentre|e|ed|o|ma|né|che|cui|quale|dove|come|senza|prima|dopo|non|mai)(?!\p{L}))[^\s,;:.!?…()]+\s+`
+const NEG_HEAD_PT_G1_WORD = String.raw`(?!(?:se|quando|até|embora|enquanto|porque|pois|e|ou|mas|nem|que|quem|qual|onde|como|sem|antes|depois|não|nunca|jamais)(?!\p{L}))[^\s,;:.!?…()]+\s+`
+const NEG_HEAD_EN_G1 = new RegExp(String.raw`(?<!\p{L})(?:\p{L}{2,}edly|(?:un|in|im|ir)?(?:${NEG_HEAD_EN_G1_BASE})\p{L}{0,3}ly`
+  // P: frequency, the usual case, principle and generality (a typicality adjective in a phrase too)
+  + String.raw`|often|sometimes|seldom|at\s+times|from\s+time\s+to\s+time|(?:every\s+)?now\s+and\s+(?:then|again)|every\s+so\s+often|once\s+in\s+a\s+while|on\s+occasions?|as\s+often\s+as\s+not|(?:most|much|half)\s+of\s+the\s+time|half\s+the\s+time|(?:in|for)\s+(?:most|many|some)\s+(?:cases|instances)|all\s+things\s+(?:considered|being\s+equal)|all\s+told|in\s+(?:practice|essence)|prima\s+facie|at\s+face\s+value`
+  + String.raw`|(?:as|in|under|by|for|on|at)\s+(?:\S+\s+){0,2}?(?:general|usual|normal|ordinary|typical|regular|customary|habitual|routine)`
+  // P: likelihood frames, a first-person belief, guess or opinion, hope and luck and the conditional of success
+  + String.raw`|(?:bound|certain|sure|apt|liable)\s+to|it\s+(?:is|was|has\s+been|['’]s)\s+(?:\p{L}+ly\s+)?(?:said|claimed|reported|rumou?red|believed|thought|alleged|understood|known|hoped|expected|presumed|supposed|assumed|argued|felt|held|suggested|reckoned|estimated|possible|probable|conceivable|plausible|doubtful|arguable|(?:safe|fair)\s+to\s+(?:say|assume))`
+  + String.raw`|(?:i|we)(?:['’](?:d|ll|m|re|ve))?\s+(?:(?:do|did|would|should|could|can|might|must|will|am|are|was|were|have|had|been|really|still|honestly|truly|personally|strongly|somehow|just|also|half|rather|almost|fully|firmly|frankly|genuinely|seriously|actually|now|already|even|dare|kind\s+of|sort\s+of|tend\s+to|have\s+to|got\s+to)\s+){0,2}(?:think|believe|suspect|guess|reckon|suppose|assume|expect|imagine|bet|fear|feel|hope|gather|understand|hear|heard|trust|figure|doubt|wager|presume|sense|surmise|daresay|say|know|knew|recall|remember|read|guessing|thinking|sure|certain|convinced|afraid|mistaken|wrong|venture)`
+  + String.raw`|(?:i|we)(?:['’](?:m|re|ve\s+been)|\s+(?:am|are|was|were|have\s+been|had\s+been))\s+(?:\p{L}+ly\s+)?(?:told|informed|assured|given\s+to\s+understand|led\s+to\s+believe)`
+  + String.raw`|my\s+(?:best\s+)?(?:guess|bet|hunch|sense|feeling|understanding|impression|belief|reading|take|suspicion|expectation|instinct|gut)|if\s+you\s+ask\s+me|methinks|(?:to|in|for)\s+my\s+(?:mind|book|money|eyes|knowledge|thinking)|if\s+(?:i|we)(?:['’]m|['’]re|\s+am|\s+are)\s+not\s+(?:mistaken|wrong)|if\s+(?:i|we)\s+(?:recall|remember)`
+  + String.raw`|(?:all|everything|things|it\s+all)\s+(?:goes|go|went|going|works?|worked|working|turns?\s+out|runs?)\s+(?:well|right|smoothly|fine|okay|to\s+plan|according\s+to\s+plan|as\s+planned|as\s+expected)|nothing\s+(?:goes|went)\s+wrong|luck\s+(?:permitting|holding|holds)|(?:i|we|you|they)(?:['’]re|\s+are|\s+get|\s+got)\s+lucky|(?:here['’]s|let['’]s)\s+hop(?:e|ing)`
+  // R: the passive, seeming and impersonal frames, generic sources and hearsay
+  + String.raw`|(?:is|are|was|were|be|been|being|['’]s|['’]re)\s+(?:\p{L}+ly\s+)?(?:said|reported|rumou?red|thought|believed|alleged|claimed|understood|expected|supposed|presumed|reputed|purported|considered|assumed|deemed|estimated|suspected|felt|held|seen|known|feared|argued|tipped)\s+to|(?:seems?|seemed|seeming|appears?|appeared|tends?|tended)\s+to|(?:looks?|looked|sounds?|sounded|seems?|seemed)\s+(?:like|as\s+(?:if|though))`
+  + String.raw`|(?:they|people|folks|some|many|most|others|critics|experts|insiders|sources|reports|users|reviewers|rumou?rs)\s+(?:say|said|claim|claimed|report|reported|suggest|suggested|tell|told|insist|insisted|swear|swore|maintain|maintained|contend|allege|alleged|reckon|figure|have\s+it)`
+  + String.raw`|(?:word|rumou?r|legend|the\s+story)\s+(?:has\s+it|goes)|rumou?r\s+mill|grapevine|hearsay|say-?so|scuttlebutt|(?:on|from)\s+good\s+authority|citing|quoting`
+  + String.raw`|as\s+(?:${NEG_HEAD_EN_G1_WORD}){0,4}?(?:says|said|claims|claimed|reports|reported|puts\s+it|has\s+it|insists|insisted|swears|swore|admits|admitted|notes|noted|maintains|suggests|suggested|explains|explained|attests|confirms|confirmed|states|stated|writes|wrote|warns|warned|advertised|promised|alleged|rumou?red|told|tells|hear|heard|read|understand|gather|recall|remember)`
+  // R / E: an attribution, hearsay, appearance or indication noun in a prepositional phrase or under a possessive
+  + String.raw`|(?:by|per|from|according\s+to|going\s+by|on\s+the\s+(?:strength|basis)\s+of)\s+(?:\S+\s+){0,3}?(?:accounts?|admissions?|claims?|reports?|words?|say-?so|testimon(?:y|ies)|rumou?rs?|hearsay|telling|confessions?|assurances?|statements?|estimates?|estimations?|reckonings?|indications?|appearances?|looks?|sounds?|signs?|evidence|guess(?:es)?|lights)`
+  + String.raw`|on\s+(?:(?:the|its|their|his|her|my|our|your|good|reliable)\s+)?(?:\p{L}+['’]s?\s+)?(?:own\s+)?(?:word|say-?so|authority|testimony|admission|assurances?)`
+  + String.raw`|(?:\p{L}+['’]s?|my|your|his|her|its|our|their)\s+own\s+(?:admissions?|accounts?|words?|telling|say-?so|testimon(?:y|ies)|confessions?|claims?|reports?|statements?|assurances?)`
+  + String.raw`|in\s+(?:the\s+)?(?:\p{L}+['’]s?|my|your|his|her|its|our|their)\s+(?:own\s+)?(?:words|telling|estimation|reckoning|view|opinion|judge?ment|book|eyes|experience)|at\s+(?:a|an|first)\s+(?:\p{L}+\s+)?(?:guess|glance|sight|blush|estimate)`
+  // E: perception and indication frames
+  + String.raw`|(?:to\s+judge|judging)\s+(?:by|from)|anything\s+to\s+go\s+by|(?:as|the\s+way)\s+(?:i|we)\s+see\s+it|(?:all\s+(?:the\s+)?|the\s+|every\s+)(?:signs?|indications?|evidence|indicators?)\s+(?:are|is|point|points|suggest|suggests|show|shows|indicate|indicates)|there\s+(?:is|are)\s+(?:every|some|good|strong)\s+(?:indication|sign|reason\s+to\s+(?:believe|think|suspect)))(?!\p{L})`
+  // R: a comment clause - opened by a comma (or the sentence start, closed by a comma), its subject and no subordinator, relative
+  // word or negator (NEG_HEAD_*_G1_WORD), then a verb of saying, swearing or admitting right before its comma or the sentence end
+  // (', that vendor swears,'; ', even if you confirm.' is none) - or a verb first after a comma with its subject after it (', says
+  // the vendor,'), and a noun-shaped one after a comma and its subject (', Apple notes,')
+  + String.raw`|[,;:(]\s*(?:${NEG_HEAD_EN_G1_WORD}){0,5}?(?:${NEG_HEAD_EN_SAY.source})(?:\s+so)?\s*(?=[,;:.!?…)]|$)|^(?:${NEG_HEAD_EN_G1_WORD}){0,5}?(?:${NEG_HEAD_EN_SAY.source})\s*(?=[,;:)])|,\s*(?:says|said|claims|claimed|swears|swore|insists|insisted|admits|admitted|reports|reported|notes|noted|writes|wrote|explains|explained|warns|warned|adds|added|argues|argued|maintains|maintained|asserts|asserted|contends|contended|confirms|confirmed|promises|promised|assures|assured|concedes|conceded)\s+(?:${NEG_HEAD_EN_DET}|one|some|many|most)(?!\p{L})`
+  + String.raw`|,\s*(?:(?:${NEG_HEAD_EN_DET}|one|some|many|most)\s+)?\p{L}+\s+(?:notes|states|mentions|remarks|comments|replies|answers|signals|forecasts|vows|pledges|bets|recalls|hints|cautions|adds|writes|reads|maintains|figures|reckons|estimates|guesses|fears|suspects|hears|gathers)\s*(?=[,;:.!?…)]|$)`, 'iu')
+const NEG_HEAD_ES_G1 = new RegExp(String.raw`${NEG_HEAD_ROMANCE_G1_MENTE}|(?<!\p{L})(?:`
+  // E: a perception, reading or hearing clause after a preposition + lo que; R / E: hearsay, attribution and indication nouns
+  + String.raw`(?:por|según|de|hasta)\s+lo\s+que\s+(?:yo\s+|nosotros\s+)?(?:me\s+|nos\s+|se\s+)?(?:(?:he|hemos|ha|han|había|habíamos|habían|haya)\s+)?(?:leído|oído|visto|escuchado|sabido|entendido|comprobado|notado|observado|percibido|deducido|leo|oigo|veo|vemos|sé|sabemos|entiendo|percibo|noto|observo|deduzco|recuerdo|parece|dicen|cuentan|comentan|dice|cuenta|ve|sabe|lee|oye|comenta|rumorea|nota|intuye|intuyo)`
+  + String.raw`|de\s+oídas|al?\s+decir\s+d(?:e|el)|a\s+la\s+vista\s+d(?:e|el)|a\s+ojo(?:\s+de\s+buen\s+cubero)?|a\s+bulto`
+  + String.raw`|(?:por|de|del|según|en|bajo|a|al|sobre|tras)\s+(?:\S+\s+){0,2}?(?:confesi[oó]n|confesiones|admisi[oó]n|admisiones|testimonios?|rumor(?:es)?|habladurías|relatos?|indicios|apariencias?|señales|estimaciones|cálculos)`
+  + String.raw`|(?:por|según|bajo|sobre)\s+(?:(?:la|su|sus)\s+)?(?:\p{L}+\s+)?palabras?\s+d(?:e|el)`
+  + String.raw`|se\s+(?:dice|dijo|decía|cuenta|contaba|comenta|rumorea|rumora|afirma|asegura|sabe|cree|supone|espera|piensa|considera|estima|calcula|teme|sospecha|oye|lee|nota|informa|anuncia)`
+  // P: frequency, the usual case, principle and generality (a typicality adjective in a phrase too)
+  + String.raw`|a\s+menudo|a\s+veces|de\s+vez\s+en\s+cuando|con\s+(?:cierta\s+|mucha\s+)?frecuencia|en\s+ocasiones|por\s+lo\s+(?:común|regular|normal|habitual|corriente)|de\s+ordinario|de\s+costumbre|como\s+(?:es\s+)?(?:habitual|normal|costumbre|norma|regla|siempre)|casi\s+siempre|(?:en\s+)?(?:la|las)\s+(?:mayor\s+parte|mayoría|más)\s+de\s+l(?:as|os)\s+(?:veces|casos)|en\s+líneas\s+generales|a\s+grandes\s+rasgos|en\s+términos\s+generales|en\s+(?:su\s+)?conjunto|en\s+(?:lo\s+)?esencial|en\s+esencia|en\s+la\s+práctica|por\s+norma`
+  + String.raw`|(?:en|por|de|como|bajo|a)\s+(?:\S+\s+){0,2}?(?:normal(?:es)?|habitual(?:es)?|usual(?:es)?|ordinari[oa]s?|típic[oa]s?|regular(?:es)?|corrientes?|acostumbrad[oa]s?)`
+  // P: likelihood frames, a first-person belief, guess or opinion, hope and luck and the conditional of success
+  + String.raw`|puede\s+(?:ser\s+)?que|es\s+(?:muy\s+|bastante\s+)?(?:posible|probable|factible|previsible|seguro|fácil|de\s+suponer|de\s+esperar|de\s+prever)\s+que|lo\s+más\s+(?:probable|seguro|posible)|sin\s+(?:ninguna\s+)?duda|de\s+seguro`
+  + String.raw`|si\s+no\s+(?:me\s+equivoco|estoy\s+(?:equivocad[oa]|en\s+un\s+error)|recuerdo\s+mal)|intuyo|calculo|apuesto|deduzco|presumo|estimo|opino|juraría|tengo\s+entendido|estoy\s+(?:segur[oa]|convencid[oa])|(?:me|nos)\s+(?:consta|han\s+dicho|dijeron|dicen|contaron|cuentan|aseguran|aseguraron|figuro|huelo)`
+  + String.raw`|si\s+(?:todo|las\s+cosas)\s+(?:va|van|sale|salen|marcha|marchan|funciona|funcionan|anda|andan|resulta|resultan)\s+(?:bien|como\s+(?:es\s+debido|se\s+espera|está\s+previsto)|según\s+lo\s+previsto)|si\s+dios\s+quiere|dios\s+mediante|por\s+(?:suerte|fortuna)|con\s+(?:algo\s+de\s+|un\s+poco\s+de\s+|mucha\s+|buena\s+)?suerte)(?!\p{L})`
+  // R: a verb of saying, swearing or admitting first after a comma, or ending a comment clause a comma or the sentence start opens
+  // (', jura el fabricante,', ', ese fabricante lo jura,')
+  + String.raw`|,\s*(?:${NEG_HEAD_ES_SAY.source})|[,;:(]\s*(?:${NEG_HEAD_ES_G1_WORD}){0,5}?(?:${NEG_HEAD_ES_SAY.source})\s*(?=[,;:.!?…)]|$)|^(?:${NEG_HEAD_ES_G1_WORD}){0,5}?(?:${NEG_HEAD_ES_SAY.source})\s*(?=[,;:)])`, 'iu')
+const NEG_HEAD_IT_G1 = new RegExp(String.raw`${NEG_HEAD_ROMANCE_G1_MENTE}|(?<!\p{L})(?:`
+  + String.raw`(?:a|per|da)\s+quanto\s+(?:io\s+|noi\s+)?(?:mi\s+|ci\s+|ne\s+|si\s+)?(?:(?:ho|abbiamo|ha|hanno|avevo|avevamo)\s+)?(?:letto|sentito|visto|capito|saputo|udito|notato|osservato|vedo|vediamo|leggo|sento|capisco|so|sappiamo|risulta|pare|sembra|dicono|dice|legge|sente|vede|sa|racconta|raccontano|riferisce|riferiscono|scrive|scrivono)`
+  + String.raw`|(?:da|per)\s+quel(?:lo)?\s+(?:poco\s+)?che\s+(?:io\s+|noi\s+)?(?:mi\s+|ci\s+|ne\s+|si\s+)?(?:(?:ho|abbiamo|ha|hanno)\s+)?(?:letto|sentito|visto|capito|saputo|vedo|leggo|sento|so|sappiamo|capisco|risulta|dicono|pare|sembra|legge|sente|vede|dice|sa)`
+  + String.raw`|per\s+sentito\s+dire|voci\s+di\s+corridoio|a\s+occhio(?:\s+e\s+croce)?|a\s+naso`
+  + String.raw`|(?:per|su|sulla|sulle|secondo|da|dalla|dalle|in|a|stando\s+a(?:lla|lle)?)\s+(?:\S+\s+){0,2}?(?:ammission[ei]|confession[ei]|testimonianz[ae]|indiscrezion[ei]|dicerie|racconti?)`
+  + String.raw`|(?:dagli?|dai|dalle|da|secondo|stando\s+a(?:gli|i|lle)|a\s+giudicare\s+da(?:gli|i|lle)?|in\s+base\s+a(?:gli|i|lle)?)\s+(?:\S+\s+){0,2}?(?:indizi|segnali|apparenze|tracce|evidenze|sintomi)`
+  + String.raw`|si\s+(?:direbbe|dice|diceva|dicono|racconta|vocifera|mormora|sussurra|legge|sente|crede|pensa|ritiene|suppone|presume|sa|sapeva|spera|teme|nota|riporta|afferma)|direbbe|parrebbe|sembrerebbe`
+  // P: frequency, the usual case, principle and generality (a typicality adjective in a phrase too)
+  + String.raw`|spesso|a\s+volte|talvolta|talora|di\s+tanto\s+in\s+tanto|ogni\s+tanto|di\s+frequente|di\s+(?:regola|consueto|solito|norma|massima)|come\s+(?:di\s+)?(?:regola|consueto|solito|norma|sempre)|come\s+al\s+solito|d['’]abitudine|per\s+lo\s+più|perlopiù|il\s+più\s+delle\s+volte|(?:nella\s+|la\s+)?maggior\s+parte\s+de(?:i|gli|lle)\s+(?:casi|volte)|nel\s+complesso|nell['’]insieme|in\s+(?:buona\s+)?sostanza|in\s+fin\s+dei\s+conti|in\s+pratica|in\s+linea\s+generale|a\s+grandi\s+linee|in\s+termini\s+generali`
+  + String.raw`|(?:in|di|per|come|a|da|su)\s+(?:\S+\s+){0,2}?(?:normal[ei]|abitual[ei]|usual[ei]|ordinari[oaie]|tipic[oa]|tipici|tipiche|regolar[ei]|consuet[oaie])`
+  // P: likelihood frames, a first-person belief, guess or opinion, hope and luck and the conditional of success
+  + String.raw`|può\s+darsi|non\s+è\s+escluso|è\s+(?:molto\s+|assai\s+|abbastanza\s+)?(?:probabile|possibile|verosimile|plausibile|prevedibile|facile|presumibile)\s+che|di\s+(?:sicuro|certo)|per\s+certo|senz['’]altro|senza\s+(?:alcun\s+)?dubbio|con\s+(?:ogni\s+)?(?:certezza|sicurezza)`
+  + String.raw`|se\s+non\s+(?:sbaglio|erro|vado\s+errat[oa]|mi\s+sbaglio|ricordo\s+male)|se\s+(?:ben\s+)?ricordo|ritengo|reputo|scommetto|temo|presumo|deduco|intuisco|giurerei|mi\s+sa|ho\s+(?:idea|l['’]impressione|la\s+sensazione)|sono\s+(?:sicur[oa]|convint[oa]|cert[oa])|(?:mi|ci)\s+(?:dicono|hanno\s+detto|figuro|risulta)`
+  + String.raw`|se\s+(?:tutto|le\s+cose)\s+(?:va|vanno|andrà|andranno|fila|filano|procede|procedono|funziona|funzionano)\s+(?:bene|liscio|come\s+previsto|secondo\s+i\s+piani)|se\s+dio\s+vuole|dio\s+(?:volendo|permettendo)|a\s+dio\s+piacendo|per\s+fortuna|con\s+(?:un\s+po['’]\s+di\s+|buona\s+)?fortuna)(?!\p{L})`
+  // R: a source frame closed by its preposition + article ('a parere dei tecnici', 'al dire di', 'sulla parola del produttore')
+  + String.raw`|(?<!\p{L})(?:a\s+(?:\p{L}+\s+)?(?:parere|avviso|giudizio|dire|detta)\s+d|al\s+dire\s+d|(?:sulla|su|per|stando\s+alla|in)\s+(?:\p{L}+\s+)?parol[ae]\s+d(?!['’]ordine))`
+  // R: a verb of saying, swearing or admitting first after a comma, or ending a comment clause a comma or the sentence start opens
+  // (', giura il produttore,', ', quel produttore lo giura,')
+  + String.raw`|,\s*(?:${NEG_HEAD_IT_SAY.source})|[,;:(]\s*(?:${NEG_HEAD_IT_G1_WORD}){0,5}?(?:${NEG_HEAD_IT_SAY.source})\s*(?=[,;:.!?…)]|$)|^(?:${NEG_HEAD_IT_G1_WORD}){0,5}?(?:${NEG_HEAD_IT_SAY.source})\s*(?=[,;:)])`, 'iu')
+const NEG_HEAD_PT_G1 = new RegExp(String.raw`${NEG_HEAD_ROMANCE_G1_MENTE}|(?<!\p{L})(?:`
+  + String.raw`(?:pelo|ao|do|segundo\s+o|até\s+onde|pelo\s+pouco)\s+que\s+(?:eu\s+|nós\s+)?(?:me\s+|nos\s+|se\s+)?(?:(?:tenho|temos|tem|têm|tinha|tínhamos)\s+)?(?:li|lido|ouvi|ouvido|vi|visto|leio|ouço|vejo|vê|vemos|percebo|percebe|percebi|percebemos|nota|noto|notei|consta|parece|dizem|diz|sei|sabe|sabemos|entendo|entende|soube|lembro|deduzo|indica|indicam|conta|contam|comenta|comentam|fala|falam|apura|apurou|constato|constata|observo|observa)`
+  + String.raw`|de\s+ouvido|ouvir\s+dizer|n?o\s+dizer\s+d(?:e|o|a|os|as)|pelo\s+jeito|a\s+olho(?!\s+nu)|ao\s+que\s+tudo\s+indica`
+  + String.raw`|(?:por|pela|pelo|pelas|pelos|segundo|de|da|do|em|na|no|sob|conforme|a\s+julgar\s+p(?:or|el[oa]s?))\s+(?:\S+\s+){0,2}?(?:confissão|confissões|admissão|admissões|testemunhos?|boatos?|rumores?|relatos?|indícios|aparências?|sinais|estimativas|cálculos)`
+  + String.raw`|(?:por|pela|sob|segundo\s+a)\s+(?:\S+\s+)?palavras?\s+d(?:e|o|a|os|as)`
+  + String.raw`|(?:diz|comenta|fala|conta|afirma|sabe|acredita|espera|teme|supõe|presume|garante|rumoreja|murmura|ouve|lê|julga|calcula|estima|crê|pensa)-se|se\s+(?:diz|dizia|comenta|comentava|fala|falava|conta|contava|afirma|sabe|acredita|espera|teme|supõe|presume|garante|rumoreja|murmura|ouve|julga|calcula|estima|crê|pensa)`
+  // P: frequency, the usual case, principle and generality (a typicality adjective in a phrase too)
+  + String.raw`|muitas\s+vezes|às\s+vezes|por\s+vezes|de\s+vez\s+em\s+quando|volta\s+e\s+meia|com\s+(?:alguma\s+|muita\s+)?frequência|de\s+costume|como\s+(?:é\s+)?(?:hábito|costume|habitual|normal|regra|sempre)|quase\s+sempre|no\s+mais\s+das\s+vezes|(?:na|a|em)\s+(?:maior\s+parte|maioria)\s+d(?:as|os)\s+(?:vezes|casos)|regra\s+geral|em\s+regra|de\s+(?:modo|maneira|forma)\s+geral|em\s+linhas\s+gerais|em\s+termos\s+gerais|no\s+(?:geral|fundo|essencial|conjunto)|em\s+(?:essência|suma)|na\s+prática`
+  + String.raw`|(?:em|de|por|como|sob|a|na|no|nas|nos)\s+(?:\S+\s+){0,2}?(?:normais|normal|habitua(?:l|is)|usua(?:l|is)|ordinári[oa]s?|típic[oa]s?|regula(?:r|res)|costumeir[oa]s?|corriqueir[oa]s?)`
+  // P: likelihood frames, a first-person belief, guess or opinion, hope and luck and the conditional of success
+  + String.raw`|pode\s+(?:ser\s+)?que|é\s+(?:muito\s+|bem\s+|bastante\s+)?(?:provável|possível|plausível|previsível|fácil|de\s+supor|de\s+esperar|de\s+prever)\s+que|com\s+(?:toda\s+(?:a\s+)?)?certeza|sem\s+(?:sombra\s+de\s+)?dúvida|decerto|de\s+certo|por\s+certo|de\s+certeza`
+  + String.raw`|se\s+não\s+(?:estou|estiver)\s+(?:enganad[oa]|errad[oa])|se\s+não\s+me\s+(?:engano|falha\s+a\s+memória)|desconfio|julgo|aposto|calculo|presumo|deduzo|estimo|juraria|palpita-me|tenho\s+(?:para\s+mim|a\s+impressão|a\s+sensação|ideia)|estou\s+(?:cert[oa]|convencid[oa]|segur[oa])|disseram-me|(?:me|nos)\s+(?:disseram|consta|contaram|garantiram)`
+  + String.raw`|se\s+(?:tudo|as\s+coisas)\s+(?:correr|correrem|der|derem|sair|saírem|for|forem|andar|andarem|funcionar|funcionarem)\s+(?:bem|certo|como\s+previsto|conforme\s+o\s+previsto|segundo\s+o\s+planeado|segundo\s+o\s+planejado)|se\s+deus\s+quiser|(?:por|com)\s+(?:muita\s+|um\s+pouco\s+de\s+|alguma\s+)?sorte)(?!\p{L})`
+  // R: a verb of saying, swearing or admitting first after a comma, or ending a comment clause a comma or the sentence start opens
+  // (', jura a equipe da marca,', ', esse fabricante jura,')
+  + String.raw`|,\s*(?:${NEG_HEAD_PT_SAY.source})|[,;:(]\s*(?:${NEG_HEAD_PT_G1_WORD}){0,5}?(?:${NEG_HEAD_PT_SAY.source})\s*(?=[,;:.!?…)]|$)|^(?:${NEG_HEAD_PT_G1_WORD}){0,5}?(?:${NEG_HEAD_PT_SAY.source})\s*(?=[,;:)])`, 'iu')
 // One arm per language: det / pronoun the heads; group the removal's verb group; opener the first words of a post-modifier (the
 // comma parenthetical opens with any word, r1d L1); relLead a relative word opening it (after a preposition and an article at most);
 // npOnly a relative clause holding only a noun phrase; dangling a last word that leaves the modifier open (and no noun of es / it /
@@ -2889,7 +3006,9 @@ const NEG_HEAD_PT_INFINITIVE = /^(?:\p{L}+(?:ar|er|ir)(?:-(?:se|lo|la|los|las|me
 // opening a focus particle's noun phrase (no word that also opens a clause or phrase there: it lo - 'lo so' -, pt a - 'a meu ver');
 // prepLead a preposition opening a word; prepArticle the prepositions that hold their article (del, nel, do ...: main's answer);
 // prepObject what opens a preposition's noun phrase object (a determiner, 'one' / 'ones', a numeral); infinitive an
-// infinitive-shaped word; adverbialNoun the adverbial nouns by sense; report / evidential the change's verb and frame classes.
+// infinitive-shaped word; adverbialNoun the adverbial nouns by sense; report / evidential the change's verb and frame classes. r3
+// (negHeadHedged, negHeadStructureOk): hedgeSense the whole-sentence G1 classes; freeRel a preposition + a neuter or free relative
+// (and en 'that') opening a C1 aside.
 const negHeadGlobal = (re) => new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`)
 const negHeadArm = ({ article, relative, relArticle, exc, say, ...arm }) => ({
   ...arm,
@@ -2973,6 +3092,9 @@ const NEG_HEAD_TWIN_ARMS = [
     adverbialNoun: NEG_HEAD_EN_ADVERBIAL_NOUN,
     report: NEG_HEAD_EN_REPORT,
     evidential: NEG_HEAD_EN_EVIDENTIAL,
+    // r3
+    hedgeSense: NEG_HEAD_EN_G1,
+    freeRel: new RegExp(String.raw`^(?:that|(?:(?:${NEG_HEAD_EN_PREP_MULTI}|${NEG_HEAD_EN_PREP})\s+)?what(?:ever)?)(?!\p{L})`, 'iu'),
   }),
   negHeadArm({ // es
     det: /^(?:ningún|ninguna|ninguno)\s+/iu,
@@ -3035,6 +3157,9 @@ const NEG_HEAD_TWIN_ARMS = [
     prepObject: new RegExp(String.raw`^(?:(?:${NEG_HEAD_ES_DET}|${NEG_HEAD_ES_NUMERAL})(?!\p{L})|\p{N})`, 'iu'),
     report: NEG_HEAD_ES_REPORT,
     evidential: NEG_HEAD_ES_EVIDENTIAL,
+    // r3: 'por lo que he leído', ', lo cual ...' (no antecedent)
+    hedgeSense: NEG_HEAD_ES_G1,
+    freeRel: new RegExp(String.raw`^(?:${NEG_HEAD_ES_PREP_REL}\s+)?lo\s+(?:que|cual)(?!\p{L})`, 'iu'),
   }),
   negHeadArm({ // it
     det: /^(?:nessun|nessuna|nessuno)\s+/iu,
@@ -3096,6 +3221,9 @@ const NEG_HEAD_TWIN_ARMS = [
     prepObject: new RegExp(String.raw`^(?:(?:lo|${NEG_HEAD_IT_DET}|${NEG_HEAD_IT_NUMERAL})(?!\p{L})|\p{N}|(?:l|un|quell|quest)['’]\p{L})`, 'iu'),
     report: NEG_HEAD_IT_REPORT,
     evidential: NEG_HEAD_IT_EVIDENTIAL,
+    // r3: 'da quel che vedo', 'ciò che', 'per quanto'
+    hedgeSense: NEG_HEAD_IT_G1,
+    freeRel: new RegExp(String.raw`^(?:${NEG_HEAD_IT_PREP_REL}\s+)?(?:quel(?:lo)?\s+che|ciò\s+che|quanto)(?!\p{L})`, 'iu'),
   }),
   negHeadArm({ // pt
     det: /^(?:nenhum|nenhuma)\s+/iu,
@@ -3152,6 +3280,9 @@ const NEG_HEAD_TWIN_ARMS = [
     prepObject: new RegExp(String.raw`^(?:(?:o|a|${NEG_HEAD_PT_DET}|${NEG_HEAD_PT_NUMERAL})(?!\p{L})|\p{N})`, 'iu'),
     report: NEG_HEAD_PT_REPORT,
     evidential: NEG_HEAD_PT_EVIDENTIAL,
+    // r3: 'o que', 'aquilo que', the fused 'pelo que' / 'ao que' / 'do que' / 'no que', 'quanto'
+    hedgeSense: NEG_HEAD_PT_G1,
+    freeRel: new RegExp(String.raw`^(?:(?:${NEG_HEAD_PT_PREP_REL}\s+)?(?:o|aquilo)\s+que|(?:pelo|ao|do|no|naquilo|daquilo)\s+que|(?:${NEG_HEAD_PT_PREP_REL}\s+)?quanto)(?!\p{L})`, 'iu'),
   }),
 ]
 const NEG_HEAD_WORD = /^\p{L}[\p{L}\p{N}'’-]*$/u
@@ -3235,6 +3366,9 @@ function negHeadStructureOk(modifier, arm) {
     if (parts[0].trim() !== '') return false
     const aside = parts[1].trim()
     if (arm.evidential.test(aside)) return false
+    // r3: a preposition + a neuter or free relative ('por lo que he leído', 'da quel che vedo', 'pelo que li', 'from what I read')
+    // or an en comma aside opening with 'that' (the demonstrative look-alike: ', that vendor swears,') is no relative aside
+    if (arm.freeRel.test(aside)) return false
     if (arm.relLead.test(aside)) return true
     const focus = arm.focus.exec(aside)
     if (focus === null) return false
@@ -3249,6 +3383,15 @@ function negHeadStructureOk(modifier, arm) {
   const rest = modifier.trim()
   if (!arm.prepLead.test(rest) || arm.relLead.test(rest)) return true
   return !arm.evidential.test(rest) && negHeadPrepsOk(rest, arm)
+}
+// CU-978 r3 (the rebuild): the whole-sentence G1 check, read in each arm before any twin is built (negHeadTwinOf) - the arm's hedge,
+// evidential and hedgeSense classes anywhere in the dialog sentence (aside, parenthetical clause, a relative on the subject or the
+// object, a prepositional phrase, the verb group, sentence-initial, the clause end) keep main's answer. Only withholds a lift.
+// The background idiom (es / pt 'segundo plano', it 'secondo piano') is an ordinal, not the source preposition, and is set aside.
+const NEG_HEAD_BACKGROUND = /(?<!\p{L})(?:segundo\s+plano|secondo\s+piano)(?!\p{L})/giu
+function negHeadHedged(text, arm) {
+  const plain = text.replace(NEG_HEAD_BACKGROUND, ' ')
+  return [arm.hedge, arm.evidential, arm.hedgeSense].some((re) => re.test(plain))
 }
 // g2 (r1d R3'): an exceptive of the arm anywhere in `text`, unless it is a word with another use (excDual) standing in that use - en
 // bar / save with no exceptive's object right after it ('No helper from the status bar', 'in the save panel'), es menos after a
@@ -3286,6 +3429,8 @@ function negHeadSaysClause(subject, arm) {
 }
 // One reading of the head (`head`, a match at the start of `text`; `pronoun`: no noun follows it), or null.
 function negHeadTwinOf(text, arm, head, pronoun) {
+  // r3: a G1 unit anywhere in the sentence - no twin, main's answer
+  if (negHeadHedged(text, arm)) return null
   const from = head[0].length
   const group = arm.group.exec(text.slice(from))
   if (group === null) return null
