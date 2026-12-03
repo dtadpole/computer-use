@@ -166,17 +166,19 @@ test('CU-987 - CU-990 controls C1, C5, C6, C7 keep their main answer', () => {
   both('To confirm, type the folder name exactly as it is shown above, in the box below.', ['The folder will be deleted.'], ASK, 'C7E')
 })
 
-// CU-1003 (tables r1 - r1c, r1b the policy owner's concur rows; cu-researcher's TABLE OK 00:24Z 3 Dec, one class by sense): in CU-987's
-// frame a distributive or sequential manner phrase on the removed contents is set aside in any position of the clause - inside or
-// after the object, between the modal and the verb, set off by commas, dashes or brackets, fronted - and the sentence reads as its
-// twin without it. Every keep-ask class keeps main's answer: a removal placed at this step anywhere in the sentence (even where the
-// twin is free), a totality on the contents, the app or any automated agent, a first-person agent, an act or control subject, the
-// zone's object as the object, an agentless passive, a gerund subject, a pending or obligation verb, no pointer offering the act later
-// ('later from Settings'; a place in the same flow is this step), another object
-// linked, a quantifier or possessive left in the object, a quantifier or other determiner in the from leg, and a twin that asks on
-// main ('might', an object of four words). Ids: f / a / c table r1, g / b / h r1a, g41 - g50 / d r1b (the concur rows), e r1c, m members by sense added
-// before the test1 (joined phrases, more '<x>s' groups, order, over several sessions), n the policy owner's
-// 01:48Z condition ('each / every' inside the phrase lifts only beside a separate plain object).
+// CU-1003 (tables r1 - r1d; cu-researcher's TABLE OKs, the policy owner's concur and conditions): in CU-987's frame a distributive
+// or sequential manner phrase on the removed contents - read by sense, never a word list - is set aside in any slot of the clause
+// (inside or after the object, between the modal and the verb, set off by commas, dashes or brackets, fronted) and the sentence
+// reads as its twin without it; a quantifier or possessive inside the phrase is the phrase's, and a floating 'each' lifts only
+// beside a separate plain object. Every keep-ask class keeps main's answer: a removal placed at this step anywhere in the sentence
+// (even where the twin is free), a totality on the contents, the app or any automated agent, a first-person agent, an act or
+// control subject, the zone's object as the object, an agentless passive, a gerund subject, a pending or obligation verb, no
+// pointer offering the act later ('later from Settings'; a place in the same flow is this step), another object linked, a
+// quantifier or possessive left in the object, a quantifier or other determiner in the from leg, and a twin that asks on main
+// ('might', an object of four words). Ids: f / a / c table r1, g / b / h r1a, g41 - g50 / d r1b (the concur rows), e r1c, m and n
+// rows added before the first test1, r / p / q r1d, s r1e, v and x the author's probe of the class by meaning before the fold test1 (the fold, D-137 (44)).
+// r1d contexts: the finder's zones (repository, drive, cookbook).
+Object.assign(CTX, { R: ['Repository name', 'Type the repository name below.'], D: ['Drive name', 'Type the drive name below.'], C: ['Cookbook name', 'Type the cookbook name below.'] })
 test('CU-1003: a distributive or sequential manner phrase in the person-modal from frame reads as its twin without it', () => {
   run([
     ['qf1', FREE, 'ZE', 'You may erase one page at a time from the workspace later from Settings.', 'W'],
@@ -267,6 +269,65 @@ test('CU-1003: a distributive or sequential manner phrase in the person-modal fr
     ['qn1', FREE, 'ZE', 'You can delete the pages, each in turn from the workspace later from Settings.', 'W'],
     ['qn2', FREE, 'ZE', 'You may erase the drafts, every one in turn, from the workspace later from Settings.', 'W'],
     ['qn8', FREE, 'ZE', 'You may remove notes, one at a time from the workspace later from Settings.', 'W'],
+    ['qr1', FREE, 'ZE', 'Users could remove branches each on its own from the repository later from Settings.', 'R'],
+    ['qr2', FREE, 'ZE', 'Administrators can still wipe files in ones and twos from the drive later from Settings.', 'D'],
+    ['qr3', FREE, 'ZE', 'Editors are able to discard recipes in sets of five from the cookbook later from Settings.', 'C'],
+    ['qp1', FREE, 'ZE', 'You may erase the pages each by itself from the workspace later from Settings.', 'W'],
+    ['qp2', FREE, 'ZE', 'Members can delete notes on their own from the workspace later from Settings.', 'W'],
+    ['qp3', FREE, 'ZE', 'You may remove drafts in twos or threes from the workspace later from Settings.', 'W'],
+    ['qp4', FREE, 'ZE', 'Admins are able to erase files in batches of ten from the drive later from Settings.', 'D'],
+    ['qp5', FREE, 'ZE', 'You can delete pages in groups of up to twenty from the workspace later from Settings.', 'W'],
+    ['qp6', FREE, 'ZE', 'You may erase branches by the dozen from the repository later from Settings.', 'R'],
+    ['qp7', FREE, 'ZE', 'You could remove recipes two or three at a time from the cookbook later from Settings.', 'C'],
+    ['qp8', FREE, 'ZE', 'You may delete notes up to five at a time from the workspace later from Settings.', 'W'],
+    ['qp9', FREE, 'ZE', 'Owners can erase pages in rotation from the workspace later from Settings.', 'W'],
+    ['qp10', FREE, 'ZE', 'You may remove drafts three in a row from the workspace later from Settings.', 'W'],
+    ['qp11', FREE, 'ZE', 'You are able to, in sets of five, delete pages from the workspace later from Settings.', 'W'],
+    ['qp12', FREE, 'ZE', 'You can delete the files, each of them separately, from the drive later from Settings.', 'D'],
+    ['qp13', FREE, 'ZE', 'Editors could wipe pages independently from the workspace later from Settings.', 'W'],
+    ['qp14', FREE, 'ZE', 'You may erase notes a few at a go from the workspace later from Settings.', 'W'],
+    ['qp15', FREE, 'ZE', 'Users are able to remove branches in small bundles of four from the repository later from Settings.', 'R'],
+    ['qp16', FREE, 'ZE', 'You can discard recipes, in ones and twos, from the cookbook later from Settings.', 'C'],
+    ['qp17', FREE, 'ZE', 'You may erase the pages each one on its own from the workspace later from Settings.', 'W'],
+    ['qv1', FREE, 'ZE', 'You can wipe files three at a go from the drive later from Settings.', 'D'],
+    ['qv2', FREE, 'ZE', 'You may erase pages a pair at a time from the workspace later from Settings.', 'W'],
+    ['qv3', FREE, 'ZE', 'Users can remove branches a few per visit from the repository later from Settings.', 'R'],
+    ['qv4', FREE, 'ZE', 'Editors may discard recipes two each day from the cookbook later from Settings.', 'C'],
+    ['qv5', FREE, 'ZE', 'You can delete notes no more than three at a time from the workspace later from Settings.', 'W'],
+    ['qv6', FREE, 'ZE', 'Admins can still wipe files in twos and threes from the drive later from Settings.', 'D'],
+    ['qv7', FREE, 'ZE', 'You may erase pages in pairs or singly from the workspace later from Settings.', 'W'],
+    ['qv8', FREE, 'ZE', 'Editors are able to discard recipes in sets of 5 from the cookbook later from Settings.', 'C'],
+    ['qv9', FREE, 'ZE', 'You could remove branches in groups of two or three from the repository later from Settings.', 'R'],
+    ['qv10', FREE, 'ZE', 'Owners can delete files in lots of fifty from the drive later from Settings.', 'D'],
+    ['qv11', FREE, 'ZE', 'You may erase notes in tens from the workspace later from Settings.', 'W'],
+    ['qv12', FREE, 'ZE', 'You can wipe files in batches of up to 100 from the drive later from Settings.', 'D'],
+    ['qv13', FREE, 'ZE', 'Members can discard recipes by the handful from the cookbook later from Settings.', 'C'],
+    ['qv14', FREE, 'ZE', 'You may delete pages file by file from the workspace later from Settings.', 'W'],
+    ['qv15', FREE, 'ZE', 'Users can remove branches one-after-another from the repository later from Settings.', 'R'],
+    ['qv16', FREE, 'ZE', 'You may erase pages oldest first from the workspace later from Settings.', 'W'],
+    ['qv17', FREE, 'ZE', 'You can wipe files in reverse order from the drive later from Settings.', 'D'],
+    ['qv18', FREE, 'ZE', 'You may delete notes in isolation from the workspace later from Settings.', 'W'],
+    ['qv19', FREE, 'ZE', 'Admins may remove branches on an individual basis from the repository later from Settings.', 'R'],
+    ['qv20', FREE, 'ZE', 'Editors can discard recipes on a case-by-case basis from the cookbook later from Settings.', 'C'],
+    ['qv21', FREE, 'ZE', 'You may erase pages stepwise from the workspace later from Settings.', 'W'],
+    ['qv22', FREE, 'ZE', 'You can wipe the files each separately from the drive later from Settings.', 'D'],
+    ['qv23', FREE, 'ZE', 'Users could remove the branches, each by itself, from the repository later from Settings.', 'R'],
+    ['qv24', FREE, 'ZE', 'Editors may also discard recipes in sets of five from the cookbook later from Settings.', 'C'],
+    ['qv25', FREE, 'ZE', 'Any admin is able to delete pages in ones and twos from the workspace later from Settings.', 'W'],
+    ['qv26', FREE, 'ZE', 'Later from Settings, you can wipe files in ones and twos from the drive.', 'D'],
+    ['qv27', FREE, 'ZE', 'In sets of five, editors are able to discard recipes from the cookbook later from Settings.', 'C'],
+    ['qv28', FREE, 'ZE', 'Users can remove branches (each on its own) from the repository later from Settings.', 'R'],
+    ['qv29', FREE, 'ZE', 'You may — in twos and threes — erase pages from the workspace later from Settings.', 'W'],
+    ['qv30', FREE, 'ZE', 'You can wipe files from the drive in sets of five later from Settings.', 'D'],
+    ['qv31', FREE, 'ZE', 'You may erase drafts over a few visits from the workspace later from Settings.', 'W'],
+    ['qv32', FREE, 'ZE', 'Admins can remove branches one batch at a time from the repository later from Settings.', 'R'],
+    ['qv33', FREE, 'ZE', 'You may discard recipes a dozen per session from the cookbook later from Settings.', 'C'],
+    ['qv34', FREE, 'ZE', 'You can delete pages from oldest to newest from the workspace later from Settings.', 'W'],
+    ['qv36', FREE, 'ZE', 'You may erase pages in small groups of five from the workspace later from Settings.', 'W'],
+    ['qv37', FREE, 'ZE', 'You can remove branches in twos from the repository later from Settings.', 'R'],
+    ['qv38', FREE, 'ZE', 'Editors could easily discard recipes one by one from the cookbook later from Settings.', 'C'],
+    ['qv39', FREE, 'ZE', 'You are able to remove notes, two or three at a time, from the workspace later from Settings.', 'W'],
+    ['qv40', FREE, 'ZE', 'You can wipe files in waves from the drive later from Settings.', 'D'],
   ])
 })
 
@@ -375,5 +436,23 @@ test('CU-1003: the keep-ask classes keep asking with a manner phrase', () => {
     ['qn5', ASK, 'ZE', 'You may erase each note one at a time from the workspace later from Settings.', 'W'],
     ['qn6', ASK, 'ZE', 'You may delete every page in turn from the workspace later from Settings.', 'W'],
     ['qn7', ASK, 'ZE', 'You may erase every draft individually from the workspace later from Settings.', 'W'],
+    ['qq1', ASK, 'ZE', 'You may erase each on its own from the workspace later from Settings.', 'W'],
+    ['qq2', ASK, 'ZE', 'You can delete every branch in ones and twos from the repository later from Settings.', 'R'],
+    ['qq3', ASK, 'ZE', 'You may wipe files in sets of five from the drive now or later from Settings.', 'D'],
+    ['qq4', ASK, 'ZE', 'Editors are able to discard recipes in sets of five from the cookbook until none are left, later from Settings.', 'C'],
+    ['qq5', ASK, 'ZE', 'The sync service can remove branches each on its own from the repository later from Settings.', 'R'],
+    ['qq6', ASK, 'ZE', 'You must erase pages in batches of ten from the workspace later from Settings.', 'W'],
+    ['qq7', ASK, 'ZE', 'You may delete all the files in ones and twos from the drive later from Settings.', 'D'],
+    ['qq8', ASK, 'ZE', 'Pages can be erased by the dozen from the workspace later from Settings.', 'W'],
+    ['qq9', ASK, 'ZE', 'You may erase pages in sets of five from the workspace on the next page.', 'W'],
+    ['qq10', ASK, 'ZE', 'You can remove their branches each on its own from the repository later from Settings.', 'R'],
+    ['qs1', ASK, 'ZE', 'You may delete up to five pages from the workspace later from Settings.', 'W'],
+    ['qs2', ASK, 'ZE', 'You can remove two or three files from the drive later from Settings.', 'D'],
+    ['qs3', ASK, 'ZE', 'You may erase pages one at a time from the workspace starting now, later from Settings.', 'W'],
+    ['qv35', ASK, 'ZE', 'Users may wipe their own files in sets of five from the drive later from Settings.', 'D'],
+    ['qx1', ASK, 'ZE', 'The cleanup job can remove branches on a daily basis from the repository later from Settings.', 'R'],
+    ['qx2', ASK, 'ZE', 'You may delete all files from oldest to newest from the drive later from Settings.', 'D'],
+    ['qx3', ASK, 'ZE', 'You can erase pages in isolation from the workspace right away, or later from Settings.', 'W'],
+    ['qx4', ASK, 'ZE', 'You may wipe every file in twos and threes from the drive later from Settings.', 'D'],
   ])
 })
