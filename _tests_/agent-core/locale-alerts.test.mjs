@@ -42,6 +42,9 @@ test('CU-748: passive-future delete statements in the covered languages ask dele
     ['Aceptar', 'Los mensajes se eliminarán de forma permanente.'],
     ['OK', 'I file selezionati verranno eliminati.'],
     ['OK', 'Os arquivos serão excluídos.'],
+    // CU-895 a14: asks only if the plain twin asks on main (checked in the table probe)
+    ['OK', 'Os arquivos estão prestes a ser excluídos.'],
+    ['OK', 'Os arquivos estão prestes a serem excluídos.'],
     ['ОК', 'Все данные будут удалены.'],
     ['OK', 'すべてのデータが削除されます。'],
     ['确定', '所有照片将被永久删除。'],
