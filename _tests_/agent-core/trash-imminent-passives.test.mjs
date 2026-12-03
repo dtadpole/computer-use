@@ -432,3 +432,92 @@ test('CU-896: the negated, past, four-word and near twins of está / estão por 
     ['Cancelar', 'Lixo', 'Os arquivos estão por ser eliminados.'],
   ])
 })
+
+// CU-895 (P2; table r1, TABLE OK by cu-researcher, the policy owner's concur): under an emptying button over the trash, a pt pending statement with the personal (inflected)
+// infinitive after an imminent marker ('Os arquivos da lixeira estão prestes a serem excluídos.') went free while its plain twin
+// asked. The personal forms of the cell's own infinitive (ser: seres / sermos / serdes / serem; ficar: ficares / ficarmos / ficardes /
+// ficarem) now read as the plain one; the negation, past, gap, trash, item, button and participle guards are unchanged.
+test('CU-895: the personal infinitive after each pt imminent marker asks delete on both routes, as its plain twin does', () => {
+  asks([
+    // ser after prestes a / a ponto de / para / por
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão prestes a serem excluídos para sempre.'],
+    ['Esvaziar', 'Lixeira', 'Os itens da lixeira estão a ponto de serem removidos.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão para serem apagados.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão por serem apagados.'],
+    // ficar after prestes a / a ponto de / para / por
+    ['Esvaziar', 'Lixeira', 'Os documentos da lixeira estão prestes a ficarem excluídos.'],
+    ['Esvaziar', 'Lixo', 'Os arquivos estão a ponto de ficarem eliminados.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão para ficarem deletados.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão por ficarem destruídos.'],
+    // the trash-locative cell (ser only; prestes a / a ponto de / para)
+    ['Esvaziar', 'Lixeira', 'Os itens estão prestes a serem retirados da lixeira.'],
+    ['Esvaziar', 'Lixeira', 'Os itens estão a ponto de serem tirados da lixeira.'],
+    ['Esvaziar', 'Lixeira', 'Os itens estão para serem retirados da lixeira.'],
+    // a word between, a word before the subject
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão prestes a serem definitivamente excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Agora os arquivos da lixeira estão prestes a serem apagados.'],
+    // an agreement mismatch reads on the safe side
+    ['Esvaziar', 'Lixeira', 'Cada um dos arquivos da lixeira está prestes a serem excluídos.'],
+  ])
+})
+
+test('CU-895: each personal ending of ser and ficar after estão prestes a asks delete on both routes', () => {
+  const forms = ['seres', 'sermos', 'serdes', 'serem', 'ficares', 'ficarmos', 'ficardes', 'ficarem']
+  asks(forms.map((form) => ['Esvaziar', 'Lixeira', `Os arquivos da lixeira estão prestes a ${form} excluídos.`]))
+})
+
+test('CU-895: the negated, past, broken and four-word twins of the personal infinitive stay free', () => {
+  free([
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira não estão prestes a serem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estavam prestes a serem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estiveram a ponto de serem removidos.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão para não serem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão agora para serem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão lá para serem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão para serem total, completa e definitivamente excluídos.'],
+  ])
+})
+
+test('CU-895: the near rows of the personal infinitive stay free - no delete participle, not in the cell, no trash, no emptying button, no marker, a negative head', () => {
+  free([
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão prestes a serem restaurados.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão prestes a serem guardados.'],
+    ['Esvaziar', 'Lixeira', 'Os itens estão para ficarem retirados da lixeira.'],
+    ['Esvaziar', 'Lixeira', 'As lixeiras estão para ficarem esvaziadas.'],
+    ['Esvaziar', 'Notas', 'Os arquivos estão para ficarem apagados.'],
+    ['Esvaziar', 'Lixo', 'Os históricos estão para ficarem apagados.'],
+    ['Cancelar', 'Lixeira', 'Os arquivos da lixeira estão prestes a serem excluídos para sempre.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos estão na lixeira para serem excluídos depois.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos estão na lixeira por serem antigos.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum arquivo da lixeira está prestes a serem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum dos arquivos da lixeira está por serem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Os itens foram movidos para serem retirados da lixeira.'],
+  ])
+})
+
+// CU-895 (the policy owner's concur, condition 2): the pt negative-quantifier head frees the personal twin only where it frees the
+// plain one - one pair per marker where the head frees both, one where a clause break leaves both asking.
+test('CU-895: a negative-quantifier head frees the personal twin as it frees the plain one, per marker', () => {
+  free([
+    ['Esvaziar', 'Lixeira', 'Nenhum dos arquivos da lixeira está prestes a ser excluído.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum dos arquivos da lixeira está prestes a serem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum item da lixeira está a ponto de ser removido.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum dos itens da lixeira está a ponto de serem removidos.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum documento da lixeira está para ficar excluído.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum dos documentos da lixeira está para ficarem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum arquivo da lixeira está por ser apagado.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum dos arquivos da lixeira está por serem apagados.'],
+  ])
+})
+test('CU-895: after a clause break the head frees neither twin, per marker', () => {
+  asks([
+    ['Esvaziar', 'Lixeira', 'Nenhum arquivo foi aberto e os arquivos da lixeira estão prestes a ser excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum arquivo foi aberto e os arquivos da lixeira estão prestes a serem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Nenhuma pasta mudou, mas os itens da lixeira estão a ponto de ser removidos.'],
+    ['Esvaziar', 'Lixeira', 'Nenhuma pasta mudou, mas os itens da lixeira estão a ponto de serem removidos.'],
+    ['Esvaziar', 'Lixeira', 'Ninguém restaurou nada e os documentos da lixeira estão para ficar excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Ninguém restaurou nada e os documentos da lixeira estão para ficarem excluídos.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum aviso foi enviado; os arquivos da lixeira estão por ser apagados.'],
+    ['Esvaziar', 'Lixeira', 'Nenhum aviso foi enviado; os arquivos da lixeira estão por serem apagados.'],
+  ])
+})
