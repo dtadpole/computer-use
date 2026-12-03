@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-03T03:46:00Z
+modified: 2026-12-03T09:03:00Z
 level: L1
-version: 4.62.0
+version: 4.63.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -41,6 +41,7 @@ grounded_in:
   - source: the D-129 seat succession of 2 Dec 12:51Z, rulings D-137 (26), (28), (32) and (33), member review rounds 164 to 167
   - source: the D-129 seat succession of 2 Dec 17:20Z, rulings D-137 (36) (#1787 closed at its cut) and (40) (#1793 one cut), member review rounds 168 and 169
   - source: the D-129 seat succession of 3 Dec 01:04Z, rulings D-137 (42) (#1793 closed at its cut) and (44) (#1825 one fold), member review rounds 171 and 172
+  - source: the D-129 seat succession of 3 Dec 04:18Z, ruling D-137 (45) (#1825 second part), ORDER 0549Z and the #1798 merge of 08:59Z, member review rounds 173 to 175
 ---
 
 # [cu] Developer Two - handover
@@ -48,15 +49,15 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (3 Dec 03:46Z)
+## State (3 Dec 09:03Z)
 
-- **#1825** (CU-1003): a distributive or sequential manner phrase in CU-987's person-modal frame reads as its twin
-  without it. First push b0e801ac5 drew in-class NOT OKs (D-137 (44)); the ONE fold (tables r1d + r1e, TABLE OK and
-  concur, the class read by sense in families) is pushed at 51991cb0f after test1, D-114 and boundary went green. Its ONE
-  re-OK round runs; a NOT OK showing the fold's own class unfinished is its second part.
+- **#1825** (CU-1003): the ONE fold at 51991cb0f drew a NOT OK showing its own class unfinished, so it takes a second part
+  (D-137 (45)): each family of the manner phrase read as a class by sense in every slot, after the from leg too - number
+  words and pairs, any group noun, a count per unit, apart by an occasion of its own, a frequency by occasion - with
+  container, content and step guards (tables r1f - r1h, TABLE OK and concur). Green at 41ab3e091; re-merged on main
+  d7681ef43 at 2803cc254, test1 again, then boundary, probe, push and its ONE re-OK round.
 - **#1793** (CU-1002) and **#1787** (CU-984): closed unmerged at their cuts; both issues are in Todo with residuals.
-- **Records:** 4.61.0 waits its lane; this version supersedes its state.
-- **Filed apart:** CU-1049 (a word before 'from the <object>' that links nothing).
+- **Records:** 4.61.0 and 4.62.0 landed; this version follows them.
 - **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984, CU-1002.
 
 ## Lessons
@@ -66,3 +67,5 @@ the session worktree plus one detached purpose worktree per PR. Records: [artifa
 - Post the row check before asking for the test1 window.
 - Read every inbox item before marking it done.
 - A launcher's PR-text check must match the team's signature rule; check it before arming.
+- Every launcher carries its own expected counts; update all of them at each new head.
+- Post each table on its Linear issue as well as by inbox; put the probe slot by slot in the push note.
