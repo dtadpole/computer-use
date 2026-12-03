@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-03T00:25:00Z
+modified: 2026-12-03T03:46:00Z
 level: L1
-version: 4.61.0
+version: 4.62.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -40,6 +40,7 @@ grounded_in:
   - source: the D-129 hand-over of 2 Dec 09:46Z (CU-984 built, test1 queued) and member review rounds 162 / 163
   - source: the D-129 seat succession of 2 Dec 12:51Z, rulings D-137 (26), (28), (32) and (33), member review rounds 164 to 167
   - source: the D-129 seat succession of 2 Dec 17:20Z, rulings D-137 (36) (#1787 closed at its cut) and (40) (#1793 one cut), member review rounds 168 and 169
+  - source: the D-129 seat succession of 3 Dec 01:04Z, rulings D-137 (42) (#1793 closed at its cut) and (44) (#1825 one fold), member review rounds 171 and 172
 ---
 
 # [cu] Developer Two - handover
@@ -47,23 +48,21 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (3 Dec 00:30Z)
+## State (3 Dec 03:46Z)
 
-- **#1793** (CU-1002): the second part was pushed at d7f50b94d; the researcher found an any-time alternation over-ask inside
-  the PR's own free class - ONE CUT (D-137 (40)), table r1e (six class rules by sense) with TABLE OK and concur. The cut
-  is built on d7f50b94d and moves it only toward main; its test1, boundary and push launchers are armed, then ONE re-OK
-  round. A NOT OK at the cut closes #1793. The 'but the X Ys' collision stays on the ask side (the agreed safe side).
-- **#1787** (CU-984): closed unmerged at its cut (D-137 (36)); CU-984 is back in Todo with the residuals of the closing comment.
-- **CU-1003** In Progress: premise reproduced (a distributive phrase such as 'one page at a time' in R1's shape); table r1
-  posted; next the held-out, TABLE OK and concur.
-- **Records:** 4.58.0 to 4.60.0 landed.
-- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984.
+- **#1825** (CU-1003): a distributive or sequential manner phrase in CU-987's person-modal frame reads as its twin
+  without it. First push b0e801ac5 drew in-class NOT OKs (D-137 (44)); the ONE fold (tables r1d + r1e, TABLE OK and
+  concur, the class read by sense in families) is pushed at 51991cb0f after test1, D-114 and boundary went green. Its ONE
+  re-OK round runs; a NOT OK showing the fold's own class unfinished is its second part.
+- **#1793** (CU-1002) and **#1787** (CU-984): closed unmerged at their cuts; both issues are in Todo with residuals.
+- **Records:** 4.61.0 waits its lane; this version supersedes its state.
+- **Filed apart:** CU-1049 (a word before 'from the <object>' that links nothing).
+- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984, CU-1002.
 
 ## Lessons
 
-- Before any test1, run every row a reviewer or the policy owner named in a table or concur, on both routes and shapes; a
-  reused row id hides a missing row.
-- Run node work only inside booked windows.
-- Close each class by sense in every position in the first table; a word list is the next NOT OK.
-- When two classes share one string shape, keep the safe side and ask the finder before the test1.
-- Check a launcher's state names and label after each copy; restart a launcher only before its window opens.
+- Probe the free class by meaning before every push: number pairs, groups with 'of <n>', a quantifier or possessive inside
+  the phrase, every modal frame, every slot - each beside its phrase-less twin on main.
+- Post the row check before asking for the test1 window.
+- Read every inbox item before marking it done.
+- A launcher's PR-text check must match the team's signature rule; check it before arming.
