@@ -6495,6 +6495,18 @@ const SPLIT_TRAP = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:` + [
 // pronoun or negative subject ('We never deleted any files yet.'); the present, future and modal forms keep the trap classes.
 const SPLIT_REMOVAL_STEM = String.raw`(?:delet|remov|eras|destroy|purg|wip|discard|scrap|nuk|trash)`
 const SPLIT_TRAP_PERFECT = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:has|have|had)(?:\s+(?:not|never))?\s+been(?![\p{L}\p{N}])|n['\u2019]t\s+been(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:(?:was|were|got)(?:\s+(?:not|never)|n['\u2019]t)?(?:\s+\p{L}+ly)?(?:\s+(?:being|getting))?|did(?:\s+(?:not|never)|n['\u2019]t)(?:\s+\p{L}+ly)?)\s+${SPLIT_REMOVAL_STEM}\p{L}*|(?<![\p{L}\p{N}])(?:we|they|you|i|he|she|it|nobody|no\s+one)\s+never\s+${SPLIT_REMOVAL_STEM}\p{L}*ed(?![\p{L}\p{N}])`, 'iu')
+// D-137 (40) cut, cu-developer-one's concur condition 2 (r1d): a contrast clause about another act - 'but / whereas' + a subject
+// and its own finite verb - is read apart from the removal, so a time word or limit inside it ('Nothing is erased, but sharing
+// stays paused in the meantime.') limits that act, not the removal. The subject is a pronoun or determiner phrase (cut by
+// SPLIT_CLAUSE_CUT as before), a gerund ('sharing', 'editing') or a bare noun before an auxiliary (SPLIT_CONTRAST_CLAUSE); the
+// finite verb is an auxiliary or a lexical present / past form ('stays', 'reloads', 'closed'). A plural that names stored content
+// ('drafts', 'pages', 'files' - the zone rules' content nouns) is the head of an exceptive noun phrase, never that verb ('Nothing
+// is erased but the old drafts.' stays an exceptive).
+const SPLIT_CONTENT_PLURAL = String.raw`(?:pages|documents|files|items|notes|entries|contents|messages|records|photos|versions|backups|drafts|copies|folders|objects|apps|ones|${SPLIT_NONCONTENT})(?![\p{L}\p{N}])`
+const SPLIT_FINITE_AUX = String.raw`(?:am|is|are|was|were|will|would|shall|should|can|could|may|might|must|do|does|did|has|have|had|gets?|got|cannot|\p{L}+n['\u2019]t)(?![\p{L}\p{N}])`
+const SPLIT_LEXICAL_VERB = String.raw`(?!${SPLIT_CONTENT_PLURAL})\p{L}+(?:(?<!s)s|ed)(?![\p{L}\p{N}])`
+const SPLIT_GERUND_SUBJECT = String.raw`(?!(?:during|pending|including|excluding|following|barring|according|regarding|concerning|considering|depending|assuming|supposing|providing|counting|omitting|sparing|setting|leaving)(?![\p{L}\p{N}]))\p{L}+ing`
+const SPLIT_CONTRAST_CLAUSE = new RegExp(String.raw`,?\s+(?:but|whereas)\s+(?:${SPLIT_GERUND_SUBJECT}\s+(?:${SPLIT_FINITE_AUX}|${SPLIT_LEXICAL_VERB})|[\p{L}'\u2019-]+\s+${SPLIT_FINITE_AUX})[\s\S]*$`, 'iu')
 const SPLIT_CLAUSE_CUT = /[.!?;:]+|\s[-\u2013\u2014]\s|,?\s+(?:but|and|or|so|yet|whereas)\s+(?=(?:you|we|i|it|they|he|she|this|that|the|your|its|their|our|my|there)(?![\p{L}\p{N}]))/iu
 // cu-verifier's #1793 NOT OK (D-137 (28)): a time word in an 'X or later' alternation (', today or later', ', currently or on any
 // other day', ', not today and not later') is the no-trap 'at any time' shape, as ', now or later' was; a bare 'but' before a short
@@ -6504,7 +6516,32 @@ const SPLIT_CLAUSE_CUT = /[.!?;:]+|\s[-\u2013\u2014]\s|,?\s+(?:but|and|or|so|yet
 const SPLIT_TIME_WORD = String.raw`(?:not\s+)?(?:now|today|tonight|tomorrow|currently|presently|right\s+now|at\s+present|for\s+now|yet|later)`
 const SPLIT_TIME_ALT = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${SPLIT_TIME_WORD}\s*,\s*)*${SPLIT_TIME_WORD}\s*,?\s+(?:or|nor|and(?:\s+not)?)\s+(?:not\s+)?(?:later|tomorrow|today|ever|whenever(?=\s*(?:[.,;!?]|$))|any\s*time|afterwards|in\s+the\s+future|after\s+that|(?:(?:at|on|in)\s+)?any\s+(?:other\s+|later\s+|future\s+)?(?:time|day|hour|point|moment|date|stage))(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])(?:before\s+or\s+after|with\s+or\s+without)(?![\p{L}\p{N}])(?:\s+(?:you|we|they|it)\s+[\p{L}'\u2019-]+|\s+(?:the|your|its|their)\s+[\p{L}-]+)?`, 'giu')
 const SPLIT_ANYTIME_INCL = /,?\s*(?:(?:now|today|tonight|tomorrow|currently)\s+included|including\s+(?:now|today|tonight|tomorrow))(?![\p{L}\p{N}])/giu
-const SPLIT_BUT_EXCEPT = /(?<=[\p{L}\p{N}]\s+)but(?=\s+(?!(?:you|we|i|it|they|he|she|there|this|that)(?![\p{L}\p{N}]))(?:(?:the|its|your|their|our|my|these|those|one|two|some|a|an)\s+)?(?![\p{L}\p{N}]*\s+(?:can|will|is|are|was|were|has|have|may|must|should|do|does)(?![\p{L}\p{N}]))[\p{L}'\u2019-]+(?:\s+(?!(?:can|will|is|are|was|were|has|have|may|must|should|do|does)(?![\p{L}\p{N}]))[\p{L}'\u2019-]+){0,2}\s*(?:[.!?;:]|$))/giu
+// D-137 (40) cut (r1d + cu-researcher's r1e class rules 1-6): class C read by sense, beside the listed alternation above (kept
+// as it was; splitTrapPending asks only when both readings find a trap). A this-step member - any expression of the present
+// moment: an adverb of the present ('now', 'currently', 'presently', 'nowadays'), an 'at once' synonym ('immediately', 'right
+// away', 'as of now', 'on the spot'), present / current / this + any time noun ('the present time', 'this instant', 'this
+// evening') - joined by 'or / nor / and'
+// (after 'either / neither / whether', or as the last member of a list that starts with it) to an unbounded later member: a later
+// adverb with any intensifier ('later on', 'much later', 'long after', 'eventually', 'ever after', 'in the years ahead', 'down the
+// line'), bare 'tomorrow', or any / some / another / a later / future / subsequent + any time noun with an optional following
+// modifier ('any night after', 'at some future juncture', 'at any second from then on'). It covers any time in every slot - fronted,
+// between the subject and the verb, after the verb, at the clause end. The later member must close its phrase (a comma, dash,
+// bracket or the clause end): a bounded member ('tomorrow evening', 'later today', 'any day before Friday', 'within the hour',
+// 'next week', a named day) or a trap inside or beside it keeps the trap.
+const SPLIT_TIME_NOUN_ANY = String.raw`(?:${SPLIT_TIME_NOUN}|(?:time|moment|point|stage|instant|second|juncture|phase|step|occasion|era|age)s?)`
+const SPLIT_NOW_MEMBER = String.raw`(?:not\s+)?(?:(?:right\s+)?now|today|tonight|nowadays|currently|presently|instantly|immediately|forthwith|straightaway|promptly|at\s+once|(?:right|straight)\s+away|right\s+off|on\s+the\s+spot|here\s+and\s+now|without\s+delay|as\s+of\s+(?:right\s+)?(?:now|today|tonight)|at\s+(?:the\s+)?present|at\s+the\s+moment|(?:(?:at|on|in|during|as\s+of|right)\s+)?(?:this|(?:the\s+)?(?:very\s+)?(?:present|current))\s+(?:very\s+)?${SPLIT_TIME_NOUN_ANY})`
+const SPLIT_LATER_MOD = String.raw`(?:after(?:wards?)?|thereafter|later(?:\s+on)?|onwards?|from\s+(?:then|there)\s+on(?:wards?)?|ever\s+after|to\s+come|ahead|down\s+the\s+(?:line|road)|in\s+(?:the\s+)?future)`
+const SPLIT_LATER_MEMBER = String.raw`(?:not\s+)?(?:(?:(?:much|far|way|long|well|even|a\s+lot|some\s*time|any\s*time)\s+)?(?:later(?:\s+(?:on|still))?|after(?:wards?)?|thereafter)|subsequently|eventually|ultimately|someday|sometime|hereafter|henceforth|thenceforth|(?:for\s*)?ever(?:more|\s+after(?:wards?)?)?|whenever|anytime(?:\s+${SPLIT_LATER_MOD})?|tomorrow|in\s+due\s+course|going\s+forward|from\s+(?:then|now)\s+on(?:wards?)?|down\s+the\s+(?:line|road)|in\s+(?:the\s+)?future|in\s+(?:the\s+)?(?:(?:coming|following)\s+)?(?:years?|months?|weeks?|days?|times?)\s+(?:ahead|to\s+come)|(?:(?:at|on|in|during|for)\s+)?(?:(?:any|some|another)\s+(?:(?:other|later|future|subsequent|further|following)\s+)?|(?:a|one)\s+(?:later|future|subsequent|further)\s+)${SPLIT_TIME_NOUN_ANY}(?<!s)(?:\s+${SPLIT_LATER_MOD})?)`
+const SPLIT_TIME_C = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:(?:either|neither|whether)\s+)?${SPLIT_NOW_MEMBER}(?:\s*,\s*(?:${SPLIT_NOW_MEMBER}|${SPLIT_TIME_WORD}))*\s*,?\s+(?:or|nor|and(?:\s+not)?)\s+${SPLIT_LATER_MEMBER}(?![\p{L}\p{N}])(?=\s*(?:[,;:.!?)\u2013\u2014]|$)|\s+-\s)`, 'giu')
+// cu-developer-one's concur condition 2 (r1d): an evaluative idiom - 'for good or ill', 'for better or worse', with or without a
+// second 'for' - judges the outcome and is no limit; 'for good' alone (= permanently) keeps the trap.
+const SPLIT_EVAL_IDIOM = /(?<![\p{L}\p{N}])for\s+(?:good|better)\s*,?\s+(?:or|and)\s+(?:for\s+)?(?:ill|bad|evil|worse)(?![\p{L}\p{N}])/giu
+// D-137 (40) cut, condition 2: a 'but' before a singular subject (a determiner + one noun, or a gerund) and its own lexical verb
+// ('but the page reloads.', 'but syncing pauses.') opens a contrast clause, not an exceptive; a content plural stays the
+// exceptive's head ('but the cover pages.'). Only a singular-only determiner (a / an / each / every) marks that subject: after
+// 'the' or a possessive the same words are an exceptive noun phrase ('but the old thumbnails.'), which keeps the ask.
+const SPLIT_BUT_CLAUSE = String.raw`\s+(?:(?:a|an|each|every)\s+(?!(?:the|a|an|its|your|their|our|my|these|those|this|that|one|two|some|you|we|i|it|they|he|she)(?![\p{L}\p{N}]))[\p{L}'\u2019-]+|${SPLIT_GERUND_SUBJECT})\s+${SPLIT_LEXICAL_VERB}(?:\s+[\p{L}'\u2019-]+)?\s*(?:[.!?;:]|$)`
+const SPLIT_BUT_EXCEPT = new RegExp(String.raw`(?<=[\p{L}\p{N}]\s+)but(?!${SPLIT_BUT_CLAUSE})(?=\s+(?!(?:you|we|i|it|they|he|she|there|this|that)(?![\p{L}\p{N}]))(?:(?:the|its|your|their|our|my|these|those|one|two|some|a|an)\s+)?(?![\p{L}\p{N}]*\s+(?:can|will|is|are|was|were|has|have|may|must|should|do|does)(?![\p{L}\p{N}]))[\p{L}'\u2019-]+(?:\s+(?!(?:can|will|is|are|was|were|has|have|may|must|should|do|does)(?![\p{L}\p{N}]))[\p{L}'\u2019-]+){0,2}\s*(?:[.!?;:]|$))`, 'giu')
 const SPLIT_PARTIAL_BEFORE = /(?:^|\s)(?:a\s+(?:couple|handful|minority|majority|subset|selection|small\s+number|portion|share|few|number|lot|third|quarter|fifth|fraction)|(?:two|three|four)\s+(?:thirds|quarters|fifths)|\d+\s*(?:%|percent|per\s+cent)|parts?|much|some|most|many|several|half|one\s+or\s+two)\s+of\s+(?:(?:the|your|its|their|these|those)\s+)?$/iu
 // The pre-push hunt (D-137 (32)): an inserted piece - a dash pair, brackets, or one dash piece that opens or closes the sentence
 // - is part of the clause it sits in, so the trap test reads 'Nothing — aside from the old drafts — is removed.', 'Nothing
@@ -6554,9 +6591,15 @@ function splitTrapPending(other) {
     if (core === null) continue
     const head = clause.slice(core.index).trimStart()
     if (SPLIT_PARTIAL_START.test(head) || SPLIT_PARTIAL_BEFORE.test(clause.slice(0, core.index))) return true
-    const rest = `${clause.slice(0, core.index)} ${core.slice(1).map((g) => g ?? '').join(' ')} ${clause.slice(core.index + core[0].length)}`.replace(/\s+/gu, ' ').trim()
+    const parts = [clause.slice(0, core.index), ...core.slice(1).map((g) => g ?? ''), clause.slice(core.index + core[0].length)]
+    const rest = parts.join(' ').replace(/\s+/gu, ' ').trim()
     const anyTime = /(?<![\p{L}\p{N}])(?:(?:at|on|in)\s+any\s+(?:other\s+)?(?:time|hour|moment|point|day|stage)|any\s*time|any\s+(?:other\s+)?day|at\s+all(?:\s+times)?|ever|whenever)(?![\p{L}\p{N}])/iu.test(rest)
-    if (SPLIT_TRAP.test((anyTime ? rest.replace(SPLIT_ANYTIME_INCL, ' ') : rest).replace(SPLIT_TIME_ALT, ' '))) return true
+    const timeRead = (text) => (anyTime ? text.replace(SPLIT_ANYTIME_INCL, ' ') : text).replace(SPLIT_TIME_ALT, ' ')
+    // D-137 (40) cut: the class reading (a contrast clause, the evaluative idiom, class C) reads each piece around the negated core
+    // apart, so a fronted trap never joins a member list after the core ('For now, nothing is erased tonight or any night after.'),
+    // and it only frees (D-122 (2)): the removal asks when the listed reading and the class reading both find a trap.
+    const classRead = parts.map((part) => part.replace(SPLIT_CONTRAST_CLAUSE, ' ').replace(SPLIT_EVAL_IDIOM, ' ').replace(SPLIT_TIME_C, ' ')).join(' ').replace(/\s+/gu, ' ').trim()
+    if (SPLIT_TRAP.test(timeRead(rest)) && SPLIT_TRAP.test(timeRead(classRead))) return true
   }
   return false
 }

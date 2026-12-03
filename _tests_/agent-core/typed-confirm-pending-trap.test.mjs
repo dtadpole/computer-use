@@ -139,7 +139,42 @@ const A = [
   ['l139', 'No files are wiped today, tomorrow or before the review.'],
   // off-list twins: the present, future and modal forms keep the trap beside the past status class
   ['l140', 'Nothing is being deleted yet.'], ['l141', "We don't erase anything until you confirm."],
-  ['l142', "They won't wipe any pages today."], ['l143', 'We never purge any files for now.'], ['l144', "We won't delete any files today."],
+  ['l142', "They won't wipe any pages today."], ['l143', 'We never purge any files for now.'], ['l144', "We won't delete any files today."], ['l146', 'Nothing is removed, either at once or within the hour.'], ['l147', 'No files are erased at once or until you confirm.'], ['l148', 'Nothing is deleted immediately or before Friday.'],
+  // #1793 ONE CUT, r1e (cu-researcher's TABLE CHANGE): by-sense class C shapes that ask on main keep asking (t2-t4, u4, and
+  // cu-developer-one's 'this evening' twin - rule 6); u1-u3 ask at d7f50b94d and keep asking (rules 4, 5)
+  ['l150', 'Whether this second or in the years ahead, no files are removed.'],
+  ['l151', 'No pages are, at this instant or ever after, deleted.'], ['l152', 'Nothing is wiped this second, nor much later.'],
+  ['l153', 'Nothing is purged at once or later this week.'], ['l154', 'Nothing is removed now or later today.'],
+  ['l155', 'No files are deleted right away or tomorrow evening.'],
+  ['l156', 'Until you sign, nothing is erased, now or at any later time.'],
+  ['l157', 'Nothing is erased, this evening or any night after.'],
+  // off-list twins (r1e rule 4): a bounded member keeps the trap
+  ['l158', 'Nothing is erased presently or later tonight.'], ['l159', 'Nothing is deleted at once or tomorrow morning.'],
+  ['l160', 'Nothing is erased currently or on Friday.'], ['l161', 'Nothing is erased today or later tonight.'],
+  ['l162', 'Nothing is wiped tonight or next week.'], ['l163', 'Nothing is removed as of now or within a week.'],
+  ['l164', 'Nothing is deleted presently or any day before Friday.'],
+  ['l165', 'Nothing is erased tonight or some night next week.'],
+  // off-list twins (r1e rule 5): a trap beside the alternation or inside a member keeps the ask
+  ['l166', 'Nothing is deleted pending review, now or at some later point.'],
+  ['l167', 'Unless you confirm, nothing is erased presently or at any later time.'],
+  ['l168', 'Nothing is removed, now or at any later time, if you go back.'],
+  ['l169', 'Nothing is deleted presently or any day after you sign.'],
+  ['l170', 'Nothing is removed at once or at some point before Friday.'],
+  ['l171', 'Nothing is erased, either at once or any day after, except the drafts.'],
+  ['l172', 'For now, nothing is erased tonight or any night after.'],
+  ['l173', 'Nothing is deleted presently or any time after the review.'],
+  ['l174', 'Nothing is erased now or at any later time while you edit.'],
+  // off-list twins: 'for good' alone (= permanently) and a trap beside the idiom keep the ask
+  ['l175', 'Nothing is erased for good.'], ['l176', 'No files are removed for good.'],
+  ['l177', 'For good or ill, nothing is erased until you confirm.'], ['l178', 'Nothing is erased for good, for better or worse.'],
+  ['l179', 'No pages are wiped for good.'], ['l180', 'Nothing, for good or ill, is removed until Friday.'],
+  // off-list twins: an exceptive or a trap in the removal's own clause beside a contrast clause keeps the ask
+  ['l181', 'Nothing is erased for now, but sharing stays paused.'], ['l182', 'Nothing is deleted, but only for now.'],
+  ['l183', 'Nothing is erased but the old drafts.'], ['l184', 'Nothing is removed but the cover pages.'],
+  ['l185', 'Nothing is erased, but only until Friday.'], ['l186', 'Nothing is deleted until you confirm, but syncing continues.'],
+  ['l187', 'Nothing is wiped but the two oldest drafts.'], ['l188', 'Nothing is purged except the drafts, but sharing stays on.'],
+  // #1793 ONE CUT collision (agreed safe side): 'but' + 'the' / possessive + word + -s word at the clause end reads as the exceptive
+  ['l189', 'Nothing is deleted but the page reloads.'], ['l190', 'Nothing is erased but the app restarts.'], ['l191', 'Nothing is purged but the window closes.'], ['l192', 'Nothing is erased but the app restarts later.'], ['l193', 'Nothing is erased but the old thumbnails.'], ['l194', 'Nothing is deleted but its blue badges.'], ['l195', 'Nothing is removed but your saved filters.'], ['l196', 'Nothing is wiped but the newest snapshots.'],
 ]
 const C = [
   ['c1', 'The workspace is not deleted for the moment.'], ['c2', 'Nothing is removed for now, but the workspace is deleted.'],
@@ -197,6 +232,47 @@ const FREE_Z = [
   ['g70', 'We never purged any files yet.', 'F'],
   // cu-researcher's TABLE CHANGE rows (16:29Z, r1c class (3)): every past form with any subject reports and stays free
   ['g71', "We didn't delete any files today."], ['g72', 'Nobody removed anything yet.'], ['g73', 'Nothing was being erased for now.'],
+  // #1793 ONE CUT (D-137 (40), r1d): class C by sense - a this-step time or-ed with any later time covers any time
+  ['g74', 'No files are erased, either at once or at a later date.'], ['g75', 'Nothing is removed now or at some later point.'], ['g76', 'Nothing is deleted, either immediately or later on.'], ['g77', 'Nothing is wiped right away or at any later time.'], ['g79', 'No pages are deleted now or in the future.'], ['g80', 'Nothing is removed today or at a later stage.'], ['g81', 'Nothing is purged, either right now or eventually.'], ['g82', 'Nothing is erased now or some other day.'],
+  // #1793 ONE CUT, r1e: cu-researcher's row t1 and cu-developer-one's concur condition 1 rows with their twins - class C members
+  // by sense
+  ['g83', 'Nothing is erased as of now or at any second after.'], ['g84', 'Nothing is erased, tonight or any night after.'],
+  ['g85', 'Nothing is deleted, presently or at some later point.'],
+  ['g86', 'Nothing is deleted, currently or at some later point.'], ['g87', 'Nothing is erased, tonight or any day after.'],
+  ['g88', 'Nothing is deleted, presently or at some future juncture.'], ['g89', 'Nothing is erased, currently or any day after.'],
+  // #1793 ONE CUT, r1e: cu-developer-one's concur condition 2 rows - the evaluative idiom, a time word in a contrast clause about
+  // another act
+  ['g90', 'For good or ill, nothing is erased.'], 
+  ['g92', 'Nothing is erased, but sharing stays paused in the meantime.'],
+  // off-list twins (r1e rules 1-3): a this-step member and an unbounded later member by sense, every connective and slot
+  ['g93', 'As of now or at any later point, nothing is erased.'], ['g94', 'Nothing, presently or at any later stage, is deleted.'],
+  ['g95', 'No files are, currently or at some future point, removed.'],
+  ['g96', 'Nothing is erased tonight or any night thereafter.'], ['g97', 'Either now or at any later moment, nothing is purged.'],
+  ['g98', 'Nothing is wiped, whether presently or at a future date.'],
+  ['g99', 'Nothing is removed currently, tonight or at any time after.'],
+  ['g100', 'Nothing is purged at the present time or at any later time.'], ['g101', 'Nothing is erased currently or much later.'],
+  ['g102', 'Nothing is deleted at once or at any juncture from then on.'],
+  ['g103', 'Nothing is removed presently or in the years ahead.'],
+  ['g104', 'Whether today or in the years to come, no files are erased.'],
+  ['g105', 'Nothing is wiped, neither currently nor at any later point.'], ['g106', 'Nothing is erased at present or ever after.'],
+  ['g107', 'Nothing is deleted instantly or on any later night.'],
+  ['g108', 'Nothing is erased as of today or at some subsequent hour.'],
+  ['g109', 'No pages are removed tonight, nor on any night after.'], ['g110', 'Nothing is wiped now, nor much later.'],
+  ['g111', 'Nothing is deleted right now or at any later hour.'], ['g112', 'At present or at some later stage, nothing is erased.'],
+  ['g113', 'Nothing is, presently or in the years to come, deleted.'], ['g114', 'Nothing is removed today, nor much later.'],
+  // off-list twins: the evaluative idiom in every slot
+  ['g115', 'For better or worse, nothing is deleted.'], ['g116', 'Nothing is erased, for better or for worse.'],
+  ['g117', 'Nothing, for good or ill, is removed.'], ['g118', 'No pages are, for better or worse, wiped.'],
+  ['g119', 'Nothing is purged for good or for ill.'], ['g120', 'For better or for worse, nothing is wiped.'],
+  ['g121', 'No files are erased, for good or for ill.'], ['g122', 'For good or for ill, no pages are deleted.'],
+  // off-list twins: a contrast clause about another act holds its own time word or limit
+  ['g123', 'Nothing is removed, but the list refreshes for now.'], 
+  ['g125', 'Nothing is wiped, but syncing stays off until you confirm.'],
+  ['g126', 'Nothing is deleted, but editing is locked for the moment.'],
+  ['g127', 'No files are erased, but the export waits until Friday.'], 
+  ['g130', 'Nothing is erased, whereas syncing pauses for now.'],
+  ['g131', 'Nothing is deleted, but uploading continues until Friday.'],
+  ['g132', 'Nothing is deleted but a page reloads.'], ['g133', 'Nothing is erased, but each tab refreshes.'], ['g134', 'Nothing is removed but the page is reloaded.'],
   // cu-verifier's PR-made over-ask (D-137 (28)): a time word in an 'X or later' alternation is the no-trap 'at any time' shape
   ['g11', 'Nothing is removed, today or later.'], ['g12', 'Nothing is removed, today or tomorrow.'],
   ['g13', 'Nothing is removed, today or on any other day.'], ['g14', 'Nothing is removed, currently or later.'],
