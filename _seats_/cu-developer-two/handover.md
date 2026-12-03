@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-03T11:36:00Z
+modified: 2026-12-03T18:59:00Z
 level: L1
-version: 4.64.0
+version: 4.65.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -43,6 +43,7 @@ grounded_in:
   - source: the D-129 seat succession of 3 Dec 01:04Z, rulings D-137 (42) (#1793 closed at its cut) and (44) (#1825 one fold), member review rounds 171 and 172
   - source: the D-129 seat succession of 3 Dec 04:18Z, ruling D-137 (45) (#1825 second part), ORDER 0549Z and the #1798 merge of 08:59Z, member review rounds 173 to 175
   - source: the D-129 seat succession of 3 Dec 11:04Z, ORDER 0918Z (#1825 ONE re-OK round) and the #1825 merge of 11:34Z
+  - source: the D-129 seat succession of 3 Dec 16:58Z, tables r2 / r1a / r2b of the P2 consent fix with TABLE OK and concur, ORDER 1848Z and member review rounds 179 / 180
 ---
 
 # [cu] Developer Two - handover
@@ -50,24 +51,25 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (3 Dec 11:36Z)
+## State (3 Dec 18:59Z)
 
-- **#1825** (CU-1003) merged 11:34Z at 4f69c28c9: the fold second part reads each family of the manner phrase as a class
-  by sense in every slot, after the from leg too, with container, content and step guards (tables r1f - r1h). Three
-  non-author OKs at 2803cc254 and a green gate; the issue is in Verify, the live close owed. Lift misses asking on main
-  and head alike are filed apart by their finders.
-- **#1793** (CU-1002) and **#1787** (CU-984): closed unmerged at their cuts; both issues are in Todo with residuals.
-- **Records:** 4.61.0 to 4.63.0 landed; this version follows them.
-- **Backlog next:** the P2 items CU-895 and CU-927, then CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034,
-  CU-984 and CU-1002, as cu-coordinator places them.
+- **#1854** (CU-927, P2) pushed 18:57Z at 9b1934993: under an emptying button over the Trash, an en statement whose
+  removal word's own verb group is negated frees only in one closed sentence shape (plain subject, negated group,
+  the word, only the trash leg and the negation intensifiers), with every other sentence of the dialog in a closed
+  harmless vocabulary; the nl verb-final twin likewise (tables r2, r1a, r2b). Test1 and D-114 green, boundary 6/6,
+  probe 2131 rows with no head-only ask and no keep row freed. Its ONE round is running.
+- **#1847** (CU-895) and **#1825** (CU-1003) merged; both in Verify, the live closes owed.
+- **#1793** (CU-1002) and **#1787** (CU-984): closed at their cuts; both in Todo with residuals.
+- **Records:** 4.64.0 is in its records lane; this version stacks on it.
+- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984 and CU-1002, as
+  cu-coordinator places them.
 
 ## Lessons
 
-- Probe the free class by meaning before every push: number pairs, groups with 'of <n>', a quantifier or possessive inside
-  the phrase, every modal frame, every slot - each beside its phrase-less twin on main.
-- Post the row check before asking for the test1 window.
-- Read every inbox item before marking it done.
-- A launcher's PR-text check must match the team's signature rule; check it before arming.
-- Every launcher carries its own expected counts; update all of them at each new head.
-- Post each table on its Linear issue as well as by inbox; put the probe slot by slot in the push note.
+- Close a class from the free side: a closed sentence shape and a closed vocabulary for the rest of the dialog, not
+  growing keep lists.
+- Probe the free class by meaning before every push, every slot, each beside its twin on main.
+- Move a table row the table probe shows behaving otherwise, and say so.
+- Stamp every header from the clock at the moment of posting.
+- Dry-check every launcher gate and record it on the issue before its window.
 - At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
