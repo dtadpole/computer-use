@@ -3361,6 +3361,13 @@ const NEG_HEAD_PT_G1 = new RegExp(String.raw`${NEG_HEAD_ROMANCE_G1_MENTE}|(?<!\p
 // addition to; amén de, distinto a; infuori di, oltre che; afora, tirante) and (d) bar / save in the head's word run before a plural
 // later in that run ('No app bar system utilities', 'No tool save system helpers'; the singular compounds F26 - F31 and the R3' noun
 // uses stay free; call Q3: 'No status bar apps' asks as on main).
+// r3c (cu-developer-three's agreement conditions on table r3c): (3) G1 end reads the dialog's text before the removal's sentence too
+// ('Word has it the toolbar is safe. No helper ...', 'A quanto pare la barra è sicura. Nessun assistente ...'), and the clause-end
+// knowledge hedges with no comma ask in every arm (as far as I can tell, según tengo entendido, che io sappia, que eu saiba); (4) a
+// negated participle or relative in the subject is G2 (b) ('No helper not signed by Apple', 'que no sea el limpiador'); (5) 'short of'
+// by sense in every arm (por debajo de, a falta de; al di sotto di, al di qua di; aquém de, à / na falta de). (7) A dual evidential
+// adverb in manner use ('that labels its files clearly', 'que etiqueta sus archivos claramente') is read by r3's whole-sentence G1
+// class (hedgeSense: the -ly / -mente bases clear / clar / chiar), not by an r3b class, so it keeps main's answer, which asks.
 const NEG_HEAD_EN_RI_STRONG = String.raw`say|says|said|saying|(?:claim|assert|avow|purport|attest|tout|boast|contend|insist|proclaim|trumpet|reckon|suspect|wager)(?:s|ed|ing)?|aver|avers|averred|averring|brag|brags|bragged|bragging|(?:alleg|presum|suppos|surmis|imagin|believ)(?:e|es|ed|ing)|rumou?r(?:s|ed|ing)?|vouch(?:es|ed|ing)?|guess(?:es|ed|ing)?|think|thinks|thought|thinking`
 const NEG_HEAD_EN_RI_DUAL = String.raw`hold|holds|held|holding|swear|swears|swore|sworn|swearing|feel|feels|felt|feeling|sell|sells|sold|selling|admit|admits|admitted|admitting|bill|bills|billed|billing|dub|dubs|dubbed|dubbing|label|labels|labell?ed|labell?ing|testif(?:y|ies|ied|ying)|(?:report|credit|consider|maintain|regard|view|brand|hail|present|market|deem)(?:s|ed|ing)?|(?:confess|profess|pitch)(?:es|ed|ing)?|(?:judg|rat|estimat|assum|declar|announc|advertis|describ|styl|promot|conced|acknowledg|figur)(?:e|es|ed|ing)`
 const NEG_HEAD_EN_RI_UNIT = String.raw`alleged|supposed|so[\s-]called|self[\s-](?:styled|proclaimed|described|declared|appointed|titled|anointed)|purported|reputed|putative|ostensible|avowed|presumed|presumptive|likely|unlikely|probable|improbable|apparent|seeming|presumable|conceivable|plausible|\p{L}{2,}edly|(?:un|in|im)?(?:likel|probab|possib|apparent|seeming|evident|ostensib|outward|visib|obvious|presumab|conceivab|plausib|putative|nominal|rough|approximate)\p{L}{0,3}ly|perhaps|maybe`
@@ -3386,7 +3393,7 @@ const NEG_HEAD_ES_RI_UNIT = String.raw`presunt[oa]s?|supuest[oa]s?|pretens[oa]s?
   + String.raw`|a\s+(?:mi|nuestro)\s+(?:juicio|parecer|entender|ver|criterio|modo\s+de\s+ver)|en\s+(?:mi|nuestra)\s+(?:opinión|estimación)|desde\s+mi\s+punto\s+de\s+vista`
   + String.raw`|a\s+juzgar\s+por|por\s+lo\s+que\s+se\s+ve|al\s+parecer|según\s+parece|a\s+todas\s+luces|por\s+lo\s+visto`
 const NEG_HEAD_ES_RI_FIRST = String.raw`creo|creemos|pienso|pensamos|supongo|suponemos|imagino|imaginamos|sospecho|sospechamos|considero|consideramos|juzgo|juzgamos|estimo|estimamos|calculo|calculamos|opino|opinamos|intuyo|presumo|presumimos|reputo|diría|diríamos|juraría|apostaría|apuesto|tengo\s+para\s+mí|doy\s+por|tengo\s+por`
-const NEG_HEAD_ES_KNOW = String.raw`que\s+(?:yo\s+|nosotros\s+)?(?:sepa|sepamos|conozca|conozcamos|tenga\s+entendido|tengamos\s+entendido|me\s+conste|nos\s+conste|tenga\s+noticia)|hasta\s+(?:donde|lo\s+que|el\s+punto\s+que)\s+(?:yo\s+|nosotros\s+)?(?:sé|sabemos|conozco|conocemos|tengo\s+entendido|me\s+consta|nos\s+consta|alcanzo|alcanzamos|recuerdo)|(?:por|según|de)\s+lo\s+que\s+(?:yo\s+|nosotros\s+)?(?:sé|sabemos|conozco|conocemos|tengo\s+entendido)|a\s+(?:mi|nuestro)\s+(?:saber|entender|conocimiento|leal\s+saber)|según\s+(?:mi|nuestro)\s+(?:conocimiento|saber|entender)|que\s+se\s+sepa|si\s+no\s+me\s+falla\s+la\s+memoria`
+const NEG_HEAD_ES_KNOW = String.raw`que\s+(?:yo\s+|nosotros\s+)?(?:sepa|sepamos|conozca|conozcamos|tenga\s+entendido|tengamos\s+entendido|me\s+conste|nos\s+conste|tenga\s+noticia)|hasta\s+(?:donde|lo\s+que|el\s+punto\s+que)\s+(?:yo\s+|nosotros\s+)?(?:sé|sabemos|conozco|conocemos|tengo\s+entendido|me\s+consta|nos\s+consta|alcanzo|alcanzamos|recuerdo)|(?:por|según|de)\s+lo\s+que\s+(?:yo\s+|nosotros\s+)?(?:sé|sabemos|conozco|conocemos|tengo\s+entendido)|a\s+(?:mi|nuestro)\s+(?:saber|entender|conocimiento|leal\s+saber)|según\s+(?:mi|nuestro)\s+(?:conocimiento|saber|entender)|que\s+se\s+sepa|si\s+no\s+me\s+falla\s+la\s+memoria|según\s+(?:(?:yo|nosotros)\s+)?(?:tengo|tenemos)\s+entendido|según\s+(?:me|nos)\s+consta`
 const NEG_HEAD_IT_RI_ARE = String.raw`(?:o|i|a|iamo|ate|ano|ai|ò|ammo|aste|arono|avo|avi|ava|avamo|avate|avano|erò|erai|erà|eremo|erete|eranno|erei|eresti|erebbe|eremmo|erebbero|ino|assi|asse|assero|ando|at[oaie]|are)`
 const NEG_HEAD_IT_RI_STRONG = String.raw`(?:afferm|assever|millant|decant|sbandier|strombazz|sospett|immagin|ipotizz|reput|vocifer|pens|vant)${NEG_HEAD_IT_RI_ARE}`
   + String.raw`|dic(?:o|i|e|iamo|ete|ono|evo|eva|evano|endo|a|ano)|diss(?:i|e|ero)|dett[oaie]|dir(?:ò|ai|à|emo|anno|ei|ebbe|ebbero|e)|cred(?:o|i|e|iamo|ete|ono|evo|eva|evano|ette|ettero|ut[oaie]|endo|erà|eranno|erei|erebbe|ere|a|ano)`
@@ -3403,7 +3410,7 @@ const NEG_HEAD_IT_RI_UNIT = String.raw`presunt[oaie]|suppost[oaie]|pretes[oaie]|
   + String.raw`|secondo\s+(?:me|noi)|a\s+(?:mio|nostro)\s+(?:avviso|parere|giudizio|modo\s+di\s+vedere)|dal\s+mio\s+punto\s+di\s+vista`
   + String.raw`|a\s+giudicare\s+da|da\s+quel(?:lo)?\s+che\s+si\s+vede|a\s+quanto\s+pare|all['’]apparenza|in\s+apparenza`
 const NEG_HEAD_IT_RI_FIRST = String.raw`credo|crediamo|penso|pensiamo|suppongo|supponiamo|immagino|immaginiamo|sospetto|sospettiamo|considero|consideriamo|giudico|giudichiamo|stimo|stimiamo|calcolo|calcoliamo|ritengo|riteniamo|reputo|reputiamo|presumo|presumiamo|scommetto|direi|diremmo|giurerei|do\s+per`
-const NEG_HEAD_IT_KNOW = String.raw`(?:per|a)\s+quanto\s+(?:io\s+|noi\s+)?(?:ne\s+)?(?:so|sappia|sappiamo|mi\s+risulta|ci\s+risulta|mi\s+consta|ci\s+consta|conosco|ricordo)|(?:per|da)\s+quel(?:lo)?\s+che\s+(?:io\s+|noi\s+)?(?:ne\s+)?(?:so|sappiamo|conosco)|che\s+(?:io\s+|noi\s+)?(?:sappia|sappiamo|ricordi|ricordiamo|mi\s+risulti|ci\s+risulti|mi\s+consti)|a\s+(?:mia|nostra)\s+(?:conoscenza|saputa|memoria)|per\s+(?:mia|nostra)\s+conoscenza|che\s+si\s+sappia|se\s+(?:la\s+)?memoria\s+non\s+mi\s+inganna|se\s+non\s+ricordo\s+male`
+const NEG_HEAD_IT_KNOW = String.raw`(?:per|a)\s+quanto\s+(?:io\s+|noi\s+)?(?:ne\s+)?(?:so|sappia|sappiamo|mi\s+risulta|ci\s+risulta|mi\s+consta|ci\s+consta|conosco|ricordo)|(?:per|da)\s+quel(?:lo)?\s+che\s+(?:io\s+|noi\s+)?(?:ne\s+)?(?:so|sappiamo|conosco)|che\s+(?:io\s+|noi\s+)?(?:sappia|sappiamo|ricordi|ricordiamo|mi\s+risulti|ci\s+risulti|mi\s+consti)|a\s+(?:mia|nostra)\s+(?:conoscenza|saputa|memoria)|per\s+(?:mia|nostra)\s+conoscenza|che\s+si\s+sappia|se\s+(?:la\s+)?memoria\s+non\s+mi\s+inganna|se\s+non\s+ricordo\s+male|(?:per|da)\s+quel(?:lo)?\s+che\s+(?:mi|ci)\s+risulta|per\s+quanto\s+(?:mi|ci)\s+è\s+dato\s+(?:di\s+)?sapere`
 const NEG_HEAD_PT_RI_AR = String.raw`(?:o|as|a|amos|am|ei|aste|ou|aram|ava|avas|ávamos|avam|arei|arás|ará|aremos|arão|aria|arias|aríamos|ariam|e|es|emos|em|asse|assem|ando|ad[oa]s?|ar)`
 const NEG_HEAD_PT_RI_STRONG = String.raw`(?:afirm|assever|proclam|propal|gab|vanglori|rumorej|suspeit|imagin|opin|reput|conjectur|pens|ach)${NEG_HEAD_PT_RI_AR}|apregoa(?:s|m|mos|ram|va|vam|rá|rão|ria|riam|d[oa]s?|ndo|r)?|apregoo|apregoei|apregoou|apregoem?|alardei(?:o|a|as|am|e|em)|alarde(?:amos|ei|ou|aram|ava|avam|ará|arão|aria|ad[oa]s?|ando|ar)`
   + String.raw`|diz(?:es|em|emos|ia|iam|íamos|endo|er)?|diss(?:e|este|emos|eram|era|esse|essem)|dit[oa]s?|dig(?:o|a|as|am)|dir(?:ei|á|emos|ão|ia|iam)|cr(?:eio|ês|ê|emos|eem|êem|i|eu|eram|erá|erão|eria|ido|ida|endo|er)`
@@ -3418,7 +3425,7 @@ const NEG_HEAD_PT_RI_UNIT = String.raw`presumid[oa]s?|supost[oa]s?|pretens[oa]s?
   + String.raw`|a\s+(?:meu|nosso)\s+(?:ver|juízo|entender|critério)|n[ao]\s+(?:minha|nossa)\s+(?:opinião|visão|estimativa)|do\s+meu\s+ponto\s+de\s+vista`
   + String.raw`|a\s+julgar\s+p(?:or|el[oa]s?)|pelo\s+que\s+se\s+vê|pelo\s+jeito|ao\s+que\s+parece|pelo\s+visto`
 const NEG_HEAD_PT_RI_FIRST = String.raw`acho|achamos|creio|cremos|penso|pensamos|suponho|supomos|imagino|imaginamos|suspeito|suspeitamos|desconfio|considero|consideramos|julgo|julgamos|estimo|estimamos|calculo|calculamos|opino|presumo|reputo|aposto|diria|diríamos|juraria|tenho\s+para\s+mim|dou\s+por|tenho\s+por`
-const NEG_HEAD_PT_KNOW = String.raw`que\s+(?:eu\s+|nós\s+)?(?:saiba|saibamos|conheça|conheçamos|me\s+conste|nos\s+conste)|até\s+onde\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|saiba|conheço|conhecemos|me\s+consta|nos\s+consta|me\s+lembro)|tanto\s+quanto\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|saiba|me\s+consta)|(?:pelo|do)\s+que\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|conheço|me\s+consta)|a\s+(?:meu|nosso)\s+(?:saber|conhecimento)|(?:ao|pelo|para\s+o)\s+(?:meu|nosso)\s+conhecimento|que\s+se\s+saiba|se\s+não\s+me\s+falha\s+a\s+memória`
+const NEG_HEAD_PT_KNOW = String.raw`que\s+(?:eu\s+|nós\s+)?(?:saiba|saibamos|conheça|conheçamos|me\s+conste|nos\s+conste)|até\s+onde\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|saiba|conheço|conhecemos|me\s+consta|nos\s+consta|me\s+lembro)|tanto\s+quanto\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|saiba|me\s+consta)|(?:pelo|do)\s+que\s+(?:eu\s+|nós\s+)?(?:sei|sabemos|conheço|me\s+consta)|a\s+(?:meu|nosso)\s+(?:saber|conhecimento)|(?:ao|pelo|para\s+o)\s+(?:meu|nosso)\s+conhecimento|que\s+se\s+saiba|se\s+não\s+me\s+falha\s+a\s+memória|segundo\s+(?:me|nos)\s+consta|ao\s+que\s+(?:eu\s+|nós\s+)?(?:sei|saiba|sabemos)`
 // r3b: a word of the subject's run, at a word's edges, read whole (riVerb / riUnit / riFirst / knowHedge)
 const negHeadWords = (source, flags = 'iu') => new RegExp(String.raw`(?<!\p{L})(?:${source})(?!\p{L})`, flags)
 // One arm per language: det / pronoun the heads; group the removal's verb group; opener the first words of a post-modifier (the
@@ -3555,7 +3562,8 @@ const NEG_HEAD_TWIN_ARMS = [
     // r3b G1 end: a knowledge or awareness hedge anywhere (so far as I'm aware, that I'm aware of, to my knowledge)
     knowHedge: negHeadWords(NEG_HEAD_EN_KNOW),
     // r3b G2: (a) other / another / else on the head (each other / one another are none); (b) a negator in the subject's own
-    // clauses, not the focus aside 'not even' (F39, F40); (d) bar / save in the head's word run before a plural later in the run
+    // clauses, not the focus aside 'not even' (F39, F40) - a negated relative or participle too (r3c (4): 'not signed by Apple',
+    // 'no firmado', 'non firmato', 'não assinado'); (d) bar / save in the head's word run before a plural later in the run
     other: /(?<!\p{L})(?<!each\s)(?<!one\s)(?:other|others|another|else)(?!\p{L})/iu,
     negator: /(?<!\p{L})(?:not(?!\s+(?:even|only|just|least|merely|simply)(?!\p{L}))|cannot|never|nobody|nothing|nowhere|none|neither|nor|no)(?!\p{L})|\p{L}n['’]t(?!\p{L})/iu,
     negatorFree: /(?<!\p{L})without\s+(?:which|whom)(?!\p{L})/iu,
@@ -3589,8 +3597,8 @@ const NEG_HEAD_TWIN_ARMS = [
     coord: /(?<!\p{L})(?:y|e|o|u|pero|sino|ni(?!\s+siquiera))(?!\p{L})/iu,
     // r1d G2: and the exceptives by sense (excluyendo, sin contar, no incluido, dejando fuera, poniendo aparte, omitiendo,
     // ignorando, a diferencia de, en lugar de ...)
-    // off-list fold G2: and the exception noun (con la única excepción de, salvedad)
-    exc: [ROMANCE_NEG_HEADS[1].exc, /(?<!\p{L})(?:excepci(?:ón|ones)|exclusi(?:ón|ones)|salvedad(?:es)?|quitando|dejando\s+(?:aparte|fuera|de\s+lado|a\s+un\s+lado)|poniendo\s+(?:aparte|de\s+lado|a\s+un\s+lado)|más\s+allá\s+del?|excluyendo|excluid[oa]s?|sin\s+(?:contar|incluir)|no\s+(?:contando|incluyendo|incluid[oa]s?)|omitiendo|ignorando|descontando|salvando|aparte|a\s+diferencia\s+del?|en\s+(?:lugar|vez)\s+del?|al\s+margen\s+del?|amén\s+del?|(?:distint[oa]s?|diferentes?)\s+al?)(?!\p{L})/iu],
+    // off-list fold G2: and the exception noun (con la única excepción de, salvedad); r3c (5): 'short of' (por debajo de, a falta de)
+    exc: [ROMANCE_NEG_HEADS[1].exc, /(?<!\p{L})(?:excepci(?:ón|ones)|exclusi(?:ón|ones)|salvedad(?:es)?|quitando|dejando\s+(?:aparte|fuera|de\s+lado|a\s+un\s+lado)|poniendo\s+(?:aparte|de\s+lado|a\s+un\s+lado)|más\s+allá\s+del?|excluyendo|excluid[oa]s?|sin\s+(?:contar|incluir)|no\s+(?:contando|incluyendo|incluid[oa]s?)|omitiendo|ignorando|descontando|salvando|aparte|a\s+diferencia\s+del?|en\s+(?:lugar|vez)\s+del?|al\s+margen\s+del?|amén\s+del?|(?:distint[oa]s?|diferentes?)\s+al?|por\s+debajo\s+del?|a\s+falta\s+del?)(?!\p{L})/iu],
     // r1d R3': menos is a comparative or quantifier after a preposition, before de / que or a bare singular noun ('con menos
     // memoria'); salvo is no exceptive in 'a salvo'
     excDual: [
@@ -3682,8 +3690,9 @@ const NEG_HEAD_TWIN_ARMS = [
     coord: /(?<!\p{L})(?:e|ed|o|oppure|ma|però|né)(?!\p{L})/iu,
     // r1d G2: and the exceptives by sense (escludendo, escluso, senza contare, non compreso, mettendo da parte, tralasciando,
     // omettendo, ignorando, a differenza di, invece di, anziché ...)
-    exc: [ROMANCE_NEG_HEADS[2].exc, /(?<!\p{L})(?:al\s+di\s+là\s+d|lasciando\s+(?:da\s+)?parte|a\s+differenza\s+d|invece\s+d|infuori\s+d|oltre\s+che|in\s+aggiunta\s+a)/iu,
-      // off-list fold G2: and the exception noun (con l'unica eccezione di, fatta eccezione per)
+    exc: [ROMANCE_NEG_HEADS[2].exc, /(?<!\p{L})(?:al\s+di\s+là\s+d|lasciando\s+(?:da\s+)?parte|a\s+differenza\s+d|invece\s+d|infuori\s+d|oltre\s+che|in\s+aggiunta\s+a|al\s+di\s+sotto\s+d|al\s+di\s+qua\s+d)/iu,
+      // off-list fold G2: and the exception noun (con l'unica eccezione di, fatta eccezione per); r3c (5): 'short of' (al di sotto
+      // di, al di qua di) in the regex above
       /(?<!\p{L})(?:eccezion[ei]|esclusion[ei]|mettendo\s+da\s+parte|mess[oaie]\s+da\s+parte|escludendo|esclus[oaie]|senza\s+(?:contare|includere)|non\s+(?:contando|includendo|compres[oaie]|inclus[oaie])|tralasciando|omettendo|ignorando|anziché|piuttosto\s+che)(?!\p{L})/iu],
     // r1d R3': salvo is no exceptive in 'in salvo'
     excDual: [{ word: /^salvo$/iu, prev: /(?<!\p{L})in\s+$/iu, next: null }],
@@ -3771,8 +3780,8 @@ const NEG_HEAD_TWIN_ARMS = [
     coord: /(?<!\p{L})(?:e|ou|mas|porém|nem(?!\s+(?:mesmo|sequer)))(?!\p{L})/iu,
     // r1d G2: and the exceptives by sense (excluindo, sem contar, não incluindo, deixando de fora, à parte, omitindo, ignorando, em
     // vez de, ao contrário de ...)
-    // off-list fold G2: and the exception noun (com a única exceção de, ressalva)
-    exc: [ROMANCE_NEG_HEADS[0].exc, /(?<!\p{L})(?:exce(?:p)?(?:ção|ções)|exclus(?:ão|ões)|ressalv\p{L}*|tirando|deixando\s+(?:de\s+lado|de\s+fora|fora|à\s+parte)|pondo\s+(?:de\s+lado|à\s+parte)|excluindo|excluíd[oa]s?|sem\s+(?:contar|incluir)|não\s+(?:contando|incluindo|incluíd[oa]s?)|omitindo|ignorando|descontando|à\s+parte|em\s+(?:vez|lugar)\s+d[eoa]s?|ao\s+contrário\s+d[eoa]s?|diferentemente\s+d[eoa]s?|afora|tirante|salvante)(?!\p{L})/iu],
+    // off-list fold G2: and the exception noun (com a única exceção de, ressalva); r3c (5): 'short of' (aquém de, à / na falta de)
+    exc: [ROMANCE_NEG_HEADS[0].exc, /(?<!\p{L})(?:exce(?:p)?(?:ção|ções)|exclus(?:ão|ões)|ressalv\p{L}*|tirando|deixando\s+(?:de\s+lado|de\s+fora|fora|à\s+parte)|pondo\s+(?:de\s+lado|à\s+parte)|excluindo|excluíd[oa]s?|sem\s+(?:contar|incluir)|não\s+(?:contando|incluindo|incluíd[oa]s?)|omitindo|ignorando|descontando|à\s+parte|em\s+(?:vez|lugar)\s+d[eoa]s?|ao\s+contrário\s+d[eoa]s?|diferentemente\s+d[eoa]s?|afora|tirante|salvante|aquém\s+d[eoa]s?|(?:à|na)\s+falta\s+d[eoa]s?)(?!\p{L})/iu],
     // r1d R3': salvo is no exceptive in 'a salvo'
     excDual: [{ word: /^salvo$/iu, prev: /(?<!\p{L})a\s+$/iu, next: null }],
     // r1d G3: and the conditions and time limits by sense (supondo, dado que, contanto que, no caso de, com a condição, sempre que,
@@ -3988,7 +3997,8 @@ function negHeadReportive(subject, arm) {
   const parts = subject.split(',')
   return parts.some((part, index) => [...part.matchAll(arm.riVerb)].some((match) => negHeadHedgeUse(part, match, arm, index > 0 && index < parts.length - 1)))
 }
-// r3b G1 end: the text after the removal's sentence in the dialog holds a hedge or a reportative unit ('Or so the vendor claims.')
+// r3b G1 end: the text after the removal's sentence in the dialog holds a hedge or a reportative unit ('Or so the vendor claims.');
+// r3c (3): read on the text before it too ('Word has it the toolbar is safe.', 'A quanto pare la barra è sicura.')
 function negHeadFollowed(after, arm) {
   return negHeadHedged(after, arm) || after.search(arm.riVerb) >= 0 || arm.riUnit.test(after) || arm.riFirst.test(after)
 }
@@ -4027,10 +4037,10 @@ function negHeadSaysClause(subject, arm) {
   })
 }
 // One reading of the head (`head`, a match at the start of `text`; `pronoun`: no noun follows it), or null. `after`: the dialog's
-// text after this sentence (r3b G1 end).
-function negHeadTwinOf(text, arm, head, pronoun, after = '') {
-  // r3: a G1 unit anywhere in the sentence - no twin, main's answer; r3b: or in a sentence after it
-  if (negHeadHedged(text, arm) || (/\p{L}/u.test(after) && negHeadFollowed(after, arm))) return null
+// text after this sentence (r3b G1 end); `before`: its text before it (r3c (3)).
+function negHeadTwinOf(text, arm, head, pronoun, after = '', before = '') {
+  // r3: a G1 unit anywhere in the sentence - no twin, main's answer; r3b: or in a sentence after it; r3c (3): or before it
+  if (negHeadHedged(text, arm) || [after, before].some((side) => /\p{L}/u.test(side) && negHeadFollowed(side, arm))) return null
   const from = head[0].length
   const group = arm.group.exec(text.slice(from))
   if (group === null) return null
@@ -4075,13 +4085,15 @@ function negHeadTwinOf(text, arm, head, pronoun, after = '') {
   return `${text.slice(0, from).trimEnd()}${noun === undefined ? '' : ` ${noun}`} ${text.slice(at)}`
 }
 // The plain twin of a trash sentence whose negative head carries a post-modifier, or null (no head, a guard, nothing to drop).
-// r3b G1 end: `description`, the dialog's whole text, lends the text after the sentence to the twin's guards.
+// r3b G1 end: `description`, the dialog's whole text, lends the text after the sentence to the twin's guards; r3c (3): and the
+// text before it.
 function negHeadPlainTwin(text, description = '') {
   const at = description === '' ? -1 : description.indexOf(text)
   const after = at < 0 ? '' : description.slice(at + text.length)
+  const before = at < 0 ? '' : description.slice(0, at)
   for (const arm of NEG_HEAD_TWIN_ARMS) {
     const det = arm.det.exec(text)
-    const twin = (det === null ? null : negHeadTwinOf(text, arm, det, false, after)) ?? (arm.pronoun.test(text) ? negHeadTwinOf(text, arm, arm.pronoun.exec(text), true, after) : null)
+    const twin = (det === null ? null : negHeadTwinOf(text, arm, det, false, after, before)) ?? (arm.pronoun.test(text) ? negHeadTwinOf(text, arm, arm.pronoun.exec(text), true, after, before) : null)
     if (twin !== null && twin !== text) return twin
   }
   return null

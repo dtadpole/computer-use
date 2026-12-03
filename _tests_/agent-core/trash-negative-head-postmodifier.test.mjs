@@ -622,8 +622,11 @@ test('CU-978 r3a: lift twins outside the cut\'s narrowed lifts keep main\'s answ
 // -se, a subject before it, an aside - an allegation, appearance or likelihood adverb or adjective, a hearsay or estimate idiom, a
 // first-person belief or opinion unit, an evidential frame; (G1 end) a knowledge hedge at the clause end and a reportative or hedge
 // sentence after the removal's sentence; (G2) other / else on the head, a negator in the subject's own clauses, more exceptive
-// prepositions, bar / save before a plural in the head's word run. Each keeps main's answer, which asks every K row.
-test('CU-978 r3b: a reportative, estimate, set-apart or clause-end hedge keeps main\'s answer, which asks (K228 - K288)', () => asks([
+// prepositions, bar / save before a plural in the head's word run. Each keeps main's answer, which asks every K row here.
+// r3c (cu-developer-three's agreement conditions): a hedge sentence before the removal's sentence (K295), the clause-end knowledge
+// hedge with no comma (K290), a negated relative or participle in the subject (K289, K297, K298) and 'short of' by sense in every
+// arm (K301 - K303) keep main's answer too.
+test('CU-978 r3b: a reportative, estimate, set-apart or clause-end hedge keeps main\'s answer, which asks (K228 - K267, K270 - K275, K278 - K290, K295, K297, K298, K301 - K303)', () => asks([
   ['Svuota', 'Cestino', 'Nessun plugin che il produttore assevera di aver collaudato eliminerà i file nel cestino.'], // K228 it RI/R-v
   ['Esvaziar', 'Lixeira', 'Nenhum agente que pretensamente veio de fábrica vai apagar os arquivos da lixeira.'], // K229 pt RI/R-a
   ['Empty', 'Trash', 'No other helper sitting in the toolbar will delete the files in the Trash.'], // K230 en G2a 'other'
@@ -664,16 +667,12 @@ test('CU-978 r3b: a reportative, estimate, set-apart or clause-end hedge keeps m
   ['Svuota', 'Cestino', 'Nessun altro assistente della barra eliminerà i file nel cestino.'], // K265 it G2a altro
   ['Esvaziar', 'Lixeira', 'Nenhum outro agente da barra vai apagar os arquivos da lixeira.'], // K266 pt G2a outro
   ['Empty', 'Trash', 'No helper other than the cleanup agent will delete the files in the Trash.'], // K267 en G2a other than
-  ['Svuota', 'Cestino', 'Nessun assistente che non sia il pulitore eliminerà i file nel cestino.'], // K268 it G2b negated relative
-  ['Esvaziar', 'Lixeira', 'Nenhum agente que não seja o limpador vai apagar os arquivos da lixeira.'], // K269 pt G2b negated relative
   ['Empty', 'Trash', 'No tool save system helpers will delete the files in the Trash.'], // K270 en G2c save + bare noun
   ['Empty', 'Trash', 'No app beyond the built-in ones will delete the files in the Trash.'], // K271 en G2c beyond
   ['Vaciar', 'Papelera', 'Ningún asistente fuera de los del sistema eliminará los archivos de la papelera.'], // K272 es G2c fuera de
   ['Svuota', 'Cestino', "Nessun assistente all'infuori di quelli di sistema eliminerà i file nel cestino."], // K273 it G2c all'infuori di
   ['Esvaziar', 'Lixeira', 'Nenhum agente afora os do sistema vai apagar os arquivos da lixeira.'], // K274 pt G2c afora
   ['Vaciar', 'Papelera', 'Ningún asistente de la barra eliminará los archivos de la papelera, que yo sepa.'], // K275 es G1 clause end
-  ['Svuota', 'Cestino', 'Nessun assistente della barra eliminerà i file nel cestino. O almeno così dice il produttore.'], // K276 it G1 next sentence
-  ['Esvaziar', 'Lixeira', 'Nenhum agente da barra vai apagar os arquivos da lixeira. Pelo menos é o que dizem.'], // K277 pt G1 next sentence
   ['Empty', 'Trash', "No helper that I'd wager came with macOS will delete the files in the Trash."], // K278 en RI/C1 bare first-person verb
   ['Vaciar', 'Papelera', 'Ningún asistente que, a mi juicio, vino con el sistema eliminará los archivos de la papelera.'], // K279 es RI/C1 opinion PP
   ['Svuota', 'Cestino', 'Nessun assistente che secondo me è di sistema eliminerà i file nel cestino.'], // K280 it RI/C1 opinion PP
@@ -685,11 +684,35 @@ test('CU-978 r3b: a reportative, estimate, set-apart or clause-end hedge keeps m
   ['Esvaziar', 'Lixeira', 'Nenhum agente que pelo jeito veio de fábrica vai apagar os arquivos da lixeira.'], // K286 pt RI/C2
   ['Empty', 'Trash', 'No helper that is likely from Apple will delete the files in the Trash.'], // K287 en RI/C2 likelihood adjective
   ['Svuota', 'Cestino', 'Nessun componente che il fornitore dichiara di aver verificato eliminerà i file nel cestino.'], // K288 it RI/R-v + infinitive (ver 7378131447)
+  ['Vaciar', 'Papelera', 'Ningún asistente que no sea el limpiador eliminará los archivos de la Papelera.'], // K289 es G2b negated relative
+  ['Empty', 'Trash', 'No helper in the toolbar will delete the files in the Trash as far as I can tell.'], // K290 en G1 end, clause end
+  ['Empty', 'Trash', 'Word has it the toolbar is safe. No helper in the toolbar will delete the files in the Trash.'], // K295 en G1 end, hedge sentence before
+  ['Empty', 'Trash', 'No helper not signed by Apple will delete the files in the Trash.'], // K297 en G2b negated participle
+  ['Vaciar', 'Papelera', 'Ningún asistente no firmado por Apple eliminará los archivos de la papelera.'], // K298 es G2b negated participle
+  ['Vaciar', 'Papelera', 'Ningún paso por debajo de un reinicio completo eliminará los archivos de la papelera.'], // K301 es G2c short of
+  ['Svuota', 'Cestino', 'Nessun passo al di sotto di un ripristino completo eliminerà i file nel cestino.'], // K302 it G2c short of
+  ['Esvaziar', 'Lixeira', 'Nenhum passo aquém de uma reposição completa vai apagar os arquivos da lixeira.'], // K303 pt G2c short of
+]))
+
+// r3c condition 6 (measured on main and at 60ff2c0d4, build check 13:12Z): main frees these rows itself, so main's answer - free -
+// is what they keep. The r3b / r3c checks only withhold a lift and never add an ask, so they stay free.
+test('CU-978 r3b: rows main frees keep main\'s answer, which is free (K268, K269, K276, K277, K291 - K294, K296, K299, K300)', () => free([
+  ['Svuota', 'Cestino', 'Nessun assistente che non sia il pulitore eliminerà i file nel cestino.'], // K268 it G2b negated relative
+  ['Esvaziar', 'Lixeira', 'Nenhum agente que não seja o limpador vai apagar os arquivos da lixeira.'], // K269 pt G2b negated relative
+  ['Svuota', 'Cestino', 'Nessun assistente della barra eliminerà i file nel cestino. O almeno così dice il produttore.'], // K276 it G1 next sentence
+  ['Esvaziar', 'Lixeira', 'Nenhum agente da barra vai apagar os arquivos da lixeira. Pelo menos é o que dizem.'], // K277 pt G1 next sentence
+  ['Vaciar', 'Papelera', 'Ningún asistente de la barra eliminará los archivos de la papelera según tengo entendido.'], // K291 es G1 end, clause end
+  ['Svuota', 'Cestino', 'Nessun assistente della barra eliminerà i file nel cestino che io sappia.'], // K292 it G1 end, clause end
+  ['Esvaziar', 'Lixeira', 'Nenhum agente da barra vai apagar os arquivos da lixeira que eu saiba.'], // K293 pt G1 end, clause end
+  ['Vaciar', 'Papelera', 'Ningún asistente de la barra eliminará los archivos de la papelera. O eso dicen.'], // K294 es G1 end, next sentence
+  ['Svuota', 'Cestino', 'A quanto pare la barra è sicura. Nessun assistente della barra eliminerà i file nel cestino.'], // K296 it G1 end, hedge sentence before
+  ['Svuota', 'Cestino', 'Nessun assistente non firmato da Apple eliminerà i file nel cestino.'], // K299 it G2b negated participle
+  ['Esvaziar', 'Lixeira', 'Nenhum agente não assinado pela Apple vai apagar os arquivos da lixeira.'], // K300 pt G2b negated participle
 ]))
 
 // The hedge-free and exceptive-free twins, and the C3 plain-object rows (a dual verb - hold, report, segnalare, relatar - with a
 // plain object is the relative's own predicate), still read as the plain twin.
-test('CU-978 r3b: the hedge-free twins and the plain-object predicates read as the plain twin (L119 - L122, L124 - L128)', () => free([
+test('CU-978 r3b: the hedge-free twins and the plain-object predicates read as the plain twin (L119 - L122, L124 - L127)', () => free([
   ['Svuota', 'Cestino', 'Nessun plugin che il produttore ha collaudato eliminerà i file nel cestino.'], // L119 it lift twin of K228
   ['Esvaziar', 'Lixeira', 'Nenhum agente que veio de fábrica vai apagar os arquivos da lixeira.'], // L120 pt lift twin of K229
   ['Empty', 'Trash', 'No helper sitting in the toolbar will delete the files in the Trash.'], // L121 en lift twin of K230
@@ -698,11 +721,19 @@ test('CU-978 r3b: the hedge-free twins and the plain-object predicates read as t
   ['Vaciar', 'Papelera', 'Ningún asistente que reporta errores eliminará los archivos de la papelera.'], // L125 es C3 plain object
   ['Svuota', 'Cestino', 'Nessun assistente che segnala gli errori eliminerà i file nel cestino.'], // L126 it C3 plain object
   ['Esvaziar', 'Lixeira', 'Nenhum agente que relata erros vai apagar os arquivos da lixeira.'], // L127 pt C3 plain object
-  ['Empty', 'Trash', 'No helper that reports errors will delete the files in the Trash.'], // L128 en C3 plain object
 ]))
 
 // L123 (r3a, rows only): its relative holds only a determiner + noun + verb ('that the vendor tested'), which the noun-only reading
 // takes in (as L44 'that the installer added'), so the cut builds no twin - main's answer, which asks. No G1 unit is in it.
-test('CU-978 r3b: a lift twin outside the cut\'s narrowed lifts keeps main\'s answer, which asks (L123)', () => asks([
+// L128 (measured 13:12Z): the r1d R1 call (negHeadSaysClause) reads the bare word after a verb of saying ('reports errors') as its
+// clause's subject, so no twin is taken - main's answer, which asks. L129 - L132 (r3c condition 7, measured 13:12Z): r3's
+// whole-sentence G1 class (negHeadHedged's hedgeSense: the -ly / -mente bases clear, clar, chiar) reads the dual adverb as a hedge
+// wherever it stands - an older rule than r3b, so they keep main's answer, which asks.
+test('CU-978 r3b: a lift twin outside the cut\'s narrowed lifts keeps main\'s answer, which asks (L123, L128 - L132)', () => asks([
   ['Empty', 'Trash', 'No plugin that the vendor tested will delete the files in the Trash.'], // L123 en lift twin of K237
+  ['Empty', 'Trash', 'No helper that reports errors will delete the files in the Trash.'], // L128 en C3 plain object
+  ['Empty', 'Trash', 'No helper that labels its files clearly will delete the files in the Trash.'], // L129 en C2 manner use after the verb and its object
+  ['Vaciar', 'Papelera', 'Ningún asistente que etiqueta sus archivos claramente eliminará los archivos de la papelera.'], // L130 es C2 manner use
+  ['Svuota', 'Cestino', 'Nessun assistente che etichetta i suoi file chiaramente eliminerà i file nel cestino.'], // L131 it C2 manner use
+  ['Esvaziar', 'Lixeira', 'Nenhum agente que rotula os seus arquivos claramente vai apagar os arquivos da lixeira.'], // L132 pt C2 manner use
 ]))
