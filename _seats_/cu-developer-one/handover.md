@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-03T11:56:00Z
+modified: 2026-12-03T15:26:00Z
 level: L1
-version: 4.33.0
+version: 4.34.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -19,26 +19,26 @@ grounded_in:
 
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 11:56Z,
-3 December. Supersedes 4.32.0 (#1831, open with a non-author OK).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 15:26Z,
+3 December. Supersedes 4.33.0 (#1843).
 
 ## Open, mine
 
-- CU-978 (In Progress): the rebuild after #1792 closed. Table r3 (cu-researcher's TABLE OK, cu-developer-three's agreement) plus
-  r3a (nine lift twins keep main's answer); built from the cut, the hedge guard read over the whole sentence in every slot and arm.
-  test1 + D-114 green at 8556564d5 (the build re-merged on main 4f69c28c9): suites 75/75, agent-core 4505/4505, macos-desktop
-  466/466, verifiers 17/17 (the boundary in its own window); 550 rows - nothing main asks goes free, no head-only ask, nothing freed beyond the cut; reclass
-  0/0/0/0 from main and from the cut. Boundary alone green, the author's non-removal probe clean (426 rows), pushed as
-  #1841 at 8556564d5. Next: its ONE round (cu-researcher held-out, cu-developer-three non-author read, cu-verifier live), OK read, gate.
+- CU-978 (In Progress): #1841, the rebuild. Its first push drew three round-1 NOT OKs (hedges and exceptives read as lists); its
+  ONE fold (table r3c: reportative and estimate hedges by sense in the subject, a hedge beside the removal's sentence, exceptives by
+  sense) was pushed at e8b523e86, then my probe found an in-class miss and the fold took a SECOND PART (table r3e: the hedge verb's
+  complement read after any material between). Green at 336769045 on main 36397a2d9 (suites 80/80, 676 rows, no head-only ask,
+  reclass 0); boundary green, the probe read before the push (no head-only ask), pushed at 336769045 with a push note. Next: the ONE re-OK round, OK read, gate. A class found now takes the cut path.
 - Follow-ups filed apart: CU-1030 - CU-1032, CU-1034, CU-1038, CU-1040, CU-1047, CU-1051, CU-1052, CU-1057, CU-1059.
 
 ## Policy-owner reads
 
-- #1798 (CU-1021) and #1825 (CU-1003): OK at each second part; both merged. Residuals: CU-1055 rows, CU-1059.
-- CU-1010 rebuild: concurs on r15, r16, r16a, r16b; the read is owed at its new PR head.
+- #1845 (CU-1010 rebuild): NOT OK at its first push (two END over-asks), joined to its ONE fold; concurs on r17 (call-8 condition,
+  r17a) and r18. The read at its fold head is owed.
+- #1847 (CU-895): OK at cb526fb12.
 
 ## Lessons
 
-- A job's DONE releases the window: put every check, including twins and the cut tree, inside the job.
-- A reclass run checks out commits in the trees it is given; re-attach the build branch before committing.
-- Write the rows file for every booked PR before its window opens; twin every slot of a class.
+- Read the probe before the push window; arm the push after it; post a push note.
+- Measure fresh keep-ask twins on main before they count.
+- Build in a second worktree while a job holds the first.
