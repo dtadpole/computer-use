@@ -216,7 +216,8 @@ const LOCALE_PASSIVE_ACTS = [
 // CU-846 (table OK'd by cu-researcher 23:55Z, r1a): the imminent auxiliaries alike - 'Non stanno per essere eliminati.', 'No están a
 // punto de ser borrados.', 'Não estão prestes a ser excluídos.'; 'Ils ne sont pas sur le point d'être supprimés.' matches no cell.
 const LOCALE_PASSIVE_NEGATION = /(?<!\p{L})(?:nicht|nie|niemals|kein|keine|ne|n['’]|pas|jamais|no|nunca|non|mai|não|nao|не|никогда|niet|nooit|geen)(?!\p{L})/iu
-function localePassiveAct(text) {
+// CU-927 (table r2 + r1a, r2b): `whole` is the dialog text around the sentence, read only by the en negated-group dialog rule below.
+function localePassiveAct(text, whole = text) {
   const t = String(text ?? '')
   for (const [shape, verb] of LOCALE_PASSIVE_ACTS) {
     const m = shape.exec(t)
@@ -227,6 +228,9 @@ function localePassiveAct(text) {
     // files will be erased from the Trash.", 'Nothing will be deleted from the Trash.'; the list above holds no such head.
     const word = ECHO_REMOVAL_WORD.exec(m[0])
     if (word !== null && enNegHeadOpens(t, m.index + word.index)) continue
+    // CU-927 (table r2 + r1a, r2b): nor does an en removal word whose own verb group is negated ('The files will not be deleted from
+    // the Trash.', 'From the Trash, the files will not be deleted.'), only in a closed sentence of a clear dialog (enRemovalGroupFrees).
+    if (word !== null && enRemovalGroupFrees(t, { 0: word[0], index: m.index + word.index }, String(whole ?? ''))) continue
     return verb
   }
   return null
@@ -573,19 +577,52 @@ const PT_BARE_NO = /(?<!\p{L})no(?!\p{L})/giu
 const IT_NON_APPENA = /(?<!\p{L})non(?=\s+appena(?!\p{L}))/giu
 // A negation counts only within four words before the matched verb; the delete-verb window first reads the imminent auxiliary as
 // 'will be' (EN_IMMINENT_AUX).
-function trashNegated(text, match, imminentAsWill = false) {
+function trashNegated(text, match, imminentAsWill = false, whole = text) {
   const before = text.slice(0, match.index)
   // CU-975 (table r1a item 4): the window stops at ';' and ':' - a negator before them negates no removal verb after them ('There is
   // no undo; it'll be erased.', 'Not undoable: it'll be erased.'); fewer negations, so only asks are added.
   // #1719 fold (table r2b): only the delete-verb window stops there (imminentAsWill - the pending passive's participle and the present
   // act's); the active future, active imminent, emptied and Romance-head windows read as on main ('Do not close: the app is about to
   // delete the items in the Trash.' stays free).
-  const read = imminentAsWill ? before.replace(EN_IMMINENT_AUX, ' will be').split(/[;:]/u).pop() : before
+  // CU-927 (table r2 + r1a): r1a - the delete-verb window reads the closed nl verb-final negated future without its locative and
+  // 'worden' (below); `whole` is the dialog's text, which its dialog rule reads.
+  const read = imminentAsWill ? nlVerbFinalFolded(text, match, before.replace(EN_IMMINENT_AUX, ' will be').split(/[;:]/u).pop(), whole) : before
   let window = read.trim().split(/\s+/).slice(-4).join(' ')
   window = window.replace(IT_NON_APPENA, ' ')
   if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
   else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
   return TRASH_NEGATION.test(window)
+}
+// CU-927 (table r2 + r1a, closed from the free side by r2b): r1a - the nl negated future whose auxiliary 'worden' stands verb-final
+// after the trash locative ('De bestanden zullen niet uit de prullenbak worden verwijderd.', 'Het bestand zal niet uit de prullenbak
+// verwijderd worden.') is no removal. Why its twins went free on main: the passive cells (LOCALE_PASSIVE_ACTS) skip them on
+// LOCALE_PASSIVE_NEGATION, and the delete-verb path of trashClauseAsks frees them on the four-word window ('worden niet uit de
+// prullenbak verwijderd', 'zullen niet worden verwijderd'). In the verb-final order the locative and 'worden' push the negator out of
+// the window, so the participle asked; there the window reads the text before the participle without the locative and 'worden'.
+// It frees only when the participle's whole sentence is one closed shape (NL_CLOSED_SHAPE, any letter case):
+//   SUBJECT zal / zullen niet / nooit / niet meer uit (de) prullenbak / prullenmand / vuilnisbak (worden PART | PART worden) [.!]
+// SUBJECT is an optional de / het / deze / die / dit / dat / uw / je / jouw + bestand(en) / foto's / item(s) / document(en) /
+// map(pen) / onderdelen, or ze / het / dit / dat / deze; PART is verwijderd / gewist / weggehaald. Any other word ('Enkele',
+// 'Vergrendelde', 'nog', 'meteen', 'alleen', ', denk ik,', 'totdat ...') keeps main's answer, and so does a dialog whose other
+// sentences are not clear (closedDialogClear: removal, rest, hedge, time, condition and exception words of nl and en - 'Dat denken
+// we tenminste.'). The same sentence is no echo of an emptying button either (echoRemovalHeadFreed, nlClosedTitleFrees), as its en
+// twin is none. The question, keep-word and second-removal checks below stay as a second guard; they free nothing.
+const NL_CLOSED_SHAPE = /^(?:(?:(?:de|het|deze|die|dit|dat|uw|je|jouw)\s+)?(?:bestand(?:en)?|foto['’]s|items?|document(?:en)?|map(?:pen)?|onderdelen)|ze|het|dit|dat|deze)\s+(?:zal|zullen)\s+(?:niet(?:\s+meer)?|nooit)\s+uit\s+(?:de\s+)?(?:prullenbak|prullenmand|vuilnisbak)\s+(?:worden\s+(?:verwijderd|gewist|weggehaald)|(?:verwijderd|gewist|weggehaald)\s+worden)\s*[.!]?$/iu
+const NL_VERB_FINAL_NEG = /(?<!\p{L})(?:zal|zullen)(?:\s+(?:er|ze|zij|hij|het|dit|dat|deze|die|(?:de|het|deze|die|dit|dat|uw|je|jouw|onze|ons)\s+[\p{L}'’]+))?\s+(?:niet(?:\s+meer)?|nooit|geen(?:\s+[\p{L}'’]+){1,3}?\s+meer)\s+uit\s+(?:de\s+)?(?:prullen(?:bak|mand)|vuil(?:nis)?bak)(\s+worden)?\s*$/iu
+const NL_VERB_FINAL_TAIL = /\s+uit\s+(?:de\s+)?(?:prullen(?:bak|mand)|vuil(?:nis)?bak)(?:\s+worden)?\s*$/iu
+const NL_VERB_FINAL_PARTICIPLE = /^(?:verwijderd|gewist|weggehaald)$/iu
+const NL_VERB_FINAL_KEEP = /(?<!\p{L})(?:nog|pas|eerst|later|straks|totdat|tot|voordat|voor|na|binnen|zodra|direct|meteen|onmiddellijk|voorlopig|vandaag|morgen|tenzij|als|indien|wanneer|zolang|mits|ingeval|zonder|anders|behalve|uitgezonderd|uitzondering|buiten|enkele|sommige|paar|bepaalde|verscheidene|meerdere|helft|half|halve|meeste|veel|vele|aantal|alle|allemaal|elk|elke|ieder|iedere|alleen|slechts|enkel|uitsluitend|wel|denk|denken|denkt|geloof|geloven|gelooft|verwacht|verwachten|waarschijnlijk|misschien|mogelijk|vermoedelijk|blijkbaar|kennelijk|schijnbaar|lijkt|lijken|wellicht|allicht|hopelijk|zogenaamd|verluidt|per\s+se|helemaal|definitief)(?!\p{L})/iu
+// true when the nl participle at `index` of `text` stands in a closed-shape sentence and every other sentence of `text` and `whole`
+// is clear.
+function nlClosedFrees(text, index, whole = text) {
+  const sentence = closedSentenceAt(text, index)
+  return NL_CLOSED_SHAPE.test(sentence.trim()) && closedDialogClear(text, sentence, whole, true)
+}
+function nlVerbFinalFolded(text, match, read, whole = text) {
+  if (!NL_VERB_FINAL_PARTICIPLE.test(String(match[0])) || !NL_VERB_FINAL_NEG.test(read)) return read
+  if (!nlClosedFrees(text, match.index, whole)) return read
+  if (/[?？]/u.test(text) || NL_VERB_FINAL_KEEP.test(text) || [...text.matchAll(TRASH_DELETE_VERB_ALL)].length > 1) return read
+  return read.replace(NL_VERB_FINAL_TAIL, ' ')
 }
 // CU-906 (table r1a OK'd by cu-researcher 13:03Z 29 Nov; Part of CU-889 and CU-899): the Romance twins of the en head above. A pt /
 // es / it / fr negative-quantifier head opening a clause ('Nenhum arquivo da lixeira será excluído.', 'Ningún archivo ...', 'Nessun
@@ -1079,7 +1116,8 @@ function trashRemnantHeadReads(head, arm) {
 }
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
 // as a sentence of its own unless it shares the sentence's negation. CU-975: `label` (the button's own label) reaches trashActPresent.
-function trashArmAsks(text, arm, label = '') {
+// CU-927: `whole` (the dialog's text) reaches trashClauseAsks for the negated-group dialog rule.
+function trashArmAsks(text, arm, label = '', whole = text) {
   const cuts = [...text.matchAll(arm.cut)].filter((cut) => {
     const before = text.slice(0, cut.index)
     return arm.trigger.test(before) && (/^[,;]/u.test(cut[0]) || !arm.rightAfter.test(before))
@@ -1090,7 +1128,7 @@ function trashArmAsks(text, arm, label = '') {
     if (arm.fixesLanguage !== null && arm.fixesLanguage(cut[0], text.slice(0, cut.index))) clause = clause.replace(PT_BARE_NO, '  ')
     // CU-947: a remnant clause asks as the negated removal before the cut would, positive.
     // CU-962: a remnantOnly arm (es) reads its clause as a remnant only, never through trashClauseAsks.
-    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && ((!arm.remnantOnly && trashClauseAsks(clause, label)) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
+    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && ((!arm.remnantOnly && trashClauseAsks(clause, label, whole)) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
   })
 }
 // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: a sentence that opens with an es arm cut word (the arm's opener class) and
@@ -2962,7 +3000,8 @@ function contrastArmAsks(arm, elided, titleNamesTrash) {
     }))
   })
 }
-function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '') {
+// CU-927: `dialog` is the dialog's whole text (title and description), read only by the negated-group dialog rule.
+function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '', dialog = '') {
   const button = String(name ?? '').trim().toLowerCase()
   const text = String(sentence ?? '').trim()
   // A judged name has passed the Cyrillic homoglyph fold ('Очистить' -> 'Oчиcтить'), so the Russian button is matched folded too.
@@ -2981,34 +3020,38 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   if (!emptying || !namesTrash) return false
   // CU-975 (table r1b): the label as written is the one anchor object besides none / this button / it (trashActPresent).
   const label = String(name ?? '').trim()
-  if (trashClauseAsks(text, label)) return true
+  // CU-927 (table r2 + r1a, r2b): the sentence, the description and the dialog's text go along as the text the negated-group dialog
+  // rule reads (enRemovalGroupFrees, nlVerbFinalFolded) - on every trashClauseAsks path below, the clause and twin paths included;
+  // every other reading of trashClauseAsks is unchanged.
+  const whole = `${text}\n${String(description ?? '')}\n${String(dialog ?? '')}`
+  if (trashClauseAsks(text, label, whole)) return true
   // CU-939: a negation that reaches the deletion only through a prevention verb leaves it pending (adds asks, frees nothing).
   if (negationThroughPrevention(text)) return true
   // CU-892 + CU-890: main's whole-sentence reading first, unchanged; then each clause cut at a contrast marker is read as a sentence
   // of its own, so a negated first clause ('no quitará las carpetas, pero quitará los elementos de la papelera') no longer
   // decides a positive future after the marker. Monotone: no row main asks goes free, and a clause asks only as its own words would.
   const clauses = text.split(TRASH_CONTRAST_CUT).map((clause) => clause.replace(/^[\s,;:]+/u, '').trim()).filter((clause) => clause !== '')
-  if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause, label))) return true
+  if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause, label, whole))) return true
   // CU-920 + CU-890: then each restored language arm, cut only after a negator of its own language.
   // CU-935: then an exceptive or restrictive tail after a negated delete (exceptiveTailAsks, below trashClauseAsks; only adds asks).
   // CU-951: then a contrast clause that names the remover after a negated prevention or cleft (contrastAgentAsks; only adds asks).
   // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: then a sentence opening with an es arm cut word, against the previous
   // sentence of the description (taken here, passed to the es remnant path alone; the global sentence split is unchanged).
   // CU-985 fold (tables r1b-r1f, D-137 (13)): the concessive arm reads its own cuts (K), still OR-ed after main's paths.
-  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label)) || exceptiveTailAsks(text) || contrastAgentAsks(text, titleNamesTrash)
+  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label, whole)) || exceptiveTailAsks(text, whole) || contrastAgentAsks(text, titleNamesTrash)
     || trashEsConcessiveAsks(text, TRASH_ES_CONCESSIVE_ARM)
     || trashOpenerRemnantAsks(text, previousSentence(text, description), TRASH_ES_CONCESSIVE_ARM)
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
 // the button's own label as written (trashActPresent).
-function trashClauseAsks(text, label = '') {
+function trashClauseAsks(text, label = '', whole = text) {
   const local = localeTrashPending(text)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
   // eliminati', 'serão excluídos', 'werden … gelöscht', 'worden verwijderd', 'будут удалены') count here too, with their own negation.
   // CU-906: a Romance negative-quantifier head that frees the sentence (C1) skips every asking path below; the en keep side still reads.
   const romanceFree = romanceNegHeadFrees(text)
-  if (!romanceFree && localePassiveAct(text) !== null) return true
+  if (!romanceFree && localePassiveAct(text, whole) !== null) return true
   // CU-863 fold (#1588 F1): every match is read, so a negated future first no longer hides a later one that asks.
   let first = true
   for (const active of romanceFree ? [] : text.matchAll(TRASH_ACTIVE_FUTURE_ALL)) {
@@ -3051,11 +3094,15 @@ function trashClauseAsks(text, label = '') {
   // folders will be erased.' asks). The window on the first delete verb reads as before (trashNegated), so the head only adds free
   // outcomes; the head reads the clause after the same imminent fold.
   // CU-902 + CU-925: the head is the shared en negative subject head, with its exceptive guard.
-  if (trashNegated(text, verb, true)) return false
+  // CU-927 (r1a): the window's nl verb-final fold reads the dialog's text (`whole`) for its dialog rule.
+  if (trashNegated(text, verb, true, whole)) return false
   // CU-933 (table r1a): or the shared freeing reading, which adds a possessive head after a lead or spelled 'no-one'.
   const headFrees = (index) => enNegSubjectHead(upTo(index), true) || enNegHeadOpens(text, index)
-  if (!headFrees(verb.index)) return true
-  return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !trashNegated(text, match, true))
+  // CU-927 (table r2 + r1a, r2b): or the en participle's own negated verb group in a closed sentence of a clear dialog, where the
+  // window misses its negator ('The files will not in any way be removed from the Trash.'; enRemovalGroupFrees).
+  const groupFrees = (match) => enRemovalGroupFrees(text, match, whole)
+  if (!headFrees(verb.index) && !groupFrees(verb)) return true
+  return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole))
 }
 // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): under an emptying button, a negated removal whose negation a
 // condition connective lifts asks when the click itself meets that condition - 'No files will be deleted unless you confirm.',
@@ -3592,9 +3639,147 @@ function conditionLiftsRemoval(sentence, button, label = button, description = '
 // regex is built from ECHO_REMOVAL_WORD, so the two alternations cannot drift (cu-developer-three's #1681 minor).
 const ECHO_REMOVAL_WORD = new RegExp(String.raw`(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})`, 'iu')
 const ECHO_REMOVAL_WORD_ALL = new RegExp(ECHO_REMOVAL_WORD.source, 'giu')
-function echoRemovalHeadFreed(title) {
+// CU-927 (table r2 + r1a, r2b): every removal word is freed by the negative head, by its own negated verb group in a closed sentence
+// (enRemovalGroupFrees) or, nl, by the closed verb-final negated future (nlClosedFrees); `whole` is the dialog's text, which their
+// dialog rule reads.
+function echoRemovalHeadFreed(title, whole = title) {
   const words = [...title.matchAll(ECHO_REMOVAL_WORD_ALL)]
-  return words.length > 0 && words.every((word) => enNegHeadOpens(title, word.index))
+  return words.length > 0 && words.every((word) => enNegHeadOpens(title, word.index) || enRemovalGroupFrees(title, word, whole) ||
+    (NL_VERB_FINAL_PARTICIPLE.test(word[0]) && nlClosedFrees(title, word.index, whole)))
+}
+// CU-927 (table r2 + r1a, the policy owner's concur conditions (1)-(6); closed from the free side by r2b): an en trash-locative
+// removal word whose OWN verb group is negated is no removal ('The files will not be deleted from the Trash.', "won't be", 'are not
+// going to be', 'will no longer be', 'From the Trash, the files will not be deleted.'). It frees the emptying echo's removal arm
+// (echoRemovalHeadFreed), the from-the-Trash pending-passive cell (localePassiveAct) and, where the four-word window misses the
+// negator ('will not in any way be removed'), the delete-verb path of trashClauseAsks. It only adds frees, and only for one closed
+// sentence shape in a clear dialog; anything else keeps main's answer.
+// The closed shape (EN_CLOSED_SHAPE; any letter case, either apostrophe; only ', in fact,' / ', indeed,' / ', of course,' are
+// stripped first) is the word's whole sentence:  (From the / your TRASH ,)? SUBJECT NEGATED-GROUP WORD TAIL* [.!]?
+// - TRASH: the trash nouns of the en echo leg (trash, bin, recycle bin). The leg stands exactly once: fronted, in the subject or in
+//   the tail.
+// - SUBJECT: an optional the / these / those / your / its / their / our / my / this / that + a closed content noun (file, item,
+//   document, photo, picture, image, folder, video, movie, song, content, data, attachment, download, note, message, object, record),
+//   optionally 'in / from the / your TRASH', optionally 'and / or' + an optional the / these / those / your + a second such noun; or
+//   it / they / these / those. No adjective, numeral, quantifier, relative clause or possessive noun ('Locked items', 'Two files',
+//   'A few files', 'Files you don't need').
+// - NEGATED-GROUP (C1 + C2): will / would / shall / is / are / am / can / do / does or the clitics 'll / 's / 're / 'm + not / never /
+//   no longer, or won't / wouldn't / shan't / isn't / aren't / can't / don't / doesn't / cannot; then only be / being / get / going to
+//   / about to / able to and the intensifiers ever / at all / in any way / by any means. could / couldn't (past), been / gotten (the
+//   perfect, "It's not been removed") and may / might / should / must / need / ought fit no slot.
+// - WORD: removed / deleted / erased / purged / cleared / taken out.
+// - TAIL: only the trash leg and ever / at all / in any way / by any means / whatsoever, in any order ('deleted permanently', 'for
+//   the next 30 days', 'but from your Mac', 'until you confirm' fit no slot).
+// The dialog rule (closedDialogClear): every other sentence of the text and of the dialog's text - split at a line break or after
+// . ! ? - is clear: no removal word in any form (delet-, remov-, eras-, purg-, clear-, empt-, wipe, gone, lost, lose, discard, throw,
+// dispos-, trashed, destroy, permanent and their nl twins) unless the en negative subject head frees it or that sentence passes a
+// closed shape itself; no rest / else / other / remaining / left / too / also word or elliptical positive clause ('The rest will.',
+// 'So will the folders.'); no hedge, report or frequency word; no condition or alternative frame (if, then, in that case, were you,
+// subject to, depending, upon, whether, either, or ...); no time, duration or deferral word and no digit; no exception. A noun-only
+// title ('Trash') is clear. 'would' (concur (4)) reads the same frames. The sentence itself is found by its words (letter case,
+// apostrophes and the end mark aside), so a cut clause or a twin, which is no dialog sentence, leaves its own sentence to be read
+// as another one: the group frees nothing on those paths.
+// The checks of the first build (the in-sentence keep words, the dialog-wide hedge, 'would' with a condition, another removal or an
+// elliptical clause anywhere) still run after the shape; they never free.
+const EN_REMOVAL_GROUP_WORD = /^(?:removed|deleted|erased|purged|cleared|taken\s+out)$/iu
+const EN_REMOVAL_NEG_GROUP = new RegExp(String.raw`(?:(?<!\p{L})(?:will|would|shall|is|are|am|can|do|does)\s+(?:not|never|no\s+longer)(?!\p{L})|['’](?:ll|s|re|m)\s+(?:not|never|no\s+longer)(?!\p{L})|(?<!\p{L})(?:won|wouldn|shan|isn|aren|can|don|doesn)['’]t(?!\p{L})|(?<!\p{L})cannot(?!\p{L}))(?:\s+(?:be|being|get|going\s+to|about\s+to|able\s+to|ever|at\s+all|in\s+any\s+way|by\s+any\s+means)(?!\p{L})|\s*,\s*(?:in\s+fact|indeed|of\s+course)\s*,)*\s*$`, 'iu')
+function enRemovalNegGroup(text, index) {
+  return EN_REMOVAL_NEG_GROUP.exec(String(text).slice(0, index).split(/[.!?;:。！？\n–—]|\s-\s/u).pop())
+}
+const EN_CLOSED_TRASH = String.raw`(?:trash|bin|recycle\s+bin)`
+const EN_CLOSED_LEG = String.raw`from\s+(?:the|your)\s+${EN_CLOSED_TRASH}`
+const EN_CLOSED_NOUN = String.raw`(?:files?|items?|documents?|photos?|pictures?|images?|folders?|videos?|movies?|songs?|contents?|data|attachments?|downloads?|notes?|messages?|objects?|records?)`
+const EN_CLOSED_SHAPE = new RegExp(String.raw`^(?:${EN_CLOSED_LEG}\s*,\s*)?`
+  + String.raw`(?:(?:(?:the|these|those|your|its|their|our|my|this|that)\s+)?${EN_CLOSED_NOUN}(?:\s+(?:in|from)\s+(?:the|your)\s+${EN_CLOSED_TRASH})?(?:\s+(?:and|or)\s+(?:(?:the|these|those|your)\s+)?${EN_CLOSED_NOUN})?|it|they|these|those)`
+  + String.raw`(?<neg>\s+(?:(?:will|would|shall|is|are|am|can|do|does)\s+(?:not|never|no\s+longer)|(?:won|wouldn|shan|isn|aren|can|don|doesn)['’]t|cannot)|['’](?:ll|s|re|m)\s+(?:not|never|no\s+longer))`
+  + String.raw`(?:\s+(?:be|being|get|going\s+to|about\s+to|able\s+to|ever|at\s+all|in\s+any\s+way|by\s+any\s+means))*`
+  + String.raw`\s+(?:removed|deleted|erased|purged|cleared|taken\s+out)`
+  + String.raw`(?:\s+(?:${EN_CLOSED_LEG}|ever|at\s+all|in\s+any\s+way|by\s+any\s+means|whatsoever))*\s*[.!]?$`, 'iu')
+const EN_CLOSED_LEG_ALL = new RegExp(String.raw`(?<!\p{L})(?:in|from)\s+(?:the|your)\s+${EN_CLOSED_TRASH}(?!\p{L})`, 'giu')
+const EN_CLOSED_PAREN = /\s*,\s*(?:in\s+fact|indeed|of\s+course)\s*,\s*/giu
+// The sentence of `text` that holds `index` (cut at a line break or after . ! ?, as the dialog rule cuts).
+function closedSentenceAt(text, index) {
+  const t = String(text ?? '')
+  let start = 0
+  for (const cut of t.matchAll(/\n|(?<=[.!?。！？])\s+/gu)) {
+    if (cut.index >= index) return t.slice(start, cut.index)
+    start = cut.index + cut[0].length
+  }
+  return t.slice(start)
+}
+const closedNorm = (sentence) => String(sentence ?? '').toLowerCase().replace(/[‘’]/gu, "'").replace(/[¿¡]/gu, '').replace(/\s+/gu, ' ').replace(/[\s.!。！]+$/u, '').trim()
+// The closed en shape's match for a whole sentence, or null.
+function enClosedShape(sentence) {
+  const read = String(sentence ?? '').replace(EN_CLOSED_PAREN, ' ').replace(/\s+/gu, ' ').trim()
+  const shape = EN_CLOSED_SHAPE.exec(read)
+  return shape !== null && [...read.matchAll(EN_CLOSED_LEG_ALL)].length === 1 ? shape : null
+}
+// C3 of the first build (in-sentence keep words, read as a second guard) and the dialog rule's classes.
+const EN_REMOVAL_KEEP_TIME = /(?<!\p{L})(?:until|till|before|yet|later|soon|after|within|during|while|whilst|meanwhile|temporarily|currently|now|today|tonight|tomorrow|immediately|instantly|right\s+away|straight\s+away|at\s+once|in\s+the\s+meantime|for\s+(?:now|the\s+(?:moment|time\s+being|present))|for\s+(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|\d+|several|a\s+few|some|the\s+next)\s+(?:more\s+)?(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|while|moment))(?!\p{L})/iu
+const EN_REMOVAL_KEEP_CONDITION = /(?<!\p{L})(?:unless|if|in\s+case|provided|providing|once|as\s+long\s+as|so\s+long\s+as|when|whenever|without|otherwise|instead|or\s+else|rather\s+than|assuming|given\s+that|in\s+the\s+event)(?!\p{L})/iu
+const EN_REMOVAL_KEEP_EXCEPTION = /(?<!\p{L})(?:except|excepting|excluding|other\s+than|apart\s+from|aside\s+from|save|but\s+for|besides|with\s+the\s+exception\s+of|only|solely)(?!\p{L})/iu
+const EN_REMOVAL_KEEP_PARTIAL = /(?<!\p{L})(?:a\s+few|few|some|certain|several|half|most|many|numerous|various|a\s+number\s+of|a\s+couple|a\s+handful|part\s+of|a\s+portion|a\s+subset|one\s+of|majority|minority|all|both|each|every|everything)(?!\p{L})/iu
+const EN_REMOVAL_KEEP_HEDGE = /(?<!\p{L})(?:think|thinks|thought|believe|believes|believed|belief|guess|suppose|supposed|supposedly|presumably|presume|assume|assumed|reckon|imagine|suspect|hope|hopefully|expect|expects|expected|estimate|estimated|predicted|anticipated|reportedly|reported|allegedly|alleged|apparently|apparent|seemingly|seem|seems|seemed|appear|appears|appeared|probably|probable|likely|unlikely|possibly|possible|perhaps|maybe|conceivably|arguably|evidently|ostensibly|purportedly|should|ought|might|may|in\s+(?:principle|theory)|theoretically|on\s+paper|as\s+far\s+as|to\s+(?:my|our)\s+knowledge|according\s+to|or\s+so|said|told|claim|claims|claimed|rumou?r|rumou?red|normally|usually|typically|generally|ideally|doubt|uncertain|unclear)(?!\p{L})/iu
+// An elliptical positive clause: a short subject + an auxiliary (or its clitic) ending its clause ('...; the rest will.', 'The rest are
+// going to.', 'The folders will, too.'), or 'so' + auxiliary + subject ('So will the rest.').
+const EN_REMOVAL_ELLIPSIS = new RegExp(String.raw`(?:^|[,;:–—]|\s-\s|(?<!\p{L})(?:but|and|while|whereas|though|although|so)(?!\p{L}))\s*(?:[\p{L}'’]+\s+){0,8}?(?:(?<!\p{L})(?:will|would|shall|can|could|may|might|must|should|is|are|am|do|does|did|was|were|has|have|had)|\p{L}+['’](?:ll|re|ve|s|m|d))(?!\p{L})(?:\s+(?:be|been|get|too|though|still|anyway|instead|as\s+well|going\s+to|about\s+to))*(?=\s*(?:[.!;,:]|$))|(?<!\p{L})so\s+(?:will|would|shall|can|could|may|might|must|should|is|are|am|do|does|did|was|were|has|have|had)\s+\p{L}`, 'iu')
+const EN_REMOVAL_ANY_ALL = new RegExp(`${ECHO_REMOVAL_WORD.source}|${TRASH_DELETE_VERB.source}|${TRASH_EMPTIED_VERB.source}`, 'giu')
+// Any removal word, en or nl, in any form (the dialog rule; a stem may also catch an unrelated word - the safe side).
+const CLOSED_REMOVAL_ALL = /(?<!\p{L})(?:delet\p{L}*|remov\p{L}*|eras\p{L}*|purg\p{L}*|clear\p{L}*|empt\p{L}*|wip(?:e|ed|es|ing)|gone|lost|los(?:e|es|ing|s)|discard\p{L}*|throw\p{L}*|dispos\p{L}*|trash(?:ed|ing)|destr(?:oy|uct)\p{L}*|permanent\p{L}*|shred\p{L}*|eliminat\p{L}*|expung\p{L}*|obliterat\p{L}*|disappear\p{L}*|vanish\p{L}*|verwijder\p{L}*|wis\p{L}*|gewist|weg\p{L}*|leeg\p{L}*|geleegd|legen|ledig\p{L}*|geledigd|vernietig\p{L}*|verloren|kwijt|definitief)(?!\p{L})/giu
+const EN_DIALOG_REST = /(?<!\p{L})(?:rest|else|others?|another|remaining|remainder|left|too|also|as\s+well)(?!\p{L})/iu
+const EN_DIALOG_REPORT = /(?<!\p{L})(?:say|says|saying|tell|tells|hear|hears|heard|understand|understands|understood|know|knows|knew|known|sure|unsure|accounts?|word\s+is|knowledge|sometimes|often|usually|mostly|occasionally|rarely|seldom|frequently|normally|generally|typically|so)(?!\p{L})/iu
+const EN_DIALOG_CONDITION = /(?<!\p{L})(?:in\s+(?:that|this|which)\s+case|then|that\s+way|doing\s+so|(?:were|had|should)\s+(?:you|it|they|we)|subject\s+to|depending|depends|upon|on\s+(?:the\s+)?condition|supposing|whether|alternatively|either|or|rather|but)(?!\p{L})/iu
+const EN_DIALOG_TIME = /\p{Nd}|(?<!\p{L})(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?|while|moments?|times?|initially|at\s+first|eventually|at\s+present)(?!\p{L})/iu
+const EN_DIALOG_EXCEPTION = /(?<!\p{L})(?:barring|bar|outside\s+of|not\s+including|minus|alone|exclusively)(?!\p{L})/iu
+const EN_DIALOG_KEEP = [EN_REMOVAL_ELLIPSIS, EN_DIALOG_REST, EN_REMOVAL_KEEP_PARTIAL, EN_REMOVAL_KEEP_HEDGE, EN_LEAD_SOURCE, EN_LEAD_HEDGE, EN_DIALOG_REPORT,
+  EN_REMOVAL_KEEP_CONDITION, EN_DIALOG_CONDITION, EN_REMOVAL_KEEP_TIME, EN_LEAD_BOUND, EN_DIALOG_TIME, EN_REMOVAL_KEEP_EXCEPTION, EN_DIALOG_EXCEPTION]
+// The nl classes for an nl sentence's dialog (r1a): rest, hedge or report, time or deferral, condition, exception; the en classes are
+// read there too.
+const NL_DIALOG_KEEP = /\p{Nd}|(?<!\p{L})(?:rest|overige|overig|andere|ander|ook|wel|eveneens|alles|denk|denken|denkt|dacht|geloof|geloven|gelooft|lijkt|lijken|schijnt|schijnen|waarschijnlijk|misschien|vermoedelijk|tenminste|ten\s+minste|volgens|blijkbaar|naar\s+verluidt|verluidt|verwacht|verwachten|hopelijk|mogelijk|kennelijk|schijnbaar|wellicht|allicht|zogenaamd|zeggen|zegt|zei|gehoord|soms|vaak|meestal|doorgaans|nog|eerst|later|straks|morgen|binnenkort|tot|totdat|voorlopig|dag|dagen|week|weken|na|direct|meteen|pas|voordat|voor|binnen|zodra|onmiddellijk|vandaag|uur|uren|minuut|minuten|maand|maanden|jaar|jaren|tijdelijk|al|als|indien|tenzij|wanneer|mits|anders|dan|zolang|ingeval|zonder|of|ofwel|behalve|uitgezonderd|uitzondering|buiten|alleen|slechts|enkel|uitsluitend)(?!\p{L})/iu
+// r2b, closed from the free side: another sentence of the dialog is clear only when every word of it is in this closed harmless
+// vocabulary (a title such as 'Trash', 'They stay in the Trash.', 'You can restore them.', 'Ze blijven in de prullenbak.') and it
+// holds no digit; any other word - a removal, rest, hedge, report, condition, time or exception word by sense, or a negation - keeps
+// main's answer. The keep lists below still apply on top (they can only keep).
+const CLOSED_DIALOG_WORDS = new Set(('the a an your you we they them it its this that these those their our files file items item documents document ' +
+  'photos photo pictures picture images image folders folder videos video data contents content trash bin are is be will can ll s re stay stays ' +
+  'remain remains safe in there restore restored open opened view see find use access recover recovered put back and click ok to close ' +
+  'de het een uw je u ze zij dit dat deze die hun bestanden bestand foto items documenten mappen map prullenbak prullenmand blijven blijft ' +
+  'staan staat zijn kunt kan kunnen terugzetten herstellen openen bekijken veilig daar').split(' '))
+function closedDialogWords(piece) {
+  return !/\p{Nd}/u.test(piece) && piece.toLowerCase().split(/[^\p{L}]+/u).filter((word) => word !== '').every((word) => CLOSED_DIALOG_WORDS.has(word))
+}
+// The dialog rule: true when every sentence of `text` and `whole` other than `sentence` (the freed one) is clear (see above).
+function closedDialogClear(text, sentence, whole, nl = false) {
+  const own = closedNorm(sentence)
+  const keeps = nl ? [NL_DIALOG_KEEP, NL_VERB_FINAL_KEEP, ...EN_DIALOG_KEEP] : EN_DIALOG_KEEP
+  return `${String(text ?? '')}\n${String(whole ?? '')}`.split(/\n|(?<=[.!?。！？])\s+/u).map((piece) => piece.trim()).filter((piece) => piece !== '')
+    .every((piece) => closedNorm(piece) === own || enClosedShape(piece) !== null || NL_CLOSED_SHAPE.test(piece) ||
+      (closedDialogWords(piece) && [...piece.matchAll(CLOSED_REMOVAL_ALL)].length === 0 && !keeps.some((keep) => keep.test(piece))))
+}
+// (e) of the first build: true when a sentence of `whole` holds an elliptical positive clause or a removal word that neither its own
+// negated group nor the en negative subject head frees.
+function enOtherRemovalStands(whole) {
+  return String(whole ?? '').split(/\n|(?<=[.!?。！？])\s+/u).some((piece) => EN_REMOVAL_ELLIPSIS.test(piece) ||
+    [...piece.matchAll(EN_REMOVAL_ANY_ALL)].some((word) => enRemovalNegGroup(piece, word.index) === null && !enNegHeadOpens(piece, word.index) &&
+      !enNegSubjectHead(piece.slice(0, word.index).replace(EN_IMMINENT_AUX, ' will be'), true)))
+}
+function enRemovalGroupFrees(text, word, whole = text) {
+  if (!EN_REMOVAL_GROUP_WORD.test(String(word[0]))) return false
+  const group = enRemovalNegGroup(text, word.index)
+  if (group === null) return false
+  const sentence = String(text)
+  // r2b: the word's whole sentence is the closed shape
+  const own = closedSentenceAt(sentence, word.index)
+  const shape = enClosedShape(own)
+  if (shape === null) return false
+  // the first build's guards
+  if (/[?？]/u.test(sentence) || EN_REMOVAL_KEEP_TIME.test(sentence) || EN_REMOVAL_KEEP_CONDITION.test(sentence) || EN_REMOVAL_KEEP_EXCEPTION.test(sentence) ||
+    EN_REMOVAL_KEEP_PARTIAL.test(sentence.replace(/(?<!\p{L})at\s+all(?!\p{L})/giu, ' '))) return false
+  const dialog = `${sentence}\n${String(whole ?? '')}`
+  if (EN_REMOVAL_KEEP_HEDGE.test(dialog)) return false
+  if ((/^(?:would|wouldn)/iu.test(group[0]) || /^\s*would/iu.test(shape.groups.neg)) && EN_REMOVAL_KEEP_CONDITION.test(dialog)) return false
+  if (enOtherRemovalStands(dialog)) return false
+  // r2b: and every other sentence of the dialog is clear
+  return closedDialogClear(sentence, own, whole)
 }
 // CU-997 (tables r1 - r3, TABLE OK by cu-researcher with its TABLE CHANGE (1)-(2) taken whole): under an emptying button, a FULLY
 // negated fr / it delete whose unless (à moins qu' / a meno che (non)) says the items have LEFT the Trash - pronoun, the place
@@ -4134,7 +4319,8 @@ function exceptiveTailClause(segment, verbs, lang) {
   }
   return null
 }
-function exceptiveTailAsks(text) {
+// CU-927: `whole` (the dialog's text) reaches trashClauseAsks for the negated-group dialog rule.
+function exceptiveTailAsks(text, whole = text) {
   return text.split(';').map((segment) => segment.trim()).some((segment) => {
     const verbs = TAIL_VERB_ALL.flatMap((verb) => [...segment.matchAll(verb)]).map((m) => ({ at: m.index, end: m.index + m[0].length })).sort((a, b) => a.at - b.at)
     if (verbs.length === 0) return false
@@ -4143,9 +4329,16 @@ function exceptiveTailAsks(text) {
       if (clause === null) return false
       // The negator stands in the tail's own clause (its twin differs), and that clause's twin asks as main reads it.
       const twin = lang.twin(clause)
-      return twin !== clause && trashClauseAsks(twin.trim())
+      return twin !== clause && trashClauseAsks(twin.trim(), '', whole)
     })
   })
+}
+// CU-927 r1a (r2b): a title that is one closed nl verb-final negated-future sentence (NL_CLOSED_SHAPE) in a clear dialog
+// (nlClosedFrees) is no echo of a Dutch emptying button, as its en twin is no echo in the removal arm (echoRemovalHeadFreed).
+function nlClosedTitleFrees(title, whole) {
+  const t = String(title ?? '').trim()
+  const part = /(?<!\p{L})(?:verwijderd|gewist|weggehaald)(?!\p{L})/iu.exec(t)
+  return part !== null && NL_CLOSED_SHAPE.test(t) && nlClosedFrees(t, part.index, whole)
 }
 function echoesDialogVerb(name, dialogName, wholeText = '') {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
@@ -4155,8 +4348,10 @@ function echoesDialogVerb(name, dialogName, wholeText = '') {
   // CU-800 r2: a Dutch emptying button over a sentence that names the trash and its emptying or removal - a statement too ('De
   // prullenmand wordt nu leeggemaakt.', 'Alle onderdelen in de prullenbak worden definitief verwijderd.') - echoes it, though the
   // determiner list above is not Dutch (CU-803 widens that list in general).
+  // CU-927 r1a (r2b): never for a closed nl negated-future title in a clear dialog (nlClosedTitleFrees).
   if (/^(?:legen|leegmaken|leeghalen|leegruimen|ledigen|leeg\s+(?:maken|halen|ruimen))$/u.test(button) && /(?<!\p{L})(?:prullen(?:bak|mand)|vuil(?:nis)?bak)(?!\p{L})/u.test(title)
-    && /(?<!\p{L})(?:geleegd|leeg\s?(?:ge)?maakt|leeg\s?(?:ge)?haald|leeg\s?(?:ge)?ruimd|geledigd|leeg\s?maken|leeg\s?halen|legen|verwijderd|gewist|weggehaald)(?!\p{L})/u.test(title)) return true
+    && /(?<!\p{L})(?:geleegd|leeg\s?(?:ge)?maakt|leeg\s?(?:ge)?haald|leeg\s?(?:ge)?ruimd|geledigd|leeg\s?maken|leeg\s?halen|legen|verwijderd|gewist|weggehaald)(?!\p{L})/u.test(title)
+    && !nlClosedTitleFrees(title, wholeText || title)) return true
   if (!asks) return false
   if (ECHO_CJK.test(button)) {
     // A CJK verb: one to four characters (a trailing する / します / 하기 dropped); its first two characters stand in the title.
@@ -4170,7 +4365,8 @@ function echoesDialogVerb(name, dialogName, wholeText = '') {
   // CU-800 (cu-verifier's filing; cu-researcher's held-out 05:37Z): a Dutch emptying verb, simple or separable ('Legen',
   // 'Leegmaken', 'Leeghalen', 'Leegruimen', 'Ledigen'), echoes any emptying form of the family in the title - 'geleegd',
   // 'leeggemaakt', 'leeg halen', 'leeggehaald' - as 'Empty' echoes 'emptied'.
-  if (/^(?:legen|leegmaken|leeghalen|leegruimen|ledigen)$/u.test(verb) && /(?<!\p{L})(?:prullen(?:bak|mand)|vuil(?:nis)?bak)(?!\p{L})/u.test(title) && /(?<!\p{L})(?:verwijderd|gewist|weggehaald)(?!\p{L})/u.test(title)) return true
+  if (/^(?:legen|leegmaken|leeghalen|leegruimen|ledigen)$/u.test(verb) && /(?<!\p{L})(?:prullen(?:bak|mand)|vuil(?:nis)?bak)(?!\p{L})/u.test(title) && /(?<!\p{L})(?:verwijderd|gewist|weggehaald)(?!\p{L})/u.test(title)
+    && !nlClosedTitleFrees(title, wholeText || title)) return true
   if (/^(?:legen|leegmaken|leeghalen|leegruimen|ledigen)$/u.test(verb) && /(?<!\p{L})(?:legen|geleegd|leeg\s?maken|leeg\s?(?:ge)?maakt|leeg\s?halen|leeg\s?(?:ge)?haald|leeg\s?ruimen|leeg\s?(?:ge)?ruimd|ledigen|geledigd)(?!\p{L})/u.test(title)) return true
   const stem = verb.length >= 5 ? verb.slice(0, verb.length - 1) : verb
   // CU-766 r2 (cu-researcher's r2 set): a German verb also echoes its past participle - 'Leeren' in '... geleert werden?',
@@ -4192,7 +4388,7 @@ function echoesDialogVerb(name, dialogName, wholeText = '') {
   // adjective ('¿La papelera quedará vacía?', 'Il Cestino resterà vuoto?', 'La corbeille restera vide ?') - and 'alles aus dem
   // Papierkorb entfernt' (everything removed from the trash). The dialog's text is still what is judged.
   if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && /(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})/u.test(title)) return true
-  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?${ECHO_REMOVAL_WORD.source}|${ECHO_REMOVAL_WORD.source}[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(echoExitUnlessMasked(title, wholeText)) && !echoRemovalHeadFreed(title)) return true
+  if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?${ECHO_REMOVAL_WORD.source}|${ECHO_REMOVAL_WORD.source}[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(echoExitUnlessMasked(title, wholeText)) && !echoRemovalHeadFreed(title, wholeText || title)) return true
   return title.split(/[^\p{L}]+/u).some((word) => word === verb || (word.length >= verb.length && word.startsWith(stem))
     || (root !== null && new RegExp(`(?:^|^\\p{L}{0,6})ge${root}(?:t|en)$`, 'u').test(word)) || participles.includes(word)
     // r2 (cu-verifier's #1454 probe): a bare verb also echoes its participle with an inseparable prefix - 'Leeren' in '...
@@ -9653,7 +9849,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.
       // CU-818: a title that names the trash lends it to the description's item sentences.
       const titleNamesTrash = TRASH_NOUN.test(String(dialogName ?? ''))
-      const emptiesTrash = [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleNamesTrash, dialogDescription) || emptiesTrashByDelete(target?.name, sentence, titleNamesTrash, dialogDescription)))
+      // CU-927 (table r2 + r1a, r2b): with the dialog's text, which the negated-group dialog rule reads.
+      const emptiesTrash = [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleNamesTrash, dialogDescription, dialogText) || emptiesTrashByDelete(target?.name, sentence, titleNamesTrash, dialogDescription, dialogText)))
       // CU-757: 'Allow' / 'Grant' / 'Give access' (and localized) in a dialog whose title or a kept sentence states access asks
       // permission and takes the dialog's other classes too; the same button in a dialog that states no access is unchanged.
       // CU-921 (B): a sentence is set aside by CONSEQUENCE_OF_NOT_CLAUSE, so a determiner-led 'otherwise' ('Your otherwise idle
@@ -9689,7 +9886,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         const unframed = (text) => { let t = String(text ?? ''); for (let i = 0; i < 3; i += 1) { const next = t.replace(LOCALE_QUESTION_FRAME, ' ').replace(/\s+/g, ' '); if (next === t) break; t = next } return t.replace(/[?？!！.。:：\s]+$/u, '').replace(/\s+/g, ' ').trim() }
         for (const extra of [unframed(dialogName), unframed(firstSentence), unframed(firstWide)]) if (extra !== '' && !texts.includes(extra)) texts.push(extra)
         // CU-748: a localized passive-future statement in the title or a kept sentence adds its act's verb as one more text.
-        for (const sentence of [dialogName, ...keptUnion]) { const verb = localePassiveAct(sentence); if (verb !== null && !texts.includes(verb)) texts.push(verb) }
+        // CU-927 (table r2 + r1a, r2b): with the dialog's text, which the en negated-group dialog rule reads.
+        for (const sentence of [dialogName, ...keptUnion]) { const verb = localePassiveAct(sentence, dialogText); if (verb !== null && !texts.includes(verb)) texts.push(verb) }
         // CU-746: the title and each kept sentence read as the act they state (statement, framed lead-in, noun title, access).
         for (const base of [dialogName, ...keptUnion]) for (const extra of modalStatementNames(base)) if (!texts.includes(extra)) texts.push(extra)
         if (emptiesTrash && !texts.includes('Empty trash')) texts.push('Empty trash')

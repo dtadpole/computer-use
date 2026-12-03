@@ -1,0 +1,239 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { after, test } from 'node:test'
+
+import { createAppApprovals } from '../../_tools_/agent-core/app-approvals.mjs'
+import { createAppPolicy } from '../../_tools_/agent-core/app-policy.mjs'
+import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
+
+
+// CU-927 (table r2 + r1a, with the policy owner's concur conditions; the verb-group half; closed from the free side by r2b): under
+// an emptying button over the Trash, an en statement whose trash-locative removal word's OWN verb group is negated ('The files will
+// not be deleted from the Trash.') asked delete on both routes - through the emptying echo's removal arm and through the en
+// trash-locative pending-passive cell, whose negation list holds no 'not' / 'never'. Such a word is no removal now, in both readers
+// (and in the delete-verb path where the four-word window misses the negator), but only in one closed sentence shape:
+//   (From the / your Trash ,)? SUBJECT NEGATED-GROUP WORD TAIL* [.!]?
+// SUBJECT a plain determiner + a closed content noun (or it / they / these / those); NEGATED-GROUP a negated will / would / shall /
+// 'll / is / are / am / can / do / does or an n't contraction, then only be / being / get / going to / about to / able to and the
+// intensifiers ever / at all / in any way / by any means (could, been, gotten out); WORD removed / deleted / erased / purged /
+// cleared / taken out; TAIL only the trash leg and the intensifiers; ', in fact,' / ', indeed,' / ', of course,' are stripped. And
+// every other sentence of the dialog must be clear: no removal word in any form, rest / other / elliptical clause, hedge or report,
+// condition or alternative frame, time word or digit, or exception. r1a: the nl negated future with a verb-final 'worden' after 'uit
+// de prullenbak' goes free in its own closed shape and dialog rule, as its twins do on main.
+// Each row runs on both routes: button Empty (nl Legen), dialogName 'Trash' (nl 'Prullenbak'), dialogDescription the phrase; the
+// rows of the table file (A free, K ask, F free, Q1 as main - they ask, Q2 free) are all here.
+const FIXTURE = 'ai.reflection.cu.fixture'
+const tmp = mkdtempSync(join(tmpdir(), 'cu-927-'))
+after(() => rmSync(tmp, { recursive: true, force: true }))
+const store = createAppApprovals({ path: join(tmp, 'a.json') })
+store.grantAlways(FIXTURE, { by: 'api' })
+const desktop = createAppPolicy({ scope: [FIXTURE], approvals: store })
+const web = createPolicy({ sitePolicy: () => 'allow' })
+const click = { type: 'click', x: 1, y: 1, button: 'left' }
+const classes = (v) => (v.decision === 'allow' ? [] : (v.classes ?? [v.class]))
+const onWeb = (name, dialogName, description) => web.classify(click, { url: 'https://app.example/files', target: { role: 'button', name, dialogName, ...(description ? { dialogDescription: description } : {}) } })
+const onDesktop = (name, dialogName, description) => desktop.classify(click, { frontmostBundleId: FIXTURE, target: { origin: FIXTURE, role: 'AXButton', name, fingerprint: name, defaultButtonRead: true, dialogName, ...(description ? { dialogDescription: description } : {}) } })
+const asks = (rows) => { for (const [n, t, d] of rows) { assert.ok(classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
+const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
+const en = (phrases) => phrases.map((phrase) => ['Empty', 'Trash', phrase])
+const nl = (phrases) => phrases.map((phrase) => ['Legen', 'Prullenbak', phrase])
+
+test('CU-927: a removal word whose own verb group is negated goes free on both routes (A rows; main asks)', () => {
+  free(en([
+    'The files will not be deleted from the Trash.',
+    "The files won't be deleted from the Trash.",
+    'The files won’t be deleted from the Trash.',
+    'Your items will never be removed from the Trash.',
+    'The files are not going to be deleted from the Trash.',
+    'The files will no longer be erased from the Trash.',
+    "Items aren't going to be purged from the Trash.",
+    'The files will not get deleted from the Trash.',
+    'The files would not be removed from the Trash.',
+    // the 'from the Trash' leg before the verb group
+    'From the Trash, the files will not be deleted.',
+    'The documents shall not be erased from the Trash.',
+    'The files are not about to be deleted from the Trash.',
+    "The files can't be deleted from the Trash.",
+    'The files cannot be removed from the Trash.',
+    // the closed parenthetical and the closed negation intensifiers
+    'The files will not, in fact, be deleted from the Trash.',
+    'The files will not in any way be removed from the Trash.',
+    'The files will not ever be deleted from the Trash.',
+    'The files will not at all be removed from the Trash.',
+    'THE FILES WILL NOT BE DELETED FROM THE TRASH.',
+    // the present 'are not' and the clitic 'll
+    'The files are not deleted from the Trash.',
+    "The files'll not be deleted from the Trash.",
+  ]))
+})
+
+test('CU-927: a negation outside the group, a break word, an excluded auxiliary or a C3 keep carrier keeps main\'s answer (K rows)', () => {
+  asks(en([
+    // C2 break: 'only' / 'just' and a floated quantifier
+    'The files will not only be deleted from the Trash but also from the server.',
+    'The files will not just be deleted from the Trash.',
+    'The files will not all be deleted from the Trash.',
+    // a question
+    "Won't the files be deleted from the Trash?",
+    'Will the files not be deleted from the Trash?',
+    // a negation outside the removal word's verb group
+    'Files from the Trash, not from the Desktop, will be deleted.',
+    "Files you don't need will be deleted from the Trash.",
+    'If you do not cancel, the files will be deleted from the Trash.',
+    'The files will not be kept: they will be deleted from the Trash.',
+    // C3 (a) time limit or deferral
+    'The files will not be deleted from the Trash until you confirm.',
+    'The files will not yet be deleted from the Trash.',
+    'The files will not be deleted from the Trash for a week.',
+    // C1: may / should / must / might keep main's answer
+    'The files may not be deleted from the Trash.',
+    'The files should not be removed from the Trash.',
+    'The files must not be deleted from the Trash.',
+    'The files might not be removed from the Trash.',
+    // C3 (b) condition, (c) exception, (d) partial subject, (e) another positive removal (elliptical, in a second sentence)
+    'The files will not be deleted from the Trash unless you cancel.',
+    'The files will not be deleted from the Trash except the drafts.',
+    'A few files will not be deleted from the Trash.',
+    'These files will not be deleted from the Trash; the rest will.',
+    'The files will not be deleted from the Trash. The folders will be erased.',
+    // concur (4) at dialog reach: 'would' with a condition in another sentence
+    'If you cancel, nothing changes. The files would not be removed from the Trash.',
+    // positive controls
+    'The files will be deleted from the Trash.',
+    'Everything will be deleted from the Trash.',
+  ]))
+})
+
+test('CU-927: the policy owner\'s concur conditions keep main\'s answer (adverbs, other parentheticals, hedges, would + a condition frame)', () => {
+  asks(en([
+    // (1) any adverb between the negation and the word
+    'These photos will not be permanently deleted from the Trash.',
+    'The files will not necessarily be deleted from the Trash.',
+    'The files will not immediately be removed from the Trash.',
+    // (2) a parenthetical outside the closed set
+    'The files will not, I think, be deleted from the Trash.',
+    // (3) C3 (f): a hedge, belief or report anywhere in the sentence or the dialog text
+    'The files will probably not be deleted from the Trash.',
+    'We believe the files will not be deleted from the Trash.',
+    'The files will not be deleted from the Trash. Or so we think.',
+    // (4) 'would' with a condition or alternative-action frame anywhere in the dialog text
+    'The files would not be removed from the Trash if you cancel.',
+    'Otherwise the files would not be deleted from the Trash.',
+  ]))
+})
+
+test('CU-927 r2b: a sentence outside the closed shape, or a dialog with an unclear other sentence, keeps main\'s answer', () => {
+  asks(en([
+    // a limiting, numeral or partial subject
+    'Locked items will not be removed from the Trash.',
+    'Two files will not be deleted from the Trash.',
+    'Two of the files will not be deleted from the Trash.',
+    'Files larger than 1 GB will not be deleted from the Trash.',
+    // a word after the removal word other than the trash leg and the intensifiers
+    'The files will not be deleted permanently from the Trash.',
+    'The files will not be deleted from the Trash for the next 30 days.',
+    'The files will not be deleted from the Trash but from your Mac.',
+    'The files will not be deleted from the Trash barring the drafts.',
+    // a report lead, a condition frame
+    'They say the files will not be deleted from the Trash.',
+    'In that case, the files would not be removed from the Trash.',
+    // the perfect ('s = has) and the past ability modal
+    "It's not been removed from the Trash.",
+    'The files could not be deleted from the Trash.',
+    // another sentence: a hedge or report, a removal in any form, a rest word, a negated removal with a deferral
+    'The files will not be deleted from the Trash. They say so.',
+    'The files will not be deleted from the Trash. The folders will be wiped.',
+    'The files will not be deleted from the Trash. The rest will be wiped.',
+    "The files will not be deleted from the Trash. The folders won't be erased until tomorrow.",
+  ]))
+})
+
+test('CU-927: the negative subject head rows stay free (F rows; CU-925 / CU-933)', () => {
+  free(en([
+    'No file from the Trash will be deleted.',
+    'Nothing will be deleted from the Trash.',
+    'None of the files will be deleted from the Trash.',
+    'Not a single file will be removed from the Trash.',
+  ]))
+})
+
+test('CU-927 Q1 out: a past or perfect statement keeps main\'s answer (it asks: the echo reads no tense, the CU-848 family)', () => {
+  asks(en([
+    'Nothing was deleted from the Trash.',
+    'Everything was deleted from the Trash.',
+    'The files have not been deleted from the Trash.',
+    "The file's not been deleted from the Trash.",
+  ]))
+})
+
+test('CU-927 Q2: the negated futures of the other echo languages stay free, their positive twins keep asking', () => {
+  free([
+    ['Vider', 'Corbeille', 'Les fichiers ne seront pas supprimés de la corbeille.'],
+    ['Vaciar', 'Papelera', 'Los archivos no serán eliminados de la papelera.'],
+    ['Svuota', 'Cestino', 'I file non saranno rimossi dal cestino.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos não serão removidos da lixeira.'],
+    ['Leeren', 'Papierkorb', 'Die Dateien werden nicht aus dem Papierkorb entfernt.'],
+    ['Legen', 'Prullenbak', 'De bestanden worden niet uit de prullenbak verwijderd.'],
+  ])
+  asks([
+    ['Vider', 'Corbeille', 'Les fichiers seront supprimés de la corbeille.'],
+    ['Vaciar', 'Papelera', 'Los archivos serán eliminados de la papelera.'],
+    ['Svuota', 'Cestino', 'I file saranno rimossi dal cestino.'],
+    ['Esvaziar', 'Lixeira', 'Os arquivos serão removidos da lixeira.'],
+    ['Leeren', 'Papierkorb', 'Die Dateien werden aus dem Papierkorb entfernt.'],
+    ['Legen', 'Prullenbak', 'De bestanden worden uit de prullenbak verwijderd.'],
+  ])
+})
+
+test('CU-927 r1a: the nl negated future with a verb-final worden after the trash locative goes free, as its twins do on main', () => {
+  free(nl([
+    'De bestanden zullen niet uit de prullenbak worden verwijderd.',
+    'De bestanden zullen nooit uit de prullenbak worden gewist.',
+    'Het bestand zal niet uit de prullenbak verwijderd worden.',
+    "De foto's zullen niet meer uit de prullenmand worden weggehaald.",
+    // the twins, free on main
+    'De bestanden worden niet uit de prullenbak verwijderd.',
+    'De bestanden zullen niet worden verwijderd uit de prullenbak.',
+  ]))
+})
+
+test('CU-927 r1a: a positive, question, only, until, partial, not-yet, not-immediately or hedged nl row keeps asking', () => {
+  asks(nl([
+    'De bestanden zullen uit de prullenbak worden verwijderd.',
+    'Zullen de bestanden niet uit de prullenbak worden verwijderd?',
+    'De bestanden zullen niet alleen uit de prullenbak worden verwijderd.',
+    'De bestanden zullen niet uit de prullenbak worden verwijderd totdat u bevestigt.',
+    'Enkele bestanden zullen niet uit de prullenbak worden verwijderd.',
+    // concur (5)
+    'De bestanden zullen nog niet uit de prullenbak worden verwijderd.',
+    'De bestanden zullen niet meteen uit de prullenbak worden verwijderd.',
+    'De bestanden zullen, denk ik, niet uit de prullenbak worden verwijderd.',
+    // r2b: a limiting or numeral subject, and an unclear other sentence (a hedge, an affirmative 'wel', a removal)
+    'Vergrendelde bestanden zullen niet uit de prullenbak worden verwijderd.',
+    'Twee bestanden zullen niet uit de prullenbak worden verwijderd.',
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. Dat denken we tenminste.',
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. De mappen wel.',
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. De mappen worden gewist.',
+  ]))
+})
+
+test('CU-927 r2b dialog rule, closed from the free side: another sentence frees only in the closed harmless vocabulary', () => {
+  free(en([
+    'The files will not be deleted from the Trash. You can restore them.',
+    'The files will not be deleted from the Trash. They stay in the Trash.',
+  ]))
+  asks(en([
+    'The files will not be deleted from the Trash. That will change at midnight.',
+    'The files will not be deleted from the Trash. Drafts are the exception.',
+    'The files will not be deleted from the Trash. The cache will be flushed.',
+    'The files will not be deleted from the Trash. This is not guaranteed.',
+    'The files will not be deleted from the Trash. Not automatically, anyway.',
+    'The files will not be deleted from the Trash. They will not stay in the Trash.',
+    'The files will not be deleted from the Trash. Step 2.',
+  ]))
+  asks(nl([
+    'De bestanden zullen niet uit de prullenbak worden verwijderd. Dat verandert vannacht.',
+  ]))
+})
