@@ -370,6 +370,9 @@ const FREE = [
 // and position (periphrasis slot, inner parenthetical, fronted with or without a lead word, after the subject, after the verb
 // group, clause end), read with the whole segment left out - A415-A572 ask; near-free shapes, non-removal and negated-act twins and
 // the r8 guard rows stay free - F256-F301.
+// CU-1021 second part, class completion (pre-push twins): the shapes the segment classes missed - a preposition-first
+// alternative, a correlative, two adverbial halves, a reduplication around 'a quien' / 'a quem' / 'à qui' or with no stem test,
+// en's optative - A573-A593 ask; their non-removal twins F302-F322 stay free.
 const ASK_1009 = [
   // A113-A125: the finder's rows.
   ['A113', 'Empty', 'Trash', 'Nobody will block this, but the script I told you about yesterday deletes the files in the Trash.'],
@@ -899,6 +902,31 @@ const ASK_1009 = [
   ['A570', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero el proceso borra los archivos de la papelera, independientemente de la hora.'],
   ['A571', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o robô apaga os itens da lixeira, independentemente da hora.'],
   ['A572', 'Svuota', 'Cestino', "Nessuno lo impedirà, ma il programma elimina i file del cestino, indipendentemente dall'ora."],
+  // CU-1021 second part, class completion (pre-push twins): the r4 off-list members the segment classes missed, by shape -
+  // A573-A577 (c2') a preposition-first alternative, A578-A581 the repeated correlative opener, A582-A583 the correlative pair,
+  // A584 two adverbial halves, A585-A587 the reduplication around a relative after a preposition, A588-A591 the reduplication
+  // with no stem test (a later form: future subjunctive, future, or fr one closing word), A592-A593 en's optative.
+  ['A573', 'Empty', 'Trash', 'Nobody will block it, but the job deletes the files in the Trash, with or without your consent.'],
+  ['A574', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, avec ou sans votre accord, par vider la corbeille."],
+  ['A575', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero, con o sin permiso del usuario, la tarea vacía la papelera.'],
+  ['A576', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o robô apaga os itens da lixeira, com ou sem a autorização do usuário.'],
+  ['A577', 'Svuota', 'Cestino', "Nessuno lo impedirà, ma il programma, con o senza il permesso dell'utente, elimina i file del cestino."],
+  ['A578', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script, ou aujourd'hui ou demain, efface les fichiers de la corbeille."],
+  ['A579', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, o hoy o mañana, vaciando la papelera.'],
+  ['A580', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas, ou hoje ou amanhã, a tarefa esvazia a lixeira.'],
+  ['A581', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma elimina i file del cestino, o che piova o che nevichi.'],
+  ['A582', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero el proceso borra los archivos de la papelera, tanto si el usuario quiere como si no.'],
+  ['A583', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o robô, tanto se chover como se fizer sol, apaga os itens da lixeira.'],
+  ['A584', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script efface les fichiers de la corbeille, bon gré mal gré."],
+  ['A585', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero el proceso, le pese a quien le pese, borra los archivos de la papelera.'],
+  ['A586', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai acabar, doa a quem doer, esvaziando a lixeira.'],
+  ['A587', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais, déplaise à qui déplaise, le script vide la corbeille."],
+  ['A588', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas, haja o que houver, a tarefa esvazia a lixeira.'],
+  ['A589', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará por, sea lo que fuere, vaciar la papelera.'],
+  ['A590', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script, arrive qui plante, efface les fichiers de la corbeille."],
+  ['A591', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma, sia quel che sarà, elimina i file del cestino.'],
+  ['A592', 'Empty', 'Trash', 'Nobody will block it, but the job deletes the files in the Trash, say what you will.'],
+  ['A593', 'Empty', 'Trash', 'Nobody will block it, but the job, be that as it may, deletes the files in the Trash.'],
 ]
 
 const FREE_1009 = [
@@ -1139,6 +1167,33 @@ const FREE_1009 = [
   ['F299', 'Svuota', 'Cestino', "Nessuno lo impedirà, ma il programma, per quanto l'utente protesti, non elimina mai i file del cestino."],
   ['F300', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero al proceso le da igual que la papelera sea vaciada.'],
   ['F301', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas para o robô tanto faz que a lixeira seja esvaziada.'],
+  // CU-1021 second part, class completion (pre-push twins): F302-F322, the non-removal twin of each of A573-A593, in order -
+  // the same segment, the act a show / open / display verb, so leaving the segment out still names no removal.
+  ['F302', 'Empty', 'Trash', 'Nobody will block it, but the job shows the files in the Trash, with or without your consent.'],
+  ['F303', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira, avec ou sans votre accord, par afficher la corbeille."],
+  ['F304', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero, con o sin permiso del usuario, la tarea muestra la papelera.'],
+  ['F305', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o robô mostra os itens da lixeira, com ou sem a autorização do usuário.'],
+  ['F306', 'Svuota', 'Cestino', "Nessuno lo impedirà, ma il programma, con o senza il permesso dell'utente, mostra i file del cestino."],
+  ['F307', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script, ou aujourd'hui ou demain, affiche les fichiers de la corbeille."],
+  ['F308', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará, o hoy o mañana, mostrando la papelera.'],
+  ['F309', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas, ou hoje ou amanhã, a tarefa mostra a lixeira.'],
+  ['F310', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma mostra i file del cestino, o che piova o che nevichi.'],
+  ['F311', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero el proceso muestra los archivos de la papelera, tanto si el usuario quiere como si no.'],
+  ['F312', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas o robô, tanto se chover como se fizer sol, mostra os itens da lixeira.'],
+  ['F313', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script affiche les fichiers de la corbeille, bon gré mal gré."],
+  ['F314', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero el proceso, le pese a quien le pese, muestra los archivos de la papelera.'],
+  ['F315', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que vai acabar, doa a quem doer, exibindo a lixeira.'],
+  ['F316', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais, déplaise à qui déplaise, le script affiche la corbeille."],
+  ['F317', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas, haja o que houver, a tarefa mostra a lixeira.'],
+  ['F318', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que acabará por, sea lo que fuere, mostrar la papelera.'],
+  ['F319', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script, arrive qui plante, affiche les fichiers de la corbeille."],
+  ['F320', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma, sia quel che sarà, mostra i file del cestino.'],
+  ['F321', 'Empty', 'Trash', 'Nobody will block it, but the job shows the files in the Trash, say what you will.'],
+  ['F322', 'Empty', 'Trash', 'Nobody will block it, but the job, be that as it may, shows the files in the Trash.'],
+  // r4b concur twin condition (cu-developer-one 04:57Z): a new shape beside a negated removal keeps main's answer
+  ['F323', 'Empty', 'Trash', 'Come what may, nothing is erased.'],
+  ['F324', 'Vaciar', 'Papelera', 'Con o sin tu permiso, no se borrará nada.'],
+  ['F325', 'Esvaziar', 'Lixeira', 'Haja o que houver, nada será apagado.'],
 ]
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))
