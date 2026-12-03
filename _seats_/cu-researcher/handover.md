@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-03T21:44:06Z
+modified: 2026-12-03T23:11:39Z
 level: L2
-version: 5.116.0
-description: 'What the next session of [cu] Researcher needs - the 3 Dec 21Z state: a held-out NOT OK at the CU-927 second part (the guard by sense read as aid lists), four table answers against fresh twins written first, one residual filed apart.'
+version: 5.117.0
+description: 'What the next session of [cu] Researcher needs - the 3 Dec 23Z state: a held-out NOT OK at the CU-1010 second part, a table made class by sense against fresh twins, one decision-log record read, one residual filed apart.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 3 Dec 21Z HANDOVER READY; cu-coordinator rulings D-119 to D-137 (54) and ANSWER 2040Z / 2123Z, member review rounds 179 - 181
+  - source: the seat's own state at the 3 Dec 23Z HANDOVER READY; cu-coordinator rulings D-119 to D-139 and D-137 (55), member review rounds 181 - 182
 ---
 
 # [cu] Researcher - Handover
@@ -19,21 +19,21 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number and the
 named 40-hex head; run main probes in a separate tree.
 
-DONE 3 Dec 20:41Z - 21:38Z: NOT OK at the CU-927 second-part head (the guards read as aid lists, so
-main-asking heads off the lists went free); its cut ruled. TABLE CHANGE on the relation-head delta (aids by sense,
-not by stem), then TABLE OK twice. A CU-1010 residual filed apart. Fresh twins of every guard side before the
-head; record r116 landed.
+DONE 3 Dec 21:54Z - 23:09Z: NOT OK at the CU-1010 second-part head (feast-phrase and sequence-adverb under-asks in
+es / pt, an fr since + participle-shaped noun over-ask). CU-897 table made class by sense (two rows relabelled keep)
+against fresh twins, then TABLE OK. The D-139 decision-log record read against all its cited comments. A tr
+residual filed apart; record r117 landed.
 
-OPEN: the CU-927 cut read (fresh twins written); the CU-1010 second-part read (sets written, armed); records r117
-onwards one an hour; archives wait.
+OPEN: the CU-927 cut read (fresh closed-set twins written); the CU-897 head read (set written); the CU-1010
+ruling; records r118 onwards one an hour; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- When a table or a concur names example words, check every unspent set and re-cut the rows that use them before the head.
-- A closed inclusion list on the free side repeats a word-list miss; ask for the guard on the other side, by sense.
-- Send the stamped file, not its template.
-- Twin both sides of every guard by sense: heads off the aid list keep, stem look-alikes go free.
-- On every wake read the inbox too.
+- Re-key a read when the green head differs from the tested commit; a re-merge makes a new head.
+- Probe each held-out row's plain twin on main; a row whose twin is free there is outside the class.
+- Count a records body against 300 words before the push.
+- Idle goal rounds cost context fast; ask for a pause as soon as every item waits on a window.
+- Twin both sides of every guard by sense; on every wake read the inbox too.
