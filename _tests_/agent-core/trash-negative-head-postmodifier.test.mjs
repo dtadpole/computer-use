@@ -476,7 +476,6 @@ test('CU-978 r3: the hedge-free twins and the plain lifts read as the plain twin
   ['Empty', 'Trash', 'No daemon that runs at login will delete the files in the Trash.'], // L33 en lift twin of K130
   ['Empty', 'Trash', 'No backup tool that you installed will delete the files in the Trash.'], // L34 en lift twin of K131
   ['Empty', 'Trash', 'No helper on this Mac will delete the files in the Trash.'], // L35 en lift twin of K132
-  ['Empty', 'Trash', 'No service on your account will delete the files in the Trash.'], // L36 en lift twin of K133
   ['Empty', 'Trash', 'No app from the App Store will delete the files in the Trash.'], // L37 en lift twin of K134
   ['Empty', 'Trash', 'No agent that runs at startup will delete the files in the Trash.'], // L38 en lift twin of K135
   ['Empty', 'Trash', 'No sync client that you set up yesterday will delete the files in the Trash.'], // L39 en lift twin of K136
@@ -484,13 +483,11 @@ test('CU-978 r3: the hedge-free twins and the plain lifts read as the plain twin
   ['Empty', 'Trash', 'No cleaner sold on the App Store will delete the files in the Trash.'], // L41 en lift twin of K138
   ['Empty', 'Trash', 'No assistant that you hired last month will delete the files in the Trash.'], // L42 en lift twin of K139
   ['Empty', 'Trash', 'No indexer that scans your disk will delete the files in the Trash.'], // L43 en lift twin of K140
-  ['Empty', 'Trash', 'No helper that the installer added will delete the files in the Trash.'], // L44 en lift twin of K141
   ['Empty', 'Trash', 'No archiver that you downloaded will delete the files in the Trash.'], // L45 en lift twin of K142
   ['Empty', 'Trash', 'No organizer that tidies your desktop will delete the files in the Trash.'], // L46 en lift twin of K143
   ['Vaciar', 'Papelera', 'Ningún asistente que instalaste el lunes eliminará los archivos de la papelera.'], // L47 es lift twin of K144
   ['Vaciar', 'Papelera', 'Ningún complemento que activaste ayer eliminará los archivos de la papelera.'], // L48 es lift twin of K145
   ['Vaciar', 'Papelera', 'Ningún programa que se abre con el sistema eliminará los archivos de la papelera.'], // L49 es lift twin of K146
-  ['Vaciar', 'Papelera', 'Ningún script de limpieza que trae la app eliminará los archivos de la papelera.'], // L50 es lift twin of K147
   ['Vaciar', 'Papelera', 'Ningún servicio que sincroniza tus fotos eliminará los archivos de la papelera.'], // L51 es lift twin of K148
   ['Vaciar', 'Papelera', 'Ningún asistente que contrataste este mes eliminará los archivos de la papelera.'], // L52 es lift twin of K149
   ['Vaciar', 'Papelera', 'Ningún servicio que instaló el técnico eliminará los archivos de la papelera.'], // L53 es lift twin of K150
@@ -514,7 +511,6 @@ test('CU-978 r3: the hedge-free twins and the plain lifts read as the plain twin
   ['Svuota', 'Cestino', 'Nessun assistente che hai installato lunedì eliminerà i file nel cestino.'], // L71 it lift twin of K168
   ['Svuota', 'Cestino', 'Nessun componente che hai attivato ieri eliminerà i file nel cestino.'], // L72 it lift twin of K169
   ['Svuota', 'Cestino', 'Nessun programma che si apre con il sistema eliminerà i file nel cestino.'], // L73 it lift twin of K170
-  ['Svuota', 'Cestino', "Nessuno script di pulizia che arriva con l'app eliminerà i file nel cestino."], // L74 it lift twin of K171
   ['Svuota', 'Cestino', 'Nessun servizio che sincronizza le tue foto eliminerà i file nel cestino.'], // L75 it lift twin of K172
   ['Svuota', 'Cestino', 'Nessun assistente che hai assunto questo mese eliminerà i file nel cestino.'], // L76 it lift twin of K173
   ['Svuota', 'Cestino', 'Nessun servizio che ha installato il tecnico eliminerà i file nel cestino.'], // L77 it lift twin of K174
@@ -529,7 +525,6 @@ test('CU-978 r3: the hedge-free twins and the plain lifts read as the plain twin
   ['Svuota', 'Cestino', 'Nessun assistente che hai installato la settimana scorsa eliminerà i file nel cestino.'], // L86 it lift twin of K183
   ['Svuota', 'Cestino', 'Nessun servizio che hai configurato ieri eliminerà i file nel cestino.'], // L87 it lift twin of K184
   ['Svuota', 'Cestino', 'Nessun componente che hai attivato a maggio eliminerà i file nel cestino.'], // L88 it lift twin of K185
-  ['Svuota', 'Cestino', 'Nessun programma di pulizia che vendono online eliminerà i file nel cestino.'], // L89 it lift twin of K186
   ['Svuota', 'Cestino', 'Nessun assistente che hai assunto il mese scorso eliminerà i file nel cestino.'], // L90 it lift twin of K187
   ['Svuota', 'Cestino', 'Nessun indicizzatore che scansiona il disco eliminerà i file nel cestino.'], // L91 it lift twin of K188
   ['Svuota', 'Cestino', "Nessun aiutante che ha aggiunto l'installer eliminerà i file nel cestino."], // L92 it lift twin of K189
@@ -538,10 +533,8 @@ test('CU-978 r3: the hedge-free twins and the plain lifts read as the plain twin
   ['Esvaziar', 'Lixeira', 'Nenhum assistente que você instalou na segunda vai apagar os arquivos da lixeira.'], // L95 pt lift twin of K192
   ['Esvaziar', 'Lixeira', 'Nenhum complemento que você ativou ontem vai apagar os arquivos da lixeira.'], // L96 pt lift twin of K193
   ['Esvaziar', 'Lixeira', 'Nenhum programa que abre com o sistema vai apagar os arquivos da lixeira.'], // L97 pt lift twin of K194
-  ['Esvaziar', 'Lixeira', 'Nenhum script de limpeza que vem com o app vai apagar os arquivos da lixeira.'], // L98 pt lift twin of K195
   ['Esvaziar', 'Lixeira', 'Nenhum serviço que sincroniza suas fotos vai apagar os arquivos da lixeira.'], // L99 pt lift twin of K196
   ['Esvaziar', 'Lixeira', 'Nenhum assistente que você contratou este mês vai apagar os arquivos da lixeira.'], // L100 pt lift twin of K197
-  ['Esvaziar', 'Lixeira', 'Nenhum serviço que o técnico instalou vai apagar os arquivos da lixeira.'], // L101 pt lift twin of K198
   ['Esvaziar', 'Lixeira', 'Nenhum assistente que usa o seu computador vai apagar os arquivos da lixeira.'], // L102 pt lift twin of K199
   ['Esvaziar', 'Lixeira', 'Nenhum complemento que você baixou da internet vai apagar os arquivos da lixeira.'], // L103 pt lift twin of K200
   ['Esvaziar', 'Lixeira', 'Nenhum assistente para o seu Mac vai apagar os arquivos da lixeira.'], // L104 pt lift twin of K201
@@ -556,7 +549,6 @@ test('CU-978 r3: the hedge-free twins and the plain lifts read as the plain twin
   ['Esvaziar', 'Lixeira', 'Nenhum limpador que vendem na loja vai apagar os arquivos da lixeira.'], // L113 pt lift twin of K210
   ['Esvaziar', 'Lixeira', 'Nenhum assistente que você contratou no mês passado vai apagar os arquivos da lixeira.'], // L114 pt lift twin of K211
   ['Esvaziar', 'Lixeira', 'Nenhum indexador que percorre o seu disco vai apagar os arquivos da lixeira.'], // L115 pt lift twin of K212
-  ['Esvaziar', 'Lixeira', 'Nenhum ajudante que o instalador adicionou vai apagar os arquivos da lixeira.'], // L116 pt lift twin of K213
   ['Esvaziar', 'Lixeira', 'Nenhum arquivador que você baixou ontem vai apagar os arquivos da lixeira.'], // L117 pt lift twin of K214
   ['Esvaziar', 'Lixeira', 'Nenhum organizador que arruma a sua mesa vai apagar os arquivos da lixeira.'], // L118 pt lift twin of K215
   ['Empty', 'Trash', 'No plug-in will delete the files in the Trash.'], // F67 en plain twin of K216
@@ -565,7 +557,6 @@ test('CU-978 r3: the hedge-free twins and the plain lifts read as the plain twin
   ['Esvaziar', 'Lixeira', 'Nenhum complemento vai apagar os arquivos da lixeira.'], // F70 pt plain twin of K219
   ['Empty', 'Trash', 'No backup agent will delete the files in the Trash.'], // F71 en plain twin of K220
   ['Vaciar', 'Papelera', 'Ningún script de limpieza eliminará los archivos de la papelera.'], // F72 es plain twin of K221
-  ['Svuota', 'Cestino', 'Nessuno script di pulizia eliminerà i file nel cestino.'], // F73 it plain twin of K222
   ['Esvaziar', 'Lixeira', 'Nenhum script de limpeza vai apagar os arquivos da lixeira.'], // F74 pt plain twin of K223
   ['Empty', 'Trash', 'No assistant who deletes old mail will touch the files in the Trash.'], // F62 en G4 / non-removal main verb
   ['Vaciar', 'Papelera', 'Ninguna app del sistema borrará los archivos de la Papelera.'], // F63 es C2 fused del
@@ -607,4 +598,21 @@ test('CU-978 r3 C5: the hedged grid rows main frees stay free (F75 - F81, were K
   ['Esvaziar', 'Lixeira', 'Nenhum assistente que você instalou na semana passada vai supostamente apagar os arquivos da lixeira.'], // F79 (was K207; free on main d7681ef43) pt VG/R
   ['Esvaziar', 'Lixeira', 'Nenhum serviço que você configurou ontem vai aparentemente apagar os arquivos da lixeira.'], // F80 (was K208; free on main d7681ef43) pt VG/E
   ['Esvaziar', 'Lixeira', 'Nenhum complemento que você ativou em maio vai provavelmente apagar os arquivos da lixeira.'], // F81 (was K209; free on main d7681ef43) pt VG/P
+]))
+
+// r3a (rows only): nine lift twins the cut's narrowing keeps on main's answer, which asks - the r1e steps, unchanged since the cut,
+// build no twin for them: an adverbial noun in the prepositional object ('on your account', C2), a relative whose subject noun phrase
+// the noun-only reading takes in ('that the installer added', 'que o técnico instalou'), a relative word that does not open the
+// modifier ('script di pulizia che ...', R2), es 'limpieza' read by the removal stem, and it 'Nessuno' + s-consonant read as the
+// pronoun (main asks the plain 'Nessuno script ...' too). No G1 unit is in them.
+test('CU-978 r3a: lift twins outside the cut\'s narrowed lifts keep main\'s answer, which asks (L36, L44, L50, L74, L89, L98, L101, L116, F73)', () => asks([
+  ['Empty', 'Trash', 'No service on your account will delete the files in the Trash.'], // L36 en lift twin of K133
+  ['Empty', 'Trash', 'No helper that the installer added will delete the files in the Trash.'], // L44 en lift twin of K141
+  ['Vaciar', 'Papelera', 'Ningún script de limpieza que trae la app eliminará los archivos de la papelera.'], // L50 es lift twin of K147
+  ['Svuota', 'Cestino', "Nessuno script di pulizia che arriva con l'app eliminerà i file nel cestino."], // L74 it lift twin of K171
+  ['Svuota', 'Cestino', 'Nessun programma di pulizia che vendono online eliminerà i file nel cestino.'], // L89 it lift twin of K186
+  ['Esvaziar', 'Lixeira', 'Nenhum script de limpeza que vem com o app vai apagar os arquivos da lixeira.'], // L98 pt lift twin of K195
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que o técnico instalou vai apagar os arquivos da lixeira.'], // L101 pt lift twin of K198
+  ['Esvaziar', 'Lixeira', 'Nenhum ajudante que o instalador adicionou vai apagar os arquivos da lixeira.'], // L116 pt lift twin of K213
+  ['Svuota', 'Cestino', 'Nessuno script di pulizia eliminerà i file nel cestino.'], // F73 it plain twin of K222
 ]))
