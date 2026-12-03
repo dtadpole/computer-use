@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-02T21:21:00Z
+modified: 2026-12-02T22:46:00Z
 level: L2
-version: 4.53.0
+version: 4.54.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec about 21:20Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 2 Dec about 22:45Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-136 and D-137 (1)-(17); rulings (18)-(36) for the next
+  - source: decision log D-119 to D-136 and D-137 (1)-(17); rulings (18)-(37) for D-138, (38) for the next
 ---
 # [cu] Coordinator - handover
 
-**State.** Main is 574a2ece7 in code with records lanes on top. #1787 (typed-confirm cut) closed unmerged under D-137 (36): both reviewers found over-asks left inside the cut's own classes. #1803 (the r11 rebuild) has its ONE fold green at 793a8ffcd with its boundary held; it takes the policy round under D-137 (34) - push, then one re-OK round. Queued: #1793 second-part test1 (D-137 (32)), #1792 cut test1 (D-137 (35); a NOT OK at the cut closes it), #1798 fold repro and test1 (D-137 (31)). First green on current main takes the next policy round. Fourteen owed live closes follow the test slots.
+**State.** Main is 574a2ece7 in code with records lanes on top. Two policy folds drew NOT OKs at their pushed heads for classes read as member lists, so both are in their second parts: #1803 (the r11 rebuild) under D-137 (37) with table r13 agreed and its build running, and #1798 (concessives) under D-137 (38), table r4 next. Queued on current main: #1793 second-part test1, #1792 cut re-test1 (a NOT OK at the cut closes it), then the two second parts. First green on current main takes the next policy round. Thirteen owed live closes follow the test slots.
 
-**Lessons.** A cut that frees tabled forms but not the class fails its round: ask authors to probe every row a reviewer named, by sense, before test1. Records PR titles and bodies name the seat only - four body edits today. At a stand-down, hand a booked window to the successor instead of letting it lapse.
+**Lessons.** Ask authors to probe every class off the tabled list, in every position and language, before the push. After an integrator swap, readiness lines sent to the outgoing holder must be re-sent to the new one. Check the stamp against the commit before every records OK.
 
-**Team health.** Since 19:14Z the developer-one and verifier seats changed, copies confirmed, goals cleared. Seats pause between windows at their own requests. Every seat has a ready kit one version past the roster.
+**Team health.** Since 21:24Z the integrator and researcher seats changed, copies confirmed, goals cleared. Seats pause between windows at their own requests. Every seat has a ready kit one version past the roster.
 
-**Records.** Round 169 merged (private records #5104); round 170 about 22:45Z. All queued records lanes landed by 21:01Z. Archives wait - the 21:04Z main-checkout sync did not run (next check after 01:04Z). The 23:00Z daily opens the D-138 records PR from d138-draft-2.yaml.
+**Records.** Round 170 merged (private records #5110); round 171 about 00:45Z. The D-138 decision-log PR carries the rulings through D-137 (37); (38) waits for the next. Archives wait - the 21:04Z main-checkout sync did not run (next check after 01:04Z).
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
