@@ -1920,7 +1920,7 @@ const negationThroughPrevention = (text) => PREVENTION_NEGATION.some((spec) => p
 // r7 / r8 (the #1775 fold, RULING D-137 (22)): the adverbial cut composes with every source-modifier reading in every arm - fr after
 // a one-word adjective read by class or shape and after a pre-noun adjective (follows), es / it / pt after S2 / S3 (no clause-end
 // limit there); en (r8 (1a)): an adjective-shaped word after a genitive stays inside the noun phrase (EN_GENITIVE).
-const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, sourceParticiple, ownVerb, of = null, plural = null, negPhrase = null, screenAfterHead = true, pointParticle = null, bareObject = false, locative = null, finiteLocative = null, articulated = null, participleOnly = null, strongHomograph = null, seqCoord = null, timeWord = null, placeAdverb = null, link = null }) => {
+const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, relativeAll, clitic = null, verb, synthetic = null, infinitive, gerund = null, periphrasis = [], progressive = null, verbParticle = null, emptying, source, screen, coord, finiteAux, intens, negAdverb, catenative = null, postNeg = null, negScope, notNeg = null, copula = null, neg, stop, own, det, prep, time, adverb, future, container, headLast = false, terminative = null, completive = null, persons = null, quant = null, zeroRelative = false, exceptive = null, concord = null, proForm = null, participle = null, contraction = null, subordinator = null, proDrop = false, doubt = null, sourceParticiple, ownVerb, of = null, plural = null, negPhrase = null, screenAfterHead = true, pointParticle = null, bareObject = false, locative = null, finiteLocative = null, articulated = null, participleOnly = null, strongHomograph = null, seqCoord = null, timeWord = null, placeAdverb = null, link = null, cutFinite = null, placeEnd = null, homograph = null, seqNoun = null }) => {
   // a gap or noun-phrase word: no negator, coordinator, contrast or relative word of the arm (and `more`)
   const word = (more = null) => String.raw`(?!(?:${[neg, stop, contrast, relativeAll, more].filter(Boolean).join('|')})(?!\p{L}))[^\s,;:.!?…]+`
   const nounPhrase = String.raw`${word()}(?:\s+${word()}){0,4}`
@@ -2182,6 +2182,13 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // CU-1010 r12 safe side (coordinator 18:58:54Z): the arm's closed class of place adverbs (en EN_PLACE_ADVERB)
   const isPlaceAdverb = headLast ? EN_PLACE_ADVERB : placeAdverb === null ? null : new RegExp(String.raw`^(?:${placeAdverb})$`, 'iu')
   const isPlace = (w) => w !== undefined && isPlaceAdverb !== null && isPlaceAdverb.test(w)
+  // CU-1010 cut (RULING D-137 (43), cut table r14): the arm's place adverbs by sense, the class complete (`placeEnd`: deictic,
+  // directional and relative-position adverbs - 'acolá', 'ahí', 'quaggiù', 'là', 'yonder'), read only where a finite shape after
+  // them ends the source; and the arm's finite shapes by morphology besides ownVerb's (`cutFinite`: irregular preterites, imperfects)
+  const isPlaceEnd = (w) => isPlace(w) || (w !== undefined && placeEnd !== null && placeEnd.test(w))
+  const isCutFinite = (w) => w !== undefined && cutFinite !== null && cutFinite.test(w.toLowerCase())
+  // CU-1010 cut (2): the arm's time-succession nouns, the head of a determiner-led link ('à la fin', 'at the end', 'a la postre')
+  const isSeqNoun = (w) => w !== undefined && seqNoun !== null && seqNoun.test(w)
   // CU-1010 r12: a participle by shape - regular (sourceParticiple), the participle-only class, or a strong homograph
   const partShape = (w) => isParticiple.test(w.toLowerCase()) || (!headLast && (participleOnly?.(w.toLowerCase()) === true || strongHomograph?.(w.toLowerCase()) === true))
   const partOnly = (w) => (headLast ? enParticipleOnly(w) : participleOnly?.(w.toLowerCase()) === true || (isParticiple.test(w.toLowerCase()) && !FR_EER_FORM.test(w.toLowerCase())))
@@ -2242,6 +2249,14 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       }
       return q
     }
+    // CU-1010 cut (4): a time adverbial of the arm at x - a time word, or a preposition (compound included) and its determiners before
+    // one ('ayer por la tarde', 'ontem à tarde', 'ieri mattina')
+    const timeFollows = (x) => {
+      if (isTimeWord(words[x])) return true
+      let t = opensComplement(words[x]) ? linkRun(x) + 1 : x
+      while (t < words.length && isDet.test(words[t])) t += 1
+      return t > x && isTimeWord(words[t])
+    }
     const opensAt = (m, only = false) => m < words.length && (opensComplement(words[m]) || locativeAt(m, true) || (only && isContent(words[m]) && !enVerbShape(words[m]) && isDet.test(words[m + 1] ?? '')))
     // CU-1010 r12 (c3): the coordinator phrase at m (the arm's coordinator class with its sequential / disjunctive forms) - the
     // index of the second conjunct, or -1
@@ -2260,6 +2275,37 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // auxiliary, modal or clitic first, a form of no participle shape, or a homograph before an END follower - is its own predicate
     // and ends the source, with its own object or complement or at the clause end
     const finiteSecond = (h) => h >= 0 && h < words.length && !isDet.test(words[h]) && !secondConjunct(h) && (isVerbAux.test(words[h]) || (isContent(words[h]) && !isPlace(words[h]) && !isTimeWord(words[h]) && stepAt(h) === 0 && !locativeAt(h, true)))
+    // CU-1010 cut (2, RULING D-137 (43), cut table r14): Basis 1 after a time-succession member off the r13a list - the coordinator
+    // and one adverbial of the arm's closed tail right after it (an adverb, a time phrase, or a preposition with its bare noun and no
+    // determiner of its own: 'and soon', 'e imediatamente', 'e no fim', 'y al poco', 'et bientôt'); the finite form after the link,
+    // any tense or person, is a finite second conjunct with its own object or complement (an auxiliary, modal or clitic first:
+    // 'and soon has given off', 'e logo tinha soltado'), and ends the source as on main. A homograph of the participle ends it only
+    // with its own object ('and soon caught a virus'); a participle with a complement, a participle-only form or the clause end keeps
+    // r13's reading (c3: 'and soon sealed in a pouch' asks). Read only where main's closed tail decides the rest: ask -> free only
+    // A determiner of the adverbial's own is allowed only before a time-succession noun of the arm (`seqNoun`: 'et à la fin', 'and at
+    // the end', 'y a la postre'), and such a noun may be completed by one more phrase ('au bout | du compte', 'en fin | de compte'); a
+    // locative phrase with any other noun is never a link
+    const linkFinite = (c) => {
+      if (c < 0 || c >= words.length || coordStart === null || !isCoordWord.test(words[c - 1] ?? '')) return false
+      let h = c
+      for (let k = 0; k < 2; k += 1) {
+        const s = stepAt(h)
+        const ws = words.slice(h, h + s)
+        const timeNoun = s > 0 && isSeqNoun(ws.at(-1))
+        if (s === 0 || s > 3 || ws.some((w) => isScreenWord.test(lower(w))) || (ws.some((w) => isDet.test(w) && !isPrep.test(w)) && !timeNoun) || (k > 0 && !timeNoun)) {
+          if (k === 0) return false
+          break
+        }
+        h += s
+        if (!timeNoun) break
+      }
+      const w = words[h]
+      if (w === undefined || isBreak.test(w) || isRelWord.test(w) || coordAt(h) >= 0 || isPrep.test(w) || locativeAt(h, true) || stepAt(h) > 0 || !finiteSecond(h)) return false
+      if (isVerbAux.test(w)) return !isDet.test(w) || (isFiniteAux.test(words[h + 1] ?? '') && partShape(words[h + 2] ?? ''))
+      const next = words[h + 1]
+      if (next === undefined || isBreak.test(next) || isRelWord.test(next) || partOnly(w)) return false
+      return !partShape(w) || (followerAt(h + 1) === 'end' && (isDet.test(next) || (isContent(next) && !isTimeWord(next) && !isPlace(next) && stepAt(h + 1) === 0 && !partShape(next))))
+    }
     // CU-1010 r11 (marker table r11, D-119), point P: a word of the arm's finite shape right after a participle's complete own
     // complement (pointVerb: en enPointVerb; es / pt / it / fr the arm's ownVerb, and in es / pt / it also an agreeing post-noun
     // word whose bare object closes the noun phrase's words - 'hizo ruido', 'fece rumore', 'fez barulho') is read by its follower
@@ -2356,6 +2402,12 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // fr -ert / -is / -os / -u / -i / -ise, it -sto / -so / -sso / -tto / -rto / -olto / -nto, the es / pt irregulars - opens its
         // post-modifier with any follower or none ('perdu la semaine dernière', 'rendu illisible', 'spento ieri sera'); P comes after
         // its own followers (ownFollowers)
+        // CU-1010 cut (4, call 4 agreed; one removable block): a finite-capable homograph of the participle - a form of the arm's
+        // `homograph` class, which a finite form shares (it -ate / -ite, the 2nd person plural present: 'copiate'; es 'visto', 'suelto';
+        // pt 'lido', 'visto', 'pago', 'aceito' ..., the 1st person present) - straight before a time adverbial of the arm is read by
+        // r11's follower test: END, the noun phrase's own predicate, as on main ('del disco visto ayer por la tarde'). The tabled
+        // participle-only forms keep r13's c1 reading (a time follower continues: 'del disco abierto ayer por la tarde' asks)
+        if (!headLast && !complement && homograph !== null && homograph.test(lower(run[n])) && partShape(run[n]) && timeFollows(j + n + 1)) return { end: j + n, size: n }
         if (!headLast && !complement && partOnly(run[n])) return { end: j + n, size: n, part: j + n, only: true }
         // r9a (2): an en participle-only form after the head opens a post-modifier participle phrase (S3) with or without a
         // complement of its own ('hidden behind the boxes', 'given to you last year'); after an adjective-shaped word only when
@@ -2387,6 +2439,11 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // ('buttato via', 'dejado atrás'), unless an ending of the arm's preterite / future class makes it finite
         if (!headLast && bareObject && !complement && partOnly(run[n - 1]) && !/(?:ó|ò|ou|aron|ieron|aram|eram|iram|iu|rá|rán|rão|rà|ranno)$/u.test(lower(run[n]))) continue
         if (atP === 'continue') continue
+        // CU-1010 cut (1, RULING D-137 (43), cut table r14, c4 END): a locative chain's noun phrase (any depth, compound openers
+        // included: 'em cima do', 'encima del', 'in cima all'', 'au-dessus de', 'on top of') closed by a finite predicate of the arm's
+        // irregular or imperfect class (cutFinite: 'deu', 'hizo', 'fece', 'fit') with an END follower - the predicate is the noun
+        // phrase's own and ends the source, so main's closed tail reads it (free), ask -> free only
+        if (chain && !complement && isCutFinite(run[n]) && !partShape(run[n]) && followerAt(j + n + 1) === 'end') return { end: j + n, size: n }
         if (ownVerb(run, n, opener, plural, complement)) return { end: j + n, size: n }
       }
       const endCoord = pointCoord(k)
@@ -2459,7 +2516,17 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // object clitic only before an auxiliary + participle), or a word of the arm's finite shape with an END follower. It ends the
     // source only where main's closed tail then reads it free: no step, connective, preposition, locative or relative at w. The
     // clause end or a continuing complement after the place adverb keeps today's reading ('dal disco spedito altrove.' asks)
-    const placeFinite = (w) => w >= 2 && isPlace(words[w - 1]) && partShape(words[w - 2]) && stepAt(w) === 0 && coordAt(w) < 0 && !isPrep.test(words[w]) && !isRelWord.test(words[w]) && !locativeAt(w, true) && ((isVerbAux.test(words[w]) && (!isDet.test(words[w]) || (isFiniteAux.test(words[w + 1] ?? '') && partShape(words[w + 2] ?? '')))) || (isContent(words[w]) && !partOnly(words[w]) && (headLast ? enOwnVerb([words[w - 1], words[w]], 1) : ownVerb([words[w - 1], words[w]], 1, [], plural, true)) && followerAt(w + 1) === 'end'))
+    // CU-1010 cut (3, RULING D-137 (43), cut table r14): the same class read by sense - the place adverb any adverb of the arm's
+    // complete class (isPlaceEnd), alone or closing a run of up to three place adverbs and particles right after the participle ('ahí
+    // arriba', 'lá fora', 'over there'); the finite shape also a habitual or modal verb or a form of the arm's irregular or imperfect
+    // class with an END follower (cutFinite: 'solía apagarse', 'costumava desligar-se'), under the same guards (ask -> free only)
+    const placeRun = (w) => {
+      if (w < 2 || !isPlaceEnd(words[w - 1])) return false
+      let x = w - 2
+      while (x >= Math.max(0, w - 4) && (isPlaceEnd(words[x]) || (pointParticle !== null && pointParticle.test(words[x])))) x -= 1
+      return x >= 0 && partShape(words[x])
+    }
+    const placeFinite = (w) => w >= 2 && ((isPlace(words[w - 1]) && partShape(words[w - 2])) || placeRun(w)) && stepAt(w) === 0 && coordAt(w) < 0 && !isPrep.test(words[w]) && !isRelWord.test(words[w]) && !locativeAt(w, true) && ((isVerbAux.test(words[w]) && (!isDet.test(words[w]) || (isFiniteAux.test(words[w + 1] ?? '') && partShape(words[w + 2] ?? '')))) || (isContent(words[w]) && !partOnly(words[w]) && (headLast ? enOwnVerb([words[w - 1], words[w]], 1) : ownVerb([words[w - 1], words[w]], 1, [], plural, true)) && followerAt(w + 1) === 'end') || ((isContent(words[w]) || isAux.test(words[w])) && !partShape(words[w]) && isCutFinite(words[w]) && followerAt(w + 1) === 'end'))
     const ownFollowers = (m, first = false) => {
       for (let w = m; w < words.length; w += 1) {
         if (isBreak.test(words[w]) || isRelWord.test(words[w])) return w
@@ -2578,6 +2645,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       if (n === 0) {
         // CU-1010 r13 Basis 1: a connective + a finite second conjunct ends the source - main's reading stands (free, as on main)
         if (finiteSecond(coordAt(i))) return false
+        // CU-1010 cut (2): a coordinator + an off-list time-succession adverbial + a finite second conjunct ends the source too
+        if (linkFinite(coordAt(i))) return false
         return wide && coordinated(rest(i))
       }
       if (words.slice(i, i + n).some((w) => isScreenWord.test(lower(w)))) return false
@@ -2843,6 +2912,16 @@ const PT_OWN_PRETERITE_EU = /^\p{L}{2,}eu$/u
 const IT_OWN_FUTURE = /^\p{L}{2,}(?:rà|ranno)$/u
 const IT_OWN_REMOTE = /^\p{L}+(?:ett(?:e|ero)|([bcdfglmnprstvz])\1e(?:ro)?|cque(?:ro)?|[aei]rono|[lnr]se(?:ro)?|[iu]se(?:ro)?)$/u
 const IT_MASCULINE_SINGULAR = /^(?:il|lo|un|uno|del|dello|dal|dallo|al|allo|nel|nello|sul|sullo|questo|quel|quello|suo|tuo|mio|nostro|vostro)$/u
+// CU-1010 cut of the second part (RULING D-137 (43), cut table r14), es / pt / it / fr: the arm's finite shapes by morphology besides
+// ownVerb's, read only where the cut ends the source (`cutFinite`) - the irregular (strong) preterites by stem and ending (es hizo /
+// puso / tuvo / vino / dijo / trajo / -dujo, dio / vio, -jeron; pt deu / fez / pôs / teve / veio / disse / trouxe / soube / houve /
+// pôde; it fece / diede / vide / -pose / rimase / rispose / chiese / nascose / ebbe; fr fit / mit / prit / vit / eut / vint / tint and
+// their plurals), the first-conjugation imperfect (es -aba, pt -ava, it -ava / -eva / -ivano), and the habitual and modal verbs'
+// imperfect and present (solía / podía / debía / suele, costumava / podia / devia / costuma, soleva / suole, pouvait / devait)
+const ES_CUT_FINITE = /^(?:\p{L}*(?:hiz|pus|tuv|dij|quis|sup|pud|cup|anduv|traj|duj|hub)o|(?:con|de|pre|pro|re|sobre|inter|a)?vino|[dv]io|\p{L}+jeron|\p{L}{2,}ab(?:a|an)|(?:sol|pod|deb)í(?:a|an)|suel(?:e|en))$/u
+const PT_CUT_FINITE = /^(?:[dl]eu|creu|[vr]iu|\p{L}*(?:fez|pôs|teve|veio|disse|trouxe|soube|coube|houve)|pôde|quis|\p{L}{2,}av(?:a|am)|(?:pod|dev)i(?:a|am)|costum(?:a|am|ava|avam))$/u
+const IT_CUT_FINITE = /^(?:\p{L}*fece(?:ro)?|died(?:e|ero)|(?:ri|pre|prov)?vide(?:ro)?|(?:com|dis|es|im|op|pro|sup|de|ri|ap|contrap|pre|tras)?pose(?:ro)?|rimase(?:ro)?|rispose(?:ro)?|(?:ri)?chiese(?:ro)?|nascose(?:ro)?|ebbe(?:ro)?|\p{L}{2,}(?:av|ev)(?:a|ano)|\p{L}{2,}ivano|suole|sogliono)$/u
+const FR_CUT_FINITE = /^(?:\p{L}*(?:fit|mit|prit|vit|eut|vint|tint)|\p{L}*(?:firent|mirent|prirent|virent|eurent|vinrent|tinrent)|(?:pouv|dev)ai(?:t|ent))$/u
 // CU-1010 r12 (cu-researcher's TABLE CHANGE 2), es / pt / it / fr: the participle-only class completed per arm. Besides the regular
 // shapes (sourceParticiple) it holds the arm's closed class of strong participles, every ending family, read by stem with the
 // arm's verb prefixes. fr also holds -u, the -ert family and the -s family ('mis', 'pris') in every form, and the feminine / plural
@@ -2991,6 +3070,10 @@ const CONTRAST_AGENT_ARMS = [
     seqCoord: String.raw`(?:(?:and|or|&)(?:\s+(?:${EN_SEQ}|also|else))?|${EN_SEQ})`,
     link: 'of|to|from',
     timeWord: enTimeWord,
+    // CU-1010 cut (cut table r14): the place adverbs by sense beyond EN_PLACE_ADVERB (a particle may lead them: 'over there')
+    placeEnd: /^(?:yonder|afar|far|away|inside|below|above|behind|beneath|underneath|ahead|aside)$/iu,
+    // CU-1010 cut (2): the time-succession nouns that head a link with a determiner of its own ('and at the end')
+    seqNoun: /^(?:end|ending|close|finish|conclusion|last)$/iu,
     prep: 'of|in|from|inside|within|on|at|by|after|before|during|via|through|for|with|without|under|into|onto|off|over|across|around|until|till|since|per',
     time: (w) => String.raw`(?:every|each)(?:\s+other)?(?:\s+\d+)?\s+${w}|(?:once|twice)\s+(?:a|an|per|every|each)\s+${w}|(?:this|next|last)\s+(?:night|morning|evening|afternoon|day|week|weekend|month|year)`,
     adverb: String.raw`now|today|tonight|tomorrow|overnight|daily|nightly|weekly|hourly|monthly|again|soon|later|first|anyway|instead|too|also|forever|afterwards?|meanwhile|already|right\s+away|(?!\p{L}*(?:ply|fly)(?!\p{L}))\p{L}{3,}ly`,
@@ -3077,6 +3160,14 @@ const CONTRAST_AGENT_ARMS = [
     link: 'de|del|a|al',
     timeWord: esTimeWord,
     placeAdverb: 'fuera|afuera|adentro|arriba|abajo|allí|allá|aquí|acá|lejos|atrás|adelante|enfrente|encima|debajo|dentro',
+    // CU-1010 cut (cut table r14): the place adverbs by sense, the class complete ('ahí arriba'), and the finite shapes by morphology
+    placeEnd: /^(?:ahí|acullá|cerca|detrás|delante|alrededor|aparte)$/iu,
+    cutFinite: ES_CUT_FINITE,
+    // CU-1010 cut (4, call 4): the participle forms a finite form shares - the 1st person present of another verb (visto - vestir,
+    // suelto - soltar); the forms r13's c1 table names participle-only (roto) stay there
+    homograph: /^(?:(?:re)?vist|suelt)o$/u,
+    // CU-1010 cut (2): the time-succession nouns that head a link with a determiner of its own ('y a la postre', 'y a la larga')
+    seqNoun: /^(?:final|fin|postre|cabo|término|larga)$/iu,
     prep: 'de|del|en|a|al|desde|con|sin|por|para|tras|durante|hasta|sobre|bajo|entre|dentro|fuera',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todos|todas)\s+(?:los|las)(?:\s+\d+)?\s+${w}|(?:esta|este|la|el)\s+(?:noche|mañana|tarde|semana)`,
     adverb: String.raw`ahora|hoy|mañana|siempre|ya|luego|después|antes|también|pronto|enseguida|todavía|aquí|allí|anoche|\p{L}{3,}mente`,
@@ -3164,6 +3255,15 @@ const CONTRAST_AGENT_ARMS = [
     link: 'de|do|da|dos|das|a|ao|aos|à|às',
     timeWord: ptTimeWord,
     placeAdverb: 'fora|dentro|acima|abaixo|lá|ali|aqui|cá|longe|perto|atrás|embaixo|alhures|adiante',
+    // CU-1010 cut (cut table r14): the place adverbs by sense, the class complete ('acolá', 'lá fora'), and the finite shapes by morphology
+    placeEnd: /^(?:acolá|aí|além|algures|afora|adentro|debaixo|defronte|detrás|diante)$/iu,
+    cutFinite: PT_CUT_FINITE,
+    // CU-1010 cut (4, call 4): the participle forms a finite form shares - the 1st / 3rd person present (lido / lida - lidar, visto -
+    // vestir, dito - ditar, and the short participles of 1st-conjugation verbs: pago, gasto, ganho, aceito, solto, expulso, frito);
+    // the forms r13's c1 table names participle-only (entregue) stay there
+    homograph: /^(?:lid|(?:re)?vist|dit|pag|gast|ganh|aceit|solt|expuls|frit)(?:o|a|as)$/u,
+    // CU-1010 cut (2): the time-succession nouns that head a link ('e ao fim', 'e no final', 'e ao cabo')
+    seqNoun: /^(?:fim|final|cabo|termo|término)$/iu,
     prep: 'de|do|da|dos|das|em|no|na|nos|nas|a|ao|aos|à|às|com|sem|por|pelo|pela|pelos|pelas|para|desde|durante|até|após|sobre|entre|dentro|fora',
     time: (w) => String.raw`cada(?:\s+\d+)?\s+${w}|(?:todo|toda)(?:\s+(?:o|a))?\s+${w}|(?:todos|todas)\s+(?:os|as)(?:\s+\d+)?\s+${w}|(?:esta|este|nesta|neste)\s+(?:noite|manhã|tarde|semana)`,
     adverb: String.raw`agora|hoje|amanhã|sempre|já|logo|depois|antes|também|cedo|aqui|ali|lá|\p{L}{3,}mente`,
@@ -3252,6 +3352,14 @@ const CONTRAST_AGENT_ARMS = [
     link: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]|a|al|allo|alla|ai|agli|alle|all['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]`,
     timeWord: itTimeWord,
     placeAdverb: 'fuori|dentro|lassù|laggiù|altrove|qui|qua|lì|là|via|lontano|dietro|davanti|sopra|sotto|ovunque',
+    // CU-1010 cut (cut table r14): the place adverbs by sense, the class complete ('quaggiù', 'là fuori'), and the finite shapes by morphology
+    placeEnd: /^(?:quaggiù|quassù|costì|costà|colà|giù|vicino|accanto|intorno|attorno|indietro|avanti|dappertutto)$/iu,
+    cutFinite: IT_CUT_FINITE,
+    // CU-1010 cut (4, call 4): the participle forms a finite form shares - the feminine plural -ate / -ite of a regular participle, the
+    // 2nd person plural present (copiate, salvate, finite, spedite)
+    homograph: /^\p{L}{2,}[ai]te$/u,
+    // CU-1010 cut (2): the time-succession nouns that head a link ('e alla lunga', 'e in fine', 'e al termine')
+    seqNoun: /^(?:fine|termine|lunga|ultimo)$/iu,
     prep: String.raw`di|d['’]|del|dello|della|dei|degli|delle|dell['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|a|al|allo|alla|ai|agli|alle|all['’]|su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|con|senza|per|durante|dopo|entro|tra|fra`,
     time: (w) => String.raw`ogni(?:\s+\d+)?\s+${w}|(?:tutti|tutte)\s+(?:i|gli|le)(?:\s+\d+)?\s+${w}|stanotte|stasera|stamattina`,
     adverb: String.raw`ora|adesso|oggi|domani|sempre|già|poi|dopo|prima|anche|presto|subito|qui|qua|lì|là|\p{L}{3,}mente`,
@@ -3338,6 +3446,12 @@ const CONTRAST_AGENT_ARMS = [
     link: String.raw`de|d['’]|du|des|à|au|aux`,
     timeWord: frTimeWord,
     placeAdverb: 'ailleurs|dehors|dedans|là-bas|là-haut|ici|outre-mer|partout|loin|dessus|dessous',
+    // CU-1010 cut (cut table r14): the place adverbs by sense, the class complete ('là', 'là-dedans'), and the finite shapes by morphology
+    placeEnd: /^(?:là|là-dedans|là-dessus|là-dessous|là-derrière|ci-dessus|ci-dessous|alentour|devant|derrière|auprès)$/iu,
+    cutFinite: FR_CUT_FINITE,
+    // CU-1010 cut (2): the time-succession nouns that head a link with a determiner of its own ('et à la fin', 'et au bout du
+    // compte', 'et en fin de compte', 'et à la longue')
+    seqNoun: /^(?:fin|bout|compte|final|terme|longue|issue)$/iu,
     // r5 (call 2): the agent noun phrase's number - its plural determiners, the 3rd-person plural finite forms of its removal
     // (retirent, vont, sont, s'apprêtent, retireront ...), and the clitics read past before that form
     plural: { det: 'les|des|ces|mes|tes|ses|nos|vos|leurs|tous|toutes|plusieurs|quelques|certains|certaines', verb: String.raw`\p{L}+(?:ent|ont)`, clitic: String.raw`le|la|les|l['’]|en|lui|leur|se|s['’]` },
