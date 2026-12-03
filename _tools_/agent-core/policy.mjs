@@ -6721,9 +6721,199 @@ const SPLIT_LINK_BEFORE = /(?:(?<![\p{L}\p{N}])(?:and|or|plus|as\s+well\s+as|alo
 // app speaking ('We may remove single pages from the workspace ...'), so it is not on the list and its from leg keeps linking.
 const SPLIT_MODAL_FROM = /(?<![\p{L}\p{N}])(?:you|users?|admins?|administrators?|owners?|members?|editors?|managers?|people|anyone|anybody|everyone|everybody)\s+(?:can|may|could|(?:are|is|will\s+be)\s+able\s+to)\s+(?:(?:also|always|still|now|then|only|just|easily|freely|safely|individually)\s+)?(?:remove|delete|erase|purge|wipe|discard)\s+((?:[\p{L}\p{N}'\u2019-]+\s+){1,3})from\s+(?:(?:the|your|this|our|a|an)\s+)?(?:[\p{L}\p{N}-]+\s+)?$/iu
 const SPLIT_MODAL_TIE = /(?<![\p{L}\p{N}])(?:its|their|his|her|every|each|all|any|both|and|or|plus|with|including|of|in|inside|within|from|together|along|as)(?![\p{L}\p{N}])/iu
-const splitModalFromOnly = (before) => {
-  const m = SPLIT_MODAL_FROM.exec(before.slice(before.search(/[^,;:.!?]*$/u)))
+// CU-1003 (table r1, cu-researcher's TABLE OK 00:24Z 3 Dec - one class by sense, its members examples): in that frame a
+// distributive or sequential manner phrase on the removed contents - how a person may remove them later, never a removal at this
+// step - is set aside, in any position of the clause, so the sentence reads as its twin without it ('You may erase one page at a
+// time from the workspace later from Settings.' reads as 'You may erase one page from the workspace ...', free as 'separate pages'
+// already is). Members by sense: '<quantity> <words> at a time' ('one page', 'pages one', 'a few', 'a handful of files', 'two at a
+// time'), '<x> by <x>' and '<x> after <x>' ('one by one', 'page by page', 'bit by bit', 'page after page'), 'one (<noun>) after
+// another / the other', a rate ('one page per session', 'a page a day'), 'in / by turn(s)', 'in sequence / succession / series /
+// batches / groups / stages / steps / chunks / rounds', and the manner adverbs ('individually', 'singly', 'separately',
+// 'sequentially', 'successively', 'consecutively', 'serially', 'piecemeal', 'gradually', 'progressively', 'incrementally', 'over
+// time'); a phrase set off by commas, dashes or brackets goes whole. Nothing else changes: the remaining object keeps the 1 - 3
+// word and tie tests (a quantifier - 'each page in turn', 'every file one by one', 'all pages one at a time' - keeps linking),
+// and every keep-ask class keeps main's answer - the app, a first-person agent, an act or control subject, the zone's object as
+// the object, an agentless passive, a gerund subject. A removal placed at this step anywhere in the sentence - 'now', 'right
+// away', 'immediately', 'today', 'at this step / point', 'here', 'on this page', 'when / once / as soon as you confirm, continue,
+// type, press ...', 'by confirming' - keeps main's answer too (the safe side, even where the twin without the phrase is free).
+// Fold (table r1d, D-137 (44); cu-researcher's NOT OK at b0e801ac5): the class read by sense, its families never a word list - a
+// count per unit ('<quantity> at a time / at a go / per <unit> / a <unit>', ranges 'two or three', 'up to five'); groups ('in <groups>'
+// with any 'and / or' and any 'of <n>': 'in ones and twos', 'in sets of five', 'in batches of ten', 'by the dozen'); reduplication
+// ('<x> by / after / upon <x>', 'one (<noun>) after another / the other / the next'); turn and order ('in turn', 'by turns', 'in
+// rotation', 'in sequence', 'in order', 'in a row', 'oldest first', 'from oldest to newest'); apart ('on its / their own', 'by itself',
+// 'in isolation', 'on an individual / case-by-case basis', 'individually', 'separately', 'singly', 'independently'); progress ('gradually', 'piecemeal', 'over several sessions'). A floating 'each / each one / every one / each of
+// them' heading any of these, and any quantifier or possessive inside, is the phrase's (it lifts only beside a separate plain object).
+// Second part (table r1f, D-137 (45); cu-researcher's NOT OK at 51991cb0f): each family read as a class by sense in every slot of
+// the act's clause, the words examples - any number word or numeral and any pair or range of them ('in tens and twenties', 'between
+// two and five at a time'); a group noun of any kind ('in triples', 'in trios', 'in 10s', 'by twos'); a count packed per occasion
+// or unit ('three per swipe', 'ten to a batch', 'a day per entry', 'at a rate of one a day'); apart by an occasion of its own ('each
+// in a sitting of its own', 'each with its own tap', 'each in a separate sweep', 'in separate passes', 'each of them alone'), where
+// an occasion is an act, pass or span of time - a container or content noun there ('each in a folder of its own', 'each with its
+// own notes') is another object and keeps main's answer.
+const SPLIT_MANNER_DIGIT = String.raw`one|two|three|four|five|six|seven|eight|nine`
+const SPLIT_MANNER_NUM = String.raw`(?:\d+|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[\s-](?:${SPLIT_MANNER_DIGIT}))?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|${SPLIT_MANNER_DIGIT}|(?:a|one|a\s+few|several|some)\s+(?:hundred|thousand)|hundreds|thousands|dozens|scores|half\s+a\s+dozen|a\s+dozen|a\s+score|a\s+few|a\s+couple|a\s+pair|several|a\s+handful)`
+const SPLIT_MANNER_QTY = String.raw`(?:(?:up\s+to|at\s+most|at\s+least|no\s+more\s+than|not\s+more\s+than|no\s+fewer\s+than|no\s+less\s+than|fewer\s+than|less\s+than|more\s+than|over|under|about|around|roughly|approximately|nearly|almost|some|just|only|maybe|perhaps)\s+)?(?:a\s+couple\s+of|a\s+handful\s+of|a\s+batch\s+of|a\s+little|a\s+bit|a\s+single|between\s+${SPLIT_MANNER_NUM}\s+and\s+${SPLIT_MANNER_NUM}|${SPLIT_MANNER_NUM}(?:\s+(?:to|or|and)\s+${SPLIT_MANNER_NUM})?(?:\s+or\s+so)?|few|single|a|an)`
+// a group noun by sense: the number plurals and multiples ('tens', 'twenties', '10s', 'triples', 'trios', 'pairs') and the
+// collective nouns of a portion ('batches', 'sets', 'heaps', 'handfuls')
+const SPLIT_MANNER_NUM_PLURAL = String.raw`(?:\d+['\u2019]?s|ones|twos|threes|fours|fives|sixes|sevens|eights|nines|tens|elevens|twelves|thirteens|fourteens|fifteens|sixteens|seventeens|eighteens|nineteens|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties|hundreds|thousands|dozens|scores|singles|doubles|triples|quadruples|quintuples|pairs|couples|duos|dyads|trios|triplets|triads|quartets|quads|quintets|sextets|octets|halves|thirds|quarters)`
+const SPLIT_MANNER_GROUP_ADJ = String.raw`(?:small|smaller|little|tiny|several|separate|equal|even|manageable|modest|regular|fixed|random|multiple|successive|consecutive|short|quick|brief|bigger|larger|large|big)`
+const SPLIT_MANNER_GROUP = String.raw`(?:${SPLIT_MANNER_NUM}\s+)?(?:${SPLIT_MANNER_GROUP_ADJ}\s+){0,2}(?:${SPLIT_MANNER_NUM_PLURAL}|batches|groups|groupings|stages|steps|chunks|rounds|parts|portions|phases|increments|sets|blocks|lots|bunches|bundles|clusters|packs|piles|stacks|heaps|loads|lumps|clumps|installments|instalments|waves|sections|segments|slices|tranches|bits|pieces|bursts|passes|cycles|handfuls|armfuls|fistfuls|helpings|servings|doses|fractions|sittings|sweeps)(?:\s+of\s+(?:(?:up\s+to|at\s+most|no\s+more\s+than|about|around|roughly)\s+)?${SPLIT_MANNER_NUM}(?:\s+(?:to|or)\s+${SPLIT_MANNER_NUM})?(?:\s+(?!(?:from|later|and|or|remove|removes|delete|deletes|erase|erases|purge|purges|wipe|wipes|discard|discards|clear|clears|trash|drop)(?![\p{L}\p{N}]))[\p{L}-]+)?)?`
+// TABLE CHANGE r1c (1): a quantifier or possessive inside the phrase belongs to the phrase ('one of its pages at a time', 'each in
+// turn', 'a few of their notes at a time').
+const SPLIT_MANNER_PART = String.raw`(?:of\s+(?:the|its|their|your|our|his|her|these|those|my)\s+)?`
+// an occasion by sense: an act, pass, sitting or span of time (singular; '-s' / '-es' for the plural)
+const SPLIT_MANNER_OCC = String.raw`(?:sitting|session|sweep|pass|go|round|run|step|turn|visit|login|log-in|sign-in|click|double-click|tap|swipe|press|keystroke|stroke|motion|move|gesture|action|operation|command|request|confirmation|attempt|trip|cycle|batch|time|occasion|instance|iteration|phase|stage|wave|burst|shift|cleanup|clean-up|purge|deletion|removal|cleaning|day|night|week|month|year|hour|minute|morning|evening|afternoon|weekend|sprint)`
+const SPLIT_MANNER_TIME = String.raw`(?!(?:batch|run)(?![\p{L}\p{N}]))${SPLIT_MANNER_OCC}`
+const SPLIT_MANNER_UNIT = String.raw`(?:${SPLIT_MANNER_OCC}|group|set|lot|bunch|bundle|pack|pile|stack|heap|load|chunk|portion|block|slice|helping|serving)`
+// an occasion noun ends the phrase - another noun after it makes it a modifier of other contents ('every login record', 'on each
+// login screen', 'in a separate session folder'), which keeps main's answer
+const SPLIT_MANNER_OCC_END = String.raw`(?!['\u2019])(?!\s+(?!(?:from|later|and|or|in|on|at|with|by|for|after|before|over|to|until|so|then|now|remove|removes|delete|deletes|erase|erases|purge|purges|wipe|wipes|discard|discards|clear|trash|drop|the|your|its|their|all|any|each|every|one|two|three|four|five|six|seven|eight|nine|ten|a|an|some|several|up|between|once|twice|as|alone|apart|separately|individually|\d+)(?![\p{L}\p{N}]))[\p{L}\p{N}])`
+const SPLIT_MANNER_SOURCE = [
+  // '<quantity>? <0 - 2 words> at a / one time'
+  String.raw`(?:(?:each|every)\s+one\s+|${SPLIT_MANNER_QTY}\s+${SPLIT_MANNER_PART})?(?:[\p{L}\p{N}'\u2019-]+\s+){0,3}?at\s+(?:a|one)\s+(?:time|go|sitting|stretch)`,
+  // '<x> by <x>', '<x> after <x>', '<x> upon <x>' (spaces or hyphens: 'one-by-one', 'page-by-page')
+  String.raw`([\p{L}]+)(?:\s+|-)(?:by|after|upon)(?:\s+|-)\1`,
+  // 'one-at-a-time'
+  String.raw`one-at-a-time`,
+  // 'one (<word>) after another / the other'
+  String.raw`one\s+${SPLIT_MANNER_PART}(?:[\p{L}-]+\s+)?after\s+(?:another|the\s+other|the\s+next)`,
+  // a rate: '<quantity> <0 - 2 words> per / a / each / every / for each / to a <unit>' ('three per swipe', 'ten to a batch', 'at a
+  // rate of one a day')
+  String.raw`(?:at\s+(?:a|the)\s+(?:rate|pace|speed|clip)\s+of\s+)?${SPLIT_MANNER_QTY}\s+${SPLIT_MANNER_PART}(?:[\p{L}\p{N}'\u2019-]+\s+){0,2}?(?:per|a|an|each|every|for\s+(?:each|every)|to\s+(?:a|an|each|every|the))\s+${SPLIT_MANNER_UNIT}`,
+  // the rate turned round: '<quantity> <occasion> per / for each <unit of the contents>' ('a day per entry', 'one click for each page')
+  String.raw`${SPLIT_MANNER_QTY}\s+${SPLIT_MANNER_OCC}(?:s|es)?\s+(?:per|for\s+(?:each|every)|to\s+(?:each|every)|each|every|a|an)\s+(?:one|of\s+(?:them|these|those)|(?!(?:the|its|their|his|her|your|our|my|this|that|these|those|of|and|or|from|later|in|with|all|any|both)(?![\p{L}\p{N}]))[\p{L}-]+)`,
+  String.raw`${SPLIT_MANNER_QTY}\s+(?:[\p{L}-]+\s+)?apiece`,
+  // a frequency: 'once / twice / thrice' right before a period ('once a week', 'twice per session'); 'once' + a clause stays the step
+  // condition (concur, cu-developer-one 04:39:54Z (1))
+  String.raw`(?:once|twice|thrice)\s+(?:a|an|per|each|every)\s+(?:day|night|week|fortnight|month|quarter|year|hour|minute|morning|evening|afternoon|weekend|session|visit|sitting|shift|sprint|term|season)${SPLIT_MANNER_OCC_END}`,
+  String.raw`(?:(?:each|every)\s+one\s+|each\s+)?(?:in|by)\s+turns?`,
+  String.raw`in\s+(?:(?:quick|rapid|close|strict|steady|regular|short|a|the)\s+)?(?:sequence|succession|series|rotation|row)|(?:on|by)\s+rotation|in\s+dribs\s+and\s+drabs`,
+  String.raw`in\s+${SPLIT_MANNER_GROUP}(?:\s*,?\s*(?:and|or)\s+(?:in\s+)?${SPLIT_MANNER_GROUP})*`,
+  // r1g (4): any collective or group noun with a count after it ('in bundles of twelve', 'in squads of five', 'in crews of three')
+  String.raw`in\s+(?:${SPLIT_MANNER_GROUP_ADJ}\s+){0,2}[\p{L}-]+s\s+of\s+(?:(?:up\s+to|at\s+most|no\s+more\s+than|about|around|roughly)\s+)?${SPLIT_MANNER_NUM}(?:\s+(?:to|or)\s+${SPLIT_MANNER_NUM})?`,
+  String.raw`by\s+the\s+(?:dozen|dozens|hundred|hundreds|thousand|thousands|score|scores|handful|handfuls|batch|load|loads|page|file|item|piece|set|group|lot|bunch|bundle|pair|pairs|heap|stack|pile|ten|tens)`,
+  String.raw`by\s+${SPLIT_MANNER_NUM_PLURAL}(?:\s*,?\s*(?:and|or)\s+(?:by\s+)?${SPLIT_MANNER_NUM_PLURAL})*`,
+  String.raw`(?:on|by)\s+(?:its|their|his|her|your|our|my)\s+own|by\s+(?:itself|themselves|himself|herself|yourself|yourselves)|in\s+isolation`,
+  // apart by an occasion of its own ('in a sitting of its own', 'with its own tap', 'in a separate sweep', 'in separate passes', 'on
+  // each visit'); a container or content noun there is another object
+  String.raw`(?:in|with|on|at|during|through|via|by|over|under|for)\s+(?:a|an|one)\s+(?:(?:separate|different|distinct|individual|single|discrete|dedicated|fresh|new)\s+)?${SPLIT_MANNER_OCC}\s+of\s+(?:its|their|his|her|your|our|my)\s+(?:very\s+)?own`,
+  String.raw`(?:in|with|on|at|during|through|via|by|over|under|for)\s+(?:its|their|his|her|your|our|my)\s+(?:very\s+)?own\s+(?:(?:separate|different|distinct|individual|single|discrete|dedicated)\s+)?${SPLIT_MANNER_OCC}(?:s|es)?${SPLIT_MANNER_OCC_END}`,
+  String.raw`(?:in|with|on|at|during|through|via|by|over|under|for)\s+(?:(?:a|an|one)\s+)?(?:separate|different|distinct|individual|discrete|dedicated|successive|consecutive|subsequent)\s+${SPLIT_MANNER_OCC}(?:s|es)?${SPLIT_MANNER_OCC_END}|(?:in|on|at|during|over|for)\s+(?:alternate|alternating|later|other)\s+${SPLIT_MANNER_TIME}(?:s|es)?${SPLIT_MANNER_OCC_END}`,
+  // a frequency by occasion ('after each session', 'on every visit', 'with each tap', 'every other day', 'each time'); a bare one ('every
+  // day') lifts only beside a separate plain object, a possessive ('every session's logs') or a noun that can be contents ('batch',
+  // 'run') never
+  String.raw`(?:(?:in|on|at|during|by|for|after|before|following)\s+)?(?:each|every)\s+(?:(?:other|new|separate|next|second|third|alternate|single)\s+)?${SPLIT_MANNER_TIME}${SPLIT_MANNER_OCC_END}`,
+  String.raw`with\s+(?:each|every)\s+(?:(?:other|new|separate|next|single)\s+)?(?:click|double-click|tap|swipe|press|keystroke|stroke|motion|gesture|pass|sweep|go|round|try|attempt)${SPLIT_MANNER_OCC_END}`,
+  // r1g (2): a predicative 'as' phrase naming the removed unit itself with an apart word ('as a single unit', 'as an individual
+  // record', 'as its own job', 'as separate items')
+  String.raw`as\s+(?:(?:a|an)\s+)?(?:single|individual|separate|distinct|discrete|standalone|stand-alone|independent|isolated)\s+[\p{L}-]+|as\s+(?:its|their|his|her|your|our|my)\s+(?:very\s+)?own\s+[\p{L}-]+`,
+  // 'on a <distributive> basis' ('on an individual / case-by-case / per-page / daily basis')
+  String.raw`on\s+an?\s+(?:individual|separate|sequential|rotating|rolling|staggered|piecemeal|incremental|gradual|batch|batched|daily|weekly|monthly|[\p{L}]+-by-[\p{L}]+|one-at-a-time|per-[\p{L}]+)\s+basis`,
+  // order by a scale ('oldest first', 'from oldest to newest')
+  String.raw`(?:the\s+)?(?:oldest|newest|largest|smallest|biggest|earliest|latest|older|newer|larger|smaller)(?:\s+ones)?\s+first`,
+  String.raw`from\s+(?:the\s+)?(?:oldest|newest|first|last|top|bottom|largest|smallest|biggest|earliest|latest)(?:\s+(?!(?:from|to)(?![\p{L}\p{N}]))[\p{L}-]+)?\s+to\s+(?:the\s+)?(?:oldest|newest|first|last|top|bottom|largest|smallest|biggest|earliest|latest)(?:\s+(?!(?:from|later|remove|removes|delete|deletes|erase|erases|purge|purges|wipe|wipes|discard|discards|clear|clears|trash|drop)(?![\p{L}\p{N}]))[\p{L}-]+)?`,
+  String.raw`in\s+(?:(?:the|any|some|its|their|your|a)\s+)?(?:(?:alphabetical|alphabetic|chronological|reverse|date|numerical|numeric|same|random|sorted|ascending|descending|original|natural|sequential|logical|size|age|name|creation|upload|listed|usual)\s+){0,2}order(?:\s+of\s+(?:age|date|size|name|creation|upload|time))?(?!\s+(?:to|that|form)(?![\p{L}\p{N}]))`,
+  String.raw`(?:over|across|during)\s+(?:the\s+course\s+of\s+)?(?:(?:several|many|a\s+few|multiple|a\s+number\s+of|the\s+next\s+few|the\s+coming|separate|different|successive|consecutive|${SPLIT_MANNER_NUM})\s+)${SPLIT_MANNER_OCC}(?:s|es)?`,
+  String.raw`individually|singly|separately|independently|severally|alternately|sequentially|successively|consecutively|serially|piecemeal|gradually|progressively|incrementally|stepwise|alphabetically|chronologically|alone|apart(?!\s+from(?![\p{L}\p{N}]))|over\s+time`,
+].map((s) => `(?:${s})`).join('|')
+// a floating 'each' heading the phrase is the phrase's
+const SPLIT_MANNER_EACH_HEAD = String.raw`(?:each\s+of\s+(?:them|these|those)|(?:each|every)\s+one(?:\s+of\s+(?:them|these|those))?|each)\s+`
+const SPLIT_MANNER = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${SPLIT_MANNER_EACH_HEAD})?(?:${SPLIT_MANNER_SOURCE})(?![\p{L}\p{N}])`, 'iu')
+const SPLIT_MANNER_SET_OFF = new RegExp(String.raw`\s*(?:,|\(|\u2013|\u2014|\s-)\s*(?:${SPLIT_MANNER_EACH_HEAD})?(?:${SPLIT_MANNER_SOURCE})(?:\s*(?:,|\)|\u2013|\u2014|-\s)\s*|(?=\s+from\s+(?:(?:the|your|this|our|a|an)\s+)?(?:[\p{L}\p{N}-]+\s+)?$))`, 'giu')
+// Concur (cu-developer-one 01:48:38Z): 'each / every' inside the phrase lifts only beside a separate plain object ('the pages, each
+// in turn'); with no object of its own ('erase each one in turn from ...') it keeps main's answer.
+const SPLIT_MANNER_EACH = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${SPLIT_MANNER_EACH_HEAD}(?:${SPLIT_MANNER_SOURCE})|(?<!(?:in|on|at|during|by|for|after|before|following|with)\s+)(?:each|every)\s+(?:(?:other|new|separate|next|second|third|alternate|single)\s+)?${SPLIT_MANNER_TIME}${SPLIT_MANNER_OCC_END})(?![\p{L}\p{N}])`, 'iu')
+const SPLIT_MANNER_AT_A_TIME = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:(?:each|every)\s+one\s+|${SPLIT_MANNER_QTY}\s+${SPLIT_MANNER_PART})?((?:(?!(?:can|may|could|able|to|remove|removes|delete|deletes|erase|erases|purge|purges|wipe|wipes|discard|discards|clear|clears|trash|drop)\s)[\p{L}\p{N}'\u2019-]+\s+){0,3}?)at\s+(?:a|one)\s+(?:time|go|sitting|stretch)(?![\p{L}\p{N}])`, 'giu')
+const SPLIT_MANNER_ALL = new RegExp(SPLIT_MANNER.source, 'giu')
+// r1g (1): a floating 'every one' heading a family reads as 'each' does, so it is no totality there ('every one by itself'); 'each and
+// every one', 'every single one' and 'every one of <NP>' as the object stay totalities
+const SPLIT_MANNER_EACH_ALL = new RegExp(String.raw`(?<!(?:\band|\bor|\bsingle)\s+)${SPLIT_MANNER_EACH.source}`, 'giu')
+// r1f: after 'when / once / as / if / on ...' the act word is read as that verb's own forms ('typed', 'submitted', 'confirmation'), not
+// any word that starts with its letters ('signatures', 'entertain', 'savings'), so 'on each visit remove signatures' is no step condition;
+// the act's own nouns right after the lead word stay one ('upon your signature', 'after sign-off', 'on submission'; concur (2)).
+const SPLIT_THIS_STEP = /(?<![\p{L}\p{N}])(?:(?:on|in|at)\s+the\s+(?:next|following)\s+(?:page|step|screen|form|dialog|dialogue|window|prompt)|(?:further\s+)?below|further\s+down|right\s+now|(?<!every\s)now(?!\s+and\s+(?:then|again))|this\s+time|as\s+part\s+of\s+this|(?:in|during|for)\s+this\s+(?:session|visit|round|run|pass)|immediately|instantly|at\s+once|right\s+away|straight\s*away|forthwith|this\s+instant|today|tonight|here|at\s+(?:this|the\s+same)\s+(?:step|point|stage|moment|time)|(?:in|on|with|during|from|via|through|using)\s+this\s+(?:step|page|screen|form|dialog|dialogue|window|prompt|action|confirmation)|(?:when|whenever|(?:every|each|any)\s+time|anytime|once|as\s+soon\s+as|after|as|if|upon|on|the\s+moment|the\s+instant)\s+(?:[\p{L}\p{N}'\u2019-]+\s+){0,5}?(?:confirm(?:s|ed|ing|ations?)?|continu(?:e|es|ed|ing|ation)|typ(?:e|es|ed|ing)|press(?:es|ed|ing)?|submi(?:t|ts|tted|tting|ssion)|click(?:s|ed|ing)?|enter(?:s|ed|ing)?|proceed(?:s|ed|ing)?|finish(?:es|ed|ing)?|tap(?:s|ped|ping)?|hit(?:s|ting)?|sav(?:e|es|ed|ing)|accept(?:s|ed|ing|ance)?|agre(?:e|es|ed|eing|ement)|(?:go|goes|going|went|gone)\s+on|fill(?:s|ed|ing)?|complet(?:e|es|ed|ing|ion)|match(?:es|ed|ing)?|approv(?:e|es|ed|ing|al)|sign(?:s|ed|ing)?)|(?:when|whenever|once|as|if|upon|on|after|following)\s+(?:(?:your|the|a|an|their|his|her|its|our|my)\s+)?(?:signatures?|sign-?offs?|sign-?ins?|submissions?|approvals?|confirmations?|completions?|acceptances?|agreements?|entry|entries|continuation)|by\s+(?:confirming|continuing|typing|pressing|submitting|clicking|entering|proceeding|tapping|accepting|saving)|(?:on|upon)\s+confirm(?:ation|ing)?)(?![\p{L}\p{N}])/iu
+// r1h (cu-researcher 05:24Z): a step condition needs its lead word to govern a clause or an act noun of the confirm step - an act
+// word inside a family phrase ('on each visit one per click', 'each as a separate confirmation') is
+// family 1 / 3, not a step; an act word outside it stays one ('each time you confirm', 'on their own with a tap' - the disclosed
+// collision row o1).
+const SPLIT_THIS_STEP_ALL = new RegExp(SPLIT_THIS_STEP.source, 'giu')
+const splitThisStep = (sentence) => {
+  const spans = [...sentence.matchAll(SPLIT_MANNER_ALL)].map((m) => [m.index, m.index + m[0].length])
+  for (const m of sentence.matchAll(SPLIT_THIS_STEP_ALL)) {
+    const end = m.index + m[0].length
+    const act = end - (/[\p{L}-]+$/u.exec(m[0])?.[0].length ?? 0)
+    if (!spans.some(([a, b]) => act >= a && end <= b)) return true
+  }
+  return false
+}
+// CU-1003 concur (cu-developer-one 01:10:46Z (2)): a totality on the contents is not lifted by the manner phrase - 'until the
+// workspace is empty', 'until nothing / none is left', 'every last page', 'the whole set', 'entirely', 'everything'.
+const SPLIT_MANNER_TOTAL = /(?<![\p{L}\p{N}])(?:(?:until|till|til|so\s+that|down\s+to|up\s+to)(?![\p{L}\p{N}])[^.;:!?]*?(?<![\p{L}\p{N}])(?:empty|emptied|nothing|none|no|bare|gone|cleared|clear|clean|last|left|remains?|remaining|all|every|everything|whole|entire)|every\s+(?:last|single)|each\s+and\s+every|whole|entire(?:ly)?|complete(?:ly)?|total(?:ly)?|fully|in\s+full|altogether|wholesale|everything|all\s+of\s+(?:them|it|the|its|their|your)|one\s+and\s+all|every\s+one|without\s+exception|to\s+the\s+(?:very\s+)?(?:last|end)|all\s+the\s+way|the\s+(?:whole\s+)?lot|entirety|the\s+rest|remaining|(?:whatever|all\s+that|everything\s+that)\s+(?:remains|is\s+left))(?![\p{L}\p{N}])/iu
+// CU-1003 concur (1): the lift needs a person by sense - a pronoun ('you', 'anyone', 'everyone', 'people') or a role noun after
+// nothing, a determiner, a person scope ('workspace admins', 'team members') or a person adjective ('invited members'); a role
+// word with another noun before it ('the sync manager', 'the cleanup owner') or a singular 'editor' / 'manager' after 'the'
+// (software names too) keeps main's answer, as the app and any automated agent do.
+const SPLIT_LIFT_SUBJECT = /(?:^|[^\p{L}\p{N}'\u2019-])(?:([\p{L}\p{N}'\u2019-]+)\s+)?(you|users?|admins?|administrators?|owners?|members?|editors?|managers?|people|anyone|anybody|everyone|everybody)\s+(?:(?:also|always|still|only|just)\s+)?(?:can|may|could|(?:are|is|will\s+be)\s+able\s+to)(?![\p{L}\p{N}])/iu
+const SPLIT_LIFT_PRE = /^(?:the|your|our|their|its|his|her|any|all|every|each|other|some|many|most|these|those|both|an?|another|one|no|fellow|workspace|team|project|account|site|group|organization|organisation|org|channel|space|board|community|company|family|guest|regular|existing|current|new|former|individual|registered|signed-in|human|real|senior|junior|[\p{L}-]+ed)$/iu
+const splitLiftPerson = (clause) => {
+  const m = SPLIT_LIFT_SUBJECT.exec(clause)
+  if (m === null) return false
+  if (m[1] !== undefined && !SPLIT_LIFT_PRE.test(m[1])) return false
+  return !(/^(?:editor|manager)$/iu.test(m[2]) && (m[1] === undefined || /^the$/iu.test(m[1])))
+}
+const SPLIT_MODAL_LEG_QUANT = /(?<![\p{L}\p{N}])from\s+(?:(?:the|your|this|our|a|an)\s+)?(?:every|each|all|any|both|some|no|many|most|several|other|another|its|their|his|her|either|neither)\s+$/iu
+// TABLE CHANGE r1c (2): the lift needs a pointer that offers the act later - of the listed pointers only 'later from Settings'; a
+// place in the same flow ('on the next page', 'in the following step', 'below') is a this-step condition and keeps main's answer.
+const SPLIT_LATER_POINTER = /(?<![\p{L}\p{N}])later\s+from\s+settings(?![\p{L}\p{N}])/iu
+const SPLIT_MODAL_FROM_ANY = new RegExp(SPLIT_MODAL_FROM.source.replace('{1,3}', '{0,3}'), 'iu')
+const splitModalRead = (before, pattern) => {
+  const m = pattern.exec(before.slice(before.search(/[^,;:.!?]*$/u)))
   return m !== null && !SPLIT_MODAL_TIE.test(m[1])
+}
+const splitMannerTwin = (before) => before
+    .replace(SPLIT_MANNER_SET_OFF, ' ')
+    .replace(SPLIT_MANNER_AT_A_TIME, (_, words) => ` ${words.replace(/(?<![\p{L}\p{N}])(?:or|and)\s+(?:two|three|four|five|so|more|fewer|less)\s*$/iu, '')} \u0001 `)
+    .replace(SPLIT_MANNER_ALL, ' \u0001 ')
+    // two phrases joined by or / and ('individually or in groups', 'one at a time or in small batches') go together
+    .replace(/\u0001(?:\s*,?\s*(?:or|and)\s*\u0001)+/gu, ' \u0001 ')
+    // ... and set off by commas, dashes or brackets they go whole ('pages, one by one or in batches, from')
+    .replace(/\s*(?:,|\(|\u2013|\u2014|\s-)\s*(?:[\p{L}\p{N}'\u2019-]+\s+){0,3}\u0001\s*(?:,|\)|\u2013|\u2014|-\s)\s*/gu, ' ')
+    .replace(/\u0001/gu, ' ')
+    .replace(/\s+/gu, ' ')
+const splitModalFromOnly = (before, sentence = before) => {
+  if (splitModalRead(before, SPLIT_MODAL_FROM)) return true
+  // CU-1003: the twin without the manner phrase, only where the sentence places no removal at this step.
+  if (!SPLIT_MANNER.test(before) || !SPLIT_LATER_POINTER.test(sentence) || splitThisStep(sentence) || SPLIT_MANNER_TOTAL.test(sentence.replace(SPLIT_MANNER_EACH_ALL, ' '))) return false
+  const twin = splitMannerTwin(before)
+  // A quantifier, or a determiner other than plain 'the' that points past the zone's own object, in the from leg ('from every /
+  // any / another / the other workspace') keeps linking here; 'the', 'your', 'this', 'our', 'a' lift as CU-987's frame reads them.
+  if (SPLIT_MODAL_LEG_QUANT.test(twin)) return false
+  return splitModalRead(twin, SPLIT_MANNER_EACH.test(before) ? SPLIT_MODAL_FROM : SPLIT_MODAL_FROM_ANY) && splitLiftPerson(twin.slice(twin.search(/[^,;:.!?]*$/u)))
+}
+// Second part (table r1f, D-137 (45)): the same class after the from leg - a manner phrase heading AFTER, set off or not ('from the
+// deck, each with its own tap, later from Settings', 'from the guestbook, each of them alone, ...'), is set aside before AFTER's link
+// test, in the same frame (the from leg lifted under a person's can / may) and on the same conditions (the later pointer, nothing at
+// this step, no totality; a floating 'each' only beside a separate plain object). What follows it keeps main's test ('..., each in
+// turn, and the notes' and '..., each in turn, its notes too' still link).
+const SPLIT_MANNER_AFTER_HEAD = new RegExp(String.raw`^\s*(?:,|\(|\u2013|\u2014|-)?\s*(?:${SPLIT_MANNER_EACH_HEAD})?(?:${SPLIT_MANNER_SOURCE})(?![\p{L}\p{N}])`, 'iu')
+const splitMannerAfterFree = (before, after, sentence) => {
+  if (!SPLIT_MANNER_AFTER_HEAD.test(after) || !SPLIT_LATER_POINTER.test(sentence) || splitThisStep(sentence) || SPLIT_MANNER_TOTAL.test(sentence.replace(SPLIT_MANNER_EACH_ALL, ' '))) return false
+  if (!splitModalFromOnly(before, sentence)) return false
+  let rest = after
+  let each = false
+  for (let i = 0; i < 6; i += 1) {
+    const m = SPLIT_MANNER_AFTER_HEAD.exec(rest)
+    if (m === null) break
+    each = each || SPLIT_MANNER_EACH.test(m[0])
+    rest = rest.slice(m[0].length)
+    // two phrases joined by or / and go together ('one at a time or in pairs')
+    const j = /^\s*,?\s*(?:or|and)\s+/iu.exec(rest)
+    if (j !== null && SPLIT_MANNER_AFTER_HEAD.test(rest.slice(j[0].length))) rest = rest.slice(j[0].length)
+  }
+  const twin = splitMannerTwin(before)
+  // the from leg's quantifier or other determiner ('from every / any / another deck') keeps main's answer, as in BEFORE
+  if (SPLIT_MODAL_LEG_QUANT.test(twin) || (each && !splitModalRead(twin, SPLIT_MODAL_FROM))) return false
+  return !SPLIT_LINK_AFTER.test(rest)
 }
 // CU-989 (tables r1 - r1c; policy owner 15:29Z (c) and 15:47Z): the CLOSED non-content list - the zone's object noun right before
 // one of these plurals is a modifier ('the folder templates'), so the noun test reads the sentence as its twin without it. Every
@@ -6743,8 +6933,8 @@ function splitZoneWithOther(instruction, other) {
     const after = text.slice(m.index + m[0].length)
     const before = text.slice(0, m.index)
     // CU-987: BEFORE's from leg under a person's can / may links nothing.
-    if (SPLIT_LINK_BEFORE.test(before) && !splitModalFromOnly(before)) return true
-    if (SPLIT_LINK_AFTER.test(after)) return true
+    if (SPLIT_LINK_BEFORE.test(before) && !splitModalFromOnly(before, other)) return true
+    if (SPLIT_LINK_AFTER.test(after) && !splitMannerAfterFree(before, after, other)) return true
   }
   return false
 }
