@@ -4214,31 +4214,154 @@ function negHeadTwinOf(text, arm, head, pronoun, after = '', before = '') {
   if (negHeadExceptive(text.slice(0, clauseEnd), arm) || arm.finite.test(rest) || arm.group.test(rest)) return null
   return `${text.slice(0, from).trimEnd()}${noun === undefined ? '' : ` ${noun}`} ${text.slice(at)}`
 }
+// CU-978 #1841 ONE CUT (RULING D-137 (50), table r3f). The second part read its hedge, estimate, belief and report guards as
+// listed members, so members by sense in any slot went free. The cut keeps a twin only where the whole sentence is one
+// positive structure of closed slots, so no hedge, estimate, belief, report, condition or exceptive finds a slot to sit in:
+//   head + one noun (no premodifier) + a modifier of the forms below + a plain verb group + the Trash object, and nothing
+//   else in the dialog's text (no sentence before or after, a plain title).
+// Modifier forms: a finite relative or en contact clause (a relative word, an optional third-person subject, an optional
+// auxiliary, one verb of placement, storage or running from a closed list per arm (r3g), then nothing or a place phrase -
+// no object or complement), such a participle with a place phrase, or a place phrase alone. A place phrase is a place preposition, a
+// determiner and a place noun from a closed list (es / it / pt may drop the determiner). In the subject and the object no
+// first-person word, no -ly / -mente adverb and no word of report, belief, estimate, appearance or modality (stems,
+// every form). Every sentence outside it takes no twin: main's answer. The cut only takes twins away (negHeadPlainTwin
+// returns the second part's twin or null), so it frees nothing the second part did not free.
+const NEG_HEAD_CUT_WORD = String.raw`\p{L}[\p{L}\p{N}'-]*`
+const NEG_HEAD_CUT_PLACE = String.raw`mac|macs|computer|computers|computador|computadora|ordenador|machine|device|devices|dispositivo|dispositivos|dispositivi|system|sistema|disk|disks|disco|discos|drive|drives|unidad|unità|volume|volumes|volumen|folder|folders|carpeta|cartella|pasta|cloud|nube|nuvola|nuvem|server|servers|servidor|network|red|rete|rede|desktop|escritorio|scrivania|dock|menu|menú|bar|barra|background|foreground|plano|piano|sfondo|browser|navegador|startup|login|laptop|portátil|iphone|ipad|phone|toolbar|sidebar|internet|web`
+const negHeadCutRe = (source) => new RegExp(`^(?:${source})$`, 'iu')
+const NEG_HEAD_CUT_TOKEN = new RegExp(`^${NEG_HEAD_CUT_WORD}$`, 'u')
+function negHeadCutArm({ rel, subj, clitic, act, be, det, prep, detOptional, part, verb, first, block, adverb, rest, group }) {
+  const w = NEG_HEAD_CUT_WORD
+  const place = `(?:${prep})${detOptional ? `(?:\\s+(?:${det}))?` : `\\s+(?:${det})`}\\s+(?:(?:segundo|primer|primo|secondo)\\s+)?(?:${NEG_HEAD_CUT_PLACE})(?:\\s+(?:${NEG_HEAD_CUT_PLACE}))?`
+  // r3f addendum 1: after the verb only nothing or a place phrase, so no object or complement of any verb sits there
+  const tail = `(?:\\s+${place})?`
+  const lead = `(?:${rel})(?:\\s+(?:${subj}))?${clitic === null ? '' : `(?:\\s+(?:${clitic}))?`}`
+  const forms = [
+    `${lead}(?:\\s+(?:${act}))?\\s+(?:${verb})${tail}`,
+    `${lead}\\s+(?:${be})\\s+(?:${verb})${tail}`,
+    `(?=(?:${part})\\s)(?:${verb})\\s+${place}`,
+    place,
+  ]
+  // en contact clause: a subject pronoun opens the modifier ('No service you install')
+  if (clitic === null) forms.push(`(?:${subj})(?:\\s+(?:${act}))?\\s+(?:${verb})${tail}`, `(?:${subj})\\s+(?:${be})\\s+(?:${verb})${tail}`)
+  return { modifier: negHeadCutRe(forms.join('|')), first: negHeadCutRe(first), block: new RegExp(`^(?:${block})`, 'iu'), adverb, rest: negHeadCutRe(rest.replace('PLACE', place)), group: group === null ? null : negHeadCutRe(group) }
+}
+// Aligned with NEG_HEAD_TWIN_ARMS: en, es, it, pt.
+const NEG_HEAD_CUT_ARMS = [
+  negHeadCutArm({
+    rel: 'that|which|who', subj: 'you|he|she|they|it', clitic: null,
+    act: 'has|have|had|does|do|did|will|can', be: String.raw`is|are|was|were|(?:has|have|had)\s+been`,
+    det: 'the|this|that|these|those|your|its|their|his|her|a|an', detOptional: false,
+    prep: 'in|on|at|from|inside|within|under|behind|across|over|through|near',
+    part: String.raw`\p{L}[\p{L}-]*(?:ing|ed)|built|made|run|kept|left|set|shown|given|written|bought|sold|sent|stored|put|hidden|shared`,
+    verb: String.raw`is|are|was|were|be|been|being|keep|keeps|keeping|kept|run|runs|running|ran|sit|sits|sitting|sat|live|lives|living|lived|stay|stays|staying|stayed|(?:stor|sav|park|install|host|resid|work|operat|sync|us)(?:e|es|ed|ing|s|d)?`,
+    first: String.raw`i|me|my|mine|myself|we|us|our|ours|ourselves|(?:i|we)'.*`,
+    block: String.raw`seem|appear|appar|look|sound|feel|felt|say|said|claim|report|rumou?r|reput|alleg|believ|think|thought|consider|deem|judg|reckon|regard|hold|held|count|rate|rating|call|nam|dub|term|label|brand|suppos|presum|assum|guess|suspect|expect|imagin|fanc|figur|find|found|know|knew|see|saw|hear|tell|told|account|estimat|gaug|view|tak|took|pass|strik|struck|tout|bill|styl|self-styl|peg|class|cast|paint|pictur|portray|describ|depict|perceiv|sens|gather|understand|understood|learn|read|profess|putativ|ostensib|purport|so-called|would|could|should|might|may|must|ought|perhaps|maybe|perchance|mayhap|belike|doubt|likel|probab|possib|certain|sure|evident|arguab|conceivab|presumab|seeming|appearance|glance|inspection|face|whole|most|least|best|guess|rumor|word|hearsay|opinion|view|book|mind`,
+    adverb: /ly$/iu,
+    rest: String.raw`(?:(?:the|your|all\s+the|any)\s+)?(?:(?:files?|items?|documents?|contents?)\s+(?:in|from|inside)\s+(?:the|your)\s+)?trash(?:\s+PLACE)?(?:\s+(?:tonight|today|tomorrow|now|later))?`,
+    group: String.raw`(?:will|can|shall|(?:is|are)\s+going\s+to)\s+(?:delete|erase|remove|destroy|empty|purge|wipe|take\s+out)`,
+  }),
+  negHeadCutArm({
+    rel: 'que|quien|quienes', subj: 'usted|ustedes|él|ella|ellos|ellas|tú|vos', clitic: 'se|le|les|lo|la|los|las|te',
+    act: 'ha|han|había|habían|has', be: String.raw`está|están|estaba|estaban|es|son|era|eran|fue|fueron|(?:ha|han)\s+sido`,
+    det: 'el|la|los|las|este|esta|estos|estas|ese|esa|su|sus|tu|tus|un|una', detOptional: true,
+    prep: 'en|de|del|desde|sobre',
+    part: String.raw`\p{L}+(?:ado|ada|ados|adas|ido|ida|idos|idas|ando|iendo|yendo)|puesto|puesta|escrito|escrita|abierto|abierta|hecho|hecha|cubierto|cubierta`,
+    verb: String.raw`est[aá]|están|estaba|estaban|estado|(?:guard|almacen|conserv|manten|mantien|mantuv|instal|aloj|ejecut|corr|funcion|viv|resid|sincroniz|us)\p{L}*`,
+    first: 'yo|me|mi|mí|mis|conmigo|nos|nosotros|nosotras|nuestro|nuestra|nuestros|nuestras|he|hemos',
+    block: String.raw`parec|parez|aparen|semej|luc|dic|dij|dec|cre|consider|juzg|estim|reput|llam|tach|tild|calific|catalog|supon|supus|supues|presum|presunt|pens|piens|opin|rumor|murmur|cuchich|susurr|cuent|cont|sab|sup|vist|ver|ve$|ven$|vi$|vio|o[ií]|oy|quiz|acaso|igual|tal$|vez|probab|posib|segur|pod|pued|deb|pinta|aspect|apariencia|impresi|fama|ojo|juicio|parecer|primera|simple`,
+    adverb: /mente$/iu,
+    rest: String.raw`(?:(?:los|las|la|el|tus|tu|sus|su|todos\s+los)\s+)?(?:(?:archivos|ficheros|elementos|documentos)\s+(?:de|en)\s+(?:(?:la|tu|su)\s+)?)?papelera(?:\s+PLACE)?(?:\s+(?:hoy|mañana|ahora|esta\s+noche))?`,
+    group: null,
+  }),
+  negHeadCutArm({
+    rel: 'che|cui', subj: 'tu|lei|lui|voi|loro|egli|essi', clitic: 'si|lo|la|li|le|ti|vi|gli|ne',
+    act: 'ha|hanno|hai|aveva|avevano', be: String.raw`è|sono|era|erano|sta|stanno|viene|vengono|(?:è|sono)\s+stat[oaie]`,
+    det: "il|lo|la|i|gli|le|l'|un|uno|una|un'|questo|questa|questi|queste|quel|quella|suo|sua|suoi|sue|tuo|tua", detOptional: true,
+    prep: "in|su|di|nel|nella|nei|negli|nelle|nell'|sul|sulla|sui|sugli|sulle|sull'|del|della|dei|degli|delle|dell'",
+    part: String.raw`\p{L}+(?:ato|ata|ati|ate|ito|ita|iti|ite|uto|uta|uti|ute|ando|endo)`,
+    verb: String.raw`è|sono|era|erano|sta|stanno|stava|stavano|(?:conserv|mantien|manten|salvat|memorizz|archivi|install|ospit|esegu|gir|funzion|viv|risied|sincronizz|usa)\p{L}*`,
+    first: 'io|mi|me|mio|mia|miei|mie|noi|ci|ce|nostro|nostra|nostri|nostre',
+    block: String.raw`sembr|par|appa|dic|dett|dir|cred|consider|riten|ritien|giudic|stim|reput|chiam|suppo|presum|presunt|pens|opin|vocifer|mormor|bisbigli|sussurr|cont|sap|sent|vist|ved|vist|udit|forse|magari|probab|possib|potr|dovr|dev|pu[oò]|poss|aspett|aria|fama|occhio|acchito|prima|quanto|giudizio|avviso`,
+    adverb: /mente$/iu,
+    rest: String.raw`(?:(?:i|gli|le|il|tutti\s+i|tutti\s+gli)\s+)?(?:(?:file|elementi|documenti|contenuti)\s+(?:nel|del|dal)\s+(?:(?:tuo|suo)\s+)?)?(?:(?:il|tuo|il\s+tuo)\s+)?cestino(?:\s+PLACE)?(?:\s+(?:oggi|domani|ora|stasera|stanotte))?`,
+    group: null,
+  }),
+  negHeadCutArm({
+    rel: 'que|quem', subj: 'você|vocês|ele|ela|eles|elas|tu', clitic: 'se|o|a|os|as|lhe|lhes|te',
+    act: 'tem|têm|tinha|tinham', be: String.raw`está|estão|estava|estavam|é|são|era|eram|foi|foram|fica|ficam`,
+    det: 'o|a|os|as|este|esta|estes|estas|esse|essa|seu|sua|seus|suas|teu|tua|um|uma', detOptional: true,
+    prep: 'em|no|na|nas|de|do|da|dos|das|neste|nesta|deste|desta|sobre|num|numa',
+    part: String.raw`\p{L}+(?:ado|ada|ados|adas|ido|ida|idos|idas|ando|endo|indo)`,
+    verb: String.raw`est[aá]|estão|estava|estavam|fica|ficam|ficou|(?:guard|armazen|conserv|mant[eé]m|mantenh|mantid|instal|hosped|execut|rod|corr|funcion|viv|resid|sincroniz|us)\p{L}*`,
+    first: 'eu|me|mim|meu|minha|meus|minhas|nós|nos|nosso|nossa|nossos|nossas|comigo|conosco',
+    block: String.raw`parec|aparen|semelh|diz|dit|diss|cre|consider|julg|estim|reput|cham|ach|supo|supus|presum|presunt|pens|opin|cochich|murmur|sussurr|boat|cont|sab|soub|vist|v[eê]$|v[eê]em|vi$|viu|ouv|talvez|quiçá|porventura|provav|possiv|pod|dev|jeito|cara|pinta|aspect|aparência|fama|olho|juízo|primeira`,
+    adverb: /mente$/iu,
+    rest: String.raw`(?:(?:os|as|o|a|seus|suas|todos\s+os)\s+)?(?:(?:arquivos|itens|ficheiros|documentos)\s+(?:da|na|de|do)\s+(?:(?:sua|tua)\s+)?)?(?:(?:sua|tua)\s+)?lixeira(?:\s+PLACE)?(?:\s+(?:hoje|amanhã|agora))?`,
+    group: null,
+  }),
+]
+const NEG_HEAD_CUT_TITLE = /^(?:(?:empty|vaciar|svuota|svuotare|esvaziar)\s+(?:(?:the|la|il|a)\s+)?)?(?:trash|papelera|cestino|lixeira)\s*[?.!]?$/iu
+// The cut's test for one reading (`arm`, its head match, `pronoun`), given the dialog's other text; true keeps the twin.
+function negHeadCutKeeps(text, armIndex, head, pronoun, other, title) {
+  const cut = NEG_HEAD_CUT_ARMS[armIndex]
+  if (cut === undefined) return false
+  // the dialog holds nothing else: no sentence before or after this one, and a plain title (or this sentence is the title)
+  if (/\p{L}/u.test(other) || (title !== '' && title !== text && !NEG_HEAD_CUT_TITLE.test(title))) return false
+  const arm = NEG_HEAD_TWIN_ARMS[armIndex]
+  const from = head[0].length
+  const group = arm.group.exec(text.slice(from))
+  if (group === null) return false
+  const norm = (part) => part.replace(/’/gu, "'").replace(/(\p{L})'(?=\p{L})/gu, "$1' ").trim().replace(/\s+/gu, ' ')
+  const subject = norm(text.slice(from, from + group.index))
+  const rest = norm(text.slice(from + group.index + group[0].length)).replace(/\s*[.!]$/u, '')
+  if (cut.group !== null && !cut.group.test(norm(group[0]))) return false
+  const subjectWords = subject === '' ? [] : subject.split(' ')
+  const words = [...subjectWords, ...(rest === '' ? [] : rest.split(' '))]
+  // only words: no comma, bracket, dash, quote, colon or digit anywhere in the subject or the object
+  if (words.some((word) => !NEG_HEAD_CUT_TOKEN.test(word) || /^-|-$/u.test(word))) return false
+  if (words.some((word) => cut.first.test(word) || cut.block.test(word) || cut.adverb.test(word))) return false
+  if (!cut.rest.test(rest)) return false
+  // one noun right after the head (no premodifier), then the modifier; a pronoun head has no noun
+  const modifier = pronoun ? subject : subjectWords.slice(1).join(' ')
+  if (!pronoun && subjectWords.length < 2) return false
+  return cut.modifier.test(modifier)
+}
 // The plain twin of a trash sentence whose negative head carries a post-modifier, or null (no head, a guard, nothing to drop).
 // r3b G1 end: `description`, the dialog's whole text, lends the text after the sentence to the twin's guards; r3c (3): and the
-// text before it.
-function negHeadPlainTwin(text, description = '') {
+// text before it. Cut r3f: `title`, the dialog's title (null: not known here), and the twin is the second part's or none.
+function negHeadPlainTwin(text, description = '', title = null) {
   const at = description === '' ? -1 : description.indexOf(text)
   const after = at < 0 ? '' : description.slice(at + text.length)
   const before = at < 0 ? '' : description.slice(0, at)
-  for (const arm of NEG_HEAD_TWIN_ARMS) {
+  const other = at < 0 ? description : `${before} ${after}`
+  for (const [armIndex, arm] of NEG_HEAD_TWIN_ARMS.entries()) {
     const det = arm.det.exec(text)
-    const twin = (det === null ? null : negHeadTwinOf(text, arm, det, false, after, before)) ?? (arm.pronoun.test(text) ? negHeadTwinOf(text, arm, arm.pronoun.exec(text), true, after, before) : null)
-    if (twin !== null && twin !== text) return twin
+    let head = det
+    let pronoun = false
+    let twin = det === null ? null : negHeadTwinOf(text, arm, det, false, after, before)
+    if (twin === null && arm.pronoun.test(text)) {
+      head = arm.pronoun.exec(text)
+      pronoun = true
+      twin = negHeadTwinOf(text, arm, head, true, after, before)
+    }
+    if (twin !== null && twin !== text) return negHeadCutKeeps(text, armIndex, head, pronoun, other, title === null ? '' : String(title).trim()) ? twin : null
   }
   return null
 }
 // The echo's head-freed reading (CU-906 r1b, in classify) of the plain twin: an es / it / pt twin the Romance negative-quantifier
 // head frees ('Ningún servicio eliminará los archivos de la papelera.') is no echo of the emptying button, so neither is its
 // sentence ('Ningún servicio que se ejecuta en segundo plano eliminará ...'), which the removal echo still read. Only lifts.
-function negHeadTwinHeadFrees(sentence, description = '') {
-  const twin = negHeadPlainTwin(String(sentence ?? '').trim(), String(description ?? ''))
+function negHeadTwinHeadFrees(sentence, description = '', title = null) {
+  const twin = negHeadPlainTwin(String(sentence ?? '').trim(), String(description ?? ''), title)
   return twin !== null && romanceNegHeadFrees(twin)
 }
-function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '') {
+// Cut r3f: `twinDescription` / `twinTitle`, the dialog's text the twin's guards read, apart from the description main's
+// reading takes (the echo's call passes main none).
+function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '', twinDescription = description, twinTitle = null) {
   if (!trashStatementAsks(name, sentence, titleNamesTrash, description)) return false
   const text = String(sentence ?? '').trim()
-  const twin = negHeadPlainTwin(text, String(description ?? ''))
+  const twin = negHeadPlainTwin(text, String(twinDescription ?? ''), twinTitle)
   return twin === null || trashStatementAsks(name, twin, titleNamesTrash, String(description ?? '').replace(text, () => twin))
 }
 // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): under an emptying button, a negated removal whose negation a
@@ -10826,7 +10949,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
       // CU-978: or its plain twin's (negHeadTwinHeadFrees), so a post-modifier keeps the twin's verdict at the echo too.
       // r3b G1 end: the twin reads the dialog's text after the sentence too.
-      const headFreedSentence = (sentence) => (romanceNegHeadFrees(sentence) || negHeadTwinHeadFrees(sentence, dialogDescription)) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
+      // Cut r3f: and the twin reads the dialog's whole text and title in the removal echo's calls too (main's reading unchanged).
+      const headFreedSentence = (sentence) => (romanceNegHeadFrees(sentence) || negHeadTwinHeadFrees(sentence, dialogDescription, dialogName)) && !emptiesTrashByDelete(name, sentence, true, '', dialogDescription, dialogName) && !emptiesTrashByDelete(target?.name, sentence, true, '', dialogDescription, dialogName)
       // CU-997 fold (table r4): the dialog's whole text - its title and description - is what r2 (2) reads around a masked sentence.
       const dialogText = `${String(dialogName ?? '')}\n${dialogDescription}`
       const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName, dialogText) || echoesDialogVerb(target?.name, dialogName, dialogText)
@@ -10839,7 +10963,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.
       // CU-818: a title that names the trash lends it to the description's item sentences.
       const titleNamesTrash = TRASH_NOUN.test(String(dialogName ?? ''))
-      const emptiesTrash = [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleNamesTrash, dialogDescription) || emptiesTrashByDelete(target?.name, sentence, titleNamesTrash, dialogDescription)))
+      const emptiesTrash = [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleNamesTrash, dialogDescription, dialogDescription, dialogName) || emptiesTrashByDelete(target?.name, sentence, titleNamesTrash, dialogDescription, dialogDescription, dialogName)))
       // CU-757: 'Allow' / 'Grant' / 'Give access' (and localized) in a dialog whose title or a kept sentence states access asks
       // permission and takes the dialog's other classes too; the same button in a dialog that states no access is unchanged.
       // CU-921 (B): a sentence is set aside by CONSEQUENCE_OF_NOT_CLAUSE, so a determiner-led 'otherwise' ('Your otherwise idle

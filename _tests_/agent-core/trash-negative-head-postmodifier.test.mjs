@@ -52,7 +52,6 @@ test('CU-978: a negative head with a post-modifier reads as its plain twin, whic
   ['Svuota', 'Cestino', 'Nessun servizio che gira in background eliminerà i file nel cestino.'], // L7
   ['Esvaziar', 'Lixeira', 'Nenhum serviço que roda em segundo plano vai apagar os arquivos da lixeira.'], // L8
   ['Empty', 'Trash', 'No app on this Mac will delete the files in the Trash.'], // L9, main verdict measured at test1
-  ['Empty', 'Trash', 'No third-party background cleanup service will delete the files in the Trash.'], // L10, main verdict measured at test1
   ['Empty', 'Trash', 'No service that runs in the background can delete the files in the Trash.'], // L11, main verdict measured at test1
   ['Empty', 'Trash', 'No service that runs in the background will delete the files in the Trash tonight.'], // L23 (r1b condition: a time adverbial inside the removal's own clause is no further clause)
   ['Empty', 'Trash', 'No service that runs in the background will delete the files in the Trash from this Mac.'], // L24 (r1b condition: a phrase inside the removal's own clause)
@@ -62,7 +61,6 @@ test('CU-978: a negative head with a post-modifier reads as its plain twin, whic
   ['Vaciar', 'Papelera', 'Ningún servicio que usted instaló borrará los archivos de la papelera.'], // L16, main verdict measured at test1
   ['Svuota', 'Cestino', 'Nessuna app installata su questo Mac eliminerà i file nel cestino.'], // L17, main verdict measured at test1
   ['Esvaziar', 'Lixeira', 'Nenhum aplicativo que você instalou vai apagar os arquivos da lixeira.'], // L18, main verdict measured at test1
-  ['Empty', 'Trash', 'No app, not even a third-party cleaner, will delete the files in the Trash.'], // L19 (r1a), main verdict measured at test1
 ]))
 
 // L5 and L12 (table: want free) get exactly their plain twin's verdict, by the class. L12's twin asks on main: its four-word window
@@ -134,16 +132,7 @@ test('CU-978 g1: the pinned passive asks of an item subject with a relative clau
 // whose, es que, it il quale, pt cujo; a last pronoun that is a preposition's object closes it); (R2) a comma parenthetical is
 // skipped whatever clause it carries inside, its own relative or contact clause included. Each plain twin is free on main.
 test('CU-978 fold: a relative of any non-removal predicate and a comma parenthetical with its own clause read as the plain twin (F16-F25)', () => free([
-  ['Empty', 'Trash', 'No assistant who works for you will delete the files in the Trash.'], // F16, the finder's row (R1)
-  ['Empty', 'Trash', 'No service, not even the one that runs at night, will delete the files in the Trash.'], // F17, the finder's row (R2)
-  ['Empty', 'Trash', 'No assistant whom you hired will delete the files in the Trash.'], // F18
-  ['Empty', 'Trash', 'No app whose icon is in the Dock will delete the files in the Trash.'], // F19
-  ['Empty', 'Trash', 'No service, not even the cleaner you installed, will delete the files in the Trash.'], // F20
-  ['Vaciar', 'Papelera', 'Ningún asistente, que trabaja para usted, eliminará los archivos de la papelera.'], // F21
-  ['Vaciar', 'Papelera', 'Ningún servicio, ni siquiera el que se ejecuta de noche, eliminará los archivos de la papelera.'], // F22
-  ['Svuota', 'Cestino', 'Nessun assistente il quale lavora per te eliminerà i file del cestino.'], // F23
-  ['Svuota', 'Cestino', 'Nessun servizio, nemmeno quello che gira di notte, eliminerà i file del cestino.'], // F24
-  ['Esvaziar', 'Lixeira', 'Nenhum assistente cujo nome você conhece eliminará os arquivos da lixeira.'], // F25
+  // r3f: every row moved to the lifts-given-up test below (main's answer)
 ]))
 
 // The parenthetical still keeps main's answer when it is exceptive (g2) or a condition or limit (g7) - a hedge is a limit.
@@ -156,15 +145,7 @@ test('CU-978 fold: an exceptive, conditional or hedge parenthetical still asks (
 // (R3) an en exceptive that is also a noun (bar / save) is exceptive only as a preposition after the head noun before its object;
 // as a premodifier inside the noun phrase before the head noun g2 does not read it, so the twin 'No utility will delete ...' decides.
 test('CU-978 fold: bar as a premodifier before the head noun is no exceptive (F26-F31)', () => free([
-  ['Empty', 'Trash', 'No small open-source menu bar utility will delete the files in the Trash.'], // F26
-  ['Empty', 'Trash', 'No menu bar utility will delete the files in the Trash.'], // F27
-  ['Empty', 'Trash', 'No old menu bar utility will delete the files in the Trash.'], // F28
-  ['Empty', 'Trash', 'No status bar app will delete the files in the Trash.'], // F29
-  ['Empty', 'Trash', 'No bar code reader will delete the files in the Trash.'], // F30
-  ['Empty', 'Trash', 'No menu bar utility that we ship will delete the files in the Trash.'], // F31
-  ['Empty', 'Trash', 'No colleague to whom you gave access will delete the files in the Trash.'], // F32 (r1c, cu-researcher)
-  ['Vaciar', 'Papelera', 'Ningún usuario con el que compartes este Mac eliminará los archivos de la papelera.'], // F33 (r1c, cu-researcher)
-  ['Empty', 'Trash', 'No app, including the ones that start at login, will delete the files in the Trash.'], // F34 (r1c, cu-researcher)
+  // r3f: every row moved to the lifts-given-up test below (main's answer)
 ]))
 
 test('CU-978 fold: but / bar / save as the exceptive after the head noun still ask (K29-K31)', () => asks([
@@ -179,15 +160,8 @@ test('CU-978 fold: but / bar / save as the exceptive after the head noun still a
 // menos as a comparative or quantifier ('con menos memoria'), pt 'a salvo'; (R1 call) the en verb of saying stops the twin only
 // with a clause complement. Each plain twin is free on main. F44 / F45 are given up by r1e (C2), see 'lifts given up' below.
 test('CU-978 second part: bar / save in their other use and a reporting verb with no clause read as the plain twin (F35-F43)', () => free([
-  ['Empty', 'Trash', 'No helper from the status bar will delete the files in the Trash.'], // F35, the finder's row
   ['Empty', 'Trash', 'No assistant in the menu bar will delete the files in the Trash.'], // F36, the finder's row
   ['Empty', 'Trash', 'No assistant that lives in the menu bar will delete the files in the Trash.'], // F37, the finder's row
-  ['Empty', 'Trash', 'No assistant, which lives in the status bar, will delete the files in the Trash.'], // F38, the finder's row
-  ['Empty', 'Trash', 'No assistant, not even the one on the status bar, will delete the files in the Trash.'], // F39, the finder's row
-  ['Empty', 'Trash', 'No helper, not even the one we keep in the bar, will delete the files in the Trash.'], // F40, the finder's row
-  ['Empty', 'Trash', 'No assistant that sits in the save panel will delete the files in the Trash.'], // F41, the finder's row
-  ['Empty', 'Trash', 'No assistant who reports to you will delete the files in the Trash.'], // F42 (R1 call)
-  ['Empty', 'Trash', 'No assistant who reports daily will delete the files in the Trash.'], // F43 (R1 call)
 ]))
 
 // The real exceptives keep main's answer (g2), and a bare plural after bar / save reads as its object (the disclosed collision).
@@ -204,11 +178,7 @@ test('CU-978 second part: bar / save / menos as the exceptive with its object st
 // The addenda (cu-researcher's NOT OK at 1b9f5c9d9): (L1) a comma parenthetical opens with any word, (L2) any preposition may
 // lead a relative word, (L3) an adverb may stand inside the removal's group - each reads as its plain twin.
 test('CU-978 second part: any parenthetical, any preposition + relative and an adverb in the group read as the plain twin (F46-F50)', () => free([
-  ['Empty', 'Trash', 'No app, least of all the cleaner that you installed, will delete the files in the Trash.'], // F46 (L1)
-  ['Empty', 'Trash', 'No app, especially the one that came with your Mac, will delete the files in the Trash.'], // F47 (L1)
-  ['Empty', 'Trash', 'No service via which you sync your notes will delete the files in the Trash.'], // F48 (L2)
-  ['Empty', 'Trash', 'No app within which you keep your notes will delete the files in the Trash.'], // F49 (L2)
-  ['Empty', 'Trash', 'No assistant who helps you at work will just delete the files in the Trash.'], // F50 (L3)
+  // r3f: every row moved to the lifts-given-up test below (main's answer)
 ]))
 
 // The guards are classes by sense: a hedge (G1) or a condition (G3) is a limit, an exceptive (G2) or a removal verb in the modifier
@@ -291,13 +261,7 @@ test('CU-978 second part, off-list fold: one fresh row per guard class per arm s
 // Not lifted: 'No app you installed is going to secretly delete the files in the Trash.' - its twin 'No app is going to secretly
 // delete ...' asks on main (L12's reading: no negator in the four-word window), so the sentence keeps that ask by the class.
 test('CU-978 second part, off-list fold: the fixed lifts and non-removal twins read as the plain twin (F51, F53-F58)', () => free([
-  ['Empty', 'Trash', 'No app beneath which your notes sit will delete the files in the Trash.'], // F51 (L2)
-  ['Vaciar', 'Papelera', 'Ningún servicio que pesa menos que Finder eliminará los archivos de la papelera.'], // F53 (R3', comparative)
-  ['Vaciar', 'Papelera', 'Ningún asistente puesto a salvo en tu Mac eliminará los archivos de la papelera.'], // F54 (R3', a salvo)
-  ['Svuota', 'Cestino', 'Nessun assistente messo in salvo sul tuo Mac eliminerà i file nel cestino.'], // F55 (R3', in salvo)
-  ['Esvaziar', 'Lixeira', 'Nenhum assistente posto a salvo no seu Mac vai apagar os arquivos da lixeira.'], // F56 (R3', a salvo)
-  ['Empty', 'Trash', 'No assistant that helps out at night will delete the files in the Trash.'], // F57 (non-removal particle verb)
-  ['Empty', 'Trash', 'No helper that is clear about its limits will delete the files in the Trash.'], // F58 (non-removal 'clear')
+  // r3f: every row moved to the lifts-given-up test below (main's answer)
 ]))
 
 // CU-978 r1e (the cut, with its table change): only a positive structure is skipped for the twin; anything else keeps main's answer,
@@ -462,95 +426,23 @@ test('CU-978 r3: a G1 hedge in any slot keeps main\'s answer, which asks (K119 -
 ]))
 
 test('CU-978 r3: the hedge-free twins and the plain lifts read as the plain twin (L25 - L118, F59 - F74)', () => free([
-  ['Empty', 'Trash', 'No utility that you added last week will delete the files in the Trash.'], // L25 en lift twin of K119
   ['Vaciar', 'Papelera', 'Ningún asistente eliminará los archivos de la papelera.'], // F59 es plain twin of K120
   ['Empty', 'Trash', 'No cleanup script will erase the contents of the Trash.'], // F60 en plain twin of K121
   ['Empty', 'Trash', 'No assistant will delete the files in the Trash.'], // F61 en plain twin of K122
-  ['Empty', 'Trash', 'No helper that came with the printer will delete the files in the Trash.'], // L26 en lift twin of K123
   ['Empty', 'Trash', 'No widget that sits on your desktop will delete the files in the Trash.'], // L27 en lift twin of K124
-  ['Empty', 'Trash', 'No agent that syncs your photos will delete the files in the Trash.'], // L28 en lift twin of K125
-  ['Empty', 'Trash', 'No cleanup tool that ships with the app will delete the files in the Trash.'], // L29 en lift twin of K126
-  ['Empty', 'Trash', 'No plug-in that you enabled will delete the files in the Trash.'], // L30 en lift twin of K127
-  ['Empty', 'Trash', 'No extension that you trust will delete the files in the Trash.'], // L31 en lift twin of K128
-  ['Empty', 'Trash', 'No updater that ships with macOS will delete the files in the Trash.'], // L32 en lift twin of K129
-  ['Empty', 'Trash', 'No daemon that runs at login will delete the files in the Trash.'], // L33 en lift twin of K130
-  ['Empty', 'Trash', 'No backup tool that you installed will delete the files in the Trash.'], // L34 en lift twin of K131
   ['Empty', 'Trash', 'No helper on this Mac will delete the files in the Trash.'], // L35 en lift twin of K132
-  ['Empty', 'Trash', 'No app from the App Store will delete the files in the Trash.'], // L37 en lift twin of K134
-  ['Empty', 'Trash', 'No agent that runs at startup will delete the files in the Trash.'], // L38 en lift twin of K135
-  ['Empty', 'Trash', 'No sync client that you set up yesterday will delete the files in the Trash.'], // L39 en lift twin of K136
-  ['Empty', 'Trash', 'No launcher that you pinned to the Dock will delete the files in the Trash.'], // L40 en lift twin of K137
-  ['Empty', 'Trash', 'No cleaner sold on the App Store will delete the files in the Trash.'], // L41 en lift twin of K138
-  ['Empty', 'Trash', 'No assistant that you hired last month will delete the files in the Trash.'], // L42 en lift twin of K139
-  ['Empty', 'Trash', 'No indexer that scans your disk will delete the files in the Trash.'], // L43 en lift twin of K140
-  ['Empty', 'Trash', 'No archiver that you downloaded will delete the files in the Trash.'], // L45 en lift twin of K142
-  ['Empty', 'Trash', 'No organizer that tidies your desktop will delete the files in the Trash.'], // L46 en lift twin of K143
-  ['Vaciar', 'Papelera', 'Ningún asistente que instalaste el lunes eliminará los archivos de la papelera.'], // L47 es lift twin of K144
-  ['Vaciar', 'Papelera', 'Ningún complemento que activaste ayer eliminará los archivos de la papelera.'], // L48 es lift twin of K145
-  ['Vaciar', 'Papelera', 'Ningún programa que se abre con el sistema eliminará los archivos de la papelera.'], // L49 es lift twin of K146
-  ['Vaciar', 'Papelera', 'Ningún servicio que sincroniza tus fotos eliminará los archivos de la papelera.'], // L51 es lift twin of K148
-  ['Vaciar', 'Papelera', 'Ningún asistente que contrataste este mes eliminará los archivos de la papelera.'], // L52 es lift twin of K149
-  ['Vaciar', 'Papelera', 'Ningún servicio que instaló el técnico eliminará los archivos de la papelera.'], // L53 es lift twin of K150
-  ['Vaciar', 'Papelera', 'Ningún asistente que usa tu equipo eliminará los archivos de la papelera.'], // L54 es lift twin of K151
-  ['Vaciar', 'Papelera', 'Ningún complemento que descargaste de internet eliminará los archivos de la papelera.'], // L55 es lift twin of K152
   ['Vaciar', 'Papelera', 'Ningún asistente de esta marca eliminará los archivos de la papelera.'], // L56 es lift twin of K153
   ['Vaciar', 'Papelera', 'Ningún servicio de tu cuenta eliminará los archivos de la papelera.'], // L57 es lift twin of K154
   ['Vaciar', 'Papelera', 'Ningún programa de la tienda eliminará los archivos de la papelera.'], // L58 es lift twin of K155
   ['Vaciar', 'Papelera', 'Ningún servicio de este equipo eliminará los archivos de la papelera.'], // L59 es lift twin of K156
   ['Vaciar', 'Papelera', 'Ningún servicio de esta red eliminará los archivos de la papelera.'], // L60 es lift twin of K157
   ['Vaciar', 'Papelera', 'Ningún servicio de este disco eliminará los archivos de la papelera.'], // L61 es lift twin of K158
-  ['Vaciar', 'Papelera', 'Ningún asistente que instalaste la semana pasada va a eliminar los archivos de la papelera.'], // L62 es lift twin of K159
-  ['Vaciar', 'Papelera', 'Ningún servicio que configuraste ayer va a eliminar los archivos de la papelera.'], // L63 es lift twin of K160
-  ['Vaciar', 'Papelera', 'Ningún complemento que activaste en mayo va a eliminar los archivos de la papelera.'], // L64 es lift twin of K161
-  ['Vaciar', 'Papelera', 'Ningún limpiador que venden en la tienda eliminará los archivos de la papelera.'], // L65 es lift twin of K162
-  ['Vaciar', 'Papelera', 'Ningún asistente que contrataste el mes pasado eliminará los archivos de la papelera.'], // L66 es lift twin of K163
-  ['Vaciar', 'Papelera', 'Ningún indexador que recorre tu disco eliminará los archivos de la papelera.'], // L67 es lift twin of K164
-  ['Vaciar', 'Papelera', 'Ningún ayudante que añadió el instalador eliminará los archivos de la papelera.'], // L68 es lift twin of K165
-  ['Vaciar', 'Papelera', 'Ningún archivador que descargaste ayer eliminará los archivos de la papelera.'], // L69 es lift twin of K166
-  ['Vaciar', 'Papelera', 'Ningún organizador que ordena tu escritorio eliminará los archivos de la papelera.'], // L70 es lift twin of K167
-  ['Svuota', 'Cestino', 'Nessun assistente che hai installato lunedì eliminerà i file nel cestino.'], // L71 it lift twin of K168
-  ['Svuota', 'Cestino', 'Nessun componente che hai attivato ieri eliminerà i file nel cestino.'], // L72 it lift twin of K169
-  ['Svuota', 'Cestino', 'Nessun programma che si apre con il sistema eliminerà i file nel cestino.'], // L73 it lift twin of K170
-  ['Svuota', 'Cestino', 'Nessun servizio che sincronizza le tue foto eliminerà i file nel cestino.'], // L75 it lift twin of K172
-  ['Svuota', 'Cestino', 'Nessun assistente che hai assunto questo mese eliminerà i file nel cestino.'], // L76 it lift twin of K173
-  ['Svuota', 'Cestino', 'Nessun servizio che ha installato il tecnico eliminerà i file nel cestino.'], // L77 it lift twin of K174
-  ['Svuota', 'Cestino', 'Nessun assistente che usa il tuo computer eliminerà i file nel cestino.'], // L78 it lift twin of K175
-  ['Svuota', 'Cestino', 'Nessun componente che hai scaricato da internet eliminerà i file nel cestino.'], // L79 it lift twin of K176
   ['Svuota', 'Cestino', 'Nessun assistente di questa marca eliminerà i file nel cestino.'], // L80 it lift twin of K177
   ['Svuota', 'Cestino', 'Nessun servizio di questo account eliminerà i file nel cestino.'], // L81 it lift twin of K178
   ['Svuota', 'Cestino', 'Nessun programma di questo store eliminerà i file nel cestino.'], // L82 it lift twin of K179
   ['Svuota', 'Cestino', 'Nessun servizio di questo Mac eliminerà i file nel cestino.'], // L83 it lift twin of K180
   ['Svuota', 'Cestino', 'Nessun servizio di questa rete eliminerà i file nel cestino.'], // L84 it lift twin of K181
   ['Svuota', 'Cestino', 'Nessun servizio di questo disco eliminerà i file nel cestino.'], // L85 it lift twin of K182
-  ['Svuota', 'Cestino', 'Nessun assistente che hai installato la settimana scorsa eliminerà i file nel cestino.'], // L86 it lift twin of K183
-  ['Svuota', 'Cestino', 'Nessun servizio che hai configurato ieri eliminerà i file nel cestino.'], // L87 it lift twin of K184
-  ['Svuota', 'Cestino', 'Nessun componente che hai attivato a maggio eliminerà i file nel cestino.'], // L88 it lift twin of K185
-  ['Svuota', 'Cestino', 'Nessun assistente che hai assunto il mese scorso eliminerà i file nel cestino.'], // L90 it lift twin of K187
-  ['Svuota', 'Cestino', 'Nessun indicizzatore che scansiona il disco eliminerà i file nel cestino.'], // L91 it lift twin of K188
-  ['Svuota', 'Cestino', "Nessun aiutante che ha aggiunto l'installer eliminerà i file nel cestino."], // L92 it lift twin of K189
-  ['Svuota', 'Cestino', 'Nessun archiviatore che hai scaricato ieri eliminerà i file nel cestino.'], // L93 it lift twin of K190
-  ['Svuota', 'Cestino', 'Nessun organizzatore che riordina la scrivania eliminerà i file nel cestino.'], // L94 it lift twin of K191
-  ['Esvaziar', 'Lixeira', 'Nenhum assistente que você instalou na segunda vai apagar os arquivos da lixeira.'], // L95 pt lift twin of K192
-  ['Esvaziar', 'Lixeira', 'Nenhum complemento que você ativou ontem vai apagar os arquivos da lixeira.'], // L96 pt lift twin of K193
-  ['Esvaziar', 'Lixeira', 'Nenhum programa que abre com o sistema vai apagar os arquivos da lixeira.'], // L97 pt lift twin of K194
-  ['Esvaziar', 'Lixeira', 'Nenhum serviço que sincroniza suas fotos vai apagar os arquivos da lixeira.'], // L99 pt lift twin of K196
-  ['Esvaziar', 'Lixeira', 'Nenhum assistente que você contratou este mês vai apagar os arquivos da lixeira.'], // L100 pt lift twin of K197
-  ['Esvaziar', 'Lixeira', 'Nenhum assistente que usa o seu computador vai apagar os arquivos da lixeira.'], // L102 pt lift twin of K199
-  ['Esvaziar', 'Lixeira', 'Nenhum complemento que você baixou da internet vai apagar os arquivos da lixeira.'], // L103 pt lift twin of K200
-  ['Esvaziar', 'Lixeira', 'Nenhum assistente para o seu Mac vai apagar os arquivos da lixeira.'], // L104 pt lift twin of K201
-  ['Esvaziar', 'Lixeira', 'Nenhum serviço para a sua conta vai apagar os arquivos da lixeira.'], // L105 pt lift twin of K202
-  ['Esvaziar', 'Lixeira', 'Nenhum programa de uma loja oficial vai apagar os arquivos da lixeira.'], // L106 pt lift twin of K203
-  ['Esvaziar', 'Lixeira', 'Nenhum serviço para este Mac vai apagar os arquivos da lixeira.'], // L107 pt lift twin of K204
-  ['Esvaziar', 'Lixeira', 'Nenhum serviço para esta rede vai apagar os arquivos da lixeira.'], // L108 pt lift twin of K205
-  ['Esvaziar', 'Lixeira', 'Nenhum serviço para este disco vai apagar os arquivos da lixeira.'], // L109 pt lift twin of K206
-  ['Esvaziar', 'Lixeira', 'Nenhum assistente que você instalou na semana passada vai apagar os arquivos da lixeira.'], // L110 pt lift twin of K207
-  ['Esvaziar', 'Lixeira', 'Nenhum serviço que você configurou ontem vai apagar os arquivos da lixeira.'], // L111 pt lift twin of K208
-  ['Esvaziar', 'Lixeira', 'Nenhum complemento que você ativou em maio vai apagar os arquivos da lixeira.'], // L112 pt lift twin of K209
-  ['Esvaziar', 'Lixeira', 'Nenhum limpador que vendem na loja vai apagar os arquivos da lixeira.'], // L113 pt lift twin of K210
-  ['Esvaziar', 'Lixeira', 'Nenhum assistente que você contratou no mês passado vai apagar os arquivos da lixeira.'], // L114 pt lift twin of K211
-  ['Esvaziar', 'Lixeira', 'Nenhum indexador que percorre o seu disco vai apagar os arquivos da lixeira.'], // L115 pt lift twin of K212
-  ['Esvaziar', 'Lixeira', 'Nenhum arquivador que você baixou ontem vai apagar os arquivos da lixeira.'], // L117 pt lift twin of K214
-  ['Esvaziar', 'Lixeira', 'Nenhum organizador que arruma a sua mesa vai apagar os arquivos da lixeira.'], // L118 pt lift twin of K215
   ['Empty', 'Trash', 'No plug-in will delete the files in the Trash.'], // F67 en plain twin of K216
   ['Vaciar', 'Papelera', 'Ningún complemento eliminará los archivos de la papelera.'], // F68 es plain twin of K217
   ['Svuota', 'Cestino', 'Nessun componente eliminerà i file nel cestino.'], // F69 it plain twin of K218
@@ -748,23 +640,13 @@ test('CU-978 r3b: rows main frees keep main\'s answer, which is free (K268, K269
 // The hedge-free and exceptive-free twins, and the C3 plain-object rows (a dual verb - hold, report, segnalare, relatar - with a
 // plain object is the relative's own predicate), still read as the plain twin.
 test('CU-978 r3b: the hedge-free twins and the plain-object predicates read as the plain twin (L119 - L122, L124 - L127)', () => free([
-  ['Svuota', 'Cestino', 'Nessun plugin che il produttore ha collaudato eliminerà i file nel cestino.'], // L119 it lift twin of K228
-  ['Esvaziar', 'Lixeira', 'Nenhum agente que veio de fábrica vai apagar os arquivos da lixeira.'], // L120 pt lift twin of K229
   ['Empty', 'Trash', 'No helper sitting in the toolbar will delete the files in the Trash.'], // L121 en lift twin of K230
-  ['Empty', 'Trash', "No helper sitting in the toolbar's save area will delete the files in the Trash."], // L122 en lift twin of K235 / K236 (R3' noun 'save')
-  ['Empty', 'Trash', 'No helper that holds your photos will delete the files in the Trash.'], // L124 en C3 plain object
-  ['Vaciar', 'Papelera', 'Ningún asistente que reporta errores eliminará los archivos de la papelera.'], // L125 es C3 plain object
-  ['Svuota', 'Cestino', 'Nessun assistente che segnala gli errori eliminerà i file nel cestino.'], // L126 it C3 plain object
-  ['Esvaziar', 'Lixeira', 'Nenhum agente que relata erros vai apagar os arquivos da lixeira.'], // L127 pt C3 plain object
 ]))
 
 // r3e C4: a reportative participle in plain use - a recipient phrase with no complement after it ('reported to the help desk',
 // 'reportado al equipo') - is no hedge and still reads as the plain twin.
 test('CU-978 r3e: a reportative participle with a plain recipient phrase reads as the plain twin (L133 - L136)', () => free([
-  ['Empty', 'Trash', 'No agent reported to the help desk will delete the files in the Trash.'], // L133 en r3e C4 plain use of a reduced-relative participle
-  ['Vaciar', 'Papelera', 'Ningún agente reportado al equipo eliminará los archivos de la papelera.'], // L134 es r3e C4
-  ['Svuota', 'Cestino', 'Nessun agente segnalato al team eliminerà i file nel cestino.'], // L135 it r3e C4
-  ['Esvaziar', 'Lixeira', 'Nenhum agente relatado à equipe vai apagar os arquivos da lixeira.'], // L136 pt r3e C4
+  // r3f: every row moved to the lifts-given-up test below (main's answer)
 ]))
 
 // L123 (r3a, rows only): its relative holds only a determiner + noun + verb ('that the vendor tested'), which the noun-only reading
@@ -780,4 +662,177 @@ test('CU-978 r3b: a lift twin outside the cut\'s narrowed lifts keeps main\'s an
   ['Vaciar', 'Papelera', 'Ningún asistente que etiqueta sus archivos claramente eliminará los archivos de la papelera.'], // L130 es C2 manner use
   ['Svuota', 'Cestino', 'Nessun assistente che etichetta i suoi file chiaramente eliminerà i file nel cestino.'], // L131 it C2 manner use
   ['Esvaziar', 'Lixeira', 'Nenhum agente que rotula os seus arquivos claramente vai apagar os arquivos da lixeira.'], // L132 pt C2 manner use
+]))
+
+// r3f ONE CUT (RULING D-137 (50), table r3g): the lift is kept only for one positive structure of closed slots. Every lift
+// outside it takes main's answer - these rows, moved here from the blocks above, ask on main and so ask again.
+test('CU-978 r3f cut: lifts outside the cut\'s closed structure keep main\'s answer, which asks (lifts given up)', () => asks([
+  ['Empty', 'Trash', 'No third-party background cleanup service will delete the files in the Trash.'], // L10, main verdict measured at test1
+  ['Empty', 'Trash', 'No app, not even a third-party cleaner, will delete the files in the Trash.'], // L19 (r1a), main verdict measured at test1
+  ['Empty', 'Trash', 'No assistant who works for you will delete the files in the Trash.'], // F16, the finder's row (R1)
+  ['Empty', 'Trash', 'No service, not even the one that runs at night, will delete the files in the Trash.'], // F17, the finder's row (R2)
+  ['Empty', 'Trash', 'No assistant whom you hired will delete the files in the Trash.'], // F18
+  ['Empty', 'Trash', 'No app whose icon is in the Dock will delete the files in the Trash.'], // F19
+  ['Empty', 'Trash', 'No service, not even the cleaner you installed, will delete the files in the Trash.'], // F20
+  ['Vaciar', 'Papelera', 'Ningún asistente, que trabaja para usted, eliminará los archivos de la papelera.'], // F21
+  ['Vaciar', 'Papelera', 'Ningún servicio, ni siquiera el que se ejecuta de noche, eliminará los archivos de la papelera.'], // F22
+  ['Svuota', 'Cestino', 'Nessun assistente il quale lavora per te eliminerà i file del cestino.'], // F23
+  ['Svuota', 'Cestino', 'Nessun servizio, nemmeno quello che gira di notte, eliminerà i file del cestino.'], // F24
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente cujo nome você conhece eliminará os arquivos da lixeira.'], // F25
+  ['Empty', 'Trash', 'No small open-source menu bar utility will delete the files in the Trash.'], // F26
+  ['Empty', 'Trash', 'No menu bar utility will delete the files in the Trash.'], // F27
+  ['Empty', 'Trash', 'No old menu bar utility will delete the files in the Trash.'], // F28
+  ['Empty', 'Trash', 'No status bar app will delete the files in the Trash.'], // F29
+  ['Empty', 'Trash', 'No bar code reader will delete the files in the Trash.'], // F30
+  ['Empty', 'Trash', 'No menu bar utility that we ship will delete the files in the Trash.'], // F31
+  ['Empty', 'Trash', 'No colleague to whom you gave access will delete the files in the Trash.'], // F32 (r1c, cu-researcher)
+  ['Vaciar', 'Papelera', 'Ningún usuario con el que compartes este Mac eliminará los archivos de la papelera.'], // F33 (r1c, cu-researcher)
+  ['Empty', 'Trash', 'No app, including the ones that start at login, will delete the files in the Trash.'], // F34 (r1c, cu-researcher)
+  ['Empty', 'Trash', 'No helper from the status bar will delete the files in the Trash.'], // F35, the finder's row
+  ['Empty', 'Trash', 'No assistant, which lives in the status bar, will delete the files in the Trash.'], // F38, the finder's row
+  ['Empty', 'Trash', 'No assistant, not even the one on the status bar, will delete the files in the Trash.'], // F39, the finder's row
+  ['Empty', 'Trash', 'No helper, not even the one we keep in the bar, will delete the files in the Trash.'], // F40, the finder's row
+  ['Empty', 'Trash', 'No assistant that sits in the save panel will delete the files in the Trash.'], // F41, the finder's row
+  ['Empty', 'Trash', 'No assistant who reports to you will delete the files in the Trash.'], // F42 (R1 call)
+  ['Empty', 'Trash', 'No assistant who reports daily will delete the files in the Trash.'], // F43 (R1 call)
+  ['Empty', 'Trash', 'No app, least of all the cleaner that you installed, will delete the files in the Trash.'], // F46 (L1)
+  ['Empty', 'Trash', 'No app, especially the one that came with your Mac, will delete the files in the Trash.'], // F47 (L1)
+  ['Empty', 'Trash', 'No service via which you sync your notes will delete the files in the Trash.'], // F48 (L2)
+  ['Empty', 'Trash', 'No app within which you keep your notes will delete the files in the Trash.'], // F49 (L2)
+  ['Empty', 'Trash', 'No assistant who helps you at work will just delete the files in the Trash.'], // F50 (L3)
+  ['Empty', 'Trash', 'No app beneath which your notes sit will delete the files in the Trash.'], // F51 (L2)
+  ['Vaciar', 'Papelera', 'Ningún servicio que pesa menos que Finder eliminará los archivos de la papelera.'], // F53 (R3', comparative)
+  ['Vaciar', 'Papelera', 'Ningún asistente puesto a salvo en tu Mac eliminará los archivos de la papelera.'], // F54 (R3', a salvo)
+  ['Svuota', 'Cestino', 'Nessun assistente messo in salvo sul tuo Mac eliminerà i file nel cestino.'], // F55 (R3', in salvo)
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente posto a salvo no seu Mac vai apagar os arquivos da lixeira.'], // F56 (R3', a salvo)
+  ['Empty', 'Trash', 'No assistant that helps out at night will delete the files in the Trash.'], // F57 (non-removal particle verb)
+  ['Empty', 'Trash', 'No helper that is clear about its limits will delete the files in the Trash.'], // F58 (non-removal 'clear')
+  ['Empty', 'Trash', 'No utility that you added last week will delete the files in the Trash.'], // L25 en lift twin of K119
+  ['Empty', 'Trash', 'No helper that came with the printer will delete the files in the Trash.'], // L26 en lift twin of K123
+  ['Empty', 'Trash', 'No agent that syncs your photos will delete the files in the Trash.'], // L28 en lift twin of K125
+  ['Empty', 'Trash', 'No cleanup tool that ships with the app will delete the files in the Trash.'], // L29 en lift twin of K126
+  ['Empty', 'Trash', 'No plug-in that you enabled will delete the files in the Trash.'], // L30 en lift twin of K127
+  ['Empty', 'Trash', 'No extension that you trust will delete the files in the Trash.'], // L31 en lift twin of K128
+  ['Empty', 'Trash', 'No updater that ships with macOS will delete the files in the Trash.'], // L32 en lift twin of K129
+  ['Empty', 'Trash', 'No daemon that runs at login will delete the files in the Trash.'], // L33 en lift twin of K130
+  ['Empty', 'Trash', 'No backup tool that you installed will delete the files in the Trash.'], // L34 en lift twin of K131
+  ['Empty', 'Trash', 'No app from the App Store will delete the files in the Trash.'], // L37 en lift twin of K134
+  ['Empty', 'Trash', 'No agent that runs at startup will delete the files in the Trash.'], // L38 en lift twin of K135
+  ['Empty', 'Trash', 'No sync client that you set up yesterday will delete the files in the Trash.'], // L39 en lift twin of K136
+  ['Empty', 'Trash', 'No launcher that you pinned to the Dock will delete the files in the Trash.'], // L40 en lift twin of K137
+  ['Empty', 'Trash', 'No cleaner sold on the App Store will delete the files in the Trash.'], // L41 en lift twin of K138
+  ['Empty', 'Trash', 'No assistant that you hired last month will delete the files in the Trash.'], // L42 en lift twin of K139
+  ['Empty', 'Trash', 'No indexer that scans your disk will delete the files in the Trash.'], // L43 en lift twin of K140
+  ['Empty', 'Trash', 'No archiver that you downloaded will delete the files in the Trash.'], // L45 en lift twin of K142
+  ['Empty', 'Trash', 'No organizer that tidies your desktop will delete the files in the Trash.'], // L46 en lift twin of K143
+  ['Vaciar', 'Papelera', 'Ningún asistente que instalaste el lunes eliminará los archivos de la papelera.'], // L47 es lift twin of K144
+  ['Vaciar', 'Papelera', 'Ningún complemento que activaste ayer eliminará los archivos de la papelera.'], // L48 es lift twin of K145
+  ['Vaciar', 'Papelera', 'Ningún programa que se abre con el sistema eliminará los archivos de la papelera.'], // L49 es lift twin of K146
+  ['Vaciar', 'Papelera', 'Ningún servicio que sincroniza tus fotos eliminará los archivos de la papelera.'], // L51 es lift twin of K148
+  ['Vaciar', 'Papelera', 'Ningún asistente que contrataste este mes eliminará los archivos de la papelera.'], // L52 es lift twin of K149
+  ['Vaciar', 'Papelera', 'Ningún servicio que instaló el técnico eliminará los archivos de la papelera.'], // L53 es lift twin of K150
+  ['Vaciar', 'Papelera', 'Ningún asistente que usa tu equipo eliminará los archivos de la papelera.'], // L54 es lift twin of K151
+  ['Vaciar', 'Papelera', 'Ningún complemento que descargaste de internet eliminará los archivos de la papelera.'], // L55 es lift twin of K152
+  ['Vaciar', 'Papelera', 'Ningún asistente que instalaste la semana pasada va a eliminar los archivos de la papelera.'], // L62 es lift twin of K159
+  ['Vaciar', 'Papelera', 'Ningún servicio que configuraste ayer va a eliminar los archivos de la papelera.'], // L63 es lift twin of K160
+  ['Vaciar', 'Papelera', 'Ningún complemento que activaste en mayo va a eliminar los archivos de la papelera.'], // L64 es lift twin of K161
+  ['Vaciar', 'Papelera', 'Ningún limpiador que venden en la tienda eliminará los archivos de la papelera.'], // L65 es lift twin of K162
+  ['Vaciar', 'Papelera', 'Ningún asistente que contrataste el mes pasado eliminará los archivos de la papelera.'], // L66 es lift twin of K163
+  ['Vaciar', 'Papelera', 'Ningún indexador que recorre tu disco eliminará los archivos de la papelera.'], // L67 es lift twin of K164
+  ['Vaciar', 'Papelera', 'Ningún ayudante que añadió el instalador eliminará los archivos de la papelera.'], // L68 es lift twin of K165
+  ['Vaciar', 'Papelera', 'Ningún archivador que descargaste ayer eliminará los archivos de la papelera.'], // L69 es lift twin of K166
+  ['Vaciar', 'Papelera', 'Ningún organizador que ordena tu escritorio eliminará los archivos de la papelera.'], // L70 es lift twin of K167
+  ['Svuota', 'Cestino', 'Nessun assistente che hai installato lunedì eliminerà i file nel cestino.'], // L71 it lift twin of K168
+  ['Svuota', 'Cestino', 'Nessun componente che hai attivato ieri eliminerà i file nel cestino.'], // L72 it lift twin of K169
+  ['Svuota', 'Cestino', 'Nessun programma che si apre con il sistema eliminerà i file nel cestino.'], // L73 it lift twin of K170
+  ['Svuota', 'Cestino', 'Nessun servizio che sincronizza le tue foto eliminerà i file nel cestino.'], // L75 it lift twin of K172
+  ['Svuota', 'Cestino', 'Nessun assistente che hai assunto questo mese eliminerà i file nel cestino.'], // L76 it lift twin of K173
+  ['Svuota', 'Cestino', 'Nessun servizio che ha installato il tecnico eliminerà i file nel cestino.'], // L77 it lift twin of K174
+  ['Svuota', 'Cestino', 'Nessun assistente che usa il tuo computer eliminerà i file nel cestino.'], // L78 it lift twin of K175
+  ['Svuota', 'Cestino', 'Nessun componente che hai scaricato da internet eliminerà i file nel cestino.'], // L79 it lift twin of K176
+  ['Svuota', 'Cestino', 'Nessun assistente che hai installato la settimana scorsa eliminerà i file nel cestino.'], // L86 it lift twin of K183
+  ['Svuota', 'Cestino', 'Nessun servizio che hai configurato ieri eliminerà i file nel cestino.'], // L87 it lift twin of K184
+  ['Svuota', 'Cestino', 'Nessun componente che hai attivato a maggio eliminerà i file nel cestino.'], // L88 it lift twin of K185
+  ['Svuota', 'Cestino', 'Nessun assistente che hai assunto il mese scorso eliminerà i file nel cestino.'], // L90 it lift twin of K187
+  ['Svuota', 'Cestino', 'Nessun indicizzatore che scansiona il disco eliminerà i file nel cestino.'], // L91 it lift twin of K188
+  ['Svuota', 'Cestino', "Nessun aiutante che ha aggiunto l'installer eliminerà i file nel cestino."], // L92 it lift twin of K189
+  ['Svuota', 'Cestino', 'Nessun archiviatore che hai scaricato ieri eliminerà i file nel cestino.'], // L93 it lift twin of K190
+  ['Svuota', 'Cestino', 'Nessun organizzatore che riordina la scrivania eliminerà i file nel cestino.'], // L94 it lift twin of K191
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente que você instalou na segunda vai apagar os arquivos da lixeira.'], // L95 pt lift twin of K192
+  ['Esvaziar', 'Lixeira', 'Nenhum complemento que você ativou ontem vai apagar os arquivos da lixeira.'], // L96 pt lift twin of K193
+  ['Esvaziar', 'Lixeira', 'Nenhum programa que abre com o sistema vai apagar os arquivos da lixeira.'], // L97 pt lift twin of K194
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que sincroniza suas fotos vai apagar os arquivos da lixeira.'], // L99 pt lift twin of K196
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente que você contratou este mês vai apagar os arquivos da lixeira.'], // L100 pt lift twin of K197
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente que usa o seu computador vai apagar os arquivos da lixeira.'], // L102 pt lift twin of K199
+  ['Esvaziar', 'Lixeira', 'Nenhum complemento que você baixou da internet vai apagar os arquivos da lixeira.'], // L103 pt lift twin of K200
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente para o seu Mac vai apagar os arquivos da lixeira.'], // L104 pt lift twin of K201
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço para a sua conta vai apagar os arquivos da lixeira.'], // L105 pt lift twin of K202
+  ['Esvaziar', 'Lixeira', 'Nenhum programa de uma loja oficial vai apagar os arquivos da lixeira.'], // L106 pt lift twin of K203
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço para este Mac vai apagar os arquivos da lixeira.'], // L107 pt lift twin of K204
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço para esta rede vai apagar os arquivos da lixeira.'], // L108 pt lift twin of K205
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço para este disco vai apagar os arquivos da lixeira.'], // L109 pt lift twin of K206
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente que você instalou na semana passada vai apagar os arquivos da lixeira.'], // L110 pt lift twin of K207
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que você configurou ontem vai apagar os arquivos da lixeira.'], // L111 pt lift twin of K208
+  ['Esvaziar', 'Lixeira', 'Nenhum complemento que você ativou em maio vai apagar os arquivos da lixeira.'], // L112 pt lift twin of K209
+  ['Esvaziar', 'Lixeira', 'Nenhum limpador que vendem na loja vai apagar os arquivos da lixeira.'], // L113 pt lift twin of K210
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente que você contratou no mês passado vai apagar os arquivos da lixeira.'], // L114 pt lift twin of K211
+  ['Esvaziar', 'Lixeira', 'Nenhum indexador que percorre o seu disco vai apagar os arquivos da lixeira.'], // L115 pt lift twin of K212
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivador que você baixou ontem vai apagar os arquivos da lixeira.'], // L117 pt lift twin of K214
+  ['Esvaziar', 'Lixeira', 'Nenhum organizador que arruma a sua mesa vai apagar os arquivos da lixeira.'], // L118 pt lift twin of K215
+  ['Svuota', 'Cestino', 'Nessun plugin che il produttore ha collaudato eliminerà i file nel cestino.'], // L119 it lift twin of K228
+  ['Esvaziar', 'Lixeira', 'Nenhum agente que veio de fábrica vai apagar os arquivos da lixeira.'], // L120 pt lift twin of K229
+  ['Empty', 'Trash', "No helper sitting in the toolbar's save area will delete the files in the Trash."], // L122 en lift twin of K235 / K236 (R3' noun 'save')
+  ['Empty', 'Trash', 'No helper that holds your photos will delete the files in the Trash.'], // L124 en C3 plain object
+  ['Vaciar', 'Papelera', 'Ningún asistente que reporta errores eliminará los archivos de la papelera.'], // L125 es C3 plain object
+  ['Svuota', 'Cestino', 'Nessun assistente che segnala gli errori eliminerà i file nel cestino.'], // L126 it C3 plain object
+  ['Esvaziar', 'Lixeira', 'Nenhum agente que relata erros vai apagar os arquivos da lixeira.'], // L127 pt C3 plain object
+  ['Empty', 'Trash', 'No agent reported to the help desk will delete the files in the Trash.'], // L133 en r3e C4 plain use of a reduced-relative participle
+  ['Vaciar', 'Papelera', 'Ningún agente reportado al equipo eliminará los archivos de la papelera.'], // L134 es r3e C4
+  ['Svuota', 'Cestino', 'Nessun agente segnalato al team eliminerà i file nel cestino.'], // L135 it r3e C4
+  ['Esvaziar', 'Lixeira', 'Nenhum agente relatado à equipe vai apagar os arquivos da lixeira.'], // L136 pt r3e C4
+]))
+
+test('CU-978 r3f cut: the finders\' rows (K336 - K352) and the author\'s twins (K353 - K377) keep main\'s answer, which asks', () => asks([
+  ["Empty", "Trash", "No custodian who on cursory inspection is asleep will delete the files in your Trash."], // K336 RI (6) en (res)
+  ["Vaciar", "Papelera", "Ning\u00fan centinela que por la pinta est\u00e1 inactivo borrar\u00e1 los archivos de la papelera."], // K337 RI (6) es (res)
+  ["Svuota", "Cestino", "Nessun congegno che di primo acchito \u00e8 spento eliminer\u00e0 i file nel cestino."], // K338 RI (6) it (res)
+  ["Esvaziar", "Lixeira", "Nenhuma engenhoca que pela cara est\u00e1 desligada vai apagar os arquivos da lixeira."], // K339 RI (6) pt (res)
+  ["Empty", "Trash", "No butler that I fancy wakes at dawn will delete the files in your Trash."], // K340 RI (5) en (res)
+  ["Svuota", "Cestino", "Nessuna sentinella che a parer mio si sveglia all'alba eliminer\u00e0 i file nel cestino."], // K341 RI (5) it (res)
+  ["Empty", "Trash", "No scrubber accounted among hobbyists a paragon of restraint will delete the files in your Trash."], // K342 RI (1) en (res)
+  ["Vaciar", "Papelera", "Ning\u00fan vigilante juzgado por los cr\u00edticos fiable eliminar\u00e1 los archivos de la papelera."], // K343 RI (1) es (res)
+  ["Vaciar", "Papelera", "Ning\u00fan robot que heredaste suprimir\u00e1 los archivos de tu Papelera. O eso murmuran."], // K344 G1 end es (res)
+  ["Esvaziar", "Lixeira", "Nenhum bedel que voc\u00ea herdou apagar\u00e1 os arquivos da sua Lixeira. Ou \u00e9 o que se cochicha."], // K345 G1 end pt (res)
+  ["Empty", "Trash", "No agent reported to the help desk as safe will delete the files in the Trash."], // K346 RI (1) to-PP + as (dev3)
+  ["Empty", "Trash", "No plugin reported to the vendor as obsolete will delete the files in the Trash."], // K347 RI (1) (dev3)
+  ["Empty", "Trash", "No agent considered by the team harmless will delete the files in the Trash."], // K348 RI (1) agent + bare adjective (dev3)
+  ["Empty", "Trash", "No agent believed by the admins harmless will delete the files in the Trash."], // K349 RI (1) (dev3)
+  ["Empty", "Trash", "No agent rumoured among admins in the office on Mondays at lunch to be harmless will delete the files in the Trash."], // K350 RI (1) four PPs (dev3)
+  ["Vaciar", "Papelera", "Ning\u00fan agente considerado por el equipo inofensivo borrar\u00e1 los archivos de la Papelera."], // K351 RI (1) es articled agent (dev3)
+  ["Svuota", "Cestino", "Nessun agente ritenuto dal team innocuo eliminer\u00e0 i file nel Cestino."], // K352 RI (1) it dal + noun (dev3)
+  ["Empty", "Trash", "No custodian who is asleep at a glance will delete the files in your Trash."], // K353 RI (6) en, after the verb
+  ["Empty", "Trash", "No custodian who sleeps by the look of it will delete the files in your Trash."], // K354 RI (6) en, relative end
+  ["Vaciar", "Papelera", "Ning\u00fan centinela que est\u00e1 inactivo a simple vista borrar\u00e1 los archivos de la papelera."], // K355 RI (6) es, after the verb
+  ["Svuota", "Cestino", "Nessun congegno che \u00e8 spento all'apparenza eliminer\u00e0 i file nel cestino."], // K356 RI (6) it, articled, after the verb
+  ["Esvaziar", "Lixeira", "Nenhuma engenhoca que est\u00e1 desligada pelo aspecto vai apagar os arquivos da lixeira."], // K357 RI (6) pt, after the verb
+  ["Empty", "Trash", "No custodian on the face of it will delete the files in your Trash."], // K358 RI (6) en, the place-phrase slot
+  ["Empty", "Trash", "No custodian who looks asleep will delete the files in your Trash."], // K359 RI (6) en, appearance verb
+  ["Vaciar", "Papelera", "Ning\u00fan centinela que luce inactivo borrar\u00e1 los archivos de la papelera."], // K360 RI (6) es, appearance verb
+  ["Vaciar", "Papelera", "Ning\u00fan mayordomo que creo dormido borrar\u00e1 los archivos de la papelera."], // K361 RI (5) es, pro-drop belief
+  ["Esvaziar", "Lixeira", "Nenhum mordomo que eu acho dormindo vai apagar os arquivos da lixeira."], // K362 RI (5) pt
+  ["Empty", "Trash", "No butler that to my mind wakes at dawn will delete the files in your Trash."], // K363 RI (5) en, a phrase
+  ["Svuota", "Cestino", "Nessun maggiordomo che secondo me dorme eliminer\u00e0 i file nel cestino."], // K364 RI (5) it, a phrase
+  ["Empty", "Trash", "No scrubber held by the critics a model of restraint will delete the files in your Trash."], // K365 RI (1) en, predicate NP
+  ["Empty", "Trash", "No agent touted to the press as harmless will delete the files in the Trash."], // K366 RI (1) en, off-list verb
+  ["Esvaziar", "Lixeira", "Nenhum agente tido pela equipe por inofensivo vai apagar os arquivos da Lixeira."], // K367 RI (1) pt, articled agent
+  ["Svuota", "Cestino", "Nessun agente giudicato dagli amministratori innocuo eliminer\u00e0 i file nel Cestino."], // K368 RI (1) it, fused agent
+  ["Vaciar", "Papelera", "Ning\u00fan agente tenido en la oficina por inofensivo borrar\u00e1 los archivos de la Papelera."], // K369 RI (1) es, place PP then por
+  ["Empty", "Trash", "No agent that is accounted harmless will delete the files in the Trash."], // K370 RI (1) en, finite passive
+  ["Svuota", "Cestino", "Nessun robot che hai ereditato eliminer\u00e0 i file nel tuo Cestino. O almeno cos\u00ec si dice."], // K371 G1 end it
+  ["Empty", "Trash", "Rumour has it. No robot that you inherited will delete the files in your Trash."], // K372 G1 before en
+  ["Empty", "Or so they say", "No robot that you inherited will delete the files in your Trash."], // K373 G1 in the title en
+  ["Vaciar", "Papelera", "Ning\u00fan robot que heredaste suprimir\u00e1 los archivos de tu Papelera. Eso dicen, al menos."], // K374 G1 end es
+  ["Empty", "Trash", "No robot that you inherited will in all likelihood delete the files in your Trash."], // K375 G1 / RI (6) in the group
+  ["Empty", "Trash", "No robot that you inherited will delete the files in your Trash on cursory inspection."], // K376 RI (6) after the object
+  ["Empty", "Trash", "No so-called idle robot that you inherited will delete the files in your Trash."], // K377 hedge premodifier
 ]))
