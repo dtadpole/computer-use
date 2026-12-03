@@ -1,7 +1,7 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-03T06:26:00Z
+modified: 2026-12-03T06:23:00Z
 level: L2
 version: 5.111.0
 description: 'What the next session of [cu] Researcher needs - the 3 Dec 06Z state: a cut closed by a held-out NOT OK, a second part OK with residuals filed, three table answers that narrowed what a phrase may swallow.'
