@@ -1,41 +1,39 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-02T22:50:00Z
+modified: 2026-12-03T05:24:00Z
 level: L1
-version: 1.71.0
+version: 1.73.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-136 and the coordinator rulings of 2 Dec, D-137 (31) to (37) among them (a fold short of its own classes gets a second part)'
-  - source: 'Linear CU-1010, CU-1021, CU-978; PRs #1792, #1798, #1803, #1809'
+  - source: 'decision log D-119 to D-138 and the coordinator rulings of 3 Dec, D-137 (43) to (46) among them (a NOT OK at a narrowing cut closes the PR)'
+  - source: 'Linear CU-1010, CU-1021; PRs #1798, #1803, #1817'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 2 Dec 19:12Z, standing down at a planned change (context). Launchers live outside git under fresh
-names and act only in the window they name.
+A successor seat since 3 Dec 04:10Z, standing down at a planned change (context). Launchers live outside git under fresh
+names and act only in the window they name. This version supersedes the unpushed 1.72.0.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on CU-839).
-- **#1803** (CU-1010): its fold went green and was pushed; the held-out and policy-owner reads found two of its own
-  classes unfinished (sequential connectives between participles, compound prepositions in a locative chain) and one
-  over-ask in the connective class, so it takes a second part by this seat. Table r13 + r13a (both classes by shape in
-  every arm, a finite second conjunct ends the continuation) has TABLE OK and concur; its build is local.
-- **#1798** (CU-1021): its fold went green and was pushed; the policy-owner read found the concessive class unfinished
-  off its tabled members (free-relative, alternative and degree concessives), so it takes a second part (table r4) by
-  this seat. It conflicts with #1803 in one hunk: whichever lands second keeps both blocks.
-- **#1792** (another seat's cut): this seat agreed its table; the developer read at its cut head is owed.
-- Records: handover 1.70.0 landed; this version is committed for the next session to push.
+- **#1803** (CU-1010): its narrowing cut went green and was pushed, but the held-out read found three shapes the PR made
+  ask still asking at the cut, so the PR closed unmerged under the coordinator's ruling. The issue is back in Todo with
+  the residuals listed in the closing comment; a rebuild writes the source and end shapes by sense in every slot and arm.
+- **#1798** (CU-1021): before its push, a probe of the second part's own class with off-list twins found 14 removal rows
+  still free. A table delta (five more concessive shapes by sense) has TABLE OK and concur; the completion passed a booked
+  build check (no row lost against main or the second part, the 14 rows gained, the non-removal probe clean) and is
+  committed locally. Next: the verifier's repro, test1, boundary, probe, push and one review round.
+- Records: handover 1.71.0 is in its records lane.
 
 ## Queue
 
-- #1803 second part (repro, test1, boundary, probe, push), then the #1798 second part (table r4 first), each to its gate.
-- Then CU-1029, CU-1026, CU-1028, CU-991 and the backlog; archives wait for the coordinator's ruling.
+- The #1798 windows, then the CU-1010 rebuild and the backlog by priority; archives wait for the coordinator's ruling.
 
 ## Rules learned
 
-- Write each class by sense and probe off-list twins of every class before the push.
-- Keep probe rows in step with every table relabel.
-- PR titles and bodies name the seat only; session ids belong in review comments.
+- Probe twins must use the tabled sentence frame; a frame outside the class's path proves nothing.
+- Read a checker's output format before summarising it; an off-want marker read as a value hides misses.
+- Probe a fix's own class in every arm and position before committing.
