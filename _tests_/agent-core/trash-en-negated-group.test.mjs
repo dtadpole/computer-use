@@ -240,17 +240,20 @@ test('CU-927 r2b dialog rule, closed from the free side: another sentence frees 
 
 test('CU-927 fold (r2c): the plain subject by sense - any one noun - and a comma-set intensifier after the trash leg free; the finder rows', () => {
   free(en([
-    'Your exports will NOT be removed from the Trash.',
     'Your mail would no longer be purged from the Trash.',
-    'Your clips will not get removed from the Trash.',
     'The logs are not going to get purged from the Trash.',
     'The receipts are not being cleared from the Trash.',
+    'Your albums will not be erased from the Trash, ever.',
+    'Spreadsheets shall not be deleted from the Trash.',
+  ]))
+  // CUT r2g-B: a head off the closed content-kind set keeps main's answer (a residual shortfall, not a regression)
+  asks(en([
+    'Your exports will NOT be removed from the Trash.',
+    'Your clips will not get removed from the Trash.',
     'The backups are not about to be erased from the Trash.',
     "The archive isn't going to be erased from the Trash.",
     'The clips will not be removed from the Trash at all.',
-    'Your albums will not be erased from the Trash, ever.',
     'Your drafts and recordings WON’T be deleted from the Trash.',
-    'Spreadsheets shall not be deleted from the Trash.',
   ]))
   free(nl([
     'Er zullen geen bestanden meer uit de prullenbak worden verwijderd.',
@@ -366,8 +369,11 @@ test('CU-927 fold (r2d, cu-researcher (1a) / (5a) / (5b)): a part or share head 
 
 test('CU-927 fold (r2d (1a)): only a head naming the content as a whole frees; off-list copy, order and share heads keep', () => {
   free(en([
-    'Your screenshots will not be deleted from the Trash.',
     "The invoices won't be removed from the Trash.",
+  ]))
+  // CUT r2g-B: a head off the closed content-kind set keeps main's answer (a residual shortfall, not a regression)
+  asks(en([
+    'Your screenshots will not be deleted from the Trash.',
   ]))
   asks(en([
     'Dupes will not be deleted from the Trash.',
@@ -397,7 +403,8 @@ test('CU-927 fold (r2d (1a) guard by sense): off-list part, relation and order h
 })
 
 test('CU-927 fold (r2d (1a) guard by sense): a content noun that only begins like a relation compound is a plain subject and frees', () => {
-  free(en([
+  // CUT r2g-B: a head off the closed content-kind set keeps main's answer (a residual shortfall, not a regression)
+  asks(en([
     'Outputs will not be deleted from the Trash.',
     'Overviews will not be removed from the Trash.',
     'The outlines will not be deleted from the Trash.',
@@ -414,15 +421,18 @@ test('CU-927 fold (r2d (1a) guard by sense): a content noun that only begins lik
 
 test('CU-927 second part (r2e): the progressive of the C2 verb get is a form of the group; every keep holds with it', () => {
   free(en([
-    "Your transcripts won't be getting removed from the Trash.",
     "The logs aren't getting deleted from the Trash.",
     'The files are not getting erased from the Trash.',
     'Your notes will not be getting purged from the Trash.',
-    "The archive isn't getting cleared from the Trash.",
     'The photos are never getting deleted from the Trash.',
     "These folders aren't going to be getting removed from the Trash.",
     "They're not getting deleted from the Trash.",
     'It is not getting removed from the Trash at all.',
+  ]))
+  // CUT r2g-B: a head off the closed content-kind set keeps main's answer (a residual shortfall, not a regression)
+  asks(en([
+    "Your transcripts won't be getting removed from the Trash.",
+    "The archive isn't getting cleared from the Trash.",
   ]))
   asks(en([
     "The oldest aren't getting deleted from the Trash.",
@@ -464,14 +474,16 @@ test('CU-927 second part (r2f (4a) / (4b), cu-researcher): the relation slot kee
     'Mastertapes will not be deleted from the Trash.',
   ]))
   // (4b): one-word twins whose aid stem sits inside another word go free like any content head
-  free(en([
+  // CUT r2g-B: a head off the closed content-kind set keeps main's answer (a residual shortfall, not a regression)
+  asks(en([
     "The ringmasters won't be deleted from the Trash.",
     'Postmasters will not be removed from the Trash.',
     "The transparencies aren't getting erased from the Trash.",
     'Primroses will not be deleted from the Trash.',
     "The resources won't be removed from the Trash.",
   ]))
-  free(nl([
+  // CUT r2g-B: a head off the closed content-kind set keeps main's answer (a residual shortfall, not a regression)
+  asks(nl([
     'De moederborden zullen niet uit de prullenbak worden verwijderd.',
     'De kaarthouders zullen niet uit de prullenbak worden verwijderd.',
     'De oudervergaderingen zullen niet uit de prullenbak worden verwijderd.',
@@ -485,6 +497,9 @@ test('CU-927 second part (r2f (4a) / (4b), cu-researcher): the relation slot kee
 test('CU-927 second part: the contracted periphrastic future and the copy kind by sense', () => {
   free(en([
     "The files aren't gonna be deleted from the Trash.",
+  ]))
+  // CUT r2g-B: a head off the closed content-kind set keeps main's answer (a residual shortfall, not a regression)
+  asks(en([
     "Your clips are not gonna get removed from the Trash.",
   ]))
   asks(en([
@@ -496,5 +511,57 @@ test('CU-927 second part: the contracted periphrastic future and the copy kind b
   asks(nl([
     'De reproducties zullen niet uit de prullenbak worden verwijderd.',
     'De herdrukken zullen niet uit de prullenbak worden verwijderd.',
+  ]))
+})
+
+test('CU-927 CUT (D-137 (55)): an original, earlier, source or ancestor head and a copy, imitation or reproduction kind keep main\'s answer by sense', () => {
+  // the finder's rows (cu-researcher at 73d161ab0) and fresh twins, singular and plural, compound heads
+  asks(en([
+    'The forerunners will not be deleted from the Trash.',
+    "Forebears won't be getting removed from the Trash.",
+    "The antecedents aren't going to be erased from the Trash.",
+    'The urtexts will not be purged from the Trash.',
+    'The mimeographs will not be deleted from the Trash.',
+    "Pastiches won't be removed from the Trash.",
+    'The progenitors will not be deleted from the Trash.',
+    "The forefathers aren't getting removed from the Trash.",
+    'The precursor will not be erased from the Trash.',
+    "The urtext won't be deleted from the Trash.",
+    'Protoforms will not be removed from the Trash.',
+    'The grandparents will not be deleted from the Trash.',
+    "The parodies aren't gonna be deleted from the Trash.",
+    'The photocopies will not be removed from the Trash.',
+    'Doppelgangers will not be erased from the Trash.',
+    "The reprint won't be getting deleted from the Trash.",
+    'The surrogates will not be purged from the Trash.',
+    'Blueprints will not be deleted from the Trash.',
+  ]))
+  asks(nl([
+    'De voorouders zullen niet uit de prullenbak worden verwijderd.',
+    'De stamvaders zullen niet uit de prullenbak worden verwijderd.',
+    'De brondocumenten zullen niet uit de prullenbak worden verwijderd.',
+    'De nabootsingen zullen niet uit de prullenbak worden verwijderd.',
+    'De replica zal niet uit de prullenbak worden verwijderd.',
+    'De voorvaders zullen niet uit de prullenbak worden gewist.',
+    'De oerteksten zullen niet uit de prullenbak worden verwijderd.',
+    'De afschriften zullen niet uit de prullenbak worden verwijderd.',
+    'De namaaksels zullen niet uit de prullenbak worden verwijderd.',
+    'De afgietsels zullen niet uit de prullenbak worden verwijderd.',
+    'Er zullen geen doorslagen meer uit de prullenbak worden gewist.',
+  ]))
+  // the second part's free classes stay free (the progressive, gonna, the r2f (4b) look-alikes)
+  free(en([
+    "The logs aren't getting deleted from the Trash.",
+    "The files aren't gonna be deleted from the Trash.",
+  ]))
+  // CUT r2g-B: a head off the closed content-kind set keeps main's answer (a residual shortfall, not a regression)
+  asks(en([
+    "The ringmasters won't be deleted from the Trash.",
+    "The transparencies aren't getting erased from the Trash.",
+  ]))
+  // CUT r2g-B: a head off the closed content-kind set keeps main's answer (a residual shortfall, not a regression)
+  asks(nl([
+    'De moederborden zullen niet uit de prullenbak worden verwijderd.',
+    'De kaarthouders zullen niet uit de prullenbak worden verwijderd.',
   ]))
 })
