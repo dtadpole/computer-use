@@ -2853,12 +2853,18 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // sub-class of E4 by morphology: en past = participle, it the strong -(s)se / -(s)si plurals = the remoto, fr the -is forms =
         // the passé simple 1sg / 2sg), agreeing with the source as its participle where the arm marks agreement and closing the noun
         // phrase's words, straight before a period phrase (periodEnd) that closes the clause - its end, or a break that is no
-        // connective - is the source's K1 participle: its phrase opens (S3, as C3 below) and the removal asks. Read only where E4 reads
-        // (its form, gate and time adverbial), so ask-only: an anchored or deictic time word, a weekday, a month, a date or a clock
-        // numeral, any word after the period phrase and a connective + conjunct (K3) keep E4's path below
-        if (!complement && n === run.length - 1 && cut?.pastE4 !== undefined && e4Form(run[n], run[n - 1]) && (isOf === null || partShape(run[n]) || cut?.family?.(lower(run[n])) === true) && cut.pastE4(lower(run[n]), opener, headLast ? run[n - 1] : run[0]) && timeFollows(j + n + 1)) {
+        // connective - is the source's K1 participle: its phrase opens (S3, as C3 below) and the removal asks. Ask-only: the branch
+        // returns the K1 opening alone, never an END; an anchored or deictic time word, a weekday, a month, a date or a clock numeral,
+        // any word after the period phrase and a connective + conjunct (K3) keep the path below.
+        // Pre-push probe fix: the member is read by the arm's morphology alone (`cut.pastE4`, a sub-class of the participle forms; it
+        // the -s- / -ss- verb families, fr the -mettre / -prendre / -quérir / -seoir prefix chains), and the period phrase by
+        // periodEnd alone (a time phrase by sense, its modifiers included), so neither waits on E4's closed time words; a period
+        // preposition the arm reads as a content word (`cut.periodPrep`: it 'verso') closes the noun phrase's words as a preposition does
+        if (!complement && (n === run.length - 1 || cut?.periodPrep?.test(lower(run[n + 1] ?? '')) === true) && cut?.pastE4 !== undefined && cut.pastE4(lower(run[n]), opener, headLast ? run[n - 1] : run[0], run.slice(0, n))) {
           const pe = periodEnd(j + n + 1)
-          if (pe > 0 && (pe >= words.length || (isBreak.test(words[pe]) && !isCoordWord.test(words[pe]) && coordAt(pe) < 0))) return { end: j + n, size: n, part: j + n, only: true }
+          // the period phrase, read whole by periodEnd, is the participle's follower: P comes after it (its last word stands as the
+          // opening's point), so a plural period noun is never re-read as a finite form ('on winter nights')
+          if (pe > 0 && (pe >= words.length || (isBreak.test(words[pe]) && !isCoordWord.test(words[pe]) && coordAt(pe) < 0))) return { end: j + n, size: n, part: pe - 1, only: true }
         }
         // r18 fix3 (E4 / C3 overlap): a form of a fr C3 participle family counts as participle-shaped here, so a family form equal to a
         // finite form ('saisis' = je / tu saisis, any person in T, r15 call 1) before a time adverbial is E4's END - C3 reads E4
@@ -3230,20 +3236,34 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // CU-1064: the end of a period phrase at x, or -1 - a preposition of the arm (compound included) + its determiners + a period noun
     // (`cut.period`, a sub-class by category of the arm's time nouns: a noun naming a recurring part of the day or year - a daypart,
     // a season, a feast or holiday, a harvest or farming period), with one more period noun or the arm's feast-eve word after it
-    // ('Christmas Eve'). Condition (a): one modifier of no deictic sense may stand before the noun ('in early spring', 'in late
+    // ('Christmas Eve'). Condition (a): a modifier of no deictic sense may stand before the noun ('in early spring', 'in late
     // autumn', 'in piena estate', 'en plein hiver'); a deictic or relative-time determiner or modifier (`cut.deictic`: 'this',
     // 'last', 'next', 'questo', 'scorso', 'cette', 'dernier') or an anchored time word (a weekday, a month, a date, a clock numeral,
     // 'yesterday') is no such modifier and keeps E4's ruled side
+    // Pre-push probe fix (condition (a) by sense, not by count or position): the modifiers of no deictic sense are a class - up to two
+    // before the noun ('in very early spring'), and in it / fr, whose adjectives follow the noun, one after it closing the phrase ('a
+    // notte fonda', 'in primavera inoltrata', 'à la nuit tombée'); a deictic or relative-time one ('corrente', 'récente', 'current'),
+    // a time word or a numeral is none. en: a proper name closed by a feast-day word (`cut.feastDay`: Day / Eve / Night) names a feast
+    // or holiday ('on Boxing Day', 'on Christmas Day')
     const periodEnd = (x) => {
-      if (cut?.period === undefined || !opensComplement(words[x])) return -1
+      if (cut?.period === undefined || !(opensComplement(words[x]) || cut.periodPrep?.test(lower(words[x] ?? '')) === true)) return -1
       const isPeriod = (y) => words[y] !== undefined && cut.period.test(lower(words[y]))
-      const q = linkRun(x)
+      const isFeastDay = (y) => cut.feastDay?.test(words[y] ?? '') === true
+      const modifier = (y) => words[y] !== undefined && isContent(words[y]) && !isTimeWord(words[y]) && !cut.deictic.test(lower(words[y])) && !/\d/u.test(words[y])
+      const q = opensComplement(words[x]) ? linkRun(x) : x
       let t = q + 1
       while (t < words.length && isDet.test(words[t])) t += 1
       if (words.slice(q + 1, t).some((d) => cut.deictic.test(lower(d)))) return -1
-      if (!isPeriod(t) && isPeriod(t + 1) && isContent(words[t] ?? ',') && !isTimeWord(words[t]) && !cut.deictic.test(lower(words[t]))) t += 1
+      if (cut.feastDay !== undefined) {
+        let z = t
+        while (z < t + 3 && /^\p{Lu}\p{L}*$/u.test(words[z] ?? '') && !isFeastDay(z) && !isTimeWord(words[z])) z += 1
+        if (z > t && isFeastDay(z)) return z + 1
+      }
+      for (let m = 0; m < 2 && !isPeriod(t) && modifier(t); m += 1) t += 1
       if (!isPeriod(t)) return -1
-      return isPeriod(t + 1) || cut.eve?.test(lower(words[t + 1] ?? '')) === true ? t + 2 : t + 1
+      if (isPeriod(t + 1) || cut.eve?.test(lower(words[t + 1] ?? '')) === true || isFeastDay(t + 1)) return t + 2
+      if (cut.postModifier === true && modifier(t + 1) && !isPeriod(t + 1) && (t + 2 >= words.length || isBreak.test(words[t + 2]))) return t + 2
+      return t + 1
     }
     // R19-5: es / pt - the personal 'a' of a direct object at k ('a' + a determiner, a name or a pronoun; a fused 'al' / 'ao' + its noun)
     const personalObject = (k) => cut?.personalA !== undefined && words[k] !== undefined && words[k + 1] !== undefined && cut.personalA.test(lower(words[k])) && (isArticulated !== null && isArticulated.test(words[k]) ? isContent(words[k + 1]) : isDet.test(words[k + 1]) || /^\p{Lu}/u.test(words[k + 1]) || isPronoun.test(words[k + 1]))
@@ -3970,9 +3990,14 @@ const EN_R16 = {
   // ('Christmas Eve'), since a bare eve is a relative day, anchored as 'la veille' is; `deictic` - the deictic and relative-time
   // determiners and modifiers (periodEnd)
   pastE4: (w) => EN_R16.e4(w),
-  period: /^(?:dawn|daybreak|sunrise|sunup|morning|forenoon|noon|midday|afternoon|evening|dusk|sunset|sundown|twilight|nightfall|night|midnight|spring|summer|autumn|fall|winter|springtime|summertime|wintertime|christmas|easter|thanksgiving|halloween|lent|advent|pentecost|whitsun(?:tide)?|passover|ramadan|harvest(?:time)?|haymaking|seedtime)$/u,
+  // Pre-push probe fix: the period class whole per category (closed by sense, disclosed): its -time / -tide compounds
+  // ('Christmastime', 'Eastertide', 'nighttime'; the daily-round ones 'lunchtime', 'teatime', 'bedtime'), its mid- compounds
+  // ('midsummer', 'midwinter'), its plurals ('on winter nights'); `feastDay` - the word closing a feast's proper name; `deictic` -
+  // the relative-time modifiers whole ('current', 'recent', 'upcoming', 'latest')
+  period: /^(?:(?:mid-?)?(?:dawn|daybreak|sunrise|sunup|morning|forenoon|noon|midday|afternoon|evening|dusk|sunset|sundown|twilight|gloaming|nightfall|night|midnight|spring|summer|autumn|fall|winter|christmas|easter|thanksgiving|halloween|lent|advent|pentecost|whitsun|passover|ramadan|hanukkah|diwali|yule|candlemas|michaelmas|martinmas|lammas|hogmanay|epiphany|harvest|haymaking|seedtime|sowing|lambing|solstice|equinox)(?:time|tide)?|(?:lunch|tea|dinner|supper|breakfast|bed|day|even)(?:time|tide))(?:s|es)?$/u,
   eve: /^eve$/u,
-  deictic: /^(?:this|that|these|those|last|next|past|previous|coming|following|preceding|same)$/u,
+  feastDay: /^(?:Day|Eve|Night)$/u,
+  deictic: /^(?:this|that|these|those|last|next|past|previous|coming|following|preceding|same|current|present|recent|upcoming|forthcoming|latest|ensuing|impending|approaching|subsequent|prior|former|latter|earlier|later)$/u,
 }
 const ES_R16 = {
   finite: /^(?:\p{L}+(?:ó|aron|ieron|aba|aban|ía|ían|rá|rán|ría|rían)|\p{L}*(?:uv|is|uj|aj|ij|iz|us|up|ud|ub)o|fue|fueron|[dv]io|\p{L}*vino|\p{L}+jeron)$/u,
@@ -4094,13 +4119,21 @@ const IT_R16 = {
   // 'chiusi', r18 X2b) after a masculine plural source - the source's gender and number read off its plural determiner's ending
   // (-e / -i) and its head's; the -mettere family (remoto mise / misi) shares none. The -ate / -ite forms (a present twin) and the
   // strong plurals of no finite twin ('scritte', 'rotte') are no member (filed apart). `period` / `deictic` as en (periodEnd)
+  // Pre-push probe fix: beside the closed stems, the -s- / -ss- verb families by their ending, any prefix - -primere (-presso:
+  // 'compresse'), -cuotere (-cosso: 'scosse'), -nettere (-nesso: 'connesse'), -plodere (-ploso: 'esplose'), -pellere (-pulso),
+  // -mergere (-merso), -vadere (-vaso), -suadere (-suaso), -cludere (-cluso), -flettere (-flesso), -spergere / -spargere
+  // (-sperso / -sparso), whose plurals are the remoto too. `period` the class whole with its plurals ('canicola', 'solleone',
+  // 'ognissanti' ...); `deictic` the relative-time modifiers whole ('corrente', 'recente', 'attuale', 'trascorso'); `periodPrep` - the
+  // period preposition the arm's preposition class lacks ('verso sera'); `postModifier` - its adjectives follow the noun
   pastE4: (w, opener, head) => {
-    if (!/^\p{L}+(?:[aeiou]s|[lnr]s|ss)[ei]$/u.test(w) || /mess[ei]$/u.test(w) || !(IT_STRONG_HOMOGRAPH.test(w) || IT_STRONG_PARTICIPLE.test(w))) return false
+    if (!/^\p{L}+(?:[aeiou]s|[lnr]s|ss)[ei]$/u.test(w) || /mess[ei]$/u.test(w) || !(IT_STRONG_HOMOGRAPH.test(w) || IT_STRONG_PARTICIPLE.test(w) || /^\p{L}+(?:press|coss|ness|plos|puls|mers|vas|suas|clus)[ei]$|^\p{L}*(?:fless|spers|spars)[ei]$/u.test(w))) return false
     const agreeing = /e$/u.test(w) ? /e$/u : /i$/u
     return opener.some((d) => IT_R16.pluralDet.test(d) && agreeing.test(d)) && agreeing.test((head ?? '').toLowerCase())
   },
-  period: /^(?:alba|aurora|mattin[ao]|mattinata|mezzogiorno|pomeriggio|sera|serata|vespro|tramonto|crepuscolo|imbrunire|notte|nottata|mezzanotte|controra|primavera|estate|autunno|inverno|natale|pasqua|capodanno|epifania|carnevale|quaresima|pentecoste|ferragosto|vendemmia|mietitura|fienagione)$/u,
-  deictic: /^(?:quest[oaie]|quest['’]|quel|quell[oaie]|quell['’]|quei|quegli|scors[oaie]|prossim[oaie]|passat[oaie]|ultim[oaie]|stess[oaie]|seguente|successiv[oaie]|precedente|ventur[oa]|entrante)$/u,
+  period: /^(?:alb[ae]|auror[ae]|mattin[aoie]|mattinat[ae]|mezzogiorn[oi]|mezzodì|meriggio|pomerigg(?:io|i)|ser[ae]|serat[ae]|vesp(?:ro|ri)|tramont[oi]|crepuscol[oi]|imbrunire|nott[ei]|nottat[ae]|mezzanotte|controra|primaver[ae]|estat[ei]|autunn[oi]|invern[oi]|natal[ei]|pasqua|capodanno|epifania|befana|carnevale|quaresima|pentecoste|ferragosto|ognissanti|avvento|vendemmi[ae]|mietitur[ae]|fienagione|semina|trebbiatura|canicola|solleone)$/u,
+  deictic: /^(?:quest[oaie]|quest['’]|quel|quell[oaie]|quell['’]|quei|quegli|scors[oaie]|prossim[oaie]|passat[oaie]|ultim[oaie]|stess[oaie]|seguente|successiv[oaie]|precedente|ventur[oa]|entrante|uscente|corrent[ei]|recent[ei]|present[ei]|attual[ei]|imminent[ei]|trascors[oaie]|decors[oaie]|futur[oaie]|odiern[oaie]|medesim[oaie])$/u,
+  periodPrep: /^verso$/u,
+  postModifier: true,
 }
 const FR_R16 = {
   finite: /^\p{L}+(?:[^éi]a|it|ut|int|èrent|irent|urent|inrent|ait|aient|ra|ront|rait|raient)$/u,
@@ -4146,9 +4179,31 @@ const FR_R16 = {
   // 'mis', 'pris', 'acquis', 'remis') and the -ir family's masculine plural (`family`: 'choisis', 'garnis'), agreeing with the source
   // (`agrees`); the -it / -int forms (a present twin) are no member (filed apart), the -us family is K1 by C3 already. `period` /
   // `deictic` as en (periodEnd); 'la veille' is a relative day, no period noun
-  pastE4: (w, opener, head) => /is$/u.test(w) && (FR_PARTICIPLE_ONLY.test(w) || FR_R16.family(w)) && FR_R16.agrees(w, opener, head),
-  period: /^(?:aube|aurore|matin|matinée|midi|après-midi|soir|soirée|crépuscule|nuit|minuit|printemps|été|automne|hiver|noël|pâques|toussaint|réveillon|pentecôte|ascension|assomption|épiphanie|chandeleur|carême|avent|saint-(?:jean|sylvestre|valentin|martin|nicolas|michel|étienne)|vendanges|moissons?|fenaisons?)$/u,
-  deictic: /^(?:ce|cet|cette|ces|derni(?:er|ère)s?|prochaine?s?|passée?s?|même|suivante?|précédente?)$/u,
+  // Pre-push probe fix: agreement in gender and number, not number alone. The invariable -is forms by morphology - the -mettre,
+  // -prendre, -quérir and -seoir families with their prefix chains ('retransmis', 'reconquis'), masculine singular and plural; the
+  // -ir family's -is masculine plural only. The source's head is the word after its pre-noun adjectives (FR_PRE_NOUN: 'du vieux
+  // boîtier'), its number read off a plural determiner or, under no masculine singular one, the head's -s / -x; it is feminine by a
+  // feminine determiner or, under a determiner of no gender ('des', 'ces', 'l''), by the head's ending (`feminineNoun`: a mute -e
+  // off the masculine endings -age, -isme, -ème, -aire, -re after a consonant, -que, -ule, -ume ...: 'des boîtes', 'des valises'),
+  // and a feminine source never agrees with a masculine -is form (F815, r1a F14)
+  invariableIs: /^(?:re|ré|r)?(?:ad|com|compro|dé|é|o|per|pro|sou|trans|entre)?mis$|^(?:re|ré|r)?(?:ap|com|dé|entre|sur|é|mé)?pris$|^(?:re|ré)?(?:ac|con|en|ex|re)?quis$|^(?:r?as|sur)sis$/u,
+  feminineNoun: (x) => /(?:[^aeiouyéè]e|ée|ie|ue)s?$/u.test(x) && !/(?:age|isme|ège|ème|aire|[bcdfgptv]re|rre|que|[bcfgpt]le|phe|xte|cte|pte|ice|ide|ule|ome|ume|mme)s?$/u.test(x),
+  pastE4: (w, opener, head, before = []) => {
+    if (!/is$/u.test(w)) return false
+    const invariable = FR_PARTICIPLE_ONLY.test(w) || FR_R16.invariableIs.test(w)
+    if (!invariable && !FR_R16.family(w)) return false
+    const k = before.findIndex((x) => !FR_PRE_NOUN.test(x.toLowerCase()))
+    const noun = (k >= 0 ? before[k] : head ?? '').toLowerCase()
+    const masc = opener.some((d) => /^(?:le|du|au|un|ce|cet|mon|ton|son|tout)$/u.test(d))
+    if (opener.some((d) => /^(?:la|une|cette|ma|ta|sa|toute)$/u.test(d)) || (!masc && FR_R16.feminineNoun(noun))) return false
+    const plural = opener.some((d) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs|aux|quelques|plusieurs)$/u.test(d)) || (!masc && /[sx]$/u.test(noun))
+    return plural || (invariable && masc)
+  },
+  // `period` the class whole with its plurals and its mi- compounds of a period noun ('à la Mi-Carême', 'à la mi-journée'; a mi- month
+  // is a month, anchored); `deictic` the relative-time modifiers whole ('récente', 'actuel', 'courant', 'écoulé')
+  period: /^(?:(?:mi-)?(?:aubes?|aurores?|matins?|matinées?|midi|après-midi|soirs?|soirées?|crépuscules?|nuits?|minuit|printemps|étés?|automnes?|hivers?|noël|pâques|toussaint|réveillons?|pentecôte|ascension|assomption|épiphanie|chandeleur|carême|avent|carnaval|saint-(?:jean|sylvestre|valentin|martin|nicolas|michel|étienne)|vendanges?|moissons?|fenaisons?|semailles|canicule|solstice|équinoxe)|mi-journée)$/u,
+  deictic: /^(?:ce|cet|cette|ces|derni(?:er|ère)s?|prochaine?s?|passée?s?|même|suivante?|précédente?|récente?s?|actuel(?:le)?s?|présente?s?|courante?s?|future?s?|écoulée?s?|ultérieure?s?|antérieure?s?|imminente?s?)$/u,
+  postModifier: true,
 }
 const CONTRAST_AGENT_ARMS = [
   contrastAgentArm({ // en

@@ -2901,7 +2901,8 @@ const FREE_1010 = [
 // masculine plural source; fr the -is forms = the passé simple 1sg / 2sg, agreeing with the source - closing the source noun
 // phrase's words, before a period phrase (a daypart, a season, a feast or holiday, a harvest period) that closes the clause, is the
 // source's K1 participle: the removal asks (A1-A17). Condition (a): a period noun with a non-deictic modifier still closes the period
-// phrase (A18-A26). Ask-only: each of these rows was free (E4 END) on main.
+// phrase (A18-A26). The pre-push probe's in-class rows, each with a fresh twin: the period class whole and the members by
+// morphology (A27-A66). Ask-only: each of these rows was free on main.
 const ASK_1064 = [
   ['A1', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge engraved at sundown."],
   ['A2', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise al tramonto."],
@@ -2930,12 +2931,56 @@ const ASK_1064 = [
   ['A24', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret acquis en plein hiver."],
   ['A25', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des boîtiers garnis au petit matin."],
   ['A26', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille des coffres choisis en pleine nuit."],
+  // pre-push probe (condition (d)): the period class whole - -time / -tide and mid- compounds, a feast's proper name, plurals,
+  // two modifiers, it / fr post-noun modifiers, it 'verso' - and the members by morphology (it -s- / -ss- families, fr -is prefix
+  // chains); each probe row with a fresh twin
+  ['A27', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the tape recorded at Christmastime."],
+  ['A28', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the spool archived at Eastertide."],
+  ['A29', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette sealed in midsummer."],
+  ['A30', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge stamped at midafternoon."],
+  ['A31', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the disk painted at midwinter.'],
+  ['A32', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel sealed in mid-autumn."],
+  ['A33', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel stored on Christmas Day."],
+  ['A34', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the tape boxed on Easter Day."],
+  ['A35', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette labelled on Boxing Day."],
+  ['A36', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette wrapped on Bonfire Night."],
+  ['A37', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette polished in very early spring."],
+  ['A38', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk archived in rather late autumn."],
+  ['A39', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the tape varnished on winter nights."],
+  ['A40', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel sealed on summer evenings."],
+  ['A41', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk cleaned at lunchtime."],
+  ['A42', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge labelled at teatime."],
+  ['A43', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino dalle bobine stese verso sera.'],
+  ['A44', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette accese verso il tramonto."],
+  ['A45', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cartucce compresse in inverno."],
+  ['A46', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cartucce impresse in autunno."],
+  ['A47', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine scosse a mezzanotte."],
+  ['A48', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine percosse al tramonto."],
+  ['A49', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle casse esplose a Capodanno."],
+  ['A50', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cartucce connesse a Natale."],
+  ['A51', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette chiuse durante la canicola."],
+  ['A52', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette appese durante il solleone."],
+  ['A53', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino dalle cassette chiuse a notte fonda.'],
+  ['A54', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse a sera inoltrata."],
+  ['A55', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine stese in primavera inoltrata."],
+  ['A56', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cartucce sospese in estate piena."],
+  ['A57', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque retransmis à minuit."],
+  ['A58', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque réémis à l'aube."],
+  ['A59', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à la mi-journée."],
+  ['A60', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque soumis à la mi-hiver."],
+  ['A61', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffres choisis à la Mi-Carême."],
+  ['A62', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffrets garnis à la mi-automne."],
+  ['A63', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffres garnis à la nuit tombée."],
+  ['A64', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret acquis à la nuit close."],
+  ['A65', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis aux aurores."],
+  ['A66', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffres garnis aux hivers."],
 ]
 
 // CU-1064, the free side (E4's ruled side, main's answer): the form's own object, an anchored time word first or after the period
 // phrase, a weekday, a clock numeral, a past-only form, no removal, a form that cannot agree with the source as its participle, es /
 // pt (no member), the present twins and the strong plurals of no finite twin (filed apart) (F1-F22). Condition (a), the deictic side:
-// a deictic modifier of the period noun, before or after it (F23-F34).
+// a deictic modifier of the period noun, before or after it (F23-F34). The pre-push probe: a relative-time modifier and a source
+// that cannot agree in gender or number, each with a fresh twin (F35-F44).
 const FREE_1064 = [
   ['F1', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge engraved its label at sundown."],
   ['F2', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge engraved yesterday at sundown."],
@@ -2972,6 +3017,18 @@ const FREE_1064 = [
   ['F32', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque remis à Noël dernier."],
   ['F33', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffres choisis la nuit dernière."],
   ['F34', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des boîtiers garnis pendant cet hiver."],
+  // pre-push probe (condition (a) / the agreement guard): a relative-time modifier ('corrente', 'recente') and a source that
+  // cannot agree in gender or number ('des boîtes remis', 'du vieux boîtier garnis'); each probe row with a fresh twin
+  ['F35', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse nel corrente inverno."],
+  ['F36', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine stese nella presente estate."],
+  ['F37', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette appese nella recente vendemmia."],
+  ['F38', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cartucce perse nella trascorsa vendemmia."],
+  ['F39', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des boîtes remis à l'aube."],
+  ['F40', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des caisses remis au printemps."],
+  ['F41', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille des valises garnis à Noël."],
+  ['F42', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des cartouches choisis en hiver."],
+  ['F43', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du vieux boîtier garnis en hiver."],
+  ['F44', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du gros coffret garnis à Noël."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
