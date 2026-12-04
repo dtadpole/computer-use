@@ -1475,12 +1475,23 @@ const TR_COMPOUND_CASE = /^\p{L}+s?[ıiuü]['’]?n(?:[dt][ae]n|[dt][ae](?:ki)?)
 // predicate - only at a subject or an object: a plural or possessed noun phrase ('Dosyalar', 'belgeleri', 'dosyası'), a pronoun
 // ('Bunlar', 'Hepsi', a -ki pronoun 'benimki' / 'klasördekiler'), an accusative after a vowel ('dosyayı').
 const TR_TEMPORAL_KI = /^(?:dünkü|bugünkü|yarınki|önceki|sonraki|şimdiki|geçenki|evvelki|(?:gün|hafta|ay|yıl|sene|sabah|akşam|gece|öğle)ki)$/iu
-const TR_SUBJECT_PRONOUN = /^(?:ben|sen|biz|siz|onlar|bunlar|şunlar|hepsi|tümü|bazıları|bazısı|çoğu|hiçbiri|birçoğu|kimisi|kimileri|birkaçı|herkes|kimse|hepimiz|hepiniz)$/iu
-function trChainStop(w) {
-  if (TR_TEMPORAL_KI.test(w)) return false
-  if (TR_SUBJECT_PRONOUN.test(w)) return true
-  if (/(?:[ıiuü]n|[ıiuü]m|[ıiuü]z)ki$/iu.test(w)) return true
-  return /l[ae]r(?:[ıi](?:n[ıi])?)?$/iu.test(w) || /[aeıioöuü][sy][ıiuü]$/iu.test(w)
+// r1l K2 (L1): every quantifier that can also be a determiner (kimi, öteki, çoğu) takes C1 as the demonstratives do - never K1.
+const TR_LONE_DETERMINER = /^(?:bu|şu|o|kimi|öteki|çoğu)$/u
+// r1k K1 / K4 (RULING D-137 (65)): every pronoun in the nominative or the accusative stops, by class, not a list - personal,
+// demonstrative and reflexive ('kendi' with a person suffix) pronouns, and quantifier / indefinite pronouns: a quantifier stem with a
+// possessive or person suffix ('biri', 'her biri', 'diğeri', 'üçü', 'hepimiz', 'bazılarını'; r1l L2: a part or quantity noun - 'bir kısmı', 'geri kalanı'), 'herkes', 'kimse', and 'şey'
+// after her / bir / hiçbir / başka ('her şey'). A genitive form ('her birinin') still passes as the head's possessor, an oblique form
+// ('hepsinden') as the participle's own phrase.
+const TR_SUBJECT_PRONOUN = /^(?:ben|sen|biz|siz|onlar|bunlar|şunlar|beni|seni|bizi|sizi|onu|bunu|şunu|(?:öteki|kimi)ni|kendi(?:m|n|si|miz|niz|leri)(?:n?[ıi])?|herkes(?:i)?|kimse(?:yi)?)$/iu
+const TR_QUANTIFIER_PRONOUN = /^(?:(?:her|hiç)?bir|birkaç|birçoğ|çoğ|hep|tüm|bütün|öbür|diğer|biraz|az|tamam|kısm|parça|bölüm|kesim|kalan|dilim|toplam|genel|çeyreğ|azınlığ|çoğunluğ|ekseriyet|bazı|kimi|başka|öteki|yarı|iki|üç|dörd|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz|bin)(?:l[ae]r)?(?:s?[ıiuü]|[ıiuü]?[mn][ıiuü]z)(?:n?[ıiuü])?$/iu
+function trPronounStop(w, prev = '') {
+  if (TR_TEMPORAL_KI.test(w) || TR_LONE_DETERMINER.test(w)) return false
+  return TR_SUBJECT_PRONOUN.test(w) || TR_QUANTIFIER_PRONOUN.test(w) || (/^şeyi?$/u.test(w) && /^(?:her|bir|hiçbir|başka)$/u.test(prev)) ||
+    /(?:[ıiuü]n|[ıiuü]m|[ıiuü]z)ki$/iu.test(w) || /kil[ae]r(?:[ıi](?:n[ıi])?)?$/iu.test(w)
+}
+function trChainStop(w, prev = '') {
+  if (TR_TEMPORAL_KI.test(w) || TR_LONE_DETERMINER.test(w)) return false
+  return trPronounStop(w, prev) || /l[ae]r(?:[ıi](?:n[ıi])?)?$/iu.test(w) || /[aeıioöuü][sy][ıiuü]$/iu.test(w)
 }
 // r1j C1: a lone demonstrative (only the participle's own phrase after it) is the head's determiner only when the rest of the
 // sentence gives the head no determiner, quantifier or numeral of its own; else it is the subject pronoun ('Bu zaten silinmiş ve
@@ -1489,9 +1500,18 @@ const TR_HEAD_DET = /^(?:tüm|bütün|her|bazı|birçok|hiçbir|birkaç|kimi|bu|
 function trHeadHasDeterminer(rest) {
   return (rest.split(/[.;!?]/u)[0].match(/[\p{L}\p{N}'’]+/gu) ?? []).some((w) => TR_HEAD_DET.test(w.toLocaleLowerCase('tr')))
 }
+// r1j C3 / r1k K3 (a pronoun stops whatever stands between it and the participle), pre-push fix: a pronoun set off by a comma just
+// before the participle's own phrase is still the subject ('Hepsi, zaten silinmiş ve ...'); a lone determiner word reads as C1 does.
+function trCommaPronoun(text, index) {
+  const cut = /^([^]*)([^\p{L}\p{N}'’\s])/u.exec(text.slice(0, index))
+  if (cut === null || cut[2] !== ',') return false
+  const lead = (cut[1].match(/[\p{L}\p{N}'’]+/gu) ?? []).map((w) => w.toLocaleLowerCase('tr'))
+  const w = lead.at(-1)
+  return w !== undefined && (trPronounStop(w, lead.at(-2) ?? '') || (TR_LONE_DETERMINER.test(w) && trHeadHasDeterminer(text.slice(index))))
+}
 function trAttributiveStart(text, index) {
   const before = /(?:([\p{L}'’\d]+)\s+)?([\p{L}'’\d]+)\s+$/u.exec(text.slice(0, index))
-  if (before === null) return true
+  if (before === null) return !trCommaPronoun(text, index)
   const [, prior, word] = before
   if (/^d[ae]$/iu.test(word)) return prior !== undefined && /^(?:ya|yahut|hem|ne|ve|veya)$/iu.test(prior)
   // Lower-cased with the Turkish rules, so a capital İ / I reads as i / ı ('İki gün önce silinmiş ...').
@@ -1511,16 +1531,19 @@ function trAttributiveStart(text, index) {
       continue
     }
     if (TR_COMPOUND_CASE.test(w)) {
-      // r1j C3: a pronoun or plural before the case word is the clause's subject, not a compound's first noun.
-      if (i > 0 && !TR_ATTRIBUTIVE_LEAD.test(words[i - 1]) && !trChainStop(words[i - 1])) i--
+      // r1j C3: a pronoun or plural before the case word is the clause's subject, not a compound's first noun. r1k K3: so is every
+      // K1 pronoun, and a lone determiner word (C1 / K2) whose head has its own determiner - the walk reads it next.
+      const prior = i > 0 ? words[i - 1] : ''
+      if (i > 0 && !TR_ATTRIBUTIVE_LEAD.test(prior) && !trChainStop(prior, i > 1 ? words[i - 2] : '') &&
+        !(ownOnly && TR_LONE_DETERMINER.test(prior) && trHeadHasDeterminer(text.slice(index)))) i--
       continue
     }
     if (TR_ATTRIBUTIVE_LEAD.test(w)) continue
-    if (trChainStop(w)) return false
-    if (ownOnly && /^(?:bu|şu|o)$/u.test(w) && trHeadHasDeterminer(text.slice(index))) return false
+    if (trChainStop(w, i > 0 ? words[i - 1] : '')) return false
+    if (ownOnly && TR_LONE_DETERMINER.test(w) && trHeadHasDeterminer(text.slice(index))) return false
     ownOnly = false
   }
-  return true
+  return !(ownOnly && trCommaPronoun(text, index))
 }
 function trClauseReads(re, text) {
   for (const match of text.matchAll(new RegExp(re.source, `${re.flags}g`))) {
