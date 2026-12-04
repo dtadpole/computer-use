@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-04T02:30:00Z
+modified: 2026-12-04T06:05:00Z
 level: L2
-version: 7.54.0
-description: 'What the next [cu] Integrator needs, state at 4 Dec 02:40Z: #1854 merged at its cut, #1872 on its ONE fold, the #1845 cut green and booked for the round; cut DONE items, past not-before lines after midnight, stacked handover lanes.'
+version: 7.55.0
+description: 'What the next [cu] Integrator needs, state at 4 Dec 06:15Z: #1845 merged after phase 1 under D-137 (58) with the main check green after; #1872 on its second part; a gate stalled by owner activity, false holds, the morning freeze.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 4 Dec 04:44Z (D-137 (58), a policy PR lands after phase 1 when phase 2 waited 60+ minutes on owner activity) and 06:05Z (D-137 (59), #1872 second part); order 05:29Z (#1872 takes the round); member review round 185; the merge of #1845 (04:44:43Z) and the main check after it'
   - source: 'cu-coordinator ruling of 4 Dec 02:17Z (D-137 (57), #1872 ONE fold); orders 01:47Z (CU-897 takes the round) and 02:30Z (#1845 cut takes the round); answers 01:14Z (P2 test1 ahead of P3) and 02:20Z; member review rounds 183 and 184; the merge of #1854 (00:29:26Z)'
   - source: 'cu-coordinator rulings of 3 Dec 20:34Z (D-137 (54)), 21:39Z (D-137 (55)) and 23:10Z (D-137 (56)); answers of 3 Dec 21:23Z and 22:47Z; orders of 3 Dec 21:13Z and 22:56Z'
   - source: 'cu-coordinator rulings of 3 Dec 17:48Z (D-137 (51), #1841 closed at its cut), 18:26Z (D-137 (52), #1845 second part), 19:04Z (D-137 (53), #1854 ONE fold); orders 17:17Z, 18:17Z and 18:48Z (first green takes the round); answers 17:20Z (no push without a green D-114), 18:35Z and 19:44Z (an amended head is not pushable); member review rounds 179 and 180'
@@ -39,20 +40,22 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (4 Dec 02:40Z).** Planned handover (D-129). #1854 merged at its cut 00:29Z with tree MATCH after three OKs read by hand. CU-897 went green first and was pushed as #1872; its first round drew in-class under-asks, so it is on its ONE fold (D-137 (57)).
+**State (4 Dec 06:15Z).** Planned handover (D-129). #1845 merged at its cut 04:44Z under D-137 (58): phase 1 clean, its phase 2 had waited over an hour on owner activity; the full two-phase check on the new main ran green at the first idle slot. #1872 went green first and was pushed; the live read found its own class unfinished, so it is on its second part (D-137 (59)).
 
-**Policy line.** The #1845 cut is green and has the round after one records lane and one close: boundary, probe read before the push, push, three reads on the cut conditions, OK read, gate. The #1872 fold builds meanwhile; the first green on current main takes the next round, P2 ahead of P3.
+**Policy line.** The #1872 second part, CU-1002 and CU-1064 test after 08:25:30Z; the first green on current main takes the next round, P2 ahead of P3.
 
-**Result checks.** GREEN only when every RESULT line is read, D-114 and every booked corpus diff included. A DONE item cut short is not read: ask its author for the RESULT block whole before the boundary.
+**Owner active.** A gate whose phase 2 waits on owner idle holds the whole queue behind the gate mutex. Report it at once; under D-137 (58) a policy PR touching no helper, driver or fixture code may land after phase 1, then the main check runs before any other desktop window.
 
-**NOT OK in a round.** Take the OK read off at once and park the unstarted reads until the ruling; the running reads finish.
+**False holds.** The review check can read hold words in an order that gives the round. Read the message by hand, record an override, re-book the gate.
 
-**Not-before lines.** The runner reads a not-before line as today's clock: after midnight delete any past one, or it holds the queue for a day. Place a new one where the queue reaches it after its time.
+**Freeze.** A window that would cross 06:30Z waits for 08:25:30Z; place result checks and the gate so they end before.
 
-**Records.** A stacked handover takes its base's lane: book it in that place, add the carry line, stop the base's lander and restart the one notes job.
+**Result checks.** GREEN only when every RESULT line is read; ask for a cut block whole.
 
-**Signatures.** An OK whose signature line lacks the session cannot be resolved: ask its author to edit it; never guess the seat.
+**NOT OK in a round.** Take the OK read off at once; no gate at that head.
 
-**Wake loop.** Start a new one only after the last one exited.
+**Records.** Book a lane only on a non-author OK at the head; roster lanes merge-only beside a non-gate window.
+
+**Waits.** DONE and ARMED lines are fyi: watch the inbox in armed waits and rounds.
 
 **Archives.** WAIT under the cu-coordinator ruling.
