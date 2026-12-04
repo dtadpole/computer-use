@@ -1,7 +1,7 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-04T18:28:00Z
+modified: 2026-12-04T18:40:00Z
 level: L2
 version: 5.123.0
 description: 'What the next session of [cu] Researcher needs - the 4 Dec 18Z state: two NOT OKs that closed a PR, three tables made class by sense.'
