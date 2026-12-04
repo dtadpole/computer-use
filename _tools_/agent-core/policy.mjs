@@ -3253,8 +3253,9 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // Sunday', 'New Year's Eve' -, it / fr a saint's feast or a holy weekday by `cut.feastName` - 'San Silvestro', 'la Saint-Jean',
     // 'venerdì santo', 'mardi gras'), its eve and its dayparts: a period noun, an eve or a day noun (`cut.feastHead`: 'eve',
     // 'vigilia', 'veille', 'giorno', 'jour', a weekday) + the arm's of-word (`cut.feastOf`) + a feast ('the night of Christmas',
-    // 'alla vigilia di Natale', 'au matin de Noël'); after a day noun or a weekday a capitalized name is the holy day's own ('le jour
-    // de l'An', 'la domenica delle Palme'). A bare eve or day noun stays a relative day ('alla vigilia della consegna')
+    // 'alla vigilia di Natale', 'au matin de Noël'); after a period, eve or day noun a capitalized name is the holy day's own ('le jour
+    // de l'An', 'la domenica delle Palme', E1: 'the night of Holi'). A bare eve or day noun stays a relative day ('alla vigilia della
+    // consegna'). E1 (policy-owner concur): `cut.feast` is one route beside these shapes; a bare name off it keeps main's answer
     const periodEnd = (x) => {
       if (cut?.period === undefined || !(opensComplement(words[x]) || cut.periodPrep?.test(lower(words[x] ?? '')) === true)) return -1
       const isPeriod = (y) => words[y] !== undefined && (cut.period.test(lower(words[y])) || cut.feast?.test(lower(words[y])) === true)
@@ -3278,9 +3279,11 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         const named = feastName(y)
         if (named > y) return named
         if (cut.feast?.test(lower(words[y] ?? '')) === true) return y + 1
-        if (cut.dayHead?.test(lower(words[h])) !== true) return -1
+        // E1 (policy-owner concur 12:36:36Z): after a period, eve or day noun and the of-word a capitalized name is the holy day's own
+        // by shape, whatever the name ('the night of Holi', 'alla vigilia di Halloween', "à la veille de l'Aïd", 'le jour des Rois');
+        // a time word there (a weekday, a month: 'the morning of Friday') is no name - it anchors the phrase, E4's ruled side
         let z = y
-        while (z < y + 2 && /^\p{Lu}[\p{L}.]*$/u.test(words[z] ?? '')) z += 1
+        while (z < y + 2 && /^\p{Lu}[\p{L}.'’-]*$/u.test(words[z] ?? '') && !isTimeWord(words[z])) z += 1
         return z > y ? z : -1
       }
       const q = opensComplement(words[x]) ? linkRun(x) : x
@@ -3298,19 +3301,34 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       return t + 1
     }
     // label call (1): the end of a comment adverbial at x, right after a period phrase (a comma before it or none) - the arm's
-    // comparative of manner (`cut.comment`: 'as', 'come', 'comme') + a bare participle ('as planned', 'come previsto', 'comme prévu')
-    // or one of the arm's phrases of custom (`cut.customary`: 'as usual', 'come sempre', 'comme d'habitude'), closing the clause or
-    // before a break; it opens no conjunct. x when none
+    // comparative of manner (`cut.comment`: 'as', 'come', 'comme') + the comment, closing the clause or before a break; it opens no
+    // conjunct. x when none
+    // E2 (policy-owner concur 12:36:36Z), the comment read as a class, not a word list - it runs to the clause's end or the next
+    // break and is either (a) a participle, adjective or adverb with no subject of its own, with its own modifiers and complement
+    // ('as planned', 'as necessary', 'as originally planned', 'as agreed with you', 'come consueto', 'comme souvent', 'comme convenu
+    // avec vous'; the arm's phrases of custom, `cut.customary`, are one route of it: 'as usual', 'come al solito', "comme
+    // d'habitude"), or (b) the same comment as a full clause - its subject first (a pronoun, or a determiner or name before a verb
+    // form), or under a null or expletive subject its auxiliary or clitic ('as we planned', 'as was agreed', 'come era stato
+    // deciso', "comme nous l'avions prévu"). A connective, a time word (E4's ruled side) or a numeral inside it, or a preposition, an
+    // object pronoun, a name or a determiner's noun phrase with no verb form after the comparative ('comme à Noël', 'as a backup')
+    // is no comment
     const commentEnd = (x) => {
       if (cut?.comment === undefined) return x
       const a = words[x] === ',' ? x + 1 : x
       if (!cut.comment.test(lower(words[a] ?? ''))) return x
-      const custom = cut.customary?.exec(words.slice(a + 1).map(lower).join(' ')) ?? null
       let e = a + 1
-      if (custom !== null) e += custom[0].split(' ').length
-      else if (words[e] !== undefined && isContent(words[e]) && partShape(words[e]) && !isTimeWord(words[e])) e += 1
-      else return x
-      return e >= words.length || isBreak.test(words[e]) ? e : x
+      while (e < words.length && !isBreak.test(words[e])) e += 1
+      const body = words.slice(a + 1, e)
+      if (body.length === 0 || body.some((w) => isCoordWord.test(w) || isTimeWord(w) || /\d/u.test(w))) return x
+      const custom = cut.customary?.exec(body.map(lower).join(' ')) ?? null
+      if (custom !== null) {
+        const k = custom[0].split(' ').length
+        return k === body.length || opensComplement(body[k]) ? e : x
+      }
+      const f = body[0]
+      if (isSubject.test(f) || isVerbAux.test(f)) return e
+      if ((isDet.test(f) || /^\p{Lu}/u.test(f)) && body.slice(1).some((w) => isVerbAux.test(w) || partShape(w))) return e
+      return isContent(f) && !isPronoun.test(f) && !/^\p{Lu}/u.test(f) ? e : x
     }
     // R19-5: es / pt - the personal 'a' of a direct object at k ('a' + a determiner, a name or a pronoun; a fused 'al' / 'ao' + its noun)
     const personalObject = (k) => cut?.personalA !== undefined && words[k] !== undefined && words[k + 1] !== undefined && cut.personalA.test(lower(words[k])) && (isArticulated !== null && isArticulated.test(words[k]) ? isContent(words[k + 1]) : isDet.test(words[k + 1]) || /^\p{Lu}/u.test(words[k + 1]) || isPronoun.test(words[k + 1]))
@@ -4045,12 +4063,11 @@ const EN_R16 = {
   eve: /^eve$/u,
   // Label calls (1)-(4): `feastDay` - a word closing a feast's proper name, a weekday too ('Easter Sunday', 'Good Friday'); `feast` -
   // the feast and holy-day nouns (with their -tide / -time compounds); `feastHead` - an eve or a day noun, a period noun only before
-  // the of-word (`feastOf`) + a feast ('on the eve of Easter'), `dayHead` - one that takes a holy day's own name ('the feast of St
-  // Stephen'); `comment` / `customary` - the comment adverbial ('as planned', 'as usual')
+  // the of-word (`feastOf`) + a feast or a holy day's own capitalized name ('on the eve of Easter', 'the feast of St Stephen');
+  // `comment` - the comment adverbial's word ('as planned', 'as we planned'), `customary` - its phrases of custom ('as usual')
   feastDay: /^(?:Day|Eve|Night|Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)$/u,
   feast: /^(?:christmas|easter|thanksgiving|halloween|lent|advent|pentecost|whitsun|passover|ramadan|hanukkah|chanukah|diwali|yule|candlemas|michaelmas|martinmas|lammas|hogmanay|epiphany|shrovetide|eid|purim|sukkot|shavuot|pesach|vesak|kwanzaa)(?:tide|time)?$/u,
   feastHead: /^(?:eve|day|feast)$/u,
-  dayHead: /^(?:day|feast)$/u,
   feastOf: /^of$/u,
   comment: /^as$/u,
   customary: /^(?:usual|always|ever|before|(?:is )?(?:customary|traditional)|is (?:the )?(?:custom|tradition|rule)|per (?:usual|plan|schedule))(?= |$)/u,
@@ -4195,7 +4212,6 @@ const IT_R16 = {
   // 'martedì grasso', 'settimana santa')
   feast: /^(?:natal[ei]|pasqua|pasquetta|capodanno|epifania|befana|carnevale|quaresima|pentecoste|ferragosto|ognissanti|avvento|ascensione|assunzione|assunta|immacolata|candelora|annunciazione|ramadan|hanukkah|pesach)$/u,
   feastHead: /^(?:vigilia|antivigilia|giorn(?:o|ata)|dì|festa|solennità|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)$/u,
-  dayHead: /^(?:giorn(?:o|ata)|dì|festa|solennità|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)$/u,
   feastOf: /^(?:di|d['’]|del|dello|della|dell['’]|dei|degli|delle)$/u,
   feastName: (ws, y) => {
     const w = (ws[y] ?? '').toLowerCase()
@@ -4283,11 +4299,11 @@ const FR_R16 = {
   // any saint) or a holy weekday ('vendredi saint', 'mardi gras', 'semaine sainte')
   feast: /^(?:noël|pâques|toussaint|réveillon|pentecôte|ascension|assomption|épiphanie|chandeleur|carême|mi-carême|avent|carnaval|rameaux|quasimodo|annonciation|ramadan|hanoukka|pessah)$/u,
   feastHead: /^(?:veille|avant-veille|jour|journée|fête|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/u,
-  dayHead: /^(?:jour|journée|fête|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/u,
   feastOf: /^(?:de|d['’]|du|des)$/u,
+  // E1: the saint's name in its abbreviated spelling too ('la St-Jean', 'la Ste-Catherine')
   feastName: (ws, y) => {
     const w = (ws[y] ?? '').toLowerCase()
-    if (/^saint(?:e)?-\p{L}+/u.test(w) && /^la$/u.test((ws[y - 1] ?? '').toLowerCase())) return y + 1
+    if (/^(?:saint|sainte|st|ste)-\p{L}+/u.test(w) && /^la$/u.test((ws[y - 1] ?? '').toLowerCase())) return y + 1
     return /^(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semaine)$/u.test(w) && /^(?:saint|sainte|gras)$/u.test((ws[y + 1] ?? '').toLowerCase()) ? y + 2 : -1
   },
   comment: /^comme$/u,
