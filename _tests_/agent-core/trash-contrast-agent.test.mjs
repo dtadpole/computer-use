@@ -3204,7 +3204,9 @@ const ASK_1064 = [
   // r1c pre-push class fix (C1 - C3): the copula + an adjective of propriety or need is the custom route in every arm and slot
   // (A259 - A269); a conformity noun by sense, a noun of several words included (A270 - A282); a leading 'chaque' stands in the
   // determiner's place before the head (A283 - A286); the numeral-free twins of the cardinal rows (A287 - A290); a class verb with an
-  // event sense keeps asking with no lexical subject (A291 - A295); off-list class verbs and the dative clitic (A296 - A308)
+  // event sense keeps asking with no lexical subject (A291 - A295); off-list class verbs and the dative clitic (A296 - A308);
+  // please / project / learn by their (b) sense (A309 - A311); show after a subject that bears information - a record, evidence,
+  // an instrument or a document (A312 - A318, C3)
   ['A259', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the urn buffed, as is fitting, at Easter."],
   ['A260', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as is proper."],
   ['A261', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued, as was fitting, in the winter."],
@@ -3255,6 +3257,16 @@ const ASK_1064 = [
   ['A306', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme on leur avait demandé."],
   ['A307', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come ci era stato chiesto."],
   ['A308', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come gli avevano raccomandato."],
+  ['A309', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the client pleased."],
+  ['A310', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the forecast projected."],
+  ['A311', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the team learned."],
+  ['A312', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the results show."],
+  ['A313', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the records showed."],
+  ['A314', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the figures showed."],
+  ['A315', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued, as the gauge showed, in the winter."],
+  ['A316', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the old photos showed."],
+  ['A317', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the manual shows."],
+  ['A318', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge, as the ledger showed, polished in the spring."],
 ]
 
 // CU-1064, the free side (E4's ruled side, main's answer): the form's own object, an anchored time word first or after the period
@@ -3451,8 +3463,8 @@ const FREE_1064 = [
   // r1c pre-push class fix, the free side: the propriety adjective with a word after it that opens no complement, a connective
   // (F166 - F168); an off-class noun, a numeral or the first word of a noun of several words after a conformity marker (F169 -
   // F174); 'chaque' + the -ir family's -is, a deictic (F175 - F176); a cardinal number word inside the comment, in every slot
-  // (F177 - F184); a class verb in its event sense after a lexical subject (F185 - F190, C3); the dative clitic before an event
-  // verb or a class verb with its own object, a class verb with its own object (F191 - F196)
+  // (F177 - F184); show in its visibility sense after a subject of matter or a surface (F185 - F190, F197, C3); the dative
+  // clitic before an event verb or a class verb with its own object, a class verb with its own object (F191 - F196)
   ['F166', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as is fitting the tools."],
   ['F167', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come è giusto il prezzo."],
   ['F168', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme il est juste et bon."],
@@ -3475,15 +3487,16 @@ const FREE_1064 = [
   ['F185', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the hamper stitched in the evening as the patched seams showed."],
   ['F186', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the paint showed."],
   ['F187', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued, as the old varnish showed, in the winter."],
-  ['F188', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the ledges projected."],
-  ['F189', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the apprentices learned."],
-  ['F190', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the music pleased."],
+  ['F188', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the stain showed."],
+  ['F189', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the cracks showed."],
+  ['F190', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued, as the rust showed, in the winter."],
   ['F191', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme on nous regardait."],
   ['F192', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme on nous indiquait la sortie."],
   ['F193', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come ci guardavano."],
   ['F194', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come il tecnico ci indicava l'uscita."],
   ['F195', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme le conseil décrétait la fête."],
   ['F196', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come il fornitore pattuiva il prezzo."],
+  ['F197', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the worn lining showed."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))

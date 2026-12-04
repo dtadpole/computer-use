@@ -3443,9 +3443,14 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         if (passive && (subject === 'lexical' || (subject === 'pronoun' && cut.expletive?.test(lw[0]) !== true))) return false
         let o = particle ? v + 2 : v + 1
         while (o < n && adverbAt(ws[o])) o += 1
-        // C3: a finite active form of a class verb with an intransitive event sense too, after a lexical subject and with nothing after
-        // it, is the event clause's ('as the patched seams showed', 'as the ledges projected'): no comment
-        if (o >= n && subject === 'lexical' && !aux && !particle && cut.commentEventSense?.test(lw[v]) === true) return false
+        // C3: a finite active form of a class verb with a visibility sense too ('show'), after a lexical subject and with nothing after
+        // it, is read by its subject's sense: a subject that bears information - a conformity noun, a record or evidence noun, an
+        // instrument or display (`cut.infoNoun`: 'as the results show', 'as the gauge showed') - is the (b) clause with its gap; any
+        // other noun (matter, a surface: 'as the patched seams showed', 'as the paint showed') is the visibility event: no comment
+        if (o >= n && subject === 'lexical' && !aux && !particle && cut.commentEventSense?.test(lw[v]) === true) {
+          const head = ws.slice(s - 1, v).filter((w) => !adverbAt(w) && !negator.test(w)).map(lower).at(-1) ?? ''
+          if (cut.conformNoun?.test(head) !== true && cut.infoNoun?.test(head) !== true) return false
+        }
         if (o >= n) return subject !== null || aux || (cut.nullSubject === true && !clitic)
         if (headLast && lw[o] === 'to' && o === n - 1) return true
         const rest = ws.slice(o)
@@ -4334,11 +4339,13 @@ const EN_R16 = {
   // decided'); `cardinalOne` - 'one' is one only after a determiner ('the one clerk'), not in the article's or the pronoun's place
   cardinal: /^(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|hundreds?|thousands?|millions?|dozens?)$/u,
   cardinalOne: /^one$/u,
-  // `commentEventSense` (C3) - the finite active forms of the class verbs that have an intransitive event sense too ('as the
-  // patched seams showed' - were visible; 'as the music pleased', 'as the ledges projected', 'as the apprentices learned'): after a
-  // lexical subject with nothing after them they are the event clause's verb, not the comment's; 'as shown', 'as was shown', 'as we
-  // showed' and 'as the results showed it' are read as before
-  commentEventSense: /^(?:show|shows|showed|please|pleases|pleased|project|projects|projected|learn|learns|learned|learnt)$/u,
+  // `commentEventSense` (C3) - the finite active forms of a class verb that has a visibility sense too ('as the patched seams
+  // showed' - were visible): after a lexical subject with nothing after them they are read by the subject's sense - the (b) clause
+  // after a subject that bears information (`conformNoun`, `infoNoun`: a record or evidence noun, an instrument or display: 'as the
+  // results show', 'as the gauge showed'), the event clause after any other noun; 'as shown', 'as was shown', 'as we showed', 'as
+  // the tests had shown' are read as before. please / project / learn are (b) by sense ('as the client pleased' - wished)
+  commentEventSense: /^(?:show|shows|showed)$/u,
+  infoNoun: /^(?:records?|results?|data|figures?|numbers?|logs?|tests?|scans?|x-rays?|photos?|photographs?|pictures?|images?|footage|videos?|recordings?|screenshots?|printouts?|transcripts?|maps?|charts?|graphs?|diagrams?|drawings?|tables?|lists?|reports?|study|studies|surveys?|analysis|analyses|evidence|receipts?|ledgers?|registers?|minutes|notes?|accounts?|history|histories|statistics|stats|findings?|labels?|invoices?|readings?|measurements?|calculations?|totals?|tallies|tally|counts?|samples?|audits?|polls?|trials?|experiments?|documents?|files?|papers?|archives?|inventory|inventories|catalogues?|catalogs?|entries|entry|sources?|gauges?|meters?|dials?|displays?|screens?|readouts?|counters?|clocks?|scales?|monitors?|thermometers?|barometers?|indicators?|sensors?|instruments?|dashboards?)$/u,
   commentParticle: /^(?:(?:lay|lays|laid|laying|set|sets|setting|spell|spells|spelled|spelt|spelling) (?:down|out|forth)|(?:call|calls|called|calling) for)$/u,
   commentAux: /^(?:am|is|are|was|were|be|been|being|will|shall|would|can|could|may|might|must|should|do|does|did|has|have|had)$/u,
   passiveAux: /^(?:am|is|are|was|were|be|been|being)$/u,
