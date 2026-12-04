@@ -169,3 +169,22 @@ test('CU-897 r1e F: an evidential predicate after its subject - yoksa starts no 
 test('CU-897 r1f K: an evidential predicate, then ama - the contrast cut leaves a plain pending clause (asks on main)', () => asks([tr('Dosyalar silinmiş ama kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
 test('CU-897 r1f A (r1a): after the fakat cut, an attributive negated participle asks (free on main)', () => asks([tr('Belgeler kaldırılmış, fakat henüz silinmemiş tüm dosyalar kalıcı olarak silinecek.')]))
 test('CU-897 r1e A: an ablative complement before the first participle', () => asks([tr("Çöp Sepeti'nden silinmiş ve henüz geri yüklenmemiş tüm dosyalar kalıcı olarak kaldırılacak.")]))
+
+// CU-897 cut, table r1h (RULING D-137 (61); cu-researcher's NOT OK at d6fa52b5e, cu-developer-three's joining): G1 - the guard by
+// sense, read back through the participle's clause; a subject, pronoun or object before it makes it the clause's predicate. G2 -
+// an 'otherwise' connective after a comma opens a new clause (subject given or dropped). F rows: free on main, asked at d6fa52b5e.
+test('CU-897 r1h F (G1): the finder row - subject, adverb, multiword -mIş, yoksa', () => free([tr('Yedekler zaten imha edilmiş, yoksa taşınmış nesneler de kalıcı olarak silinecek.')]))
+test('CU-897 r1h F (G1): the finder twins - zaten', () => free([tr('Yedekler zaten silinmiş, yoksa taşınmış nesneler de kalıcı olarak silinecek.'), tr('Dosyalar zaten silinmiş, yoksa kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1h F (G1): the finder twins - dün, tamamen', () => free([tr('Belgeler dün imha edilmiş, yoksa taşınmış dosyalar da kalıcı olarak silinecek.'), tr('Öğeler tamamen boşaltılmış, yoksa açılmış belgeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1h F (G1): the developer read\'s row', () => free([tr('Fotoğraflar zaten silinmiş, yoksa kalan belgeler de kalıcı olarak silinecek.')]))
+test('CU-897 r1h F (G1): a time adverbial with its postposition and number', () => free([tr('Dosyalar iki gün önce silinmiş, yoksa kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1h F (G1): an agent phrase', () => free([tr('Belgeler uygulama tarafından silinmiş, yoksa kalan tüm dosyalar kalıcı olarak silinecek.')]))
+test('CU-897 r1h F (G1): a compound ablative complement', () => free([tr("Öğeler Çöp Sepeti'nden zaten kaldırılmış, yoksa kalan tüm dosyalar kalıcı olarak silinecek.")]))
+test('CU-897 r1h F (G1): several adverbials', () => free([tr('Dosyalar dün zaten tamamen silinmiş, yoksa kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1h F (G1): pronoun and quantifier-pronoun subjects', () => free([tr('Bunlar zaten silinmiş, yoksa kalan tüm belgeler kalıcı olarak silinecek.'), tr('Hepsi zaten silinmiş, yoksa kalan tüm belgeler kalıcı olarak silinecek.'), tr('Tümü dün kaldırılmış, yoksa kalan dosyalar kalıcı olarak silinecek.')]))
+test('CU-897 r1h F (G1): another predicate form - a negated future', () => free([tr('Dosyalar zaten silinmeyecek, yoksa kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1h F (G2): a dropped subject before yoksa / aksi halde', () => free([tr('Zaten silinmiş, yoksa kalan tüm öğeler kalıcı olarak kaldırılacak.'), tr('Dün imha edilmiş, yoksa taşınmış dosyalar da kalıcı olarak silinecek.'), tr('Silinmiş, yoksa kalan tüm belgeler kalıcı olarak silinecek.'), tr('Zaten silinmiş, aksi halde kalan tüm dosyalar kalıcı olarak silinecek.')]))
+test('CU-897 r1h A: a time adverbial inside the first conjunct keeps R3\'', () => asks([tr('İki gün önce silinmiş ve henüz silinmemiş tüm dosyalar kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1h A: an olarak adverbial inside the first conjunct keeps R3\'', () => asks([tr('Kalıcı olarak silinmiş ya da henüz silinmemiş tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1h A: an agent phrase inside the first conjunct keeps R3\'', () => asks([tr('Kullanıcı tarafından silinmiş ve henüz geri yüklenmemiş tüm dosyalar kalıcı olarak silinecek.')]))
+test('CU-897 r1h A (table call): a comma alone after a clause-initial participle keeps R3\'', () => asks([tr('Zaten silinmiş, kalan tüm öğeler kalıcı olarak kaldırılacak.')]))

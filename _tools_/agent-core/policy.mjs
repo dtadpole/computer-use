@@ -1429,8 +1429,13 @@ function trNextWord(text, end) {
   const next = /^\s+([\p{L}'’]+)/u.exec(text.slice(end))
   return next === null ? null : { word: next[1], end: end + next[0].length }
 }
+// CU-897 cut (table r1h G2): an 'otherwise' connective right after a comma (', yoksa', ', aksi halde' / 'takdirde' / 'durumda')
+// opens a new clause, so the participle before it closed its own clause - its subject given or dropped ('Zaten silinmiş, yoksa
+// kalan tüm öğeler ...' free as on main) - and starts no conjunct. 'yoksa' without a comma keeps R3' (table call).
+const TR_OTHERWISE_NEXT = /^\s*,\s*(?:yoksa(?:\s+d[ae])?|aksi\s+(?:halde|takdirde|durumda))(?!\p{L})/iu
 // Where the next coordinated conjunct after `end` ends (after its participle), or null when none follows.
 function trConjunctEnd(text, end) {
+  if (TR_OTHERWISE_NEXT.test(text.slice(end))) return null
   const separator = TR_LIST_SEPARATOR.exec(text.slice(end))
   if (separator === null) return null
   let at = end + separator[0].length
@@ -1450,12 +1455,48 @@ function trConjunctEnd(text, end) {
 // ('Dosyalar silinmiş, yoksa kalan tüm öğeler ...', 'Dosyalar silinmiş ama ...') - is the clause's evidential predicate: the
 // separator after it starts no conjunct and the next word decides as in r1a.
 const TR_ATTRIBUTIVE_LEAD = /^(?:henüz|daha|önce|önceden|sonra|zaten|tamamen|tümüyle|kısmen|hiç|asla|çoktan|yeni|yeniden|tekrar|artık|hâlâ|hala|son|dün|bugün|elle|otomatik|manuel|tüm|bütün|her|bazı|birçok|hiçbir|hem|ne|ya|yok|imha|\d+|\p{L}+[ae]r[ae]k|\p{L}+l[ıiuü]kl[ae]|\p{L}+s[ıiuü]z[ıiuü]n|\p{L}+ken|\p{L}+['’]?n?[dt][ae]n|\p{L}+(?:['’]n?|l[ae]r[ıi]?n?|[ıiuü]n)[dt][ae](?:ki)?)$/iu
+// CU-897 cut (table r1h, RULING D-137 (61); cu-researcher's NOT OK at d6fa52b5e): the guard by sense, not by word position (G1).
+// From the participle, read back through its own clause (to the text start, a mark or a list coordinator), passing only what
+// belongs to the participle's own phrase: the r1e modifiers, a word with its 'olarak' / 'şekilde' / 'biçimde' / 'tarafından', a time
+// noun with its postposition and its number or determiner ('iki gün önce'), a compound case complement with its bare first noun
+// ("Çöp Sepeti'nden"), the clitic de / da. Reaching any other word - the clause's subject noun phrase, a pronoun ('Bunlar',
+// 'Hepsi', 'Tümü'), an object - makes the participle that clause's finite predicate: the separator after it starts no conjunct
+// ('Dosyalar zaten silinmiş, yoksa ...', 'Belgeler uygulama tarafından silinmiş, yoksa ...' free as on main). It only narrows
+// the r1e check, so it only frees rows the second part asked and main frees.
+const TR_PHRASE_TAIL = /^(?:olarak|şekilde|biçimde|tarafından)$/iu
+const TR_TIME_POSTPOSITION = /^(?:önce|sonra|boyunca|beri|içinde|kadar)$/iu
+const TR_TIME_NOUN = /^(?:gün|hafta|ay|yıl|sene|saat|dakika|saniye|sabah|akşam|gece|öğle)$/iu
+const TR_TIME_DET = /^(?:\d+|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|yüz|birkaç|birçok|bu|şu|geçen|önceki|her|son)$/iu
+const TR_COMPOUND_CASE = /^\p{L}+s?[ıiuü]['’]?n(?:[dt][ae]n|[dt][ae](?:ki)?)$/iu
 function trAttributiveStart(text, index) {
   const before = /(?:([\p{L}'’\d]+)\s+)?([\p{L}'’\d]+)\s+$/u.exec(text.slice(0, index))
   if (before === null) return true
   const [, prior, word] = before
   if (/^d[ae]$/iu.test(word)) return prior !== undefined && /^(?:ya|yahut|hem|ne|ve|veya)$/iu.test(prior)
-  return TR_ATTRIBUTIVE_LEAD.test(word) || TR_LIST_COORDINATOR.test(word)
+  if (!TR_ATTRIBUTIVE_LEAD.test(word) && !TR_LIST_COORDINATOR.test(word)) return false
+  // Lower-cased with the Turkish rules, so a capital İ / I reads as i / ı ('İki gün önce silinmiş ...').
+  const words = (text.slice(0, index).replace(/^[^]*[^\p{L}\p{N}'’\s]/u, '').match(/[\p{L}\p{N}'’]+/gu) ?? []).map((w) => w.toLocaleLowerCase('tr'))
+  for (let i = words.length - 1; i >= 0; i--) {
+    const w = words[i]
+    if (TR_LIST_COORDINATOR.test(w)) return true
+    if (/^d[ae]$/iu.test(w)) {
+      if (i > 0 && /^(?:ya|yahut|hem|ne|ve|veya)$/iu.test(words[i - 1])) return true
+      continue
+    }
+    if (TR_PHRASE_TAIL.test(w)) { i--; continue }
+    if (TR_TIME_POSTPOSITION.test(w) && i > 0 && TR_TIME_NOUN.test(words[i - 1])) {
+      i--
+      if (i > 0 && TR_TIME_DET.test(words[i - 1])) i--
+      continue
+    }
+    if (TR_COMPOUND_CASE.test(w)) {
+      if (i > 0 && !TR_ATTRIBUTIVE_LEAD.test(words[i - 1]) && !/l[ae]r$/iu.test(words[i - 1])) i--
+      continue
+    }
+    if (TR_ATTRIBUTIVE_LEAD.test(w)) continue
+    return false
+  }
+  return true
 }
 function trClauseReads(re, text) {
   for (const match of text.matchAll(new RegExp(re.source, `${re.flags}g`))) {
