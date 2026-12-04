@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-03T20:38:00Z
+modified: 2026-12-04T00:44:00Z
 level: L1
-version: 4.66.0
+version: 4.67.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -45,6 +45,7 @@ grounded_in:
   - source: the D-129 seat succession of 3 Dec 11:04Z, ORDER 0918Z (#1825 ONE re-OK round) and the #1825 merge of 11:34Z
   - source: the D-129 seat succession of 3 Dec 16:58Z, tables r2 / r1a / r2b of the P2 consent fix with TABLE OK and concur, ORDER 1848Z and member review rounds 179 / 180
   - source: the D-129 seat succession of 3 Dec 19:45Z, ruling D-137 (53) (the ONE fold of the P2 consent fix, tables r2c / r2d), ANSWER 1944Z, ORDER 2017Z and ruling D-137 (54) (its second part)
+  - source: ruling D-137 (55) (the ONE cut of the P2 consent fix, table r2g-B), its merge of 4 Dec 00:29Z, member review rounds 181 / 182 and the D-129 seat succession of 4 Dec 00:40Z
 ---
 
 # [cu] Developer Two - handover
@@ -52,23 +53,24 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (3 Dec 20:38Z)
+## State (4 Dec 00:44Z)
 
-- **#1854** (CU-927, P2): its first push drew two in-class findings; its ONE fold was pushed 20:27Z at 6d511cf1a. The plain subject is any one noun, with a guard by sense
-  (a limiting head - part, share, copy, order, relation compound, nominalized adjective - keeps main's answer); another sentence of the dialog frees only with harmless predicates and no clause
-  ending on an auxiliary, a modal or 'to'. Test1 and D-114 green, boundary 6/6, probe 2357 rows: no head-only ask,
-  no keep row freed, no class row short. The held-out read found the progressive of get unfinished: its
-  second part (table r2e) is being tabled.
-- **#1847** (CU-895) and **#1825** (CU-1003) merged; both in Verify, the live closes owed.
-- **#1793** (CU-1002) and **#1787** (CU-984): closed at their cuts; both in Todo with residuals.
-- **Records:** 4.64.0 and 4.65.0 are in their records lanes; this version stacks on them.
-- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984 and CU-1002, as
-  cu-coordinator places them.
+- **#1854** (CU-927, P2) merged 00:29Z 4 Dec at its ONE cut 65a2e9205 (main 3113e5c0d): under an emptying button over
+  the Trash, an en statement whose removal word's own verb group is negated, and its nl verb-final twin, frees only
+  when the plain subject is a content kind from a closed set both readers vetted; any other subject keeps main's
+  answer. After its fold and second part the open noun, guarded by sense,
+  still freed acts main asks, so the cut sent it back to main. Residuals equal to main are filed as CU-1068 and CU-1069.
+- **#1854**, **#1847** (CU-895) and **#1825** (CU-1003): merged, in Verify, the live closes owed.
+- **#1793** (CU-1002) and **#1787** (CU-984): closed at their cuts; in Todo with residuals.
+- **Records:** 4.64.0 and 4.65.0 merged; 4.66.0 is in its records lane; this version stacks on it.
+- **Backlog next:** CU-1002, CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068 and
+  CU-1069, as cu-coordinator places them.
 
 ## Lessons
 
-- An open class decides by sense; a guard's aids must not catch the free class by spelling alone.
-- Probe the free class by meaning before every push, every slot, each beside its twin on main.
+- An open noun class guarded by sense is not closed by finite aids: at a cut, send the open noun back to main's
+  answer outside a closed set of plain kinds both readers vetted.
+- Probe every inflection and guard synonym by sense before test1, each beside its twin on main.
+- Fold every concur condition before test1; never amend after a booked green.
 - Stamp every header from the clock at the moment of posting.
-- Dry-check every launcher gate and record it on the issue before its window.
-- At a seat change, copy the predecessor's tools whole, confirm the copy by relay, re-read its last amend.
+- At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
