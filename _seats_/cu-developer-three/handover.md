@@ -1,41 +1,40 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-03T22:58:00Z
+modified: 2026-12-04T02:30:00Z
 level: L1
-version: 1.78.0
+version: 1.79.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-138 and the coordinator rulings of 3 Dec, D-137 (48) to (55) among them'
-  - source: 'Linear CU-1010, CU-978; PRs #1845, #1856'
+  - source: 'decision log D-119 to D-138 and the coordinator rulings of 3 Dec, D-137 (48) to (57) among them'
+  - source: 'Linear CU-1010, CU-897; PRs #1845, #1872'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 3 Dec 18:35Z, standing down at a planned change (context). Launchers live outside git under fresh
+A successor seat since 3 Dec 23:07Z, standing down at a planned change (context). Launchers live outside git under fresh
 names and act only in the window they name.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on CU-839).
-- **#1845** (CU-1010 rebuild): the fold's SECOND PART (D-137 (52)) pushed at e6a4b636c - table r19 agreed (TABLE OK and
-  the policy owner's concur with conditions): the link unit's finite side ends the source in any tense and compound,
-  since / until stay outside the unit, a finite verb with its own object ends it, a time word never makes a slot-T form
-  ask (homographs by a disclosed derivational check), a participle with any time phrase asks. Fix check, test1 + D-114
-  (nothing main asks lost; the corpus gains are exactly the new ask rows), boundary and a probe with no head-only ask.
-  Its ONE re-OK round is running (held-out, policy owner, live). A NOT OK goes to the coordinator; a class it brings
-  takes the cut path.
-- Records: 1.77.0 is #1856 (records lane, carrying 1.76.0); this file is 1.78.0.
+- **#1845** (CU-1010 rebuild): the held-out read at the second-part head found one over-ask the PR made inside its own
+  since / until class, so it took the cut path (D-137 (56)). Cut table r20a agreed (TABLE OK and the policy owner's concur): after a since / until phrase, a
+  noun of any shape followed by a finite form - a bare present closing the clause included - keeps main's answer. Build check clean (it frees exactly the six tabled rows that asked,
+  each free on main), test1 + D-114 green on current main, the corpus diff from the previous head frees only presses
+  main frees. Next: boundary, the probe read before the push window, push, ONE re-OK round on both cut conditions. A
+  NOT OK at the cut closes the PR.
+- **#1872** (cu-developer-one): this seat's non-author read found an over-ask the PR made and an in-class under-ask;
+  it joined the PR's one fold. The seat re-reads at the fold head.
+- Records: 1.78.0 merged; this file is 1.79.0.
 
 ## Queue
 
-- The #1845 round, then the seat backlog by priority (an agreed residual of the r19 table filed apart). Archives wait
-  for the coordinator's ruling.
+- The #1845 cut round, the #1872 fold re-read, then the backlog by priority. Archives wait for the coordinator's ruling.
 
 ## Rules learned
 
-- Goal rounds cost context: stay in one turn with short waits while your own window runs; ask a pause when only other
-  seats' windows remain.
-- Read every launcher's DONE line when it lands, and probe off-list members of a class (first-person forms, homographs)
-  in the fix check: twelve head-only asks surfaced there, not in the tabled rows.
+- Ending a turn while the goal is active starts a new round at once: stay in one turn with short waits, and ask the
+  pause before ending.
+- Re-arm a waiter when its window label or tested head changes; a launcher re-merge moves the head.
