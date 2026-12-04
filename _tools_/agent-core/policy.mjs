@@ -1482,8 +1482,11 @@ const TR_LONE_DETERMINER = /^(?:bu|şu|o|kimi|öteki|çoğu)$/u
 // possessive or person suffix ('biri', 'her biri', 'diğeri', 'üçü', 'hepimiz', 'bazılarını'; r1l L2: a part or quantity noun - 'bir kısmı', 'geri kalanı'), 'herkes', 'kimse', and 'şey'
 // after her / bir / hiçbir / başka ('her şey'). A genitive form ('her birinin') still passes as the head's possessor, an oblique form
 // ('hepsinden') as the participle's own phrase.
-const TR_SUBJECT_PRONOUN = /^(?:ben|sen|biz|siz|onlar|bunlar|şunlar|beni|seni|bizi|sizi|onu|bunu|şunu|(?:öteki|kimi)ni|kendi(?:m|n|si|miz|niz|leri)(?:n?[ıi])?|herkes(?:i)?|kimse(?:yi)?)$/iu
-const TR_QUANTIFIER_PRONOUN = /^(?:(?:her|hiç)?bir|birkaç|birçoğ|birçok|çoğ|hep|tüm|bütün|öbür|diğer|birtakım|biraz|az|tamam|kısm|miktar|yığın|pay|tane|sürü|parça|bölüm|kesim|kalan|dilim|toplam|genel|çeyreğ|azınlığ|çoğunluğ|ekseriyet|bazı|kimi|başka|öteki|yarı|iki|üç|dörd|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz|bin)(?:l[ae]r)?(?:s?[ıiuü]|[ıiuü]?[mn][ıiuü]z)(?:n?[ıiuü])?$/iu
+// r1o X1 (RULING D-137 (69); both NOT OKs at eff08247b): every K1 / K4 pronoun whatever its form - a quantifier, numeral or part stem or
+// a -lArcA quantity word with any possessive or person suffix, singular or plural, a second -sI included ('her birisi', 'hiçbirisi',
+// 'birileri', 'yüzlercesi'), the plural pronouns 'ötekiler' / 'öbürler' / 'kimiler' and the demonstrative accusatives 'onları' ...
+const TR_SUBJECT_PRONOUN = /^(?:ben|sen|biz|siz|onlar|bunlar|şunlar|beni|seni|bizi|sizi|onu|bunu|şunu|(?:öteki|kimi)ni|kendi(?:m|n|si|miz|niz|leri)(?:n?[ıi])?|herkes(?:i)?|kimse(?:yi)?|(?:öteki|öbür|kimi)ler|(?:on|bun|şun)ları)$/iu
+const TR_QUANTIFIER_PRONOUN = /^(?:(?:her|hiç)?biri?|\p{L}+l[ae]rc[ae]|milyon|milyar|birkaç|birçoğ|birçok|çoğ|hep|tüm|bütün|öbür|diğer|birtakım|biraz|az|tamam|kısm|miktar|yığın|pay|tane|sürü|parça|bölüm|kesim|kalan|dilim|toplam|genel|çeyreğ|azınlığ|çoğunluğ|ekseriyet|bazı|kimi|başka|öteki|yarı|iki|üç|dörd|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz|bin)(?:l[ae]r)?(?:s?[ıiuü]|[ıiuü]?[mn][ıiuü]z)(?:n?[ıiuü])?$/iu
 // r1n M3 (L2 by form): a part or quantity noun with a possessive suffix, nominative or accusative - (i) any possessed noun right after the
 // partitive 'bir' ('bir miktarı', 'büyük bir bölümünü'), (ii) a nominalized participle with a possessive ('kalanı', 'artanını'),
 // singular or plural ('artanları' - pre-push fix: the comma slot reads only this stop, so the plural form must be in it too); (iii)
@@ -1502,10 +1505,15 @@ function trPronounStop(w, prev = '') {
 // determines it inside the participle's own phrase and is not lone.
 const TR_SPAN_END = /^(?:\p{L}+(?:[dt][ae]|n)k[iü]|\p{L}+(?:n[ıiuü]n|[^aeıioöuü\s][ıiuü]n))$/iu
 const TR_BARE_PLACE_CASE = /^\p{L}+?(?:l[ae]r)?[dt][ae]n?$/iu
-const TR_CASE_SHAPED_ADVERB = /^(?:zaten|önceden|sonradan|yeniden|tekrardan|baştan|başta|şimdiden|erkenden|geçenlerde|gerçekte|toptan|kökten|yukarıda|aşağıda|burada|orada|şurada|içeride|dışarıda)$/iu
+// r1o X3 (RULING D-137 (69); cu-developer-three's NOT OK at eff08247b): N1 holds only for a noun - a case-shaped adverb is the
+// participle's own phrase (M2), so the K2 / C1 word before it stays lone and, as the subject under L1, stops the walk ('Öteki kasten
+// silinmiş ve diğer tüm dosyalar ...' keeps main's answer). The frozen -DA / -DAn adverbs are a closed class, listed and disclosed.
+const TR_CASE_SHAPED_ADVERB = /^(?:zaten|önceden|sonradan|yeniden|tekrardan|baştan|başta|şimdiden|erkenden|geçenlerde|gerçekte|toptan|kökten|yukarıda|aşağıda|burada|orada|şurada|içeride|dışarıda|kasten|cidden|gerçekten|sahiden|aniden|birden|eskiden|içten|dıştan|candan|gönülden|yürekten|uzaktan|derinden|hafiften|gizliden|açıktan|yavaştan|ilkten|sondan|önden|arkadan|alttan|üstten|yandan|ezelden|evvelden|temelden|ileride|geride|ortada|arada|önde|arkada|tümden|epeyden|çoktan|deminden|bundan|ondan|şundan|yukarıdan|aşağıdan|içeriden|dışarıdan|uzaklarda|yakınlarda|şimdilerde|bugünlerde|eskilerde|zamanında|vaktinde|sonunda|başında|nihayetinde)$/iu
+// r1o X3 (RULING D-137 (69)): the converbs -mAdAn ('düşünmeden') and -DIktAn ('silindikten') are adverbs by form, never an N1 noun.
+const TR_CASE_SHAPED_CONVERB = /\p{L}(?:m[ae]d[ae]n|m[ae]kt[ae]n|[dt][ıiuü]kt[ae]n|[dt][ıiuü]ğ[ıiuü]n[dt][ae]n?)$/iu
 function trLoneBefore(words, i) {
   const next = words[i + 1]
-  return next === undefined || !(TR_BARE_PLACE_CASE.test(next) && !TR_COMPOUND_CASE.test(next) && !TR_CASE_SHAPED_ADVERB.test(next))
+  return next === undefined || !(TR_BARE_PLACE_CASE.test(next) && !TR_COMPOUND_CASE.test(next) && !TR_CASE_SHAPED_ADVERB.test(next) && !TR_CASE_SHAPED_CONVERB.test(next))
 }
 function trChainStop(w, prev = '') {
   if (TR_TEMPORAL_KI.test(w) || TR_LONE_DETERMINER.test(w)) return false
@@ -1514,18 +1522,29 @@ function trChainStop(w, prev = '') {
 // r1j C1: a lone demonstrative (only the participle's own phrase after it) is the head's determiner only when the rest of the
 // sentence gives the head no determiner, quantifier or numeral of its own; else it is the subject pronoun ('Bu zaten silinmiş ve
 // kalan tüm öğeler ...' keeps main's answer).
-const TR_HEAD_DET = /^(?:tüm|bütün|her|bazı|birçok|hiçbir|birkaç|kimi|bu|şu|o|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|yüz|bin|\d+)$/iu
+// r1o X2 (RULING D-137 (69); cu-researcher's NOT OK at eff08247b): a head with ANY determiner of its own - the closed Turkish determiner
+// class (diğer, öbür, öteki, başka, herhangi, çeşitli, birtakım, çoğu, every numeral, the -lArcA quantity words but not the -lArcA time
+// adverbs 'yıllarca' / 'saatlerce'), not r1j's short list - so C1 / K2 / K3 read the lone word as the subject before such a head too.
+const TR_HEAD_DET = /^(?:diğer|öbür|öteki|başka|herhangi|çeşitli|birtakım|çoğu|aynı|böyle|şöyle|öyle|kaç|altmış|yetmiş|seksen|doksan|milyon|milyar|(?!(?:yıl|gün|hafta|ay|saat|dakika|saniye|sene|asır)l[ae]rc[ae]$)\p{L}+l[ae]rc[ae]|tüm|bütün|her|bazı|birçok|hiçbir|birkaç|kimi|bu|şu|o|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|yüz|bin|\d+)$/iu
 function trHeadHasDeterminer(rest) {
-  return (rest.split(/[.;!?]/u)[0].match(/[\p{L}\p{N}'’]+/gu) ?? []).some((w) => TR_HEAD_DET.test(w.toLocaleLowerCase('tr')))
+  // r1p Y2: 'pek çok' as one determiner ('bir sürü' through 'bir').
+  const words = (rest.split(/[.;!?]/u)[0].match(/[\p{L}\p{N}'’]+/gu) ?? []).map((w) => w.toLocaleLowerCase('tr'))
+  return words.some((w, i) => TR_HEAD_DET.test(w) || (w === 'çok' && words[i - 1] === 'pek'))
 }
 // r1j C3 / r1k K3 (a pronoun stops whatever stands between it and the participle), pre-push fix: a pronoun set off by a comma just
 // before the participle's own phrase is still the subject ('Hepsi, zaten silinmiş ve ...'); a lone determiner word reads as C1 does.
 function trCommaPronoun(text, index, ownOnly = true) {
   const cut = /^([^]*)([^\p{L}\p{N}'’\s])/u.exec(text.slice(0, index))
-  if (cut === null || cut[2] !== ',') return false
-  const lead = (cut[1].match(/[\p{L}\p{N}'’]+/gu) ?? []).map((w) => w.toLocaleLowerCase('tr'))
+  // r1o D1: a dash that sets the pronoun off ('Her biri - zaten silinmiş ...', '–', '—') reads as the comma.
+  if (cut === null) return false
+  // r1p D2: a parenthetical right after the pronoun sets it off as a comma does ('Bir kısmı (eski yedekler) zaten silinmiş ...').
+  let before = cut[1]
+  if (cut[2] === ')') { const open = before.lastIndexOf('('); if (open < 0) return false; before = before.slice(0, open) } else if (!(cut[2] === ',' || cut[2] === '–' || cut[2] === '—' || (cut[2] === '-' && /\s$/u.test(before)))) return false
+  const lead = (before.match(/[\p{L}\p{N}'’]+/gu) ?? []).map((w) => w.toLocaleLowerCase('tr'))
   const w = lead.at(-1)
-  return w !== undefined && (trPronounStop(w, lead.at(-2) ?? '') || (ownOnly && TR_LONE_DETERMINER.test(w) && trHeadHasDeterminer(text.slice(index))))
+  // r1p D3: a determiner is never set off by a comma, a dash or a parenthetical - a lone word there ('Çoğu, zaten silinmiş ...') is the
+  // pronoun subject whatever the head carries. `ownOnly` stays in the signature for the walk's callers.
+  return w !== undefined && (trPronounStop(w, lead.at(-2) ?? '') || TR_LONE_DETERMINER.test(w))
 }
 function trAttributiveStart(text, index) {
   const before = /(?:([\p{L}'’\d]+)\s+)?([\p{L}'’\d]+)\s+$/u.exec(text.slice(0, index))
