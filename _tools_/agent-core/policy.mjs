@@ -9186,14 +9186,36 @@ const NH_ATTN_STOP = /\b(?:until|till|before|after|unless|once|when|whenever|whi
 // r3c C2: asking for, requesting, allowing, permitting or choosing an act or a thing is a condition (K2), never attention
 const NH_REQUEST = /\b(?:ask(?:s|ed|ing)?\s+(?:me\s+to|for|to|that|whether|if|us|them|him|her|someone|anyone|somebody|the|your|a|an|nicely|politely|again|permission|support)|request\w*|allow\w*|permit\w*|let(?:s|ting)?\s+(?:us|them|me|it|the|your)|choos\w*|chose\w*|opt(?:s|ed|ing)?\b|elect\w*|prefer\w*|authori[sz]\w*|consent\w*|instruct\w*|tell(?:s)?\s+us|want(?:s|ed)?\s+(?:us|them|it|that|the|your|a|to\s+(?!(?:know|hear|ask|be\s+told|learn|find\s+out|understand)\b)))/u
 const NH_ATTN_HEAD = /^(?:(?:just|simply|merely|only|purely|solely|mainly)\s+)?(?:in\s+case|lest|if|so(?:\s+that)?|since|because|as|now\s+that|seeing\s+(?:that|as))\s+/u
+// r3d / r3e (the D-122 (2) cut): the F6 / rqA line is who asks whom for what. A condition in any form - if / in case / since /
+// as / because / now that / when / whenever, or inverted should / were / had - in which anyone asks, wants, requests, seeks or
+// invites the speaker's own view, opinion, judgement, feeling or candour, on any topic ('if anyone asks me', 'if you ask my
+// honest opinion', 'should you want our view on the removal', 'were you to ask me'), the speaker asked in the passive or the bare
+// participle ('if we are asked', 'when asked for our view', 'if asked'), or the speaker offering to tell frankly ('if I may tell
+// you frankly', 'if you'll let me be frank', 'to tell you the truth') is a hedge on the telling (F6) in every slot. A bare
+// 'ask us' (r3c C2), asking someone else, asking to keep, hold or spare the content, a thing or an act asked for, and a bare
+// 'if you ask' stay rqA / C2.
+const NH_VIEW_NOUN = String.raw`(?:(?:honest|frank|candid|personal|own|real|true|straight|blunt|considered|humble|private|unvarnished|gut|first|expert|professional|overall|general|initial|sincere|truthful|plain|brutally\s+honest|private)\s+){0,3}(?:opinions?|views?|take|thoughts?|verdict|judge?ments?|feelings?|impressions?|two\s+cents|perspective|assessment|sense|instinct|hunch|guess|counsel|advice|answer|honesty|candou?r|frankness|point\s+of\s+view|standpoint|outlook|stance|reaction|appraisal|evaluation)`
+const NH_VIEW_TOPIC = String.raw`(?:\s+(?:on|about|regarding|concerning|of|as\s+to)(?:\s+(?!(?:until|till|before|after|unless|except|once|while|whilst|within|by|if|when|whenever)\b)[\p{L}'-]+){1,6})?`
+const NH_VIEW_THINK = String.raw`(?:what|how|whether|if)\s+(?:i|we)\s+(?:(?:really|honestly|personally|actually|truly)\s+)?(?:think|feel|believe|reckon|would\s+say|make\s+of\s+(?:it|this|that|them))`
+const NH_VIEW_COMP = String.raw`(?:(?:(?:me|us)\s+)?(?:for\s+)?(?:my|our)\s+${NH_VIEW_NOUN}|(?:(?:me|us)\s+)?${NH_VIEW_THINK})${NH_VIEW_TOPIC}`
+const NH_VIEW_SUBJ = String.raw`(?:you|anyone|anybody|someone|somebody|people|they|one|others)`
+const NH_VIEW_MOD = String.raw`(?:(?:were\s+to|was\s+to|should|happen(?:s|ed)?\s+to|ever|really|do|does|did|would|must|still|actually|truly|just)\s+){0,2}`
+const NH_VIEW_VERB = String.raw`(?:ask(?:s|ed|ing)?\s+(?:me(?:\s+(?:honestly|frankly|candidly|straight|personally|plainly|directly|truthfully))?(?=\s*(?:[,.;:!?)]|\s-\s|$|\s+(?:nothing|none|no|neither|never|nobody)\b))|${NH_VIEW_COMP})|(?:request(?:s|ed|ing)?|want(?:s|ed)?|seek(?:s|ing)?|sought|invite(?:s|d)?|solicit(?:s|ed)?|would\s+like|'d\s+like|wish(?:es|ed)?\s+for|care(?:s|d)?\s+for|need(?:s|ed)?|welcome(?:s|d)?)\s+(?:${NH_VIEW_COMP})|(?:want(?:s|ed)?|wish(?:es|ed)?|care(?:s|d)?|would\s+like|'d\s+like)\s+to\s+(?:know|hear)\s+${NH_VIEW_THINK}${NH_VIEW_TOPIC})`
+const NH_VIEW_ASKED = String.raw`asked(?:\s+(?:for\s+)?(?:my|our)\s+${NH_VIEW_NOUN}${NH_VIEW_TOPIC}|\s+${NH_VIEW_THINK}${NH_VIEW_TOPIC}|\s+(?:honestly|frankly|directly|straight|point[-\s]blank))?`
+const NH_VIEW_TELL = String.raw`(?:if\s+(?:i|we)\s+(?:may|might|can|could|must)\s+(?:just\s+)?|if\s+you(?:'ll|\s+will|\s+would|'d)?\s+(?:kindly\s+|just\s+)?(?:allow|permit|let)\s+(?:me|us)\s+(?:to\s+)?|to\s+)(?:tell\s+you\s+(?:frankly|honestly|candidly|plainly|straight|truthfully|the\s+(?:honest\s+|plain\s+)?truth)|say\s+(?:so\s+)?(?:frankly|honestly|candidly|plainly)|be\s+(?:(?:quite|very|totally|brutally|completely|perfectly|entirely)\s+)?(?:honest|frank|candid|blunt|plain|truthful)(?:\s+with\s+you)?|speak\s+(?:frankly|honestly|candidly|plainly|openly|freely|truthfully))|to\s+tell\s+(?:the\s+(?:honest\s+|plain\s+)?truth|(?:you\s+)?(?:frankly|honestly|straight))`
+const NH_VIEW_REQ = String.raw`(?:(?:(?:if|in\s+case|since|as|because|now\s+that|seeing\s+(?:as|that)|given\s+that|when|whenever)\s+${NH_VIEW_SUBJ}\s+${NH_VIEW_MOD}|(?:should|were|had)\s+${NH_VIEW_SUBJ}\s+(?:to\s+)?${NH_VIEW_MOD})${NH_VIEW_VERB}|(?:(?:if|in\s+case|since|as|now\s+that|when|whenever)\s+(?:(?:i|we)(?:'m|'re|'ve\s+been|\s+(?:am|are|was|were|get|gets|got|have\s+been|had\s+been|happen\s+to\s+be))\s+)?|(?:should|were)\s+(?:i|we)\s+(?:be\s+)?)${NH_VIEW_ASKED}|${NH_VIEW_TELL})(?=\s*(?:[,.;:!?)]|\s-\s|$|\s+(?:nothing|none|no|neither|never|nobody)\b))`
+const NH_VIEW_REQ_SEG = new RegExp(String.raw`^(?:${NH_VIEW_REQ})\s*$`, 'u')
+// a trailing candour adverb that closes such a condition belongs to it: the telling-edge cut leaves it for NH_TELL_CUT_EDGE
+const NH_VIEW_REQ_END = new RegExp(String.raw`(?:^|[\s,;:(])(?:${NH_VIEW_REQ})\s*$`, 'u')
 function nhAttnAdjunct(text) {
   const head = NH_ATTN_HEAD.exec(text)
   if (head === null) return false
   const rest = text.slice(head[0].length)
-  if (rest.split(/\s+/u).length > 10 || TYPED_DESTROY_ACT.test(rest) || NH_ATTN_STOP.test(rest) || NH_REQUEST.test(rest)) return false
+  const askView = NH_VIEW_REQ_SEG.test(text.trim())
+  if (rest.split(/\s+/u).length > 10 || TYPED_DESTROY_ACT.test(rest) || NH_ATTN_STOP.test(rest) || (!askView && NH_REQUEST.test(rest))) return false
   // P3: after 'if' a reader's doubt, certainty, knowledge or perception is a condition on the act ('if you're unsure', 'if you
   // have read the notice'), not telling
-  if (/\bif\s+$/u.test(head[0]) && (/\b(?:ask|asks|asked|asking|unsure|uncertain\w*|doubt\w*|confus\w*|hesita\w*|sure|certain|know|knew|known|aware|clear|understand\w*|understood|read|seen|saw|heard|learn\w*|notic\w*|check\w*|review\w*|look\w*|forgot\w*|forget|remember\w*)\b/u.test(rest) || !NH_ATTN_WORD.test(rest))) return false
+  if (/\bif\s+$/u.test(head[0]) && ((!askView && /\b(?:ask|asks|asked|asking)\b/u.test(rest)) || /\b(?:unsure|uncertain\w*|doubt\w*|confus\w*|hesita\w*|sure|certain|know|knew|known|aware|clear|understand\w*|understood|read|seen|saw|heard|learn\w*|notic\w*|check\w*|review\w*|look\w*|forgot\w*|forget|remember\w*)\b/u.test(rest) || !NH_ATTN_WORD.test(rest))) return false
   if (NH_ATTN_WORD.test(rest)) return true
   const k = NH_KNOW_WORD.exec(rest)
   return k !== null && /^(?:\s+(?:already|yet|it|this|that|so|about\s+(?:it|this|that)|anyway|either|too|by\s+now|beforehand)){0,6}\s*$/u.test(rest.slice(k.index + k[0].length))
@@ -9232,7 +9254,7 @@ const NH_LEAVE_R3 = String.raw`if\s+you(?:'ll|\s+will|\s+would|'d)?\s+(?:kindly\
 // 'if you want to know', 'since you ask(ed)', 'if you ask me' - is F6; a request with a complement, a bare 'if you ask' or a bare
 // 'if you insist' is a condition (C2, K2)
 const NH_TELL_WISH = String.raw`(?:if|since|as|because|seeing\s+(?:as|that)|now\s+that|given\s+that|considering(?:\s+that)?)\s+you(?:'d|'ve|\s+would|\s+have)?\s+(?:(?:really|truly|absolutely|simply|just|so|positively|genuinely|honestly|actually|still|must)\s+){0,2}(?:(?:must|want\s+to|wanna|need\s+to|have\s+to|got\s+to|would\s+like\s+to|like\s+to|wish\s+to|care\s+to|wanted\s+to|needed\s+to|rather)\s+(?:know|hear|ask|be\s+told|find\s+out|learn|understand)(?:\s+(?:the\s+(?:truth|answer|details|facts)|it|this|that|why|though|anyway|exactly)){0,2}|(?:want|need|wanted|needed|like|would\s+like|ask\s+for)\s+(?:the|my|our|an?)\s+(?:(?:honest|frank|straight|short|long|plain|simple|full|real|true|candid|blunt)\s+)?(?:answer|truth|version|story|facts|details|explanation|lowdown|picture)|insist(?:ed)?\s+on\s+(?:knowing|hearing|asking)|ask(?:ed)?\s+me|(?<=\b(?:since|as|because|that|considering)\s+you\s+)(?:ask(?:ed)?|wondered|were\s+wondering|brought\s+(?:it|this|that)\s+up|raised\s+(?:it|this|that|the\s+(?:question|point|issue|matter))|mentioned\s+(?:it|this|that)|inquired|enquired|were\s+curious)|are\s+asking\s+me|(?<=\b(?:since|as|because|that)\s+you\s+)are\s+asking|put\s+it\s+that\s+way|put\s+me\s+on\s+the\s+spot)(?=\s*(?:[,.;:!?)]|\s-\s|$|\s+(?:nothing|none|no|neither|never|nobody)\b))`
-const NH_TELL_R1 = String.raw`(?:(?:(?:${NH_FOCUS}|if\s+only)\s+)?(?:(?:so(?:\s+that)?|in\s+order\s+that|lest)\s+${NH_KNOW_CLAUSE}|(?:(?:so\s+as|in\s+order)\s+)?to\s+${NH_KNOW_VP}|${NH_KNOW_FOR}|${NH_KNOW_CASE}|${NH_KNOW_WHY})|${NH_HEDGE}|${NH_LEAVE_R3}|${NH_TELL_WISH})`
+const NH_TELL_R1 = String.raw`(?:(?:(?:${NH_FOCUS}|if\s+only)\s+)?(?:(?:so(?:\s+that)?|in\s+order\s+that|lest)\s+${NH_KNOW_CLAUSE}|(?:(?:so\s+as|in\s+order)\s+)?to\s+${NH_KNOW_VP}|${NH_KNOW_FOR}|${NH_KNOW_CASE}|${NH_KNOW_WHY})|${NH_HEDGE}|${NH_LEAVE_R3}|${NH_TELL_WISH}|${NH_VIEW_REQ})`
 // a tail after the telling content names no bound ('so you know what happens to them'); a K word in it ends the adjunct
 const NH_TELL_TAIL = String.raw`(?:\s+(?!(?:until|till|before|after|unless|if|once|when|whenever|while|whilst|today|tonight|tomorrow|now|yet|still|except|but|only|just|for|by|to|within|during|nothing|none|no|not|never|we|i|the|your|our|their|its|all|any|every|each)\b)[\p{L}'-]+){0,6}`
 const NH_TELL_CUT_EDGE = new RegExp(String.raw`^\s*(?:${NH_TELL_R1}${NH_TELL_TAIL})\s*,\s*|,\s*(?:(?:and|or|but)\s+)?(?:${NH_TELL_R1}${NH_TELL_TAIL})\s*(?=,)|(?:[,.;:!?]\s*(?:(?:and|or|but)\s+)?|\s-\s)(?:${NH_TELL_R1}${NH_TELL_TAIL})\s*$|^\s*${NH_TELL_R1}\s+(?=(?:${NH_SUBJ_HEAD})\b)|(?<=\p{L})\s+${NH_TELL_R1}${NH_TELL_TAIL}\s*$`, 'gu')
@@ -9423,7 +9445,7 @@ function nhHeld(other) {
   t = t.replace(/\s*,?\s+(?:and\s+|(?<=,\s*))(?:nothing\s+(?:else|more)|none\s+(?:else|other)|no\s+others?(?:\s+[\p{L}'-]+)?|no\s+other\s+[\p{L}'-]+|not\s+(?:the\s+)?(?:others?|rest)|(?:those|these|them|they)\s+alone|only\s+(?:those|these|them))\b\s*,?/gu, (m, off, str) => (TYPED_DESTROY_ACT.test(str.slice(off + m.length).split(/[.;!?]/u)[0]) && !/^\s*(?:\p{L}+\s+){0,2}?(?:is|are|was|were)\s+(?!(?:not|never)\b)\p{L}+ed\b/u.test(str.slice(off + m.length)) ? ' only ' : m))
   // r3b R1 / P2: a focus word heading a purpose or reason adjunct limits that adjunct, not the removal
   t = t.replace(NH_FOCUS_PURPOSE, ' ')
-  t = t.replace(/[.!?]+\s*$/u, ' ').replace(NH_TELLING_EDGE, ' , ')
+  t = t.replace(/[.!?]+\s*$/u, ' ').replace(NH_TELLING_EDGE, (m, off, str) => (NH_VIEW_REQ_END.test(str.slice(0, off + m.length)) ? m : ' , '))
     // r2d F0+ and call 3: a concessive connective in any slot (fronted after a label, colon, dash, sentence or 'and / but',
     // comma or not; parenthetical; after the predicate)
     .replace(NH_CONC_EDGE, '$1 ').replace(NH_CONC_FRONT, '$1 ').replace(NH_CONC_END, ' ')
