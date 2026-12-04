@@ -1483,11 +1483,29 @@ const TR_LONE_DETERMINER = /^(?:bu|şu|o|kimi|öteki|çoğu)$/u
 // after her / bir / hiçbir / başka ('her şey'). A genitive form ('her birinin') still passes as the head's possessor, an oblique form
 // ('hepsinden') as the participle's own phrase.
 const TR_SUBJECT_PRONOUN = /^(?:ben|sen|biz|siz|onlar|bunlar|şunlar|beni|seni|bizi|sizi|onu|bunu|şunu|(?:öteki|kimi)ni|kendi(?:m|n|si|miz|niz|leri)(?:n?[ıi])?|herkes(?:i)?|kimse(?:yi)?)$/iu
-const TR_QUANTIFIER_PRONOUN = /^(?:(?:her|hiç)?bir|birkaç|birçoğ|çoğ|hep|tüm|bütün|öbür|diğer|biraz|az|tamam|kısm|parça|bölüm|kesim|kalan|dilim|toplam|genel|çeyreğ|azınlığ|çoğunluğ|ekseriyet|bazı|kimi|başka|öteki|yarı|iki|üç|dörd|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz|bin)(?:l[ae]r)?(?:s?[ıiuü]|[ıiuü]?[mn][ıiuü]z)(?:n?[ıiuü])?$/iu
+const TR_QUANTIFIER_PRONOUN = /^(?:(?:her|hiç)?bir|birkaç|birçoğ|birçok|çoğ|hep|tüm|bütün|öbür|diğer|birtakım|biraz|az|tamam|kısm|miktar|yığın|pay|tane|sürü|parça|bölüm|kesim|kalan|dilim|toplam|genel|çeyreğ|azınlığ|çoğunluğ|ekseriyet|bazı|kimi|başka|öteki|yarı|iki|üç|dörd|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz|bin)(?:l[ae]r)?(?:s?[ıiuü]|[ıiuü]?[mn][ıiuü]z)(?:n?[ıiuü])?$/iu
+// r1n M3 (L2 by form): a part or quantity noun with a possessive suffix, nominative or accusative - (i) any possessed noun right after the
+// partitive 'bir' ('bir miktarı', 'büyük bir bölümünü'), (ii) a nominalized participle with a possessive ('kalanı', 'artanını'),
+// singular or plural ('artanları' - pre-push fix: the comma slot reads only this stop, so the plural form must be in it too); (iii)
+// the one-word quantity compounds by their stems in TR_QUANTIFIER_PRONOUN (birtakım, birkaç, biraz, birçoğ / birçok: 'birçokları').
+const TR_POSSESSED_AFTER_CONSONANT = /\p{L}[^aeıioöuü\s][ıiuü](?:n[ıiuü])?$/iu
+const TR_NOMINALIZED_PARTICIPLE = /\p{L}{2,}[ae]n(?:l[ae]r)?[ıi](?:n[ıi])?$/iu
 function trPronounStop(w, prev = '') {
-  if (TR_TEMPORAL_KI.test(w) || TR_LONE_DETERMINER.test(w)) return false
+  if (TR_TEMPORAL_KI.test(w) || TR_LONE_DETERMINER.test(w) || TR_ATTRIBUTIVE_LEAD.test(w)) return false
   return TR_SUBJECT_PRONOUN.test(w) || TR_QUANTIFIER_PRONOUN.test(w) || (/^şeyi?$/u.test(w) && /^(?:her|bir|hiçbir|başka)$/u.test(prev)) ||
-    /(?:[ıiuü]n|[ıiuü]m|[ıiuü]z)ki$/iu.test(w) || /kil[ae]r(?:[ıi](?:n[ıi])?)?$/iu.test(w)
+    /(?:[ıiuü]n|[ıiuü]m|[ıiuü]z)ki$/iu.test(w) || /kil[ae]r(?:[ıi](?:n[ıi])?)?$/iu.test(w) ||
+    (prev === 'bir' && TR_POSSESSED_AFTER_CONSONANT.test(w)) || TR_NOMINALIZED_PARTICIPLE.test(w)
+}
+// r1n M2: the participle's own-phrase span read by sense - only a word the lone determiner could itself determine inside a noun phrase
+// (a -ki adjectival 'klasördeki', a genitive 'klasörün') ends it; adverbs listed or not, bare words and the participle's case
+// complements do not. N1: a bare (not possessed) ablative / locative noun right after the lone word is that word's noun - the word
+// determines it inside the participle's own phrase and is not lone.
+const TR_SPAN_END = /^(?:\p{L}+(?:[dt][ae]|n)k[iü]|\p{L}+(?:n[ıiuü]n|[^aeıioöuü\s][ıiuü]n))$/iu
+const TR_BARE_PLACE_CASE = /^\p{L}+?(?:l[ae]r)?[dt][ae]n?$/iu
+const TR_CASE_SHAPED_ADVERB = /^(?:zaten|önceden|sonradan|yeniden|tekrardan|baştan|başta|şimdiden|erkenden|geçenlerde|gerçekte|toptan|kökten|yukarıda|aşağıda|burada|orada|şurada|içeride|dışarıda)$/iu
+function trLoneBefore(words, i) {
+  const next = words[i + 1]
+  return next === undefined || !(TR_BARE_PLACE_CASE.test(next) && !TR_COMPOUND_CASE.test(next) && !TR_CASE_SHAPED_ADVERB.test(next))
 }
 function trChainStop(w, prev = '') {
   if (TR_TEMPORAL_KI.test(w) || TR_LONE_DETERMINER.test(w)) return false
@@ -1502,12 +1520,12 @@ function trHeadHasDeterminer(rest) {
 }
 // r1j C3 / r1k K3 (a pronoun stops whatever stands between it and the participle), pre-push fix: a pronoun set off by a comma just
 // before the participle's own phrase is still the subject ('Hepsi, zaten silinmiş ve ...'); a lone determiner word reads as C1 does.
-function trCommaPronoun(text, index) {
+function trCommaPronoun(text, index, ownOnly = true) {
   const cut = /^([^]*)([^\p{L}\p{N}'’\s])/u.exec(text.slice(0, index))
   if (cut === null || cut[2] !== ',') return false
   const lead = (cut[1].match(/[\p{L}\p{N}'’]+/gu) ?? []).map((w) => w.toLocaleLowerCase('tr'))
   const w = lead.at(-1)
-  return w !== undefined && (trPronounStop(w, lead.at(-2) ?? '') || (TR_LONE_DETERMINER.test(w) && trHeadHasDeterminer(text.slice(index))))
+  return w !== undefined && (trPronounStop(w, lead.at(-2) ?? '') || (ownOnly && TR_LONE_DETERMINER.test(w) && trHeadHasDeterminer(text.slice(index))))
 }
 function trAttributiveStart(text, index) {
   const before = /(?:([\p{L}'’\d]+)\s+)?([\p{L}'’\d]+)\s+$/u.exec(text.slice(0, index))
@@ -1533,17 +1551,24 @@ function trAttributiveStart(text, index) {
     if (TR_COMPOUND_CASE.test(w)) {
       // r1j C3: a pronoun or plural before the case word is the clause's subject, not a compound's first noun. r1k K3: so is every
       // K1 pronoun, and a lone determiner word (C1 / K2) whose head has its own determiner - the walk reads it next.
+      // r1n M2, pre-push fix: a compound -ki adjectival ("Çöp Sepeti'ndeki") ends the own-phrase span; a case complement does not.
+      if (/[dt][ae]ki$/iu.test(w)) ownOnly = false
       const prior = i > 0 ? words[i - 1] : ''
       if (i > 0 && !TR_ATTRIBUTIVE_LEAD.test(prior) && !trChainStop(prior, i > 1 ? words[i - 2] : '') &&
         !(ownOnly && TR_LONE_DETERMINER.test(prior) && trHeadHasDeterminer(text.slice(index)))) i--
       continue
     }
-    if (TR_ATTRIBUTIVE_LEAD.test(w)) continue
+    if (TR_ATTRIBUTIVE_LEAD.test(w)) {
+      // r1n M2, pre-push fix: a listed locative -ki adjectival ('klasörlerdeki') ends the span too; the listed adverbs and case
+      // complements do not.
+      if (/[dt][ae]ki$/iu.test(w)) ownOnly = false
+      continue
+    }
     if (trChainStop(w, i > 0 ? words[i - 1] : '')) return false
-    if (ownOnly && TR_LONE_DETERMINER.test(w) && trHeadHasDeterminer(text.slice(index))) return false
-    ownOnly = false
+    if (ownOnly && TR_LONE_DETERMINER.test(w) && trLoneBefore(words, i) && trHeadHasDeterminer(text.slice(index))) return false
+    if (TR_SPAN_END.test(w) || TR_TEMPORAL_KI.test(w)) ownOnly = false
   }
-  return !(ownOnly && trCommaPronoun(text, index))
+  return !trCommaPronoun(text, index, ownOnly)
 }
 function trClauseReads(re, text) {
   for (const match of text.matchAll(new RegExp(re.source, `${re.flags}g`))) {
