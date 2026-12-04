@@ -2523,6 +2523,8 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
   // a content word: no determiner, preposition, coordinator, subordinator, contrast or relative word, auxiliary, modal, clitic
   // or negator
   const isContent = (w) => !isDet.test(w) && !isPrep.test(w) && !isBreak.test(w) && !isRelWord.test(w) && !isAux.test(w) && !negator.test(w)
+  // CU-1064 r1c: an adverb of the arm's class (its closed adverbs and the -ly / -mente / -ment shapes; commentSpan)
+  const isAdverbWord = new RegExp(String.raw`^(?:${adverb})$`, 'iu')
   // en: 'to' opens a participle's or a verb's own complement too ('attached to this Mac')
   const opensComplement = (w) => w !== undefined && (isPrep.test(w) || (headLast && /^to$/iu.test(w)))
   // es / pt / it / fr: an elided determiner or preposition is a word of its own ("l'ordinateur", "dall'unità", "d'un")
@@ -2860,11 +2862,33 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // the -s- / -ss- verb families, fr the -mettre / -prendre / -quérir / -seoir prefix chains), and the period phrase by
         // periodEnd alone (a time phrase by sense, its modifiers included), so neither waits on E4's closed time words; a period
         // preposition the arm reads as a content word (`cut.periodPrep`: it 'verso') closes the noun phrase's words as a preposition does
-        if (!complement && (n === run.length - 1 || cut?.periodPrep?.test(lower(run[n + 1] ?? '')) === true) && cut?.pastE4 !== undefined && cut.pastE4(lower(run[n]), opener, headLast ? run[n - 1] : run[0], run.slice(0, n))) {
-          // label call (1): a comment adverbial right after the period phrase (`commentEnd`: ', as planned', ', come previsto', ', comme
-          // prévu') opens no conjunct - it is one more follower of the participle and the period reading holds
-          const pe0 = periodEnd(j + n + 1)
-          const pe = pe0 > 0 ? commentEnd(pe0) : pe0
+        // CU-1064 r1c (X3): a comparative of manner right after the participle closes the noun phrase's words too when an (a) comment and
+        // a period phrase follow it ('polished as planned in the spring': en reads 'as' as a content word); a participle after the
+        // comparative or the arm's other marker of manner inside the words ('polished as we planned in the spring') is the comment's own,
+        // never the source's K1 participle - the path below
+        const k1Close = n === run.length - 1 || cut?.periodPrep?.test(lower(run[n + 1] ?? '')) === true || (cut?.comment?.test(lower(run[n + 1] ?? '')) === true && commentMid(j + n + 1) > 0)
+        if (!complement && k1Close && !run.slice(1, n).some((w) => cut?.comment?.test(lower(w)) === true || cut?.commentLike?.test(lower(w)) === true) && cut?.pastE4 !== undefined && cut.pastE4(lower(run[n]), opener, headLast ? run[n - 1] : run[0], run.slice(0, n))) {
+          // label call (1): a comment adverbial right after the period phrase (r1c: `commentSpan`: ', as planned', ', come previsto', ',
+          // comme prévu', ', as the manual recommends', ', according to the plan') opens no conjunct - it is one more follower of the
+          // participle and the period reading holds
+          // r1c (X3): the comment between the participle and its period phrase - comma-bounded, any comment ('catalogued, as originally
+          // scheduled, in the winter', 'accese, come sempre, al tramonto'); with no commas an (a) comment only (`commentMid`) - read only
+          // when the period phrase, with any comment after it, then closes the clause; otherwise the reading below, as at the first push
+          const x0 = j + n + 1
+          const c0 = words[x0] === ',' ? commentSpan(x0, true) : x0
+          const mid = c0 > x0 ? c0 + 1 : commentMid(x0)
+          if (mid > x0) {
+            const pm0 = periodEnd(mid)
+            const pm = pm0 > 0 ? commentSpan(pm0) : pm0
+            if (pm >= words.length) return { end: j + n, size: n, part: pm - 1, only: true }
+          }
+          const pe0 = periodEnd(x0)
+          const pe1 = pe0 > 0 ? commentSpan(pe0) : pe0
+          // r1c ((i) - (iii) keep main's answer): a comment's lead after the period phrase that leads no comment - a compound
+          // subordinator, an event clause, a clause with its own object, a connective, time word or numeral inside, an off-class noun
+          // after a conformity marker ('as soon as the queue cleared', 'comme ils encombraient le disque', 'per the 2 instructions') -
+          // opens no K1 reading here: the reading below
+          const pe = pe1 > 0 && pe1 === pe0 && commentLead(pe0) ? -1 : pe1
           // the period phrase, read whole by periodEnd, is the participle's follower: P comes after it (its last word stands as the
           // opening's point), so a plural period noun is never re-read as a finite form ('on winter nights')
           if (pe > 0 && (pe >= words.length || (isBreak.test(words[pe]) && !isCoordWord.test(words[pe]) && coordAt(pe) < 0))) return { end: j + n, size: n, part: pe - 1, only: true }
@@ -2964,6 +2988,18 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // r16 fix (K4 + clause end, A849): inside a locative chain an own-verb shape that no noun or adjective excludes (not
         // `sureFinite`) needs a follower of its own - at the clause end it is the chain's noun ('del piano terra'), as E0 reads it
         if (ownVerb(run, n, opener, plural, complement) && !(chain && !complement && n === run.length - 1 && k >= words.length && !sureFinite(run[n]))) return { end: j + n, size: n }
+      }
+      // CU-1064 r1c (X3 (2)): a comma-bounded comment between the source noun and its participle ('from the cartridge, as usual,
+      // polished in the spring', 'du coffret, comme prévu, remis à l'aube') - the participle after it is read as straight after the noun
+      // phrase's words: a K1 member (cut.pastE4) before a period phrase that, with any comment after it, closes the clause opens its
+      // phrase; otherwise the reading below, as at the first push
+      if (!complement && run.length > 0 && words[k] === ',' && cut?.pastE4 !== undefined) {
+        const c = commentSpan(k, true)
+        if (c > k && words[c + 1] !== undefined && cut.pastE4(lower(words[c + 1]), opener, headLast ? run.at(-1) : run[0], run)) {
+          const pm0 = periodEnd(c + 2)
+          const pm = pm0 > 0 ? commentSpan(pm0) : pm0
+          if (pm >= words.length) return { end: k, size: run.length, part: pm - 1, only: true }
+        }
       }
       const endCoord = pointCoord(k)
       if (endCoord !== null) return endCoord
@@ -3256,8 +3292,17 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // 'alla vigilia di Natale', 'au matin de Noël'); after a period, eve or day noun a capitalized name is the holy day's own ('le jour
     // de l'An', 'la domenica delle Palme', E1: 'the night of Holi'). A bare eve or day noun stays a relative day ('alla vigilia della
     // consegna'). E1 (policy-owner concur): `cut.feast` is one route beside these shapes; a bare name off it keeps main's answer
+    // CU-1064 r1c (E1', X4): the arm's bare definite article opens the period phrase too (`cut.feastArticle`: it 'il / lo / la / l'',
+    // fr 'le / la / l'') - before a feast shape only: a feast's name ('stese il Giovedì Santo', 'soumis le Vendredi saint', 'remis la
+    // Saint-Jean'), a period, eve or day noun + the of-word + a feast or a capitalized name ('riposte la vigilia di Natale'), or a
+    // feast noun of the arm; en 'the' only before that of-shape (`cut.feastArticleOf`: 'engraved the eve of Diwali', 'stored the
+    // night of Christmas'). A bare article + a plain weekday, month or period noun ('le vendredi', 'il mattino', 'la nuit') stays -1
+    // (anchored, E4's ruled side): the modifier loop and the plain period nouns are not reached from it; a deictic determiner still -1
     const periodEnd = (x) => {
-      if (cut?.period === undefined || !(opensComplement(words[x]) || cut.periodPrep?.test(lower(words[x] ?? '')) === true)) return -1
+      if (cut?.period === undefined) return -1
+      const prep = opensComplement(words[x]) || cut.periodPrep?.test(lower(words[x] ?? '')) === true
+      const bare = !prep && cut.feastArticle?.test(lower(words[x] ?? '')) === true
+      if (!prep && !bare) return -1
       const isPeriod = (y) => words[y] !== undefined && (cut.period.test(lower(words[y])) || cut.feast?.test(lower(words[y])) === true)
       const isFeastDay = (y) => cut.feastDay?.test(words[y] ?? '') === true
       const modifier = (y) => words[y] !== undefined && isContent(words[y]) && !isTimeWord(words[y]) && !cut.deictic.test(lower(words[y])) && !/\d/u.test(words[y])
@@ -3286,10 +3331,17 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         while (z < y + 2 && /^\p{Lu}[\p{L}.'’-]*$/u.test(words[z] ?? '') && !isTimeWord(words[z])) z += 1
         return z > y ? z : -1
       }
-      const q = opensComplement(words[x]) ? linkRun(x) : x
+      const q = bare ? x - 1 : opensComplement(words[x]) ? linkRun(x) : x
       let t = q + 1
       while (t < words.length && isDet.test(words[t])) t += 1
       if (words.slice(q + 1, t).some((d) => cut.deictic.test(lower(d)))) return -1
+      if (bare) {
+        const of = ofFeast(t)
+        if (of > 0 || cut.feastArticleOf === true) return of
+        const name = feastName(t)
+        if (name > t) return name
+        return cut.feast?.test(lower(words[t] ?? '')) === true ? t + 1 : -1
+      }
       const named = feastName(t)
       if (named > t) return named
       for (let m = 0; m < 2 && !isPeriod(t) && cut.feastHead?.test(lower(words[t] ?? '')) !== true && modifier(t); m += 1) t += 1
@@ -3312,23 +3364,166 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // deciso', "comme nous l'avions prévu"). A connective, a time word (E4's ruled side) or a numeral inside it, or a preposition, an
     // object pronoun, a name or a determiner's noun phrase with no verb form after the comparative ('comme à Noël', 'as a backup')
     // is no comment
-    const commentEnd = (x) => {
-      if (cut?.comment === undefined) return x
-      const a = words[x] === ',' ? x + 1 : x
-      if (!cut.comment.test(lower(words[a] ?? ''))) return x
-      let e = a + 1
-      while (e < words.length && !isBreak.test(words[e])) e += 1
-      const body = words.slice(a + 1, e)
-      if (body.length === 0 || body.some((w) => isCoordWord.test(w) || isTimeWord(w) || /\d/u.test(w))) return x
-      const custom = cut.customary?.exec(body.map(lower).join(' ')) ?? null
+    // CU-1064 r1c (E2', table r1c with the policy owner's conditions C1 - C3): the comment by sense, in any slot - `commentSpan(x,
+    // bounded)`: its end (the index of the break or the clause end that closes it; `bounded`: a comma must close it) or x. Led by the
+    // arm's comparative of manner (`cut.comment`), its other marker of manner (`cut.commentLike`: en 'like' + the custom or a (b)
+    // clause) or (X2) a conformity marker (`cut.conform`: 'according to' / 'as per' / 'per', 'secondo', 'selon' / 'suivant' /
+    // 'conformément à') + a conformity noun by sense (`conformPhrase`). The comment (`commentKind`) is (a) a phrase with no subject of
+    // its own - a participle, adjective or adverb with its modifiers and complement (`commentA`: 'as originally scheduled', 'comme
+    // convenu avec vous'), the custom phrases one route of it, read first (`cut.customary`: 'as always', 'as is customary', 'come di
+    // consueto', "comme il est d'usage") - or (b) a full clause whose verb is of the class by sense (`commentB`, `cut.commentVerb`), in
+    // any tense, mood or voice, its object left to the main clause: a gap, or the fr / it resumptive clitic before the verb ('as the
+    // manual recommends', 'as was stipulated', 'come era stato indicato', 'comme il a été suggéré', "comme l'exige la procédure").
+    // Never the comment, keeping main's answer: an event clause - a clause whose verb is off the class ('as the light faded', 'comme la
+    // nuit tombait', 'come pioveva'), or a pronominal one ('comme la pluie s'arrêtait', C3); (i) a compound subordinator - a second
+    // comparative ('as soon as', 'as long as') or the conditional ('as if', "comme s'il", 'come se'); (ii) a clause with its own
+    // subject and its own object, a class verb's included ('as the admin planned the purge', 'comme ils encombraient le disque'); a
+    // lexical subject of a passive is its own object too ('as the purge was scheduled'); (iii) a connective, an anchored time word or a
+    // numeral inside it. Every narrowed reading falls back to the path below (main's answer)
+    const isClassVerb = (w) => w !== undefined && cut?.commentVerb?.(lower(w)) === true
+    const isCommentAux = (w) => w !== undefined && cut?.commentAux?.test(lower(w)) === true
+    const adverbAt = (w) => w !== undefined && (isAdverbWord.test(w) || cut?.degree?.test(lower(w)) === true) && !isTimeWord(w)
+    // a verb form: en an -s / -ed / irregular form, it / fr a finite form by morphology; a form of the class in every arm
+    const clauseVerb = (w) => w !== undefined && (isClassVerb(w) || (headLast ? enVerbShape(w) : finiteForm(w) || sureFinite(w) || strongPast(w)))
+    // (iii): a connective, an anchored time word (an auxiliary or modal of the arm is none: 'as you may expect') or a numeral
+    const commentInner = (ws) => ws.some((w) => isCoordWord.test(w) || (isTimeWord(w) && !isVerbAux.test(w) && !isCommentAux(w)) || /\d/u.test(w))
+    // (a): no subject of its own, and a comment by sense - after any adverbs of manner or degree ('originally', 'inizialmente',
+    // 'initialement') its head is a participle of a verb of the class ('as planned', 'as agreed with you', 'come previsto', 'comme
+    // convenu avec vous') or an adjective or adverb of conformity, custom, expectation or need by sense (`cut.commentAdj`: 'as
+    // necessary', 'come consueto', 'comme souvent'); a lexicalised 'as' + word ('as well', 'as follows', 'as such', 'as new', 'come
+    // segue', 'comme suit') or any other adjective or adverb is no comment. After its head no determiner, subject pronoun or auxiliary
+    // before its complement's preposition
+    const commentA = (ws) => {
+      let h = 0
+      while (h < ws.length - 1 && adverbAt(ws[h]) && cut.commentAdj?.test(lower(ws[h])) !== true) h += 1
+      const f = ws[h]
+      if (!isContent(f) || isPronoun.test(f) || /^\p{Lu}/u.test(f) || isCommentAux(f)) return false
+      if (cut.commentAdj?.test(lower(f)) !== true && !(partShape(f) && isClassVerb(f))) return false
+      for (let y = h + 1; y < ws.length; y += 1) {
+        if (opensComplement(ws[y])) return true
+        if (isDet.test(ws[y]) || isSubject.test(ws[y]) || isVerbAux.test(ws[y]) || isCommentAux(ws[y])) return false
+      }
+      return true
+    }
+    // (b): a subject (a pronoun; determiners, pre-noun words and the head noun or a name, en a bare noun before a verb form; or none -
+    // an auxiliary, a clitic or, it, the finite form first), then auxiliaries, modals, negators, adverbs and clitics, then a verb of
+    // the class that can be the clause's own (en: agreeing with a lexical subject; it / fr: no bare participle); after it only adverbs,
+    // en a stranded 'to', and - when its object slot is filled or gone (the resumptive clitic, a passive, the it impersonal 'si') - a
+    // complement phrase, or with the clitic and no subject before the verb its inverted subject
+    const commentB = (ws) => {
+      const n = ws.length
+      const lw = ws.map(lower)
+      const readFrom = (s, subject) => {
+        let v = s
+        let aux = false
+        let be = false
+        let clitic = false
+        let reflexive = false
+        let particle = false
+        for (; v < n; v += 1) {
+          const w = lw[v]
+          if (cut.commentParticle?.test(`${w} ${lw[v + 1] ?? ''}`) === true) { particle = true; break }
+          if (isClassVerb(w) && (aux || (headLast ? subject !== null && (subject === 'pronoun' ? !enParticipleOnly(w) : /^\p{L}+(?<!s)s$/u.test(w) || /ed$/u.test(w) || EN_PAST_FORM.test(w) || (/s$/u.test(lw[v - 1] ?? '') && !/(?:s|ed|ing)$/u.test(w))) : (subject !== null || cut.nullSubject === true || clitic || reflexive) && (!partShape(ws[v]) || finiteForm(ws[v]))))) break
+          if (cut.resumptive?.test(w) === true && (isCommentAux(lw[v + 1]) || isClassVerb(lw[v + 1]))) { clitic = true; continue }
+          if (isCommentAux(w)) { aux = true; if (cut.passiveAux?.test(w) === true) be = true; continue }
+          if (cut.reflexive?.test(w) === true) { reflexive = true; continue }
+          if (negator.test(ws[v]) || adverbAt(ws[v])) continue
+          if (subject === 'lexical' && !aux && !clitic && !reflexive && v < s + 2 && isContent(ws[v]) && !isPronoun.test(ws[v]) && !clauseVerb(ws[v])) continue
+          return false
+        }
+        if (v >= n) return false
+        if (reflexive && (subject !== null || cut.impersonal !== true)) return false
+        const passive = be && partShape(ws[v]) && !/ing$/u.test(lw[v])
+        if (passive && (subject === 'lexical' || (subject === 'pronoun' && cut.expletive?.test(lw[0]) !== true))) return false
+        let o = particle ? v + 2 : v + 1
+        while (o < n && adverbAt(ws[o])) o += 1
+        if (o >= n) return subject !== null || aux || (cut.nullSubject === true && !clitic)
+        if (headLast && lw[o] === 'to' && o === n - 1) return true
+        const rest = ws.slice(o)
+        if (clitic && subject === null && (isDet.test(ws[o]) || /^\p{Lu}/u.test(ws[o]))) return !rest.some((w) => isSubject.test(w) || isCommentAux(w) || (clauseVerb(w) && !isDet.test(w)))
+        if ((clitic || passive || reflexive) && opensComplement(ws[o])) return !rest.some((w) => isSubject.test(w) || isCommentAux(w))
+        return false
+      }
+      if (isSubject.test(ws[0])) return readFrom(1, 'pronoun')
+      if (isDet.test(ws[0]) || /^\p{Lu}/u.test(ws[0]) || (headLast && n > 1 && isContent(ws[0]) && !partShape(ws[0]) && !adverbAt(ws[0]) && clauseVerb(ws[1]))) {
+        let s = 0
+        while (s < n && isDet.test(ws[s])) s += 1
+        while (s < n - 1 && cut.preNoun?.test(lw[s]) === true) s += 1
+        if (s < n && isContent(ws[s]) && !isPronoun.test(ws[s]) && readFrom(s + 1, 'lexical')) return true
+      }
+      return readFrom(0, null)
+    }
+    // the comment's kind after its comparative: 'custom', 'a', 'b' or null
+    const commentKind = (ws) => {
+      if (ws.length === 0) return null
+      const lw = ws.map(lower)
+      if ((ws.length > 1 && cut.comment.test(lw[1])) || cut.commentIf?.test(lw[0]) === true) return null
+      const custom = cut.customary?.exec(lw.join(' ')) ?? null
       if (custom !== null) {
         const k = custom[0].split(' ').length
-        return k === body.length || opensComplement(body[k]) ? e : x
+        return (k === ws.length || opensComplement(ws[k])) && !commentInner(ws.slice(k)) ? 'custom' : null
       }
-      const f = body[0]
-      if (isSubject.test(f) || isVerbAux.test(f)) return e
-      if ((isDet.test(f) || /^\p{Lu}/u.test(f)) && body.slice(1).some((w) => isVerbAux.test(w) || partShape(w))) return e
-      return isContent(f) && !isPronoun.test(f) && !/^\p{Lu}/u.test(f) ? e : x
+      if (commentInner(ws)) return null
+      if (commentA(ws)) return 'a'
+      return commentB(ws) ? 'b' : null
+    }
+    // X2: after the conformity marker - its determiners, up to two modifiers and a conformity noun by sense (`cut.conformNoun`), it /
+    // fr one modifier after it, and an of-word complement ('the manufacturer's instructions', 'secondo le istruzioni del produttore',
+    // 'selon le plan prévu'); the custom phrase alone ('per usual'); nothing else (a clause after it is no conformity phrase)
+    const conformPhrase = (ws) => {
+      const lw = ws.map(lower)
+      const custom = cut.customary?.exec(lw.join(' ')) ?? null
+      if (custom !== null && custom[0].split(' ').length === ws.length) return true
+      let t = 0
+      while (t < ws.length && isDet.test(ws[t])) t += 1
+      let h = t
+      while (h < ws.length && h < t + 2 && cut.conformNoun?.test(lw[h]) !== true && isContent(ws[h]) && !isPronoun.test(ws[h]) && !(clauseVerb(ws[h]) && !partShape(ws[h]))) h += 1
+      if (cut.conformNoun?.test(lw[h] ?? '') !== true) return false
+      let r = h + 1
+      if (r < ws.length && cut.postModifier === true && isContent(ws[r]) && !isPronoun.test(ws[r]) && !(finiteForm(ws[r]) && !partShape(ws[r]))) r += 1
+      if (r < ws.length && cut.feastOf?.test(lw[r]) === true) {
+        r += 1
+        while (r < ws.length && isDet.test(ws[r])) r += 1
+        const c = r
+        while (r < ws.length && r < c + 2 && isContent(ws[r]) && !isPronoun.test(ws[r])) r += 1
+        if (r === c) return false
+      }
+      return r === ws.length
+    }
+    const commentSpan = (x, bounded = false) => {
+      if (cut?.comment === undefined || x < 0) return x
+      const a = words[x] === ',' ? x + 1 : x
+      let e = a + 1
+      while (e < words.length && !isBreak.test(words[e])) e += 1
+      if (bounded && words[e] !== ',') return x
+      const lead = cut.conform?.exec(words.slice(a, e).map(lower).join(' ')) ?? null
+      if (lead !== null) {
+        const ws = words.slice(a + lead[0].split(' ').length, e)
+        return ws.length > 0 && !commentInner(ws) && conformPhrase(ws) ? e : x
+      }
+      const like = cut.commentLike?.test(lower(words[a] ?? '')) === true
+      if (!like && !cut.comment.test(lower(words[a] ?? ''))) return x
+      const kind = commentKind(words.slice(a + 1, e))
+      return kind === 'b' || kind === 'custom' || (kind === 'a' && !like) ? e : x
+    }
+    // a comment's lead at x (a comma before it or none): the comparative, the other marker of manner or a conformity marker
+    const commentLead = (x) => {
+      const a = words[x] === ',' ? x + 1 : x
+      const w = lower(words[a] ?? '')
+      return cut?.comment?.test(w) === true || cut?.commentLike?.test(w) === true || (cut?.conform?.test(words.slice(a, a + 2).map(lower).join(' ')) === true)
+    }
+    // X3 (1): the mid slot with no commas - the comparative at x, an (a) comment of up to three words (the custom route included), then
+    // a period phrase: the period phrase's first index, or -1. A (b) clause there stays out (the period phrase can attach to its verb)
+    const commentMid = (x) => {
+      if (cut?.comment === undefined || !cut.comment.test(lower(words[x] ?? ''))) return -1
+      for (let y = x + 2; y <= x + 4 && y < words.length; y += 1) {
+        if (isBreak.test(words[y - 1])) return -1
+        if (periodEnd(y) > 0) {
+          const kind = commentKind(words.slice(x + 1, y))
+          return kind === 'a' || kind === 'custom' ? y : -1
+        }
+      }
+      return -1
     }
     // R19-5: es / pt - the personal 'a' of a direct object at k ('a' + a determiner, a name or a pronoun; a fused 'al' / 'ao' + its noun)
     const personalObject = (k) => cut?.personalA !== undefined && words[k] !== undefined && words[k + 1] !== undefined && cut.personalA.test(lower(words[k])) && (isArticulated !== null && isArticulated.test(words[k]) ? isContent(words[k + 1]) : isDet.test(words[k + 1]) || /^\p{Lu}/u.test(words[k + 1]) || isPronoun.test(words[k + 1]))
@@ -4020,6 +4215,35 @@ const IT_R19_E4 = r19E4(new RegExp(String.raw`^(?:${IT_R19_H})[oai]$`, 'u'), new
 //   link (E2 / K3: 'à la fin', 'at the end'); seq: the arm's time-succession links (C7)
 const EN_PAST_FORM = new RegExp(String.raw`^(?:${EN_IRREGULAR_PAST})$`, 'u')
 const EN_PARTICIPLE_FORM = new RegExp(String.raw`^(?:${EN_IRREGULAR_PARTICIPLE})$`, 'u')
+// CU-1064 r1c (E2' (b), X1, C2): the comment's verb class by sense, per arm - a verb whose object can be the main clause: saying or
+// stating, knowing or showing, wanting or wishing, expecting or foreseeing, planning, scheduling or arranging, deciding, agreeing or
+// promising, requiring, prescribing, stipulating or providing, advising, recommending, suggesting or instructing, permitting. Read
+// on the verb's stem across its inflections (any tense, mood or voice; finite, participle, infinitive or gerund), never as a list of
+// forms; a verb whose usual sense with no object is an event (en 'set', 'settle', 'rule', 'prove', 'feel', 'read'; it 'aspettare',
+// 'fissare'; fr 'attendre', 'compter') stays out of it, so an event clause keeps main's answer (C3). en: the regular stems by their
+// -s / -es / -ies / -ed / -d / -ing forms (a doubled consonant undone), the irregular ones by their own forms
+const EN_COMMENT_STEM = /^(?:state|declare|announce|mention|discuss|note|explain|describe|specify|indicate|report|claim|confirm|warn|assert|affirm|outline|demonstrate|reveal|recall|remember|want|wish|desire|like|prefer|please|hope|expect|anticipate|predict|envisage|envision|project|believe|suppose|assume|fear|suspect|imagine|guess|plan|schedule|arrange|organi[sz]e|program(?:me)?|design|intend|decide|determine|establish|define|agree|promise|pledge|guarantee|accept|negotiate|require|need|demand|prescribe|stipulate|provide|dictate|mandate|decree|ordain|impose|order|command|direct|advise|recommend|suggest|propose|instruct|urge|ask|request|counsel|insist|permit|allow|authori[sz]e|approve|sanction|show|learn)$/u
+const EN_COMMENT_IRREGULAR = /^(?:say(?:s|ing)?|said|tell(?:s|ing)?|told|know(?:s|n|ing)?|knew|shown|see(?:s|n|ing)?|saw|foresee(?:s|n|ing)?|foresaw|foretell(?:s|ing)?|foretold|find(?:s|ing)?|found|hear(?:s|d|ing)?|understand(?:s|ing)?|understood|write(?:s)?|writing|wrote|written|mean(?:s|t|ing)?|think(?:s|ing)?|thought|choose(?:s)?|choosing|chose|chosen|teach(?:es|ing)?|taught|undertake(?:s|n)?|undertaking|undertook|forecast(?:s|ed|ing)?|learnt)$/u
+const enCommentVerb = (w) => {
+  if (EN_COMMENT_IRREGULAR.test(w)) return true
+  const stems = [w]
+  if (/[^s]s$/u.test(w)) stems.push(w.slice(0, -1))
+  if (/(?:ss|sh|ch|x|z)es$/u.test(w)) stems.push(w.slice(0, -2))
+  if (/ie[sd]$/u.test(w)) stems.push(`${w.slice(0, -3)}y`)
+  if (/ed$/u.test(w)) stems.push(w.slice(0, -2), w.slice(0, -1))
+  if (/ing$/u.test(w)) stems.push(w.slice(0, -3), `${w.slice(0, -3)}e`)
+  if (/([bdgklmnprt])\1(?:ed|ing)$/u.test(w)) stems.push(w.replace(/([bdgklmnprt])\1(?:ed|ing)$/u, '$1'))
+  return stems.some((s) => EN_COMMENT_STEM.test(s))
+}
+// it: the -are stems with every ending (the -c- / -g- stems' -h-, the -ci- / -gli- stems' -i- included), the -ere / -ire / irregular
+// verbs by their stems and strong forms
+const IT_COMMENT_ARE = String.raw`(?:concord|raccomand|indic|specific|pianific|programm|mostr|ordin|comand|desider|auspic|annunc|dett|stipul|organizz|progett|determin|deliber|approv|autorizz|accett|pattu|dichiar|afferm|comunic|menzion|not|spieg|precis|segnal|ricord|sottoline|conferm|assicur|constat|dimostr|rivel|impar|sper|pens|immagin|pronostic|domand|consigl)h?i?(?:o|i|a|iamo|iate|ate|ano|ino|avo|avi|ava|avamo|avate|avano|ai|asti|ò|ammo|aste|arono|erò|erai|erà|eremo|erete|eranno|erei|eresti|erebbe|eremmo|ereste|erebbero|assi|asse|assimo|assero|are|ando|ato|ata|ati|ate)`
+const IT_COMMENT_ERE = String.raw`(?:o|i|e|iamo|ete|ono|evo|evi|eva|evamo|evate|evano|emmo|este|erò|erai|erà|eremo|erete|eranno|erei|erebbe|erebbero|a|ano|esse|essero|ere|endo)`
+const IT_COMMENT_ISC = String.raw`(?:isco|isci|isce|iamo|ite|iscono|ivo|ivi|iva|ivamo|ivate|ivano|ii|ì|immo|iste|irono|irò|irai|irà|iremo|irete|iranno|irei|irebbe|irebbero|isca|iscano|isse|issero|ire|endo|ito|ita|iti)`
+const IT_COMMENT_VERB = new RegExp(String.raw`^(?:${IT_COMMENT_ARE}|(?:pre)?(?:ved${IT_COMMENT_ERE}|vid(?:i|e|ero)|vedr(?:ò|à|anno|ebbe|ebbero)|vist[oaie])|(?:ri)?(?:chied${IT_COMMENT_ERE}|chies(?:i|e|ero)|chiest[oaie])|decid${IT_COMMENT_ERE}|decis[oaie]|decisero|discut${IT_COMMENT_ERE}|discuss[oaie]|discussero|(?:de|pre)?(?:scriv${IT_COMMENT_ERE}|scriss(?:i|e|ero)|scritt[oaie])|vogli(?:o|ono|amo|a|ano)|vuoi|vuole|vol(?:ete|evo|evi|eva|evamo|evate|evano|li|le|lero|esse|essero|ere|endo|ut[oaie])|vorr(?:ò|ai|à|emo|ete|anno|ei|ebbe|ebbero)|dic(?:o|i|e|iamo|ono|evo|evi|eva|evamo|evate|evano|endo|a|ano|esse)|dite|diss(?:i|e|ero)|dir(?:e|ò|à|anno|ebbe|ebbero)|dett[oaie]|predic(?:o|e|eva|evano)|prediss(?:e|ero)|predett[oaie]|(?:dis|im|pro|sup|predis)(?:pon(?:go|i|e|iamo|ete|gono|evo|eva|evano|endo|ga|gano|esse)|pos(?:i|e|ero)|post[oaie]|porr(?:e|à|anno|ebbe))|s[oa]|sai|sappiamo|sapete|sanno|sap(?:evo|eva|evano|ere|endo|ut[oaie]|rà|ranno|rebbe)|sepp(?:i|e|ero)|sappia|(?:pro|per)(?:mett${IT_COMMENT_ERE}|mis(?:i|e|ero)|mess[oaie])|esig${IT_COMMENT_ERE}|esigett(?:e|ero)|conven(?:go|gono|iamo|ite|ivo|iva|ivano|ire|endo|ga|isse)|convien(?:i|e)|convenn(?:i|e|ero)|converr(?:à|anno|ebbe)|convenut[oaie]|(?:stabil|sugger|sanc|defin|garant|prefer|cap|rifer)${IT_COMMENT_ISC}|(?:consent|avvert)(?:o|i|e|iamo|ite|ono|ivo|iva|ivano|ì|irono|irà|ito|ita|iti|ite|ire|endo|a|ano|isse)|(?:cred|tem)${IT_COMMENT_ERE}|(?:cred|tem)ut[oaie]|scegl(?:i|ie|iamo|iete|ievo|ieva|ievano|iere|iendo|iesse)|scelg(?:o|ono|a|ano)|scels(?:i|e|ero)|scelt[oaie]|sceglier(?:à|anno|ebbe))$`, 'u')
+// fr: the -er stems with every ending (the -ge- / -ç- and é / è stems included), the -ir / -re / -oir verbs by their stems and forms
+const FR_COMMENT_ER = String.raw`(?:recommand|demand|discut|indiqu|sugg[éè]r|stipul|exige?|souhait|conseill|préconis|précis|programm|planifi|montr|ordonn|command|annon[cç]|spécifi|arrêt|fix|désir|esp[éè]r|impos|décid|déclar|affirm|mentionn|not|expliqu|signal|rappell?|soulign|confirm|assur|constat|démontr|r[éè]v[éè]l|autoris|approuv|accept|organis|arrange?|détermin|dict|édict|dispos|propos|réclam|nécessit|préf[éè]r|envisage?|anticip|escompt|imagin|suppos|pens|devin)(?:e|es|ons|ez|ent|ais|ait|ions|iez|aient|ai|as|a|âmes|âtes|èrent|er|erai|eras|era|erons|erez|eront|erais|erait|erions|eriez|eraient|é|ée|és|ées|ant|asse|ât)`
+const FR_COMMENT_VERB = new RegExp(String.raw`^(?:${FR_COMMENT_ER}|prévo(?:is|it|ient|ir|ira|iront|irait|iraient|yons|yez|yais|yait|yions|yaient|yant|ie|ies)|prévi(?:s|t|rent)|prévue?s?|vo(?:is|it|ient|yons|yez|yais|yait|yaient)|vue?s?|conv(?:iens|ient|iennent|enons|enez|enait|enaient|enir|int|inrent|iendra|iendrait|enue?s?)|prév(?:iens|ient|iennent|enons|enait|enaient|enir|int|iendra|enue?s?)|veu(?:x|t|lent)|voul(?:ons|ez|ais|ait|ions|aient|ut|urent|ant|oir|ue?s?)|voudr(?:a|ai|ont|ait|aient)|veuillent|(?:pré|inter)?(?:dis|dit|dite|dits|dites|disons|disent|disait|disaient|dirent|dira|diront|dirait|diraient|dire|disant)|(?:é|dé|pres)cri(?:s|t|te|ts|tes|vons|vez|vent|vait|vaient|vit|virent|ra|ront|rait|raient|re|vant)|(?:pro|per)(?:me(?:ts|t|ttons|ttez|ttent|ttait|ttaient|ttre|ttra|ttront|ttrait|ttant)|mi(?:s|se|ses|t|rent))|sai[st]|savons|savez|savent|sav(?:ais|ait|aient|ions|ant|oir)|su|sut|surent|saur(?:a|ont|ait|aient)|entend(?:s|ons|ez|ent|ait|aient|it|irent|ra|ront|rait|re|ant|ue?s?)?|(?:com|ap)(?:pren(?:ds|d|ons|ez|nent|ait|aient|ant|dre|dra|drait)|pri(?:s|se|ses|t|rent))|crai(?:ns|nt|gnons|gnent|gnait|gnaient|ndre|ndra|ndrait)|requ(?:iers|iert|ièrent|érons|érez|érait|éraient|érir|erra|errait|ise?s?)|(?:établ|défin|chois|garant|avert)(?:is|it|issons|issez|issent|issait|issaient|irent|ira|iront|irait|iraient|ir|ie?s?|issant))$`, 'u')
 const EN_R16 = {
   finite: EN_PAST_FORM,
   strong: EN_PAST_FORM,
@@ -4070,8 +4294,32 @@ const EN_R16 = {
   feastHead: /^(?:eve|day|feast)$/u,
   feastOf: /^of$/u,
   comment: /^as$/u,
-  customary: /^(?:usual|always|ever|before|(?:is )?(?:customary|traditional)|is (?:the )?(?:custom|tradition|rule)|per (?:usual|plan|schedule))(?= |$)/u,
+  // CU-1064 r1c (E2', the copular custom forms on the custom route): 'as is customary', 'as was usual', 'as is the norm'; 'before'
+  // is no custom phrase of the table ('as before' keeps main's answer)
+  customary: /^(?:usual|always|ever|(?:(?:is|was) )?(?:customary|traditional|usual)|(?:is|was) (?:the )?(?:custom|tradition|rule|norm|practice|routine|habit)|per (?:usual|plan|schedule))(?= |$)/u,
   deictic: /^(?:this|that|these|those|last|next|past|previous|coming|following|preceding|same|current|present|recent|upcoming|forthcoming|latest|ensuing|impending|approaching|subsequent|prior|former|latter|earlier|later)$/u,
+  // CU-1064 r1c (E2' / X1 / X2 / C2 / C3): `commentVerb` - the comment clause's verb class by sense (enCommentVerb), with the phrasal
+  // members of the class (`commentParticle`: 'lay down', 'set out', 'spell out', 'call for' - the verb alone is no member); `commentAux`
+  // - the auxiliaries and modals of a comment clause, `passiveAux` the passive ones; `expletive` - the subject pronoun that may be
+  // expletive before a passive ('as it was foreseen'); `commentLike` - the arm's other marker of manner, which leads the custom or
+  // the (b) clause ('like always', 'like we planned'); `conform` - the conformity markers before a conformity noun by sense
+  // (`conformNoun`: a plan, schedule, custom, habit, rule, instruction or procedure noun, an agreement, a wish or an order, or the
+  // document that sets one: 'according to the plan', 'as per the schedule', 'per the manufacturer's instructions'); E1' (X4):
+  // `feastArticle` - 'the' opens a period phrase before a period, eve, day or night noun + 'of' + a feast or a capitalised name only
+  // (`feastArticleOf`; a bare feast name stays CALL (2)'s residual)
+  commentVerb: enCommentVerb,
+  // `commentAdj` - the head of an (a) comment besides a class verb's participle: an adjective or adverb of conformity, custom,
+  // expectation or need by sense
+  commentAdj: /^(?:usual|customary|habitual|normal|routine|standard|traditional|typical|expected|necessary|needful|requisite|appropriate|fitting|proper|often)$/u,
+  commentParticle: /^(?:(?:lay|lays|laid|laying|set|sets|setting|spell|spells|spelled|spelt|spelling) (?:down|out|forth)|(?:call|calls|called|calling) for)$/u,
+  commentAux: /^(?:am|is|are|was|were|be|been|being|will|shall|would|can|could|may|might|must|should|do|does|did|has|have|had)$/u,
+  passiveAux: /^(?:am|is|are|was|were|be|been|being)$/u,
+  expletive: /^it$/u,
+  commentLike: /^like$/u,
+  conform: /^(?:according to|as per|per)(?= |$)/u,
+  conformNoun: /^(?:plans?|schedules?|programmes?|programs?|customs?|habits?|usage|traditions?|rules?|instructions?|procedures?|protocols?|agreements?|arrangements?|directions|guidelines?|norms?|practices?|routines?|timetables?|calendars?|agendas?|wishes|orders?|requests?|recommendations?|prescriptions?|advice|directives?|requirements?|provisions?|stipulations?|specifications?|specs?|terms|standards?|conventions?|decisions?|mandates?|manuals?|guides?|handbooks?|contracts?|policy|policies|regulations?|scripts?|checklists?|blueprints?)$/u,
+  feastArticle: /^the$/u,
+  feastArticleOf: true,
 }
 const ES_R16 = {
   finite: /^(?:\p{L}+(?:ó|aron|ieron|aba|aban|ía|ían|rá|rán|ría|rían)|\p{L}*(?:uv|is|uj|aj|ij|iz|us|up|ud|ub)o|fue|fueron|[dv]io|\p{L}*vino|\p{L}+jeron)$/u,
@@ -4219,7 +4467,28 @@ const IT_R16 = {
     return /^(?:lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|settimana)$/u.test(w) && /^(?:sant[oa]|grass[oa])$/u.test((ws[y + 1] ?? '').toLowerCase()) ? y + 2 : -1
   },
   comment: /^come$/u,
-  customary: /^(?:sempre|al solito|di solito|di consueto|di rito|di regola|d['’] (?:abitudine|uso|accordo|consueto)|da (?:programma|accordi|copione|tradizione|calendario|prassi)|si conviene)(?= |$)/u,
+  // CU-1064 r1c: the copular custom forms on the custom route too ('come è consuetudine', "come è d'uso", 'come di norma')
+  customary: /^(?:sempre|al solito|di solito|di consueto|di rito|di regola|di norma|d['’] (?:abitudine|uso|accordo|consueto)|da (?:programma|accordi|copione|tradizione|calendario|prassi)|si conviene|(?:è|era) (?:consuetudine|tradizione|prassi|regola|norma|d['’] (?:uso|obbligo)))(?= |$)/u,
+  // CU-1064 r1c, as en (E2' / X1 / X2 / C2 / C3; E1'): `commentVerb` (IT_COMMENT_VERB); `commentAux` / `passiveAux` the forms of
+  // avere / essere / venire and the modals; `resumptive` - the pre-verbal clitic that resumes the main clause as the verb's object
+  // (lo, l'); `reflexive` - 'si', read as the impersonal passive only with no subject ('come si era deciso'), a pronominal event verb
+  // otherwise ('come la data si avvicinava'); `nullSubject` - a finite form may stand with no subject ('come prevedeva');
+  // `commentIf` - the conditional of the compound subordinator ('come se'); `conform` - 'secondo' + a conformity noun ('secondo il
+  // solito', 'secondo i piani'); `feastArticle` - the bare definite article opens a feast shape (E1')
+  commentVerb: (w) => IT_COMMENT_VERB.test(w),
+  // `commentAdj` - the head of an (a) comment besides a class verb's participle: an adjective or adverb of conformity, custom,
+  // expectation or need by sense
+  commentAdj: /^(?:solit[oaie]|consuet[oaie]|usual[ei]|abitual[ei]|normal[ei]|tradizional[ei]|tipic[oaie]|necessari[oaie]|opportun[oaie]|dovut[oaie]|spesso)$/u,
+  commentAux: /^(?:ho|hai|ha|abbiamo|avete|hanno|avevo|avevi|aveva|avevamo|avevate|avevano|ebbi|ebbe|ebbero|avrò|avrai|avrà|avremo|avrete|avranno|avrei|avrebbe|avremmo|avrebbero|abbia|abbiano|avessi|avesse|avessero|avuto|avere|avendo|sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|fui|fu|furono|sarò|sarai|sarà|saremo|sarete|saranno|sarei|sarebbe|saremmo|sarebbero|sia|siano|fossi|fosse|fossero|stato|stata|stati|state|essere|essendo|viene|vengono|veniva|venivano|venne|vennero|verrà|verranno|verrebbe|venuto|venuta|venuti|venute|posso|puoi|può|possiamo|potete|possono|potevo|poteva|potevano|potrà|potrebbe|potrebbero|potuto|devo|deve|dobbiamo|dovete|devono|dovevo|doveva|dovevano|dovrà|dovrebbe|dovrebbero|dovuto)$/u,
+  passiveAux: /^(?:sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|fui|fu|furono|sarò|sarai|sarà|saremo|sarete|saranno|sarei|sarebbe|saremmo|sarebbero|sia|siano|fossi|fosse|fossero|stato|stata|stati|state|essere|essendo|viene|vengono|veniva|venivano|venne|vennero|verrà|verranno|verrebbe|venuto|venuta|venuti|venute)$/u,
+  resumptive: /^(?:lo|l['’])$/u,
+  reflexive: /^si$/u,
+  impersonal: true,
+  nullSubject: true,
+  commentIf: /^se$/u,
+  conform: /^secondo(?= |$)/u,
+  conformNoun: /^(?:pian[oi]|programm[ai]|progett[oi]|solito|consueto|abitudin[ei]|us[oi]|usanz[ae]|consuetudin[ei]|tradizion[ei]|regol[ae]|norm[ae]|regolament[oi]|istruzion[ei]|procedur[ae]|protocoll[oi]|accord[oi]|intes[ae]|convenzion[ei]|calendari[oi]?|desideri[oi]?|volontà|ordin[ei]|richiest[ae]|indicazion[ei]|prescrizion[ei]|raccomandazion[ei]|disposizion[ei]|direttiv[ae]|decision[ei]|prassi|routine|copion[ei]|rit[oi]|costum[ei]|manual[ei]|guid[ae]|contratt[oi]|specifiche|capitolat[oi]|legg[ei]|statut[oi])$/u,
+  feastArticle: /^(?:il|lo|la|l['’])$/u,
 }
 const FR_R16 = {
   finite: /^\p{L}+(?:[^éi]a|it|ut|int|èrent|irent|urent|inrent|ait|aient|ra|ront|rait|raient)$/u,
@@ -4272,23 +4541,26 @@ const FR_R16 = {
   // feminine determiner or, under a determiner of no gender ('des', 'ces', 'l''), by the head's ending (`feminineNoun`: a mute -e
   // off the masculine endings -age, -isme, -ème, -aire, -re after a consonant, -que, -ule, -ume ...: 'des boîtes', 'des valises'),
   // and a feminine source never agrees with a masculine -is form (F815, r1a F14)
+  // CU-1064 r1c (E3', call (5) by class, C1): gender is read only off a determiner that shows it, never off the noun's ending (the
+  // ending test `feminineNoun` is gone: 'magnétoscopes', 'portefeuilles' are masculine). A feminine determiner, singular or plural
+  // ('la', 'une', 'cette', 'ma', 'ta', 'sa', 'toute', 'toutes', 'certaines', 'diverses'), never agrees with an -is form; after a plural
+  // determiner of no gender or a masculine plural one ('les', 'des', 'ces', 'mes', 'tes', 'ses', 'nos', 'vos', 'leurs', 'aux',
+  // 'quelques', 'plusieurs', 'tous', 'certains', 'divers') both -is kinds are the participle (CALL (3): 'des boîtes remis'); after a
+  // singular determiner of no gender ('l'', 'notre', 'votre', 'leur', 'chaque') or a masculine singular one the invariable -is only
+  // (the -ir family's -is is plural). The quantifier determiners the fr det list lacks (`detPlus`) are read off the noun phrase's first
+  // words here only (the global list is unchanged: 'aucun' stays a negator). A source with no determiner shows no gender: main's answer
   invariableIs: /^(?:re|ré|r)?(?:ad|com|compro|dé|é|o|per|pro|sou|trans|entre)?mis$|^(?:re|ré|r)?(?:ap|com|dé|entre|sur|é|mé)?pris$|^(?:re|ré)?(?:ac|con|en|ex|re)?quis$|^(?:r?as|sur)sis$/u,
-  feminineNoun: (x) => /(?:[^aeiouyéè]e|ée|ie|ue)s?$/u.test(x) && !/(?:age|isme|ège|ème|aire|[bcdfgptv]re|rre|que|[bcfgpt]le|phe|xte|cte|pte|ice|ide|ule|ome|ume|mme)s?$/u.test(x),
+  detPlus: /^(?:chaque|quelques|plusieurs|certains|certaines|divers|diverses)$/u,
   pastE4: (w, opener, head, before = []) => {
     if (!/is$/u.test(w)) return false
     const invariable = FR_PARTICIPLE_ONLY.test(w) || FR_R16.invariableIs.test(w)
     if (!invariable && !FR_R16.family(w)) return false
-    const k = before.findIndex((x) => !FR_PRE_NOUN.test(x.toLowerCase()))
-    const noun = (k >= 0 ? before[k] : head ?? '').toLowerCase()
-    const masc = opener.some((d) => /^(?:le|du|au|un|ce|cet|mon|ton|son|tout)$/u.test(d))
-    const feminineDet = opener.some((d) => /^(?:la|une|cette|ma|ta|sa|toute)$/u.test(d))
-    // label call (5, TABLE CHANGE): an invariable -is form after a singular determiner of no gender ('l'', 'notre', 'votre', 'leur',
-    // 'chaque') is the participle whatever the noun's ending (a feminine source would take -ise): no noun-ending test. The ending
-    // test stays for a determiner of no gender and number shown ('des', 'ces') and for the -ir family, whose agreement shows
-    if (invariable && !feminineDet && opener.some((d) => /^(?:l['’]|notre|votre|leur|chaque)$/u.test(d))) return true
-    if (feminineDet || (!masc && FR_R16.feminineNoun(noun))) return false
-    const plural = opener.some((d) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs|aux|quelques|plusieurs)$/u.test(d)) || (!masc && /[sx]$/u.test(noun))
-    return plural || (invariable && masc)
+    let lead = 0
+    while (lead < before.length - 1 && FR_R16.detPlus.test(before[lead].toLowerCase())) lead += 1
+    const dets = [...opener, ...before.slice(0, lead).map((d) => d.toLowerCase())]
+    if (dets.some((d) => /^(?:la|une|cette|ma|ta|sa|toute|toutes|certaines|diverses)$/u.test(d))) return false
+    if (dets.some((d) => /^(?:les|des|ces|mes|tes|ses|nos|vos|leurs|aux|quelques|plusieurs|tous|certains|divers)$/u.test(d))) return true
+    return invariable && dets.some((d) => /^(?:l['’]|notre|votre|leur|chaque|le|du|au|un|ce|cet|mon|ton|son|tout)$/u.test(d))
   },
   // `period` the class whole with its plurals and its mi- compounds of a period noun ('à la Mi-Carême', 'à la mi-journée'; a mi- month
   // is a month, anchored); `deictic` the relative-time modifiers whole ('récente', 'actuel', 'courant', 'écoulé')
@@ -4307,7 +4579,28 @@ const FR_R16 = {
     return /^(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|semaine)$/u.test(w) && /^(?:saint|sainte|gras)$/u.test((ws[y + 1] ?? '').toLowerCase()) ? y + 2 : -1
   },
   comment: /^comme$/u,
-  customary: /^(?:toujours|d['’] (?:habitude|ordinaire|usage|accord)|de (?:coutume|tradition|règle|rigueur)|à l['’] (?:accoutumée|ordinaire|habitude)|il se doit)(?= |$)/u,
+  // CU-1064 r1c: the copular custom forms on the custom route too ("comme il est d'usage", "comme c'est la coutume")
+  customary: /^(?:toujours|d['’] (?:habitude|ordinaire|usage|accord)|de (?:coutume|tradition|règle|rigueur)|à l['’] (?:accoutumée|ordinaire|habitude)|il se doit|il (?:est|était) (?:d['’] (?:usage|habitude|coutume)|de (?:coutume|tradition|règle|rigueur))|c['’] (?:est|était) (?:l['’] (?:usage|habitude)|la (?:coutume|règle|tradition)))(?= |$)/u,
+  // CU-1064 r1c, as it (E2' / X1 / X2 / C2 / C3; E1'): `commentVerb` (FR_COMMENT_VERB); `commentAux` / `passiveAux` the forms of avoir
+  // / être and the modals; `resumptive` le, l'; `reflexive` se, s' (a pronominal verb is an event verb: 'comme la pluie s'arrêtait');
+  // fr has no null subject, so a clitic's verb with none before it needs its inverted subject ("comme l'exige la procédure");
+  // `expletive` 'il' ('comme il a été suggéré'); `commentIf` the conditional ('comme si', "comme s'il"); `preNoun` - the pre-noun
+  // adjectives before a subject's head ('comme la première demande'); `conform` - 'selon' / 'suivant' / 'conformément à' + a conformity
+  // noun ("selon l'habitude", 'suivant la procédure'); `feastArticle` - the bare definite article opens a feast shape (E1')
+  commentVerb: (w) => FR_COMMENT_VERB.test(w),
+  // `commentAdj` - the head of an (a) comment besides a class verb's participle: an adjective or adverb of conformity, custom,
+  // expectation or need by sense
+  commentAdj: /^(?:habituel(?:le)?s?|coutumi(?:er|ère)s?|normale?s?|normaux|traditionnel(?:le)?s?|ordinaires?|nécessaires?|opportune?s?|souvent)$/u,
+  commentAux: /^(?:ai|as|a|avons|avez|ont|avais|avait|avions|aviez|avaient|aurai|auras|aura|aurons|aurez|auront|aurais|aurait|aurions|auriez|auraient|eus|eut|eûmes|eurent|aie|ait|ayons|ayez|aient|eu|avoir|ayant|suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient|serai|seras|sera|serons|serez|seront|serais|serait|serions|seriez|seraient|fus|fut|fûmes|furent|sois|soit|soyons|soyez|soient|été|être|étant|peux|peut|pouvons|pouvez|peuvent|pouvais|pouvait|pouvions|pouvaient|pourra|pourrait|pourraient|pu|dois|doit|devons|devez|doivent|devais|devait|devions|devaient|devra|devrait|devraient|dû)$/u,
+  passiveAux: /^(?:suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient|serai|seras|sera|serons|serez|seront|serais|serait|serions|seriez|seraient|fus|fut|fûmes|furent|sois|soit|soyons|soyez|soient|été|être|étant)$/u,
+  resumptive: /^(?:le|l['’])$/u,
+  reflexive: /^(?:se|s['’])$/u,
+  expletive: /^il$/u,
+  commentIf: /^(?:si|s['’])$/u,
+  preNoun: FR_PRE_NOUN,
+  conform: /^(?:selon|suivant|conformément (?:à|aux|au))(?= |$)/u,
+  conformNoun: /^(?:plans?|programmes?|projets?|habitudes?|usages?|coutumes?|traditions?|règles?|règlements?|normes?|instructions?|procédures?|protocoles?|accords?|conventions?|ententes?|calendriers?|souhaits?|désirs?|volontés?|ordres?|demandes?|consignes?|indications?|prescriptions?|recommandations?|dispositions?|directives?|décisions?|pratiques?|routines?|rites?|modes?|manuels?|guides?|contrats?|lois?|statuts?|spécifications?|plannings?)$/u,
+  feastArticle: /^(?:le|la|l['’])$/u,
 }
 const CONTRAST_AGENT_ARMS = [
   contrastAgentArm({ // en
