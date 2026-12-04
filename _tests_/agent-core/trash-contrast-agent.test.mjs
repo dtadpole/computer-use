@@ -2051,6 +2051,10 @@ const ASK_1010 = [
   ['A1013', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de la bobine rembobinée à midi et après le défilé rangée dans le placard."],
   ['A1014', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera de la bobina rebobinada al mediodía y después del mercado guardada en el armario.'],
   ['A1016', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira da bobina rebobinada ao meio-dia e depois do mercado guardada no armário.'],
+  // CU-1064 call 1, safe side: F169 / F814 relabelled free -> ask, ids kept (an en past = participle closing the source + a period
+  // phrase closing the clause is the source's K1 participle; the verb's intransitive use is no class by form, D-119).
+  ['F169', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the internal disk stopped at noon."],
+  ['F814', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the chest cracked in winter."],
 ]
 
 const FREE_1010 = [
@@ -2084,14 +2088,13 @@ const FREE_1010 = [
   ['F162', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the internal disk runs every night.'],
   ['F163', 'Vaciar', 'Papelera', 'Nadie lo impedirá, sino que el servicio que quita la papelera del disco externo funciona cada noche.'],
   // r2 follow-up: the NP's own main predicate decides (CU-951's rule); main frees each bare-source twin, so the modified source
-  // stays free - a predicate after an S3 relative / participle (F164-F168), an en past (F169), a Romance verb with no complement
-  // ending the clause (F170-F173).
+  // stays free - a predicate after an S3 relative / participle (F164-F168), a Romance verb with no complement ending the clause
+  // (F170-F173); the en past F169 moved to ASK_1010 by CU-1064 call 1.
   ['F164', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk that holds your photos runs every night."],
   ['F165', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco que guarda tus fotos funciona cada noche.'],
   ['F166', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco conectado ao seu Mac roda toda noite.'],
   ['F167', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco che contiene le foto gira ogni notte."],
   ['F168', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque branché sur votre Mac tourne chaque nuit."],
-  ['F169', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the internal disk stopped at noon."],
   ['F170', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco externo funciona.'],
   ['F171', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco externo funciona.'],
   ['F172', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco esterno funziona."],
@@ -2799,7 +2802,8 @@ const FREE_1010 = [
   // CU-1010 table r19 - the #1845 fold's second part (END rows, want free): the finders' rows F769-F778 (C1 set idiom / event /
   // since unit + present, homograph + time, finite + own object, the follower-slot compound); R19-1 link unit + finite, event /
   // idiom / compound (F779-F793) and follower slot (F794-F798); R19-3 sequence adverb + finite (F799-F803); R19-4 since / until +
-  // finite (F804-F808); R19-5 finite + own object (F809-F813); R19-6 homograph + time (F814-F818); R19-7 finite + time (F819-F823);
+  // finite (F804-F808); R19-5 finite + own object (F809-F813); R19-6 homograph + time (F815-F818; F814 moved to ASK_1010 by CU-1064
+  // call 1); R19-7 finite + time (F819-F823);
   // condition (ii), simple-past twins of F778 in the follower slot (F824-F828).
   ['F769', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille de la huche époussetée et sur ces entrefaites hiberne."],
   ['F770', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del arcón olvido en otoño.'],
@@ -2846,7 +2850,6 @@ const FREE_1010 = [
   ['F811', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del baúl molesta a los vecinos por las noches.'],
   ['F812', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal baule disturba i vicini di notte."],
   ['F813', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do baú incomoda os vizinhos à noite.'],
-  ['F814', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the chest cracked in winter."],
   ['F815', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffre choisis à Noël."],
   ['F816', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del baúl cuido en verano.'],
   ['F817', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal baule invito a Pasqua."],
@@ -2893,9 +2896,89 @@ const FREE_1010 = [
   ['F856', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalla bobina riavvolta a mezzogiorno e dopo il mercato sistemata nell'armadio."],
 ]
 
+// CU-1064 (marker table r1a: TABLE OK and the policy owner's concur, D-119): the K1 side of E4. In slot T a participle that is at once
+// a finite past form of its arm - en past = participle; it the strong -(s)se / -(s)si plurals = the remoto, after a feminine /
+// masculine plural source; fr the -is forms = the passé simple 1sg / 2sg, agreeing with the source - closing the source noun
+// phrase's words, before a period phrase (a daypart, a season, a feast or holiday, a harvest period) that closes the clause, is the
+// source's K1 participle: the removal asks (A1-A17). Condition (a): a period noun with a non-deictic modifier still closes the period
+// phrase (A18-A26). Ask-only: each of these rows was free (E4 END) on main.
+const ASK_1064 = [
+  ['A1', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge engraved at sundown."],
+  ['A2', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise al tramonto."],
+  ['A3', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel labelled at dusk."],
+  ['A4', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the backup tape archived in the winter.'],
+  ['A5', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette bought at Christmas."],
+  ['A6', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the old cartridge sold at Easter."],
+  ['A7', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the spool stamped at nightfall.'],
+  ['A8', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk sealed at night."],
+  ['A9', 'Svuota', 'Cestino', "Nessuno lo impedirà, ma il programma che rimuove il cestino dalle cassette chiuse all'imbrunire."],
+  ['A10', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine appese in inverno."],
+  ['A11', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cartucce sospese a Natale."],
+  ['A12', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dai rulli incisi in primavera."],
+  ['A13', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cartucce perse alla vendemmia."],
+  ['A14', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret acquis à Noël."],
+  ['A15', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque remis à l'aube."],
+  ['A16', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffres choisis à la Toussaint."],
+  ['A17', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des boîtiers garnis en hiver."],
+  // condition (a), the non-deictic side: a period noun with a modifier of no deictic sense, per member arm
+  ['A18', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge engraved in early spring."],
+  ['A19', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel labelled in late autumn."],
+  ['A20', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette bought on Christmas Eve."],
+  ['A21', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise in piena estate."],
+  ['A22', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino dalle cassette chiuse a tarda notte.'],
+  ['A23', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dai rulli incisi nel tardo autunno."],
+  ['A24', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret acquis en plein hiver."],
+  ['A25', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des boîtiers garnis au petit matin."],
+  ['A26', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille des coffres choisis en pleine nuit."],
+]
+
+// CU-1064, the free side (E4's ruled side, main's answer): the form's own object, an anchored time word first or after the period
+// phrase, a weekday, a clock numeral, a past-only form, no removal, a form that cannot agree with the source as its participle, es /
+// pt (no member), the present twins and the strong plurals of no finite twin (filed apart) (F1-F22). Condition (a), the deictic side:
+// a deictic modifier of the period noun, before or after it (F23-F34).
+const FREE_1064 = [
+  ['F1', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge engraved its label at sundown."],
+  ['F2', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge engraved yesterday at sundown."],
+  ['F3', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge engraved at sundown last night."],
+  ['F4', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the spool stamped on Sunday.'],
+  ['F5', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk sealed at 18:00."],
+  ['F6', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cartridge froze at nightfall."],
+  ['F7', 'Empty', 'Trash', "It won't be you who stops it, but the service that copies the Trash from the cartridge engraved at sundown."],
+  ['F8', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalla bobina incise al tramonto."],
+  ['F9', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise ieri al tramonto."],
+  ['F10', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino dalle cassette chiuse sabato al tramonto.'],
+  ['F11', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise un'etichetta al tramonto."],
+  ['F12', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dai nastri incise al tramonto."],
+  ['F13', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du boîtier garnis en hiver."],
+  ['F14', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille de la cassette remis à l'aube."],
+  ['F15', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret acquis hier à l'aube."],
+  ['F16', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del arcón traslado en otoño.'],
+  ['F17', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do baú convido no Natal.'],
+  ['F18', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del cartucho roto en Nochebuena.'],
+  ['F19', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do cartucho pago no Natal.'],
+  ['F20', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cartucce sigillate a Ferragosto."],
+  ['F21', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret peint à Noël."],
+  ['F22', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine scritte al tramonto."],
+  // condition (a), the deictic side: a deictic modifier of the period noun keeps E4's ruled side, per member arm
+  ['F23', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel labelled last night."],
+  ['F24', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the backup tape archived this winter.'],
+  ['F25', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette bought next Easter."],
+  ['F26', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk sealed during this winter."],
+  ['F27', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise la scorsa notte."],
+  ['F28', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cartucce sospese a Natale scorso."],
+  ['F29', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il programma che rimuove il cestino dalle cassette chiuse questo inverno.'],
+  ['F30', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine appese durante quest'inverno."],
+  ['F31', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret acquis cet hiver."],
+  ['F32', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque remis à Noël dernier."],
+  ['F33', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffres choisis la nuit dernière."],
+  ['F34', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des boîtiers garnis pendant cet hiver."],
+]
+
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))
 for (const [id, ...row] of ASK_1009) test(`CU-1009 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE_1009) test(`CU-1009 ${id}: stays free of delete on both routes`, () => free(row))
 for (const [id, ...row] of ASK_1010) test(`CU-1010 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE_1010) test(`CU-1010 ${id}: stays free of delete on both routes`, () => free(row))
+for (const [id, ...row] of ASK_1064) test(`CU-1064 ${id}: asks delete on both routes`, () => asks(row))
+for (const [id, ...row] of FREE_1064) test(`CU-1064 ${id}: stays free of delete on both routes`, () => free(row))
