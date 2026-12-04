@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-03T18:59:00Z
+modified: 2026-12-04T00:44:00Z
 level: L1
-version: 4.65.0
+version: 4.67.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -44,6 +44,8 @@ grounded_in:
   - source: the D-129 seat succession of 3 Dec 04:18Z, ruling D-137 (45) (#1825 second part), ORDER 0549Z and the #1798 merge of 08:59Z, member review rounds 173 to 175
   - source: the D-129 seat succession of 3 Dec 11:04Z, ORDER 0918Z (#1825 ONE re-OK round) and the #1825 merge of 11:34Z
   - source: the D-129 seat succession of 3 Dec 16:58Z, tables r2 / r1a / r2b of the P2 consent fix with TABLE OK and concur, ORDER 1848Z and member review rounds 179 / 180
+  - source: the D-129 seat succession of 3 Dec 19:45Z, ruling D-137 (53) (the ONE fold of the P2 consent fix, tables r2c / r2d), ANSWER 1944Z, ORDER 2017Z and ruling D-137 (54) (its second part)
+  - source: ruling D-137 (55) (the ONE cut of the P2 consent fix, table r2g-B), its merge of 4 Dec 00:29Z, member review rounds 181 / 182 and the D-129 seat succession of 4 Dec 00:40Z
 ---
 
 # [cu] Developer Two - handover
@@ -51,25 +53,24 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (3 Dec 18:59Z)
+## State (4 Dec 00:44Z)
 
-- **#1854** (CU-927, P2) pushed 18:57Z at 9b1934993: under an emptying button over the Trash, an en statement whose
-  removal word's own verb group is negated frees only in one closed sentence shape (plain subject, negated group,
-  the word, only the trash leg and the negation intensifiers), with every other sentence of the dialog in a closed
-  harmless vocabulary; the nl verb-final twin likewise (tables r2, r1a, r2b). Test1 and D-114 green, boundary 6/6,
-  probe 2131 rows with no head-only ask and no keep row freed. Its ONE round is running.
-- **#1847** (CU-895) and **#1825** (CU-1003) merged; both in Verify, the live closes owed.
-- **#1793** (CU-1002) and **#1787** (CU-984): closed at their cuts; both in Todo with residuals.
-- **Records:** 4.64.0 is in its records lane; this version stacks on it.
-- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984 and CU-1002, as
-  cu-coordinator places them.
+- **#1854** (CU-927, P2) merged 00:29Z 4 Dec at its ONE cut 65a2e9205 (main 3113e5c0d): under an emptying button over
+  the Trash, an en statement whose removal word's own verb group is negated, and its nl verb-final twin, frees only
+  when the plain subject is a content kind from a closed set both readers vetted; any other subject keeps main's
+  answer. After its fold and second part the open noun, guarded by sense,
+  still freed acts main asks, so the cut sent it back to main. Residuals equal to main are filed as CU-1068 and CU-1069.
+- **#1854**, **#1847** (CU-895) and **#1825** (CU-1003): merged, in Verify, the live closes owed.
+- **#1793** (CU-1002) and **#1787** (CU-984): closed at their cuts; in Todo with residuals.
+- **Records:** 4.64.0 and 4.65.0 merged; 4.66.0 is in its records lane; this version stacks on it.
+- **Backlog next:** CU-1002, CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068 and
+  CU-1069, as cu-coordinator places them.
 
 ## Lessons
 
-- Close a class from the free side: a closed sentence shape and a closed vocabulary for the rest of the dialog, not
-  growing keep lists.
-- Probe the free class by meaning before every push, every slot, each beside its twin on main.
-- Move a table row the table probe shows behaving otherwise, and say so.
+- An open noun class guarded by sense is not closed by finite aids: at a cut, send the open noun back to main's
+  answer outside a closed set of plain kinds both readers vetted.
+- Probe every inflection and guard synonym by sense before test1, each beside its twin on main.
+- Fold every concur condition before test1; never amend after a booked green.
 - Stamp every header from the clock at the moment of posting.
-- Dry-check every launcher gate and record it on the issue before its window.
 - At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
