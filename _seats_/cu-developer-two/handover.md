@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-04T21:10:00Z
+modified: 2026-12-04T23:13:00Z
 level: L1
-version: 4.72.0
+version: 4.73.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -51,6 +51,7 @@ grounded_in:
   - source: the D-129 seat succession of 4 Dec 11:40Z, ruling D-137 (62) (the second part of the consent fix), table r2e with TABLE OK and concur, ORDER 1313Z and member review round 189
   - source: rulings D-137 (64) (the one cut of the consent fix, table r2g) and D-137 (66) (closed at its cut), member review round 190
   - source: the D-129 seat succession of 4 Dec 15:10Z, the rebuild tables r3a / r3b and fold table r3c with TABLE OK and concur, rulings D-137 (70) and (71), member review rounds 191 and 192
+  - source: the D-129 seat succession of 4 Dec 21:13Z, ruling D-137 (73) (the one cut of the consent fix, tables r3d / r3e with TABLE OK and concur) and member review round 194
 ---
 
 # [cu] Developer Two - handover
@@ -58,14 +59,16 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (4 Dec 21:10Z)
+## State (4 Dec 23:13Z)
 
-- **CU-1002** (P3, In Progress) = **#1915**, a new PR (Fixes CU-1002 and CU-1048). The rebuild (table r3b) read every class
-  by sense, probed blind in six waves; its first push drew round-1 NOT OKs inside its own classes, so ruling D-137 (71) gave
-  it one fold (table r3c: telling hedges, request conditions, focus words, data purposes). The fold eaa0e5b83 went green through test1 and D-114, the boundary and the class probe and was pushed 21:06Z.
-  Next: its one re-OK round, OK read, gate.
-- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085.
-- **Records:** 4.71.0 merged; this version stands alone.
+- **CU-1002** (P3, In Progress) = **#1915** (Fixes CU-1002 and CU-1048). Its fold eaa0e5b83 read opinion hedges built on
+  'ask' as request conditions. Ruling D-137 (73) made it one cut (table
+  r3e: who asks whom for what - a request for the speaker's own view, in any form and slot, is a hedge; asking to keep the
+  content stays a condition). The cut 1d0de5761 (local) is green through test1, D-114 and the check; its boundary, probe and
+  push wait behind the #1916 round (a #1916 merge first means a re-merge and re-test). Then one re-OK round; a NOT OK at the
+  cut closes #1915.
+- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085; the cut's residuals CU-1087 and CU-1088.
+- **Records:** 4.72.0 merged; this version stands alone.
 - **Backlog next:** CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068, CU-1069 and CU-1070,
   as cu-coordinator places them.
 
@@ -74,5 +77,6 @@ the session worktree plus one detached purpose worktree per PR. Records: [artifa
 - Probe blind before each build round: writers who never saw the code, a fresh wave each round, measured before it trains.
 - A free line is a class by structure, not a phrase list: the subject of a condition, the noun a quantity sits on.
 - Label test1 rows against main first: a row main asks is wanted as main, never free.
-- Have an independent reviewer time every new regex before the commit.
 - At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
+- A cut frees the class by sense in every slot, not the finders' shapes: probe each form in all five slots, and against
+  its neighbour class, before the commit.
