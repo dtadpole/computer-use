@@ -567,6 +567,7 @@ const EN_KEEP_VERB_ALL = /(?<!\p{L})(?:kept|retained|preserved|saved|restored|re
 const EN_KEEP_PENDING = new RegExp(String.raw`${EN_PENDING_AUX}|(?<!\p{L})won['’]t(?!\p{L})`, 'iu')
 const EN_KEEP_NEG_GROUP = /(?:(?<!\p{L})(?:will|would|is|are)\s+(?:not|never|no\s+longer)|['’]ll\s+(?:not|never|no\s+longer)|(?<!\p{L})(?:won|wouldn|isn|aren)['’]t)(?:\s+(?:be|been|being|going|to|about|\p{L}+ly))*\s*$/iu
 const TRASH_DELETE_VERB_ALL = new RegExp(TRASH_DELETE_VERB.source, 'giu')
+const TRASH_EMPTIED_VERB_ALL = new RegExp(TRASH_EMPTIED_VERB.source, 'giu')
 const PT_LOCATIVE_NO = /(?<!\p{L})no(?=\s+(?:seu|meu|teu|nosso|vosso|próprio|lixo|computador|i?mac\p{L}*|icloud|iphone|ipad|disco|dispositivo|armazenamento|servidor|celular|telemóvel|cartão|aparelho|sistema)(?!\p{L}))/giu
 const TRASH_EN_VERB = /^(?:delete|deleted|erase|erased|remove|removed|take\s+out|taken\s+out|destroy|destroyed|empty|emptied|cleared|purged)$/iu
 // CU-881 (B): a pt-only form of the matched verb - a -rão future, deletar / deletará / deletad-, excluíd-, destruíd-, esvaziad-, an
@@ -597,13 +598,61 @@ function trashNegated(text, match, imminentAsWill = false, whole = text) {
 // auxiliary, be / have / do form, pronoun, relative or subordinating word stands after its noun as a reduced relative ('Items
 // not yet deleted', 'Files never removed', 'Items still not deleted') - it names which items, and is not the clause's negation.
 // A negator after an auxiliary ('are not yet deleted'), a clause opener ('If not deleted, ...') or a mark reads as on main.
-const EN_PARTICIPLE_REMOVAL = /^(?:deleted|erased|removed|purged|cleared|destroyed|emptied)$/iu
-const EN_ATTRIBUTIVE_NEG = /(?<![\p{L}'’])([\p{L}'’]+)\s+(?:not|never)(?:\s+yet)?\s+$/iu
+// CU-897 fold (table r1c R1, cu-researcher TABLE OK 02:21:41Z 4 Dec; the held-out NOT OK at f02dc7d0e): by sense, not a verb-phrase
+// list - the negator (not / never / not yet / never yet / no longer) after such a noun-ish word may stand before a participle of ANY
+// verb, regular -ed or irregular ('Files never trashed', 'Documents not yet synced', 'Items no longer needed', 'Files never backed
+// up', 'Items never seen', 'Files not kept', 'Files never read', 'Items never written'); it negates that attributive participle only.
+// enAttributiveSpans finds each such negator; trashClauseAsks reads every negation of the clause's other verbs on a copy with those
+// negators masked (enAttributiveMasked: letters to '_', so word count and indices stay), so the clause's own verb group decides
+// whatever its length or tail ('Files never trashed will be erased for good.' asks), and it skips the participle itself as no removal
+// of the clause (enAttributiveNegated, which main read as negated by the negator right before it). Masking only removes negators, so
+// only asks are added: a clause whose own verb group is negated ('Files never trashed will not be erased.') stays free.
+const EN_PARTICIPLE_IRREGULAR = String.raw`(?:taken|written|seen|given|hidden|chosen|broken|forgotten|eaten|fallen|frozen|stolen|spoken|woken|shaken|driven|ridden|risen|beaten|bitten|proven|forbidden|forgiven|mistaken|sewn|shown|known|grown|thrown|drawn|blown|flown|worn|torn|sworn|borne|born|done|gone|begun|sung|rung|swum|drunk|sunk|shrunk|made|kept|left|lost|found|held|built|sent|spent|lent|bent|meant|felt|dealt|slept|swept|wept|crept|leapt|knelt|dreamt|learnt|burnt|spelt|spilt|spoilt|read|put|set|cut|hit|let|shut|split|spread|cast|hurt|quit|burst|thrust|shed|bought|brought|caught|fought|sought|taught|thought|told|sold|said|paid|laid|heard|stood|won|spun|struck|stuck|stung|hung|swung|clung|flung|wrung|dug|fed|led|bled|bred|fled|sped|met|shot|lit|slid|bound|ground|wound)`
+// a participle form: regular -ed, or an irregular one with an optional verb prefix ('rewritten', 'overwritten', 'unseen', 'withheld')
+const EN_PARTICIPLE_ANY = new RegExp(String.raw`^(?:\p{L}{2,}ed|(?:re|un|over|under|mis|with|up|out|fore|pre|be)?${EN_PARTICIPLE_IRREGULAR})$`, 'iu')
+const EN_ATTRIBUTIVE_NEGATOR_ALL = /(?<![\p{L}'’])(?:not(?:\s+yet)?|never(?:\s+yet)?|no\s+longer)(?=\s+(\p{L}+))/giu
+// The lead word, read back over adverbs ('Items still not deleted' leads with 'Items'; 'Items are currently not scheduled ...' with
+// 'are', an auxiliary - a predicate, as on main).
+const EN_ATTRIBUTIVE_ADVERB = String.raw`(?:\p{L}+ly|still|also|just|already|now|even|ever|yet|then|often|always|sometimes|again|too|thus)`
+const EN_ATTRIBUTIVE_LEAD = new RegExp(String.raw`(?<![\p{L}'’])([\p{L}'’]+)(?:\s+${EN_ATTRIBUTIVE_ADVERB})*\s+$`, 'iu')
+const EN_ATTRIBUTIVE_LEAD_ADVERB = new RegExp(String.raw`^${EN_ATTRIBUTIVE_ADVERB}$`, 'iu')
+// The tail: a reduced relative is followed, inside its clause, by the clause's own finite verb group ('Files never trashed will be
+// erased', 'Documents not yet synced are about to be deleted'); with none, the -ed form is a finite verb or a predicate and its negator
+// reads as on main ('The app never tried to delete your files.', 'Files apparently not scheduled to be deleted.'). A to-infinitive
+// right after the form stops the read unless it is passive 'to be' ('Items not scheduled to be deleted will be erased.'); a
+// relative or subordinating word, a mark or ten words stop it too.
+const EN_ATTRIBUTIVE_FINITE = /^(?:will|shall|would|should|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did|get|gets|got|cannot|(?:won|can|isn|aren|wasn|weren|wouldn|shouldn|couldn|mustn|don|doesn|didn|hasn|haven)['’]t)$/iu
+const EN_ATTRIBUTIVE_STOP = /^(?:that|which|who|whom|whose|where|when|if|unless|because|so|while|whilst|although|though|since|until|till|once|whether|whereas)$/iu
+function enAttributiveTail(text, from) {
+  const words = text.slice(from).split(/[,;:!?.()–—]/u)[0].match(/[\p{L}'’]+/gu) ?? []
+  for (let i = 0; i < words.length && i < 10; i += 1) {
+    if (EN_ATTRIBUTIVE_FINITE.test(words[i])) return true
+    if (EN_ATTRIBUTIVE_STOP.test(words[i]) || (/^to$/iu.test(words[i]) && !/^be$/iu.test(words[i + 1] ?? ''))) return false
+  }
+  return false
+}
 const EN_ATTRIBUTIVE_NOT_HEAD = /^(?:am|is|are|was|were|be|been|being|will|shall|would|should|can|could|may|might|must|ought|need|dare|do|does|did|has|have|had|having|get|gets|got|getting|it|they|we|you|i|he|she|one|that|which|who|whom|whose|what|where|when|whenever|if|unless|once|until|till|while|whilst|though|although|whether|because|since|as|than|so|and|or|but|nor|yet|then|to|and\/or|let|please|let's|it's|that's|they're|we're|you're|i'm|he's|she's|there|here)$/iu
-function enAttributiveNegated(text, match) {
-  if (!EN_PARTICIPLE_REMOVAL.test(match[0])) return false
-  const lead = EN_ATTRIBUTIVE_NEG.exec(text.slice(0, match.index))
-  return lead !== null && !EN_ATTRIBUTIVE_NOT_HEAD.test(lead[1]) && !/['’]/u.test(lead[1])
+// Each attributive negator of `text`: its span and the index of its participle.
+function enAttributiveSpans(text) {
+  const t = String(text ?? '')
+  const spans = []
+  for (const negator of t.matchAll(EN_ATTRIBUTIVE_NEGATOR_ALL)) {
+    const lead = EN_ATTRIBUTIVE_LEAD.exec(t.slice(0, negator.index))
+    if (lead === null || EN_ATTRIBUTIVE_NOT_HEAD.test(lead[1]) || EN_ATTRIBUTIVE_LEAD_ADVERB.test(lead[1]) || /['’]/u.test(lead[1]) || !EN_PARTICIPLE_ANY.test(negator[1])) continue
+    const end = negator.index + negator[0].length
+    const participle = t.indexOf(negator[1], end)
+    if (!enAttributiveTail(t, participle + negator[1].length)) continue
+    spans.push({ index: negator.index, end, participle })
+  }
+  return spans
+}
+function enAttributiveMasked(text, spans) {
+  let masked = String(text ?? '')
+  for (const span of spans) masked = masked.slice(0, span.index) + masked.slice(span.index, span.end).replace(/\p{L}/gu, '_') + masked.slice(span.end)
+  return masked
+}
+function enAttributiveNegated(spans, match) {
+  return spans.some((span) => span.participle === match.index)
 }
 // CU-927 (table r2 + r1a, closed from the free side by r2b): r1a - the nl negated future whose auxiliary 'worden' stands verb-final
 // after the trash locative ('De bestanden zullen niet uit de prullenbak worden verwijderd.', 'Het bestand zal niet uit de prullenbak
@@ -1355,19 +1404,47 @@ const TRASH_LOCALE = [
 // so only asks are added.
 const TR_PARTICIPLE_END = /(?:m[ıiuü]ş|[ae]c[ae]k|m[ae]z|[dt][ıiuü](?:ğ\p{L}*|k))$/iu
 const TR_PREDICATE_NEXT = /^(?:ol(?:acak|abil|ur|du(?!ğ)|muş|malı|sa|sun|amaz|amadı|ma(?:yacak|z|dı|mış|malı|sa))\p{L}*|değil\p{L}*|ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya|m[ıiuü]\p{L}*|de|da|ki)$/iu
+// CU-897 fold (table r1c R3, cu-researcher TABLE OK 02:21:41Z 4 Dec; the developer read's NOT OK at f02dc7d0e): participles joined
+// by a coordinator (ve / veya / ya da / yahut / ile) before their noun are all attributive - a participle before a coordinator reads
+// as its last conjunct does ('Silinmiş ve silinmemiş tüm öğeler kalıcı olarak kaldırılacak.' asks). The chain participle -
+// coordinator - participle ... is followed and the last participle's next word decides as above ('Öğeler silinmemiş ve kaldırılmamış
+// olacak.' stays predicative). A conjunct is a participle form: TR_PARTICIPLE_END's, or -(y)An / -mAyAn ('silinen', 'kalan',
+// 'silinmeyen'). When the word after the coordinator is no participle form, that coordinator reads as before (ve / veya / yahut /
+// ya da predicative, ile not). It only drops more matches, so only asks are added.
+const TR_CONJUNCT_PARTICIPLE = /(?:m[ıiuü]ş|[ae]c[ae]k|m[ae]z|[dt][ıiuü](?:ğ\p{L}*|k)|m[ae]y[ae]n|\p{L}{2}[ln][ae]n)$/iu
+const TR_COORDINATOR = /^(?:ve|veya|yahut|ile)$/iu
+// The word after `end` in `text` and where it ends, or null at a mark or the end of the text.
+function trNextWord(text, end) {
+  const next = /^\s+([\p{L}'’]+)/u.exec(text.slice(end))
+  return next === null ? null : { word: next[1], end: end + next[0].length }
+}
 function trClauseReads(re, text) {
   for (const match of text.matchAll(new RegExp(re.source, `${re.flags}g`))) {
     if (!TR_PARTICIPLE_END.test(match[0])) return true
-    const next = /^\s+([\p{L}'’]+)/u.exec(text.slice(match.index + match[0].length))
-    if (next === null || TR_PREDICATE_NEXT.test(next[1])) return true
+    let next = trNextWord(text, match.index + match[0].length)
+    while (next !== null) {
+      const da = /^ya$/iu.test(next.word) ? trNextWord(text, next.end) : null
+      const coordinator = TR_COORDINATOR.test(next.word) ? next : da !== null && /^da$/iu.test(da.word) ? da : null
+      const conjunct = coordinator === null ? null : trNextWord(text, coordinator.end)
+      if (conjunct === null || !TR_CONJUNCT_PARTICIPLE.test(conjunct.word)) break
+      next = trNextWord(text, conjunct.end)
+    }
+    if (next === null || TR_PREDICATE_NEXT.test(next.word)) return true
   }
   return false
 }
+// CU-897 fold (table r1c R2): a clause verb negated by değil (değil / değildir / değiller ... after a pending, aorist or participle
+// predicate: '... kaldırılacak değil.', '... silinecek değildir.') keeps main's answer - where such a değil stands, the tr cell reads
+// negation and past anywhere in the text, as main does ('Silinmemiş öğeler kalıcı olarak kaldırılacak değil.' stays free as on main;
+// 'Dosyalar kalıcı olarak silinecek değil.' and a non-removal negated participle + değil ask as on main). No değil negation is
+// added, so nothing main asks goes free. The predicate is a verb form: a plural noun before değil ('... kaldırılacak; bunlar kopyalar
+// değil.') is no -Ar aorist, so the attributive reading (r1a) stands there.
+const TR_DEGIL_PREDICATE = /(?<!\p{L})\p{L}{2,}(?:[ae]c[ae]k|[ıiuü]r|(?<!l)[ae]r|m[ae]z|m[ıiuü]ş|[dt][ıiuü]k)(?:l[ae]r)?\s+değil\p{L}*/iu
 // null when no ru / ja / zh / ko / tr verb of the family stands in the sentence.
 function localeTrashPending(text) {
   for (const lang of TRASH_LOCALE) {
     if (!lang.verb.test(text)) continue
-    if (lang.attributive ? trClauseReads(lang.negation, text) || trClauseReads(lang.past, text) : lang.negation.test(text) || lang.past.test(text)) return false
+    if (lang.attributive && !TR_DEGIL_PREDICATE.test(text) ? trClauseReads(lang.negation, text) || trClauseReads(lang.past, text) : lang.negation.test(text) || lang.past.test(text)) return false
     return lang.pending.test(text) || /[?？]\s*$/u.test(text)
   }
   return null
@@ -3095,12 +3172,19 @@ function trashClauseAsks(text, label = '', whole = text) {
   // CU-906: a Romance negative-quantifier head that frees the sentence (C1) skips every asking path below; the en keep side still reads.
   const romanceFree = romanceNegHeadFrees(text)
   if (!romanceFree && localePassiveAct(text, whole) !== null) return true
+  // CU-897 fold (table r1c R1): every four-word window below (active future, active imminent, emptied, present act, delete verb) reads
+  // `masked` - the text with its en attributive negators masked ('Files never trashed will be erased for good.'); with none, the text
+  // itself. The negative-head reads keep the text: the attributive negator follows a word of its own clause, so it never is or opens
+  // a head, and masking it in a head's lead could only lift that lead's negator refusal (a free). The keep side (CU-902) asks on a
+  // negation, so it keeps the text too. Fewer negations only, so only asks are added.
+  const spans = enAttributiveSpans(text)
+  const masked = spans.length === 0 ? text : enAttributiveMasked(text, spans)
   // CU-863 fold (#1588 F1): every match is read, so a negated future first no longer hides a later one that asks.
   let first = true
   for (const active of romanceFree ? [] : text.matchAll(TRASH_ACTIVE_FUTURE_ALL)) {
     const periphrastic = TRASH_PT_PERIPHRASTIC.test(active[0])
     if (!first && periphrastic) continue
-    if (!trashNegated(text, active)) return true
+    if (!trashNegated(masked, active)) return true
     if (!periphrastic) break
     first = false
   }
@@ -3111,10 +3195,13 @@ function trashClauseAsks(text, label = '', whole = text) {
   for (const imminent of romanceFree ? [] : text.matchAll(TRASH_ACTIVE_IMMINENT_ALL)) {
     if (TRASH_NEGATION.test(imminent[0])) continue
     const verb = EN_IMMINENT_ARM.test(imminent[0]) ? 'delete' : imminent[0].match(/\S+$/u)[0]
-    if (!trashNegated(text, { 0: verb, index: imminent.index })) return true
+    if (!trashNegated(masked, { 0: verb, index: imminent.index })) return true
   }
-  const emptied = TRASH_EMPTIED_VERB.exec(text)
-  if (!romanceFree && emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied)) return true
+  // CU-897 fold (table r1c R1): an attributive participle is no removal of the clause - the first emptied form outside one decides
+  // ('All folders never emptied will be kept.' stays free). Main read the first form, negated by the negator right before it, so
+  // only asks are added.
+  const emptied = [...text.matchAll(TRASH_EMPTIED_VERB_ALL)].find((match) => !enAttributiveNegated(spans, match)) ?? null
+  if (!romanceFree && emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(masked, emptied)) return true
   const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
   // CU-902: a negated keep participle asks (the keep side only adds asks).
   if (EN_KEEP_PENDING.test(text)) {
@@ -3127,11 +3214,14 @@ function trashClauseAsks(text, label = '', whole = text) {
   // CU-897 (table r1a, the en twin cu-verifier's repro found free on main): a negated en participle that only modifies the noun
   // before it ('Items not yet deleted will be permanently removed.') is not the clause's removal; the next delete verb decides.
   // Main returned false on such a first verb, so only asks are added.
-  const verb = [...text.matchAll(TRASH_DELETE_VERB_ALL)].find((match) => !enAttributiveNegated(text, match)) ?? null
+  // CU-897 fold (table r1c R1): the participle of any attributive span (enAttributiveSpans), not only a removal participle.
+  const verb = [...text.matchAll(TRASH_DELETE_VERB_ALL)].find((match) => !enAttributiveNegated(spans, match)) ?? null
   // CU-975 (table r1a + r1b): where TRASH_PENDING finds nothing, main returns false; an anchored present act (trashActPresent) asks
   // instead, read on its own participle - its own four-word window and its own en negative-subject head, never the sentence's first
   // removal verb ('Recently deleted items stay in the Trash; nothing is removed when you click.' stays free). Only adds asks.
-  if (!TRASH_PENDING.test(text)) return trashActPresent(text, label).some((act) => !trashNegated(text, act, true) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
+  // CU-897 fold (table r1c R1): the act's subject negator and its window read `masked` too ('Items not synced are deleted when you
+  // click Empty.' asks); fewer negations only.
+  if (!TRASH_PENDING.test(text)) return trashActPresent(masked, label).some((act) => !trashNegated(masked, act, true) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
   if (verb === null) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
   // ('... will be permanently deleted and can't be restored').
@@ -3141,14 +3231,18 @@ function trashClauseAsks(text, label = '', whole = text) {
   // outcomes; the head reads the clause after the same imminent fold.
   // CU-902 + CU-925: the head is the shared en negative subject head, with its exceptive guard.
   // CU-927 (r1a): the window's nl verb-final fold reads the dialog's text (`whole`) for its dialog rule.
-  if (trashNegated(text, verb, true, whole)) return false
+  // CU-897 fold (table r1c R1): on `masked`, so only the clause's own verb group negates it ('Files not deleted will be erased for
+  // good.' asks; 'Items not deleted will never be erased for good.' stays free).
+  if (trashNegated(masked, verb, true, whole)) return false
   // CU-933 (table r1a): or the shared freeing reading, which adds a possessive head after a lead or spelled 'no-one'.
   const headFrees = (index) => enNegSubjectHead(upTo(index), true) || enNegHeadOpens(text, index)
   // CU-927 (table r2 + r1a, r2b): or the en participle's own negated verb group in a closed sentence of a clear dialog, where the
   // window misses its negator ('The files will not in any way be removed from the Trash.'; enRemovalGroupFrees).
   const groupFrees = (match) => enRemovalGroupFrees(text, match, whole)
   if (!headFrees(verb.index) && !groupFrees(verb)) return true
-  return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole))
+  // CU-897 fold (table r1c R1): an attributive participle is no removal here either (its own negator, which main's window read, is
+  // masked); every other delete verb reads `masked`.
+  return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !enAttributiveNegated(spans, match) && !headFrees(match.index) && !groupFrees(match) && !trashNegated(masked, match, true, whole))
 }
 // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): under an emptying button, a negated removal whose negation a
 // condition connective lifts asks when the click itself meets that condition - 'No files will be deleted unless you confirm.',
