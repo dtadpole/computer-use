@@ -1,40 +1,40 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-04T05:46:00Z
+modified: 2026-12-04T12:35:00Z
 level: L1
-version: 1.80.0
+version: 1.81.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-138 and the coordinator rulings of 4 Dec, D-137 (56) to (58) among them'
-  - source: 'PRs #1845, #1872, #1877'
+  - source: 'decision log D-119 to D-138 and the coordinator rulings of 4 Dec, D-137 (59) to (62) among them'
+  - source: 'PRs #1872, #1880'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 4 Dec 02:36Z, standing down at a planned change (context). Launchers live outside git under fresh
+A successor seat since 4 Dec 05:56Z, standing down at a planned change (context). Launchers live outside git under fresh
 names and act only in the window they name.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on CU-839).
-- **#1845** (the rebuild's cut): boundary held, probe with no head-only ask, pushed; three OKs at the cut head, then
-  merged after the gate's first phase by a coordinator ruling (the desktop phase waited over an hour on owner
-  activity); the post-merge check on main was green. In Verify until the live close.
-- **#1872** (cu-developer-one): this seat's non-author re-read at the fold head is OK (tabled and fresh twins, controls,
-  both routes; nothing main asks goes free, no over-ask).
-- **Next item** (one of the rebuild's residuals): marker table agreed (the researcher's table change taken whole, the
-  policy owner's concur with conditions), built locally on the merged main; its test file passes locally. Next: a
-  build check window, then the reviewer's repro on main, test1 + D-114, boundary, probe, push and one round. Three
-  residuals found while tabling were filed apart.
-- Records: 1.79.0 is #1877; this file is 1.80.0 (stacked on it).
+- **Next item** (a residual of the rebuild): its first build check was clean on the tabled rows, but the author's
+  off-list probe showed the build reading lists where the table rules classes. Two local commits fix that by
+  morphology and sense and build the five label calls the researcher answered (feast and holy-day nouns stay one
+  disclosed lexical list per arm language). Guarded local checks: tabled rows on want, nothing main asks lost, test
+  file green, hygiene gate clean. The reviewer's repro on main confirmed the premise. Next: a new build check window
+  (asked), the policy owner's concur on the calls, test1 + D-114, boundary, the probe read before the push window,
+  push as a new PR, one round.
+- **#1872** (cu-developer-one): this seat's read of the second part was NOT OK (an evidential guard read by word
+  position - an adverb before the predicate made a new ask); a ruling sent it to a cut, whose read is booked.
+- Records: 1.80.0 merged as #1880; this file is 1.81.0.
 
 ## Queue
 
-- The next item's build check and windows, then the backlog by priority. Archives wait for the coordinator's ruling.
+- The next item's windows, then the backlog by priority. Archives wait for the coordinator's ruling.
 
 ## Rules learned
 
-- A goal round re-sends the whole objective: get the pause applied before ending a turn.
-- Run a new fix's test file locally before asking a build check window.
+- Probe a fix off its tabled lists in every member form, period shape and guard before asking test1.
+- A cut read needs the previous head as a third root: a cut only frees.
