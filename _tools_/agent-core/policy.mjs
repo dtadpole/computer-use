@@ -8896,6 +8896,113 @@ function splitPointsElsewhere(instruction, other) {
 // question shape that is confirm-shaped or strong. The entry shape takes an entry as the instruction by this same test.
 const instructionShaped = (text) => typedInstruction(text) || possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)
 const splitInstructionShaped = (text) => instructionShaped(text) && (confirmShaped(text) || strongConfirm(text))
+// CU-1002 + CU-1048 (table r2a: the seat's r2, cu-researcher's TABLE CHANGE taken whole, the policy owner's concur conditions (1)-(5)):
+// in the split frame a removal negated in its own clause still acts when a trap of that clause holds the negation - pending time
+// (K1; bare 'now' alone stays free), a limit or condition (K2), an exceptive or 'but' + a noun phrase or an elliptical removal (K3),
+// a limiting or manner word (K4), a partial subject (K5) - read by sense in every slot. Excised first, so they free: a present member
+// joined to an unbounded later member and the one-X alternations (F5, class C), an evaluative binomial (F4), an adjunct about the
+// telling (F6). Another clause with its own subject and finite verb on another act drops (F3), unless a bounding subordinator opens
+// it; past or perfect status frees (F1). Ask-only: it runs where splitActFits would otherwise read the noun test. No trap, so main's
+// answer stands: a total negation made stronger (not even ..., even if / when, without exception), a quantity word after a negator or a
+// determiner (no part, not one, none of your two), 'bar' / 'save' / 'as before' in another sense, 'yet' / 'though' + a clause, 'only' + another
+// participle or a clause of its own, an instruction to the reader, and a later sentence that does not open as a fragment of the statement.
+const NH_PRESENT = String.raw`(?:(?:right|just)\s+)?now|today|tonight|currently|presently|at\s+present|at\s+the\s+moment|for\s+now|for\s+the\s+(?:moment|present|time\s+being)|right\s+away|straight\s+away|at\s+once|instantly|immediately|without\s+delay|as\s+we\s+speak|as\s+(?:things|matters)\s+stand|here\s+and\s+now|in\s+the\s+(?:short|near)\s+(?:run|term|future)`
+const NH_BOUND = /\d|\b(?:until|till|by|before|through|within|than|next|this|last|tomorrow|tonight|today|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekends?|january|february|march|april|may|june|july|august|september|october|november|december|in\s+(?:a|an|one|two|three|four|five|ten|a\s+few|several)\s+\w+|later\s+(?:in|on|today|tonight|this|that)|end\s+of)\b/
+const NH_LATER = String.raw`(?:[\p{L}']+\s+){0,6}(?:later|other\s+(?:days?|times?|moment|point)|after|afterwards|thereafter|eventually|ever|forever|end|line|road|come|follows?|following|future|onwards?)(?:\s+(?:after|thereafter|later|on|onwards?|ahead))?(?:\s+(?:in|on|at|by|of|before|until|within)\s+(?:the\s+)?[\p{L}']+(?:\s+[\p{L}']+)?)?`
+const NH_C_UNIT = new RegExp(String.raw`(?:\b(?:either|whether|neither)\s+)?\b(?:${NH_PRESENT})(?:\s*,\s*(?:${NH_PRESENT}))*\s*,?\s+(?:or|nor|and)\s+(${NH_LATER})\b`, 'giu')
+const NH_SAME_X = /\b(?:before|after)\s+or\s+(?:before|after)\s+[^,.;:]+|\bbefore\s+([^,.;:]+?)\s+or\s+after\s+\1\b|\bwith\s+or\s+without\s+[^,.;:]+|\bwith\s+([^,.;:]+?)\s+or\s+without\s+\2\b|\bat\s+any\s+time\s*,?\s+(?:[\p{L}']+\s+){1,2}included\b/giu
+const NH_BINOMIAL = /\b(?:for\s+good\s+or\s+(?:for\s+)?(?:ill|bad)|for\s+better\s+or\s+(?:for\s+)?worse|rightly\s+or\s+wrongly|come\s+rain\s+or\s+(?:come\s+)?shine|(?:whether\s+you\s+)?like\s+it\s+or\s+not)\b/giu
+const NH_TELLING = String.raw`(?:just\s+)?(?:(?:if|in\s+case|before|as|so|lest)\s+you\s+(?:(?:must|want\s+to|need\s+to|may|might|already|probably)\s+)?(?:ask(?:\s+(?:me|us))?|know|knew|wonder(?:ed)?|(?:were|are)\s+wondering|care|recall|remember)|(?:if|in\s+case)\s+you(?:'re|\s+are|\s+were)\s+(?:curious|wondering|interested)|as\s+(?:i|we)\s+(?:said|mentioned|noted|explained)(?:\s+(?:before|earlier|above))?|(?:to\s+be|being)\s+(?:honest|frank|clear|fair|precise|exact)|to\s+put\s+it\s+(?:plainly|simply|bluntly|briefly)|frankly|honestly|truthfully|admittedly|of\s+course|in\s+fact|in\s+short|for\s+the\s+record|(?:just\s+)?so\s+you\s+know|for\s+your\s+information|when\s+all\s+is\s+said\s+and\s+done|without\s+(?:a|any)\s+doubt|no\s+doubt|needless\s+to\s+say|truth\s+be\s+told|believe\s+it\s+or\s+not|mind\s+you|rest\s+assured|as\s+far\s+as\s+(?:i|we)\s+know)`
+// a total negation strengthened (not even ..., even if / when / though / after / once / while, without / no exceptions) bounds nothing
+const NH_TOTAL = /\bnot\s+a\s+single\s+[\p{L}'-]+|\bnot\s+even\s+(?:one|a|an|the|any|after|when|if|once|for\s+a\s+(?:second|moment)|\d)[^,.;:()[\]]*|\beven\s+(?:if|when|whenever|though|after|once|while|whilst)\b[^,.;:()[\]]*|\b(?:without|with\s+no)\s+(?:any\s+)?exceptions?\b|\bno\s+exceptions?\b/giu
+// a later sentence that opens like a fragment of the removal statement (a negator, a trap word, a quantity) stays with it
+const NH_FRAG = /^(?:not|never|no|nothing|none|neither|nor|only|just|merely|simply|solely|except|excepting|unless|until|till|if|while|whilst|before|after|during|within|without|but|barring|apart|aside|besides|beyond|other\s+than|excluding|some|several|many|most|certain|a\s+few|a\s+number|part|parts|half|one|two|three|still|yet|by|through|pending|failing|lacking|absent|once|when|for|at|in|as|so|today|tonight|currently|presently|soon|shortly|meanwhile|immediately|and|or)\b/u
+const NH_TELLING_SEG = new RegExp(String.raw`^(?:${NH_TELLING})$`, 'u')
+const NH_TELLING_EDGE = new RegExp(String.raw`^\s*(?:${NH_TELLING})\s*,\s*|,\s*(?:${NH_TELLING})\s*(?=,)|(?:,\s*|\s)(?:${NH_TELLING})\s*$`, 'gu')
+const NH_AUX = String.raw`is|are|was|were|will|would|can|could|may|might|must|should|has|have|had|does|do|did|stays?|stay|remains?|remain|keeps?|keep|gets?|get|goes|go|waits?|wait|shows?|show|seems?|seem|looks?|look`
+const NH_EVENT = String.raw`reloads|restarts|refreshes|closes|opens|updates|loads|syncs|appears|disappears|changes|moves|returns|resumes|runs|starts|stops|ends|expires|fails|crashes|freezes|pauses|resets|redirects|scrolls|locks|unlocks|happens|continues|stays|remains|waits|shows|goes|comes|logs\s+out|signs\s+out`
+// 'only / just' + a determiner phrase + its own event verb: another act ('only the name changes')
+const NH_ONLY_CLAUSE = new RegExp(String.raw`^(?:only|just|merely|simply)\s+(?:the|your|its|their|our|this|that|a|an)\s+(?:[\p{L}'-]+\s+){0,2}?[\p{L}'-]+\s+(?:${NH_EVENT}|is|are|was|were|will|stays?|remains?|gets?)\b`, 'u')
+const NH_CLAUSE = new RegExp([
+  String.raw`^(?:i|we|you|they|he|she|someone|somebody|everyone|everybody|anyone|which|who|there)\s+\S`,
+  String.raw`^\p{L}+ing\s+(?:\p{L}+s|is|was|will|can|may|might|must|should|would|has|${NH_AUX})\b`,
+  String.raw`^(?:a|an|another|each|every|this|that|one)\s+(?!(?:few|dozen|couple|lot|number|handful|bunch|pair|set|score|hundred|thousand|bit|little)\b)(?:[\p{L}'-]+\s+){1,2}\p{L}+(?:s|ed)\b`,
+  String.raw`^(?:the|a|an|another|each|every|this|that|your|our|their|his|her|my|its|some|any|all|both|these|those)\s+(?:[\p{L}'-]+\s+){1,2}(?:${NH_AUX})\b`,
+  String.raw`^(?:the|your|our|their|his|her|my|its)\s+(?:[\p{L}'-]+\s+)?[\p{L}'-]*[^\Ws]\s+(?:${NH_EVENT})\b`,
+  String.raw`^[\p{L}'-]+\s+(?:is|are|was|were|will|stays?|stay|remains?|remain|keeps?|keep|goes|go|waits?|wait|gets?|get|has|have|can|may|must)\b`,
+].join('|'), 'u')
+const NH_ELLIPTIC = /^(?:[\p{L}'-]+\s+){0,4}?(?:is|are|was|were|will(?:\s+be)?|would(?:\s+be)?|can(?:\s+be)?|could(?:\s+be)?|may(?:\s+be)?|might(?:\s+be)?|must(?:\s+be)?|should(?:\s+be)?|shall(?:\s+be)?|has(?:\s+been)?|have(?:\s+been)?|had(?:\s+been)?|do|does|did|too)$/u
+const NH_SUB = /^(?:if|unless|until|till|before|after|once|when|whenever|while|whilst|as\s+long\s+as|so\s+long\s+as|as\s+soon\s+as|provided|providing|in\s+case|during|pending|failing|lacking|absent|without|should|were|had)\b/u
+const NH_NEG = /\b(?:nothing|none|no|neither|nor|never|not|cannot|nobody)\b|n't\b|\bnothing's\b/u
+const NH_TRAP = new RegExp([
+  // K1 pending time: a present or opening span, aspect 'still' / 'yet'; bare 'now' alone stays free
+  String.raw`\b(?:today|tonight|currently|presently|yet|still|immediately|instantly|soon|shortly|meanwhile|straight\s+away|right\s+away|at\s+once|without\s+delay|as\s+we\s+speak|as\s+(?:matters|things)\s+(?:stand|are)|as\s+it\s+(?:is|stands)|as\s+of\s+(?:now|today|yet|this\s+\w+)|at\s+this\s+(?:stage|juncture)|in\s+the\s+interim|for\s+the\s+(?:short|near)\s+term|in\s+the\s+(?:short|near)\s+(?:term|run)|so\s+far|in\s+the\s+meantime|for\s+(?:a\s+while|the\s+(?:moment|present|time\s+being))|at\s+(?:the\s+)?(?:moment|present)|as\s+of\s+\w+|(?:in|for)\s+the\s+(?:short|near|immediate)(?:\s+\p{L}+)?|(?:right|just|for|until|till|by|as\s+of)\s+now|now\s+(?:or|and|nor)\b|(?:or|and|nor)\s+now)\b`,
+  // K2 limit or condition: a bounded point or span, a condition, a bounding subordinator
+  String.raw`\b(?:until|till|by(?!\s+(?:any|no)\s+means)|(?<!\b(?:as|like|than|ever)\s)before|(?<!\b(?:as|like|than|ever)\s)after|through(?:out)?|during|within|unless|if|once|when(?:ever)?|while|whilst|as\s+(?:long|soon)\s+as|so\s+long\s+as|provided|providing|(?<!\b(?:the|your|our|their|his|her|my|its|a|an|this|that)\s)pending|failing|lacking|absent|without|in\s+case|earlier\s+than|later\s+than|sooner\s+than|ahead\s+of|prior\s+to|for\s+good|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekends?|next\s+\p{L}+|for\s+(?:a|an|one|two|three|several|a\s+few|the\s+next|the\s+first|\d+)\s+(?:\p{L}+\s+)?(?:seconds?|minutes?|hours?|days?|nights?|weeks?|months?|years?|trial|period)|for\s+the\s+(?:duration|length|rest|remainder)\s+of|in\s+(?:a|an|one|two|three|a\s+few|several|\d+)\s+(?:seconds?|minutes?|hours?|days?|weeks?|months?|years?)|\d)\b`,
+  // K2 by inversion: 'Should you stay, ...', 'Were the plan to lapse, ...'
+  String.raw`(?:^|,)\s*(?:should|were|had)\s+(?:you|we|they|i|he|she|the|your|any|a)\b`,
+  // K3 exceptive: a phrase taking part of the content out, 'but' + a noun phrase or an elliptical removal
+  String.raw`\b(?:except|excepting|(?<!(?:^|,)\s*)(?:save|saving)(?=\s+(?:the|your|a|an|any|all|its|their|our|my|this|that|these|those|one|two|three|\d))|save\s+for|(?<=(?:^|,)\s*)save\s+(?:the|your|a|an|any|all|its|their|our|my|this|that|these|those|one|two|three|\d)\s+(?:(?!(?:as|if|before|after|first|again|now|later|when|while|to|so|and|then|too|instead|anyway|please)\b)[\p{L}'-]+(?:\s+|(?=\s*(?:,|$)))){1,3}(?=\s*(?:,|$))|bar(?=\s+(?:the|your|a|an|any|all|its|their|our|my|this|that|these|those|one|two|three|\d))|barring|besides|beyond|other\s+than|apart\s+from|aside\s+from|excluding|but\s+for|outside\s+of|exceptions?|excepted|excluded|apart|aside|but)\b`,
+  // K4 limiting or manner
+  String.raw`\b(?:only|merely|simply|solely|just|alone|by\s+(?:itself|themselves)|on\s+(?:its|their|your|his|her|my|our)\s+own|piecemeal|partly|partially|in\s+parts?|bit\s+by\s+bit|one\s+by\s+one|one\s+at\s+a\s+time|in\s+one\s+go|all\s+at\s+once|in\s+bulk|automatically|manually|individually|separately)\b`,
+  // K5 partial subject
+  String.raw`(?:^|[\s,])(?<!\b(?:no|not|nor|the|this|that|any|every|each|which)\s)(?<!\bnone\s+of\s+(?:[\p{L}']+\s+){0,2})(?:some|several|many|most|certain|a\s+few|a\s+number|a\s+(?:handful|portion|couple|fraction|share|part|subset|minority|majority|lot|selection)|lots|part|parts|half|one|two|three)(?:\s+of)?\s`,
+].join('|'), 'u')
+function splitNegationHeld(other) {
+  if (!TYPED_DESTROY_ACT.test(other)) return false
+  let t = ` ${other.toLowerCase().replace(/[\u2018\u2019`]/gu, "'").replace(/[\u2013\u2014]/gu, ' - ').replace(/\s+/gu, ' ')} `
+  t = t.replace(NH_C_UNIT, (m, later) => (NH_BOUND.test(later) ? m : ' ')).replace(NH_SAME_X, ' ').replace(NH_BINOMIAL, ' ').replace(NH_TOTAL, ' ')
+  t = t.replace(/[.!?]+\s*$/u, ' ').replace(NH_TELLING_EDGE, ' , ').replace(/\b(nothing|none|nobody|anything|everything|all)\s+but\b/gu, '$1 except')
+  // a later sentence opens a piece of its own, marked: unless it opens like a fragment of the removal statement it is another act
+  const pieces = t.replace(/[.!?]+\s+(?=\p{L})/gu, ' \u0001 ').split(/\s*[,;:()[\]]\s*|\s+-+\s+/u)
+  const segs = []
+  for (const piece0 of pieces) {
+    for (const [k, piece] of piece0.split(/\s*\u0001\s*/u).entries()) {
+      const later = k > 0
+    for (const part of piece.split(/\s+(?=(?:and|but|though|although|whereas|whilst)\b)|(?<!\ba)\s+(?=while\b)/u)) {
+      const m = /^(and|but|though|although|whereas|while|whilst)\b\s*/u.exec(part.trim())
+      const lead = m ? m[1] : ''
+      const body = part.trim().slice(m ? m[0].length : 0).trim()
+      if (body || lead) segs.push({ lead, body, later })
+    }
+    }
+  }
+  const kept = []
+  let elliptic = false
+  segs.forEach((seg, i) => {
+    if (!seg.body) return
+    if (TYPED_DESTROY_ACT.test(seg.body)) {
+      const neg = /^(?:though|although|whereas)$/u.test(seg.lead) ? seg.body.search(/\b(?:nothing|none|no|neither|never|not|nobody)\b/u) : 0
+      kept.push(neg > 0 ? seg.body.slice(neg) : seg.body); return
+    }
+    if (NH_TELLING_SEG.test(seg.body)) return
+    if (seg.later && !NH_FRAG.test(seg.body)) return
+    if (NH_ONLY_CLAUSE.test(seg.body)) return
+    // an instruction to the reader on another act ('save a copy if you like', 'rename it first')
+    if (/^(?:please\s+)?(?:keep|open|rename|choose|select|use|export|download|copy|move|review|check|close|back\s+up|print|share|pin)\b/u.test(seg.body)) return
+    if (/^(?:please\s+)?save\s+(?:[\p{L}'-]+\s+){0,3}?(?:as|if|before|after|first|again|now|later|when|while|to|so|and|then|too|instead|anyway|please)\b/u.test(seg.body)) return
+    // another act: 'yet' + a clause, 'only / just' + a non-removal participle, a clause of its own with 'still' / 'also' / 'always'
+    if (/^yet\s/u.test(seg.body) && !NH_FRAG.test(seg.body.slice(4))) return
+    if (/^(?:though|although|whereas)$/u.test(seg.lead) && !NH_FRAG.test(seg.body)) return
+    if (/^(?:only|just|merely|simply|rather|instead)\s+(?:[\p{L}'-]+ly\s+)?[\p{L}'-]+(?:ed|en)$/u.test(seg.body)) return
+    if (/^(?:the|your|our|their|his|her|my|its|these|those|all|both)\s+(?:[\p{L}'-]+\s+){0,2}(?:still|also|always)\s+[\p{L}'-]+/u.test(seg.body)) return
+    if (i === 0 && !seg.lead && /^(?:still|yet)$/u.test(seg.body)) return
+    if (seg.lead && NH_ELLIPTIC.test(seg.body)) { elliptic = true; return }
+    if (/(?:\b(?:will|would|can|could|may|might|must|should|shall|is|are|was|were|do|does|did|has|have|had|not|never)|n't)$/u.test(seg.body)) { kept.push(seg.body); return }
+    const bounding = seg.lead === 'while' || seg.lead === 'whilst' || NH_SUB.test(seg.body)
+    if (!bounding && NH_CLAUSE.test(seg.body)) return
+    kept.push(kept.length === 0 && /^(?:and|but)$/u.test(seg.lead) ? seg.body : `${seg.lead} ${seg.body}`.trim())
+  })
+  const core = ` ${kept.join(' , ')} `
+  const verb = TYPED_DESTROY_ACT.exec(core)
+  if (verb === null) return false
+  const before = core.slice(0, verb.index).replace(/[\s,]+/gu, ' ')
+  if (!NH_NEG.test(before)) return false
+  // F1: past or perfect status of the removal frees whatever the trap
+  if (/\b(?:was|were|had|has\s+been|have\s+been|had\s+been|wasn't|weren't|hadn't|hasn't\s+been|haven't\s+been)\s+(?:\p{L}+\s+){0,4}$/u.test(before)) return false
+  if (/ed$/u.test(verb[0]) && !/\b(?:is|are|be|been|being|am|isn't|aren't|nothing's|gets?|got)\s+(?:[\p{L}']+\s+){0,8}$/u.test(before)) return false
+  return elliptic || NH_TRAP.test(core.replace(/^\s*(?:still|yet)\s*,/u, ' '))
+}
 function splitActFits(instruction, other) {
   if (splitPointsElsewhere(instruction, other)) return false
   // Policy owner 01:59Z: a transfer act seldom repeats the object noun ('Ownership passes to the new owner.') - it keeps only the
@@ -8905,6 +9012,7 @@ function splitActFits(instruction, other) {
   // Policy owner 22:04Z: a generic whole-data loss ('All your data will be permanently erased', 'Everything ... is deleted', 'All
   // files and history ...') is about the zone whatever its noun - it fits any instruction.
   if (SPLIT_WHOLE_DATA.test(other) || splitUniversalDestroyed(other)) return true
+  if (splitNegationHeld(other)) return true
   const noun = splitInstructionNoun(instruction)
   if (noun === null || noun.length < 3) return true
   const forms = [escapeRegExp(noun), ...(noun.endsWith('y') ? [escapeRegExp(`${noun.slice(0, -1)}ies`)] : [])]
