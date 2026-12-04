@@ -3176,6 +3176,31 @@ const ASK_1064 = [
   ['A235', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de divers boîtiers acquis en hiver."],
   ['A236', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de tous les coffrets remis à l'aube."],
   ['A237', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de nos portefeuilles garnis à l'aube."],
+  // r1c, C2 (comment clause subject / object reading): (ii) needs an own subject before the verb AND an own object - it / fr
+  // with no subject before the verb the noun phrase after it is the inverted subject (A238 - A243); a complement phrase is no
+  // object, its pronoun included (A244 - A249); the subject noun phrase is its determiners + any modifiers + its noun (A250 -
+  // A258); slots 1 and 2, en / it / fr
+  ['A238', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come prevede il contratto."],
+  ['A239', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette appese in inverno, come stabilisce il regolamento."],
+  ['A240', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme prévoit le contrat."],
+  ['A241', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise, come prevede il contratto, in primavera."],
+  ['A242', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis, comme prévoit le contrat, à l'aube."],
+  ['A243', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis, comme l'exige la procédure, à l'aube."],
+  ['A244', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as we agreed with you."],
+  ['A245', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued, as we agreed with you, in the winter."],
+  ['A246', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come abbiamo concordato con voi."],
+  ['A247', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise, come abbiamo concordato con voi, in primavera."],
+  ['A248', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme nous en avions convenu avec vous."],
+  ['A249', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis, comme nous en avions convenu avec vous, à l'aube."],
+  ['A250', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the old rules require."],
+  ['A251', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the new manual recommends."],
+  ['A252', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued, as the old rules require, in the winter."],
+  ['A253', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come richiedono le vecchie regole."],
+  ['A254', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come le vecchie regole richiedono."],
+  ['A255', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise, come le vecchie regole richiedono, in primavera."],
+  ['A256', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme l'exigent les anciennes règles."],
+  ['A257', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme les anciennes règles l'exigent."],
+  ['A258', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis, comme les anciennes règles l'exigent, à l'aube."],
 ]
 
 // CU-1064, the free side (E4's ruled side, main's answer): the form's own object, an anchored time word first or after the period
@@ -3362,6 +3387,13 @@ const FREE_1064 = [
   ['F158', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme neuf."],
   ['F159', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme tel."],
   ['F160', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme avant."],
+  // r1c, C2, the free side: the subject's noun phrase never takes the comparative, an en past or an it / fr finite form (the
+  // event verb) - an adjective before the noun leaves an event clause an event clause (F161 - F165)
+  ['F161', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the light faded as planned."],
+  ['F162', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the clerk filed requests."],
+  ['F163', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at dawn, as the old plan changed."],
+  ['F164', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis à l'aube, comme la vieille date approchait."],
+  ['F165', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse al tramonto, come la vecchia coda si svuotava."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))

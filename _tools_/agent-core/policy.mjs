@@ -3408,8 +3408,7 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     // (b): a subject (a pronoun; determiners, pre-noun words and the head noun or a name, en a bare noun before a verb form; or none -
     // an auxiliary, a clitic or, it, the finite form first), then auxiliaries, modals, negators, adverbs and clitics, then a verb of
     // the class that can be the clause's own (en: agreeing with a lexical subject; it / fr: no bare participle); after it only adverbs,
-    // en a stranded 'to', and - when its object slot is filled or gone (the resumptive clitic, a passive, the it impersonal 'si') - a
-    // complement phrase, or with the clitic and no subject before the verb its inverted subject
+    // en a stranded 'to', a complement phrase, or (it / fr) with no subject before the verb its inverted subject
     const commentB = (ws) => {
       const n = ws.length
       const lw = ws.map(lower)
@@ -3423,12 +3422,14 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         for (; v < n; v += 1) {
           const w = lw[v]
           if (cut.commentParticle?.test(`${w} ${lw[v + 1] ?? ''}`) === true) { particle = true; break }
-          if (isClassVerb(w) && (aux || (headLast ? subject !== null && (subject === 'pronoun' ? !enParticipleOnly(w) : /^\p{L}+(?<!s)s$/u.test(w) || /ed$/u.test(w) || EN_PAST_FORM.test(w) || (/s$/u.test(lw[v - 1] ?? '') && !/(?:s|ed|ing)$/u.test(w))) : (subject !== null || cut.nullSubject === true || clitic || reflexive) && (!partShape(ws[v]) || finiteForm(ws[v]))))) break
+          if (isClassVerb(w) && (aux || (headLast ? subject !== null && (subject === 'pronoun' ? !enParticipleOnly(w) : /^\p{L}+(?<!s)s$/u.test(w) || /ed$/u.test(w) || EN_PAST_FORM.test(w) || (/s$/u.test(lw[v - 1] ?? '') && !/(?:s|ed|ing)$/u.test(w))) : !partShape(ws[v]) || finiteForm(ws[v])))) break
           if (cut.resumptive?.test(w) === true && (isCommentAux(lw[v + 1]) || isClassVerb(lw[v + 1]))) { clitic = true; continue }
           if (isCommentAux(w)) { aux = true; if (cut.passiveAux?.test(w) === true) be = true; continue }
           if (cut.reflexive?.test(w) === true) { reflexive = true; continue }
           if (negator.test(ws[v]) || adverbAt(ws[v])) continue
-          if (subject === 'lexical' && !aux && !clitic && !reflexive && v < s + 2 && isContent(ws[v]) && !isPronoun.test(ws[v]) && !clauseVerb(ws[v])) continue
+          // the subject's noun phrase: up to two more words of it before the verb (its noun after an adjective head: 'as the old rules
+          // require'), never a comparative, an en past or an it / fr finite form by morphology (the event verb: 'as the light faded')
+          if (subject === 'lexical' && !aux && !clitic && !reflexive && v < s + 3 && isContent(ws[v]) && !isPronoun.test(ws[v]) && cut.comment?.test(w) !== true && cut.commentLike?.test(w) !== true && !(headLast ? /ed$/u.test(w) || EN_PAST_FORM.test(w) : finiteForm(ws[v]) || sureFinite(ws[v]))) continue
           return false
         }
         if (v >= n) return false
@@ -3440,8 +3441,12 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         if (o >= n) return subject !== null || aux || (cut.nullSubject === true && !clitic)
         if (headLast && lw[o] === 'to' && o === n - 1) return true
         const rest = ws.slice(o)
-        if (clitic && subject === null && (isDet.test(ws[o]) || /^\p{Lu}/u.test(ws[o]))) return !rest.some((w) => isSubject.test(w) || isCommentAux(w) || (clauseVerb(w) && !isDet.test(w)))
-        if ((clitic || passive || reflexive) && opensComplement(ws[o])) return !rest.some((w) => isSubject.test(w) || isCommentAux(w))
+        // it / fr (table r1c, C2 - (ii) needs an own subject before the verb AND an own object): with no subject before the verb, a
+        // noun phrase after it is its inverted subject ('come prevede il contratto', 'comme prévoit le contrat', "comme l'exige la
+        // procédure"); a complement phrase is no object, its pronoun included ('as we agreed with you', 'comme nous en avions convenu
+        // avec vous')
+        if (subject === null && !headLast && (isDet.test(ws[o]) || /^\p{Lu}/u.test(ws[o]))) return !rest.some((w) => isSubject.test(w) || isCommentAux(w) || (clauseVerb(w) && !isDet.test(w)))
+        if (opensComplement(ws[o])) return !rest.some((w, i) => isCommentAux(w) || (isSubject.test(w) && !opensComplement(rest[i - 1] ?? '')))
         return false
       }
       if (isSubject.test(ws[0])) return readFrom(1, 'pronoun')
@@ -4471,7 +4476,7 @@ const IT_R16 = {
   customary: /^(?:sempre|al solito|di solito|di consueto|di rito|di regola|di norma|d['’] (?:abitudine|uso|accordo|consueto)|da (?:programma|accordi|copione|tradizione|calendario|prassi)|si conviene|(?:è|era) (?:consuetudine|tradizione|prassi|regola|norma|d['’] (?:uso|obbligo)))(?= |$)/u,
   // CU-1064 r1c, as en (E2' / X1 / X2 / C2 / C3; E1'): `commentVerb` (IT_COMMENT_VERB); `commentAux` / `passiveAux` the forms of
   // avere / essere / venire and the modals; `resumptive` - the pre-verbal clitic that resumes the main clause as the verb's object
-  // (lo, l'); `reflexive` - 'si', read as the impersonal passive only with no subject ('come si era deciso'), a pronominal event verb
+  // or complement (lo, l', ne); `reflexive` - 'si', read as the impersonal passive only with no subject ('come si era deciso'), a pronominal event verb
   // otherwise ('come la data si avvicinava'); `nullSubject` - a finite form may stand with no subject ('come prevedeva');
   // `commentIf` - the conditional of the compound subordinator ('come se'); `conform` - 'secondo' + a conformity noun ('secondo il
   // solito', 'secondo i piani'); `feastArticle` - the bare definite article opens a feast shape (E1')
@@ -4481,7 +4486,7 @@ const IT_R16 = {
   commentAdj: /^(?:solit[oaie]|consuet[oaie]|usual[ei]|abitual[ei]|normal[ei]|tradizional[ei]|tipic[oaie]|necessari[oaie]|opportun[oaie]|dovut[oaie]|spesso)$/u,
   commentAux: /^(?:ho|hai|ha|abbiamo|avete|hanno|avevo|avevi|aveva|avevamo|avevate|avevano|ebbi|ebbe|ebbero|avrò|avrai|avrà|avremo|avrete|avranno|avrei|avrebbe|avremmo|avrebbero|abbia|abbiano|avessi|avesse|avessero|avuto|avere|avendo|sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|fui|fu|furono|sarò|sarai|sarà|saremo|sarete|saranno|sarei|sarebbe|saremmo|sarebbero|sia|siano|fossi|fosse|fossero|stato|stata|stati|state|essere|essendo|viene|vengono|veniva|venivano|venne|vennero|verrà|verranno|verrebbe|venuto|venuta|venuti|venute|posso|puoi|può|possiamo|potete|possono|potevo|poteva|potevano|potrà|potrebbe|potrebbero|potuto|devo|deve|dobbiamo|dovete|devono|dovevo|doveva|dovevano|dovrà|dovrebbe|dovrebbero|dovuto)$/u,
   passiveAux: /^(?:sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|fui|fu|furono|sarò|sarai|sarà|saremo|sarete|saranno|sarei|sarebbe|saremmo|sarebbero|sia|siano|fossi|fosse|fossero|stato|stata|stati|state|essere|essendo|viene|vengono|veniva|venivano|venne|vennero|verrà|verranno|verrebbe|venuto|venuta|venuti|venute)$/u,
-  resumptive: /^(?:lo|l['’])$/u,
+  resumptive: /^(?:lo|l['’]|ne)$/u,
   reflexive: /^si$/u,
   impersonal: true,
   nullSubject: true,
@@ -4582,8 +4587,9 @@ const FR_R16 = {
   // CU-1064 r1c: the copular custom forms on the custom route too ("comme il est d'usage", "comme c'est la coutume")
   customary: /^(?:toujours|d['’] (?:habitude|ordinaire|usage|accord)|de (?:coutume|tradition|règle|rigueur)|à l['’] (?:accoutumée|ordinaire|habitude)|il se doit|il (?:est|était) (?:d['’] (?:usage|habitude|coutume)|de (?:coutume|tradition|règle|rigueur))|c['’] (?:est|était) (?:l['’] (?:usage|habitude)|la (?:coutume|règle|tradition)))(?= |$)/u,
   // CU-1064 r1c, as it (E2' / X1 / X2 / C2 / C3; E1'): `commentVerb` (FR_COMMENT_VERB); `commentAux` / `passiveAux` the forms of avoir
-  // / être and the modals; `resumptive` le, l'; `reflexive` se, s' (a pronominal verb is an event verb: 'comme la pluie s'arrêtait');
-  // fr has no null subject, so a clitic's verb with none before it needs its inverted subject ("comme l'exige la procédure");
+  // / être and the modals; `resumptive` le, l', en ('comme nous en avions convenu'); `reflexive` se, s' (a pronominal verb is an event verb: 'comme la pluie s'arrêtait');
+  // fr has no null subject, so a verb with none before it needs its inverted subject ('comme prévoit le contrat', "comme l'exige
+  // la procédure");
   // `expletive` 'il' ('comme il a été suggéré'); `commentIf` the conditional ('comme si', "comme s'il"); `preNoun` - the pre-noun
   // adjectives before a subject's head ('comme la première demande'); `conform` - 'selon' / 'suivant' / 'conformément à' + a conformity
   // noun ("selon l'habitude", 'suivant la procédure'); `feastArticle` - the bare definite article opens a feast shape (E1')
@@ -4593,7 +4599,7 @@ const FR_R16 = {
   commentAdj: /^(?:habituel(?:le)?s?|coutumi(?:er|ère)s?|normale?s?|normaux|traditionnel(?:le)?s?|ordinaires?|nécessaires?|opportune?s?|souvent)$/u,
   commentAux: /^(?:ai|as|a|avons|avez|ont|avais|avait|avions|aviez|avaient|aurai|auras|aura|aurons|aurez|auront|aurais|aurait|aurions|auriez|auraient|eus|eut|eûmes|eurent|aie|ait|ayons|ayez|aient|eu|avoir|ayant|suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient|serai|seras|sera|serons|serez|seront|serais|serait|serions|seriez|seraient|fus|fut|fûmes|furent|sois|soit|soyons|soyez|soient|été|être|étant|peux|peut|pouvons|pouvez|peuvent|pouvais|pouvait|pouvions|pouvaient|pourra|pourrait|pourraient|pu|dois|doit|devons|devez|doivent|devais|devait|devions|devaient|devra|devrait|devraient|dû)$/u,
   passiveAux: /^(?:suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient|serai|seras|sera|serons|serez|seront|serais|serait|serions|seriez|seraient|fus|fut|fûmes|furent|sois|soit|soyons|soyez|soient|été|être|étant)$/u,
-  resumptive: /^(?:le|l['’])$/u,
+  resumptive: /^(?:le|l['’]|en)$/u,
   reflexive: /^(?:se|s['’])$/u,
   expletive: /^il$/u,
   commentIf: /^(?:si|s['’])$/u,
