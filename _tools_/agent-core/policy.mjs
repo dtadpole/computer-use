@@ -9122,11 +9122,53 @@ function nhActs(body) {
   if (/\b(?:was|were|had|has\s+been|have\s+been|had\s+been)\s+(?:\p{L}+\s+){0,4}$/u.test(pre)) return false
   return /\b(?:is|are|am|be|being|gets?|getting)\s+(?:[\p{L}']+\s+){0,2}$/u.test(pre) || /^(?:deletes|removes|wipes|erases|purges|destroys|empties)$/u.test(m[0]) || /(?:^|\s)we\s+(?:[\p{L}']+\s+)?$/u.test(pre)
 }
+// ---- CU-1002 r2f cut (D-122 (2)): three classes read only in the cut pass; a row asks only when the r2e reading and the cut
+// reading both ask, so the cut frees and never adds an ask ----
+// cut (1) F6+ (c): a purpose of telling aimed at the reader's understanding or ease ('just so there's no confusion', 'so nobody is
+// caught off guard', 'in case there's any doubt', 'merely to spare you any worry'); a purpose about acting on the data ('so that
+// you can restore them', 'to save space') is no telling and keeps its K line
+const NH_TELL_CUT = [
+  String.raw`(?:(?:just|simply|merely|only|purely|solely|mainly|partly)\s+)?(?:so|so\s+that|in\s+order\s+that|lest)\s+(?:there(?:'s|\s+is|\s+will\s+be|'ll\s+be|\s+be|\s+are)\s+(?:no|not\s+any|never\s+any)\s+(?:[\p{L}'-]+\s+)?(?:confusion|doubts?|misunderstandings?|ambiguity|surprises?|worry|worries|questions?|mistake|uncertainty|alarm|panic)|(?:no\s*one|nobody|none\s+of\s+you|you|everyone|everybody|we|users?|people|anyone)(?:'re|'ll|\s+are|\s+aren't|\s+is|\s+isn't|\s+won't|\s+will|\s+can|\s+do\s+not|\s+don't|\s+doesn't|\s+gets?|\s+feels?|\s+may|\s+need\s+not|\s+needn't)?(?:\s+(?:be|feel|get|stay|remain|end\s+up))?\s+(?:caught\s+off\s+guard|taken\s+by\s+surprise|surprised|confused|worried|alarmed|concerned|left\s+(?:wondering|guessing|in\s+the\s+dark)|in\s+(?:any\s+)?doubt|in\s+the\s+dark|misled|clear|aware|informed|sure|certain|reassured|at\s+ease|on\s+the\s+same\s+page|know|knows|understand|understands|worry|panic|fret|wonder|guess|get\s+the\s+wrong\s+idea|misunderstands?)|it(?:'s|\s+is|\s+will\s+be|'ll\s+be|\s+be)\s+(?:clear|understood|plain|obvious|said|on\s+(?:the\s+)?record|crystal\s+clear))`,
+  String.raw`(?:(?:just|simply|merely|only|purely|solely)\s+)?(?:(?:so\s+as|in\s+order)\s+)?to\s+(?:avoid|prevent|rule\s+out|head\s+off|forestall|clear\s+up|dispel|remove|preclude|pre-?empt|spare\s+you|save\s+you)\s+(?:(?:any|all|possible|further|the|some)\s+)?(?:confusion|doubts?|misunderstandings?|ambiguity|uncertainty|surprises?|worry|worries|alarm|questions?|misconceptions?|guesswork|anxiety|concerns?)`,
+  String.raw`(?:(?:just|simply|merely|only|purely|solely)\s+)?(?:for\s+(?:the\s+sake\s+of\s+|reasons\s+of\s+)?(?:clarity|completeness|transparency|the\s+avoidance\s+of\s+(?:any\s+)?doubt|your\s+(?:peace\s+of\s+mind|reassurance|information|awareness|understanding))|to\s+(?:put|set)\s+(?:your|everyone's|people's|any)\s+(?:minds?|fears?|worries)\s+(?:at\s+(?:rest|ease)|to\s+rest))`,
+  String.raw`(?:(?:just|simply|merely|only)\s+)?(?:in\s+case|lest)\s+(?:you\s+(?:were|are|'re|might\s+be|may\s+be)\s+(?:wondering|worried|curious|concerned|unsure|confused|asking)|there(?:'s|\s+is|\s+was|\s+be)\s+(?:any\s+)?(?:doubt|confusion|question|uncertainty|misunderstanding)|anyone(?:'s|\s+is|\s+was)\s+(?:wondering|worried|asking))`,
+].join('|')
+const NH_TELL_CUT_EDGE = new RegExp(String.raw`^\s*(?:${NH_TELL_CUT})\s*,\s*|,\s*(?:(?:and|or|but)\s+)?(?:${NH_TELL_CUT})\s*(?=,)|(?:[,.;:!?]\s*(?:(?:and|or|but)\s+)?|\s-\s)(?:${NH_TELL_CUT})\s*$`, 'gu')
+const NH_TELL_CUT_SEG = new RegExp(String.raw`^(?:(?:or|and|but)\s+)?(?:${NH_TELL_CUT})$`, 'u')
+// cut (2) F5+ / D1: a cover from the present running unbounded in any idiom - the earliest member is the present, middle members
+// any later ones ('in the months ahead'), the last unbounded later ('at any future point', 'further down the track', 'going
+// forward', 'from here on out', 'in time to come', 'henceforth', 'and beyond') and closing its clause; a bounded or modified last
+// member ('later in the day', 'going forward until Friday') keeps the list
+// r2g Y2 / Y5: only an open present opens the cover and only an open later end closes it; a middle member is open later too -
+// a demonstrative + time unit, a dated or bounded member ('this week', 'on Friday', 'today', 'for now') or a pending / open-ended
+// end ('until further notice', 'at some later point', 'in due course', 'for the foreseeable future') keeps the ask
+const NH_OPEN_NOW = String.raw`(?:right\s+)?now|currently|at\s+present|at\s+the\s+present\s+time`
+const NH_LATER_CUT = String.raw`(?:at\s+)?any\s+(?:future|later|subsequent)\s+(?:point|date|time|moment|stage|juncture)|any\s*time\s+(?:after(?:\s+that)?|later|thereafter)|(?:(?:further|farther)\s+)?down\s+the\s+(?:track|line|road|pike)|going\s+forward|(?:from\s+)?(?:here|now)\s+on(?:\s+(?:out|in)|wards?)?|in\s+(?:the\s+)?(?:time|times|years|months|weeks|days)\s+to\s+come|hereafter|henceforth|thereafter|beyond(?!\s+\p{L})|later(?:\s+on)?|ever(?:\s+after)?|forever|in\s+(?:the\s+)?future|(?:in|over)\s+the\s+(?:coming\s+)?(?:years|months|weeks|days|decades)\s+(?:ahead|to\s+come)|in\s+the\s+coming\s+(?:days|weeks|months|years)|afterwards?`
+const NH_C_UNIT_CUT = new RegExp(String.raw`(?<![,]\s*)(?<!\b(?:or|nor|and|for|of|until|till|by|since|from|just|before|after|than)\s+)(?:\b(?:either|whether|neither)\s+)?\b(?:${NH_OPEN_NOW})(?:\s*,?\s*(?:(?:or|nor|and)\s+)?(?:${NH_OPEN_NOW}|${NH_LATER_CUT}))*\s*,?\s+(?:or|nor|and)\s+(${NH_LATER_CUT})(?=\s*(?:[,.;:!?)]|\s-\s|$))`, 'giu')
+// cut (3) K5 scope (D6): a quantity word that is not on the removal's own subject or object - a label before ':' / ' - ' (or a
+// comment noun before ',') ahead of a removal with its own negative subject, a fronted comment ('most importantly'), another
+// clause of saying or thinking ('some say otherwise', 'a few of you asked') - makes no K5
+const NH_QLABEL = new RegExp(String.raw`(^|[.!?;]\s|\s-\s)\s*(?:(?:${NH_QUANT_HEAD})\s+(?:[\p{L}'-]+\s+){0,3}?[\p{L}'-]+\s*(?::|\s-\s)|(?:${NH_QUANT_HEAD})\s+(?:[\p{L}'-]+\s+){0,2}?(?:news|notes?|thoughts|points|things|updates|reminders|remarks|details|facts|words|thanks|context|background|clarifications?|tips|questions|answers|observations)\s*,)\s*(?=(?:nothing|none|no|neither|not\s+(?:a|an|one|single|any|even)|never|nobody)\b)`, 'gu')
+const NH_QCOMMENT = /(^|[,;:.!?]|\s-\s)\s*(?:most|more|best|worst|least|first|last)\s+(?:importantly|significantly|crucially|notably|critically|essentially|of\s+all|reassuringly|happily|fortunately|helpfully|usefully|interestingly|surprisingly|obviously)\s*(?=,|[;:.!?]|\s-\s|\s*$)/gu
+const NH_QSPEAK = new RegExp(String.raw`^(?:${NH_QUANT_HEAD})(?:\s+(?:you|us|them|our\s+[\p{L}'-]+|the\s+[\p{L}'-]+|those\s+[\p{L}'-]+))?(?:\s+(?:people|users|readers|folks|customers|others|viewers|testers|members))?\s+(?:(?:may|might|will|would|have|had|do|did|often|sometimes|already)\s+)?(?:say|says|said|ask|asks|asked|think|thinks|thought|wonder|wonders|wondered|believe|believes|believed|feel|feels|felt|fear|fears|feared|worry|worries|worried|expect|expects|expected|assume|assumes|assumed|suggest|suggests|suggested|claim|claims|claimed|report|reports|reported|know|knew|agree|agreed|argue|argued|complain|complained|notice|noticed|recall|recalled|remember|remembered|mention|mentioned|wrote|comment|commented|insist|insisted|reckon|suppose|guess|hope|hoped|disagree|disagreed|object|objected|point\s+out|pointed\s+out)\b`, 'u')
+function nhListKeeps(m, later, off, str) {
+  return (NH_BOUND.test(later) || NH_BOUND_R2D.test(later) || (/\b(?:after|before|until|till|since|once|when|whenever)$/u.test(later.trim()) && /^\s+(?!(?:or|and|nor)\b)\p{L}/u.test(str.slice(off + m.length)))) ? m : ' '
+}
+const NH_CONTRAST = /\b(?:but|yet|though|although|however|whereas|nevertheless|nonetheless|still)\b/u
+// r2g X1: a recap label - the removal repeating the label's noun as its subject ('Some receipts: no receipts are erased.') - keeps K5
+function nhLabelDrop(m, pre, off, str) {
+  const noun = /([\p{L}'-]+?)(?:e?s)?\s*(?::|-|,)\s*$/u.exec(m)
+  const subj = str.slice(off + m.length).split(/\b(?:is|are|was|were|will|gets?|got|can|may|has|have)\b/u)[0]
+  return noun !== null && noun[1].length > 2 && subj.includes(noun[1]) ? m : pre
+}
 function splitNegationHeld(other) {
+  return nhHeld(other, false) && nhHeld(other, true)
+}
+function nhHeld(other, cut) {
   if (!TYPED_DESTROY_ACT.test(other)) return false
   let t = ` ${other.toLowerCase().replace(/[\u2018\u2019`]/gu, "'").replace(/[\u2013\u2014]/gu, ' - ').replace(/\s+/gu, ' ')} `
   // r2d F5+ / D1: the list frees only from the present to an unbounded last member; K6+ / T2: a bounded last member keeps it
-  t = t.replace(NH_C_UNIT, (m, later, off, str) => (NH_BOUND.test(later) || NH_BOUND_R2D.test(later) || (/\b(?:after|before|until|till|since|once|when|whenever)$/u.test(later.trim()) && /^\s+(?!(?:or|and|nor)\b)\p{L}/u.test(str.slice(off + m.length))) ? m : ' ')).replace(NH_C_REV, ' ').replace(NH_SAME_X, ' ').replace(NH_BINOMIAL, ' ').replace(NH_TOTAL, ' ')
+  t = t.replace(NH_C_UNIT, nhListKeeps).replace(NH_C_REV, ' ').replace(NH_SAME_X, ' ').replace(NH_BINOMIAL, ' ').replace(NH_TOTAL, ' ')
   // r2e T3: a free-choice degree clause is no partial and no connective
   t = t.replace(NH_FREE_CHOICE, ' ')
   // r2e round 3 (c) exhaustive alternations are total; (a) a partial / degree word on an item-state participle is no K5 / K4
@@ -9145,6 +9187,8 @@ function splitNegationHeld(other) {
     // item 3: a fronted concessive 'still' / 'yet' with no comma before the subject; C6: fronted 'Altogether,' sums up
     // r2d K1 aspect: 'still not' / 'yet not' as its own fragment stays K1 - only a subject ('not a / one / any ...') follows the connective
     .replace(/(^|[:;.!?]|\s-\s)\s*(?:(?:and|but)\s+)?(?:still|yet)\s+(?=(?:nothing|none|no|neither|not\s+(?:a|an|one|single|any|every|all|even)|never|the|your|our|their|my|its|this|that|these|those|we|i|you|they|all|any)\b)/gu, '$1 ').replace(/(^|[:;.!?]|\s-\s)\s*(?:altogether|all\s+in\s+all|all\s+told)\s*,/gu, '$1 ').replace(/\b(nothing|none|nobody|anything|everything|all)\s+but\b/gu, '$1 except')
+  // r2f cut (1)-(3): telling purposes for the reader, present-to-unbounded lists in any idiom, quantity labels and comments
+  if (cut) t = t.replace(NH_C_UNIT_CUT, nhListKeeps).replace(NH_TELL_CUT_EDGE, ' , ').replace(NH_QLABEL, nhLabelDrop).replace(NH_QCOMMENT, '$1')
   // a later sentence opens a piece of its own, marked: unless it opens like a fragment of the removal statement it is another act
   const pieces = t.replace(/[.!?]+\s+(?=\p{L})/gu, ' \u0001 ').split(/\s*[,;:()[\]]\s*|\s+-+\s+/u)
   const segs = []
@@ -9209,6 +9253,9 @@ function splitNegationHeld(other) {
     if (NH_TELLING_SEG.test(seg.body)) return
     // r2d F6+: a telling span is excised whole; a 'while' clause stays the removal's span (K2)
     if (!/^(?:while|whilst)$/u.test(seg.lead) && NH_TELL_R2D_SEG.test(seg.body)) return
+    // r2f cut (1) and (3): a telling purpose segment; another clause of saying or thinking with a quantity subject
+    // r2g Y3: a saying / thinking clause joined to the removal by a contrast keeps the ask (main's contrast reading)
+    if (cut && !/^(?:while|whilst)$/u.test(seg.lead) && (NH_TELL_CUT_SEG.test(seg.body) || (NH_QSPEAK.test(seg.body) && !NH_CONTRAST.test(other.toLowerCase())))) return
     // r2d K2+: a span fragment after the sentence ('Not while the sync runs.') - the 'while' part follows its bare negator
     const fragWhile = /^(?:while|whilst)$/u.test(seg.lead) && i > 0 && segs[i - 1].later && segs[i - 1].pk === seg.pk && /^(?:(?:and|or|but|certainly|definitely|surely|at\s+least)\s+)?(?:not|never|nor)$/u.test(segs[i - 1].body)
     if (seg.later && !fragWhile && !NH_FRAG.test(seg.body)) return
