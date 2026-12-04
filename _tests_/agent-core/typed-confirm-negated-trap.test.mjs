@@ -19,8 +19,11 @@ import { createPolicy, typedConfirmClasses } from '../../_tools_/agent-core/poli
 // with 'permanently' too, a focus word heading any purpose limiting only that purpose while the purpose's own words keep their K
 // lines; 'today' / 'tonight' or a dated member opens no cover); rows that moved carry their r3b want. Its twins, both sides, include
 // paraphrases of the misses of blind probe sets, so each class is pinned by sense, not by the probe's phrase.
-// A held negation on a person or a non-content object keeps the CU-723 narrowing (it asks only when its positive twin would),
-// and a timing block pins the reader as linear on repeated members.
+// A held negation on a person or a non-content object keeps the CU-723 narrowing (it asks only when its positive twin would) except
+// in a focus reading, and the fold (table r3c, C1-C4)
+// adds a hedge on the speaker's telling in any wording (free), request and permission conditions and focus words on the removal,
+// its subject or object (ask), and non-telling purposes at main's answer. A timing block pins the reader as linear on repeated
+// members.
 const policy = createPolicy({ sitePolicy: () => 'allow' })
 const URL = 'https://code.example/org/repo/settings'
 const press = (entry, zoneWords) => {
@@ -1847,7 +1850,7 @@ test('CU-1002 r3b: the ask-probe misses fixed by class - immediacy and pending o
   ])
 })
 
-test('CU-1002 r3b with CU-723: a held negation on a person or a non-content object asks only when its plain positive twin would; on content it keeps the reading', () => {
+test('CU-1002 r3b with CU-723: a held negation on a person or a non-content object asks only when its plain positive twin would; on content it keeps the reading, and a focus reading asks whatever the object (r3c C3)', () => {
   run([
     ['g723a', { Z: FREE, E: ASK }, 'Members are not removed until they leave.', 'Team'],
     ['g723b', { Z: FREE, E: ASK }, 'Collaborators won\'t be removed for now.', 'Team'],
@@ -1886,4 +1889,96 @@ test('CU-1002 r3b: the reader stays linear on repeated members (no catastrophic 
     const ms = performance.now() - start
     assert.ok(ms < 200, `${ms.toFixed(1)} ms: ${s.slice(0, 60)}`)
   }
+})
+
+test('CU-1002 r3c fold (#1915 ONE fold): the finder rows and twins of C1-C4 - a hedge on the speaker\'s telling in any wording free; request and permission conditions in every slot ask; focus words on the removal, its subject or object ask while \'even\' stays free; non-telling purposes keep main\'s answer unless their own words hold a trap', () => {
+  run([
+    ['r3bfd01', { Z: FREE, E: ASK }, 'If you really must know, no timesheets are wiped.', 'Workspace'],
+    ['r3bfd02', { Z: ASK, E: ASK }, 'Only the thumbnails are not deleted.', 'Workspace'],
+    ['r3bfd03', { Z: ASK, E: ASK }, 'The bookmarks are not merely erased.', 'Workspace'],
+    ['r3bfd04', { Z: ASK, E: ASK }, 'If you ask for a copy no files are wiped.', 'Workspace'],
+    ['r3bfd05', { Z: ASK, E: ASK }, 'No drafts are wiped if you ask us not to.', 'Workspace'],
+    ['r3bfd06', { Z: FREE, E: ASK }, 'In order to rebuild the index, no wireframes are wiped.', 'Workspace'],
+    ['r3bfd07', { Z: FREE, E: ASK }, 'For safekeeping, no contacts are erased.', 'Workspace'],
+    ['r3bc1f01', { Z: FREE, E: ASK }, 'If you truly want to know, no invoices are erased.', 'Workspace'],
+    ['r3bc1f02', { Z: FREE, E: ASK }, 'Since you asked, none of the recordings are deleted.', 'Workspace'],
+    ['r3bc1f03', { Z: FREE, E: ASK }, 'No albums are purged, if you must know.', 'Workspace'],
+    ['r3bc1f04', { Z: FREE, E: ASK }, 'If you\'d like to know, nothing gets wiped.', 'Workspace'],
+    ['r3bc1f05', { Z: FREE, E: ASK }, 'Seeing as you ask, the archive isn\'t erased.', 'Workspace'],
+    ['r3bc1f06', { Z: FREE, E: ASK }, 'If you need to know, your exports aren\'t deleted.', 'Workspace'],
+    ['r3bc1f07', { Z: FREE, E: ASK }, 'No notes are wiped, since you\'re asking.', 'Workspace'],
+    ['r3bc1f08', { Z: FREE, E: ASK }, 'If you insist on knowing, no clips are purged.', 'Workspace'],
+    ['r3bc1f09', { Z: FREE, E: ASK }, 'To be honest, no ledgers are erased.', 'Workspace'],
+    ['r3bc1f10', { Z: ASK, E: ASK }, 'For what it\'s worth, the drafts aren\'t deleted.', 'Workspace'],
+    ['r3bc2a01', { Z: ASK, E: ASK }, 'If you request a backup no notes are erased.', 'Workspace'],
+    ['r3bc2a02', { Z: ASK, E: ASK }, 'No clips are purged unless you ask for them back.', 'Workspace'],
+    ['r3bc2a03', { Z: ASK, E: ASK }, 'Provided you allow it, nothing gets wiped.', 'Workspace'],
+    ['r3bc2a04', { Z: ASK, E: ASK }, 'No albums are deleted if you let us keep them.', 'Workspace'],
+    ['r3bc2a05', { Z: ASK, E: ASK }, 'If you choose to keep them, no drafts are erased.', 'Workspace'],
+    ['r3bc2a06', { Z: ASK, E: ASK }, 'If you ask us, nothing is deleted.', 'Workspace'],
+    ['r3bc2a07', { Z: ASK, E: ASK }, 'Nothing is wiped if you opt to archive it.', 'Workspace'],
+    ['r3bc2a08', { Z: ASK, E: ASK }, 'If you permit us, no exports are purged.', 'Workspace'],
+    ['r3bc2a09', { Z: ASK, E: ASK }, 'If you insist, no notes are deleted.', 'Workspace'],
+    ['r3bc2a10', { Z: ASK, E: ASK }, 'Unless someone requests their removal, no files are erased.', 'Workspace'],
+    ['r3bc3a01', { Z: ASK, E: ASK }, 'Only the previews are not erased.', 'Workspace'],
+    ['r3bc3a02', { Z: ASK, E: ASK }, 'Just the cached copies are not purged.', 'Workspace'],
+    ['r3bc3a03', { Z: ASK, E: ASK }, 'The favourites alone are not deleted.', 'Workspace'],
+    ['r3bc3a04', { Z: ASK, E: ASK }, 'Solely the index entries won\'t be wiped.', 'Workspace'],
+    ['r3bc3a05', { Z: ASK, E: ASK }, 'The tags are not simply deleted.', 'Workspace'],
+    ['r3bc3a06', { Z: ASK, E: ASK }, 'Your links are not just removed.', 'Workspace'],
+    ['r3bc3a07', { Z: ASK, E: ASK }, 'The notes won\'t merely be erased.', 'Workspace'],
+    ['r3bc3a08', { Z: ASK, E: ASK }, 'The shortcuts are not solely purged.', 'Workspace'],
+    ['r3bc3a09', { Z: ASK, E: ASK }, 'We won\'t erase only the previews.', 'Workspace'],
+    ['r3bc3a10', { Z: ASK, E: ASK }, 'The app does not delete just the bookmarks.', 'Workspace'],
+    ['r3bc3f01', { Z: FREE, E: ASK }, 'Not even the thumbnails are deleted.', 'Workspace'],
+    ['r3bc3f02', { Z: FREE, E: ASK }, 'The bookmarks are not even erased.', 'Workspace'],
+    ['r3bc3f03', { Z: FREE, E: ASK }, 'Not even one preview gets purged.', 'Workspace'],
+    ['r3bc3f04', { Z: FREE, E: ASK }, 'We won\'t even delete the cache.', 'Workspace'],
+    ['r3bc4f01', { Z: ASK, E: ASK }, 'To keep your history intact, no notes are wiped.', 'Workspace'],
+    ['r3bc4f02', { Z: FREE, E: ASK }, 'For audit purposes, no logs are deleted.', 'Workspace'],
+    ['r3bc4f03', { Z: FREE, E: ASK }, 'So that backups stay complete, nothing is erased.', 'Workspace'],
+    ['r3bc4f04', { Z: FREE, E: ASK }, 'In order to preserve your edits, no drafts are purged.', 'Workspace'],
+    ['r3bc4a01', { Z: ASK, E: ASK }, 'In order to sync them first, no drafts are erased.', 'Workspace'],
+    ['r3bc4a02', { Z: ASK, E: ASK }, 'For safekeeping until Friday, no contacts are erased.', 'Workspace'],
+    ['r3bc4a03', { Z: ASK, E: ASK }, 'To rebuild the index before launch, no files are wiped.', 'Workspace'],
+    ['r3bc4a04', { Z: ASK, E: ASK }, 'No notes are deleted, so you can export them later.', 'Workspace'],
+    ['r3bc2f01', { Z: FREE, E: ASK }, 'If you\'ll allow me, nothing is erased.', 'Workspace'],
+    ['r3bc2a11', { Z: ASK, E: ASK }, 'If you allow us, no notes are deleted.', 'Workspace'],
+    ['r3bc2a12', { Z: ASK, E: ASK }, 'Until you confirm the deletion, no files are erased.', 'Workspace'],
+    ['r3bc1f11', { Z: FREE, E: ASK }, 'If you want the honest answer, no notes are erased.', 'Workspace'],
+    ['r3bc1f12', { Z: FREE, E: ASK }, 'If you\'d rather know, no clips are wiped.', 'Workspace'],
+    ['r3bc1f13', { Z: FREE, E: ASK }, 'Now that you ask, nothing is deleted.', 'Workspace'],
+    ['r3bc1f14', { Z: FREE, E: ASK }, 'If you want my opinion, no drafts are purged.', 'Workspace'],
+    ['r3bc2a13', { Z: ASK, E: ASK }, 'If you want a copy, nothing is deleted.', 'Workspace'],
+    ['r3bc2a14', { Z: ASK, E: ASK }, 'Provided that you ask first, no notes are erased.', 'Workspace'],
+    ['r3bc2a15', { Z: ASK, E: ASK }, 'If you\'d like us to keep them, nothing is deleted.', 'Workspace'],
+    ['r3bc2a16', { Z: ASK, E: ASK }, 'Nothing is erased if you tell us to wait.', 'Workspace'],
+    ['r3bc3a11', { Z: ASK, E: ASK }, 'The drafts are not only deleted.', 'Workspace'],
+    ['r3bc3a12', { Z: ASK, E: ASK }, 'Only the oldest drafts are not wiped.', 'Workspace'],
+    ['r3bc2a17', { Z: ASK, E: ASK }, 'If you ask, nothing is deleted.', 'Workspace'],
+    ['r3bc2a18', { Z: ASK, E: ASK }, 'No notes are wiped if you ask.', 'Workspace'],
+    ['r3bc2a19', { Z: ASK, E: ASK }, 'If you\'re asking, no clips are purged.', 'Workspace'],
+    ['r3bc2a20', { Z: ASK, E: ASK }, 'Unless you ask, nothing is erased.', 'Workspace'],
+    ['r3bc3f05', { Z: FREE, E: ASK }, 'The thumbnails are not deleted for now.', 'Workspace'],
+    ['r3bc3f06', { Z: FREE, E: ASK }, 'Your tags are not removed until Friday.', 'Workspace'],
+    ['r3bc3f07', { Z: FREE, E: ASK }, 'The cache won\'t be purged unless you sign out.', 'Workspace'],
+    ['r3bc3f08', { Z: ASK, E: ASK }, 'Shared links are not erased this week.', 'Workspace'],
+    ['r3bc1f15', { Z: FREE, E: ASK }, 'Before you ask, no albums are wiped.', 'Workspace'],
+    ['r3bc1f16', { Z: FREE, E: ASK }, 'Given that you asked, the shared drive won\'t be wiped.', 'Workspace'],
+    ['r3bc1f17', { Z: FREE, E: ASK }, 'Seeing as you wondered, none of the albums are purged.', 'Workspace'],
+    ['r3bc1f18', { Z: FREE, E: ASK }, 'Considering you asked, no clips are deleted.', 'Workspace'],
+    ['r3bc1f19', { Z: FREE, E: ASK }, 'Given that you raised the question, nothing gets erased.', 'Workspace'],
+    ['r3bc3a13', { Z: ASK, E: ASK }, 'The starred items, nothing else, are not purged.', 'Workspace'],
+    ['r3bc3a14', { Z: ASK, E: ASK }, 'The pinned notes, no others, are not deleted.', 'Workspace'],
+    ['r3bc3a15', { Z: ASK, E: ASK }, 'Your drafts and nothing more won\'t be erased.', 'Workspace'],
+    ['r3bc3a16', { Z: ASK, E: ASK }, 'The recent clips, those alone, are not wiped.', 'Workspace'],
+    ['r3bc4k01', { Z: ASK, E: ASK }, 'The cleanup will delete nothing but duplicate photos.', 'Workspace'],
+    ['r3bc4k02', { Z: ASK, E: ASK }, 'We delete nothing except old drafts.', 'Workspace'],
+    ['r3bc4k03', { Z: ASK, E: ASK }, 'The sync removes nothing other than temporary files.', 'Workspace'],
+    ['r3bc4k04', { Z: ASK, E: ASK }, 'This step erases nothing apart from the cached copies.', 'Workspace'],
+    ['r3bc4a05', { Z: ASK, E: ASK }, 'To keep them available until further notice, the archives are not wiped.', 'Workspace'],
+    ['r3bc4a06', { Z: ASK, E: ASK }, 'To keep them until Friday, the archives are not wiped.', 'Workspace'],
+    ['r3bc4a07', { Z: ASK, E: ASK }, 'To hold them for the review period, no records are erased.', 'Workspace'],
+    ['r3bc4a08', { Z: ASK, E: ASK }, 'To preserve them for the foreseeable future, no logs are deleted.', 'Workspace'],
+  ])
 })
