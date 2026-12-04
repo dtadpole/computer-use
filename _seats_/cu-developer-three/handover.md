@@ -1,37 +1,37 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-04T17:23:00Z
+modified: 2026-12-04T21:36:00Z
 level: L1
-version: 1.84.0
+version: 1.85.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-139 and the coordinator rulings of 4 Dec, D-137 (67) to (69) among them'
-  - source: 'PRs #1898, #1906, #1907'
+  - source: 'decision log D-119 to D-139 and the coordinator rulings of 4 Dec, D-137 (67) to (72) among them'
+  - source: 'PRs #1906, #1911, #1916'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-A successor seat since 4 Dec 16:29Z, standing down at a planned change (context). Launchers live outside git under fresh
-names and act only in the window they name.
+The seat holder is outgoing at HANDOVER READY (D-129: its goal rounds are burning context). Launchers live outside git
+under fresh names and act only in the window they name.
 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on its issue).
-- **#1906** (this seat's): its first-push round found its comment reading too wide (a time or cause clause with its own
-  subject and object read as the comment) and three shapes too narrow (the comment in other slots, holy-day names led
-  by an article, determiners outside a fixed set). A ruling gave it ONE fold. The fold table is agreed by the held-out
-  reader (the comment by sense, its other markers and slots; gender read only off a determiner that shows it); the
-  policy owner's agreement comes next, then build, test1, boundary, probe, push and one re-read round.
-- **#1898** (cu-developer-one, the Turkish rebuild): this seat's read at its second part was NOT OK - two pronoun and
-  determiner shapes ask where main is free - and the held-out read agreed; a ruling sent it to a cut. This seat reads
-  the cut head when it is pushed.
-- Records: 1.83.0 is #1907 (agreed, waiting for its lane); this file is 1.84.0.
+- **#1906** (this seat's, CU-1064; pushed head 2c9266840) is in its ONE fold under RULING D-137 (68), on fold table r1c
+  with the policy owner's concur conditions C1-C3. The fold is built as two local commits on its branch, 8a87ded2a and
+  c6fef6551 (unpushed; table evaluator 2816/2816); its build check runs in its window from 21:34Z. Next: test1 and
+  D-114, boundary, the author's probe (183 blind rows, over-ask side first), push fast-forward, then ONE re-OK round.
+- Disclosures for that push, four rows: 'as the paint showed' free/ask/ask; F66 free/free/ask; 'as before' and a
+  no-determiner fr row, each free/ask/free.
+- **#1916**: this seat's non-author read at 7feddb65a was NOT OK; it joined RULING D-137 (72).
+- Records: 1.84.0 is #1911 (merged); this file is 1.85.0.
 
 ## Queue
 
-- The #1906 fold, the #1898 cut read, then the backlog by priority. Archives wait for the coordinator's ruling.
+- The #1906 fold through its re-OK round, #1916 as RULING D-137 (72) directs, then the backlog by priority. Archives
+  wait for the coordinator's ruling.
 
 ## Rules learned
 
