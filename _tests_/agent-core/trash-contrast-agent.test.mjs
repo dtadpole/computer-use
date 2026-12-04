@@ -2974,6 +2974,28 @@ const ASK_1064 = [
   ['A64', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret acquis à la nuit close."],
   ['A65', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis aux aurores."],
   ['A66', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffres garnis aux hivers."],
+  // label calls (cu-researcher, 4 Dec): (1) a comment adverbial after the period phrase opens no conjunct; (2)-(4) a feast or holy
+  // day, its eve and its dayparts are period phrases in every arm; (5) TABLE CHANGE - an invariable -is form after a singular
+  // determiner of no gender is the participle, no noun-ending test. Each probe row (P64-055 / 124 / 189 / 063 / 133 / 134 / 196 /
+  // 174 / 175) with a fresh twin (A67-A84)
+  ['A67', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette polished at dawn, as planned."],
+  ['A68', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the drive sealed at dusk, as expected."],
+  ['A69', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette accese al tramonto, come previsto."],
+  ['A70', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse all'alba, come sempre."],
+  ['A71', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret acquis à Noël, comme prévu."],
+  ['A72', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque remis à l'aube, comme convenu."],
+  ['A73', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette wrapped on Easter Sunday."],
+  ['A74', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the reel packed on Good Friday.'],
+  ['A75', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine stese alla vigilia di Natale."],
+  ['A76', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette chiuse alla vigilia dell'Epifania."],
+  ['A77', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette chiuse nella notte di Natale."],
+  ['A78', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine accese nella mattina di Pasqua."],
+  ['A79', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du disque acquis au matin de Noël."],
+  ['A80', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du disque pris à la veille de Noël."],
+  ['A81', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de l'étui remis à Noël."],
+  ['A82', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille de leur classeur pris en hiver."],
+  ['A83', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de notre coffret acquis au printemps."],
+  ['A84', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de votre boîtier remis à l'aube."],
 ]
 
 // CU-1064, the free side (E4's ruled side, main's answer): the form's own object, an anchored time word first or after the period
@@ -3029,6 +3051,13 @@ const FREE_1064 = [
   ['F42', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des cartouches choisis en hiver."],
   ['F43', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du vieux boîtier garnis en hiver."],
   ['F44', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du gros coffret garnis à Noël."],
+  // label calls, the free side (F45-F49): a deictic period noun of a feast, a screen-class source, a connective + finite conjunct
+  // after a feast or after the comment adverbial, a bare eve (a relative day)
+  ['F45', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret acquis cette nuit de Noël."],
+  ['F46', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle schede chiuse nella notte di Natale."],
+  ['F47', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette wrapped on Easter Sunday and then broke."],
+  ['F48', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the cassette polished at dawn, as planned, and then broke."],
+  ['F49', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse alla vigilia della consegna."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))
