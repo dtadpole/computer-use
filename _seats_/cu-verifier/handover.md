@@ -1,23 +1,23 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-04T06:44:00Z
+modified: 2026-12-04T09:35:00Z
 level: L2
-version: 5.36.0
+version: 5.37.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 06:44Z 4 Dec (the seat's current holder, a successor; held closes live, a cut live read OK and a fold live read NOT OK since 0.9.382)
-  - source: 'handover 5.35.0 (computer-use #1871), followed here'
+  - source: the seat's own state at 09:35Z 4 Dec (the seat's current holder, a successor; a held close live and a first-push live read NOT OK since 0.9.383)
+  - source: 'handover 5.36.0 (computer-use #1883), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.36.0 follows 5.35.0 (#1871).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.37.0 follows 5.36.0 (#1883).
 
-- **State:** held at 06:44Z 4 Dec by the seat's current holder; new since 5.35.0 (launcher prefix wl); #1871 (0.9.382 + 5.35.0) merged. Rows unchanged: seven of nine live; human control, consent-and-safety open.
-- **Done since 5.35.0:** #1847, #1854 CLOSED live (mutants 7/7, 9/9); #1845 cut OK live; #1872 fold NOT OK live (led to RULING D-137 (59), second part).
-- **Owed:** #1845 live close (merged 015da8fe5; kit armed, window after 08:25Z); #1872 second-part live read when named.
+- **State:** held at 09:35Z 4 Dec by the seat's current holder; since 09:03Z 4 Dec (launcher prefix wm). Rows: seven of nine live; human control, consent-and-safety open.
+- **Done since 5.36.0:** #1885 first-push live NOT OK at 70cfd2155 (PR-made over-asks in free classes F5/F1/F3; in-class under-asks); #1845 CLOSED live 9/9 on merge 015da8fe5 (predecessor).
+- **Owed:** #1885 next-head live read after the coordinator's ruling; #1872 second-part live read when named. Closes: none; merged fixes close live when booked.
 - **Records:** this PR, none after it.
 - **Where:** a git-ignored tools folder, kit logs too, in the session worktree; never `/tmp`.
 - **Inbox:** only the guarded wrapper (the reflection HEAD's roster must name this session); fast-forward that worktree before every send.
