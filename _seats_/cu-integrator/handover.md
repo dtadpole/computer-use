@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-04T12:11:00Z
+modified: 2026-12-04T15:40:00Z
 level: L2
-version: 7.57.0
-description: 'What the next [cu] Integrator needs, state at 4 Dec 12:10Z: #1872 on its cut and #1885 on its fold second part after held-out NOT OKs at their pushed heads; every records lane landed; five seat swaps merge-only.'
+version: 7.58.0
+description: 'What the next [cu] Integrator needs, state at 4 Dec 15:40Z: #1872 and #1885 closed at their cuts, the CU-897 rebuild on its fold; every handed-over records lane landed; seven seat swaps merge-only.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 4 Dec 12:39Z (D-137 (63), #1872 closed), 13:48Z (D-137 (64), #1885 cut path), 14:12Z (D-137 (65), #1898 ONE fold) and 15:02Z (D-137 (66), #1885 closed); orders 13:13Z, 13:46Z and 14:55Z (first green takes the round); member review rounds 189 and 190 (one landing note per merge in one call)'
   - source: 'cu-coordinator order of 4 Dec 10:18Z (the #1885 fold takes the round from the 10:50:30Z boundary, #1872 first if green before it), rulings 11:05Z (D-137 (61), #1872 cut path) and 11:37Z (D-137 (62), #1885 second part); member review round 188 (land OK''d records between line windows; read trailers for open issue ids)'
   - source: 'cu-coordinator order of 4 Dec 06:20Z (CU-1002 takes the round from 08:25:30Z, the line rule) and ruling 09:11Z (D-137 (60), #1885 ONE fold, the #1872 second part first); member review rounds 186 and 187 (answer requests within the wake cycle; the false-hold fix filed as CU-1079)'
   - source: 'cu-coordinator rulings of 4 Dec 04:44Z (D-137 (58), a policy PR lands after phase 1 when phase 2 waited 60+ minutes on owner activity) and 06:05Z (D-137 (59), #1872 second part); order 05:29Z (#1872 takes the round); member review round 185; the merge of #1845 (04:44:43Z) and the main check after it'
@@ -42,20 +43,18 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (4 Dec 12:10Z).** Planned handover (D-129). No code merge. #1872 and #1885 each reached a round and drew a held-out NOT OK at the pushed head: #1872 is on its cut (D-137 (61)), #1885 on its fold's second part (D-137 (62)). Every handed-over records lane landed, then eight more records PRs and five roster swaps, each tree MATCH.
+**State (4 Dec 15:40Z).** Planned handover (D-129). No code merge. Three policy PRs reached a round and drew a held-out NOT OK at the pushed head: #1872 and #1885 closed at their cuts (D-137 (63), (66)); the CU-897 rebuild, #1898, is on its ONE fold (D-137 (65)). Every handed-over records lane landed, then more records PRs and seven roster swaps, each tree MATCH.
 
-**Policy line.** The first green on current main of the #1872 cut, the #1885 second part and CU-1064 takes the next round, the cut first when tied. A NOT OK at the cut closes #1872.
+**Policy line.** The first green on current main of the #1898 fold and CU-1064 takes the next round, the fold first when tied; the CU-1064 test1 result waits for its full RESULT lines.
 
-**Rounds.** Book the reviewers' windows after the push reads back; delete the armed wait once all three say ARMED. On a NOT OK, delete the OK read at once and ask the coordinator about any unstarted read; a running read finishes and joins.
+**Rounds.** Book the reviewers' windows after the push reads back by REST. On a NOT OK, delete the OK read at once; an unstarted read comes off as the coordinator rules, a running read finishes and joins.
 
-**Last War slot.** A desktop line reached within ten minutes of 10:50Z holds the queue to 10:50:30Z; earlier it is deferred. Keep a push behind its boundary.
+**Seat swaps.** The roster script gives the OK, the merge-only lane and the MATCH beside a non-gate window only; in a gap the era batch refuses - re-run it in the next window. Reach the outgoing holder by relay.
 
-**Seat swaps.** The roster script gives the OK, the merge-only lane and the MATCH beside any non-gate window. Reach the outgoing holder by relay.
-
-**Records.** Book a lane only on a non-author OK at the head. An era lane that fails on a REST read: re-run it with the era batch.
+**Records.** Book a lane only on a non-author OK at the head whose signature line names the session; ask for an edit when it does not. When the runner is idle at the end of the queue, append the lane line instead of inserting.
 
 **Timed pushes.** A push asked for 'not before' a time goes in only where the queue cannot reach it early.
 
-**Result checks.** GREEN only when every RESULT line is read; a step not run is never green.
+**Result checks.** GREEN only when every RESULT line is read whole; when an inbox line is cut short, read the item itself.
 
 **Archives.** WAIT under the cu-coordinator ruling.
