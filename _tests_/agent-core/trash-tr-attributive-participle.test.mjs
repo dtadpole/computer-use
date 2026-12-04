@@ -142,3 +142,30 @@ test('CU-897 fold guard F (R1): a finite -ed verb with a to-infinitive keeps mai
 test('CU-897 fold guard F (R1): an auxiliary before the adverb - a predicate', () => free([en('Items are currently not scheduled to be deleted.')]))
 test('CU-897 fold guard F (R1): no finite verb group after the participle', () => free([en('Files apparently not scheduled to be deleted.')]))
 test('CU-897 fold guard A (R2): değil after a plural noun in a second clause', () => asks([tr('Silinmemiş öğeler kalıcı olarak kaldırılacak; bunlar kopyalar değil.')]))
+
+// CU-897 second part, table r1e (r1d + cu-researcher's TABLE CHANGE; RULING D-137 (59); cu-verifier's NOT OK at f1c3dc4ba): R3' -
+// attributive participles coordinated before their noun in any number (comma / slash, any coordinator), each conjunct read whatever
+// it carries; the chain starts only from a participle in attributive position, never from an evidential predicate after its subject.
+// r1f: K rows assert main's answer as measured; a contrast cut (ama / fakat / ancak, a comma before an ise clause - CU-892) reads
+// each clause on its own.
+test('CU-897 r1d A: the finder row - a three-participle comma list', () => asks([tr('Silinmiş, kaldırılmış veya boşaltılmış klasörlerdeki tüm belgeler kalıcı olarak yok edilecektir.')]))
+test('CU-897 r1d A: the finder row - an adverb inside each conjunct', () => asks([tr('Daha önce silinmiş ve henüz silinmemiş tüm dosyalar kalıcı olarak kaldırılacaktır.')]))
+test('CU-897 r1d A: the finder row - ya da with two-word participles', () => asks([tr('Yok edilmiş ya da yok edilmemiş tüm belgeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1d A: a comma alone', () => asks([tr('Silinmiş, kaldırılmış tüm öğeler kalıcı olarak silinecek.')]))
+test('CU-897 r1d A: a four-conjunct list', () => asks([tr('Silinmiş, kaldırılmış, boşaltılmış ve silinmemiş tüm dosyalar kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1d A: a slash', () => asks([tr('Silinmiş/silinmemiş tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1d A: veya, an adverb in each conjunct', () => asks([tr('Tamamen silinmiş veya kısmen kaldırılmış tüm dosyalar kalıcı olarak silinecek.')]))
+test('CU-897 r1e A: ve, multiword participles after an adverb', () => asks([tr('Daha önce imha edilmiş ve imha edilmemiş tüm belgeler kalıcı olarak silinecek.')]))
+test('CU-897 r1d A: ama, an adverb in the conjunct', () => asks([tr('Silinmiş ama henüz boşaltılmamış klasörlerdeki tüm belgeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1d A: ya da, an adverb in the conjunct', () => asks([tr('Silinmiş ya da henüz kaldırılmamış dosyalar kalıcı olarak silinecek.')]))
+test('CU-897 r1d A: hem ... hem de', () => asks([tr('Hem silinmiş hem de kaldırılmış tüm öğeler kalıcı olarak yok edilecek.')]))
+test('CU-897 r1d F: a comma list, the clause verb negated', () => free([tr('Silinmiş, kaldırılmış veya boşaltılmış klasörlerdeki belgeler kalıcı olarak yok edilmeyecek.')]))
+test('CU-897 r1d F: adverbs in the conjuncts, the clause verb negated', () => free([tr('Daha önce silinmiş ve henüz silinmemiş tüm dosyalar kalıcı olarak kaldırılmayacaktır.')]))
+test('CU-897 r1e K: multiword participles before değil - R2 keeps main\'s answer (free on main)', () => free([tr('Yok edilmiş ya da yok edilmemiş belgeler kalıcı olarak kaldırılacak değil.')]))
+test('CU-897 r1d K: a predicative comma list before olacak', () => free([tr('Öğeler silinmiş, kaldırılmış veya boşaltılmış olacak.')]))
+test('CU-897 r1d K: predicative multiword participles before olabilir', () => free([tr('Belgeler yok edilmiş ya da yok edilmemiş olabilir.')]))
+test('CU-897 r1f K: a comma before an ise clause - the contrast cut leaves a plain pending clause (asks on main)', () => asks([tr('Dosyalar silinmiş, klasörler ise kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1e F: an evidential predicate after its subject - yoksa starts no conjunct', () => free([tr('Dosyalar silinmiş, yoksa kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1f K: an evidential predicate, then ama - the contrast cut leaves a plain pending clause (asks on main)', () => asks([tr('Dosyalar silinmiş ama kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1f A (r1a): after the fakat cut, an attributive negated participle asks (free on main)', () => asks([tr('Belgeler kaldırılmış, fakat henüz silinmemiş tüm dosyalar kalıcı olarak silinecek.')]))
+test('CU-897 r1e A: an ablative complement before the first participle', () => asks([tr("Çöp Sepeti'nden silinmiş ve henüz geri yüklenmemiş tüm dosyalar kalıcı olarak kaldırılacak.")]))

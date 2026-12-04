@@ -1411,24 +1411,58 @@ const TR_PREDICATE_NEXT = /^(?:ol(?:acak|abil|ur|du(?!ğ)|muş|malı|sa|sun|amaz
 // olacak.' stays predicative). A conjunct is a participle form: TR_PARTICIPLE_END's, or -(y)An / -mAyAn ('silinen', 'kalan',
 // 'silinmeyen'). When the word after the coordinator is no participle form, that coordinator reads as before (ve / veya / yahut /
 // ya da predicative, ile not). It only drops more matches, so only asks are added.
+// CU-897 second part (table r1d R3', RULING D-137 (59); cu-verifier's NOT OK at f1c3dc4ba): R3 by sense - attributive participles
+// coordinated before their noun in any number. A separator is a comma or slash, any coordinator with or without a comma before it
+// (ve, veya, veyahut, yahut, ya da, yahut da, ile, hem / hem de, ne / ne de, ama, fakat, ancak, lakin, hatta, yoksa), or both
+// ('Silinmiş, kaldırılmış veya boşaltılmış klasörlerdeki tüm belgeler ...' asks). A conjunct is the words after the separator up
+// to its first participle form, whatever it carries before it - adverbs and other modifiers ('Daha önce silinmiş ve henüz
+// silinmemiş tüm dosyalar ...'), the first part of a multiword participle ('Yok edilmiş ya da yok edilmemiş tüm belgeler ...').
+// No conjunct - the separator reads as before - when a mark, a finite ol- form, değil, the question particle or another
+// coordinator comes first, or when that participle ends the clause (the end of the text or a mark other than a list comma or
+// slash): then it is the clause's own predicate ('Dosyalar silinmiş, klasörler ise kalıcı olarak kaldırılacak.' as main). It only
+// drops more matches, so only asks are added.
 const TR_CONJUNCT_PARTICIPLE = /(?:m[ıiuü]ş|[ae]c[ae]k|m[ae]z|[dt][ıiuü](?:ğ\p{L}*|k)|m[ae]y[ae]n|\p{L}{2}[ln][ae]n)$/iu
-const TR_COORDINATOR = /^(?:ve|veya|yahut|ile)$/iu
+const TR_LIST_SEPARATOR = /^\s*(?:[,/]\s*)?(?:ve\/veya|veyahut|veya|ve|yahut|ya|ile|hem|ne|ama|fakat|ancak|lakin|hatta|yoksa)(?:\s+d[ae])?(?=\s)|^\s*[,/]/iu
+const TR_LIST_COORDINATOR = /^(?:ve|veya|veyahut|yahut|ya|ile|hem|ne|ama|fakat|ancak|lakin|hatta|yoksa)$/iu
 // The word after `end` in `text` and where it ends, or null at a mark or the end of the text.
 function trNextWord(text, end) {
   const next = /^\s+([\p{L}'’]+)/u.exec(text.slice(end))
   return next === null ? null : { word: next[1], end: end + next[0].length }
 }
+// Where the next coordinated conjunct after `end` ends (after its participle), or null when none follows.
+function trConjunctEnd(text, end) {
+  const separator = TR_LIST_SEPARATOR.exec(text.slice(end))
+  if (separator === null) return null
+  let at = end + separator[0].length
+  for (;;) {
+    const word = /^\s*([\p{L}'’]+)/u.exec(text.slice(at))
+    if (word === null || TR_PREDICATE_NEXT.test(word[1]) || TR_LIST_COORDINATOR.test(word[1])) return null
+    at += word[0].length
+    if (TR_CONJUNCT_PARTICIPLE.test(word[1])) return /^\s*(?:$|[^\s\p{L}'’,/])/u.test(text.slice(at)) ? null : at
+  }
+}
+// CU-897 r1e (cu-researcher's TABLE CHANGE on r1d, item 3): R3' starts only from a participle in attributive position - the start of
+// its clause (the text start or a mark before it), or right after a list coordinator (ve, ya da, hem de ...) or one of its own
+// modifiers: a time, degree or manner adverb (henüz, önce, zaten, tamamen, kısmen, yeni, dün ...), an -ArAk / -lIklA / -sIzIn / -ken
+// adverb ('kalıcı olarak', 'yanlışlıkla'), a determiner that is never a pronoun (tüm, bütün, her, bazı, birçok, hiçbir), an
+// ablative complement or a locative one after a plural, possessive or apostrophe ("Çöp Sepeti'nden", 'klasörlerdeki'), a correlative
+// (hem, ne, ya), the first part of a multiword participle (yok, imha). A participle right after any other word - its own subject
+// ('Dosyalar silinmiş, yoksa kalan tüm öğeler ...', 'Dosyalar silinmiş ama ...') - is the clause's evidential predicate: the
+// separator after it starts no conjunct and the next word decides as in r1a.
+const TR_ATTRIBUTIVE_LEAD = /^(?:henüz|daha|önce|önceden|sonra|zaten|tamamen|tümüyle|kısmen|hiç|asla|çoktan|yeni|yeniden|tekrar|artık|hâlâ|hala|son|dün|bugün|elle|otomatik|manuel|tüm|bütün|her|bazı|birçok|hiçbir|hem|ne|ya|yok|imha|\d+|\p{L}+[ae]r[ae]k|\p{L}+l[ıiuü]kl[ae]|\p{L}+s[ıiuü]z[ıiuü]n|\p{L}+ken|\p{L}+['’]?n?[dt][ae]n|\p{L}+(?:['’]n?|l[ae]r[ıi]?n?|[ıiuü]n)[dt][ae](?:ki)?)$/iu
+function trAttributiveStart(text, index) {
+  const before = /(?:([\p{L}'’\d]+)\s+)?([\p{L}'’\d]+)\s+$/u.exec(text.slice(0, index))
+  if (before === null) return true
+  const [, prior, word] = before
+  if (/^d[ae]$/iu.test(word)) return prior !== undefined && /^(?:ya|yahut|hem|ne|ve|veya)$/iu.test(prior)
+  return TR_ATTRIBUTIVE_LEAD.test(word) || TR_LIST_COORDINATOR.test(word)
+}
 function trClauseReads(re, text) {
   for (const match of text.matchAll(new RegExp(re.source, `${re.flags}g`))) {
     if (!TR_PARTICIPLE_END.test(match[0])) return true
-    let next = trNextWord(text, match.index + match[0].length)
-    while (next !== null) {
-      const da = /^ya$/iu.test(next.word) ? trNextWord(text, next.end) : null
-      const coordinator = TR_COORDINATOR.test(next.word) ? next : da !== null && /^da$/iu.test(da.word) ? da : null
-      const conjunct = coordinator === null ? null : trNextWord(text, coordinator.end)
-      if (conjunct === null || !TR_CONJUNCT_PARTICIPLE.test(conjunct.word)) break
-      next = trNextWord(text, conjunct.end)
-    }
+    let end = match.index + match[0].length
+    if (trAttributiveStart(text, match.index)) for (let conjunct = trConjunctEnd(text, end); conjunct !== null; conjunct = trConjunctEnd(text, end)) end = conjunct
+    const next = trNextWord(text, end)
     if (next === null || TR_PREDICATE_NEXT.test(next.word)) return true
   }
   return false
