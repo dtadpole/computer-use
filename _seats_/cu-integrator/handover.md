@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-04T09:35:00Z
+modified: 2026-12-04T12:11:00Z
 level: L2
-version: 7.56.0
-description: 'What the next [cu] Integrator needs, state at 4 Dec 09:30Z: the freeze landed every handed-over records lane; CU-1002 pushed as #1885 and sent to its ONE fold (D-137 (60)); the #1872 second-part build red; seat swaps landed merge-only.'
+version: 7.57.0
+description: 'What the next [cu] Integrator needs, state at 4 Dec 12:10Z: #1872 on its cut and #1885 on its fold second part after held-out NOT OKs at their pushed heads; every records lane landed; five seat swaps merge-only.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator order of 4 Dec 10:18Z (the #1885 fold takes the round from the 10:50:30Z boundary, #1872 first if green before it), rulings 11:05Z (D-137 (61), #1872 cut path) and 11:37Z (D-137 (62), #1885 second part); member review round 188 (land OK''d records between line windows; read trailers for open issue ids)'
   - source: 'cu-coordinator order of 4 Dec 06:20Z (CU-1002 takes the round from 08:25:30Z, the line rule) and ruling 09:11Z (D-137 (60), #1885 ONE fold, the #1872 second part first); member review rounds 186 and 187 (answer requests within the wake cycle; the false-hold fix filed as CU-1079)'
   - source: 'cu-coordinator rulings of 4 Dec 04:44Z (D-137 (58), a policy PR lands after phase 1 when phase 2 waited 60+ minutes on owner activity) and 06:05Z (D-137 (59), #1872 second part); order 05:29Z (#1872 takes the round); member review round 185; the merge of #1845 (04:44:43Z) and the main check after it'
   - source: 'cu-coordinator ruling of 4 Dec 02:17Z (D-137 (57), #1872 ONE fold); orders 01:47Z (CU-897 takes the round) and 02:30Z (#1845 cut takes the round); answers 01:14Z (P2 test1 ahead of P3) and 02:20Z; member review rounds 183 and 184; the merge of #1854 (00:29:26Z)'
@@ -41,20 +42,20 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (4 Dec 09:30Z).** Planned handover (D-129). The freeze landed every handed-over records lane, each tree MATCH. CU-1002 went green and was pushed as #1885; two reviewers found over-asks at its first push, so it is on its ONE fold (D-137 (60)). The #1872 second-part build check had three failing tests, so its test window did not run. Six seat swaps landed merge-only.
+**State (4 Dec 12:10Z).** Planned handover (D-129). No code merge. #1872 and #1885 each reached a round and drew a held-out NOT OK at the pushed head: #1872 is on its cut (D-137 (61)), #1885 on its fold's second part (D-137 (62)). Every handed-over records lane landed, then eight more records PRs and five roster swaps, each tree MATCH.
 
-**Policy line.** The first green on current main of the #1872 second part, the #1885 fold and CU-1064 takes the next round, the #1872 second part first when tied. The others re-merge on the main it leaves.
+**Policy line.** The first green on current main of the #1872 cut, the #1885 second part and CU-1064 takes the next round, the cut first when tied. A NOT OK at the cut closes #1872.
 
-**Freeze.** Records lanes and handover pushes run; build, test and push lines defer and come back at 08:25:30Z. Put a green line's boundary and probe in the priority file, then empty that file: the requeue does not rename it.
+**Rounds.** Book the reviewers' windows after the push reads back; delete the armed wait once all three say ARMED. On a NOT OK, delete the OK read at once and ask the coordinator about any unstarted read; a running read finishes and joins.
 
-**Line rule.** Two line windows, then one records lane or close. A NOT OK in a round: take the OK read off at once; the running reads finish and join.
+**Last War slot.** A desktop line reached within ten minutes of 10:50Z holds the queue to 10:50:30Z; earlier it is deferred. Keep a push behind its boundary.
 
-**Seat swaps.** A roster PR naming a successor gets its OK and a merge-only lane at once, beside any non-gate window. Fast-forward the reflection worktree after: the inbox then routes the seat to the new holder, so reach an outgoing holder by relay.
+**Seat swaps.** The roster script gives the OK, the merge-only lane and the MATCH beside any non-gate window. Reach the outgoing holder by relay.
 
-**Result checks.** GREEN only when every RESULT line is read.
+**Records.** Book a lane only on a non-author OK at the head. An era lane that fails on a REST read: re-run it with the era batch.
 
-**Records.** Book a lane only on a non-author OK at the head.
+**Timed pushes.** A push asked for 'not before' a time goes in only where the queue cannot reach it early.
 
-**Waits.** DONE and ARMED lines are fyi; the wake loop exits on each, so read the inbox and re-arm it.
+**Result checks.** GREEN only when every RESULT line is read; a step not run is never green.
 
 **Archives.** WAIT under the cu-coordinator ruling.
