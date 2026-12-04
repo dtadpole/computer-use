@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-04T06:05:00Z
+modified: 2026-12-04T09:35:00Z
 level: L2
-version: 7.55.0
-description: 'What the next [cu] Integrator needs, state at 4 Dec 06:15Z: #1845 merged after phase 1 under D-137 (58) with the main check green after; #1872 on its second part; a gate stalled by owner activity, false holds, the morning freeze.'
+version: 7.56.0
+description: 'What the next [cu] Integrator needs, state at 4 Dec 09:30Z: the freeze landed every handed-over records lane; CU-1002 pushed as #1885 and sent to its ONE fold (D-137 (60)); the #1872 second-part build red; seat swaps landed merge-only.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator order of 4 Dec 06:20Z (CU-1002 takes the round from 08:25:30Z, the line rule) and ruling 09:11Z (D-137 (60), #1885 ONE fold, the #1872 second part first); member review rounds 186 and 187 (answer requests within the wake cycle; the false-hold fix filed as CU-1079)'
   - source: 'cu-coordinator rulings of 4 Dec 04:44Z (D-137 (58), a policy PR lands after phase 1 when phase 2 waited 60+ minutes on owner activity) and 06:05Z (D-137 (59), #1872 second part); order 05:29Z (#1872 takes the round); member review round 185; the merge of #1845 (04:44:43Z) and the main check after it'
   - source: 'cu-coordinator ruling of 4 Dec 02:17Z (D-137 (57), #1872 ONE fold); orders 01:47Z (CU-897 takes the round) and 02:30Z (#1845 cut takes the round); answers 01:14Z (P2 test1 ahead of P3) and 02:20Z; member review rounds 183 and 184; the merge of #1854 (00:29:26Z)'
   - source: 'cu-coordinator rulings of 3 Dec 20:34Z (D-137 (54)), 21:39Z (D-137 (55)) and 23:10Z (D-137 (56)); answers of 3 Dec 21:23Z and 22:47Z; orders of 3 Dec 21:13Z and 22:56Z'
@@ -40,22 +41,20 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (4 Dec 06:15Z).** Planned handover (D-129). #1845 merged at its cut 04:44Z under D-137 (58): phase 1 clean, its phase 2 had waited over an hour on owner activity; the full two-phase check on the new main ran green at the first idle slot. #1872 went green first and was pushed; the live read found its own class unfinished, so it is on its second part (D-137 (59)).
+**State (4 Dec 09:30Z).** Planned handover (D-129). The freeze landed every handed-over records lane, each tree MATCH. CU-1002 went green and was pushed as #1885; two reviewers found over-asks at its first push, so it is on its ONE fold (D-137 (60)). The #1872 second-part build check had three failing tests, so its test window did not run. Six seat swaps landed merge-only.
 
-**Policy line.** The #1872 second part, CU-1002 and CU-1064 test after 08:25:30Z; the first green on current main takes the next round, P2 ahead of P3.
+**Policy line.** The first green on current main of the #1872 second part, the #1885 fold and CU-1064 takes the next round, the #1872 second part first when tied. The others re-merge on the main it leaves.
 
-**Owner active.** A gate whose phase 2 waits on owner idle holds the whole queue behind the gate mutex. Report it at once; under D-137 (58) a policy PR touching no helper, driver or fixture code may land after phase 1, then the main check runs before any other desktop window.
+**Freeze.** Records lanes and handover pushes run; build, test and push lines defer and come back at 08:25:30Z. Put a green line's boundary and probe in the priority file, then empty that file: the requeue does not rename it.
 
-**False holds.** The review check can read hold words in an order that gives the round. Read the message by hand, record an override, re-book the gate.
+**Line rule.** Two line windows, then one records lane or close. A NOT OK in a round: take the OK read off at once; the running reads finish and join.
 
-**Freeze.** A window that would cross 06:30Z waits for 08:25:30Z; place result checks and the gate so they end before.
+**Seat swaps.** A roster PR naming a successor gets its OK and a merge-only lane at once, beside any non-gate window. Fast-forward the reflection worktree after: the inbox then routes the seat to the new holder, so reach an outgoing holder by relay.
 
-**Result checks.** GREEN only when every RESULT line is read; ask for a cut block whole.
+**Result checks.** GREEN only when every RESULT line is read.
 
-**NOT OK in a round.** Take the OK read off at once; no gate at that head.
+**Records.** Book a lane only on a non-author OK at the head.
 
-**Records.** Book a lane only on a non-author OK at the head; roster lanes merge-only beside a non-gate window.
-
-**Waits.** DONE and ARMED lines are fyi: watch the inbox in armed waits and rounds.
+**Waits.** DONE and ARMED lines are fyi; the wake loop exits on each, so read the inbox and re-arm it.
 
 **Archives.** WAIT under the cu-coordinator ruling.
