@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-04T05:05:00Z
+modified: 2026-12-04T10:18:00Z
 level: L1
-version: 4.68.0
+version: 4.69.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -47,6 +47,7 @@ grounded_in:
   - source: the D-129 seat succession of 3 Dec 19:45Z, ruling D-137 (53) (the ONE fold of the P2 consent fix, tables r2c / r2d), ANSWER 1944Z, ORDER 2017Z and ruling D-137 (54) (its second part)
   - source: ruling D-137 (55) (the ONE cut of the P2 consent fix, table r2g-B), its merge of 4 Dec 00:29Z, member review rounds 181 / 182 and the D-129 seat succession of 4 Dec 00:40Z
   - source: the D-129 seat succession of 4 Dec 04:58Z, the CU-1002 table r2a with TABLE OK and concur, ruling D-137 (58) (#1845 merged) and member review round 185
+  - source: the D-129 seat succession of 4 Dec 09:08Z, ruling D-137 (60) and ANSWER 0927Z (the one fold of the consent fix), tables r2b and r2c with TABLE OK and concur
 ---
 
 # [cu] Developer Two - handover
@@ -54,24 +55,22 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (4 Dec 05:05Z)
+## State (4 Dec 10:20Z)
 
-- **CU-1002** (P3, In Progress): rebuilt after #1793 closed at its cut, on table r2a (TABLE OK and concur). Under the
-  split typed-confirm frame, a zone removal negated only by a trap of its own clause (pending time, a limit or
-  condition, an exceptive, a limiting phrase, a partial subject) keeps the ask; every other answer equals main. One
-  commit on main 015da8fe5, build check green. Next: test1 and D-114, the boundary alone, the probe of every class in
-  every slot before the push, a new PR, one round.
-- **#1854** (CU-927, P2): merged at its ONE cut, closed live.
-- **#1847** (CU-895) and **#1825** (CU-1003): merged, in Verify, the live closes owed.
-- **#1787** (CU-984): closed at its cut; in Todo with residuals.
-- **Records:** 4.66.0 and 4.67.0 share one records lane; this version stacks on 4.67.0.
+- **CU-1002** (P3, In Progress) = **#1885**: first push 70cfd2155 drew two NOT OKs (over-asks inside the free classes and
+  in-class under-asks); ruling D-137 (60) gives it one fold. Table r2c (r2b, its addendum, the policy owner's conditions and
+  the researcher's TABLE CHANGE) is taken. The fold a2c645ca2 reads every finding as a class by sense: test1 green (rows
+  984/984, corpus unchanged both ways, D-114 clean). Next: the boundary alone, the probe in every slot before the push, a
+  fast-forward push, one round.
+- **CU-1077**: the later-sentence residual of the first push, filed apart.
+- **Records:** 4.68.0 merged; this version stands alone.
 - **Backlog next:** CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068, CU-1069 and
   CU-1070, as cu-coordinator places them.
 
 ## Lessons
 
-- Write a policy.mjs reader by hand, check it on plain strings, run the suites locally, then book a build check.
-- An open noun class guarded by sense is not closed by finite aids: at a cut, send the open noun back to main's answer.
-- Probe every inflection and guard synonym by sense before test1, each beside its twin on main.
-- Never amend after a booked green; stamp every header from the clock at posting.
+- Write a policy.mjs reader by hand in a dev copy, check it on plain strings, port it as a whole block, run the suites locally.
+- Label every probe row against main first: a row main asks is wanted as main, never free.
+- An open noun class guarded by sense is not closed by finite aids; a reading neither frame separates is drawn by sense and said before the build.
+- Stamp every header from the clock at posting, never from an estimate.
 - At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
