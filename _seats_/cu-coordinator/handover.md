@@ -1,24 +1,24 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-03T12:07:00Z
+modified: 2026-12-04T02:11:00Z
 level: L2
-version: 4.59.0
+version: 4.64.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 3 Dec about 12:10Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 4 Dec about 02:15Z, at a coordinator hand-over.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-138; the (38) addendum and rulings (39)-(47) for the next
+  - source: decision log D-119 to D-139; later rulings, answers and orders go into the D-140 records PR
 ---
 # [cu] Coordinator - handover
 
-**State.** #1825 merged at 11:34Z after one clean round; main code moved. Developer-one's rebuild went green on that main and was pushed as #1841; its first held-out read found two in-class under-asks, no over-ask, so it takes its one fold (D-137 (47)). Developer-three's rebuild tests on the same main now; the first green of it and the #1841 fold takes the next policy round, the other re-merges. Developer-two starts its P2 under-ask with a table and a repro first. The owed live closes run under the new verifier's prefix, one after each records lane.
+**State.** The verb-group cut merged at 00:29Z after three OKs; its residuals, equal to main, are filed apart. The P2 consent fix for Turkish participles naming a pending removal passed its premise repro (10 of 10), build check, test1 and check; P2 goes ahead of P3, so it took the next policy round as a new PR, pushed 02:09Z. Its first-push round of three reads runs, then the OK read and gate; a NOT OK gives it one fold. Developer-three's rebuild cut tested green at 01:30Z; its corpus step and check follow that round, then it re-merges on the main the P2 fix leaves. Developer-two's exceptive rebuild has an agreed table and waits for its build check. Live closes: two done tonight, one owed.
 
-**Lessons.** Save each HANDOVER READY verbatim and fill the kit from it. Patch the remaining ready kits right after each roster merge, before the next READY. Read STOP lines one by one; a batch read delayed one resume. A replaced integrator gives no OK on its successor's roster PR - ask a developer.
+**Lessons.** Compare launcher times in epoch seconds: a clock-digit check refused a push after midnight, and a stale UNTIL line would have held the queue for a day. A resync with rsync --update can overwrite your newer notes - re-append your own section.
 
-**Team health.** Every member seat changed between 10:20Z and 12:05Z under D-129, each at a natural break; the new holders sit between 10 and 30 percent. Seats pause between windows under D-128. Ready kits for all seven seats sit one version past the roster.
+**Team health.** The coordinator and developer-two seats changed at natural breaks (23:52Z, 00:42Z); the verifier plans its hand-over after its next read. Seats pause between windows (D-128).
 
-**Records.** Round 176 landed; round 177 runs about 12:45Z. D-137 (47) and the ORDERs since (46) go to the D-139 records PR at the 23:00Z daily. Archives wait - no main-checkout sync has run; the next check is about 13:04Z.
+**Records.** Round 183 merged; round 184 ran at 02:12Z. The D-139 decision-log PR waits in its lane; D-140 comes at the 4 Dec daily. Archives wait - the 01:04Z check found no main-checkout sync since 28 Nov.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
