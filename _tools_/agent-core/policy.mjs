@@ -593,6 +593,18 @@ function trashNegated(text, match, imminentAsWill = false, whole = text) {
   else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
   return TRASH_NEGATION.test(window)
 }
+// CU-897 (table r1a, C1 by sense, en twin): a removal participle right after not / never (+ yet) that follows a word which is no
+// auxiliary, be / have / do form, pronoun, relative or subordinating word stands after its noun as a reduced relative ('Items
+// not yet deleted', 'Files never removed', 'Items still not deleted') - it names which items, and is not the clause's negation.
+// A negator after an auxiliary ('are not yet deleted'), a clause opener ('If not deleted, ...') or a mark reads as on main.
+const EN_PARTICIPLE_REMOVAL = /^(?:deleted|erased|removed|purged|cleared|destroyed|emptied)$/iu
+const EN_ATTRIBUTIVE_NEG = /(?<![\p{L}'’])([\p{L}'’]+)\s+(?:not|never)(?:\s+yet)?\s+$/iu
+const EN_ATTRIBUTIVE_NOT_HEAD = /^(?:am|is|are|was|were|be|been|being|will|shall|would|should|can|could|may|might|must|ought|need|dare|do|does|did|has|have|had|having|get|gets|got|getting|it|they|we|you|i|he|she|one|that|which|who|whom|whose|what|where|when|whenever|if|unless|once|until|till|while|whilst|though|although|whether|because|since|as|than|so|and|or|but|nor|yet|then|to|and\/or|let|please|let's|it's|that's|they're|we're|you're|i'm|he's|she's|there|here)$/iu
+function enAttributiveNegated(text, match) {
+  if (!EN_PARTICIPLE_REMOVAL.test(match[0])) return false
+  const lead = EN_ATTRIBUTIVE_NEG.exec(text.slice(0, match.index))
+  return lead !== null && !EN_ATTRIBUTIVE_NOT_HEAD.test(lead[1]) && !/['’]/u.test(lead[1])
+}
 // CU-927 (table r2 + r1a, closed from the free side by r2b): r1a - the nl negated future whose auxiliary 'worden' stands verb-final
 // after the trash locative ('De bestanden zullen niet uit de prullenbak worden verwijderd.', 'Het bestand zal niet uit de prullenbak
 // verwijderd worden.') is no removal. Why its twins went free on main: the passive cells (LOCALE_PASSIVE_ACTS) skip them on
@@ -1300,6 +1312,8 @@ const TRASH_LOCALE = [
     pending: new RegExp(`비워집니다|비워질\\s*(?:것입니다|예정입니다)|비워지게\\s*됩니다|${KO_STEM}(?:됩니다|합니다|될\\s*것입니다|될\\s*예정입니다|되게\\s*됩니다|되겠습니다|될\\s*것이다|된다(?!\\p{Script=Hangul})|될\\s*거(?:예요|야|다|(?=입니다)|(?=ㅂ니다))|될\\s*겁니다|될\\s*것이며|될\\s*것이고|될\\s*예정이며|되며|되고(?!\\s*(?:있|없|나))|되어(?!\\s*(?:도|있|버리면|버린다면))|돼(?!\\s*(?:도|있|버리면|버린다면))|되니|되므로|하며|하고(?!\\s*(?:있|없|나))|되기\\s*때문|하기\\s*때문|되기에|하기에|되는\\s*만큼|될\\s*것이기\\s*때문|될\\s*것이기에|될\\s*것이므로|(?:되는|하는|될)\\s*(?:관계|까닭|탓|이상)|되길래|하길래|되는지라|되느라|되는\\s*바(?!람)|될\\s*테니|될\\s*것이니|될\\s*(?:터이|거이?)(?:므로|니|기에|기\\s*때문)|될\\s*(?:(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S)))|지워집니다|지웁니다|지워질\\s*것입니다|지워지게\\s*됩니다|지워지겠습니다|지워진다(?!\\p{Script=Hangul})|지워질\\s*(?:겁니다|거예요|거야|거다)|지워지며|지워지고(?!\\s*(?:있|없|나))|지워져(?!\\s*(?:도|있|버리면|버린다면))|지워지니|지워질\\s*것이며|버려집니다|버립니다|버려질\\s*(?:것입니다|겁니다|거예요|예정입니다)|버려지며|버려지고(?!\\s*(?:있|없|나))|지워지기\\s*때문|지워지기에|지워지는\\s*만큼|버려지기\\s*때문|버려지기에|(?:지워지는|지워질|버려지는|버려질)\\s*(?:관계|까닭|탓|이상)|지워지길래|버려지길래|버려지니|(?:지워|버려|비워)질\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|${KO_END}(?:(?:끝납|끝냅|마칩)니다|(?:끝날|끝낼|마칠)\\s*(?:것입니다|예정입니다|겁니다|거예요|거야|거다|것이며)|(?:끝날|끝낼|마칠)\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|(?:끝나|끝내|마치)(?:게\\s*됩니다|겠습니다|며|니|기\\s*때문|기에|길래|고(?!\\s*(?:있|없|나)))|(?:끝난|끝낸|마친)다(?!\\p{Script=Hangul})|(?:끝나는|끝내는|마치는|끝날|끝낼|마칠)\\s*(?:만큼|관계|까닭|탓|이상))`, 'u'),
   },
   { // tr
+    // CU-897: negation and past read only the clause's own predicate, never an attributive participle (trClauseReads).
+    attributive: true,
     // CU-860: the active imminent 'silmek / kaldırmak / yok etmek / imha etmek üzere-' with a person ending (-siniz / -sin / -yiz /
     // -dir / -ler) asks as its passive 'silinmek üzere' does; 'üzere değil-' is its negation and 'üzereydi-' its past. CU-858's
     // gate arm 'yok / imha e[dt]' already takes 'yok / imha etmek' before 'üzere'.
@@ -1331,11 +1345,29 @@ const TRASH_LOCALE = [
     pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_IMM_PASSIVE}\s+üzere(?:dir|ler)?(?!\s+değil)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere(?:siniz|sin|yiz|dir|ler)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere${TR_FINITE}|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
   },
 ]
+// CU-897 (table r1a, cu-researcher TABLE OK 22:15Z 3 Dec, C1 by sense): a tr negated or past participle of a covered stem that
+// stands attributively is not the clause's negation or past - the clause's own finite verb decides ('Silinmemiş öğeler kalıcı
+// olarak kaldırılacak.' asks). Attributive: the participle form (-mIş / -mAmIş, -(y)AcAk / -mAyAcAk, -mAz / -AmAz, -DIk / -DIğI /
+// -mAdIğI + possessive) with any other word after it - its noun, olan, olarak, olduğu, another modifier or a participle-headed
+// relative ('Silinmeyecek sanılan öğeler', 'Silindiği düşünülen öğeler'). Predicative (as on main): the end of the clause or a
+// mark, a finite ol- auxiliary (olacak, olabilir, olur, oldu, olmuş, olmalı, olsa, olmayacak ...), değil, a coordinator, the
+// question particle, de / da / ki - and every form with a person, plural or -DIr ending. Only negation and past matches drop,
+// so only asks are added.
+const TR_PARTICIPLE_END = /(?:m[ıiuü]ş|[ae]c[ae]k|m[ae]z|[dt][ıiuü](?:ğ\p{L}*|k))$/iu
+const TR_PREDICATE_NEXT = /^(?:ol(?:acak|abil|ur|du(?!ğ)|muş|malı|sa|sun|amaz|amadı|ma(?:yacak|z|dı|mış|malı|sa))\p{L}*|değil\p{L}*|ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya|m[ıiuü]\p{L}*|de|da|ki)$/iu
+function trClauseReads(re, text) {
+  for (const match of text.matchAll(new RegExp(re.source, `${re.flags}g`))) {
+    if (!TR_PARTICIPLE_END.test(match[0])) return true
+    const next = /^\s+([\p{L}'’]+)/u.exec(text.slice(match.index + match[0].length))
+    if (next === null || TR_PREDICATE_NEXT.test(next[1])) return true
+  }
+  return false
+}
 // null when no ru / ja / zh / ko / tr verb of the family stands in the sentence.
 function localeTrashPending(text) {
   for (const lang of TRASH_LOCALE) {
     if (!lang.verb.test(text)) continue
-    if (lang.negation.test(text) || lang.past.test(text)) return false
+    if (lang.attributive ? trClauseReads(lang.negation, text) || trClauseReads(lang.past, text) : lang.negation.test(text) || lang.past.test(text)) return false
     return lang.pending.test(text) || /[?？]\s*$/u.test(text)
   }
   return null
@@ -3092,7 +3124,10 @@ function trashClauseAsks(text, label = '', whole = text) {
     }
   }
   if (romanceFree) return false
-  const verb = TRASH_DELETE_VERB.exec(text)
+  // CU-897 (table r1a, the en twin cu-verifier's repro found free on main): a negated en participle that only modifies the noun
+  // before it ('Items not yet deleted will be permanently removed.') is not the clause's removal; the next delete verb decides.
+  // Main returned false on such a first verb, so only asks are added.
+  const verb = [...text.matchAll(TRASH_DELETE_VERB_ALL)].find((match) => !enAttributiveNegated(text, match)) ?? null
   // CU-975 (table r1a + r1b): where TRASH_PENDING finds nothing, main returns false; an anchored present act (trashActPresent) asks
   // instead, read on its own participle - its own four-word window and its own en negative-subject head, never the sentence's first
   // removal verb ('Recently deleted items stay in the Trash; nothing is removed when you click.' stays free). Only adds asks.
