@@ -1430,14 +1430,23 @@ const TR_CONJUNCT_PARTICIPLE = /(?:m[ıiuü]ş|[ae]c[ae]k|m[ae]z|[dt][ıiuü](?:
 // not only after -l / -n; not an ablative -DAn, not a listed r1e adverb ('tamamen', 'kısmen') nor one of the -An adverbs below, not
 // after a plural noun of the conjunct (its clause's own subject: '... ve dosyalar hemen ...'), and not a word right before another
 // verb form - there it is that verb's adverb ('... ve hemen kaldırılmış olacak').
-const TR_CONJUNCT_AN = /\p{L}{2}[^aeıioöuüdt\s'’][ae]n$/iu
+// CU-897 r1t pre-push (the fold's probe: 'yer alan', 'durmakta olan' ended the chain, as the patterns above need five letters): the
+// conjunct by form after a one-syllable stem too - an optional consonant, a vowel and a consonant ('al', 'ol', 'yat', 'git' softened
+// to 'gid') with the harmonic -An / -En, whatever the word's length ('alan', 'olan', 'yatan', 'giden'; after a vowel-final stem the
+// -y- of -yAn / -yEn is that consonant: 'diyen'). Such a -t / -d stem's -An ('yatan', 'giden') is no ablative -DAn of
+// TR_ATTRIBUTIVE_LEAD, as a vowel + -ken word is no -ken adverb; every other guard below stands, and TR_ANY_PARTICIPLE reads the
+// same forms.
+const TR_ONE_SYLLABLE_AN = String.raw`^[^aeıioöuü\s'’]?(?:[aıou][^aeıioöuü\s'’]a|[eiöü][^aeıioöuü\s'’]e)n`
+const TR_ONE_SYLLABLE_T_AN = String.raw`^[^aeıioöuü\s'’]?(?:[aıou][dt]a|[eiöü][dt]e)n`
+const TR_CONJUNCT_AN = new RegExp(String.raw`(?:\p{L}{2}[^aeıioöuüdt\s'’][ae]n|${TR_ONE_SYLLABLE_AN})$`, 'iu')
+const TR_T_STEM_AN = new RegExp(`${TR_ONE_SYLLABLE_T_AN}$`, 'iu')
 const TR_AN_ADVERB = /^(?:hemen|lütfen|şahsen|aslen|resmen|fiilen|nispeten|mecburen|tesadüfen|hakikaten|katiyen|ebediyen)$/iu
 // r1t fix (the r1t A rows with 'biriken'): the -(y)ken converb takes -y- after a vowel ('hastayken'), so a vowel + -ken word is the
 // -(y)An participle of a -k stem ('biriken', 'döken', 'çeken'), not TR_ATTRIBUTIVE_LEAD's -ken adverb; and a numeral ahead ('yedi',
-// 'altı') is no -DI finite verb.
-const TR_VOWEL_KEN = /[aeıioöuü]ken$/iu
+// 'altı') is no -DI finite verb. r1t pre-push: the vowel has a letter before it - a word-initial vowel + -ken is the copula's 'iken'.
+const TR_VOWEL_KEN = /\p{L}[aeıioöuü]ken$/iu
 function trConjunctAn(word, rest, plural = false) {
-  if (plural || !TR_CONJUNCT_AN.test(word) || (TR_ATTRIBUTIVE_LEAD.test(word) && !TR_VOWEL_KEN.test(word)) || TR_AN_ADVERB.test(word)) return false
+  if (plural || !TR_CONJUNCT_AN.test(word) || (TR_ATTRIBUTIVE_LEAD.test(word) && !TR_VOWEL_KEN.test(word) && !TR_T_STEM_AN.test(word)) || TR_AN_ADVERB.test(word)) return false
   const ahead = /^\s+([\p{L}'’]+)/u.exec(rest)
   return ahead === null || !(TR_CONJUNCT_PARTICIPLE.test(ahead[1]) || TR_CONJUNCT_AN.test(ahead[1]) || (TR_FINITE_LIKE.test(ahead[1]) && !TR_HEAD_DET.test(trFold(ahead[1]))))
 }
@@ -1605,7 +1614,8 @@ const TR_FOCUS_WORD = /^(?:neredeyse|yaklaşık|takriben|tahminen|kabaca|sadece|
 const TR_DEGREE_QUANTITY = /^(?:çok|az|biraz|hayli|epey|epeyce|fazla|pek|gayet)$/u
 const TR_FINITE_LIKE = /(?:[ae]c[ae]k(?:t[ıiuü]r)?(?:l[ae]r)?|[dt][ıiuü](?:r|l[ae]r)?|[ıiuü]yor\p{L}*)$/iu
 // A conjunct's own participle: -mIş, -AcAk, -mAz, -DIk, and -(y)An but not an ablative -DAn ('arşivden'); 'eden' ('yok eden').
-const TR_ANY_PARTICIPLE = /(?:m[ıiuü]ş|[ae]c[ae]k|m[ae]z|[dt][ıiuü](?:ğ\p{L}*|k)|y[ae]n|[^dt\s'’][ae]n|^ed[ae]n)$/iu
+// CU-897 r1t pre-push: and a one-syllable -t / -d stem's -An, as trConjunctAn reads it ('yatan', 'giden'; TR_ONE_SYLLABLE_T_AN).
+const TR_ANY_PARTICIPLE = new RegExp(String.raw`(?:m[ıiuü]ş|[ae]c[ae]k|m[ae]z|[dt][ıiuü](?:ğ\p{L}*|k)|y[ae]n|[^dt\s'’][ae]n|^ed[ae]n|${TR_ONE_SYLLABLE_T_AN})$`, 'iu')
 // CU-897 r1s S2 (Q2 / Z1 by position; the finder's f15, f17, f18, g05, s10, z05, z07, z12 rows) + r1t W2: the head has its own
 // determiner when ANY word of its phrase - from the end of the participle chain to the head noun - is one by form: (a) a bare Q0
 // word, a numeral, a -lArcA quantity word (TR_HEAD_DET); (b) a quantity phrase - a numeral or quantity word in the ablative with a
