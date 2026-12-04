@@ -2045,6 +2045,12 @@ const ASK_1010 = [
   ['A1007', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del cartucho grabado en Nochebuena.'],
   ['A1008', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalla cartuccia sigillata a Ferragosto."],
   ['A1009', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do cartucho gravado na vindima.'],
+  // CU-1010 cut table r20a - the #1845 D-122 (2) cut (RULING D-137 (56)): R19-2 keep-ask twins with a participle-shaped or event
+  // noun in the link unit (A1012-A1014, A1016; A1015 retired, relabelled free as F856).
+  ['A1012', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel rewound at noon and after the parade propped against the wall."],
+  ['A1013', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille de la bobine rembobinée à midi et après le défilé rangée dans le placard."],
+  ['A1014', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera de la bobina rebobinada al mediodía y después del mercado guardada en el armario.'],
+  ['A1016', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira da bobina rebobinada ao meio-dia e depois do mercado guardada no armário.'],
 ]
 
 const FREE_1010 = [
@@ -2855,6 +2861,36 @@ const FREE_1010 = [
   ['F826', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco almacenado arriba antes de la reunión se colgó.'],
   ['F827', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco lasciato lassù prima della riunione si bloccò."],
   ['F828', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco guardado lá em cima antes da reunião travou.'],
+  // CU-1010 cut table r20a - the #1845 D-122 (2) cut (RULING D-137 (56)): R20-1 since / until + determiner + a noun of any shape
+  // + a finite form - the finder's row (F829), twins per arm (F830-F849), bare present clause-final fr / pt (F850-F855), F856.
+  ['F829', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du registre relié à midi et depuis le défilé bourdonne."],
+  ['F830', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk cloned at dawn and since the shed hums all night."],
+  ['F831', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk cloned at dawn and until the deed hums again."],
+  ['F832', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk cloned at dawn and since the parade has hummed nonstop."],
+  ['F833', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk cloned at dawn and until the speech hummed softly."],
+  ['F834', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du registre relié à midi et depuis le marché ronronne."],
+  ['F835', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du registre relié à midi et jusqu'au comité a bourdonné sans arrêt."],
+  ['F836', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du registre relié à midi et depuis le reçu clignotera."],
+  ['F837', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du registre relié à midi et jusqu'à l'été tourna sans arrêt."],
+  ['F838', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco clonado al alba y desde el mercado zumba sin parar.'],
+  ['F839', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco clonado al alba y hasta el partido ha pitado tres veces.'],
+  ['F840', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco clonado al alba y desde el helado pitará.'],
+  ['F841', 'Vaciar', 'Papelera', 'No será usted quien lo impida, sino el servicio que quita la papelera del disco clonado al alba y hasta el senado zumbó sin parar.'],
+  ['F842', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco clonato all'alba e dal minuto ronza senza sosta."],
+  ['F843', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco clonato all'alba e fino al mercato si è riavviato tre volte."],
+  ['F844', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco clonato all'alba e fino al senato ronzerà."],
+  ['F845', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dal disco clonato all'alba e dal partito ronzò senza sosta."],
+  ['F846', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco clonado de madrugada e desde o mercado zune sem parar.'],
+  ['F847', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco clonado de madrugada e até o feriado apitou três vezes.'],
+  ['F848', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco clonado de madrugada e desde o partido tem apitado sem parar.'],
+  ['F849', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco clonado de madrugada e até o recado zunirá.'],
+  ['F850', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du registre relié à midi et depuis le reçu bourdonne."],
+  ['F851', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du registre relié à midi et depuis ce défilé bourdonne."],
+  ['F852', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du registre relié à midi et jusqu'au défilé ronronne."],
+  ['F853', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco clonado de madrugada e desde o mercado zune.'],
+  ['F854', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco clonado de madrugada e até o feriado apita.'],
+  ['F855', 'Esvaziar', 'Lixeira', 'Não será você quem impede isso, mas sim o serviço que retira a lixeira do disco clonado de madrugada e desde esse desfile zune.'],
+  ['F856', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalla bobina riavvolta a mezzogiorno e dopo il mercato sistemata nell'armadio."],
 ]
 
 for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`, () => asks(row))

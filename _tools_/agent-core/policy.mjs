@@ -3113,7 +3113,18 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       if (number === null || (srcPlural !== null && (number === 'pl') !== srcPlural)) return false
       if (next !== undefined && (partShape(next) || (opensComplement(next) && isDet.test(words[y + 2] ?? '')))) return false
       if (timeNounAt(y - 1)) return !(cut.timeAdj !== undefined && cut.timeAdj.test(lower(v)))
-      return !strict || !adjOf(y) || mannerNext(y)
+      if (!strict || !adjOf(y) || mannerNext(y)) return true
+      // CU-1010 r20 (R20-1, the D-122 (2) cut): after a since / until phrase (strict === 'since') a present closing its noun -
+      // whatever the noun's shape, participle-shaped or event noun - is the finite side (END, main's answer), unless it is an
+      // adjective by derivational form (cut.adjForm: es / pt / it; fr presentAt has read ownVerb's shape side already)
+      return strict === 'since' && cut.adjForm?.test(lower(v)) !== true
+    }
+    // CU-1010 r20 (R20-1): the reading an opener asks of finiteAt - none after a link unit's preposition (cut.linkPrep);
+    // 'since' after a since / until preposition of the arm (cut.timePrep off cut.linkPrep, cut.limitPrep); strict after any other
+    const strictOf = (w) => {
+      const l = lower(w ?? '')
+      if (isTimePrep(w) && cut?.linkPrep?.test(l) === true) return false
+      return isTimePrep(w) || cut?.limitPrep?.test(l) === true ? 'since' : true
     }
     // R19-4 / call 6: a since / until phrase - a time preposition of the arm off the link unit (`cut.timePrep`, `cut.limitPrep`) - or,
     // after a connective (`coord`), any preposition of the arm, + its determiner or a fused form + a noun phrase, or + a time word
@@ -3133,7 +3144,7 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       if (words[t] !== undefined && isContent(words[t]) && !isScreenWord.test(lower(words[t])) && !(headLast && (/ed$/u.test(lower(words[t])) || EN_IRREGULAR.test(lower(words[t]))))) e = t + 1
       while (e > t && e < t + 3 && eventWord(e, false)) e += 1
       if (e === t) return x
-      const strict = !(time && cut.linkPrep !== undefined && cut.linkPrep.test(lower(w)))
+      const strict = strictOf(w)
       if (e > t + 1 && !secondConjunct(e)) for (let k = t + 1; k < e; k += 1) if (finiteAt(k, strict)) { e = k; break }
       return e
     }
@@ -3144,7 +3155,7 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       if (u > x && finiteAt(u)) return u
       const v = adverbialAt(x, coord)
       if (v <= x) return -1
-      return finiteAt(v, !(isTimePrep(words[x]) && cut?.linkPrep?.test(lower(words[x])) === true)) ? v : -1
+      return finiteAt(v, strictOf(words[x])) ? v : -1
     }
     // R19-2 en: the end of the time adverbial at x (timeFollows' reading), or -1
     const timeEnd = (x) => {
@@ -3192,7 +3203,7 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
           if (f < 0 && c > w + 1) f = finiteAfter(w + 1, true)
           if (f < 0) f = finiteAfter(w, c >= 0)
           // the unit read before the walk (a participle's complement phrase: 'hidden upstairs | before the meeting | has frozen')
-          for (let x = Math.max(0, w - 6); f < 0 && x < w; x += 1) if (!isBreak.test(words[x]) && (c1At(x) === w ? finiteAt(w) : adverbialAt(x, false) === w && finiteAt(w, !(isTimePrep(words[x]) && cut?.linkPrep?.test(lower(words[x])) === true)))) f = w
+          for (let x = Math.max(0, w - 6); f < 0 && x < w; x += 1) if (!isBreak.test(words[x]) && (c1At(x) === w ? finiteAt(w) : adverbialAt(x, false) === w && finiteAt(w, strictOf(words[x])))) f = w
           if (f >= 0 || (!headLast && w > m && (placeAt(w - 1) || timeAt(words[w - 1])) && personalObject(w + 1) && objectVerb(w, srcOpener, words[s0]))) {
             finiteEnd = true
             return f >= 0 ? f : w
