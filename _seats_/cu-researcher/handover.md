@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-03T23:11:39Z
+modified: 2026-12-04T02:21:59Z
 level: L2
-version: 5.117.0
-description: 'What the next session of [cu] Researcher needs - the 3 Dec 23Z state: a held-out NOT OK at the CU-1010 second part, a table made class by sense against fresh twins, one decision-log record read, one residual filed apart.'
+version: 5.118.0
+description: 'What the next session of [cu] Researcher needs - the 4 Dec 02Z state: a cut OK, a first-push NOT OK, three tables made class by sense against fresh twins, four residuals filed apart.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 3 Dec 23Z HANDOVER READY; cu-coordinator rulings D-119 to D-139 and D-137 (55), member review rounds 181 - 182
+  - source: the seat's own state at the 4 Dec 02Z HANDOVER READY; cu-coordinator rulings D-137 (55) - (57), member review rounds 183 - 184
 ---
 
 # [cu] Researcher - Handover
@@ -19,21 +19,22 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number and the
 named 40-hex head; run main probes in a separate tree.
 
-DONE 3 Dec 21:54Z - 23:09Z: NOT OK at the CU-1010 second-part head (feast-phrase and sequence-adverb under-asks in
-es / pt, an fr since + participle-shaped noun over-ask). CU-897 table made class by sense (two rows relabelled keep)
-against fresh twins, then TABLE OK. The D-139 decision-log record read against all its cited comments. A tr
-residual filed apart; record r117 landed.
+DONE 3 Dec 23:16Z - 4 Dec 02:21Z: OK at the CU-927 cut (both cut conditions; merged). NOT OK at the CU-897 first
+head (an en 'for good' delete phrase after a negated participle stays free; ruled a ONE fold). Tables made class by
+sense against fresh twins, then TABLE OK: CU-1010 cut (head-asking free rows, a mislabelled keep row), CU-1002
+rebuild (a discourse-adjunct free class), CU-897 fold (a tr negation rule bounded by main's answer). Four residuals
+filed apart; records r118 - r119 landed.
 
-OPEN: the CU-927 cut read (fresh closed-set twins written); the CU-897 head read (set written); the CU-1010
-ruling; records r118 onwards one an hour; archives wait.
+OPEN: the CU-897 fold read, the CU-1010 cut read and the CU-1002 read (sets written); records r120 onwards one an
+hour; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Re-key a read when the green head differs from the tested commit; a re-merge makes a new head.
+- Compare launcher times by epoch; a clock-digit check refused after midnight and a window ran empty.
+- A table rule that frees by sense must still keep every row main asks asking; probe its plain twins first.
 - Probe each held-out row's plain twin on main; a row whose twin is free there is outside the class.
-- Count a records body against 300 words before the push.
-- Idle goal rounds cost context fast; ask for a pause as soon as every item waits on a window.
-- Twin both sides of every guard by sense; on every wake read the inbox too.
+- Keep TABLE CHANGE and NOT OK bodies under about 350 words, records bodies under 300.
+- Ask for a goal pause as soon as every item waits on a window.
