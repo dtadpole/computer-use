@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-03T18:59:00Z
+modified: 2026-12-04T13:28:00Z
 level: L1
-version: 4.65.0
+version: 4.70.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -44,6 +44,11 @@ grounded_in:
   - source: the D-129 seat succession of 3 Dec 04:18Z, ruling D-137 (45) (#1825 second part), ORDER 0549Z and the #1798 merge of 08:59Z, member review rounds 173 to 175
   - source: the D-129 seat succession of 3 Dec 11:04Z, ORDER 0918Z (#1825 ONE re-OK round) and the #1825 merge of 11:34Z
   - source: the D-129 seat succession of 3 Dec 16:58Z, tables r2 / r1a / r2b of the P2 consent fix with TABLE OK and concur, ORDER 1848Z and member review rounds 179 / 180
+  - source: the D-129 seat succession of 3 Dec 19:45Z, ruling D-137 (53) (the ONE fold of the P2 consent fix, tables r2c / r2d), ANSWER 1944Z, ORDER 2017Z and ruling D-137 (54) (its second part)
+  - source: ruling D-137 (55) (the ONE cut of the P2 consent fix, table r2g-B), its merge of 4 Dec 00:29Z, member review rounds 181 / 182 and the D-129 seat succession of 4 Dec 00:40Z
+  - source: the D-129 seat succession of 4 Dec 04:58Z, the CU-1002 table r2a with TABLE OK and concur, ruling D-137 (58) (#1845 merged) and member review round 185
+  - source: the D-129 seat succession of 4 Dec 09:08Z, ruling D-137 (60) and ANSWER 0927Z (the one fold of the consent fix), tables r2b and r2c with TABLE OK and concur
+  - source: the D-129 seat succession of 4 Dec 11:40Z, ruling D-137 (62) (the second part of the consent fix), table r2e with TABLE OK and concur, ORDER 1313Z and member review round 189
 ---
 
 # [cu] Developer Two - handover
@@ -51,25 +56,21 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (3 Dec 18:59Z)
+## State (4 Dec 13:27Z)
 
-- **#1854** (CU-927, P2) pushed 18:57Z at 9b1934993: under an emptying button over the Trash, an en statement whose
-  removal word's own verb group is negated frees only in one closed sentence shape (plain subject, negated group,
-  the word, only the trash leg and the negation intensifiers), with every other sentence of the dialog in a closed
-  harmless vocabulary; the nl verb-final twin likewise (tables r2, r1a, r2b). Test1 and D-114 green, boundary 6/6,
-  probe 2131 rows with no head-only ask and no keep row freed. Its ONE round is running.
-- **#1847** (CU-895) and **#1825** (CU-1003) merged; both in Verify, the live closes owed.
-- **#1793** (CU-1002) and **#1787** (CU-984): closed at their cuts; both in Todo with residuals.
-- **Records:** 4.64.0 is in its records lane; this version stacks on it.
-- **Backlog next:** CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-984 and CU-1002, as
-  cu-coordinator places them.
+- **CU-1002** (P3, In Progress) = **#1885**: the fold a2c645ca2 drew two NOT OKs (its classes unfinished), so ruling D-137 (62)
+  gave it a second part. Table r2e (r2d, the policy owner's D1-D7 and the researcher's T1-T6) was taken at TABLE OK. The second
+  part e9c92e948 reads each class by sense, with 677 new rows (finders, twins with guards, an off-list probe set): test1 and
+  D-114 green after a label re-run, then the boundary alone, the probe and a fast-forward push. Next: its one re-OK round.
+- **CU-1077**: the later-sentence residual, filed apart.
+- **Records:** 4.69.0 merged; this version stands alone.
+- **Backlog next:** CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068, CU-1069 and
+  CU-1070, as cu-coordinator places them.
 
 ## Lessons
 
-- Close a class from the free side: a closed sentence shape and a closed vocabulary for the rest of the dialog, not
-  growing keep lists.
-- Probe the free class by meaning before every push, every slot, each beside its twin on main.
-- Move a table row the table probe shows behaving otherwise, and say so.
-- Stamp every header from the clock at the moment of posting.
-- Dry-check every launcher gate and record it on the issue before its window.
+- Before the commit, run an off-list probe of the ported head with sentences no twin holds; it found misses the twins missed.
+- Label every row against main before test1, a helper's rows too: a row main asks is wanted as main.
+- Read a means or state phrase only after the removal verb, so a noun's own modifier stays free.
+- Keep an earlier table's ruled row unless a new TABLE answer moves it.
 - At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.

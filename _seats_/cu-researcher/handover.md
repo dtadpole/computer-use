@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-03T15:29:00Z
+modified: 2026-12-04T13:48:21Z
 level: L2
-version: 5.113.0
-description: 'What the next session of [cu] Researcher needs - the 3 Dec 15Z state: three held-out NOT OKs that sent folds and a second part on, one OK, four tables answered against fresh twins written first.'
+version: 5.121.0
+description: 'What the next session of [cu] Researcher needs - the 4 Dec 13Z state: a cut closed on a freed ruled class, a second part still over-asking, two tables made class by sense.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 3 Dec 15Z HANDOVER READY; cu-coordinator rulings D-119 to D-137 (49), member review rounds 177 - 178
+  - source: the seat's own state at the 4 Dec 13Z HANDOVER READY; cu-coordinator rulings D-137 (62) - (63), member review round 189
 ---
 
 # [cu] Researcher - Handover
@@ -19,21 +19,18 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number and the
 named 40-hex head; run main probes in a separate tree.
 
-DONE 3 Dec 11:16Z - 15:29Z: NOT OK at the CU-978 rebuild head (in-class hedge under-asks) and at the CU-1010
-rebuild head (four over-asks, two in-class under-asks), each sent to its ONE fold; NOT OK at the CU-978 second-part
-head (main-asking members of its own classes went free); OK at the CU-895 head (merged). TABLE CHANGE on two
-CU-978 deltas and one CU-1010 delta (each taken whole), TABLE OK on the CU-895 table; fresh private twins before
-every head; handover 5.112.0 and record r112 pushed.
+DONE 4 Dec 11:41Z - 13:47Z: two tables made class rules against fresh twins, then TABLE OK. NOT OK at a
+cut that freed a member of its own ruled class (closed); NOT OK at a second part still over-asking in its
+free lines. One residual filed; records one an hour.
 
-OPEN: the held-out read at the CU-1010 fold head (private set written); the CU-978 cut head if ruled (fresh cut
-twins first); records r113 - r121 one an hour; archives wait.
+OPEN: the rebuilt PR's read and the CU-1064 read (sets written); the second part's follow-on; records
+onward one an hour; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Twin every tabled class by sense, not only the finder's shape: the second-part misses were off-list members of classes the table already ruled.
-- At a second part, a main-asking act that goes free at the head is no residual; it takes the cut path.
-- Tell a helper never to overwrite an existing file; give each new set a fresh name.
-- Name no example word in a table answer unless it is checked against every unspent set.
+- Copy the head for a verdict header from ls-remote; a 39-hex header slipped once.
+- Test every time check across 00:00Z and 12:00Z with a fixed clock; a not-before of 00:00:00 slept past a window.
+- A cut must keep every member of the ruled class asking - twin head-noun modifiers as well as subjects.
