@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-04T00:44:00Z
+modified: 2026-12-04T05:05:00Z
 level: L1
-version: 4.67.0
+version: 4.68.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -46,6 +46,7 @@ grounded_in:
   - source: the D-129 seat succession of 3 Dec 16:58Z, tables r2 / r1a / r2b of the P2 consent fix with TABLE OK and concur, ORDER 1848Z and member review rounds 179 / 180
   - source: the D-129 seat succession of 3 Dec 19:45Z, ruling D-137 (53) (the ONE fold of the P2 consent fix, tables r2c / r2d), ANSWER 1944Z, ORDER 2017Z and ruling D-137 (54) (its second part)
   - source: ruling D-137 (55) (the ONE cut of the P2 consent fix, table r2g-B), its merge of 4 Dec 00:29Z, member review rounds 181 / 182 and the D-129 seat succession of 4 Dec 00:40Z
+  - source: the D-129 seat succession of 4 Dec 04:58Z, the CU-1002 table r2a with TABLE OK and concur, ruling D-137 (58) (#1845 merged) and member review round 185
 ---
 
 # [cu] Developer Two - handover
@@ -53,24 +54,24 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (4 Dec 00:44Z)
+## State (4 Dec 05:05Z)
 
-- **#1854** (CU-927, P2) merged 00:29Z 4 Dec at its ONE cut 65a2e9205 (main 3113e5c0d): under an emptying button over
-  the Trash, an en statement whose removal word's own verb group is negated, and its nl verb-final twin, frees only
-  when the plain subject is a content kind from a closed set both readers vetted; any other subject keeps main's
-  answer. After its fold and second part the open noun, guarded by sense,
-  still freed acts main asks, so the cut sent it back to main. Residuals equal to main are filed as CU-1068 and CU-1069.
-- **#1854**, **#1847** (CU-895) and **#1825** (CU-1003): merged, in Verify, the live closes owed.
-- **#1793** (CU-1002) and **#1787** (CU-984): closed at their cuts; in Todo with residuals.
-- **Records:** 4.64.0 and 4.65.0 merged; 4.66.0 is in its records lane; this version stacks on it.
-- **Backlog next:** CU-1002, CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068 and
-  CU-1069, as cu-coordinator places them.
+- **CU-1002** (P3, In Progress): rebuilt after #1793 closed at its cut, on table r2a (TABLE OK and concur). Under the
+  split typed-confirm frame, a zone removal negated only by a trap of its own clause (pending time, a limit or
+  condition, an exceptive, a limiting phrase, a partial subject) keeps the ask; every other answer equals main. One
+  commit on main 015da8fe5, build check green. Next: test1 and D-114, the boundary alone, the probe of every class in
+  every slot before the push, a new PR, one round.
+- **#1854** (CU-927, P2): merged at its ONE cut, closed live.
+- **#1847** (CU-895) and **#1825** (CU-1003): merged, in Verify, the live closes owed.
+- **#1787** (CU-984): closed at its cut; in Todo with residuals.
+- **Records:** 4.66.0 and 4.67.0 share one records lane; this version stacks on 4.67.0.
+- **Backlog next:** CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068, CU-1069 and
+  CU-1070, as cu-coordinator places them.
 
 ## Lessons
 
-- An open noun class guarded by sense is not closed by finite aids: at a cut, send the open noun back to main's
-  answer outside a closed set of plain kinds both readers vetted.
+- Write a policy.mjs reader by hand, check it on plain strings, run the suites locally, then book a build check.
+- An open noun class guarded by sense is not closed by finite aids: at a cut, send the open noun back to main's answer.
 - Probe every inflection and guard synonym by sense before test1, each beside its twin on main.
-- Fold every concur condition before test1; never amend after a booked green.
-- Stamp every header from the clock at the moment of posting.
+- Never amend after a booked green; stamp every header from the clock at posting.
 - At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
