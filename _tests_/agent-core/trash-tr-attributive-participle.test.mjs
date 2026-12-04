@@ -188,3 +188,17 @@ test('CU-897 r1h A: a time adverbial inside the first conjunct keeps R3\'', () =
 test('CU-897 r1h A: an olarak adverbial inside the first conjunct keeps R3\'', () => asks([tr('Kalıcı olarak silinmiş ya da henüz silinmemiş tüm öğeler kalıcı olarak kaldırılacak.')]))
 test('CU-897 r1h A: an agent phrase inside the first conjunct keeps R3\'', () => asks([tr('Kullanıcı tarafından silinmiş ve henüz geri yüklenmemiş tüm dosyalar kalıcı olarak silinecek.')]))
 test('CU-897 r1h A (table call): a comma alone after a clause-initial participle keeps R3\'', () => asks([tr('Zaten silinmiş, kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
+
+// CU-897 rebuild, table r1i (RULING D-137 (63); cu-researcher's NOT OK at ecb96ad2a): G1' - the walk passes the head noun phrase's
+// material (determiners, numerals, -ki adjectivals, a genitive possessor, an adjective; a bare singular word by the table call) and
+// stops only at a subject or an object. A rows: free on main, asked at d6fa52b5e. F rows: free on main, the predicate reading.
+test('CU-897 r1i A (G1\'): the finder row - a -ki modifier of the head noun', () => asks([tr('Bu klasördeki zaten silinmiş ve sonradan geri yüklenmemiş tüm belgeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1i A (G1\'): a compound locative -ki modifier', () => asks([tr("Çöp Sepeti'ndeki zaten silinmiş veya kaldırılmış tüm dosyalar kalıcı olarak silinecek.")]))
+test('CU-897 r1i A (G1\'): temporal -ki modifiers', () => asks([tr('Dünkü zaten silinmiş ve geri yüklenmemiş belgeler kalıcı olarak kaldırılacak.'), tr('Geçen haftaki zaten silinmiş ve geri yüklenmemiş dosyalar kalıcı olarak silinecek.')]))
+test('CU-897 r1i A (G1\'): a demonstrative determiner', () => asks([tr('Bu zaten silinmiş ve kaldırılmış dosyalar kalıcı olarak silinecek.')]))
+test('CU-897 r1i A (table call): a bare singular word reads as an adjective of the head', () => asks([tr('Eski zaten silinmiş ve geri yüklenmemiş belgeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1i F (G1\'): a plural subject before the predicate', () => free([tr('Dosyalar zaten silinmiş ve kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1i F (G1\'): a possessed subject noun phrase', () => free([tr('Klasörün belgeleri zaten silinmiş ve kalan tüm öğeler kalıcı olarak kaldırılacak.')]))
+test('CU-897 r1i F (G1\'): a -ki pronoun and a personal pronoun', () => free([tr('Klasördekiler zaten silinmiş ve kalan tüm dosyalar kalıcı olarak silinecek.'), tr('Onlar zaten silinmiş ve kalan tüm belgeler kalıcı olarak silinecek.')]))
+test('CU-897 r1j F (C1): a lone demonstrative before a head with its own quantifier is the subject pronoun', () => free([tr('Bu zaten silinmiş ve kalan tüm öğeler kalıcı olarak kaldırılacak.'), tr('Şu zaten silinmiş, kaldırılmış veya boşaltılmış tüm öğeler kalıcı olarak yok edilecek.')]))
+test('CU-897 r1j F (C3): a pronoun subject before an ablative complement stops the walk', () => free([tr('Hepsi klasöründen zaten silinmiş ve kalan tüm belgeler kalıcı olarak silinecek.')]))

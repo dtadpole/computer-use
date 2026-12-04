@@ -1468,14 +1468,35 @@ const TR_TIME_POSTPOSITION = /^(?:önce|sonra|boyunca|beri|içinde|kadar)$/iu
 const TR_TIME_NOUN = /^(?:gün|hafta|ay|yıl|sene|saat|dakika|saniye|sabah|akşam|gece|öğle)$/iu
 const TR_TIME_DET = /^(?:\d+|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|yüz|birkaç|birçok|bu|şu|geçen|önceki|her|son)$/iu
 const TR_COMPOUND_CASE = /^\p{L}+s?[ıiuü]['’]?n(?:[dt][ae]n|[dt][ae](?:ki)?)$/iu
+// CU-897 rebuild (table r1i G1', replacing r1h G1; RULING D-137 (63)): the walk reads both noun phrases by sense. Beside the
+// participle's own phrase it passes everything that belongs to the head noun phrase the chain ends in - determiners ('bu', 'tüm'),
+// numerals, a -ki adjectival ('klasördeki', 'dünkü'), a genitive possessor ('klasörün ... belgeleri'), an adjective - and a bare
+// case-less singular word (table call: adjective or subject, ask is the safe side). It stops - the participle is that clause's
+// predicate - only at a subject or an object: a plural or possessed noun phrase ('Dosyalar', 'belgeleri', 'dosyası'), a pronoun
+// ('Bunlar', 'Hepsi', a -ki pronoun 'benimki' / 'klasördekiler'), an accusative after a vowel ('dosyayı').
+const TR_TEMPORAL_KI = /^(?:dünkü|bugünkü|yarınki|önceki|sonraki|şimdiki|geçenki|evvelki|(?:gün|hafta|ay|yıl|sene|sabah|akşam|gece|öğle)ki)$/iu
+const TR_SUBJECT_PRONOUN = /^(?:ben|sen|biz|siz|onlar|bunlar|şunlar|hepsi|tümü|bazıları|bazısı|çoğu|hiçbiri|birçoğu|kimisi|kimileri|birkaçı|herkes|kimse|hepimiz|hepiniz)$/iu
+function trChainStop(w) {
+  if (TR_TEMPORAL_KI.test(w)) return false
+  if (TR_SUBJECT_PRONOUN.test(w)) return true
+  if (/(?:[ıiuü]n|[ıiuü]m|[ıiuü]z)ki$/iu.test(w)) return true
+  return /l[ae]r(?:[ıi](?:n[ıi])?)?$/iu.test(w) || /[aeıioöuü][sy][ıiuü]$/iu.test(w)
+}
+// r1j C1: a lone demonstrative (only the participle's own phrase after it) is the head's determiner only when the rest of the
+// sentence gives the head no determiner, quantifier or numeral of its own; else it is the subject pronoun ('Bu zaten silinmiş ve
+// kalan tüm öğeler ...' keeps main's answer).
+const TR_HEAD_DET = /^(?:tüm|bütün|her|bazı|birçok|hiçbir|birkaç|kimi|bu|şu|o|bir|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|yüz|bin|\d+)$/iu
+function trHeadHasDeterminer(rest) {
+  return (rest.split(/[.;!?]/u)[0].match(/[\p{L}\p{N}'’]+/gu) ?? []).some((w) => TR_HEAD_DET.test(w.toLocaleLowerCase('tr')))
+}
 function trAttributiveStart(text, index) {
   const before = /(?:([\p{L}'’\d]+)\s+)?([\p{L}'’\d]+)\s+$/u.exec(text.slice(0, index))
   if (before === null) return true
   const [, prior, word] = before
   if (/^d[ae]$/iu.test(word)) return prior !== undefined && /^(?:ya|yahut|hem|ne|ve|veya)$/iu.test(prior)
-  if (!TR_ATTRIBUTIVE_LEAD.test(word) && !TR_LIST_COORDINATOR.test(word)) return false
   // Lower-cased with the Turkish rules, so a capital İ / I reads as i / ı ('İki gün önce silinmiş ...').
   const words = (text.slice(0, index).replace(/^[^]*[^\p{L}\p{N}'’\s]/u, '').match(/[\p{L}\p{N}'’]+/gu) ?? []).map((w) => w.toLocaleLowerCase('tr'))
+  let ownOnly = true
   for (let i = words.length - 1; i >= 0; i--) {
     const w = words[i]
     if (TR_LIST_COORDINATOR.test(w)) return true
@@ -1490,11 +1511,14 @@ function trAttributiveStart(text, index) {
       continue
     }
     if (TR_COMPOUND_CASE.test(w)) {
-      if (i > 0 && !TR_ATTRIBUTIVE_LEAD.test(words[i - 1]) && !/l[ae]r$/iu.test(words[i - 1])) i--
+      // r1j C3: a pronoun or plural before the case word is the clause's subject, not a compound's first noun.
+      if (i > 0 && !TR_ATTRIBUTIVE_LEAD.test(words[i - 1]) && !trChainStop(words[i - 1])) i--
       continue
     }
     if (TR_ATTRIBUTIVE_LEAD.test(w)) continue
-    return false
+    if (trChainStop(w)) return false
+    if (ownOnly && /^(?:bu|şu|o)$/u.test(w) && trHeadHasDeterminer(text.slice(index))) return false
+    ownOnly = false
   }
   return true
 }
