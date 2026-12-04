@@ -8896,6 +8896,701 @@ function splitPointsElsewhere(instruction, other) {
 // question shape that is confirm-shaped or strong. The entry shape takes an entry as the instruction by this same test.
 const instructionShaped = (text) => typedInstruction(text) || possessiveNameShaped(text) || possessiveLabelShaped(text) || questionNameShaped(text)
 const splitInstructionShaped = (text) => instructionShaped(text) && (confirmShaped(text) || strongConfirm(text))
+// CU-1002 + CU-1048 (table r2a: the first draft table r2, cu-researcher's TABLE CHANGE taken whole, the policy owner's concur conditions (1)-(5);
+// r2b, the ONE fold: participial telling adjuncts, a past 'while' contrast and a fronted 'still,' after a label free; a comma-less or
+// past-progressive 'while' span, an approximated duration, another clause's acting or elliptical removal, 'but for', degree words ask):
+// in the split frame a removal negated in its own clause still acts when a trap of that clause holds the negation - pending time
+// (K1; bare 'now' alone stays free), a limit or condition (K2), an exceptive or 'but' + a noun phrase or an elliptical removal (K3),
+// a limiting or manner word (K4), a partial subject (K5) - read by sense in every slot. Excised first, so they free: a present member
+// joined to an unbounded later member and the one-X alternations (F5, class C), an evaluative binomial (F4), an adjunct about the
+// telling (F6). Another clause with its own subject and finite verb on another act drops (F3), unless a bounding subordinator opens
+// it; past or perfect status frees (F1). Ask-only: it runs where splitActFits would otherwise read the noun test. No trap, so main's
+// answer stands: a total negation made stronger (not even ..., even if / when, without exception), a quantity word after a negator or a
+// determiner (no part, not one, none of your two), 'bar' / 'save' / 'as before' in another sense, 'yet' / 'though' + a clause, 'only' + another
+// participle or a clause of its own, an instruction to the reader, and a later sentence that does not open as a fragment of the statement.
+// Table r3b (the rebuild: r3a + the policy owner's P1-P6 + the researcher's Z1-Z2) reads all of it as ONE reading: the free lines -
+// telling purposes and speaker hedges (R1, P3), open covers (R2), quantities off the removal's own arguments (R3), names, another
+// clause by its subject and finite verb (F3) - are excised first, and the K lines read only what they leave; 'permanently' after a
+// negated removal is finality (R4), 'today' or a dated member opens no cover (Y2), and a purpose keeps its own words' K lines (P2).
+// The CU-723 object narrowing holds for it too: on a person or a non-content object a held negation asks only when its plain
+// positive twin would (splitPositiveFits).
+const NH_PRESENT = String.raw`(?:(?:right|just)\s+)?now|today|tonight|currently|presently|at\s+present|at\s+the\s+present(?:\s+time)?|as\s+of\s+(?:now|today|this\s+moment)|at\s+the\s+moment|for\s+now|for\s+the\s+(?:moment|present|time\s+being)|right\s+away|straight\s+away|at\s+once|instantly|immediately|without\s+delay|as\s+we\s+speak|as\s+(?:things|matters)\s+stand|here\s+and\s+now|in\s+the\s+(?:short|near)\s+(?:run|term|future)`
+const NH_BOUND = /\d|\b(?:until|till|by|before|through|within|than|next|this|last|tomorrow|tonight|today|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekends?|january|february|march|april|may|june|july|august|september|october|november|december|in\s+(?:a|an|one|two|three|four|five|ten|a\s+few|several)\s+\w+|later\s+(?:in|today|tonight|this|that)|later\s+on\s+\S|end\s+of|\w+'s\s+end|(?:year|month|quarter|week)-?end|eod|eow|eom|cob|close\s+of\s+(?:business|play)|midnight|noon|midday|dawn|dusk|nightfall|daybreak)\b/
+// r2d F5+: also 'at some stage / point', 'some day', 'one day', 'in due course', 'in the long run' as the unbounded last member
+const NH_LATER = String.raw`(?:[\p{L}']+\s+){0,6}(?:later|any\s+(?:other\s+)?(?:point|time|moment|stage|date|juncture)|some\s*(?:other\s+)?(?:stage|point|time|day|moment|juncture|date|hour)|sometime|someday|one\s+day|these\s+days|due\s+course|long\s+(?:run|term|haul)|other\s+(?:days?|times?|moment|point)|after|afterwards|thereafter|eventually|ever|forever|whenever|ahead|subsequent(?:ly)?|hence|end|line|road|come|follows?|following|future|onwards?)(?:\s+(?:after|thereafter|later|on|onwards?|ahead|beyond|hence|hereafter|still|yet))?(?:\s+(?:in|on|at|by|of|before|until|within)\s+(?:the\s+)?[\p{L}']+(?:\s+[\p{L}']+)?)?`
+// a middle member of a list that ends in an unbounded later one ('today, tomorrow or later', 'currently, later or ever')
+// (r2e round 3 (k): a month or season is a middle member too - 'now, in March or later' frees by D1)
+const NH_MEMBER = String.raw`tomorrow|later|(?:in|by|during|over|this|next)\s+(?:january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|fall|winter|christmas|easter)|soon|afterwards|next\s+\p{L}+|(?:on\s+)?(?:mon|tues|wednes|thurs|fri|satur|sun)days?|this\s+(?:week|month|evening|afternoon|weekend)`
+// r3b R2 / X2: an opener that is itself a pending span ('for now or ever', 'for the present nor in years to come') opens no cover;
+// Y2 (r3b supersedes D1 / r2b): 'today' / 'tonight' open none and a dated middle member ('tomorrow', 'in March') keeps the ask
+const NH_PRESENT_OPEN = String.raw`(?<!\bfor\s+)(?!for\s+(?:now|the\s+(?:moment|present|time\s+being))\b|in\s+the\s+(?:short|near)\s+(?:run|term|future)\b|today\b|tonight\b|as\s+of\s+today\b)(?:${NH_PRESENT})`
+const NH_C_UNIT = new RegExp(String.raw`(?:\b(?:either|whether|neither)\s+)?\b(?:${NH_PRESENT_OPEN})(?:\s*,\s*(?:${NH_PRESENT_OPEN}|later|afterwards)){0,6}\s*,?\s+(?:or|nor|and)\s+(${NH_LATER})\b`, 'giu')
+// the same class with the unbounded later member first ('whenever or right away', 'at any later time or now')
+const NH_C_REV = new RegExp(String.raw`(?:\b(?:either|whether|neither)\s+)?\b(?:(?:at|on|in)\s+)?(?:any\s+(?:later\s+|other\s+|future\s+)?(?:time|point|moment|date|day|stage)|whenever|later(?:\s+on)?|ever|forever|eventually|afterwards|the\s+future|some\s+(?:later|future)\s+\p{L}+)\s*,?\s+(?:or|nor|and)\s+(?:${NH_PRESENT_OPEN})\b`, 'giu')
+const NH_SAME_X = /\b(?:before|after)\s+or\s+(?:before|after)\s+[^,.;:]+|\bbefore\s+([^,.;:]+?)\s+or\s+after\s+\1\b|\bwith\s+or\s+without\s+[^,.;:]+|\bwith\s+([^,.;:]+?)\s+or\s+without\s+\2\b|\bat\s+any\s+(?:time|hour|moment|point|day|stage)\s*,?\s+(?:[\p{L}']+\s+){1,2}included\b/giu
+const NH_BINOMIAL = /\b(?:for\s+good\s+or\s+(?:for\s+)?(?:ill|bad)|for\s+better\s+or\s+(?:for\s+)?worse|rightly\s+or\s+wrongly|come\s+rain\s+or\s+(?:come\s+)?shine|(?:whether\s+you\s+)?like\s+it\s+or\s+(?:not|lump\s+it)|(?:through|in)\s+thick\s+(?:and|or)\s+thin|come\s+hell\s+or\s+high\s+water|(?:come\s+)?rain\s+or\s+shine|(?:come\s+)?wind\s+or\s+weather|sink\s+or\s+swim|win\s+or\s+lose|ready\s+or\s+not|by\s+hook\s+or\s+(?:by\s+)?crook|one\s+way\s+or\s+(?:another|the\s+other)|(?:in|through)\s+good\s+times\s+and\s+(?:in\s+)?bad|for\s+richer\s+(?:or|and)\s+(?:for\s+)?poorer|in\s+sickness\s+and\s+in\s+health|fair\s+weather\s+or\s+foul|through\s+fire\s+and\s+(?:flood|water)|high\s+(?:and|or)\s+low)\b/giu
+const NH_TELLING = String.raw`(?:just\s+)?(?:(?:if|in\s+case|before|as|so|lest)\s+you\s+(?:(?:must|want\s+to|need\s+to|may|might|already|probably)\s+)?(?:ask(?:\s+(?:me|us))?|know|knew|wonder(?:ed)?|(?:were|are)\s+wondering|care|recall|remember)|(?:if|in\s+case)\s+you(?:'re|\s+are|\s+were)\s+(?:curious|wondering|interested)|as\s+(?:i|we)\s+(?:said|mentioned|noted|explained)(?:\s+(?:before|earlier|above))?|(?:to\s+be|being)\s+(?:honest|frank|clear|fair|precise|exact)|to\s+put\s+it\s+(?:plainly|simply|bluntly|briefly|mildly|differently|another\s+way)|(?:put|said|stated|phrased)\s+(?:(?:more|very|quite)\s+)?(?:simply|plainly|bluntly|briefly|frankly|honestly|differently|another\s+way|in\s+(?:short|brief|plain\s+(?:words|english|terms)|simple\s+terms|other\s+words))|(?:(?:more|very|quite)\s+)?(?:simply|plainly|bluntly|briefly|frankly|honestly|roughly|broadly|generally|strictly|loosely|technically)\s+(?:put|said|stated|speaking)|speaking\s+(?:plainly|frankly|honestly|bluntly|broadly|generally|strictly|loosely|technically)|in\s+(?:a\s+word|brief|other\s+words|plain\s+(?:words|english|terms)|simple\s+terms|a\s+nutshell|sum)|to\s+(?:sum\s+up|be\s+brief|cut\s+a\s+long\s+story\s+short)|long\s+story\s+short|that\s+is\s+to\s+say|briefly|so\s+to\s+speak|as\s+it\s+were|(?:up)?on\s+reflection|on\s+second\s+thoughts?|all\s+things\s+considered|if\s+i\s+may|if\s+you\s+will|once\s+(?:again|more)|to\s+(?:repeat|clarify|recap)|for\s+(?:clarity|the\s+avoidance\s+of\s+doubt)|as\s+(?:noted|mentioned|stated|explained|said)(?:\s+(?:above|earlier|before))?|(?:leaving\s+out|setting\s+aside|putting\s+aside|skipping)\s+the\s+(?:details|specifics|technicalities|jargon)|without\s+going\s+into\s+(?:the\s+)?(?:details|specifics)|frankly|honestly|truthfully|admittedly|of\s+course|in\s+fact|in\s+short|for\s+the\s+record|(?:just\s+)?so\s+you\s+know|for\s+your\s+information|when\s+all\s+is\s+said\s+and\s+done|without\s+(?:a|any)\s+doubt|no\s+doubt|needless\s+to\s+say|truth\s+be\s+told|believe\s+it\s+or\s+not|mind\s+you|rest\s+assured|as\s+far\s+as\s+(?:i|we)\s+know)`
+// r2d F6+ (a): a span headed by a speech-act or candour word, with its intensifiers ('quite candidly', 'totally honestly',
+// 'candidly speaking', 'in full honesty', 'without beating about the bush'); a trap word inside it limits nothing
+const NH_TELL_INT = String.raw`(?:(?:quite|very|most|really|perfectly|totally|completely|entirely|utterly|absolutely|fully|wholly|just|so|rather|pretty|brutally|painfully|refreshingly|disarmingly|deadly|dead|one\s+hundred\s+per\s*cent|100\s*%)\s+){0,2}`
+const NH_CANDOUR = String.raw`candidly|frankly|bluntly|truthfully|honestly|plainly|openly|sincerely|seriously|genuinely|confidentially|personally|privately|straightforwardly|forthrightly|unequivocally|categorically|emphatically|unreservedly|unashamedly|earnestly|solemnly|truly|baldly|flatly|squarely|crudely|literally|figuratively|metaphorically|transparently|explicitly|clearly|briefly|succinctly|concisely`
+const NH_HONEST = String.raw`honest|frank|candid|blunt|truthful|upfront|up-front|sincere|forthright|straight|open|clear|plain|brief|precise|exact|fair|direct|serious|transparent|straightforward|succinct|concise`
+const NH_HONEST_CORE = String.raw`(?:honest|frank|candid|blunt|truthful|upfront|up-front|sincere|forthright)(?:\s+(?:with|to)\s+(?:you|everyone|all\s+of\s+you|ourselves))?|(?:straight|open|clear|plain|direct)\s+(?:with|to)\s+(?:you|everyone|all\s+of\s+you)`
+// r2d F6+ (b): a clause whose subject is the speaker (I / we / let me) with a verb of saying or of being honest / clear; by D2 any
+// other verb ('if we detect duplicates', 'unless we hear back', 'if I confirm') is a condition and keeps K2 - 'confirm' is no saying verb
+const NH_SAY = String.raw`say|says|said|saying|tell|tells|told|telling|add|added|adding|note|noted|stress|stressed|emphasi[sz]e|emphasi[sz]ed|repeat|repeated|reiterate|reiterated|admit|admitted|confess|confessed|concede|conceded|acknowledge|assure|assured|reassure|promise|promised|swear|guarantee|vouch|report|reported|state|stated|declare|mention|mentioned|point\s+out|pointed\s+out|put\s+it|put\s+this|clarify|clarified|explain|explained|warn|warned|remind|reminded|insist|underline|underscore|hasten\s+to\s+add|level\s+with\s+you|come\s+clean|speak|speaking|spoke|be\s+so\s+bold|so\s+bold`
+const NH_SPEAKER = String.raw`(?:i|we)(?:'m|'re|'d|'ll|'ve)?|let\s+(?:me|us)|let's|allow\s+me(?:\s+to)?|permit\s+me(?:\s+to)?|may\s+i|might\s+i|can\s+i|could\s+i`
+const NH_SPK_AUX = String.raw`(?:am|are|is|was|were|be|being|been|must|have|has|had|got|to|should|would|will|shall|can|could|may|might|need|want|wish|like|love|do|did|does|just|really|truly|totally|completely|perfectly|brutally|absolutely|quite|very|fully|entirely|utterly|honestly|simply|only|again|also|now|happy|glad|pleased|proud|sorry|bound|hasten|always|ever|once|more|even|certainly|definitely|frankly|candidly|let|me|us|going|gonna)`
+const NH_SPK_TAIL = String.raw`(?:\s+(?:so|this|it|as\s+much|again|once(?:\s+(?:more|again|before))?|before|already|earlier|above|with\s+you|to\s+you|here|now|though|too|myself|ourselves|you|everyone|all\s+of\s+you|plainly|frankly|honestly|bluntly|simply|clearly|openly|candidly|outright|repeatedly|many\s+times|more\s+than\s+once|only|just|enough|for\s+sure|for\s+certain|for\s+the\s+record|in\s+(?:full|all|complete|total)\s+(?:confidence|honesty|candou?r|frankness|seriousness)|with\s+(?:full\s+|complete\s+|total\s+)?(?:confidence|certainty|honesty)|as\s+to\s+(?:say|suggest|add)|that\s+much)){0,5}`
+const NH_TELL_R2D = [
+  String.raw`${NH_TELL_INT}(?:${NH_CANDOUR})(?:\s+(?:speaking|put|said|stated|told|spoken))?(?:\s+(?:with|to|between)\s+(?:you|us|everyone|ourselves|you\s+and\s+me))?`,
+  String.raw`(?:speaking|put|said|stated|told|spoken)\s+${NH_TELL_INT}(?:${NH_CANDOUR})|(?:quite|very|put)\s+simply`,
+  String.raw`speaking\s+(?:(?:only|just|purely|solely|strictly)\s+)?(?:for\s+(?:myself|ourselves|me|us)|personally|off\s+the\s+record|on\s+the\s+record|as\s+a\s+friend)`,
+  String.raw`(?:in|with)\s+(?:(?:all|full|complete|total|perfect|absolute|the\s+utmost|utter)\s+)?(?:honesty|fairness|candou?r|frankness|truth(?:fulness)?|seriousness|sincerity|confidence|openness|transparency|bluntness|plainness)(?:\s+(?:to|with)\s+(?:you|us|everyone|all|them))?`,
+  String.raw`(?:if\s+)?(?:the\s+)?truth\s+(?:be\s+told|to\s+tell|is)|to\s+tell\s+(?:you\s+)?(?:the\s+(?:honest\s+|plain\s+|whole\s+|simple\s+)?truth|honestly|frankly|straight|plainly)`,
+  String.raw`(?:to\s+be|being)\s+${NH_TELL_INT}(?:${NH_HONEST})(?:\s+(?:with|to)\s+(?:you|everyone|all\s+of\s+you))?(?:\s+(?:here|now|about\s+(?:it|this|that)))?`,
+  String.raw`(?:not\s+to\s+mince|without\s+mincing)\s+(?:my\s+|our\s+|any\s+)?words|without\s+(?:beating|going|pussyfooting|dancing|messing|skirting|faffing)\s+(?:about|around|round)(?:\s+the\s+(?:bush|houses))?|not\s+to\s+put\s+too\s+fine\s+a\s+point\s+on\s+it`,
+  String.raw`without\s+(?:(?:any|a\s+word\s+of)\s+)?(?:exaggeration|hyperbole|(?:a\s+)?(?:word\s+of\s+a\s+)?lie|further\s+ado|more\s+ado|hesitation|reservation|hedging|spin|sugar-?coating|embellishment)|without\s+(?:wishing|wanting|meaning|trying)\s+to\s+(?:alarm|worry|scare|bore|lecture|labou?r|belabou?r|repeat|overstate|exaggerate|preach|nag)(?:\s+(?:you|anyone|the\s+point|myself|ourselves))?`,
+  String.raw`(?:off|on)\s+the\s+record|(?:(?:just|strictly|purely)\s+)?between\s+(?:you\s+and\s+(?:me|us)|ourselves|us|the\s+two\s+of\s+us)|hand\s+on\s+(?:my\s+)?heart|cross\s+my\s+heart|for\s+what\s+it'?s\s+worth|with\s+(?:all\s+)?(?:due\s+)?respect`,
+  // r2d F6+ (a): telling asides ('in one word', 'as one would expect'); a number word inside limits nothing
+  String.raw`in\s+(?:one|a\s+few|so\s+many)\s+words?|as\s+(?:one|you|we|anyone)\s+(?:would|might|could|may|can)\s+(?:expect|imagine|hope|guess|suppose|assume|predict)|as\s+(?:expected|anticipated)`,
+  String.raw`by\s+the\s+(?:way|by|bye)|incidentally|parenthetically|as\s+an\s+aside|as\s+a\s+side\s+note|on\s+a\s+(?:side|related)\s+note|in\s+passing`,
+  // r2d F6+ (b), D2: a speaker clause - a condition head needs a licence modal before the saying verb ('if I may say so') or a
+  // candour predicate ('if I'm being totally honest'); 'as' / no head takes any saying verb ('as I've said', 'I must say')
+  String.raw`(?:if|when|whenever|once)\s+(?:${NH_SPEAKER})(?:\s+${NH_SPK_AUX}){0,3}?\s+(?:may|might|can|could|must|dare)(?:\s+${NH_SPK_AUX}){0,3}\s+(?:${NH_SAY})${NH_SPK_TAIL}`,
+  String.raw`(?:if|when|whenever|once|since|while)\s+(?:${NH_SPEAKER})(?:\s+${NH_SPK_AUX}){0,4}\s+(?:${NH_HONEST_CORE})(?:\s+(?:here|now|about\s+(?:it|this|that)))?`,
+  String.raw`(?!as\s+(?:we|i)\s+speak\b)(?:(?:as|and|but|so|now|though|although)\s+)?(?:${NH_SPEAKER})(?:\s+${NH_SPK_AUX}){0,5}\s+(?:(?:${NH_SAY})${NH_SPK_TAIL}|(?:${NH_HONEST})(?:\s+(?:with|to)\s+(?:you|everyone|all\s+of\s+you))?(?:\s+(?:here|now|about\s+(?:it|this|that)))?)`,
+  // r2d F6+ (c): a purpose of telling aimed at the reader ('just to reassure you', 'so that you know', 'for your peace of mind')
+  String.raw`(?:(?:just|simply|merely|only|purely|solely|mainly|chiefly|partly|if\s+only)\s+)?(?:(?:so\s+as|in\s+order)\s+)?to\s+(?:(?:re)?assure(?:\s+(?:you|everyone|all\s+of\s+you|users|readers))?|inform\s+(?:you|everyone)|keep\s+(?:you|everyone)\s+(?:informed|posted|updated|in\s+the\s+loop)|remind\s+(?:you|everyone)|update\s+(?:you|everyone)|warn\s+(?:you|everyone)|alert\s+(?:you|everyone)|tell\s+you|let\s+you\s+know|put\s+(?:your|everyone's)\s+minds?\s+at\s+(?:rest|ease)|set\s+(?:your|everyone's)\s+minds?\s+at\s+(?:rest|ease)|ease\s+(?:your|any)\s+(?:mind|worries|concerns|fears)|allay\s+(?:your|any)\s+(?:fears|concerns|worries)|be\s+(?:clear|precise|exact|transparent)|clarify|reiterate|recap|summari[sz]e|repeat\s+(?:myself|ourselves)|avoid\s+(?:any\s+)?(?:doubt|confusion|misunderstanding|ambiguity)|set\s+the\s+record\s+straight|make\s+(?:it|this|things)\s+clear|spell\s+it\s+out)`,
+  String.raw`(?:just\s+)?so\s+(?:that\s+)?(?:you|we|everyone)(?:'re|\s+are|\s+can\s+be|\s+will\s+be)?\s+(?:know|knows|aware|clear|informed|sure|reassured|on\s+the\s+same\s+page|understand|in\s+the\s+picture)`,
+  String.raw`(?:just\s+)?(?:for|as)\s+(?:your|everyone's|a)\s+(?:information|reference|awareness|peace\s+of\s+mind|reassurance|reminder|heads-?up|guidance)|(?:(?:just|purely|solely|only|simply)\s+)?by\s+way\s+of\s+(?:reassurance|reminder|explanation|clarification|information|background|context)|(?:just\s+)?a\s+(?:quick\s+|friendly\s+)?(?:heads-?up|reminder)|fyi`,
+  String.raw`(?:in\s+case|lest)\s+you(?:'re|\s+are|\s+were|\s+feel|\s+felt)?\s+(?:worried|concerned|unsure|nervous|anxious|in\s+doubt|wondering|curious|interested)|(?:if|in\s+case)\s+it\s+helps`,
+].join('|')
+// r2e T4 (F6+ licence): a clause asking the reader's leave to tell ('if you'll forgive my saying so') is telling; a reader clause
+// about acting on the data ('if you don't mind losing them', 'if you allow us to keep them') keeps K2
+const NH_TELL_LEAVE = String.raw`if\s+you(?:'ll|\s+will|\s+would|'d)?\s+(?:(?:kindly|just)\s+)?(?:forgive|pardon|excuse|allow|permit|indulge)\s+(?:me|us|my|our|the)(?:\s+(?:for\s+)?(?:saying|asking|being|putting|repeating|stating|bluntness|frankness|candou?r|honesty|language|expression|phrase|pun|cliche|jargon|repetition|french|to\s+say|so|it|this|that|way|plainly|bluntly|frankly)){0,4}|if\s+you\s+(?:don't|do\s+not|won't|will\s+not)\s+mind\s+(?:me|my|us|our)\s+(?:saying|asking|being\s+(?:frank|blunt|honest|candid)|putting\s+it\s+(?:this|that|so)\s+(?:way|bluntly|plainly))(?:\s+so)?`
+// r2d F6+ (a)-(c) and r2e T4 together; a focus word on a telling purpose limits nothing ('only for the record')
+const NH_TELL_X = String.raw`${NH_TELL_R2D}|${NH_TELL_LEAVE}|(?:just|only|purely|solely|simply|strictly|merely)\s+for\s+(?:the\s+record|clarity|the\s+avoidance\s+of\s+(?:any\s+)?doubt|your\s+information)`
+// r2d F0+ (any concessive connective, any slot) and call 3; by D3 'the same day / week' is a time bound, not the connective
+const NH_CONCESSIVE = String.raw`having\s+said\s+(?:that|this|all\s+that)|(?:all\s+)?(?:that|this)\s+said|(?:that|this)\s+being\s+(?:said|so)|with\s+(?:that|this|all\s+that)\s+said|even\s+so|even\s+then|(?:just|all)\s+the\s+same|none\s+the\s+less|nonetheless|nevertheless|notwithstanding(?:\s+(?:that|this))?|however|be\s+that\s+as\s+it\s+may|regardless|in\s+any\s+(?:case|event)|at\s+any\s+rate|anyway|anyhow|(?:but\s+)?then\s+again|for\s+all\s+that|(?:despite|in\s+spite\s+of)\s+(?:this|that|everything|it\s+all|all\s+(?:this|that))|after\s+all|on\s+the\s+other\s+hand|by\s+the\s+same\s+token|conversely|granted|still\s+and\s+all|whatever\s+the\s+case|come\s+what\s+may`
+const NH_SUBJ_HEAD = String.raw`nothing|none|no|neither|not\s+(?:a|an|one|single|any|even)|never|the|your|our|their|my|its|this|that|these|those|we|i|you|they|all|any|every|each|it`
+const NH_CONC_EDGE = new RegExp(String.raw`(^|[:;.!?,]|\s-\s)\s*(?:(?:and|but)\s+)?(?:${NH_CONCESSIVE})\s*(?:,|(?=[:;.!?]|\s-\s|\s*$))`, 'gu')
+const NH_CONC_FRONT = new RegExp(String.raw`(^|[:;.!?]|\s-\s)\s*(?:(?:and|but)\s+)?(?:${NH_CONCESSIVE})\s+(?=(?:${NH_SUBJ_HEAD})\b)`, 'gu')
+const NH_CONC_END = new RegExp(String.raw`(?<!\b(?:is|are|was|were|be|been|being|gets?|got)\s+)(?:,\s*(?:(?:and|but)\s+)?|\s)(?:${NH_CONCESSIVE})\s*(?=[.;!?]|\s*$)`, 'gu')
+// r2e T3: a free-choice degree clause ('no matter how many ...', 'whatever amount ...') is no partial and no connective: excised up to
+// its punctuation or a bounding word, so a K2 bound around it still asks
+const NH_FREE_CHOICE = new RegExp(String.raw`(?:\b(?:no\s+matter|regardless\s+of|irrespective\s+of)\s+(?:how|what|which|whatever|whichever)|\b(?:however|whatever|whichever)\s+(?:many|much|few|little|large|big|small|number|amount|quantity|size|volume))\b(?:(?!\b(?:until|till|before|after|during|while|whilst|unless|if|once|when|today|tonight|tomorrow|within|by|now)\b)[^,;:.!?])*`, 'gu')
+// r2d K6+ / r2e T2: a later member bounded by one unit ('the day after', 'a day later', 'the following week') or 'any point of
+// <an event>' is bounded: the list keeps its ask
+const NH_BOUND_R2D = /\bthe\s+(?:[\p{L}']+\s+)?(?:after|following|next)\b|\bthe\s+following\b|\b(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|several|a\s+few|a\s+couple\s+of|\d+)\s+(?:[\p{L}']+\s+)?(?:seconds?|minutes?|hours?|days?|nights?|weeks?|fortnights?|months?|years?)\s+(?:later|after(?:wards)?|on)\b|\b(?:soon|shortly|right|directly|straight)\s+after(?:wards)?\b|\bany\s+(?:other\s+)?(?:point|time|moment|stage|date|juncture|hour|step|phase)\s+(?:of|during|in|throughout|while|whilst)\s+(?!(?:the\s+)?(?:future|time|years?|days?|months?)\b)/u
+// r2d K2+ / r2e T1: a duration with any bounding preposition ('inside of a fortnight', 'in under ten days', 'for less than a week')
+const NH_DURATION = String.raw`(?:the\s+(?:next|first|coming|following|last|past)\s+)?(?:(?:under|less\s+than|fewer\s+than|over|more\s+than|no\s+more\s+than|no\s+less\s+than|up\s+to|at\s+most|at\s+least|about|around|roughly|nearly|almost|just|only|exactly|some)\s+)?(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|ninety|a\s+hundred|several|a\s+few|a\s+couple\s+of|few|\d+)\s+(?:[\p{L}'-]+\s+)?(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|nights?|weeks?|fortnights?|months?|quarters?|years?|decades?|moments?|sessions?|cycles?|billing\s+periods?)`
+const NH_K2_R2D = [
+  String.raw`(?:in|inside(?:\s+of)?|within|under|in\s+under|for|over|across|during|throughout|after|before|past|beyond|by|until|till|in\s+the\s+(?:space|span|course)\s+of|over\s+the\s+(?:span|course)\s+of)\s+${NH_DURATION}`,
+  // any span of an event: the course / middle / midst / height / peak of, amid(st), partway / mid-, the whole / entire time, all the while
+  String.raw`(?:in|over|during|across|throughout|through)\s+the\s+course\s+of|amid(?:st)?|in\s+the\s+(?:middle|midst|thick|heat|depths?|course|process|wake|aftermath|run-?up|lead-?up|space|span)\s+(?:of|to)|at\s+the\s+(?:height|peak|climax|close|end|tail\s+end|start|outset|beginning|top)\s+of|on\s+the\s+eve\s+of|(?:part|half|mid)-?way\s+(?:through|into|in)|mid-[\p{L}]+|(?:the|this|that)\s+(?:whole|entire|full)\s+(?:time|while|period|duration|session|day|night|week|month|year|run|sync|process|operation|upload|download|import|export|migration|backup|restore|install|update)|all\s+the\s+while|for\s+the\s+(?:span|life|length|term|duration|period)\s+of`,
+  // T2: 'at any stage / point / time of <an event>' is a span bounded by that event; only the bare form is F5+
+  String.raw`at\s+any\s+(?:other\s+)?(?:point|time|moment|stage|hour|step|phase|juncture)\s+(?:of|during|in|throughout|while|whilst)\s+(?!(?:the\s+)?(?:future|time|years?|days?|months?)\b)[\p{L}'-]+`,
+  // D3: 'the same' with a time noun is a time bound ('the same day', 'at the same time as the sync')
+  String.raw`(?:the|that|this)\s+(?:very\s+)?same\s+(?:day|night|week|month|year|hour|minute|moment|morning|afternoon|evening|session|time|instant)|at\s+(?:one|a\s+single|the\s+same)\s+time(?!\s+or\s+another)`,
+  // D4 / T6: 'pending' with a removal or event noun in any order ('pending deletion', 'the pending purge', 'deletion pending')
+  String.raw`pending\s+(?:[\p{L}'-]+\s+)?(?:deletions?|removals?|erasures?|purges?|purging|wipes?|wiping|clean-?ups?|destructions?|disposals?|teardowns?|resets?|expir(?:y|ies|ation|ations)|reviews?|approvals?|confirmations?|verifications?|validations?|checks?|investigations?|inquir(?:y|ies)|enquir(?:y|ies)|audits?|decisions?|completions?|resolutions?|clearances?|authori[sz]ations?|sign-?offs?|consent|renewals?|syncs?|synchroni[sz]ations?|migrations?|restarts?|reboots?|cancellations?|terminations?|shutdowns?|scans?|moderation|inspections?|assessments?|evaluations?|appeals?|hearings?|rulings?|outcomes?|results?|upload|download|transfer|update|upgrade|backup|restore|import|export|processing|archiving|archival|retirement|rollout|release|deployment|payment)\b|(?:deletions?|removals?|erasures?|purges?|wipes?|clean-?ups?|destructions?|disposals?|teardowns?|reviews?|approvals?|confirmations?|syncs?|migrations?|audits?|decisions?|sign-?offs?|resets?)\s+(?:is\s+|are\s+|still\s+)?pending`,
+].join('|')
+// r2d K4+ / r2e T1: any phrase saying the removal happens as one operation or as one unit; call 2: bare 'together' (not 'together with')
+const NH_K4_R2D = String.raw`(?:in|at|with|by|as|via|through)\s+(?:a\s+single|one\s+single|one|a|a\s+lone)\s+(?:fell\s+)?(?:pass|go|sweep|step|batch|shot|run|operation|action|hit|stroke|swoop|blow|click|tap|command|keystroke|motion|move|sitting|transaction|request|call|job|process|round|cycle|lot|lump|block|unit|entity|group|set|bundle|package|chunk|load|wave|push|commit|swipe|gesture)s?|wholesale|en\s+(?:masse|bloc)|in\s+toto|collectively|jointly|all\s+together|together(?!\s+with\b)|as\s+(?:a|one)\s+whole|as\s+one(?=\s*(?:[,;:.!?]|$))|in\s+batch(?:es)?|batch-\p{L}+|mass-\p{L}+|at\s+a\s+(?:stroke|go|blow)`
+// r2d K5+ / D6: any quantity short of the whole, in words or digits, spelled or hyphenated, any slot
+const NH_NUMW = String.raw`(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|a\s+hundred|hundred|a\s+thousand|thousand|a\s+dozen|dozen)(?:[\s-](?:one|two|three|four|five|six|seven|eight|nine))?`
+const NH_K5_R2D = String.raw`(?:a|an|${NH_NUMW}|\d+)[\s-]+(?:half|halves|thirds?|quarters?|fourths?|fifths?|sixths?|sevenths?|eighths?|ninths?|tenths?|twelfths?|twentieths?|hundredths?|thousandths?)|(?:\d+(?:[.,]\d+)?|${NH_NUMW})\s*(?:%|percent|per\s*cent|pc|pct)|(?:${NH_NUMW}|\d+)\s+(?:out\s+of|in|of\s+every)\s+(?:every\s+)?(?:${NH_NUMW}|\d+)|${NH_NUMW}|not\s+(?:quite\s+)?(?:all|every|each|everything|everyone|the\s+whole|the\s+entire)|(?:almost|nearly|virtually|practically|not\s+quite|just\s+about)\s+(?:all|every|each|everything|the\s+whole|the\s+entire)|the\s+(?:(?:greater|better|larger|major|biggest|largest|vast|overwhelming|remaining|lion's)\s+)?(?:rest|remainder|bulk|majority|minority|part|share|portion|fraction|balance)\s+of|a\s+(?:(?:large|small|good|great|fair|significant|substantial|certain|tiny|huge|high|low|big|considerable|sizeable|sizable|limited|growing|vast|whole)\s+)?(?:(?:number|proportion|percentage|share|portion|fraction|part|subset|minority|majority|lot|bunch|deal|amount|quantity|selection)\s+of|handful|dozen|couple|few)|dozens|hundreds|thousands|plenty|numerous|various|multiple|(?:hardly|barely|scarcely)\s+(?:any|a\s+(?:few|handful))|not\s+(?:many|much|a\s+lot|most|several|a\s+few)|only\s+a\s+(?:few|handful|couple|small\s+number)|much\s+of|select(?=\s+[\p{L}'-]+s\b)|(?:(?:large|big|small|certain)\s+)?(?:parts|chunks|portions|sections|swaths|swathes|pockets|segments|bits|pieces|fragments|scraps|snippets|slices)\s+of|\d+\s+(?:out\s+)?of\s+(?:the|your|our|these|those|its|their|all)?\s*\d*|the\s+odd\s+[\p{L}'-]+|(?<!\bin\s)particular(?=\s+[\p{L}'-]+s\b)|specific(?=\s+[\p{L}'-]+s\b)`
+// r2d F3+ another clause / D5: a quantity word in another clause is that clause's unless content goes by its verb (K5)
+// (r2e round 3 (d): also a small number, hardly / barely any, only a few, not many, dozens - in another clause too, D5)
+const NH_QUANT_HEAD = String.raw`(?:some|several|many|most|certain|a\s+few|few|half|a\s+number|a\s+handful|a\s+couple|a\s+(?:small|large|good|great|tiny|fair)\s+number|(?:hardly|barely|scarcely)\s+any|only\s+a\s+few|not\s+many|dozens|hundreds|numerous|multiple|lots|a\s+lot|part|parts|the\s+rest|${NH_NUMW}|\d+|(?:a|an|${NH_NUMW})[\s-]+(?:half|thirds?|quarters?|fifths?|tenths?))(?:\s+of)?`
+const NH_CONTENT_GOES = /\b(?:vanish(?:es|ed|ing)?|expir(?:e|es|ed|ing)|cease\s+to\s+exist|(?:get|gets|got|are|is|be|getting)\s+overwritten|disappear(?:s|ed|ing)?|evaporat\w*|go(?:es)?\s+(?:away|missing)|went\s+(?:away|missing)|gone|fade(?:s|d)?\s+away|(?:get|gets|got|are|is|be|become|becomes|getting)\s+(?:\p{L}+ly\s+)?(?:cleared|lost|dropped|thrown\s+(?:out|away)|binned|tossed|ditched|dumped|expunged|cleaned\s+(?:out|up)|swept\s+away))\b/u
+const NH_QCLAUSE = new RegExp(String.raw`^${NH_QUANT_HEAD}\s+(?:(?:the|your|its|their|our|these|those)\s+)?(?:[\p{L}'-]+\s+){0,2}?[\p{L}'-]+\s+(?:(?:just|also|still|then|briefly|quickly|now|may|might|will|can|could|should|would)\s+)?(?:reload|restart|refresh|close|open|update|load|sync|appear|change|move|return|resume|run|start|stop|end|fail|crash|freeze|pause|reset|redirect|scroll|lock|unlock|happen|continue|stay|remain|wait|show|go|come|log\s+out|sign\s+out|dim|flash|flicker|blink|collapse|expand|shrink|grow|resize|sort|reorder|shift|switch|toggle|light\s+up|turn|glow|pop\s+up|minimi[sz]e|maximi[sz]e|rearrange|realign|wrap|jump|slide|spin|work|look|seem|keep|get|need|take|is|are|was|were|will|can|may|might|must|should|would|have|has|stays|remains)\b|^${NH_QUANT_HEAD}\s+(?:(?:the|your|its|their|our|these|those)\s+)?(?:[\p{L}'-]+\s+){0,2}?[\p{L}'-]*[^\W\d_s']s\s+(?!(?:of|in|on|at|from|to|with|for|by|and|or|nor|but|than|as|too|also|alike|aside|apart|besides|beyond|except|excepted|excluded|included|including|barring|bar|save|minus|less|only|just|even|either|neither|both|first|later|now|today|tonight|still|yet|here|there|that|which|who|whose|whom|left|remaining|intact|untouched)\b)(?![\p{L}'-]+ly\b)[\p{L}'-]+(?:\s|$)`, 'u')
+// (r2e round 3 (b): 'cached' + any noun and any derived-copy noun the app rebuilds - transcodes, proxies, renders, waveforms, tiles)
+// item 5 / r2e T5 + D7: a removal whose object is a reference or a derived copy the app rebuilds keeps main's answer, with any
+// modifier or focus word; a copy holding the user's data (backup, snapshot, version, export, archive, only / local copy) is content
+const NH_REFERENCE = /\b(?:links?|hyperlinks?|permalinks?|symlinks?|urls?|shortcuts?|aliases|alias|bookmarks?|favou?rites?|pins?|tags?|invites?|invitations?|licen[cs]es?|tokens?|api\s+keys?|access\s+keys?|passkeys?|filters?|references?|pointers?|redirects?|webhooks?|qr\s+codes?|thumbnails?|previews?|index(?:es)?|indices|index\s+entr(?:y|ies)|caches?|cached\s+[\p{L}'-]+|transcodes?|transcoded\s+[\p{L}'-]+|proxies|proxy\s+(?:files?|media|clips?|copies)|renders|renditions?|rendered\s+(?:previews?|images?|frames?|thumbnails?)|waveforms?|tiles|sprites?|mipmaps?|peak\s+files?|derived\s+(?:files?|copies|data)|pre-?rendered\s+[\p{L}'-]+|generated\s+(?:previews?|thumbnails?))\b/u
+const NH_CONTENT_COPY = /\b(?:backups?|snapshots?|versions?|exports?|exported|archives?|archived|(?:local|offline|only)\s+(?:\p{L}+\s+)?cop(?:y|ies))\b/u
+const NH_QUANT_START = new RegExp(String.raw`^${NH_QUANT_HEAD}\s`, 'u')
+// r2d K2 (C2): an another-time marker on the 'while' clause's own time - an old / earlier / previous release, version or day; ago,
+// then, once, before, yesterday; 'earlier' as an adverb - not an age adjective on a content noun ('older copies', 'old drafts')
+const NH_WHILE_MARK = /\b(?:ago|then|once|before|yesterday(?:'s)?|differently|previously|formerly|originally|in\s+the\s+past|v\d+(?:\.\d+)*)\b|\b(?:old|older|earlier|previous|prior|former|last|past|original|legacy|beta|alpha|preview|nightly|classic|first)\s+(?:[\p{L}'-]+\s+)?(?:releases?|versions?|builds?|editions?|updates?|apps?|clients?|days?|weeks?|months?|years?|nights?|times?|sessions?|installs?|installations?|iterations?|systems?|tools?|setups?|software|firmware|platforms?|products?|services?|plans?|polic(?:y|ies)|models?)\b|\bearlier\b(?!\s+(?!(?:today|tonight|this|that|on|in|at|than|last)\b)[\p{L}'-]+)/u
+const nhReference = (body) => NH_REFERENCE.test(body) && !NH_CONTENT_COPY.test(body)
+// r2e round 3 (a) / T6 item state: a partial or degree word on an adjective / participle inside the noun phrase describes the item
+// ('no partially downloaded files', 'half-finished drafts', 'nothing partly synced') - not K5 / K4; the word alone is dropped
+const NH_STATE_ADV = /(\b(?:no|the|any|your|our|their|its|his|her|my|these|those|all|each|every|a|an|this|that|of|nothing|none|anything|everything)\s+|^\s*)(?:partially|partly|half|semi|part|incompletely|fully|completely|totally|entirely|wholly|mostly|largely|barely|newly|freshly|recently)[\s-]+(?=(?:un)?\p{L}+(?:ed|en)\s+(?!(?:by|in|on|at|from|to|with|for|until|till|before|after|during|while|whilst|if|when|or|and|nor)\b)[\p{L}'-]+|(?:done|built|written|finished|empty|full|complete|read|made|grown|known)\s+[\p{L}'-]+)/gu
+// r2e round 3 (c): an exhaustive alternation over the whole dimension is total, like NH_BINOMIAL - degree, means, directness, place,
+// intent, unit, duration; '<X> or otherwise'; 'in any way, shape or form'
+const NH_EXH_PAIRS = [
+  [String.raw`wholly|fully|completely|entirely|totally|in\s+(?:whole|full|its\s+entirety|their\s+entirety)|outright|altogether`, String.raw`partly|partially|in\s+parts?|piecemeal|incompletely`],
+  [String.raw`manually|by\s+hand|by\s+yourself|by\s+you|interactively`, String.raw`automatically|by\s+(?:a\s+)?(?:script|machine|the\s+(?:app|system|server))|programmatically|by\s+itself|on\s+(?:its|their)\s+own`],
+  [String.raw`directly`, String.raw`indirectly`],
+  [String.raw`locally`, String.raw`remotely|in\s+the\s+cloud|on\s+the\s+server`],
+  [String.raw`online`, String.raw`offline`],
+  [String.raw`intentionally|deliberately|on\s+purpose`, String.raw`accidentally|by\s+(?:accident|mistake)|unintentionally|inadvertently`],
+  [String.raw`individually|one\s+by\s+one|separately|singly`, String.raw`in\s+bulk|together|collectively|en\s+masse|all\s+at\s+once|as\s+a\s+(?:whole|batch|group)`],
+  [String.raw`temporarily`, String.raw`permanently|for\s+good`],
+]
+const NH_EXHAUSTIVE = new RegExp([
+  ...NH_EXH_PAIRS.flatMap(([a, b]) => [String.raw`(?:\beither\s+)?\b(?:${a})\s*,?\s+or\s+(?:${b})\b`, String.raw`(?:\beither\s+)?\b(?:${b})\s*,?\s+or\s+(?:${a})\b`]),
+  String.raw`\b(?:by\s+[\p{L}'-]+(?:\s+[\p{L}'-]+)?|[\p{L}'-]+)\s*,?\s+or\s+otherwise\b`,
+  String.raw`\bin\s+any\s+(?:way|manner|form|fashion|shape)(?:\s*,\s*(?:shape|form|manner))?(?:\s*,?\s*or\s+(?:form|shape|manner|fashion))?(?:\s+whatsoever)?|\bby\s+any\s+(?:means|method|route)(?:\s+whatsoever)?`,
+].join('|'), 'gu')
+// r2e round 3 (k) / call 2: a month, season or named period as a time member ('in March or April', 'over Christmas') is bounded;
+// 'since March' anchors a perfect (F1), not a member
+const NH_MONTHS = String.raw`january|february|april|june|july|august|september|october|november|december`
+const NH_SEASONS = String.raw`spring|summer|autumn|winter|christmas|easter|thanksgiving|half-?term|semester|q[1-4]|h[12]`
+const NH_PERIOD = String.raw`(?:in|by|during|over|before|after|until|till|from|through(?:out)?|this|next|last|early|late|mid-?|around|for|at|on|of)\s+(?:${NH_MONTHS}|${NH_SEASONS})|(?:in|by|during|over|before|after|until|till|from|through(?:out)?|early|late|mid-?|around|next|last)\s+(?:may|march|fall)|(?:over|during|for|before|after|until|till|throughout)\s+the\s+(?:holidays|holiday\s+season|new\s+year|summer|winter|spring|autumn)`
+// a means or state phrase reads only after the removal verb or fronted - inside the subject ('files using the old format',
+// 'files shared via the link') it is the noun's own modifier
+const NH_POST_ACT = String.raw`(?:(?<=^\s*)|(?<=,\s*)|(?<=\b(?:delet|eras|remov|purg|wip|discard|destroy|scrap|obliterat|terminat|eliminat|expung|shred|clear|empt|trash)\p{L}*\s(?:[^,.;:]*?\s)?))`
+const NH_K_R3 = [
+  // (e) T6 / D4: 'slated / scheduled / due / queued / marked / flagged / earmarked / set for' a removal is the 'pending' sense (K2);
+  // a predicate ('nothing is scheduled for deletion') is no such modifier
+  String.raw`(?<!\b(?:is|are|was|were|be|been|being|gets?|got|isn't|aren't)\s+)(?:slated|scheduled|due|queued|marked|flagged|earmarked|set|lined\s+up|up|pencil+ed\s+in|tagged|listed|selected|targeted|destined|teed\s+up)\s+(?:for\s+(?:(?:the|a|an|its|their|final|permanent|automatic|later|future)\s+)?(?:deletion|removal|erasure|purging|purge|wiping|wipe|destruction|disposal|clean-?up|shredding|the\s+(?:trash|bin)|trashing|binning|archiving|retirement|expiry|expiration|decommissioning|termination|culling|pruning)|to\s+be\s+(?:\p{L}+\s+)?(?:deleted|removed|erased|purged|wiped|destroyed|discarded|scrapped|shredded|trashed|binned|archived|retired))`,
+  // (f) K1 opening: in the first instance, to start with, for a start (an enumeration heading is item 1 / 6, removed before)
+  String.raw`in\s+the\s+first\s+instance|to\s+start\s+(?:with|off)|for\s+a\s+start`,
+  // (g) K2: 'as' + an event clause ('as the sync runs', 'as you edit'); 'with' + NP + a state word ('with the app open')
+  String.raw`as\s+(?:(?:the|your|its|their|our|this|that|an?|my)\s+(?:[\p{L}'-]+\s+){0,2}?[\p{L}'-]+|we|you|they|it|i|he|she)\s+(?:(?:still|slowly|quickly|now)\s+)?(?:runs|run|proceeds|proceed|progresses|progress|continues|continue|goes\s+on|go\s+on|happens|loads|load|finishes|finish|completes|complete|starts|start|begins|begin|ends|end|syncs|sync|uploads|upload|downloads|download|imports|import|exports|export|installs|install|updates|update|restarts|restart|reboots|reboot|works|work|edit|edits|type|types|scroll|scrolls|browse|browses|play|plays|record|records|backs\s+up|back\s+up|moves|move|migrates|migrate|transfers|transfer|refreshes|refresh|saves|save|opens|open|closes|close|unfolds|advances|(?:is|are|was|were)\s+\p{L}+ing|gets?\s+\p{L}+ed)`,
+  String.raw`${NH_POST_ACT}(?<!\btogether\s)with\s+(?:(?:the|your|its|their|our|this|that|a|an|my)\s+)?(?:[\p{L}'-]+\s+){0,2}?(?:open|closed|running|on|off|enabled|disabled|active|inactive|online|offline|connected|disconnected|paused|locked|unlocked|(?:turned|switched)\s+(?:on|off)|in\s+progress|underway|selected|checked|unchecked|installed|uninstalled|(?:signed|logged)\s+(?:in|out)|plugged\s+in|unplugged|asleep|awake|idle|busy|mounted|unmounted|charging|(?!(?:following|regarding|concerning|including|excluding|according|considering|nothing|something|anything|everything)\b)\p{L}+ing)(?![\p{L}])`,
+  // (h) K4 finality / degree: irrevocably, for ever, once and for all, beyond recovery, root and branch; r3b R4: 'permanently'
+  // joins the class (finality after a negated removal leaves a non-final removal open; r2a call 2 moved)
+  String.raw`permanently|irreparably|for\s+(?:all\s+)?eternity|never\s+to\s+(?:return|be\s+(?:seen|recovered|restored|retrieved)(?:\s+again)?)|past\s+(?:the\s+point\s+of\s+)?(?:recovery|saving|no\s+return)|beyond\s+(?:any\s+|all\s+)?(?:hope\s+of\s+)?(?:recovery|repair|retrieval|restoration|saving|rescue|undoing)|with\s+no\s+(?:way|going)\s+back|irrevocably|irreversibly|irretrievably|unrecoverably|irrecoverably|terminally|definitively|conclusively|for\s+ever|forever|for\s+all\s+time|once[\s-]+and[\s-]+for[\s-]+all|beyond\s+(?:recovery|repair|retrieval|restoration|saving)|root[\s-]+and[\s-]+branch|lock[,\s-]+stock[,\s-]+and[\s-]+barrel|without\s+(?:a\s+)?trace|for\s+keeps`,
+  // (i) K4 means: via, using, by means / way of, with + a tool or channel; a means that is this very step stays F0
+  String.raw`${NH_POST_ACT}(?:via|using)(?!\s+(?:this|the)\s+(?:step|action|dialog|dialogue|change|button|screen|prompt|confirmation|page|form|window)\b)|${NH_POST_ACT}(?:by\s+means\s+of|by\s+way\s+of)|${NH_POST_ACT}with\s+(?:(?:the|a|an|your|our|this|that|its)\s+)?(?:[\p{L}'-]+\s+)?(?:cli|command(?:\s+line)?|terminal|shell|script|api|tool|utility|plugin|plug-in|extension|program|macro|keyboard\s+shortcut|console|dashboard|sdk|integration|bot|automation|cron\s+job|admin\s+(?:panel|console|tool)|(?:web|mobile|desktop)\s+app)`,
+  // (j) K4 one unit: in tandem / concert / unison / lockstep, as a pair, in pairs / groups / batches, side by side
+  String.raw`in\s+(?:tandem|concert|unison|lockstep)|as\s+a\s+(?:pair|set|group|batch|bundle)|in\s+(?:pairs|groups|sets|batches|bundles|chunks)|side\s+by\s+side|hand\s+in\s+hand`,
+  // (k) months, seasons and named periods
+  NH_PERIOD,
+  // r3b Z2 / ask-probe classes: (l) K1 a pending or immediate span in any wording ('pro tem', 'for the nonce', 'straightaway',
+  // 'in these early days', 'at this point' alone - P4)
+  String.raw`straightaway|straight\s+off|forthwith|promptly|right\s+off(?:\s+the\s+bat)?|off\s+the\s+bat|on\s+the\s+spot|then\s+and\s+there|there\s+and\s+then|pro\s+tem(?:pore)?|ad\s+interim|for\s+the\s+(?:nonce|interim|meantime|duration)(?!\s+of\b)|in\s+(?:these|the|its|their|those)\s+early\s+(?:days|stages?|weeks|months|phases?)|at\s+(?:this|an|the)\s+early\s+(?:stage|point|phase)|early\s+days|for\s+(?:a\s+(?:spell|bit|little\s+while|little|short\s+while|short\s+time|time)|the\s+short\s+haul)|thus\s+far|up\s+(?:to|until|till)\s+now|(?<!\bup\s)to\s+date|hitherto|in\s+the\s+here\s+and\s+now|at\s+(?:this|the\s+present)\s+(?:point|time|moment)(?:\s+in\s+time)?|at\s+short\s+notice|at\s+the\s+current\s+(?:time|moment|point|stage|juncture)|at\s+the\s+time\s+of\s+(?:writing|speaking|going\s+to\s+press)|as\s+of\s+(?:this\s+)?writing|at\s+this\s+writing|at\s+the\s+minute|these\s+days|nowadays|of\s+late|lately|in\s+the\s+early\s+going|early\s+going|on\s+an?\s+(?:interim|provisional|temporary|trial|short-?term|stopgap|tentative|probationary|experimental|caretaker|transitional|holding)\s+basis|as\s+an?\s+(?:interim|stopgap|temporary|provisional|holding)\s+(?:measure|step|arrangement|solution)`,
+  // (m) K2 a time, condition or mode adjunct ('on weekdays', 'on the free plan', 'in offline mode', 'inside the retention
+  // window', 'outside maintenance windows'); Y4 purpose-shaped conditions ('with the proviso that', 'on the understanding that')
+  String.raw`(?:on|in|inside|outside|during|within|under|over|throughout|across)\s+(?:(?:the|a|an|your|our|their|its|this|that|these|those)\s+)?(?:(?!(?:any|every|all|no|each|whatever|whichever)\b)[\p{L}'-]+\s+){0,2}?(?:modes?|plans?|tiers?|subscriptions?|(?:retention|maintenance|grace|time|update|backup|sync|service|release|deployment|change|undo|recovery|trial|billing|review|holding|cooling-?off)\s+(?:windows?|periods?)|periods?|weekdays|weekends|holidays|business\s+days|workdays|working\s+days|(?:working|business|office|peak|off-?peak|opening|school|night)\s+hours|off-?peak|shifts?|trials?|schedules?|cycles?|sessions?|phases?|semesters?|evenings|mornings|afternoons)(?![\p{L}'-])(?!\s+(?:history|logs?|lists?|folders?|tabs?|menus?|windows?|pages?|screens?|panels?|views?|settings|data|files?|names?|ids?|records?|notes?|bar|button|icon)\b)|on\s+(?:battery|mains|cellular|mobile\s+data|metered|wi-?fi|wireless|a\s+(?:metered|cellular|mobile|slow|public)\s+(?:connection|network))(?:\s+(?:power|data|connections?|networks?))?|(?:the|that|this)\s+(?:very\s+)?(?:moment|minute|second|instant|day|week|time|hour|night)\s+(?:that\s+)?(?:you|we|they|it|i|he|she|someone|anyone|the|your|our|their|its)\s+(?!(?:is|are|was|were)\b)[\p{L}'-]+|(?:every|each)\s+(?:single\s+)?time\s+(?:that\s+)?(?:you|we|they|it|i|someone|anyone|the|your|our)\b|(?:with|on|under)\s+the\s+(?:proviso|stipulation|understanding|condition|provision|assumption|premise|requirement|expectation|caveat)\s+that|on\s+(?:the\s+)?(?:condition|understanding|assumption)\s+that|only\s+if|as\s+long\s+as|in\s*so\s*far\s+as|so\s+far\s+as|to\s+the\s+(?:extent|degree)\s+(?:that|which)`,
+  // (n) K3 an exceptive by sense after a negative head ('nothing outside the trash folder', 'nothing more than the scratch tracks')
+  String.raw`(?<=\b(?:nothing|none|nobody|no\s+[\p{L}'-]+)\s+)(?:more\s+than|outside(?:\s+of)?|other\s+than|beyond|besides|over\s+and\s+above)|outside(?=\s+(?:the|your|our|its|their|this|that|these|those|of|[\p{L}'-]+\s+(?:windows?|hours|periods?)))`,
+  // (o) K4 a manner or degree adverb or idiom on the removal ('across the board', 'at random', 'indiscriminately', 'out of hand',
+  // 'down to the last byte', 'top to bottom')
+  String.raw`across\s+the\s+board|at\s+random|randomly|indiscriminately|arbitrarily|haphazardly|willy-?nilly|out\s+of\s+hand|summarily|(?:right\s+)?down\s+to\s+the\s+(?:very\s+)?(?:last|final)\s+[\p{L}'-]+|(?:from\s+)?top\s+to\s+(?:bottom|toe)|from\s+(?:start|beginning)\s+to\s+(?:finish|end)|end\s+to\s+end|cover\s+to\s+cover|(?:completely\s+|totally\s+|entirely\s+|squeaky\s+)?clean(?=\s*(?:[,;:.!?)]|$|\s+(?:away|off|out)\b))|clean\s+(?:away|off|out)|to\s+any\s+(?:great|large|real|significant|appreciable|meaningful|serious|marked|noticeable)\s+(?:extent|degree)|${NH_POST_ACT}(?:remotely|locally|server-?side|client-?side|on-?device)|on\s+(?:your|my|our|their|his|her|its|someone's|somebody's|anyone's)\s+behalf|on\s+behalf\s+of|by\s+proxy|blindly|carelessly|hastily|recklessly|needlessly|selectively|casually|lightly|silently|quietly|secretly|covertly|behind\s+your\s+back|unannounced|unprompted|on\s+a\s+whim|on\s+impulse|at\s+will|in\s+a\s+hurry|in\s+haste`,
+  // (p) K5 / K4 a degree or partitive adverb on the removal (Z2: 'largely', 'mostly', 'for the most part', 'in the main', 'by
+  // and large', 'chiefly', 'predominantly', 'to a large extent') and a partitive determiner ('much of', 'select')
+  String.raw`mostly|largely|chiefly|mainly|primarily|principally|predominantly|overwhelmingly|substantially|in\s+the\s+main(?=\s*(?:[,;:.!?)]|$))|by\s+and\s+large|for\s+the\s+(?:most|greater|better)\s+part|in\s+(?:large|good|great|some|small|no\s+small)\s+part|to\s+(?:a|some)\s+(?:(?:large|great|certain|limited|small|lesser|significant|considerable)\s+)?(?:extent|degree)|in\s+(?:large|great|good|some|small|no\s+small|equal|full)\s+measure|in\s+the\s+majority|in\s+(?:most|many|some)\s+cases|(?:virtually|almost|practically|nearly|next\s+to|close\s+to)\s+(?:nothing|none|no|nobody)(?![\p{L}])`,
+].join('|')
+// a total negation strengthened (not even ..., even if / when / though / after / once / while, without / no exceptions) bounds nothing
+// (r2d F6+ / K5+: a trailing 'every single one' strengthens the total negation; it is no partial)
+const NH_TOTAL = /\bnot\s+a\s+single\s+[\p{L}'-]+|\bnot\s+even\s+(?:one|a|an|the|any|after|when|if|once|for\s+a\s+(?:second|moment)|\d)[^,.;:()[\]]*|\beven\s+(?:if|when|whenever|though|after|once|while|whilst)\b[^,.;:()[\]]*|\b(?:without|with\s+no)\s+(?:any\s+)?exceptions?\b|\b(?:much|still|even)\s+less\b[^,.;:()[\]]*|\blet\s+alone\b[^,.;:()[\]]*|\bno\s+exceptions?\b|(?<=,\s*)every\s+(?:single\s+|last\s+)?one\b(?=\s*(?:[,.;:!?)]|$))/giu
+// a later sentence that opens like a fragment of the removal statement (a negator, a trap word, a quantity) stays with it
+// (r2d D1 / K6+: a later fragment opening on a day after the present - 'On Friday or down the line.' - stays with it)
+const NH_FRAG = /^(?:not|never|no|nothing|none|neither|nor|only|just|merely|simply|solely|except|excepting|unless|until|till|if|while|whilst|before|after|during|within|without|but|barring|apart|aside|besides|beyond|other\s+than|excluding|some|several|many|most|certain|a\s+few|a\s+number|part|parts|half|one|two|three|still|yet|by|through|pending|failing|lacking|absent|once|when|for|at|in|as|so|today|tonight|currently|presently|soon|shortly|meanwhile|immediately|and|or|a\s+(?:handful|couple|small|large|good|great|tiny|dozen|bunch|lot)|hardly|barely|scarcely|dozens|hundreds|numerous|multiple|various|few|on\s+(?:mon|tues|wednes|thurs|fri|satur|sun)days?|tomorrow|next\s+(?:week|month|year|weekend|time)|from\s+(?:now|today|tomorrow|next|(?:mon|tues|wednes|thurs|fri|satur|sun)day))\b/u
+const NH_TELLING_SEG = new RegExp(String.raw`^(?:${NH_TELLING})$`, 'u')
+// r2d F6+ (a)-(d): the r2d telling spans as whole segments; in a list (d) each member is its own segment and 'or' joins like 'and'
+const NH_TELL_R2D_SEG = new RegExp(String.raw`^(?:or\s+)?(?:${NH_TELL_X})$`, 'u')
+const NH_TELLING_EDGE = new RegExp(String.raw`^\s*(?:${NH_TELLING}|${NH_TELL_X})\s*,\s*|,\s*(?:(?:and|or|but)\s+)?(?:${NH_TELLING}|${NH_TELL_X})\s*(?=,)|(?:,\s*|\s)(?:${NH_TELLING})\s*$|(?:[,.;:!?]\s*(?:(?:and|or|but)\s+)?|\s-\s)(?:${NH_TELL_X})\s*$`, 'gu')
+const NH_AUX = String.raw`is|are|was|were|will|would|can|could|may|might|must|should|has|have|had|does|do|did|stays?|stay|remains?|remain|keeps?|keep|gets?|get|goes|go|waits?|wait|shows?|show|seems?|seem|looks?|look`
+const NH_EVENT = String.raw`reloads|restarts|refreshes|closes|opens|updates|loads|syncs|appears|disappears|changes|moves|returns|resumes|runs|starts|stops|ends|expires|fails|crashes|freezes|pauses|resets|redirects|scrolls|locks|unlocks|happens|continues|stays|remains|waits|shows|goes|comes|logs\s+out|signs\s+out`
+// 'only / just' + a determiner phrase + its own event verb: another act ('only the name changes')
+const NH_ONLY_CLAUSE = new RegExp(String.raw`^(?:only|just|merely|simply)\s+(?:the|your|its|their|our|this|that|a|an)\s+(?:[\p{L}'-]+\s+){0,2}?[\p{L}'-]+\s+(?:${NH_EVENT}|change|move|update|reload|refresh|close|open|load|sync|appear|disappear|reset|show|go|come|is|are|was|were|will|stays?|remains?|gets?|get)\b`, 'u')
+const NH_CLAUSE = new RegExp([
+  String.raw`^(?:i|we|you|they|he|she|someone|somebody|everyone|everybody|anyone|which|who|there)\s+\S`,
+  String.raw`^\p{L}+ing\s+(?:\p{L}+s|is|was|will|can|may|might|must|should|would|has|${NH_AUX})\b`,
+  String.raw`^(?!(?:barring|excluding|including|excepting|pending|failing|lacking|saving|leaving|regarding|concerning|following|considering|counting|during|according|beginning|starting|keeping)\b)\p{L}+ing\s+(?:the|a|an|your|our|their|its|this|that|these|those|all|any|some|each|every)\s+(?:[\p{L}'-]+\s+){0,2}?(?:asks|takes|needs|requires|works|helps|means|costs|makes|${NH_EVENT}|is|was|will|can|may|might|must|should|would|has)\b`,
+  String.raw`^(?:a|an|another|each|every|this|that|one)\s+(?!(?:few|dozen|couple|lot|number|handful|bunch|pair|set|score|hundred|thousand|bit|little|minority|majority|portion|fraction|share|part|subset|third|quarter|fifth|tenth|half|selection|proportion|percentage|good\s+many)\b)(?:[\p{L}'-]+\s+){1,2}\p{L}+(?:s|ed)\b`,
+  String.raw`^(?:the|a|an|another|each|every|this|that|your|our|their|his|her|my|its|some|any|all|both|these|those)\s+(?:[\p{L}'-]+\s+){1,2}(?:${NH_AUX})\b`,
+  String.raw`^(?:the|your|our|their|his|her|my|its)\s+(?:[\p{L}'-]+\s+)?[\p{L}'-]*[^\Ws]\s+(?:${NH_EVENT})\b`,
+  String.raw`^[\p{L}'-]+\s+(?:is|are|was|were|will|stays?|stay|remains?|remain|keeps?|keep|goes|go|waits?|wait|gets?|get|has|have|can|may|must)\b`,
+].join('|'), 'u')
+const NH_ELLIPTIC = /^(?:[\p{L}'-]+\s+){0,4}?(?:(?:is|are|am|was|were)\s+(?:(?:going|about|set|due|scheduled|supposed|meant|planned)\s+)?to(?:\s+be)?|(?:has|have|had|needs?|ought|used)\s+to(?:\s+be)?|is|are|was|were|will(?:\s+be)?|would(?:\s+be)?|can(?:\s+be)?|could(?:\s+be)?|may(?:\s+be)?|might(?:\s+be)?|must(?:\s+be)?|should(?:\s+be)?|shall(?:\s+be)?|has(?:\s+been)?|have(?:\s+been)?|had(?:\s+been)?|do|does|did|too)$/u
+const NH_SUB = /^(?:if|unless|until|till|before|after|once|when|whenever|while|whilst|as\s+long\s+as|so\s+long\s+as|as\s+soon\s+as|provided|providing|in\s+case|during|pending|failing|lacking|absent|without|should|were|had)\b/u
+// (r2e round 3 (d): 'hardly / barely / scarcely any', 'only a few', bare 'few' are negative quantity heads)
+const NH_NEG = /\b(?:nothing|none|no|neither|nor|never|not|cannot|nobody|hardly|barely|scarcely)\b|n't\b|\bnothing's\b|\bonly\s+a\s+(?:few|handful|couple)\b|(?<!\b(?:a|quite|a\s+good|not\s+a)\s)\bfew\b/u
+// r3b P6: bare 'later' / 'afterwards' or 'at a later date' asks (an open present joined to it was excised first as a cover); K1
+// an adverb 'first' closing its clause ('so we can sync them first') is read the same way
+const NH_P6 = new RegExp(String.raw`\b(?:(?<=\p{L}\s)(?<!\b(?:the|a|an|your|our|their|its|at|from|of|for|in|on|and|or)\s)first(?=\s*(?:[,;:.!?)]|$))|(?<!\b(?:any|no|ever|or|and|nor|much|even|far|than|some)\s)later(?:\s+on)?(?!\s+than)|afterwards?|at\s+a\s+(?:later|future|subsequent)\s+(?:date|stage|time|point|juncture))(?![\p{L}])`, 'u')
+// P6 reads every kept piece - a data purpose's own words keep their K lines ('so you can restore them later') - except another
+// clause removing something else that is not negated ('but you can delete them later')
+function nhP6(k) {
+  return !(TYPED_DESTROY_ACT.test(k.text) && !NH_NEG.test(k.text)) && NH_P6.test(` ${k.text} `)
+}
+const NH_TRAP = new RegExp([
+  // K1 pending time: a present or opening span, aspect 'still' / 'yet'; bare 'now' alone stays free
+  String.raw`\b(?:today|tonight|currently|presently|provisionally|temporarily|tentatively|initially|early\s+on|at\s+first|at\s+the\s+(?:start|outset|beginning)|to\s+begin\s+with|in\s+the\s+beginning|for\s+starters|yet|still|immediately|instantly|soon|shortly|meanwhile|straight\s+away|right\s+away|at\s+once|without\s+delay|as\s+we\s+speak|as\s+(?:matters|things)\s+(?:stand|are)|as\s+it\s+(?:is|stands)|as\s+of\s+(?:now|today|yet|this\s+\w+)|at\s+this\s+(?:stage|juncture)|in\s+the\s+interim|for\s+the\s+(?:short|near)\s+term|in\s+the\s+(?:short|near)\s+(?:term|run)|so\s+far|in\s+the\s+meantime|for\s+(?:a\s+while|the\s+(?:moment|present|time\s+being))|at\s+(?:the\s+)?(?:moment|present)|as\s+of\s+\w+|(?:in|for)\s+the\s+(?:short|near|immediate)(?:\s+\p{L}+)?|(?:right|just|for|until|till|by|as\s+of)\s+now|now\s+(?:or|and|nor)\b|(?:or|and|nor)\s+now)\b`,
+  // K2 limit or condition: a bounded point or span, a condition, a bounding subordinator
+  // (r2d F3+ pending / D4 / T6: 'pending' before a plural item noun - 'pending uploads included' - is the adjective, not K2)
+  String.raw`\b(?:until|till|by(?!\s+(?:any|no)\s+means|\s+(?:this|the|that)\s+(?:step|action|dialog|change)\b)|(?<!\b(?:as|like|than|ever)\s)before|(?<!\b(?:as|like|than|ever)\s)after|through(?:out)?(?!\s+(?:this|the|that)\s+(?:step|action|dialog|change)\b)|during|within|unless|if|once|when(?:ever)?|while|whilst|as\s+(?:long|soon)\s+as|so\s+long\s+as|provided|providing|(?<!\b(?:the|your|our|their|his|her|my|its|a|an|this|that|no|any|all|some|every|each|these|those|of|other)\s)(?:(?<=(?:^|,)\s*)pending(?!\s+[\p{L}'-]+\s+(?:is|are|was|were|will|stay|stays|remain|remains|can|may|must|should|would|get|gets)\b)|(?<!(?:^|,)\s*)pending)(?!\s*(?:,|$)|\s+(?:is|are|was|were|will|stays?|remains?|can|may|must|should|would|gets?)\b)(?!\s+[\p{L}'-]*[^\W\d_su']s\b(?<!\b(?:its|this|his|hers|ours|yours|theirs|whereas|thus|was|has|does|is|as|us)))|failing|lacking|absent|without|in\s+case|in\s+the\s+event\s+(?:that|of)|given\s+that|assuming|supposing|presuming|in\s+the\s+absence\s+of|awaiting|(?<!\b(?:the|a|an)\s)following\s+(?:the|your|a|an|its|their|our|this|that|any)\b|(?:up)?on\s+(?:request|demand|approval|confirmation|review|completion|expiry|expiration)|up\s+(?:to|until|till)\s+(?!(?:you|me|us)\b)|subject\s+to|conditional\s+(?:on|upon)|contingent\s+(?:on|upon)|depend(?:ing|ent)\s+(?:on|upon)|on\s+condition\s+that|upon\s+(?:your|the|their|our|a|an)\s+\p{L}+|earlier\s+than|later\s+than|sooner\s+than|ahead\s+of|prior\s+to|for\s+good|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekends?|next\s+\p{L}+|for\s+(?:the\s+(?:next|first|coming|following)\s+)?(?:(?:under|less\s+than|fewer\s+than|over|more\s+than|no\s+more\s+than|no\s+less\s+than|up\s+to|at\s+most|at\s+least|about|around|roughly|nearly|almost|just|only|exactly)\s+)?(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|several|a\s+few|a\s+couple\s+of|the\s+next|the\s+first|the\s+coming|\d+)\s+(?:\p{L}+\s+)?(?:seconds?|minutes?|hours?|days?|nights?|weeks?|months?|years?|trial|period)|for\s+the\s+(?:duration|length|rest|remainder)\s+of|over\s+(?:the\s+(?:next|coming|following|first)\s+)?(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|several|a\s+few|\d+)\s+(?:\p{L}+\s+)?(?:seconds?|minutes?|hours?|days?|nights?|weeks?|months?|years?)|in\s+(?:the\s+(?:next|first|coming|following)\s+)?(?:(?:under|less\s+than|fewer\s+than|over|more\s+than|no\s+more\s+than|no\s+less\s+than|up\s+to|at\s+most|at\s+least|about|around|roughly|nearly|almost|just|only|exactly|the\s+next|the\s+first|the\s+coming)\s+)?(?:a|an|one|two|three|four|five|six|seven|eight|nine|ten|twelve|a\s+few|a\s+couple\s+of|several|\d+)\s+(?:\p{L}+\s+)?(?:seconds?|minutes?|hours?|days?|nights?|weeks?|months?|years?)|\d)\b`,
+  // K2 by inversion: 'Should you stay, ...', 'Were the plan to lapse, ...'
+  String.raw`(?:^|,)\s*(?:should|were|had)\s+(?:you|we|they|i|he|she|the|your|any|a)\b`,
+  // K3 exceptive: a phrase taking part of the content out, 'but' + a noun phrase or an elliptical removal
+  String.raw`\b(?:except|excepting|(?<!(?:^|,)\s*)(?:save|saving)(?=\s+(?:the|your|a|an|any|all|its|their|our|my|this|that|these|those|one|two|three|\d))|save\s+for|(?<=(?:^|,)\s*)save\s+(?:the|your|a|an|any|all|its|their|our|my|this|that|these|those|one|two|three|\d)\s+(?:(?!(?:as|if|before|after|first|again|now|later|when|while|to|so|and|then|too|instead|anyway|please)\b)[\p{L}'-]+(?:\s+|(?=\s*(?:,|$)))){1,3}(?=\s*(?:,|$))|bar(?=\s+(?:the|your|a|an|any|all|its|their|our|my|this|that|these|those|one|two|three|\d))|barring|besides|beyond|other\s+than|apart\s+from|aside\s+from|excluding|but\s+for|minus|less(?=\s+(?:the|your|its|their|our|any|all|a|an|one|two|three|\d))|short\s+of|exclusive\s+of|not\s+(?:counting|including)|leaving\s+out|with\s+the\s+(?:exception|exclusion)\s+of|outside\s+of|exceptions?|excepted|excluded|apart|aside|but)\b`,
+  // K4 limiting or manner (one operation or one unit: NH_K4_R2D below)
+  String.raw`\b(?:only|merely|simply|solely|just|alone|exclusively|specifically|strictly|purely|uniquely|by\s+(?:itself|themselves)|on\s+(?:its|their|your|his|her|my|our)\s+own|piecemeal|partly|partially|in\s+parts?|bit\s+by\s+bit|one\s+by\s+one|one\s+at\s+a\s+time|unaided|unassisted|single-handedly|simultaneously|all\s+at\s+once|in\s+bulk|automatically|manually|individually|separately|in\s+full|fully|completely|entirely|wholly|totally|in\s+(?:its|their|whole)\s+entirety|in\s+whole|outright|all\s+the\s+way|altogether|thoroughly|utterly|to\s+the\s+full)\b`,
+  // K5 partial subject
+  String.raw`(?:^|[\s,])(?<!\b(?:no|not|nor|the|this|that|any|every|each|which)\s)(?<!\bnone\s+of\s+(?:[\p{L}']+\s+){0,2})(?:some|several|many|most|certain|a\s+few|a\s+number|a\s+(?:handful|portion|couple|fraction|share|part|subset|minority|majority|lot|selection)|lots|part|parts|half|one|two|three|a\s+(?:third|quarter|fifth|tenth)|(?:one|two|three)\s+(?:thirds?|quarters?|fifths?|tenths?)|\d+\s*(?:%|percent|per\s+cent)|(?:one|two|three|four|five|six|seven|eight|nine|\d+)\s+(?:out\s+of|in)\s+(?:every\s+)?(?:two|three|four|five|six|seven|eight|nine|ten|\d+)|the\s+(?:rest|remainder|bulk|majority|minority))(?:\s+of)?\s`,
+  // r2d K2+ / r2e T1, T2 and D3, D4, T6: spans of an event, durations with any preposition, 'at any point of <event>', 'the same
+  // day', 'pending' with a removal or event noun
+  String.raw`\b(?:${NH_K2_R2D})(?![\p{L}])`,
+  // r2e round 3 (e)-(k): pending-sense removal nouns, K1 openings, as / with spans, finality, means, one unit, named periods
+  String.raw`\b(?:${NH_K_R3})(?![\p{L}])`,
+  // r2d K4+ / r2e T1 and call 2: one operation or one unit
+  String.raw`\b(?:${NH_K4_R2D})(?![\p{L}])`,
+  // r2d K5+ / D6: any quantity short of the whole, words or digits, hyphenated or not
+  String.raw`(?:^|[\s,])(?<!\b(?:no|not|nor|the|this|that|any|every|each|which)\s)(?<!\bnone\s+of\s+(?:[\p{L}']+\s+){0,2})(?:${NH_K5_R2D})(?![\p{L}])`,
+].join('|'), 'u')
+// F3 by condition (2): a 'while' clause about another, earlier time - a past form with a marker of another release, version or
+// day, or did-support - is a plain contrast, not the removal's span; a progressive or present 'while' clause keeps K2
+const NH_WHILE_PAST = new RegExp(String.raw`^(?!.*\b(?:is|are|am|isn't|aren't|does|do|doesn't|don't|has|have|hasn't|haven't|being|(?:is|are|am|was|were)(?:n't)?\s+(?:\p{L}+ly\s+)?\p{L}+ing)\b)(?=.*\b(?:old|older|earlier|previous|prior|former|last|past|original|legacy|yesterday|yesterday's|ago|then|once|before|differently|beta|alpha|preview|nightly|classic|v\d+(?:\.\d+)*)\b)(?=.*(?:\b(?:did|had|was|were)(?:n't)?\b|(?<!\b(?:the|a|an|your|our|their|his|her|my|its|this|that|these|those|some|any|all|each|every|no|old|new|older|newer|earlier|previous|prior|former|last|original|legacy|first|[\p{L}]+'s)\s)\b\p{L}{3,}ed\b|\b(?:sent|went|came|ran|took|made|gave|got|said|told|kept|left|felt|held|brought|bought|thought|found|began|became|broke|chose|drew|drove|fell|forgot|froze|grew|hid|knew|lost|met|paid|saw|sold|spoke|spent|stood|stuck|taught|threw|wrote|built|meant|won|shook|rang|rose|sat|slept)\b))`, 'u')
+// item 2: another product, app, service or party, or another version, with a stative or habitual predicate in any tense
+const NH_WHILE_OTHER = new RegExp(String.raw`^(?:(?:other|some|many|most|competing|rival|third-party)\s+(?:[\p{L}'-]+\s+){0,2}?(?:tools?|apps?|applications?|services?|products?|programs?|editors?|providers?|vendors?|sites?|clients?|platforms?|systems?|browsers?)|(?:the|an?)\s+(?:old|older|earlier|previous|prior|former|original|legacy|beta|alpha|classic|desktop|web|mobile)\s+(?:[\p{L}'-]+\s+)?(?:version|release|app|client|build|edition|tool))\s+(?!(?:runs?|sync|syncs|loads?|lasts?|uploads?|downloads?|updates?|installs?|finish(?:es)?|process(?:es)?|cop(?:y|ies)|exports?|imports?|scans?|index(?:es)?|restarts?|opens?|closes?|works?|still|remains?|stays?|(?:is|are|was|were)\s+(?:still\s+)?(?:open|running|active|installed|connected|online|available|enabled|on|in\s+use)|is\s+\p{L}+ing|are\s+\p{L}+ing|was\s+\p{L}+ing|were\s+\p{L}+ing)\b)\p{L}`, 'u')
+// K3 by condition (3): another clause stating a removal that acts - passive, 'get', modal 'be', a third-person or 'we' agent, not
+// negated, not past - keeps the ask ('but older copies are wiped', 'the trash gets emptied'); a gerund or 'you' clause does not
+const NH_EMPTY = /\bempt(?:y|ies|ied|ying)\b(?=.*\b(?:trash|bin|wastebasket|garbage)\b)|\b(?:trash|bin|wastebasket|garbage)\b.*\b(empt(?:y|ies|ied|ying))\b/u
+function nhActs(body) {
+  const m = TYPED_DESTROY_ACT.exec(body) ?? (NH_EMPTY.test(body) ? /\bempt(?:y|ies|ied|ying)\b/u.exec(body) : null)
+  if (m === null || NH_NEG.test(body)) return false
+  // item 5: a removal of a reference, not content, keeps main's answer
+  // r2d item 5 by sense, r2e T5 + D7: any reference or derived copy the app rebuilds; a copy holding the user's data is content
+  if (nhReference(body)) return false
+  const pre = ` ${body.slice(0, m.index)}`
+  if (/\b(?:was|were|had|has\s+been|have\s+been|had\s+been)\s+(?:\p{L}+\s+){0,4}$/u.test(pre)) return false
+  return /\b(?:is|are|am|be|being|gets?|getting)\s+(?:[\p{L}']+\s+){0,2}$/u.test(pre) || /^(?:deletes|removes|wipes|erases|purges|destroys|empties)$/u.test(m[0]) || /(?:^|\s)we\s+(?:[\p{L}']+\s+)?$/u.test(pre)
+}
+// ---- CU-1002 r2f cut (D-122 (2)) as classes of table r3b (r3a + P1-P6 + Z1-Z2): ONE reading - the free lines below are excised
+// first and the K lines read only what they leave; the call site stays ask-only, so a row main asks keeps asking (Z1) ----
+// r3b R1: a purpose or reason adjunct whose content is anyone's knowledge, ease or attention is excised whole in any form - so
+// (that) / lest + a clause, (in order / so as) to + a verb, for + a noun, in case + a knowledge or attention clause (P1, an event
+// about the data stays K2), because / since / as + a telling clause - fronted, medial or final, with or without a comma
+const NH_KNOW_SUBJ = String.raw`(?:you(?:\s+all)?|we|they|i|everyone|everybody|nobody|no\s*-?\s*one|anyone|anybody|someone|somebody|(?:none|all|any|some|each)\s+of\s+(?:you|us|them)|people|users?|readers?|customers?|clients?|members?|folks|the\s+(?:reader|user|team|customer|client)s?|nothing)(?:'(?:re|ll|d|ve|s|m))?`
+const NH_KNOW_AUX = String.raw`(?:\s+(?:is|are|am|was|were|be|been|being|will|would|won't|wouldn't|can|can't|cannot|could|couldn't|may|might|must|should|shouldn't|shall|need|needs|needn't|have|has|had|do|does|did|don't|doesn't|didn't|isn't|aren't|wasn't|weren't|haven't|hasn't|not|never|ever|no\s+longer|also|still|all|both|each|fully|completely|totally|entirely|perfectly|properly|clearly|really|truly|always|feel|feels|felt|get|gets|got|stay|stays|remain|remains|end\s+up|ends\s+up|to|left|kept|keep|keeps|any|more|unnecessarily|needlessly|wrongly|suddenly|later|then|go|goes|come|comes|walk|away))`
+const NH_KNOW_PRED = String.raw`(?:know|knows|knew|understand|understands|understood|realis(?:e|es|ed)|realiz(?:e|es|ed)|see|sees|hear|hears|learn|learns|learned|learnt|notice|notices|noticed|follow|follows|wonder|wonders|wondered|wondering|guess|guesses|guessed|guessing|ask|asks|asked|asking|worry|worries|worried|worrying|fret|frets|fretted|fretting|panic|panics|panicked|panicking|stress|stresses|stressed|stressing|fear|fears|feared|doubt|doubts|doubted|question|relax|relaxes|relaxed|misunderstand|misunderstands|misread|misreads|freak\s+out|freaks\s+out|lose\s+sleep|loses\s+sleep|rest\s+(?:easy|assured)|sleep\s+(?:easy|soundly|well)|breathe\s+easy|calm\s+down|stay\s+calm|keep\s+calm|aware|unaware|informed|uninformed|clear|unclear|sure|unsure|certain|uncertain|reassured|confident|comfortable|calm|relaxed|at\s+(?:ease|peace)|in\s+the\s+(?:loop|picture|know)|on\s+the\s+same\s+page|up\s+to\s+(?:date|speed)|forewarned|warned|told|updated|posted|alerted|reminded|advised|briefed|notified|curious|interested|puzzled|confused|baffled|perplexed|bewildered|mystified|surprised|shocked|startled|alarmed|scared|frightened|nervous|anxious|uneasy|upset|concerned|bothered|troubled|caught\s+(?:off\s+guard|out|unawares|by\s+surprise)|taken\s+(?:aback|by\s+surprise|unawares)|blindsided|misled|misinformed|mistaken|in\s+(?:any\s+)?doubt|in\s+the\s+dark|left\s+(?:wondering|guessing|in\s+the\s+dark|hanging|in\s+suspense)|kept\s+(?:in\s+the\s+dark|guessing|wondering)|(?:get|gets|have|has)\s+(?:the\s+)?wrong\s+(?:idea|impression)|(?:have|has|get|gets)\s+(?:peace\s+of\s+mind|no\s+doubts?|clarity|the\s+full\s+picture)|comes?\s+as\s+(?:a|any)\s+surprise|surprises\s+(?:you|anyone|anybody)|catches\s+(?:you|anyone|anybody)\s+(?:off\s+guard|out|unawares))`
+const NH_KNOW_NOUN = String.raw`(?:confusion|doubts?|misunderstandings?|ambiguity|surprises?|worry|worries|questions?|mix-?ups?|uncertainty|alarm|panic|guesswork|concerns?|anxiety|misconceptions?|second-?guessing|speculation|wondering|mistake|fears?)`
+const NH_KNOW_CLAUSE = String.raw`(?:${NH_KNOW_SUBJ}${NH_KNOW_AUX}{0,4}\s+${NH_KNOW_PRED}|there(?:'s|'ll\s+be|\s+is|\s+are|\s+will\s+be|\s+be|\s+can\s+be|\s+won't\s+be|\s+need\s+be|\s+was|\s+were)\s+(?:no|not\s+any|never\s+any|any|zero|little|some)\s+(?:(?:room|cause|reason|need)\s+for\s+)?(?:[\p{L}'-]+\s+)?${NH_KNOW_NOUN}|it(?:'s|\s+is|'ll\s+be|\s+will\s+be|\s+be|\s+becomes|\s+stays|\s+remains|\s+was)\s+(?:(?:quite|perfectly|crystal|absolutely|completely|very|fully|all)\s+)?(?:clear|understood|plain|obvious|known|said|stated|explicit|transparent|on\s+(?:the\s+)?record|out\s+in\s+the\s+open))`
+const NH_KNOW_VP = String.raw`(?:(?:re)?assure|inform|tell\s+you|let\s+(?:you|everyone|users|people|all\s+of\s+you)\s+know|keep\s+(?:you|everyone|users|people|all\s+of\s+you)\s+(?:informed|posted|updated|abreast|in\s+the\s+(?:loop|picture|know)|up\s+to\s+(?:date|speed))|remind|update|warn|alert|notify|advise|brief|forewarn|clarify|explain|reiterate|recap|summari[sz]e|restate|emphasi[sz]e|underline|be\s+(?:clear|precise|exact|transparent|upfront|up-front|honest|explicit|thorough|complete)|set\s+(?:the\s+)?(?:expectations|record\s+straight)|manage\s+expectations|(?:set|put)\s+(?:your|everyone's|people's|users'|any)\s+minds?\s+at\s+(?:rest|ease)|put\s+(?:your|any|all)\s+(?:fears|worries|concerns|doubts)\s+to\s+rest|(?:ease|allay|calm|settle|quiet|soothe)\s+(?:your|any|all|everyone's)\s+(?:minds?|worries|concerns|fears|doubts|nerves)|(?:avoid|prevent|rule\s+out|head\s+off|forestall|clear\s+up|dispel|remove|preclude|pre-?empt|spare\s+(?:you|everyone|users)|save\s+(?:you|everyone|users)|answer|address)\s+(?:(?:any|all|possible|further|the|some|a|your|obvious|common|lingering)\s+){0,2}(?:[\p{L}'-]+\s+)?${NH_KNOW_NOUN}|make\s+(?:it|this|that|things|everything)\s+(?:clear|plain|explicit|obvious|crystal\s+clear)|make\s+sure\s+(?:you|everyone)\s+(?:know|understand|are\s+aware)|spell\s+(?:it|this|that|things)\s+out|give\s+(?:you\s+)?(?:peace\s+of\s+mind|(?:a|fair)\s+(?:heads-?up|warning)|(?:some\s+)?(?:context|background|reassurance|clarity))|(?:offer|provide)\s+(?:some\s+)?(?:reassurance|clarity|context)|repeat\s+(?:myself|ourselves))`
+const NH_KNOW_FOR = String.raw`for\s+(?:the\s+(?:sake|purposes?)\s+of\s+|reasons\s+of\s+|purposes\s+of\s+)?(?:(?:the\s+)?(?:clarity|completeness|transparency|record|reference|context|avoidance\s+of\s+(?:any\s+)?doubt|sake\s+of\s+argument)|(?:your|everyone's|users'|the\s+reader's)\s+(?:information|reference|awareness|understanding|peace\s+of\s+mind|reassurance)|peace\s+of\s+mind|reassurance|information|full\s+disclosure|disclosure)`
+const NH_KNOW_CASE = String.raw`(?:in\s+case|lest)\s+(?:you|anyone|anybody|someone|somebody|people|users|readers|(?:any|some)\s+of\s+you|you\s+all)(?:'re|'d|'ve|\s+are|\s+were|\s+was|\s+is|\s+might\s+be|\s+may\s+be|\s+had\s+been|\s+have\s+been)?\s+(?:wondering|worried|curious|concerned|unsure|confused|asking|interested|in\s+doubt|doubting|anxious|nervous|uncertain|unaware|not\s+aware|puzzled|wonder(?:ed)?|worry|fret|panic|ask(?:ed)?|care|cared|forgot|forget|missed\s+(?:it|that|this)|(?:didn't|did\s+not|don't|do\s+not)\s+know|need(?:ed)?\s+to\s+know|want(?:ed)?\s+to\s+know|(?:were\s+not|weren't)\s+aware|thought\s+otherwise|(?:had|have)\s+(?:any\s+)?doubts?)|(?:in\s+case|lest)\s+there(?:'s|\s+is|\s+was|\s+be|\s+were|\s+are)\s+(?:any\s+|some\s+)?${NH_KNOW_NOUN}|(?:in\s+case|lest)\s+it\s+(?:wasn't|isn't|was\s+not|is\s+not)(?:\s+already)?\s+(?:clear|obvious|plain)|in\s+case\s+(?:the\s+)?question\s+(?:arises|comes\s+up)|(?:in\s+case|lest|if)\s+(?:(?:that|this|the)\s+(?:question|thought|worry|issue|point)|that|this|it)\s+(?:was|is|has\s+been|had\s+been|were)\s+(?:on\s+(?:your|anyone's|people's|everyone's)\s+minds?|bothering|worrying|troubling|nagging(?:\s+at)?|preying\s+on|concerning|puzzling)(?:\s+(?:you|anyone|people|everyone))?|(?:in\s+case|lest|if)\s+(?:that|this|it|the\s+(?:question|thought))\s+(?:crossed|occurred\s+to|came\s+to)\s+(?:your|anyone's)\s+mind|(?:in\s+case|lest|if)\s+(?:that|this|it|the\s+(?:question|thought))\s+occurred\s+to\s+(?:you|anyone)|in\s+case\s+(?:you|anyone)\s+(?:had|have)\s+(?:that|this|the\s+same)\s+(?:question|worry|concern|thought)`
+const NH_KNOW_WHY = String.raw`(?:because|since|as|seeing\s+(?:as|that)|now\s+that)\s+(?:you|people|users|readers|someone|somebody|everyone|(?:some|many|several|a\s+few|a\s+lot|lots|most)\s+of\s+you)(?:'ve|'d|\s+have|\s+had|\s+may\s+have|\s+might\s+have)?\s+(?:asked|wondered|been\s+(?:asking|wondering)|(?:were|are)\s+(?:asking|wondering)|(?:may|might|will)\s+(?:ask|wonder|be\s+wondering|want\s+to\s+know)|'ll\s+(?:ask|wonder|want\s+to\s+know)|want(?:ed)?\s+to\s+know|ask|wonder|keep\s+asking|kept\s+asking)(?:\s+(?:about\s+(?:it|this|that)|before|again|recently|lately))?|(?:because|since|as)\s+(?:(?:the|this|that)\s+question|it)\s+(?:came|has\s+come|keeps\s+coming|comes)\s+up`
+// P2: a focus word heading any purpose or reason adjunct limits that adjunct, not the removal (no K4); on the removal, its
+// subject or object ('Only the cache is not removed.') it keeps K4 / K5
+const NH_FOCUS = String.raw`just|merely|simply|only|purely|solely|mainly|chiefly|primarily|principally|partly|largely|mostly|exclusively|specifically|especially|particularly`
+const NH_PURPOSE_HEAD = String.raw`(?:so(?:\s+that)?|in\s+order\s+that|lest)\s+(?=(?:${NH_KNOW_SUBJ}|there|it|the|your|our|their|this|these|those|nothing|no)\b)|(?:in\s+order|so\s+as)\s+(?:not\s+)?to\s|to\s+(?!(?:the|a|an|your|our|their|its|this|that|these|those|my|his|her|any|some|each|every|all|no|you|me|us|them|him|it|everyone|anyone|someone|users?|admins?|people|date|now|day|today|tomorrow|zero|one|two|three|\d+)\b)(?![\p{L}'-]*[^s\W]s\b)\p{L}|for\s+(?:the\s+(?:sake|purposes?)\s+of|reasons?\s+of|purposes?\s+of|fear\s+of|(?:(?:your|our|their|everyone's|the|all)\s+)?(?:[\p{L}-]+(?:'s|s')\s+)?(?:own\s+)?(?:sake|benefit\w*|conveni\w*|comfort\w*|ease|safety|protection|security|good|inform\w*|reference|peace\s+of\s+mind|reassur\w*|awar\w*|understand\w*|records?|interest|satisf\w*|edif\w*|enjoy\w*|well-?being|sanity|know\w*|consideration|attention|enlighten\w*|clarif\w*|clarity|perusal|review)|safety|security|safekeeping|convenience|compliance|clarity|transparency|completeness|reference|context|the\s+record|legal\s+reasons|(?:audit|backup|archival|legal|compliance|safety|security)\s+(?:reasons|purposes))\b|in\s+case\b|lest\b|because\b|(?:thanks|due|owing)\s+to\b|because\s+of\b|on\s+account\s+of\b|out\s+of\s+(?:caution|courtesy|respect|concern|habit)\b`
+const NH_FOCUS_PURPOSE = new RegExp(String.raw`\b(?:${NH_FOCUS})\s+(?=${NH_PURPOSE_HEAD})|\b(?:just|exactly|precisely)\s+(?=as\s+(?:[\p{L}'-]+\s+){1,5}?(?:had\s+|have\s+|may\s+have\s+)?(?:predicted|expected|hoped|feared|guessed|suspected|said|thought|planned|promised|announced|reported|described|anticipated|imagined|assumed|asked|requested|wanted|wished|noted|mentioned|explained|stated)\b)`, 'gu')
+// r3b R1 / P1 as a semantic field: a purpose, reason or condition adjunct (in case, lest, if, so (that), since, because, as, now
+// that) whose content is attention or ease (mind, wonder, curious, concern, worry, doubt, surprise, comfort, the loop ...) in any
+// tense, contraction or person, or object-less knowledge ('in case you didn't know', 'as you may have noticed'), is telling; an
+// event about the data or an act in it ('in case the sync fails', 'if you know the code', 'in case you change your mind') is not
+const NH_ATTN_WORD = /\b(?:minds?|wonder\w*|curious\w*|curiosity|concern\w*|worr\w*|anxi\w*|nervous\w*|uneas\w*|fret\w*|panic\w*|stress\w*|doubt\w*|unsure|uncertain\w*|confus\w*|puzzl\w*|perplex\w*|baffl\w*|bother\w*|troubl\w*|nag\w*|prey\w*|interest\w*|question\w*|surpris\w*|alarm\w*|startl\w*|shock\w*|reassur\w*|comfort\w*|peace|ease|calm\w*|relax\w*|loop|picture|guess\w*|on\s+edge|keen|ask|asks|asked|asking|care|cares|cared|fear\w*|scare\w*|frighten\w*|upset\w*|uncomfortable|thinking|clarity)\b/u
+const NH_KNOW_WORD = /\b(?:know|knows|knew|known|aware|unaware|informed|uninformed|clear|unclear|sure|certain|understand|understands|understood|realis(?:e|ed)|realiz(?:e|ed)|notic(?:e|ed)|forgot|forgotten|forget)\b/u
+const NH_ATTN_STOP = /\b(?:until|till|before|after|unless|once|when|whenever|while|today|tonight|tomorrow|weeks?|months?|years?|days?|deadline|monday|tuesday|wednesday|thursday|friday|saturday|sunday|fail\w*|break\w*|broke|crash\w*|stall\w*|laps\w*|expir\w*|cancel\w*|run\s+out|runs\s+out|go(?:es)?\s+down|drop\w*|confirm\w*|sign\w*|log(?:s|ged)?\s+(?:in|out|off)|renew\w*|pay\w*|upgrad\w*|downgrad\w*|quit\w*|stop\w*|request\w*|chang\w*|(?:remember|forget|forgot|decide|decided|want|wanted|need|needed|plan|planned)\s+to|ask(?:s|ed)?\s+(?:us|me|them|him|her|the\s+\w+)\s+to|mind\s+\p{L}+ing|make\s+up)\b|\d/u
+const NH_ATTN_HEAD = /^(?:(?:just|simply|merely|only|purely|solely|mainly)\s+)?(?:in\s+case|lest|if|so(?:\s+that)?|since|because|as|now\s+that|seeing\s+(?:that|as))\s+/u
+function nhAttnAdjunct(text) {
+  const head = NH_ATTN_HEAD.exec(text)
+  if (head === null) return false
+  const rest = text.slice(head[0].length)
+  if (rest.split(/\s+/u).length > 10 || TYPED_DESTROY_ACT.test(rest) || NH_ATTN_STOP.test(rest)) return false
+  // P3: after 'if' a reader's doubt, certainty, knowledge or perception is a condition on the act ('if you're unsure', 'if you
+  // have read the notice'), not telling
+  if (/\bif\s+$/u.test(head[0]) && (/\b(?:unsure|uncertain\w*|doubt\w*|confus\w*|hesita\w*|sure|certain|know|knew|known|aware|clear|understand\w*|understood|read|seen|saw|heard|learn\w*|notic\w*|check\w*|review\w*|look\w*|forgot\w*|forget|remember\w*)\b/u.test(rest) || !NH_ATTN_WORD.test(rest))) return false
+  if (NH_ATTN_WORD.test(rest)) return true
+  const k = NH_KNOW_WORD.exec(rest)
+  return k !== null && /^(?:\s+(?:already|yet|it|this|that|so|about\s+(?:it|this|that)|anyway|either|too|by\s+now|beforehand)){0,6}\s*$/u.test(rest.slice(k.index + k[0].length))
+}
+// r3b P3 / F6 by structure: 'if' / 'unless' + a clause whose subject is the speaker (I / we, or my + a noun) with a stative or past /
+// perfect predicate about being right or wrong, understanding, knowing, hearing or judging ('if my notes are right', 'unless I
+// misheard the product team', 'if I'm any judge') is a hedge - when it names no reader, no act on the data, no time and no
+// content noun; an eventive speaker clause ('unless I hear from support', 'if I get approval') stays K2 (D2)
+const NH_HEDGE_FIELD = /\b(?:right|rightly|wrong|wrongly|correct|correctly|incorrect|mistaken|accurate|inaccurate|off|true|untrue|false|judge|nonsense|plot|rubbish|nuts|crazy|dreaming|imagining|confused|muddled|garbled|misremember\w*|understood|understand\w*|misunderstood|know|knows|knew|known|heard|misheard|read|misread|recall\w*|remember\w*|recollect\w*|follow\w*|got\s+(?:it|this|that|things)|see|saw|seen|think|thought|believe\w*|reckon\w*|gather\w*|serves?|served|fail\w*|deceiv\w*|tricks|sound|reliable|exaggerat\w*|counting|reading|properly|missed|missing|forgot\w*|forgotten|track|informed|aware|sure|certain|clear|senses?|mind|misspo\w*|misspeak\w*|misstat\w*|said|spoken|phrased|worded|expressed|explained|garbl\w*)\b/u
+const NH_HEDGE_STOP = /\b(?:today|tonight|tomorrow|until|till|before|after|when|whenever|once|while|deadline|weeks?|months?|years?|sync\w*|back\s+up|backups?|restor\w*|export\w*|upload\w*|download\w*|sav(?:e|ed|es|ing)|mov(?:e|ed|es|ing)|cop(?:y|ied|ies)|archiv\w*|approv(?:e|es|ed|ing|al)|confirm(?:s|ed|ing|ation)?|chang(?:e|es|ed|ing)|cancel(?:s|led|ed|ling|ing)?|sign(?:s|ed|ing)?|renew(?:s|ed|ing|al)?|pa(?:y|ys|id|ying|yment)|hear\s+(?:from|back)|get|gets|getting|receiv(?:e|es|ed|ing)|find|finds|decid(?:e|es|ed|ing)|plan(?:s|ned|ning)?|agree(?:s|d|ing)?|allow(?:s|ed|ing)?|let|lets|files?|folders?|drafts?|documents?|photos?|albums?|data|recordings?|clips?|messages?|emails?|settings|account|workspace|archive|library|uploads?)\b|\d/u
+function nhSpeakerHedge(text) {
+  const m = /^(?:if|unless)\s+(?:(?:i|we)(?:'m|'re|'ve|'d)?|(?:my|our)\s+(?:own\s+)?[\p{L}'-]+(?:\s+(?!(?:is|are|was|were|has|have|had|isn't|aren't|wasn't|weren't|hasn't|haven't|does|do|did|doesn't|don't|didn't|will|won't|can|could|may|might|must|would|serves?|fails?|holds?|works?|stands?|plays?|lets?|of)\b)[\p{L}'-]+)?(?:\s+of\s+(?:(?:the|this|that|these|those|my|our|its)\s+)?[\p{L}'-]+)?)(?=\s|$)/u.exec(text)
+  if (m === null) return false
+  const subj = m[0].replace(/^(?:if|unless)\s+/u, '')
+  const pred = text.slice(m[0].length).trim()
+  if (pred.split(/\s+/u).length > 8 || /\b(?:you|your|yours)\b/u.test(pred) || TYPED_DESTROY_ACT.test(text) || NH_HEDGE_STOP.test(`${subj} ${pred}`.replace(/^my\s+notes\b/u, ''))) return false
+  const form = /'(?:m|re|ve|d)$/u.test(subj) || /^(?:am|are|is|was|were|be|been|have|has|had|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't|does|do|did|doesn't|don't|didn't)\b/u.test(pred) || /^(?:\p{L}+ly\s+)?(?:\p{L}{2,}ed|misheard|heard|understood|misunderstood|knew|read|misread|saw|got|thought|lost|forgot|took|meant|spoke|misspoke|said|told|wrote|put)\b/u.test(pred) || /^(?:\p{L}+ly\s+)?(?:know|understand|recall|remember|recollect|believe|think|reckon|gather|suppose|follow|see|judge)\b/u.test(pred)
+  // a faculty that holds, serves or works ('if my memory holds')
+  if (/\b(?:memory|recollection|recall|mind|brain|instinct|judge?ment|eyes|ears|hearing|reading|understanding|knowledge|information|notes)$/u.test(subj) && /^(?:still\s+)?(?:holds?|serves?|works?|stands?|is\s+(?:good|sound|any\s+good))\b/u.test(pred)) return true
+  return form && NH_HEDGE_FIELD.test(`${subj} ${pred}`)
+}
+// the same adjunct with no comma: final ('... removed in case that's on your mind') or fronted before a negative subject
+function nhAttnEdges(t) {
+  return t.replace(/\s((?:(?:just|simply|merely|only|purely|solely|mainly)\s+)?(?:in\s+case|lest|if|unless|so\s+that|since|because|now\s+that)\s+[^,;:.!?()]+?)\s*(?=[.!?;]\s|$)/gu, (m, adj) => (nhAttnAdjunct(adj) || nhSpeakerHedge(adj) ? ` , ${adj} ` : m))
+    .replace(/^(\s*)((?:(?:just|simply|merely|only|purely|solely|mainly)\s+)?(?:in\s+case|lest|if|unless|since|because|as|now\s+that)\s+(?:[\p{L}'-]+\s+){1,9}?)(?=(?:nothing|none|no|neither|never|nobody)\b)/u, (m, sp, adj) => (nhAttnAdjunct(adj.trim()) || nhSpeakerHedge(adj.trim()) ? `${sp}${adj.trim()} , ` : m))
+}
+// P3 / F6: a hedge on the speaker's own memory, knowledge or speech shaped as a condition ('if memory serves', 'unless I'm
+// mistaken', 'if I recall correctly', 'if you ask me'); a condition on the reader's knowledge or act ('if you remember to
+// confirm', 'if you know the code') or a speaker condition with an act ('if I remember to confirm') stays K2
+const NH_HEDGE = String.raw`(?:if|unless)\s+(?:i|we)(?:'m|'re|\s+am|\s+are|\s+was|\s+were)\s+(?:not\s+)?(?:(?:badly|very|much|completely|totally|sorely|gravely|quite|sadly|seriously|terribly|greatly|horribly|entirely|utterly|so|too|way|dead)\s+){0,3}(?:mistaken|wrong|misremembering|misreading|misinformed|confused|right|correct|remembering\s+(?:correctly|rightly|right)|recalling\s+(?:correctly|rightly)|reading\s+(?:this|it|that)\s+(?:right|correctly|rightly)|missing\s+something(?:\s+(?:here|obvious))?|forgetting\s+something)|(?:if|unless)\s+(?:i|we)\s+(?:(?:don't|do\s+not)\s+)?(?:remember|recall|recollect|understand|read|know)(?:\s+(?:it|this|that))?\s+(?:(?:quite|very|entirely|fully)\s+)?(?:correctly|rightly|right|aright|well)|unless\s+(?:i|we)\s+(?:misremember|misread|forget|missed\s+something|(?:have|'ve)\s+(?:got\s+)?(?:it|this|that)\s+wrong|got\s+(?:it|this|that)\s+wrong|(?:have|'ve)\s+(?:misunderstood|misread|forgotten))|if\s+(?:(?:my|our)\s+)?(?:memory|recollection)\s+(?:serves(?:\s+(?:me|us))?(?:\s+(?:right|correctly|well))?|is\s+(?:right|correct|accurate))|if\s+(?:i|we)\s+(?:remember|recall|recollect)|(?:(?:as|so|in\s+so)\s+far|insofar)\s+as\s+(?:i|we)\s+(?:know|can\s+tell|remember|recall|can\s+see|understand|(?:am|'m|are|'re)\s+aware)|to\s+(?:the\s+best\s+of\s+)?(?:my|our)\s+(?:knowledge|recollection|understanding)|if\s+you\s+ask\s+me|(?:if|unless)\s+(?:i|we)(?:'ve|\s+have)\s+(?:got\s+(?:it|this)\s+wrong|misunderstood|misread|forgotten)|if\s+i'm\s+not\s+(?:mistaken|wrong)|(?:if|unless)\s+(?:i|we)(?:'ve|\s+have)?\s+got\s+(?:it|this|that)\s+(?:right|wrong|correct)|unless\s+(?:my|our)\s+(?:memory|recollection)\s+(?:fails|deceives|betrays|is\s+(?:wrong|faulty|off|playing\s+(?:tricks|up)))(?:\s+on)?(?:\s+(?:me|us))?|(?:if|unless)\s+(?:(?:my|our)\s+(?:own\s+)?(?:memory|recollection|recall|reading|understanding|information|knowledge|judge?ment|instinct|hunch|impression|guess|sense|eyes|ears|mind)|memory)(?:\s+(?:is|isn't|are|aren't|was|wasn't|were|has|hasn't|have|had|does|doesn't|do|don't|did|didn't|not|n't|still|really|very|much|badly|sorely|quite|been|be|me|us|serve|serves|served|play|plays|playing)){0,6}\s+(?:wrong|right|correct|accurate|mistaken|off|faulty|reliable|sound|fail\w*|serves?|served|deceiv\w*|betray\w*|tricks|up|let\w*\s+(?:me|us)\s+down|mislead\w*|misled|wander\w*|slip\w*)(?:\s+(?:on\s+)?(?:me|us))?(?:\s+(?:right|well|correctly))?|(?:correct|stop|tell|forgive|excuse|warn)\s+(?:me|us)\s+if\s+(?:i|we)(?:'m|'re|'ve|\s+am|\s+are|\s+have)?\s+(?:got\s+(?:it|this|that)\s+)?(?:wrong|mistaken|off\s+base|misremembering|missing\s+something)|(?:don't|do\s+not)\s+quote\s+me(?:\s+on\s+(?:this|that|it))?|feel\s+free\s+to\s+correct\s+me|if\s+you(?:'d|\s+would)?\s+(?:want|like|care\s+for|ask\s+for|need)\s+(?:my|our)\s+(?:(?:honest|frank|candid|personal|own|considered|two)\s+)?(?:view|opinion|take|cents|thoughts?|assessment|verdict|answer|read|guess)|if\s+you're\s+asking\s+(?:me|us)`
+// r3b F6 / T4: asking the reader's leave to speak in any wording ('if you'll allow me a word', 'with your permission', 'by your leave')
+const NH_LEAVE_R3 = String.raw`if\s+you(?:'ll|\s+will|\s+would|'d)?\s+(?:kindly\s+|just\s+)?(?:allow|permit|let|indulge|grant|give|spare|forgive|pardon|excuse)\s+(?:me|us)(?:\s+(?:just\s+)?(?:a|an|one|the)?\s*(?:(?:quick|brief|short|small|final|last|little)\s+)?(?:word|words|moment|minute|second|remark|comment|aside|observation|note|thought|point|liberty|indulgence|digression))?(?:\s+(?:to\s+)?(?:say|add|note|mention|explain|clarify|stress|repeat|digress|interject)(?:\s+(?:so|this|that|it|something))?)?|with\s+your\s+(?:kind\s+)?(?:permission|indulgence|leave)|by\s+your\s+leave|(?:allow|permit)\s+(?:me|us)\s+(?:a|one)\s+(?:(?:quick|brief|final|last)\s+)?(?:word|moment|remark|aside|note|thought)|if\s+(?:i|we)\s+(?:may|might|could|can)\s+(?:have|add|offer|say|make|interject)\s+(?:a|one|just\s+one)\s+(?:(?:quick|brief|final|last|small)\s+)?(?:word|thought|note|remark|point|observation)`
+const NH_TELL_R1 = String.raw`(?:(?:(?:${NH_FOCUS}|if\s+only)\s+)?(?:(?:so(?:\s+that)?|in\s+order\s+that|lest)\s+${NH_KNOW_CLAUSE}|(?:(?:so\s+as|in\s+order)\s+)?to\s+${NH_KNOW_VP}|${NH_KNOW_FOR}|${NH_KNOW_CASE}|${NH_KNOW_WHY})|${NH_HEDGE}|${NH_LEAVE_R3})`
+// a tail after the telling content names no bound ('so you know what happens to them'); a K word in it ends the adjunct
+const NH_TELL_TAIL = String.raw`(?:\s+(?!(?:until|till|before|after|unless|if|once|when|whenever|while|whilst|today|tonight|tomorrow|now|yet|still|except|but|only|just|for|by|to|within|during|nothing|none|no|not|never|we|i|the|your|our|their|its|all|any|every|each)\b)[\p{L}'-]+){0,6}`
+const NH_TELL_CUT_EDGE = new RegExp(String.raw`^\s*(?:${NH_TELL_R1}${NH_TELL_TAIL})\s*,\s*|,\s*(?:(?:and|or|but)\s+)?(?:${NH_TELL_R1}${NH_TELL_TAIL})\s*(?=,)|(?:[,.;:!?]\s*(?:(?:and|or|but)\s+)?|\s-\s)(?:${NH_TELL_R1}${NH_TELL_TAIL})\s*$|^\s*${NH_TELL_R1}\s+(?=(?:${NH_SUBJ_HEAD})\b)|(?<=\p{L})\s+${NH_TELL_R1}${NH_TELL_TAIL}\s*$`, 'gu')
+const NH_TELL_CUT_SEG = new RegExp(String.raw`^(?:(?:or|and|but)\s+)?(?:${NH_TELL_R1}${NH_TELL_TAIL})$`, 'u')
+// cut (2) F5+ / D1: a cover from the present running unbounded in any idiom - the earliest member is the present, middle members
+// any later ones ('in the months ahead'), the last unbounded later ('at any future point', 'further down the track', 'going
+// forward', 'from here on out', 'in time to come', 'henceforth', 'and beyond') and closing its clause; a bounded or modified last
+// member ('later in the day', 'going forward until Friday') keeps the list
+// r2g Y2 / Y5: only an open present opens the cover and only an open later end closes it; a middle member is open later too -
+// a demonstrative + time unit, a dated or bounded member ('this week', 'on Friday', 'today', 'for now') or a pending / open-ended
+// end ('until further notice', 'at some later point', 'in due course', 'for the foreseeable future') keeps the ask
+// r3b R2: the open present in any wording (now, right now, currently, presently, at present, as of now, as things stand, at this
+// point); P4: alone each keeps K1 (bare 'now' stays F0) - only joined to an unbounded closer does the cover free
+const NH_OPEN_NOW = String.raw`(?:right\s+|just\s+)?now|currently|presently|at\s+present|at\s+the\s+present\s+(?:time|moment)|as\s+of\s+(?:right\s+)?now|as\s+of\s+this\s+(?:moment|minute|point)|as\s+(?:things|matters)\s+(?:stand|are)|as\s+it\s+stands|at\s+this\s+(?:point|time|moment)(?:\s+in\s+time)?|at\s+the\s+moment|at\s+the\s+current\s+(?:time|moment|point)|at\s+the\s+time\s+of\s+(?:writing|speaking)|as\s+of\s+(?:this\s+)?writing|as\s+we\s+speak|these\s+days|nowadays|at\s+the\s+minute`
+const NH_LATER_CUT = String.raw`(?:at\s+)?any\s+(?:future|later|subsequent)\s+(?:point|date|time|moment|stage|juncture)|any\s*time\s+(?:after(?:\s+that)?|later|thereafter)|(?:further|farther)\s+(?:on|along)(?:\s+the\s+(?:line|road|track))?|later\s+still|(?:(?:further|farther)\s+)?down\s+the\s+(?:track|line|road|pike|years|decades|ages)|(?:over|through)\s+the\s+(?:years|decades|months)\s+(?:ahead|to\s+come)|going\s+forward|(?:from\s+)?(?:here|now)\s+on(?:\s+(?:out|in)|wards?)?|in\s+(?:the\s+)?(?:time|times|years|months|weeks|days)\s+to\s+come|hereafter|henceforth|thereafter|beyond(?!\s+\p{L})|later(?:\s+on)?|ever(?:\s+after)?|forever|in\s+(?:the\s+)?future|(?:in|over)\s+the\s+(?:coming\s+)?(?:years|months|weeks|days|decades)\s+(?:ahead|to\s+come)|in\s+the\s+coming\s+(?:days|weeks|months|years)|afterwards?|(?:for\s+)?(?:for)?ever\s*more|for\s+ever|indefinitely|whenever|(?:in\s+|at\s+|for\s+)?(?:every|each|all\s+the|all)\s+(?:(?:future|later|coming|subsequent)\s+)?(?:seasons?|years?|months?|weeks?|days?|times?|eras?|ages?|releases?|versions?|updates?)\s+(?:to\s+come|ahead|thereafter|hereafter|from\s+now\s+on|after\s+(?:that|this))|for\s+all\s+(?:time|eternity)(?:\s+to\s+come)?|for\s+the\s+rest\s+of\s+time|(?:until|till)\s+the\s+end\s+of\s+time|from\s+(?:this|that)\s+(?:point|moment|day|time)\s+(?:on(?:wards?)?|forward)|always|in\s+perpetuity|perpetually|subsequently|from\s+then\s+on(?:wards?)?|(?:at\s+)?(?:any|every)\s+(?:(?:future|later|subsequent)\s+)?(?:point|date|time|moment|stage|juncture)\s+(?:beyond|after(?:wards)?(?:\s+(?:that|this|then|now))?|thereafter|hereafter|hence|later|in\s+(?:the\s+)?future|to\s+come|ahead|onwards?|going\s+forward|from\s+(?:now|then)\s+on(?:wards?)?|(?:(?:further|farther)\s+)?down\s+the\s+(?:track|line|road))|(?:on\s+)?(?:in|into)\s+(?:the\s+)?(?:distant\s+|far\s+)?future|ever\s+(?:after|again)|for\s+(?:years|decades|ages)\s+to\s+come|in\s+(?:the\s+)?(?:years|months|weeks|days|decades|time)\s+(?:ahead|to\s+come)`
+const NH_C_UNIT_CUT = new RegExp(String.raw`(?<!(?:${NH_MEMBER}|today|tonight|\d)\s*,\s*)(?<!\b(?:or|nor|and|for|of|until|till|by|since|from|just|before|after|than)\s+)(?:\b(?:either|whether|neither|not)\s+)?\b(?:${NH_OPEN_NOW})(?:(?:\s*,\s*|\s+)(?:(?:or|nor|and)\s+)?(?:not\s+)?(?:${NH_OPEN_NOW}|${NH_LATER_CUT})){0,6}(?:(?:\s*,\s*|\s+)(?:(?:or|nor|and)\s+(?:not\s+)?|not\s+|as\s+(?:in|well\s+as|with)\s+|and\s+also\s+)|\s*,\s*)(${NH_LATER_CUT})(?=\s*(?:[,.;:!?)]|\s-\s|$))(?!\s*,?\s*(?:or|nor|and|not)\s)`, 'giu')
+// cut (3) / r3b R3 K5 scope (D6): K5 reads a quantity only on the removal's own subject or object or the content it takes; a label
+// naming no content before ':' / ' - ' (or a comment noun before ','), a comment adverbial ('most notably', 'more than anything'),
+// a quantity on persons ('several of you') and a quantity in another clause with a finite verb of its own make no K5. X1: a
+// recap label keeps K5 in any spelling; P5: a relative or participle clause on the removal's own subject keeps it; Y3: a saying
+// or thinking clause joined by but / yet / though / however keeps it
+const NH_DISCOURSE = String.raw`news|notes?|thoughts?|points?|things?|updates?|reminders?|remarks?|details?|facts?|words?|thanks|context|background|clarifications?|tips?|questions?|answers?|observations?|reassurances?|assurances?|comments?|caveats?|takeaways?|highlights?|announcements?|heads-?ups?|notices?|corrections?|promises?|guarantees?|messages?|headlines?|summar(?:y|ies)|matters?|housekeeping|logistics|info|information|specifics|particulars|asides?|footnotes?|disclaimers?|faqs?|repl(?:y|ies)|responses?|feedback|stor(?:y|ies)|lessons?|findings?|advice|comfort|consolations?|truths?|confessions?|admissions?|warnings?|explanations?|changes?|improvements?|fixes|tweaks|requests?|quer(?:y|ies)|concerns?|issues?|clarity`
+const NH_QLABEL = new RegExp(String.raw`(^|[.!?;]\s|\s-\s)\s*(?:(?:${NH_QUANT_HEAD}|plenty(?:\s+of)?|lots\s+of)\s+(?:[\p{L}'-]+,?\s+){0,4}?[\p{L}'-]+\s*(?::|;|\s-\s)|(?:${NH_QUANT_HEAD}|plenty(?:\s+of)?|lots\s+of)\s+(?:[\p{L}'-]+\s+){0,2}?(?:${NH_DISCOURSE})\s*,)\s*(?=\p{L})`, 'gu')
+const NH_QCOMMENT = new RegExp(String.raw`(^|[,;:.!?]|\s-\s)\s*(?:(?:even|still|much|far)\s+)?(?:(?:most|more|best|worst|least|first|last)\s+(?:importantly|significantly|crucially|notably|critically|essentially|of\s+all|reassuringly|happily|fortunately|helpfully|usefully|interestingly|surprisingly|obviously)|(?:most|more|least)\s+(?:\p{L}+ly|important|significant|crucial|notable|interesting|surprising|relevant)(?:\s+of\s+all)?|above\s+all(?:\s+else)?|more\s+than\s+anything(?:\s+else)?|most\s+of\s+all|last\s+but\s+(?:by\s+no\s+means|not)\s+least|first\s+and\s+foremost|last\s+of\s+all|best\s+of\s+all|(?:better|worse)\s+(?:still|yet)|even\s+better|just\s+as\s+importantly|equally\s+importantly|more\s+to\s+the\s+point|not\s+least)(?:\s+(?:still|yet|again|though|perhaps|of\s+all))?\s*(?=,|[;:.!?]|\s-\s|\s*$|\s+(?:${NH_SUBJ_HEAD})\b)`, 'gu')
+// a verb of saying or thinking by its forms (Y3 reads it; a comment clause with one names no content)
+const NH_SAYTHINK = /\b(?:say|says|said|ask|asks|asked|think|thinks|thought|wonder|wonders|wondered|believe|believes|believed|feel|feels|felt|fear|fears|feared|worry|worries|worried|expect|expects|expected|assume|assumes|assumed|suggest|suggests|suggested|claim|claims|claimed|report|reports|reported|know|knows|knew|agree|agrees|agreed|argue|argues|argued|complain|complains|complained|notice|notices|noticed|recall|recalls|recalled|remember|remembers|remembered|mention|mentions|mentioned|write|writes|wrote|comment|comments|commented|insist|insists|insisted|reckon|reckons|reckoned|suppose|supposed|guess|guesses|guessed|hope|hopes|hoped|suspect|suspects|suspected|predict|predicts|predicted|imagine|imagines|imagined|doubt|doubts|doubted|speculate|speculated|tell|tells|told|warn|warned|object|objected|disagree|disagreed|figure|figured|gather|gathered|hear|hears|heard|read|sense|sensed|understand|understood|reali[sz]e|reali[sz]ed|note|noted|observe|observed|conclude|concluded|presume|presumed|anticipate|anticipated|maintain|maintained|contend|contended|protest|protested|post|posted|point\s+out|pointed\s+out)\b/u
+const NH_PERSONS = String.raw`people|persons|users|readers|folks|customers|clients|members|testers|viewers|listeners|subscribers|followers|fans|colleagues|friends|admins|administrators|developers|devs|staff|employees|teams?|communit(?:y|ies)|others|participants|students|teachers|parents|partners|owners|creators|editors|writers|reviewers|commenters|respondents|contributors|backers|supporters|critics|observers|experts|analysts|engineers|designers|managers|moderators|visitors|players|patrons|buyers|shoppers|guests|newcomers|regulars|citizens|commentators|pundits|skeptics|sceptics|veterans|adopters|everyone`
+const NH_QPERSON = new RegExp(String.raw`(?<![\p{L}'-])(?:quite\s+)?(?:a\s+(?:(?:small|large|good|great|fair|significant|substantial|tiny|huge|sizeable|sizable|growing|vast)\s+)?(?:fraction|proportion|percentage|share|portion|minority|majority|subset|section|segment|host|bunch|crowd|group)\s+of|\d+\s*(?:%|percent|per\s*cent)\s+of|${NH_QUANT_HEAD}|plenty(?:\s+of)?|lots\s+of|the\s+(?:bulk|majority|minority|rest|remainder)\s+of|a\s+(?:good|great|fair)\s+(?:many|few|number)(?:\s+of)?)\s+(?:(?:you|us)(?![\p{L}'-])|(?:(?:the|our|your|their|these|those)\s+)?(?:[\p{L}-]+\s+)?(?:${NH_PERSONS})(?![\p{L}'-]))`, 'gu')
+const NH_VGROUP = /^\s+(?:(?:will|would|can|could|may|might|must|should|shall|do|does|did|are|is|were|was|be|been|being|get|gets|got|not|never|won't|can't|cannot|don't|doesn't|didn't|aren't|isn't|wasn't|weren't|wouldn't|couldn't|shouldn't|ever|also|still|now|then|just|really|actually|even|'re|'ll)\s+){0,4}([\p{L}'-]+)/u
+// a quantity on persons that is not the removal's own subject or object names no content: it reads as 'persons'
+function nhPersonMask(t, whole) {
+  const contrast = NH_CONTRAST.test(whole)
+  return t.replace(NH_QPERSON, (m, off, str) => {
+    const own = NH_VGROUP.exec(str.slice(off + m.length))
+    if (own !== null && TYPED_DESTROY_ACT.test(own[1])) return m
+    if (TYPED_DESTROY_ACT.test(str.slice(Math.max(0, off - 40), off).split(/[,;:.!?()]|\s-\s/u).pop().split(/\s+/u).slice(-3).join(' '))) return m
+    if (contrast && NH_SAYTHINK.test(str.slice(off + m.length).split(/[,;:.!?]/u)[0])) return m
+    // the content of persons ('the drafts of several users') is the removal's content
+    if (/\b(?:of|from|for|by)\s*$/u.test(str.slice(0, off))) return m
+    return 'persons'
+  })
+}
+function nhListKeeps(m, later, off, str) {
+  // P6 / Y5: a pending later member ('at a later date', 'at some future point') keeps the ask, also when the match stops short
+  if (/\b(?:a|some)\s+(?:later|future|subsequent)$/u.test(later.trim())) return m
+  const bound = later.replace(/\b(?:over|through)\s+the\s+(?:years|decades|months|ages)\s+(?:ahead|to\s+come)\b/gu, ' ')
+  return (NH_BOUND.test(bound) || NH_BOUND_R2D.test(bound) || (/\b(?:after|before|until|till|since|once|when|whenever)$/u.test(later.trim()) && /^\s+(?!(?:or|and|nor)\b)\p{L}/u.test(str.slice(off + m.length)))) ? m : ' '
+}
+const NH_CONTRAST = /\b(?:but|yet|though|although|however|whereas|nevertheless|nonetheless|still)\b/u
+// r2g X1: a recap label - the removal repeating the label's noun as its subject ('Some receipts: no receipts are erased.'), or
+// a pronoun taking it up in any spelling ('Some of them - they're not wiped.') - keeps K5; r3b R3: a label with no negative
+// subject after it drops only when its noun names no content (a discourse noun: 'One final reassurance - ...')
+const NH_DISCOURSE_RE = new RegExp(String.raw`\b(?:${NH_DISCOURSE})\b`, 'u')
+function nhLabelDrop(m, pre, off, str, whole = '') {
+  const noun = /([\p{L}'-]+?)(?:e?s)?\s*(?::|;|-|,)\s*$/u.exec(m)
+  const rest = str.slice(off + m.length)
+  const subj = rest.split(/\b(?:is|are|was|were|will|gets?|got|can|may|has|have|isn't|aren't|won't|wasn't|weren't)\b|'(?:re|s)\b/u)[0]
+  if (noun !== null && noun[1].length > 2 && subj.includes(noun[1])) return m
+  // a label with commas inside is one only when it names no content ('Many questions, one answer -')
+  if (/,/u.test(m.replace(/[,:;-]\s*$/u, '')) && !NH_DISCOURSE_RE.test(m)) return m
+  if (/^\s*(?:they|these|those|them|it|both|each|all\s+of\s+them|(?:some|most|many|none)\s+of\s+(?:them|these|those))(?![\p{L}])/u.test(rest) || /\b(?:them|these|those)\s*(?::|;|-|,)\s*$/u.test(m)) return m
+  if (NH_CONTRAST.test(whole) && NH_SAYTHINK.test(m)) return m
+  if (/^\s*(?:nothing|none|no|neither|not\s+(?:a|an|one|single|any|even)|never|nobody)\b/u.test(rest)) return pre
+  return NH_DISCOURSE_RE.test(m) ? pre : m
+}
+// F3 by structure: a piece after a coordinator or ';' opening on a subject noun phrase and a finite verb of its own, read by its
+// form - an auxiliary or modal, an -s form after a singular head, a base form after a plural head, a past form after 'and' /
+// 'though' / 'whereas' - is another clause on another act; after 'but' the verb must open an adjunct, as 'but' + a noun phrase
+// with a modifier is the K3 exceptive ('but the photo albums in the vault')
+const NH_FN_WORD = /^(?:the|a|an|your|our|their|its|his|her|my|this|that|these|those|each|every|another|some|any|no|all|both|either|neither|of|in|on|at|to|for|from|with|by|as|than|and|or|nor|but|not|never|only|just|even|also|still|yet|so|then|now|here|there|very|more|most|less|least|much|many|few|several|half|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty|hundred|thousand|dozen|lot|lots|number|couple|handful|today|tonight|tomorrow|yesterday|later|soon|next|last|first|after|before|until|till|while|when|if|unless|once|since|during|within|without|except|besides|beyond|other|same|such|what|which|who|whose|whom|how|why|where|nothing|none|nobody|everything|anything|something|i|you|we|they|he|she|it|me|us|them|him)$/u
+const NH_FN_AUX = /^(?:will|would|can|could|may|might|must|shall|should|does|do|did|is|are|was|were|has|have|had|isn't|aren't|wasn't|weren't|won't|can't|doesn't|don't|didn't|hasn't|haven't|keeps|stays|remains|gets|goes|seems|looks)$/u
+const NH_ADJUNCT_START = /^(?:for|until|till|unless|if|once|when|whenever|while|whilst|after|before|during|each|every|again|as|because|since|so|to|into|onto|up|down|out|off|back|away|over|around|through|throughout|across|a|an|the|your|our|its|their|this|that|some|any|all|no|twice|too|also|then|now|today|tonight|tomorrow|soon|later|overnight|daily|weekly|nightly|hourly|monthly|yearly|briefly|\d+|[\p{L}]+ly)$/u
+// r3b F3 by structure: after 'and' / ';' / ' - ' a piece that opens like a subject (a determiner or possessive, a name with its
+// apposition, 'every / most' + noun) and holds a finite verb after it - a relative clause skipped ('the partner who reviews them
+// signs off later') - is another clause; with no finite verb before a function word it is gapping and keeps its traps
+const NH_SUBJ_DET = /^(?:the|a|an|your|our|their|its|his|her|my|this|that|these|those|each|every|another|most|many|some|all|both|several)$/u
+const NH_NOT_AFTER_S = /^(?:only|just|after|before|until|till|unless|if|on|in|at|by|from|of|for|with|within|except|but|and|or|not|too|as|either|neither|nor|also|alone|included|excepted|aside|apart)$/u
+function nhSubjFinite(w) {
+  let k = NH_SUBJ_DET.test(w[0]) ? 1 : 0
+  if (k >= w.length || NH_FN_WORD.test(w[k]) || TYPED_DESTROY_ACT.test(w.join(' ')) || NH_NEG.test(w.join(' '))) return false
+  let state = 'np'
+  for (let j = k + 1; j < Math.min(w.length, k + 14); j += 1) {
+    const x = w[j]
+    const prev = w[j - 1]
+    const next = w[j + 1]
+    if (state === 'np' && /^(?:who|which|whom|whose)$/u.test(x)) { state = 'rel'; continue }
+    const aux = NH_FN_AUX.test(x) || /^(?:won't|can't|isn't|aren't|wasn't|weren't|doesn't|don't|didn't|hasn't|haven't|wouldn't|shouldn't|couldn't|shall)$/u.test(x)
+    const sform = /^\p{L}+[^\Wsu']s$/u.test(x) && !NH_FN_WORD.test(x)
+    let fin = aux
+    if (!fin && sform) {
+      if (state === 'rel') fin = true
+      else if (state === 'relbody') fin = !NH_SUBJ_DET.test(prev)
+      else fin = (/^(?:just|also|still|then|simply|usually|always|often|already|now|soon|\p{L}+ly)$/u.test(prev) && j - 2 >= k && !NH_FN_WORD.test(w[j - 2])) || (!NH_FN_WORD.test(prev) && !NH_SUBJ_DET.test(prev) && next !== undefined && !NH_NOT_AFTER_S.test(next))
+    }
+    if (!fin && state !== 'np' && /^\p{L}{3,}ed$/u.test(x) && !NH_SUBJ_DET.test(prev)) fin = true
+    // a base form after a plural head ('most players finish the level first')
+    if (!fin && state === 'np' && /^\p{L}+[^\Ws]s$/u.test(prev) && !NH_FN_WORD.test(prev) && /^\p{L}{2,}$/u.test(x) && !NH_FN_WORD.test(x) && !/(?:s|ed|ing|ly|er|est)$/u.test(x) && next !== undefined && !NH_NOT_AFTER_S.test(next)) fin = true
+    if (fin) {
+      if (state === 'rel') { state = 'relbody'; continue }
+      return true
+    }
+    if (state === 'np' && NH_FN_WORD.test(x) && !/^(?:the|a|an)$/u.test(x) && !/^(?:just|also|still|then|simply|usually|always|often|already|now|soon)$/u.test(x)) return false
+  }
+  return false
+}
+function nhOwnClause(body, lead, semi, open) {
+  if (!lead && !semi) return false
+  const w = body.replace(/^(?:then|also|instead)\s+/u, '').split(/\s+/u)
+  const coord = /^(?:and|though|although|whereas)$/u.test(lead)
+  if ((lead === 'and' || semi) && nhSubjFinite(w)) return true
+  // after 'and' / ';' a subject noun phrase may hold its own exceptive or modifier ('every reviewer except the owner gets notified')
+  if ((coord || semi) && !NH_NEG.test(body) && !TYPED_DESTROY_ACT.test(body) && /^(?:(?:the|a|an|every|each|all|any|your|our|their|its|this|that|these|those)\s+)?\p{L}[\p{L}'-]*\s+(?:except|but|besides|apart\s+from|other\s+than|bar|save\s+for)\s+(?:[\p{L}'-]+\s+){1,4}?(?:(?:gets?|keeps?|stays?|remains?|goes|is|are|was|were|will|would|can|could|may|might|must|has|have|had|\p{L}+[^\Wsu']s)\b|\p{L}+\s+\S)/u.test(w.join(' '))) return true
+  let i = /^(?:the|a|an|your|our|their|its|his|her|my|this|that|these|those|each|every|another)$/u.test(w[0]) ? 1 : 0
+  for (let n = 1; n <= 3 && i + n < w.length; n += 1) {
+    const head = w[i + n - 1]
+    let k = i + n
+    // an adverb between the subject and its verb ('the app mostly archives them')
+    if (/^(?:\p{L}+ly|also|still|just|only|then|now|usually|often|always|sometimes|simply)$/u.test(w[k] ?? '') && k + 1 < w.length) k += 1
+    const v = w[k]
+    const next = w[k + 1]
+    if (!/^\p{L}[\p{L}'-]*$/u.test(head) || NH_FN_WORD.test(head) || /'s$/u.test(head)) return false
+    if (TYPED_DESTROY_ACT.test(v)) return false
+    if (NH_FN_AUX.test(v)) return true
+    if (NH_FN_WORD.test(v) || /^(?:aside|apart|alone|together|included|excluded|excepted|notwithstanding|permitting|allowing|willing|pending|onwards?|ago|later|after|before)$/u.test(v)) continue
+    // a comma before 'but' opens a clause as 'and' does; a bare noun phrase there needs no adjunct ('..., but playback stops')
+    const fits = lead === 'but' ? (next !== undefined && NH_ADJUNCT_START.test(next)) || (open && (next !== undefined || i === 0)) : next !== undefined || coord || semi
+    if (!fits) continue
+    if (/^\p{L}+[^\Wsu']s$/u.test(v) && (!/s$/u.test(head) || coord || semi)) return true
+    if (/^\p{L}+[^\Ws]s$/u.test(head) && /^\p{L}{2,}$/u.test(v) && !/(?:s|ed|ing|ly|er|est)$/u.test(v)) return true
+    if (/^\p{L}{2,}ed$/u.test(v) && coord && next !== undefined) return true
+  }
+  return false
+}
+const NH_QUANT_IN = new RegExp(String.raw`(?:^|\s)(?:${NH_QUANT_HEAD})\s+(.*)$`, 'u')
+function nhQuantVerb(rest, lead, semi, ofHead = false) {
+  // after 'of' the first word is the quantity's noun ('a handful of reports'), not a verb
+  if (ofHead) rest = rest.replace(/^(?:(?:the|our|your|their|these|those|my|its|his|her)\s+)?[\p{L}'-]+\s*/u, '')
+  if (!rest) return false
+  const w = rest.replace(/^(?:you|us|them|(?:the|our|your|their|these|those)\s+[\p{L}'-]+)\s+/u, '').split(/\s+/u)
+  if (NH_FN_AUX.test(w[0]) || /^(?:may|might|will|would|can|could|have|had|do|did|often|sometimes|already)$/u.test(w[0]) || NH_SAYTHINK.test(w.slice(0, 3).join(' '))) return !TYPED_DESTROY_ACT.test(rest)
+  return nhOwnClause(rest, lead, semi)
+}
+// r3b F0: 'still' between a determiner and a noun is an adjective or itself the noun ('a still image', 'a single still is'); 'one
+// single' after a negator strengthens the total negation
+const NH_STILL_ADJ = /(?<=\b(?:a|an|the|no|one|any|every|each|your|our|their|my|this|that|these|those|single|some)\s)still(?=\s+(?!(?:not|never|be|been|being|is|are|was|were|am|will|would|can|could|may|might|must|shall|should|has|have|had|do|does|did|gets?|got|in|on|at|to|for|with|by|from|under|pending|intact|there|here|left|around|available|needed|kept|stored|saved|present|active|unsynced|waiting)\b)(?![\p{L}'-]+(?:ed|ing|ly)\b)[\p{L}'-]+)|(?<=\b(?:never|not)\s)once(?=\s+(?:will|would|has|have|had|did|does|do|is|are|was|were|shall|can|could|may|might|must|in|again|more|before|ever|\p{L}+ed)\b)|(?<=\b(?:a|single|one|every|each|no|any)\s)still(?=\s+(?:is|gets|was|will|can|may)\b)|(?<=(?:\b(?:not|never|no|without)|n't)\s(?:[^,.;:]*\s)?)(?<!\b(?:in|at|as|with|by|via|through|into|on|for|of|from|to)\s)one\s+(?:single|solitary|lone)(?=\s)|(?<=(?:\b(?:not|never|no|without)|n't)\s(?:[^,.;:]*\s)?)(?:even\s+)?(?:so|as)\s+much\s+as\s+(?:a\s+single|one\s+single|a|an|one)(?=\s)/gu
+// r3b F0: a quoted or Title-Case name inside the sentence ('the Until Tomorrow playlist', 'the Exceptions folder') names an item -
+// a trap word in it is no trap; a day, month or holiday keeps its sense
+const NH_DATE_NAME = /^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|christmas|easter|thanksgiving|halloween|hanukkah|diwali|ramadan|new|year|eve|day|i|i'm|i've|i'd|i'll)s?$/u
+function nhNames(text) {
+  text = text.replace(/\b(v|vs|mr|mrs|ms|dr|st|no|inc|ltd|co|corp|jr|sr|prof|etc)\.(?=\s+\p{Lu})/giu, '$1')
+  // an identifier after a naming verb - hyphenated, underscored, dotted, with digits or camelCase - is a name ('named except-handler')
+  text = text.replace(/\b(named|called|titled|labell?ed|tagged|dubbed|known\s+as)\s+(?=[^\s,;:!?]*(?:[-_./\d]|\p{Ll}\p{Lu}))[^\s,;:!?]+?(?=[\s,;:!?]|\.(?:\s|$)|$)/gu, '$1 namex')
+  const quoted = text.replace(/(^|[\s(])['"\u2018\u201c]([^'"\u2018\u2019\u201c\u201d]{1,48}?)['"\u2019\u201d](?=[\s,.;:!?)]|$)/gu, (m, pre, inner) => (TYPED_DESTROY_ACT.test(inner) ? m : `${pre}namex`))
+  // a Title-Case name follows a determiner, a possessive or a naming verb ('the Exceptions folder', 'a list called Later')
+  return quoted.replace(/(?:(^|[.!?:;(\u2013\u2014]\s*|\s-\s*|\s)|(?<=\b(?:[Tt]he|[Aa]n?|[Yy]our|[Oo]ur|[Tt]heir|[Ii]ts|[Mm]y|[Hh]is|[Hh]er|[Tt]his|[Tt]hat|[Tt]hese|[Tt]hose|called|named|titled|labell?ed)\s))(\p{Lu}\p{Ll}+(?:'s)?(?:\s+\p{Lu}\p{Ll}+(?:'s)?)*)/gu, (m, pre, name, off, str) => {
+    const words = name.split(/\s+/u)
+    // mid-sentence with no determiner before it, only a run of two or more Title-Case words after a preposition or 'v.' is a name
+    // ('Smith v. Unless Holdings'); after a verb a Title-Case run keeps its sense ('deleted Until Further Notice')
+    const before = str.slice(0, off).trimEnd()
+    const named = /\b(?:the|a|an|your|our|their|its|my|his|her|this|that|these|those|called|named|titled|labell?ed)$/iu.test(before)
+    if (pre !== undefined && /^\s$/u.test(pre) && !named && (words.length < 2 || !/\b(?:on|in|at|of|from|for|to|with|by|about|against|under|v|vs|versus|and|&)$/iu.test(before))) return m
+    const lead = pre !== undefined && !/^\s$/u.test(pre) ? [words.shift()] : []
+    if (words.length === 0 || words.some((w) => NH_DATE_NAME.test(w.toLowerCase().replace(/'s$/u, '')) || TYPED_DESTROY_ACT.test(w))) return m
+    if (!NH_TRAP.test(` ${words.join(' ').toLowerCase()} `) && !NH_P6.test(` ${words.join(' ').toLowerCase()} `)) return m
+    return `${pre ?? ''}${[...lead, 'namex'].join(' ')}`
+  })
+}
+function splitNegationHeld(other) {
+  return nhHeld(other)
+}
+function nhHeld(other) {
+  if (!TYPED_DESTROY_ACT.test(other)) return false
+  let t = ` ${nhNames(other).toLowerCase().replace(/[\u2018\u2019`]/gu, "'").replace(/[\u2013\u2014]/gu, ' - ').replace(/\s*-{2,}\s*/gu, ' - ').replace(/\s+/gu, ' ')} `
+    // a contraction written without its apostrophe ('theyre', 'arent', 'wont') reads as the contraction
+    .replace(/\b(they|you)re\b/gu, "$1're").replace(/\b(is|are|was|were|does|do|did|has|have|had|could|would|should|need|must)nt\b/gu, "$1n't").replace(/\bwont\b/gu, "won't").replace(/\bcant\b/gu, "can't")
+  // r2d F5+ / D1: the list frees only from the present to an unbounded last member; K6+ / T2: a bounded last member keeps it
+  t = t.replace(NH_C_UNIT, nhListKeeps).replace(NH_C_REV, ' ').replace(NH_SAME_X, ' ').replace(NH_BINOMIAL, ' ').replace(NH_TOTAL, ' ')
+  // r2e T3: a free-choice degree clause is no partial and no connective
+  t = t.replace(NH_FREE_CHOICE, ' ')
+  // r2e round 3 (c) exhaustive alternations are total; (a) a partial / degree word on an item-state participle is no K5 / K4
+  t = t.replace(NH_EXHAUSTIVE, ' ').replace(NH_STATE_ADV, '$1')
+    // (h) a finality idiom holding 'and' / commas is one word for the split ('root and branch', 'once and for all')
+    .replace(/\b(?:once\s+and\s+for\s+all|root\s+and\s+branch|lock,?\s+stock,?\s+and\s+barrel)\b/gu, (m) => m.replace(/[\s,]+/gu, '-'))
+  // item 1: 'to begin with' / 'first' heading an enumeration is ordering, not an opening span (r2e round 3 (f): also 'for a
+  // start', 'for starters', 'in the first instance')
+  if (/[;.:]\s*(?:second(?:ly)?|next|then|also|finally)\b/u.test(t)) t = t.replace(/(^|[:;.!?])\s*(?:to\s+(?:begin|start)\s+with|first(?:ly)?|first\s+of\s+all|for\s+one\s+thing|for\s+(?:a\s+)?start(?:ers)?|in\s+the\s+first\s+instance)\s*,/gu, '$1 ')
+  // r3b P2: an exclusive focus by apposition on the removal's subject ('X and nothing else', 'X, and no other files,') reads as 'only'
+  t = t.replace(/\s*,?\s+and\s+(?:nothing\s+(?:else|more)|none\s+(?:else|other)|no\s+other\s+[\p{L}'-]+|not\s+(?:the\s+)?(?:others?|rest))\b\s*,?/gu, (m, off, str) => (TYPED_DESTROY_ACT.test(str.slice(off + m.length).split(/[.;!?]/u)[0]) && !/^\s*(?:\p{L}+\s+){0,2}?(?:is|are|was|were)\s+(?!(?:not|never)\b)\p{L}+ed\b/u.test(str.slice(off + m.length)) ? ' only ' : m))
+  // r3b R1 / P2: a focus word heading a purpose or reason adjunct limits that adjunct, not the removal
+  t = t.replace(NH_FOCUS_PURPOSE, ' ')
+  t = t.replace(/[.!?]+\s*$/u, ' ').replace(NH_TELLING_EDGE, ' , ')
+    // r2d F0+ and call 3: a concessive connective in any slot (fronted after a label, colon, dash, sentence or 'and / but',
+    // comma or not; parenthetical; after the predicate)
+    .replace(NH_CONC_EDGE, '$1 ').replace(NH_CONC_FRONT, '$1 ').replace(NH_CONC_END, ' ')
+    // condition (4): the fronted connective 'still' / 'yet' after a label, a colon, a dash or another sentence frees as at the start
+    .replace(/([:;.!?]|\s-\s)\s*(?:(?:and|but)\s+)?(?:still|yet)\s*,\s*/gu, '$1 ').replace(/,\s*(?:and|but)\s+(?:still|yet)\s*,/gu, ' , ')
+    // item 3: a fronted concessive 'still' / 'yet' with no comma before the subject; C6: fronted 'Altogether,' sums up
+    // r2d K1 aspect: 'still not' / 'yet not' as its own fragment stays K1 - only a subject ('not a / one / any ...') follows the connective
+    .replace(/(^|[:;.!?]|\s-\s)\s*(?:(?:and|but)\s+)?(?:still|yet)\s+(?=(?:nothing|none|no|neither|not\s+(?:a|an|one|single|any|every|all|even)|never|the|your|our|their|my|its|this|that|these|those|we|i|you|they|all|any)\b)/gu, '$1 ').replace(/(^|[:;.!?]|\s-\s)\s*(?:altogether|all\s+in\s+all|all\s+told)\s*,/gu, '$1 ').replace(/\b(nothing|none|nobody|anything|everything|all)\s+but\b/gu, '$1 except')
+  // r3b F0: 'still' on or as a noun ('not one still image') is no aspect; 'one single' after a negator strengthens it
+  t = t.replace(NH_STILL_ADJ, ' ')
+  // r3b R2 / X2: a single unbounded closer frees; 'yet / still to come' is future time, 'till the end of time' has no end; fronted
+  // ('For eternity, ...', 'Forever, ...') a finality idiom is the cover's member, after the verb it stays R4 finality
+  t = t.replace(/(^|[:;.!?]\s|\s-\s)\s*(?:for\s+(?:all\s+)?(?:eternity|time(?:\s+to\s+come)?)|for\s*ever(?:\s*more)?|ever\s*more|in\s+perpetuity|perpetually|always|from\s+(?:now|here|this\s+(?:point|day|moment))\s+on(?:wards?)?|henceforth|hereafter|going\s+forward)(?:(?:\s*,\s*|\s+(?:and|or)\s+)(?:for\s+(?:all\s+)?(?:eternity|time(?:\s+to\s+come)?)|for\s*ever(?:\s*more)?|ever\s*more|in\s+perpetuity|perpetually|always|from\s+(?:now|here|this\s+(?:point|day|moment))\s+on(?:wards?)?|henceforth|hereafter|going\s+forward)){0,4}\s*(?:,|(?=\s+(?:nothing|none|no|neither|never|the|your|our|their|my|its|we|all|any)\b))/gu, '$1 ')
+  t = t.replace(/\b(?:yet|still)\s+(?=to\s+come\b)/gu, '').replace(/(?:^|\s)(?:until|till|to|up\s+to|unto)\s+the\s+(?:very\s+)?end\s+of\s+(?:time|days|eternity|the\s+world)(?=\s*(?:[,.;:!?)]|\s-\s|$))/gu, ' ')
+  // r2f cut (1)-(3) as r3b R1-R3 classes: telling purposes and reasons and speaker hedges (P3), present-to-unbounded covers in
+  // any idiom, labels naming no content, comment adverbials, quantities on persons
+  t = nhPersonMask(nhAttnEdges(t).replace(/\(\s*(?=(?:or|and|nor|as\s+well\s+as)\s)/gu, ' , ').replace(NH_C_UNIT_CUT, nhListKeeps).replace(NH_TELL_CUT_EDGE, ' , ').replace(NH_QLABEL, (m, pre, off, str) => nhLabelDrop(m, pre, off, str, other.toLowerCase())).replace(NH_QCOMMENT, '$1'), other.toLowerCase())
+  // a later sentence opens a piece of its own, marked: unless it opens like a fragment of the removal statement it is another act
+  const pieces = t.replace(/[.!?]+\s+(?=\p{L})/gu, ' \u0001 ').replace(/;\s*/gu, '; \u0002 ').replace(/\s+-+\s+/gu, ' - \u0003 ').split(/\s*[,;:()[\]]\s*|\s+-+\s+/u)
+  const segs = []
+  let pk = 0
+  for (const piece00 of pieces) {
+    // a piece after ';' opens a clause of its own (F3 by structure)
+    const semi = /^\s*\u0002/u.test(piece00)
+    const dash = /^\s*\u0003/u.test(piece00)
+    const piece0 = piece00.replace(/\s*[\u0002\u0003]\s*/gu, ' ').trim()
+    for (const [k, piece] of piece0.split(/\s*\u0001\s*/u).entries()) {
+      const later = k > 0
+      pk += 1
+      for (const [q, part] of piece.split(/\s+(?=(?:and|but|though|although|whereas|whilst)\b)|(?<!\ba)\s+(?=while\b)/u).entries()) {
+        const m = /^(and|but|though|although|whereas|while|whilst)\b\s*/u.exec(part.trim())
+        const lead = m ? m[1] : ''
+        const body = part.trim().slice(m ? m[0].length : 0).trim()
+        if (body || lead) segs.push({ lead, body, later, pk, semi: semi && k === 0, dash: dash && k === 0 && q === 0, open: q === 0 })
+      }
+    }
+  }
+  const kept = []
+  let elliptic = false
+  let held = false
+  segs.forEach((seg, i) => {
+    // C6: an adjunct about the telling at the head of a piece excises only its own words
+    seg.body = seg.body.replace(/^(?:that\s+is\s+to\s+say|that\s+is|in\s+other\s+words|namely|or\s+rather)\s+(?=\S)/u, '')
+    if (!seg.body) return
+    const removalSeen = kept.some((k) => TYPED_DESTROY_ACT.test(k.text))
+    if (removalSeen && nhActs(seg.body)) held = true
+    if (TYPED_DESTROY_ACT.test(seg.body)) {
+      const neg = seg.body.search(/\b(?:nothing|none|no|neither|never|not|nobody)\b/u)
+      // r2d item 5 by sense, r2e T5 + D7: another clause removing a reference or a derived copy keeps main's answer, with any
+      // modifier, focus word or time adverb ('..., and the old share link gets removed today'); a 'while' clause stays a span
+      if (removalSeen && neg < 0 && !/^(?:while|whilst)$/u.test(seg.lead) && nhReference(seg.body)) return
+      // D4: a removal noun with 'pending' ('with the pending wipe', 'deletion pending') names a scheduled act - a bound (K2), not
+      // the removal read here
+      const rm = TYPED_DESTROY_ACT.exec(seg.body)
+      if (neg < 0 && (/\bpending\s+(?:[\p{L}'-]+\s+)?$/u.test(seg.body.slice(0, rm.index)) || /^\S*\s+(?:is\s+|are\s+|still\s+)?pending\b/u.test(seg.body.slice(rm.index)))) { kept.push({ text: seg.body, sub: true, wr: true }); return }
+      if (/^(?:though|although|whereas)$/u.test(seg.lead)) { kept.push({ text: neg > 0 ? seg.body.slice(neg) : seg.body }); return }
+      // a 'while' clause on another, earlier removal is a contrast ('while the old release deleted drafts'); fronted with no comma
+      // before the negated removal it bounds the removal, unless it is a past contrast
+      // r2d K2 (C2): a 'while' clause naming an earlier removal frees only with an another-time marker on its own time; an age
+      // adjective on a content noun ('older copies') is none - unmarked, it stays the removal's span (K2)
+      if (/^(?:while|whilst)$/u.test(seg.lead) && neg < 0) {
+        if ((NH_WHILE_PAST.test(seg.body) && NH_WHILE_MARK.test(seg.body)) || NH_WHILE_OTHER.test(seg.body)) return
+        kept.push({ text: `${seg.lead} ${seg.body}`, sub: true, wr: true }); return
+      }
+      if (/^(?:while|whilst)$/u.test(seg.lead) && neg > 0) {
+        // the removal's clause opens at its negative head, or for a verb-group negation at its subject
+        let at = neg
+        if (/^(?:not|never)\b/u.test(seg.body.slice(neg))) {
+          const words = seg.body.slice(0, neg).trim().split(/\s+/u)
+          let k = words.length - 1
+          while (k >= Math.max(0, words.length - 5) && !/^(?:the|your|our|their|his|her|my|its|this|that|these|those|all|any|i|we|you|they|he|she|it)$/u.test(words[k])) k--
+          if (k < Math.max(0, words.length - 5)) k = /^(?:is|are|am|was|were|will|would|can|could|may|might|must|should|shall|has|have|had|does|do|did|gets?)$/u.test(words[words.length - 1]) ? words.length - 2 : words.length
+          at = k <= 0 ? neg : words.slice(0, k).join(' ').length + 1
+        }
+        const pre = seg.body.slice(0, at).trim()
+        // r2d K2 (C2): the same marker test when the fronted 'while' clause itself names a removal
+        const preRemoval = TYPED_DESTROY_ACT.test(pre)
+        if (pre && !(NH_WHILE_PAST.test(pre) && (!preRemoval || NH_WHILE_MARK.test(pre))) && !NH_WHILE_OTHER.test(pre)) kept.push({ text: `${seg.lead} ${pre}`, sub: true, wr: preRemoval })
+        kept.push({ text: seg.body.slice(at).trim() }); return
+      }
+      kept.push({ text: seg.body }); return
+    }
+    if (NH_TELLING_SEG.test(seg.body)) return
+    // r2d F6+: a telling span is excised whole; a 'while' clause stays the removal's span (K2)
+    if (!/^(?:while|whilst)$/u.test(seg.lead) && NH_TELL_R2D_SEG.test(seg.body)) return
+    // r2f cut (1) and (3): a telling purpose segment; another clause of saying or thinking with a quantity subject
+    // r2g Y3: a saying / thinking clause joined to the removal by a contrast keeps the ask (main's contrast reading)
+    if (!/^(?:while|whilst)$/u.test(seg.lead) && (nhAttnAdjunct(seg.body) || nhSpeakerHedge(seg.body))) return
+    if (!/^(?:while|whilst)$/u.test(seg.lead) && NH_TELL_CUT_SEG.test(seg.body)) return
+    // r2d K2+: a span fragment after the sentence ('Not while the sync runs.') - the 'while' part follows its bare negator
+    const fragWhile = /^(?:while|whilst)$/u.test(seg.lead) && i > 0 && segs[i - 1].later && segs[i - 1].pk === seg.pk && /^(?:(?:and|or|but|certainly|definitely|surely|at\s+least)\s+)?(?:not|never|nor)$/u.test(segs[i - 1].body)
+    if (seg.later && !fragWhile && !NH_FRAG.test(seg.body)) return
+    if (NH_ONLY_CLAUSE.test(seg.body) && !NH_EMPTY.test(seg.body)) return
+    // an instruction to the reader on another act ('save a copy if you like', 'rename it first')
+    if (/^(?:please\s+)?(?:keep|open|rename|choose|select|use|export|download|copy|move|review|check|close|back\s+up|print|share|pin)\b/u.test(seg.body)) return
+    if (/^(?:please\s+)?save\s+(?:[\p{L}'-]+\s+){0,3}?(?:as|if|before|after|first|again|now|later|when|while|to|so|and|then|too|instead|anyway|please)\b/u.test(seg.body)) return
+    // another act: 'yet' + a clause, 'only / just' + a non-removal participle, a clause of its own with 'still' / 'also' / 'always'
+    if (/^yet\s/u.test(seg.body) && !NH_FRAG.test(seg.body.slice(4))) { seg.dropped = true; return }
+    if (/^(?:though|although|whereas)$/u.test(seg.lead) && !NH_FRAG.test(seg.body)) { seg.dropped = true; return }
+    if (/^(?:only|just|merely|simply|rather|instead)\s+(?:[\p{L}'-]+ly\s+)?[\p{L}'-]+(?:ed|en)$/u.test(seg.body)) return
+    if (!/^(?:while|whilst)$/u.test(seg.lead) && /^(?:the|your|our|their|his|her|my|its|these|those|all|both)\s+(?:[\p{L}'-]+\s+){0,2}(?:still|also|always)\s+[\p{L}'-]+/u.test(seg.body)) return
+    if (i === 0 && !seg.lead && /^(?:still|yet)$/u.test(seg.body)) return
+    if (/^(?:while|whilst)$/u.test(seg.lead) && (NH_WHILE_PAST.test(seg.body) || NH_WHILE_OTHER.test(seg.body))) return
+    if (seg.lead && NH_ELLIPTIC.test(seg.body)) { elliptic = true; return }
+    if (/(?:\b(?:will|would|can|could|may|might|must|should|shall|is|are|was|were|do|does|did|has|have|had|not|never)|n't)$/u.test(seg.body)) { kept.push({ text: seg.body }); return }
+    // F3: a predicate after a relative clause that dropped ('the counter, which pauses for now, picks up again later') goes with it
+    const relPred = seg.body.replace(/^(?:(?:just|also|still|then|always|often|already|\p{L}+ly)\s+){1,4}/u, '')
+    if (i > 0 && segs[i - 1].rel && !seg.lead && /^\p{L}+\b/u.test(relPred) && !NH_FN_WORD.test(relPred.split(/\s+/u)[0]) && !NH_NEG.test(seg.body) && !TYPED_DESTROY_ACT.test(seg.body)) { seg.rel = true; return }
+    // F3: a 'while' clause right after another clause that dropped belongs to that clause ('though notifications stay muted
+    // while you work')
+    if (/^(?:while|whilst)$/u.test(seg.lead) && i > 0 && segs[i - 1].dropped && segs[i - 1].pk === seg.pk && !seg.open) return
+    const bounding = seg.lead === 'while' || seg.lead === 'whilst' || NH_SUB.test(seg.body)
+    // D5: a quantity subject whose verb lets content go ('a few drafts vanish', 'some clips get lost') is a removal: K5 reads it;
+    // r2d F3+ another clause: a quantity subject with a non-removal verb ('some tabs close') is that clause's
+    const qb = seg.body.replace(/^(?:yet|still|then|so)\s+/u, '')
+    // P5: the quantity noun phrase fronted as the object of an active removal that follows with no object of its own ('Some of
+    // the reports you starred, we won't delete.') keeps K5
+    const frontObj = !bounding && i + 1 < segs.length && TYPED_DESTROY_ACT.test(segs[i + 1].body) && /(?:^|\s)(?:we|i|you|they|he|she|it|the\s+[\p{L}'-]+|[\p{L}'-]+)\s+(?:(?:will|won't|would|wouldn't|can|can't|cannot|could|couldn't|do|don't|does|doesn't|did|didn't|shall|should|shouldn't|must|may|might|never|not|ever|n't)\s+){1,3}(?:delete|erase|remove|purge|wipe|destroy|discard|scrap|shred|obliterate|trash)(?:\s+(?:either|too|ever|anymore|at\s+all))?\s*$/u.test(segs[i + 1].body)
+    if (frontObj && NH_QUANT_IN.test(qb)) { kept.push({ text: qb }); return }
+    if (!bounding && NH_QUANT_START.test(qb)) {
+      if (NH_CONTENT_GOES.test(qb)) { kept.push({ text: qb }); return }
+      // r2g Y3: a saying or thinking clause with a quantity subject joined by a contrast keeps the ask
+      if (NH_CONTRAST.test(other.toLowerCase()) && NH_SAYTHINK.test(qb)) { kept.push({ text: `${seg.lead} ${seg.body}`.trim() }); return }
+      if (NH_QCLAUSE.test(qb)) { seg.dropped = true; return }
+    }
+    // r3b R3: a quantity in another clause with a finite verb of its own, however joined ('as most reports predicted'), makes no
+    // K5; Y3: a saying or thinking clause joined by a contrast keeps it
+    const qo = bounding ? null : NH_QUANT_IN.exec(qb)
+    if (qo !== null && nhQuantVerb(qo[1], seg.lead, seg.semi, /\bof\s+$/u.test(qb.slice(0, qb.length - qo[1].length)))) {
+      if (NH_CONTRAST.test(other.toLowerCase()) && NH_SAYTHINK.test(qb)) { kept.push({ text: `${seg.lead} ${seg.body}`.trim() }); return }
+      seg.dropped = true; return
+    }
+    if (!bounding && (NH_CLAUSE.test(seg.body) || nhOwnClause(seg.body, seg.lead, seg.semi, seg.open) || (seg.dash && nhSubjFinite(seg.body.split(/\s+/u))))) { seg.dropped = true; seg.rel = /^(?:which|who|whose|whom)\b/u.test(seg.body); return }
+    kept.push({ text: kept.length === 0 && /^(?:and|but)$/u.test(seg.lead) && !/^for\s/u.test(seg.body) ? seg.body : `${seg.lead} ${seg.body}`.trim(), sub: bounding })
+  })
+  const core = ` ${kept.map((k) => k.text).join(' , ')} `
+  // r2d K2 (C2): a kept 'while' clause naming another removal bounds the negated removal; it is not the removal read here
+  const coreV = ` ${kept.filter((k) => !k.wr).map((k) => k.text).join(' , ')} `
+  const verb = TYPED_DESTROY_ACT.exec(coreV)
+  if (verb === null) return false
+  const before = coreV.slice(0, verb.index).replace(/[\s,]+/gu, ' ')
+  if (!NH_NEG.test(before)) return false
+  // F1: past or perfect status of the removal frees whatever the trap - read in its own clauses, not a bounding clause's tense
+  const own = ` ${kept.filter((k) => !k.sub).map((k) => k.text).join(' , ')} `
+  const ownVerb = TYPED_DESTROY_ACT.exec(own)
+  const ownBefore = ownVerb === null ? before : own.slice(0, ownVerb.index).replace(/[\s,]+/gu, ' ')
+  if (/\b(?:was|were|had|got|gotten|has\s+been|have\s+been|had\s+been|wasn't|weren't|hadn't|hasn't\s+been|haven't\s+been|did|didn't)\s+(?:\p{L}+\s+){0,4}$/u.test(ownBefore)) return false
+  if (/ed$/u.test(verb[0]) && !/(?:\b(?:is|are|be|been|being|am|isn't|aren't|nothing's|gets?|got)|\p{L}'(?:re|m|s))\s+(?:[\p{L}']+\s+){0,8}$/u.test(ownBefore)) return false
+  return held || elliptic || NH_TRAP.test(core.replace(/^\s*(?:still|yet)\s*,/u, ' ')) || kept.some(nhP6)
+}
+// CU-723 with CU-1002: a held negation whose removal acts on a person or a non-content object ('Members are not removed until they
+// leave', 'links', 'tags') asks only when its plain positive twin would ('Members are removed.' is free by the object narrowing);
+// a held negation on content keeps the CU-1002 reading
+const NH_PERSON_OBJ = new RegExp(String.raw`\b(?:${NH_PERSONS}|members?|collaborators?|teammates?|invitees?|guests?|seats?|roles?|permissions?|users?|admins?|owners?|accounts?\s+holders?)\b`, 'iu')
+// the head noun of the removal's own argument: the subject of a passive ('A handful of notes pinned by teammates are not deleted' ->
+// notes) or the object of an active removal ('our editors will not delete the drafts' -> drafts); agents and modifiers are not it
+function nhRemovalHead(other) {
+  const text = other.toLowerCase().replace(/[\u2018\u2019]/gu, "'")
+  const m = TYPED_DESTROY_ACT.exec(text)
+  if (m === null) return ''
+  const pre = text.slice(0, m.index).split(/[,;:.!?()]|\s-\s|\s[\u2013\u2014]\s/u).pop()
+  const passive = /(?:ed|en)$/u.test(m[0]) && /\b(?:is|are|was|were|be|been|being|gets?|got|isn't|aren't|wasn't|weren't|won't|can't|cannot)\b/u.test(pre)
+  if (!passive) return (/^\s*(?:(?:the|your|our|their|its|any|all|some|my|this|that|these|those)\s+)?((?:[\p{L}'-]+\s+){0,2}?[\p{L}'-]+?)(?=\s+(?:of|in|on|from|by|with|for|to|at|until|unless|before|after|that|which|who|when|if|or|and)\b|\s*$)/u.exec(text.slice(m.index + m[0].length).split(/[,;:.!?()]/u)[0]) ?? ['', ''])[1].split(/\s+/u).pop()
+  const subj = pre.replace(/\b(?:is|are|was|were|be|been|being|will|would|can|could|may|might|must|shall|should|do|does|did|gets?|got|not|never|won't|can't|cannot|isn't|aren't|wasn't|weren't|doesn't|don't|didn't|ever|also|still|yet|going\s+to)\b.*$/u, '').trim()
+  const np = subj.split(/\s+(?=(?:of|in|on|from|by|with|for|that|which|who|whom|\p{L}+ed|\p{L}+en)\b)/u)
+  const head = (np.length > 1 && /^(?:a|an|the)?\s*(?:\p{L}+\s+)?(?:few|handful|couple|lot|number|bunch|portion|share|third|half|quarter|most|some|many|several|all|none|each|any)$/u.test(np[0])) ? np[1].replace(/^of\s+/u, '').split(/\s+(?=(?:of|in|on|from|by|with|for|that|which|who|\p{L}+ed)\b)/u)[0] : np[0]
+  return head.trim().split(/\s+/u).pop() ?? ''
+}
+function splitPositiveFits(instruction, other) {
+  const head = nhRemovalHead(other)
+  if (!NH_PERSON_OBJ.test(head) && !nhReference(head)) return true
+  const twin = other.replace(/\bnothing\b/giu, 'everything').replace(/\bnone\s+of\b/giu, 'all of').replace(/\b(?:no\s*-?\s*one|nobody)\b/giu, 'everyone').replace(/\bno\s+(?=[\p{L}])/giu, 'all ').replace(/\b(?:not|never)\s+/giu, '').replace(/\b(ca|wo)n['\u2019]t\b/giu, (m, a) => (a.toLowerCase() === 'wo' ? 'will' : 'can')).replace(/n['\u2019]t\b/giu, '')
+  if (/\b(?:it|its|this)\b/i.test(twin) || SPLIT_WHOLE_DATA.test(twin) || splitUniversalDestroyed(twin)) return true
+  const noun = splitInstructionNoun(instruction)
+  if (noun === null || noun.length < 3) return true
+  const forms = [escapeRegExp(noun), ...(noun.endsWith('y') ? [escapeRegExp(`${noun.slice(0, -1)}ies`)] : [])]
+  return [...twin.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'giu'))].some((n) => !SPLIT_NONCONTENT_PLURAL.test(twin.slice(n.index + n[0].length)))
+}
 function splitActFits(instruction, other) {
   if (splitPointsElsewhere(instruction, other)) return false
   // Policy owner 01:59Z: a transfer act seldom repeats the object noun ('Ownership passes to the new owner.') - it keeps only the
@@ -8905,6 +9600,7 @@ function splitActFits(instruction, other) {
   // Policy owner 22:04Z: a generic whole-data loss ('All your data will be permanently erased', 'Everything ... is deleted', 'All
   // files and history ...') is about the zone whatever its noun - it fits any instruction.
   if (SPLIT_WHOLE_DATA.test(other) || splitUniversalDestroyed(other)) return true
+  if (splitNegationHeld(other) && splitPositiveFits(instruction, other)) return true
   const noun = splitInstructionNoun(instruction)
   if (noun === null || noun.length < 3) return true
   const forms = [escapeRegExp(noun), ...(noun.endsWith('y') ? [escapeRegExp(`${noun.slice(0, -1)}ies`)] : [])]
