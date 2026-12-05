@@ -18,7 +18,7 @@ import { parseArgs } from 'node:util'
 
 import {
   DEFAULT_SUITES, MAC_LABEL, MAC_ONLY_SUITES, PACK_SCHEMA, RECORD_SCHEMA, SUITE_NAME, acceptRecord, isSuiteFile, jobsFor,
-  launchesFixtureApp, parseTap, planSuites, quote, scanTarEntries, scanText, scrubEnv, suiteFailed, summaryLine,
+  launchesFixtureApp, parseTap, planSuites, progressLine, quote, scanTarEntries, scanText, scrubEnv, suiteFailed, summaryLine,
 } from './lib.mjs'
 
 export const HERE = dirname(fileURLToPath(import.meta.url))
@@ -35,15 +35,22 @@ const SAFE_VALUE = /^[A-Za-z0-9._-]+$/
 const HEX64 = /^[0-9a-f]{64}$/
 const GIT_TIMEOUT_MS = 120_000
 const MAX_BUFFER = 256 * 1024 * 1024
-/** After a suite's process exits, how long its output pipes may stay open (a stray grandchild) before they are cut. */
-const CLOSE_GRACE_MS = 5_000
+/**
+ * After a suite's process exits, how long its output pipes may stay open (a stray grandchild) before they are cut and
+ * the suite's process group is killed.
+ */
+export const CLOSE_GRACE_MS = 5_000
+/** NODE_RUNNER_JOBS: at most this many test files side by side. */
+export const MAX_JOBS = 64
+/** The signals that stop a run or a fallback: its suites' process groups are killed first. */
+const STOP_SIGNALS = Object.freeze(['SIGINT', 'SIGTERM', 'SIGHUP'])
 
 export const USAGE = `usage:
   node node-runner.mjs pack --repo DIR --sha SHA --out DIR --node-tarball FILE --arch linux-x64|linux-arm64 [--lock FILE] [--suite NAME]...
-  node node-runner.mjs run --pack DIR --root DIR [--timeout-s N]          (on the node, from run.sh)
+  node node-runner.mjs run --pack DIR --root DIR --node-sha256 HEX [--timeout-s N]          (on the node, from run.sh)
   node node-runner.mjs accept --pack DIR --record FILE --repo DIR --sha SHA
   node node-runner.mjs mac --repo DIR --sha SHA [--suite NAME]... [--out FILE] [--timeout-s N]
-exit: 0 ok, 1 a suite failed, 2 refused or a usage error`
+exit: 0 ok, 1 a suite failed (accept: the record shows one), 2 refused or a usage error`
 
 /** A refusal: the message says why; nothing beyond what it names was changed. */
 export class Refusal extends Error {}
@@ -262,9 +269,17 @@ export function checkPackSuites(suites) {
   }
 }
 
-/** NODE_RUNNER_JOBS when it is a positive whole number, else null. */
+/**
+ * NODE_RUNNER_JOBS: null when it is unset or empty (a job per 4 cores then), else a whole number from 1 to MAX_JOBS;
+ * anything else (0, a sign, a fraction, letters, more than MAX_JOBS) is refused.
+ */
 export function jobsFromEnv(value) {
-  return typeof value === 'string' && /^[1-9][0-9]{0,3}$/.test(value) ? Number(value) : null
+  if (value === undefined || value === null || value === '') return null
+  const text = String(value)
+  if (!/^[1-9][0-9]?$/.test(text) || Number(text) > MAX_JOBS) {
+    refuse(`NODE_RUNNER_JOBS must be a whole number from 1 to ${MAX_JOBS}, not ${JSON.stringify(text.slice(0, 20))}`)
+  }
+  return Number(text)
 }
 
 /** The suites' environment under `root`, with its home, cu-home and tmp folders made. */
@@ -274,14 +289,21 @@ export function prepareRoot(root, env) {
   return childEnv
 }
 
-/** Process groups of the suites now running, killed if this process is stopped. */
+/** Process groups of the suites now running, killed if this process is stopped or exits. */
 const ACTIVE = new Set()
+/** What a stop signal removes before this process exits (process.exit skips finally blocks): the Mac fallback's root. */
+const STOP_CLEANUPS = new Set()
 
-function killGroup(pid) {
+/**
+ * SIGKILL to the process group `pid` leads (a negative pid). With `orLeader`, the process itself when the group cannot
+ * be signalled; without, only the group (once the leader has exited and been reaped, its pid is not ours to signal).
+ */
+function killGroup(pid, { orLeader = true } = {}) {
   if (!pid) return
   try {
     process.kill(-pid, 'SIGKILL')
   } catch {
+    if (!orLeader) return
     try {
       process.kill(pid, 'SIGKILL')
     } catch {
@@ -290,12 +312,20 @@ function killGroup(pid) {
   }
 }
 
+/** Kill the process group of every suite still running (on a stop signal and when this process exits). */
+function killActive() {
+  for (const pid of ACTIVE) killGroup(pid)
+}
+
 /**
  * One suite: `nice -n 10 <this node> --test --test-concurrency=N --test-reporter=tap <files>` in `cwd` with `env`, in
- * its own process group, killed whole after `timeoutMs`. The TAP output and stderr go to `<logDir>/<name>.tap|.err`.
- * Resolves to the suite's entry in the record.
+ * its own process group, killed whole after `timeoutMs` (counted until its process exits: one that exits in time is
+ * never recorded timed out). When it ends - its output closed, or `closeGraceMs` after its process exited with a stray
+ * grandchild still holding the pipes - whatever is left of its process group is killed, so no process of the group
+ * outlives it (a grandchild that made its own session or group has left it and is beyond reach). The TAP output and
+ * stderr go to `<logDir>/<name>.tap|.err`. Resolves to the suite's entry in the record.
  */
-export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node = process.execPath }) {
+export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node = process.execPath, closeGraceMs = CLOSE_GRACE_MS }) {
   return new Promise((resolveRun) => {
     const started = Date.now()
     const out = []
@@ -310,7 +340,13 @@ export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node
       settled = true
       clearTimeout(timer)
       clearTimeout(grace)
-      if (child?.pid) ACTIVE.delete(child.pid)
+      if (child?.pid) {
+        ACTIVE.delete(child.pid)
+        // the leader has exited; what is left in its group (a grandchild still in it, a stray holding the pipes past
+        // the grace) is killed whole, never orphaned. A grandchild that made its own session or group (detached) has
+        // left the group and is not reached. Only the group: the leader's own pid may already be reaped and reused.
+        killGroup(child.pid, { orLeader: false })
+      }
       child?.stdout?.destroy()
       child?.stderr?.destroy()
       const tap = Buffer.concat(out).toString('utf8')
@@ -349,7 +385,10 @@ export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node
     child.on('error', (error) => finish(error))
     child.on('exit', (code) => {
       exitCode = code
-      grace = setTimeout(() => finish(null), CLOSE_GRACE_MS)
+      // it exited: no timeout from here on (it is not timed out, and its reaped pid is never signalled)
+      clearTimeout(timer)
+      // a grandchild still holding the pipes: after the grace, finish cuts them and kills the group (above)
+      grace = setTimeout(() => finish(null), closeGraceMs)
     })
     child.on('close', (code) => {
       if (exitCode === null) exitCode = code
@@ -360,9 +399,12 @@ export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node
 
 /**
  * Node: run the pack in `packDir` against the tree run.sh extracted at `<root>/tree`; the record goes to
- * `<packDir>/record.json`. Returns `{ record, exit }`, exit 1 when any suite failed.
+ * `<packDir>/record.json`. `nodeSha256` is the sha256 of the Node tarball run.sh checked and unpacked: it must be the one
+ * PACK.json pins, not only its version, and so must the tarball PACK.json names in the pack. NODE_RUNNER_JOBS is checked first (1 to MAX_JOBS). Every refusal comes before a
+ * suite runs or a file is written. Returns `{ record, exit }`, exit 1 when any suite failed.
  */
-export async function runPack({ pack: packDir, root, timeoutS = DEFAULT_TIMEOUT_S, env = process.env, log = console.log }) {
+export async function runPack({ pack: packDir, root, nodeSha256, timeoutS = DEFAULT_TIMEOUT_S, env = process.env, log = console.log }) {
+  const wantedJobs = jobsFromEnv(env.NODE_RUNNER_JOBS)
   packDir = resolve(packDir)
   root = resolve(root)
   let packBytes
@@ -382,6 +424,22 @@ export async function runPack({ pack: packDir, root, timeoutS = DEFAULT_TIMEOUT_
   const pinned = typeof meta.node?.version === 'string' ? `v${meta.node.version}` : null
   if (pinned === null) refuse('PACK.json names no node version')
   if (process.version !== pinned) refuse(`this node is ${process.version}, the pack pins ${pinned}: run the pack through its run.sh`)
+  const pinnedSha = meta.node?.sha256
+  if (typeof pinnedSha !== 'string' || !HEX64.test(pinnedSha)) refuse('PACK.json names no node sha256')
+  if (typeof nodeSha256 !== 'string' || !HEX64.test(nodeSha256)) refuse('run needs --node-sha256, the sha256 of the node tarball run.sh unpacked')
+  if (nodeSha256 !== pinnedSha) {
+    refuse(`the node tarball run.sh unpacked has sha256 ${short(nodeSha256)}, PACK.json pins ${short(pinnedSha)}`)
+  }
+  // the tarball itself, as PACK.json names it in the pack, hashed here too: not only what run.sh says it checked
+  const nodeFile = meta.node?.file
+  if (typeof nodeFile !== 'string' || !SAFE_VALUE.test(nodeFile) || !/\.tar\.(?:gz|xz)$/.test(nodeFile)) {
+    refuse('PACK.json names no plain .tar.gz or .tar.xz node file')
+  }
+  const nodePath = join(packDir, nodeFile)
+  const fileSha = existsSync(nodePath) ? sha256File(nodePath) : null
+  if (fileSha !== pinnedSha) {
+    refuse(`the node tarball ${nodeFile} in the pack ${fileSha === null ? 'is missing' : `has sha256 ${short(fileSha)}`}, PACK.json pins ${short(pinnedSha)}`)
+  }
   const packSha256 = sha256Bytes(packBytes)
   const treeTar = join(packDir, 'tree.tar')
   if (!existsSync(treeTar) || sha256File(treeTar) !== meta.tree_tar_sha256) refuse('tree.tar is missing or differs from the pack\'s checksum')
@@ -391,7 +449,7 @@ export async function runPack({ pack: packDir, root, timeoutS = DEFAULT_TIMEOUT_
   const absent = meta.suites.flatMap((s) => s.files).filter((f) => !existsSync(join(treeDir, f)))
   if (absent.length) refuse(`the tree at ${treeDir} lacks ${absent.length} packed file(s), e.g. ${absent[0]}`)
   const cores = os.availableParallelism()
-  const jobs = jobsFromEnv(env.NODE_RUNNER_JOBS) ?? jobsFor(cores)
+  const jobs = wantedJobs ?? jobsFor(cores)
   const childEnv = prepareRoot(root, env)
   const logDir = join(root, 'logs')
   const t0 = Date.now()
@@ -399,7 +457,7 @@ export async function runPack({ pack: packDir, root, timeoutS = DEFAULT_TIMEOUT_
   for (const suite of meta.suites) {
     const result = await runSuite({ suite, cwd: treeDir, env: childEnv, concurrency: jobs, timeoutMs: timeoutS * 1000, logDir })
     results.push(result)
-    log(`${result.name}: ${result.tests === null ? 'no summary' : `${result.pass} of ${result.tests}, ${result.fail} failed`}, exit ${result.exit}${result.timed_out ? ', timed out' : ''}, ${result.wall_s} s`)
+    log(progressLine(result))
   }
   const wall = round1((Date.now() - t0) / 1000)
   const record = {
@@ -417,7 +475,10 @@ export async function runPack({ pack: packDir, root, timeoutS = DEFAULT_TIMEOUT_
 
 /**
  * Mac: accept a record for `sha` - the head and tree from git, the pack's checksum from its PACK.json bytes (a node
- * record needs `pack`). Returns `{ ok, reasons, exit, record }`; prints the redacted quote and the summary line.
+ * record needs `pack`) - and only when every suite in it passed. Returns `{ ok, reasons, failed, exit, record }`: exit 2
+ * for a provenance refusal (it wins over failures), exit 1 for a record whose provenance holds but that shows a failed
+ * suite (the reason names each, 'agent-core failed - exit 1, 2 passed, 1 failed, 3 tests'), exit 0 otherwise, printing
+ * the redacted quote and the summary line.
  */
 export function accept({ pack: packDir = null, record: recordPath, repo, sha: rev, log = console.log }) {
   const { sha, tree } = resolveCommit(resolve(repo), rev)
@@ -440,16 +501,21 @@ export function accept({ pack: packDir = null, record: recordPath, repo, sha: re
     packSha256 = sha256Bytes(bytes)
   }
   const verdict = acceptRecord({ pack, packSha256, record, expectSha: sha, expectTree: tree })
-  if (!verdict.ok) return { ok: false, reasons: verdict.reasons, exit: 2, record }
+  if (verdict.reasons.length) return { ok: false, reasons: verdict.reasons, failed: verdict.failed, exit: 2, record }
+  if (verdict.failed.length) {
+    const reason = `${verdict.failed.length} suite(s) did not pass: ${verdict.failed.join('; ')}`
+    return { ok: false, reasons: [reason], failed: verdict.failed, exit: 1, record }
+  }
   log(`accepted: ${quote(record)}`)
   log(summaryLine(record))
-  return { ok: true, reasons: [], exit: 0, record }
+  return { ok: true, reasons: [], failed: [], exit: 0, record }
 }
 
 /**
  * The interim fallback: the suites on this Mac, on a clean checkout at `sha`, one suite at a time, niced, at most
- * MAC_JOBS test files side by side, with the same scrubbed environment under a fresh temporary root. The record (kind
- * mac, a mac block and no host name) goes to `out`, else to the root. Returns `{ record, exit, path }`.
+ * MAC_JOBS test files side by side, with the same allowlisted environment under a fresh temporary root. The record (kind
+ * mac, a mac block and no host name) goes to `out`, else to the root; a stop signal removes the whole root. Returns
+ * `{ record, exit, path }`.
  */
 export async function runMac({ repo, sha: rev, suites = [], out = null, timeoutS = DEFAULT_TIMEOUT_S, env = process.env, log = console.log }) {
   repo = repoRoot(repo)
@@ -465,13 +531,16 @@ export async function runMac({ repo, sha: rev, suites = [], out = null, timeoutS
   const cores = os.availableParallelism()
   const t0 = Date.now()
   const results = []
+  const removeRoot = () => rmSync(root, { recursive: true, force: true, maxRetries: 3 })
+  STOP_CLEANUPS.add(removeRoot)
   try {
     for (const suite of plan) {
       const result = await runSuite({ suite, cwd: repo, env: childEnv, concurrency: MAC_JOBS, timeoutMs: timeoutS * 1000, logDir })
       results.push(result)
-      log(`${result.name}: ${result.tests === null ? 'no summary' : `${result.pass} of ${result.tests}, ${result.fail} failed`}, exit ${result.exit}${result.timed_out ? ', timed out' : ''}, ${result.wall_s} s`)
+      log(progressLine(result))
     }
   } finally {
+    STOP_CLEANUPS.delete(removeRoot)
     for (const dir of [childEnv.HOME, childEnv.CU_HOME, childEnv.TMPDIR]) rmSync(dir, { recursive: true, force: true })
   }
   const record = {
@@ -491,7 +560,7 @@ const OPTIONS = Object.freeze({
     repo: { type: 'string' }, sha: { type: 'string' }, out: { type: 'string' }, 'node-tarball': { type: 'string' },
     arch: { type: 'string' }, lock: { type: 'string' }, suite: { type: 'string', multiple: true },
   },
-  run: { pack: { type: 'string' }, root: { type: 'string' }, 'timeout-s': { type: 'string' } },
+  run: { pack: { type: 'string' }, root: { type: 'string' }, 'node-sha256': { type: 'string' }, 'timeout-s': { type: 'string' } },
   accept: { pack: { type: 'string' }, record: { type: 'string' }, repo: { type: 'string' }, sha: { type: 'string' } },
   mac: {
     repo: { type: 'string' }, sha: { type: 'string' }, suite: { type: 'string', multiple: true }, out: { type: 'string' },
@@ -500,7 +569,8 @@ const OPTIONS = Object.freeze({
 })
 const REQUIRED = Object.freeze({
   // accept's --pack: a node record is refused without it; a mac record answers no pack
-  pack: ['repo', 'sha', 'out', 'node-tarball', 'arch'], run: ['pack', 'root'], accept: ['record', 'repo', 'sha'], mac: ['repo', 'sha'],
+  // run's --node-sha256: run.sh passes the sha256 of the tarball it checked and unpacked
+  pack: ['repo', 'sha', 'out', 'node-tarball', 'arch'], run: ['pack', 'root', 'node-sha256'], accept: ['record', 'repo', 'sha'], mac: ['repo', 'sha'],
 })
 /** A day: the longest suite timeout (setTimeout holds at most about 24 days). */
 const MAX_TIMEOUT_S = 86_400
@@ -532,8 +602,16 @@ export async function main(argv = process.argv.slice(2), { log = console.log, wa
     }
     timeoutS = Number(values['timeout-s'])
   }
+  // a stop signal: every suite's process group killed, the Mac fallback's root removed, exit 130
   const stop = () => {
-    for (const pid of ACTIVE) killGroup(pid)
+    killActive()
+    for (const cleanup of STOP_CLEANUPS) {
+      try {
+        cleanup()
+      } catch {
+        // best effort: the process is stopping
+      }
+    }
     process.exit(130)
   }
   try {
@@ -549,9 +627,11 @@ export async function main(argv = process.argv.slice(2), { log = console.log, wa
       if (!r.ok) warn(`refused: ${r.reasons.join('; ')}`)
       return r.exit
     }
-    process.once('SIGINT', stop)
-    process.once('SIGTERM', stop)
-    if (cmd === 'run') return (await runPack({ pack: values.pack, root: values.root, timeoutS, env, log })).exit
+    for (const signal of STOP_SIGNALS) process.once(signal, stop)
+    process.once('exit', killActive)
+    if (cmd === 'run') {
+      return (await runPack({ pack: values.pack, root: values.root, nodeSha256: values['node-sha256'], timeoutS, env, log })).exit
+    }
     return (await runMac({ repo: values.repo, sha: values.sha, suites: values.suite ?? [], out: values.out ?? null, timeoutS, env, log })).exit
   } catch (error) {
     if (error instanceof Refusal) {
@@ -561,8 +641,8 @@ export async function main(argv = process.argv.slice(2), { log = console.log, wa
     }
     return 2
   } finally {
-    process.removeListener('SIGINT', stop)
-    process.removeListener('SIGTERM', stop)
+    for (const signal of STOP_SIGNALS) process.removeListener(signal, stop)
+    process.removeListener('exit', killActive)
   }
 }
 
