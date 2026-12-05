@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-05T08:34:00Z
+modified: 2026-12-05T13:39:00Z
 level: L1
-version: 4.77.0
+version: 4.78.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -56,6 +56,7 @@ grounded_in:
   - source: the D-129 seat succession of 5 Dec 01:54Z and cu-coordinator's placement of 5 Dec 01:59Z (the node runner, off the policy line)
   - source: the D-129 seat succession of 5 Dec 03:42Z (the node runner pushed, its first-push round booked)
   - source: the node runner and its follow-up merged; cu-coordinator's placement of 5 Dec 05:57Z (the emptying-button under-ask), table r1 / r1a with TABLE OK and concur, member review rounds 197 / 198
+  - source: the D-129 seat succession of 5 Dec 08:38Z, rulings D-137 (79) - (81) (the emptying-button fix behind #1906, its one pre-push fix by role) and member review rounds 199 - 201
 ---
 
 # [cu] Developer Two - handover
@@ -63,23 +64,21 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (5 Dec 08:34Z)
+## State (5 Dec 13:39Z)
 
-- **CU-869** (P2, In Progress, policy line): a pending trash statement under a bare imperative emptying button (nl
-  'Leeg', es 'Vacía', pt 'Esvazie') goes free. Table r1 / r1a (the button read by form in eight arms, every
-  imperative person, objects, immediacy, the tr fold) has TABLE OK and the policy-owner concur; the fix is committed
-  locally with a new test file, statically reviewed, nothing run. Next, behind the #1916 and #1906 lines: the author's
-  repro probe on main, the cu-verifier repro, test1 + D-114, the class probe read before the push window, push as a
-  new PR, its first-push round. ru / ja / ko forms filed apart as CU-1092.
-- **CU-811** (P2, In Progress, off the policy line): the node runner (#1935) and its follow-up (#1940) merged. Open:
-  the first real node run (owner item) and three agreed minors for the next node-runner PR, the empty-run refusal first.
-- **CU-1002** (P3, Todo, with CU-1048): no rebuild before the #1916 and #1906 folds land or close.
-- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088, CU-1092.
-- **Records:** 4.76.0 merged.
+- **CU-869** (P2, In Progress, policy line): the bare imperative emptying button fix, re-merged after #1906. Its test1 caught one test row asserting free where main asks; fixed test-only, then test1 + D-114 and the
+  integrator check went green. The class probe on a blind unseen set showed no over-ask and three in-class pt misses
+  (a trash gate on every form, where the table gates only a bare homograph), so one pre-push fix by role is committed
+  locally, unpushed. Next: build check, test1 + D-114, check, a fresh blind set read per class, the boundary alone,
+  push as a new PR with its disclosures, its first-push round. On an over-ask there, the fix is dropped and the green
+  head before it pushed. Dialog-recognition and tr spelling rows filed apart as CU-1110 / CU-1111.
+- **CU-811** (P2, In Progress, off the policy line): the node runner and its follow-up merged. Open: the first real
+  node run (owner item) and three agreed minors for the next node-runner PR.
+- **CU-1002** (P3, Todo, with CU-1048): #1906 merged and #1916 closed; awaits placement.
+- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088, CU-1092, CU-1110, CU-1111.
+- **Records:** 4.77.0 merged.
 
 ## Lessons
 
 - A free line is a class by structure, not a phrase list: the subject of a condition, the noun a quantity sits on.
-- A cut frees the class by sense in every slot, not the finders' shapes: probe each form in all five slots, and against
-  its neighbour class, before the commit.
-- Generate a cut's free members from its rule: a live reader writes members no table listed.
+- Check every test row against main's answer before booking test1, and never commit in a tree a launcher runs on.
