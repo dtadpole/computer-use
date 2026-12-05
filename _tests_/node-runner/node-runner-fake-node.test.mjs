@@ -1,7 +1,9 @@
 // node-runner end to end (CU-811) with a local fake node: a throwaway repository is packed, run.sh runs the pack with
 // only /usr/bin and /bin on PATH (the "node" it unpacks is a shell script that execs this test's own node), the record
-// is accepted and tampered copies are refused; a second commit with a failing test fails the run and is still accepted.
-// Everything lives in one temporary folder: no network, no real node, no key.
+// is accepted and tampered copies are refused; a second commit with a failing test fails the run and accept refuses its
+// record with exit 1. The suite sees only the allowlisted environment: variables planted by this parent with
+// credential-shaped names and values are absent, PATH and NODE_RUNNER_* are there. Everything lives in one temporary
+// folder: no network, no real node, no key.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -14,12 +16,18 @@ import { fileURLToPath } from 'node:url'
 const TOOL = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '_tools_', 'node-runner')
 const RUNNER = join(TOOL, 'node-runner.mjs')
 const TOOL_FILES = ['lib.mjs', 'node-runner.mjs', 'run.sh', 'node-pin.lock']
-const SECRET_NAME = ['NODE_RUNNER_FAKE_', 'TOK', 'EN'].join('')
-const SECRET_VALUE = ['FAKE_', 'VAL', 'UE'].join('')
+/** Variables this parent plants for run.sh, names and secret-shaped values built from fragments: none reaches the suite. */
+const PLANTED = {
+  [['SERVICE_', 'CREDEN', 'TIALS'].join('')]: ['fake', 'cred', 'x'.repeat(24)].join('_'),
+  [['UPSTREAM_', 'AU', 'TH'].join('')]: ['fake', 'auth', 'x'.repeat(32)].join('.'),
+  [['DATABASE_', 'URL'].join('')]: ['scheme', '://', 'user', ':', 'fake', '@', 'db.example.invalid', '/app'].join(''),
+}
 const SUMMARY = (failed) => new RegExp(`^node-runner: host \\S+ cores \\d+ jobs 1 suites 1 failed ${failed} wall \\d+ s$`, 'm')
 const QUOTE = (pass, tests) => new RegExp(`^accepted: agent-core ${pass} of ${tests} on a [a-z0-9]+ node, \\d+ cores, (?:\\d+ s|\\d+ min(?: \\d+ s)?)$`, 'm')
+/** 'N of N': never in the quote of a suite that did not pass. */
+const CLEAN_N_OF_N = /\b(\d+) of \1\b/
 
-/** The suite's two passing tests: HOME and TMPDIR under the run root (beside the tree, the cwd), no secret-shaped variable. */
+/** The suite's two passing tests: HOME and TMPDIR under the run root (beside the tree, the cwd), only allowlisted variables. */
 const PASSING = `import assert from 'node:assert/strict'
 import { realpathSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -31,9 +39,13 @@ test('HOME and TMPDIR sit under the run root, beside the tree', () => {
   assert.equal(realpathSync(dirname(process.env.TMPDIR)), root)
 })
 
-test('no secret-shaped variable reaches the suite', () => {
-  assert.equal(process.env[['NODE_RUNNER_FAKE_', 'TOK', 'EN'].join('')], undefined)
+test('only allowlisted variables reach the suite: PATH and NODE_RUNNER_* yes, credential-shaped ones no', () => {
+  for (const parts of [['SERVICE_', 'CREDEN', 'TIALS'], ['UPSTREAM_', 'AU', 'TH'], ['DATABASE_', 'URL']]) {
+    assert.equal(process.env[parts.join('')], undefined, parts.join(''))
+  }
   assert.equal(process.env.NODE_OPTIONS, undefined)
+  assert.ok(process.env.PATH, 'PATH reaches the suite')
+  assert.equal(process.env.NODE_RUNNER_JOBS, '1', 'NODE_RUNNER_* reaches the suite')
 })
 `
 const FAILING = `import assert from 'node:assert/strict'
@@ -59,7 +71,7 @@ function runner(args) {
   return { status: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '', out: `${r.stdout ?? ''}${r.stderr ?? ''}${r.error ? r.error.message : ''}` }
 }
 
-test('pack, run.sh on a fake node, accept; tampered records refused; a failing suite fails the run and is still accepted', { timeout: 120_000 }, (t) => {
+test('pack, run.sh on a fake node, accept; tampered records refused; a failing suite fails the run and accept refuses it with exit 1', { timeout: 120_000 }, (t) => {
   if (missing.length) {
     t.skip(`needs ${missing.join(' and ')} on PATH`)
     return
@@ -133,11 +145,11 @@ test('pack, run.sh on a fake node, accept; tampered records refused; a failing s
   assert.equal(envLines.length, 3)
   for (const line of envLines) assert.match(line, /^(?:TREE_TAR_SHA256|NODE_FILE|NODE_SHA256)=[A-Za-z0-9._-]+$/)
 
-  // run on the "node": only /usr/bin and /bin on PATH, a secret-shaped variable set by this parent
+  // run on the "node": only /usr/bin and /bin on PATH, credential-shaped variables planted by this parent
   const roots = join(dir, 'roots')
   mkdirSync(roots)
   mkdirSync(join(dir, 'home'))
-  const runEnv = { PATH: '/usr/bin:/bin', HOME: join(dir, 'home'), NODE_RUNNER_TMP: roots, NODE_RUNNER_JOBS: '1', [SECRET_NAME]: SECRET_VALUE }
+  const runEnv = { PATH: '/usr/bin:/bin', HOME: join(dir, 'home'), NODE_RUNNER_TMP: roots, NODE_RUNNER_JOBS: '1', ...PLANTED }
   const runPack = (out) => spawnSync('/bin/sh', [join(out, 'run.sh'), out], { encoding: 'utf8', timeout: 60_000, env: runEnv })
   const ran = runPack(out1)
   assert.equal(ran.status, 0, `${ran.stdout}${ran.stderr}`)
@@ -182,7 +194,7 @@ test('pack, run.sh on a fake node, accept; tampered records refused; a failing s
     assert.match(r.stderr, reason, what)
   }
 
-  // a second commit with a failing test: the run exits 1, the record shows the failure, accept still takes it
+  // a second commit with a failing test: the run exits 1, the record shows the failure, accept refuses it with exit 1
   writeFileSync(join(repo, '_tests_', 'agent-core', 'b.test.mjs'), FAILING)
   git('add', '-A')
   git('commit', '-q', '--no-verify', '-m', 'second')
@@ -196,8 +208,12 @@ test('pack, run.sh on a fake node, accept; tampered records refused; a failing s
   const record2 = JSON.parse(readFileSync(join(out2, 'record.json'), 'utf8'))
   assert.deepEqual([record2.suites[0].tests, record2.suites[0].pass, record2.suites[0].fail, record2.suites[0].exit], [3, 2, 1, 1])
   const accepted2 = runner(['accept', '--pack', out2, '--record', join(out2, 'record.json'), '--repo', repo, '--sha', sha2])
-  assert.equal(accepted2.status, 0, accepted2.out)
-  assert.match(accepted2.stdout, QUOTE(2, 3))
+  assert.equal(accepted2.status, 1, accepted2.out)
+  assert.match(accepted2.stderr, /^refused: 1 suite\(s\) did not pass: agent-core failed - exit 1, 2 passed, 1 failed, 3 tests$/m)
+  assert.doesNotMatch(accepted2.stdout, /^accepted: /m)
+  assert.doesNotMatch(accepted2.out, CLEAN_N_OF_N, 'no N of N for a failed suite')
+  const wrongHead = runner(['accept', '--pack', out2, '--record', join(out2, 'record.json'), '--repo', repo, '--sha', sha1])
+  assert.equal(wrongHead.status, 2, `provenance wins over a failure: ${wrongHead.out}`)
   const stale = runner(['accept', '--pack', out1, '--record', recordFile, '--repo', repo, '--sha', sha2])
   assert.equal(stale.status, 2, 'the first record does not answer the second head')
   assert.match(stale.stderr, new RegExp(`the record is for ${sha1.slice(0, 9)}, the head is ${sha2.slice(0, 9)}`))

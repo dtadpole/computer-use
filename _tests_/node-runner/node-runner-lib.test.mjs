@@ -1,11 +1,13 @@
-// node-runner's pure parts (CU-811): job count, suite plan, TAP summary, summary line, the redacted quote, accepting a
-// record and each way a record is refused, the pack's hygiene scans and the suites' scrubbed environment.
+// node-runner's pure parts (CU-811): job count, suite plan, TAP summary, summary line, the redacted quote (no
+// 'N of N' for a suite that did not pass), accepting a record, each way a record is refused and a failed suite refusing
+// it, the pack's hygiene scans and the suites' allowlisted environment.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import {
-  DEFAULT_SUITES, MAC_LABEL, MAC_ONLY_SUITES, PACK_SCHEMA, RECORD_SCHEMA, acceptRecord, duration, jobsFor, launchesFixtureApp,
-  parseTap, planSuites, quote, scanTarEntries, scanText, scrubEnv, suiteFailed, summaryLine,
+  ALLOWED_ENV, DEFAULT_SUITES, MAC_LABEL, MAC_ONLY_SUITES, PACK_SCHEMA, RECORD_SCHEMA, acceptRecord, duration, envAllowed,
+  failedSuites, jobsFor, launchesFixtureApp, parseTap, planSuites, progressLine, quote, scanTarEntries, scanText, scrubEnv,
+  suiteFailed, summaryLine,
 } from '../../_tools_/node-runner/lib.mjs'
 
 const SHA = '1'.repeat(40)
@@ -28,6 +30,8 @@ const macRecord = (over = {}) => ({
   mac: { label: MAC_LABEL, cores: 10, jobs: 2, wall_s: 243, node_version: 'v24.19.0' }, ...over,
 })
 const accept = (record, extra = {}) => acceptRecord({ pack: pack(), packSha256: PACK_SHA, record, expectSha: SHA, expectTree: TREE, ...extra })
+/** 'N of N': never in the quote of a suite that did not pass. */
+const CLEAN_N_OF_N = /\b(\d+) of \1\b/
 
 test('jobsFor: a job per 4 cores, at least 1, at most 24', () => {
   assert.equal(jobsFor(1), 1)
@@ -99,7 +103,7 @@ test('quote: per suite pass of tests, the node kind, cores and wall - never the 
   assert.equal(q, 'agent-core 2582 of 2582 on a linux node, 16 cores, 2 min 10 s')
   assert.ok(!q.includes(HOST), 'the host name stays out of the quote')
   const two = quote(nodeRecord({ suites: [suite(), suite({ name: 'fixture-site', tests: 50, pass: 49, fail: 1, exit: 1 })] }))
-  assert.equal(two, 'agent-core 2582 of 2582; fixture-site 49 of 50 on a linux node, 16 cores, 2 min 10 s')
+  assert.equal(two, 'agent-core 2582 of 2582; fixture-site failed - exit 1, 49 passed, 1 failed, 50 tests on a linux node, 16 cores, 2 min 10 s')
   assert.ok(!two.includes(HOST))
   assert.equal(quote(nodeRecord({ suites: [suite({ tests: null, pass: null, exit: null, timed_out: true })] })),
     'agent-core no result (timed out) on a linux node, 16 cores, 2 min 10 s')
@@ -109,11 +113,62 @@ test('quote: per suite pass of tests, the node kind, cores and wall - never the 
   assert.equal(duration(130.4), '2 min 10 s')
 })
 
-test('acceptRecord: a node record for the head, tree and pack is accepted; a failing suite does not refuse it', () => {
-  assert.deepEqual(accept(nodeRecord()), { ok: true, reasons: [] })
+test('quote: a suite that did not pass never quotes N of N - it says it failed, how it exited and its counts', () => {
+  const cases = [
+    [suite({ pass: 2581, fail: 1, exit: 1 }), 'agent-core failed - exit 1, 2581 passed, 1 failed, 2582 tests'],
+    [suite({ fail: 0, exit: 1 }), 'agent-core failed - exit 1, 2582 passed, 0 failed, 2582 tests'],
+    [suite({ exit: 7 }), 'agent-core failed - exit 7, 2582 passed, 0 failed, 2582 tests'],
+    [suite({ fail: 1, exit: 0 }), 'agent-core failed - exit 0, 2582 passed, 1 failed, 2582 tests'],
+    [suite({ exit: null, timed_out: true }), 'agent-core failed - exit none, timed out, 2582 passed, 0 failed, 2582 tests'],
+  ]
+  for (const [s, part] of cases) {
+    const q = quote(nodeRecord({ suites: [s] }))
+    assert.equal(q, `${part} on a linux node, 16 cores, 2 min 10 s`)
+    assert.doesNotMatch(q, CLEAN_N_OF_N, part)
+    assert.deepEqual(failedSuites(nodeRecord({ suites: [s] })), [part])
+  }
+  assert.match(quote(nodeRecord()), CLEAN_N_OF_N, 'a clean suite keeps its N of N')
+  assert.deepEqual(failedSuites(nodeRecord()), [])
+  assert.equal(quote(macRecord({ suites: [suite({ pass: 10, tests: 12, fail: 2, exit: 1 })] })),
+    'agent-core failed - exit 1, 10 passed, 2 failed, 12 tests on Mac (no node yet), niced, 10 cores, 4 min 3 s')
+})
+
+test('progressLine: a passed suite reads P of T, one that did not pass its failed form - never N of N - and the wall', () => {
+  assert.equal(progressLine(suite()), 'agent-core 2582 of 2582, 120.4 s')
+  const lines = [
+    [suite({ pass: 2581, fail: 1, exit: 1 }), 'agent-core failed - exit 1, 2581 passed, 1 failed, 2582 tests, 120.4 s'],
+    [suite({ exit: 1 }), 'agent-core failed - exit 1, 2582 passed, 0 failed, 2582 tests, 120.4 s'],
+    [suite({ exit: null, timed_out: true, wall_s: 900.1 }), 'agent-core failed - exit none, timed out, 2582 passed, 0 failed, 2582 tests, 900.1 s'],
+    [suite({ tests: null, pass: null, fail: null, exit: null, timed_out: true, wall_s: 900.1 }), 'agent-core no result (timed out), 900.1 s'],
+  ]
+  for (const [s, line] of lines) {
+    assert.equal(progressLine(s), line)
+    assert.doesNotMatch(progressLine(s), CLEAN_N_OF_N, line)
+  }
+})
+
+test('acceptRecord: a clean record for the head, tree and pack is accepted; one with a failed suite is not, naming it', () => {
+  assert.deepEqual(accept(nodeRecord()), { ok: true, reasons: [], failed: [] })
+  assert.deepEqual(acceptRecord({ record: macRecord(), expectSha: SHA, expectTree: TREE }), { ok: true, reasons: [], failed: [] })
+  // provenance holds, results do not: refused as failed, reasons empty (the CLI exits 1)
   const failing = nodeRecord({ suites: [suite({ pass: 2581, fail: 1, exit: 1 })] })
-  assert.deepEqual(accept(failing), { ok: true, reasons: [] })
-  assert.deepEqual(acceptRecord({ record: macRecord(), expectSha: SHA, expectTree: TREE }), { ok: true, reasons: [] })
+  assert.deepEqual(accept(failing), { ok: false, reasons: [], failed: ['agent-core failed - exit 1, 2581 passed, 1 failed, 2582 tests'] })
+  assert.deepEqual(accept(nodeRecord({ suites: [suite({ exit: 1 })] })).failed, ['agent-core failed - exit 1, 2582 passed, 0 failed, 2582 tests'])
+  assert.deepEqual(accept(nodeRecord({ suites: [suite({ fail: 3, pass: 2579 })] })).failed, ['agent-core failed - exit 0, 2579 passed, 3 failed, 2582 tests'])
+  assert.deepEqual(accept(nodeRecord({ suites: [suite({ tests: null, pass: null, fail: null, exit: 1 })] })).failed, ['agent-core no result (exit 1)'])
+  assert.deepEqual(accept(nodeRecord({ suites: [suite({ tests: null, pass: null, exit: null, timed_out: true })] })).failed,
+    ['agent-core no result (timed out)'])
+  const macFailing = acceptRecord({ record: macRecord({ suites: [suite({ fail: 1, pass: 2581, exit: 1 })] }), expectSha: SHA, expectTree: TREE })
+  assert.deepEqual(macFailing, { ok: false, reasons: [], failed: ['agent-core failed - exit 1, 2581 passed, 1 failed, 2582 tests'] })
+  // two packed suites, one failed: only that one is named
+  const twoPack = pack({ suites: [{ name: 'agent-core', files: ['_tests_/agent-core/a.test.mjs'] }, { name: 'fixture-site', files: ['_tests_/fixture-site/x.test.mjs'] }] })
+  const twoRuns = nodeRecord({ suites: [suite(), suite({ name: 'fixture-site', tests: 50, pass: 49, fail: 1, exit: 1 })] })
+  assert.deepEqual(accept(twoRuns, { pack: twoPack }), { ok: false, reasons: [], failed: ['fixture-site failed - exit 1, 49 passed, 1 failed, 50 tests'] })
+  // provenance and a failure: both reported, the provenance reasons decide (the CLI exits 2)
+  const both = accept(nodeRecord({ sha: 'f'.repeat(40), suites: [suite({ pass: 2581, fail: 1, exit: 1 })] }))
+  assert.equal(both.ok, false)
+  assert.match(both.reasons.join('; '), /the record is for fffffffff/)
+  assert.deepEqual(both.failed, ['agent-core failed - exit 1, 2581 passed, 1 failed, 2582 tests'])
 })
 
 test('acceptRecord: each tamper is refused with its reason', () => {
@@ -169,23 +224,32 @@ test('scanText: the home folder path is a problem; a missing or one-character ho
   assert.deepEqual(scanText('anything', undefined), [])
 })
 
-test('scrubEnv: credential-shaped, local-config and runner variables dropped; HOME, CU_HOME, TMPDIR under the root; PATH kept', () => {
+test('scrubEnv: an allowlist - only PATH, HOME, LANG, LC_*, TZ, TMPDIR, TERM, CI, NO_COLOR, FORCE_COLOR and NODE_RUNNER_* pass; HOME, CU_HOME, TMPDIR under the root', () => {
   const root = ['', 'r', 'run-root'].join('/')
+  // names and secret-shaped values built from fragments: credentials whatever their name, local config, runner steering
   const dropped = [
     ['GH_', 'TOK', 'EN'], ['MY_', 'API_', 'KEY'], ['AWS_', 'REGION'], ['SESSION_', 'COOK', 'IE'], ['DB_', 'PASS', 'WORD'],
     ['APP_', 'SEC', 'RET'], ['OPENAI_', 'BASE'], ['ANTHROPIC_', 'MODEL'], ['LINEAR_', 'TEAM'], ['GITHUB_', 'ACTOR'], ['SSH_', 'AUTH_SOCK'],
     ['SIGNING_', 'KEY'], ['OMP_NUM_', 'THREADS'], ['ARTILLERY_', 'CONTEXT'], ['NODE_', 'OPTIONS'], ['NODE_TEST_', 'CONTEXT'],
     ['CU_', 'CONFIG'], ['XDG_', 'CONFIG_HOME'], ['GIT_', 'DIR'], ['GIT_', 'INDEX_FILE'], ['NODE_', 'PATH'],
+    ['SERVICE_', 'CREDEN', 'TIALS'], ['UPSTREAM_', 'AU', 'TH'], ['DATABASE_', 'URL'], ['REDIS_', 'URL'], ['USER'], ['SHELL'],
+    ['NPM_CONFIG_', 'REGISTRY'], ['NODE_RUNNERX'], ['XLC_ALL'], ['MY_NODE_RUNNER_', 'JOBS'],
   ].map((parts) => parts.join(''))
-  const env = { PATH: '/x/bin:/usr/bin:/bin', LANG: 'C', HOME: '/elsewhere', CU_HOME: '/elsewhere/cu', TMPDIR: '/elsewhere/tmp' }
-  for (const name of dropped) env[name] = ['FAKE_', 'VAL', 'UE'].join('')
+  const secretShaped = ['scheme', '://', 'user', ':', 'fake', '@', 'db.example.invalid', '/app'].join('')
+  const kept = {
+    PATH: '/x/bin:/usr/bin:/bin', LANG: 'C', LC_ALL: 'C', LC_CTYPE: 'C', TZ: 'UTC', TERM: 'dumb', CI: '1', NO_COLOR: '1',
+    FORCE_COLOR: '0', NODE_RUNNER_JOBS: '4', NODE_RUNNER_TIMEOUT_S: '900',
+  }
+  const env = { ...kept, HOME: '/elsewhere', CU_HOME: '/elsewhere/cu', TMPDIR: '/elsewhere/tmp' }
+  for (const name of dropped) env[name] = secretShaped
   const out = scrubEnv(env, root)
   for (const name of dropped) assert.equal(Object.hasOwn(out, name), false, name)
-  assert.equal(out.PATH, '/x/bin:/usr/bin:/bin')
-  assert.equal(out.LANG, 'C')
-  assert.equal(out.HOME, `${root}/home`)
-  assert.equal(out.CU_HOME, `${root}/cu-home`)
-  assert.equal(out.TMPDIR, `${root}/tmp`)
+  assert.ok(!Object.values(out).includes(secretShaped), 'no planted value reaches a suite')
+  assert.deepEqual(out, { ...kept, HOME: `${root}/home`, CU_HOME: `${root}/cu-home`, TMPDIR: `${root}/tmp` })
   assert.equal(env.HOME, '/elsewhere', 'the given environment is not changed')
+  assert.deepEqual([...ALLOWED_ENV].sort(), ['CI', 'FORCE_COLOR', 'HOME', 'LANG', 'NO_COLOR', 'PATH', 'TERM', 'TMPDIR', 'TZ'])
+  assert.equal(envAllowed('LC_MESSAGES'), true)
+  assert.equal(envAllowed('NODE_RUNNER_KEEP'), true)
+  assert.equal(envAllowed('CU_HOME'), false, 'CU_HOME is set by the runner, never inherited')
   assert.throws(() => scrubEnv(env, 'relative'), /absolute root/)
 })

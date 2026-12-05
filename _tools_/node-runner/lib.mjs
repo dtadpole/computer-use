@@ -122,16 +122,41 @@ export function duration(seconds) {
   return r ? `${m} min ${r} s` : `${m} min`
 }
 
+/**
+ * One suite in a quote. A suite that passed reads 'agent-core 2582 of 2582'; one that did not (suiteFailed: a failure, a
+ * non-zero exit, a timeout) never quotes 'N of N' or any 'P of T' - it says it failed, how it exited and its counts:
+ * 'agent-core failed - exit 1, 2581 passed, 1 failed, 2582 tests' (exit none when a signal ended it, then
+ * ', timed out' after the exit when it timed out). A suite with no TAP summary reads 'agent-core no result (exit 1)'
+ * or '(timed out)'.
+ */
 function suitePart(s) {
   const name = SUITE_NAME.test(String(s.name)) ? s.name : 'suite'
   if (typeof s.tests !== 'number') return `${name} no result (${s.timed_out ? 'timed out' : `exit ${s.exit}`})`
-  return `${name} ${whole(s.pass)} of ${s.tests}${s.timed_out ? ', timed out' : ''}`
+  if (!suiteFailed(s)) return `${name} ${whole(s.pass)} of ${s.tests}`
+  const exit = s.exit === null || s.exit === undefined ? 'none' : whole(s.exit)
+  return `${name} failed - exit ${exit}${s.timed_out ? ', timed out' : ''}, ${whole(s.pass)} passed, ${whole(s.fail)} failed, ${whole(s.tests)} tests`
+}
+
+/** The suites of `record` that did not pass (suiteFailed), each as its quote part: 'agent-core failed - exit 1, 2 passed, 1 failed, 3 tests'. */
+export function failedSuites(record) {
+  return suitesOf(record).filter(suiteFailed).map(suitePart)
+}
+
+/**
+ * The line run and mac print as each suite ends: its quote part and wall - 'agent-core 2582 of 2582, 130.2 s' when it
+ * passed, 'agent-core failed - exit 1, 2581 passed, 1 failed, 2582 tests, 130.2 s' or 'agent-core no result (timed
+ * out), 900.1 s' when not (never 'N of N' for a suite that did not pass).
+ */
+export function progressLine(s) {
+  const wall = Number.isFinite(Number(s?.wall_s)) && s?.wall_s !== null ? Number(s.wall_s) : '?'
+  return `${suitePart(s ?? {})}, ${wall} s`
 }
 
 /**
  * The quote a PR body and a record may carry, redacted: never the host's name. A node run reads
  * 'agent-core 2582 of 2582 on a linux node, 16 cores, 2 min 10 s'; a Mac fallback
- * 'agent-core 2582 of 2582 on Mac (no node yet), niced, 10 cores, 4 min 3 s'. Suites are joined by '; '.
+ * 'agent-core 2582 of 2582 on Mac (no node yet), niced, 10 cores, 4 min 3 s'. Suites are joined by '; '; a suite that
+ * did not pass reads 'fixture-site failed - exit 1, 49 passed, 1 failed, 50 tests'.
  */
 export function quote(record) {
   const parts = suitesOf(record).map(suitePart).join('; ') || 'no suite'
@@ -148,15 +173,17 @@ const NODE_FIELDS = Object.freeze(['host', 'cores', 'jobs', 'wall_s', 'tree', 'p
 const MAC_FIELDS = Object.freeze(['label', 'cores', 'wall_s'])
 
 /**
- * Accept a record for `expectSha` (and its tree `expectTree`), both computed by the caller: `{ ok, reasons }`. Refused:
- * a record or pack for another head or tree; a node record without its pack, answering another pack (`packSha256`, the
- * sha256 of the PACK.json bytes), without its node block or run on a node other than the pack's pinned version; a mac
- * record without its mac block; a packed suite with no run, a run of a suite not packed. Failing suites do not refuse a
- * record: accept is about provenance, failures show in the summary. The record is as good as the host that wrote it.
+ * Accept a record for `expectSha` (and its tree `expectTree`), both computed by the caller: `{ ok, reasons, failed }`.
+ * `reasons` are its provenance refusals: a record or pack for another head or tree; a node record without its pack,
+ * answering another pack (`packSha256`, the sha256 of the PACK.json bytes), without its node block or run on a node other
+ * than the pack's pinned version; a mac record without its mac block; a packed suite with no run, a run of a suite not
+ * packed. `failed` are the suites that did not pass (failedSuites: a failure, a non-zero exit, no summary, a timeout).
+ * `ok` only when both are empty: a record with a failed suite is not accepted either (the CLI exits 1 for it, 2 for a
+ * provenance refusal). The record is as good as the host that wrote it.
  */
 export function acceptRecord({ pack = null, packSha256 = null, record, expectSha, expectTree } = {}) {
-  if (!isObject(record)) return { ok: false, reasons: ['no record'] }
-  if (!present(expectSha) || !present(expectTree)) return { ok: false, reasons: ['no head or tree to accept the record for'] }
+  if (!isObject(record)) return { ok: false, reasons: ['no record'], failed: [] }
+  if (!present(expectSha) || !present(expectTree)) return { ok: false, reasons: ['no head or tree to accept the record for'], failed: [] }
   const reasons = []
   const kind = record.kind
   if (record.schema !== RECORD_SCHEMA) reasons.push(`the record is not ${RECORD_SCHEMA}`)
@@ -208,7 +235,8 @@ export function acceptRecord({ pack = null, packSha256 = null, record, expectSha
       if (extra.length) reasons.push(`the record runs ${extra.length} suite(s) the pack does not hold: ${extra.join(', ')}`)
     }
   }
-  return { ok: reasons.length === 0, reasons }
+  const failed = failedSuites(record)
+  return { ok: reasons.length === 0 && failed.length === 0, reasons, failed }
 }
 
 /** Basenames that are local configuration or credentials, never part of a packed tree. */
@@ -247,25 +275,32 @@ export function scanText(text, homeDir) {
   return String(text ?? '').includes(homeDir) ? ['the text holds the home folder path'] : []
 }
 
-/** Variables that look like credentials: never passed to a suite. */
-export const SECRET_ENV = /TOKEN|SECRET|PASSWORD|API_KEY|_KEY$|^AWS_|^GH_|^GITHUB_|^LINEAR_|^OPENAI|^ANTHROPIC|^SSH_|COOKIE/i
-/** OMP_NUM_THREADS skews a node's core count and ARTILLERY_CONTEXT makes git write into TMPDIR (the test node's rules);
- *  NODE_OPTIONS and NODE_PATH change every child node; NODE_TEST_CONTEXT turns a suite's node --test into a silent child run. */
-const DROPPED_ENV = new Set(['OMP_NUM_THREADS', 'ARTILLERY_CONTEXT', 'NODE_OPTIONS', 'NODE_PATH', 'NODE_TEST_CONTEXT'])
-/** Local configuration by environment (CU_CONFIG and the other CU_ settings, XDG folders) and git's (a hook's GIT_DIR would
- *  aim a suite's git at the caller's checkout): none reaches a suite. */
-const LOCAL_ENV = /^(?:CU_|XDG_|GIT_)/
+/**
+ * The only variables a suite inherits - an allowlist, not a credential denylist: the search path, the locale, the time
+ * zone, the terminal and colour switches, CI, and the runner's own NODE_RUNNER_* settings (HOME and TMPDIR are then set
+ * under the root). Everything else stays behind whatever its name: tokens, keys, passwords, connection strings, cookies,
+ * CU_* and XDG_* local configuration, GIT_* (a hook's GIT_DIR would aim a suite's git at the caller's checkout),
+ * NODE_OPTIONS and NODE_PATH (they change every child node), NODE_TEST_CONTEXT (it turns a suite's node --test into a
+ * silent child run), OMP_NUM_THREADS and ARTILLERY_CONTEXT (the test node's rules).
+ */
+export const ALLOWED_ENV = Object.freeze(['PATH', 'HOME', 'LANG', 'TZ', 'TMPDIR', 'TERM', 'CI', 'NO_COLOR', 'FORCE_COLOR'])
+/** The allowed families: LC_* (the locale) and NODE_RUNNER_* (the runner's settings). */
+export const ALLOWED_ENV_PREFIX = /^(?:LC_|NODE_RUNNER_)/
+
+/** May a suite inherit the variable `name`? */
+export function envAllowed(name) {
+  return typeof name === 'string' && (ALLOWED_ENV.includes(name) || ALLOWED_ENV_PREFIX.test(name))
+}
 
 /**
- * The suites' environment: `env` without credential-shaped, local-configuration or runner-steering variables, with
- * HOME, CU_HOME and TMPDIR under `root` (an absolute path) and PATH as given.
+ * The suites' environment: only the allowed variables of `env` (envAllowed), with HOME, CU_HOME and TMPDIR set under
+ * `root` (an absolute path) and PATH as given.
  */
 export function scrubEnv(env, root) {
   if (typeof root !== 'string' || !root.startsWith('/')) throw new Error('scrubEnv needs an absolute root')
   const out = {}
   for (const [k, v] of Object.entries(env ?? {})) {
-    if (v === undefined || v === null) continue
-    if (SECRET_ENV.test(k) || DROPPED_ENV.has(k) || LOCAL_ENV.test(k)) continue
+    if (v === undefined || v === null || !envAllowed(k)) continue
     out[k] = String(v)
   }
   out.HOME = join(root, 'home')
