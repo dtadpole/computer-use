@@ -2091,11 +2091,19 @@ function trAttributiveStart(text, index, end = index) {
     // CU-897 r1t pre-push (bound (a)): so is a reference expression in that slot, read as ONE lead (trLeadSpan); a pair the walk
     // passes is consumed whole.
     const lead = trLeadSpan(words, i)
-    if (ownOnly && lead > 0 && trLoneBefore(words, i)) {
+    if (ownOnly && lead > 0) {
       const determiner = trHeadHasDeterminer(text, end)
-      if (determiner) return determiner === 'converge' ? null : false
+      if (determiner && trLoneBefore(words, i)) return determiner === 'converge' ? null : false
+      // CU-897 CUT (RULING D-137 (78) (6), ANSWER 1012Z (a); the Y probe's S4-OFF rows): the walk cannot tell an off-list frozen
+      // -DA / -DAn adverb from a case noun by form, so the S4n continuation - a lead followed by a bare place-case word before a head
+      // with its own determiner - returns to main's answer whole (null: trClauseReads reads the form as main does).
+      if (determiner) return null
     }
     if (lead === 2) { i--; continue }
+    // CU-897 CUT (RULING D-137 (78) (6), ANSWER 1012Z (b); the Y probe's RL-OFF rows): the walk cannot place an unlisted
+    // participle-shaped word of the lead slot by role (the verbs of mentioning are a sense field), so one before a head with its own
+    // determiner gives main's answer - read here, before the N-(s)I relative below, as the two are one form ('lafı edilen').
+    if (ownOnly && lead === 0 && (TR_PARTICIPLE_END.test(w) || trConjunctAn(w, '')) && trHeadHasDeterminer(text, end)) return null
     // CU-897 r1t pre-push (RULING D-137 (78) (4b)): a noun of another sense with its -(s)I and a bare participle ('süresi geçen',
     // 'mevsimi geçen', 'kopyası alınan') is a relative clause on the head, no lead and no subject - the walk passes both words, so the
     // row reads as the same sentence without them, by role whatever the -(s)I's allomorph. Headless (the clause's subject) only when
