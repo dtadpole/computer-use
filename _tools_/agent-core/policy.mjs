@@ -217,9 +217,10 @@ const LOCALE_PASSIVE_ACTS = [
 // punto de ser borrados.', 'Não estão prestes a ser excluídos.'; 'Ils ne sont pas sur le point d'être supprimés.' matches no cell.
 const LOCALE_PASSIVE_NEGATION = /(?<!\p{L})(?:nicht|nie|niemals|kein|keine|ne|n['’]|pas|jamais|no|nunca|non|mai|não|nao|не|никогда|niet|nooit|geen)(?!\p{L})/iu
 // CU-927 (table r2 + r1a, r2b): `whole` is the dialog text around the sentence, read only by the en negated-group dialog rule below.
-function localePassiveAct(text, whole = text) {
+// CU-913: `acts` lets the trash cell read its emptied imminent passives the same way (the name route passes none).
+function localePassiveAct(text, whole = text, acts = LOCALE_PASSIVE_ACTS) {
   const t = String(text ?? '')
-  for (const [shape, verb] of LOCALE_PASSIVE_ACTS) {
+  for (const [shape, verb] of acts) {
     const m = shape.exec(t)
     if (!m) continue
     const before = t.slice(0, m.index).trim().split(/\s+/).slice(-1).join(' ')
@@ -494,6 +495,25 @@ const TRASH_ACTIVE_IMMINENT_ALL = new RegExp(String.raw`(?:${EN_IMMINENT_HEAD}(?
   + String.raw`|(?<!\p{L})(?:(?:sta|stai|stanno|stiamo|state)\s+per|(?:è|sei|sono|siamo|siete)\s+sul\s+punto\s+di)${ACTIVE_IMMINENT_GAP}(?:cancellar|eliminar|rimuover|toglier|distrugger)(?:e|l[oaie])`
   + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+por\s+(?:(?:excluir|deletar|apagar|remover|eliminar|destruir)${PT_POR_OBJECT}|(?:excluí|deletá|apagá|removê|eliminá|destruí)-l[oa]s?)`
   + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+(?:prestes\s+a|a\s+ponto\s+de|para)${ACTIVE_IMMINENT_GAP}(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?))(?!\p{L})`, 'giu')
+// CU-913 (table r1a, TABLE OK by cu-researcher 12:24Z 5 Dec; policy owner concur 12:35Z, conditions 1-7): the emptying verb (vider /
+// vaciar / svuotare / esvaziar) is read where its delete twins are, in lists of its own read after main's, so no main match moves.
+// I: the fr / es / it / pt arms above with the emptying infinitive (pt 'por' keeps PT_POR_OBJECT's 'a' gap, condition 6).
+const TRASH_EMPTYING_IMMINENT_ALL = new RegExp(String.raw`(?:(?<!\p{L})(?<!(?<!\p{L})n['’])(?:est|sont|êtes|es|sommes)\s+sur\s+le\s+point\s+d(?:e\s+|['’]\s*)(?:\S+\s+){0,2}?vider`
+  + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+a\s+punto\s+de${ACTIVE_IMMINENT_GAP}vaciar(?:l[oa]s?)?`
+  + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+por\s+vaciar(?:l[oa]s?|${ES_POR_OBJECT})`
+  + String.raw`|(?<!\p{L})(?:(?:sta|stai|stanno|stiamo|state)\s+per|(?:è|sei|sono|siamo|siete)\s+sul\s+punto\s+di)${ACTIVE_IMMINENT_GAP}svuotar(?:e|l[oaie])`
+  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+por\s+(?:esvaziar${PT_POR_OBJECT}|esvaziá-l[oa]s?)`
+  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+(?:prestes\s+a|a\s+ponto\s+de|para)${ACTIVE_IMMINENT_GAP}(?:esvaziar|esvaziá-l[oa]s?))(?!\p{L})`, 'giu')
+// III: the active future, 3sg and 3pl, and the pt / es periphrastic of TRASH_ACTIVE_FUTURE.
+const TRASH_EMPTYING_FUTURE_ALL = /(?<!\p{L})(?:videra|videront|vaciará|vaciarán|svuoterà|svuoteranno|esvaziará|esvaziarão|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá)(?:-se)?\s+(?:se\s+)?(?:esvaziar|esvaziá-l[oa]s?)|(?:va|van|vas|vamos)\s+a\s+vaciar(?:se|l[oa]s?)?)(?!\p{L})/giu
+// II: the emptied participle (es also 'vaciarse') right after the imminent auxiliaries of the passive cells, negation read as
+// localePassiveAct reads it - never after a future auxiliary, never in LOCALE_PASSIVE_ACTS (which also feeds the name route).
+const TRASH_EMPTYING_IMMINENT_PASSIVES = [
+  [/\b(?:est|sont)\s+sur\s+le\s+point\s+d['’]être\s+(?:\S+\s+){0,3}?vidée?s?(?!\p{L})/iu, 'vider'],
+  [/\b(?:está|están)\s+(?:a\s+punto\s+de|por)\s+(?:(?:ser|quedar)\s+(?:\S+\s+){0,3}?vaciad[oa]s?\b|vaciarse(?!\p{L}))/iu, 'vaciar'],
+  [/(?<!\p{L})(?:(?:sta|stanno)\s+per|(?:è|sono)\s+sul\s+punto\s+di)\s+(?:essere|venire)\s+(?:\S+\s+){0,3}?svuotat[ioae]\b/iu, 'svuota'],
+  [/\b(?:está|estão)\s+(?:prestes\s+a|a\s+ponto\s+de|para|por)\s+(?:ser(?:es|mos|des|em)?|ficar(?:es|mos|des|em)?)\s+(?:\S+\s+){0,3}?esvaziad[oa]s?\b/iu, 'esvaziar'],
+]
 // The en arms of TRASH_ACTIVE_IMMINENT_ALL (A 'about to', B 'on the point / verge of'), for the negation window below.
 const EN_IMMINENT_ARM = /(?<!\p{L})(?:about\s+to|on\s+the\s+(?:point|verge)\s+of)(?!\p{L})/iu
 // CU-859: the English 'will' is EN_WILL, so 'It'll be emptied.' reads as 'It will be emptied.' does.
@@ -984,11 +1004,15 @@ const TRASH_CONTRAST_CUT = new RegExp(String.raw`(?<!\p{L})(?<!(?<!\p{L})(?:not|
 // mais' / 'nunca mais', 'no longer' / 'never again').
 const TRASH_CUT_NEGATOR = /(?<!\p{L})(?:neither|nor|tampoco|ni|nemmeno|neanche|neppure|né|nem|tampouco|evenmin|weder|nao|niemals)(?!\p{L})/iu
 const TRASH_CUT_VERBS = [TRASH_ACTIVE_FUTURE, TRASH_DELETE_VERB, TRASH_EMPTIED_VERB, TRASH_ACTIVE_IMMINENT_ALL].map((verb) => new RegExp(verb.source, verb.flags.replace('g', '')))
+// CU-913 (condition 3): the emptying verb's futures and imminent arms (no container object), read only where main's verbs find none.
+const TRASH_CUT_EMPTYING_VERBS = [TRASH_EMPTYING_FUTURE_ALL, TRASH_EMPTYING_IMMINENT_ALL].map((verb) => new RegExp(verb.source, verb.flags.replace('g', '')))
 // CU-919 (table r1a OK'd by cu-researcher 21:33Z): a cut clause's negators are read as trashNegated() reads its window - pt locative 'no'
 // (em + o) before a possessive or a listed noun is masked before a verb that is not English, and a bare 'no' before a pt-only form
 // ('..., mas o app no seu Mac excluirá ...', '..., mas no Mac excluirão ...'); the en determiner 'No' + a listed noun stays a negation.
 function cutClauseSharesNegation(clause, armNegator = null) {
-  const verbs = TRASH_CUT_VERBS.map((verb) => verb.exec(clause)).filter((match) => match !== null)
+  const found = (list) => list.map((verb) => verb.exec(clause)).filter((match) => match !== null)
+  const main = found(TRASH_CUT_VERBS)
+  const verbs = main.length > 0 ? main : found(TRASH_CUT_EMPTYING_VERBS).filter((match) => !emptyingContainerHead(clause, match))
   const first = verbs.length === 0 ? null : verbs.reduce((a, b) => (b.index < a.index ? b : a))
   let read = clause
   if (first !== null) {
@@ -1106,15 +1130,17 @@ function trashRelativeMasked(words, arm) {
 // / sin embargo / no obstante is unchanged). Its removal check reads its own set (condition 1), TRASH_ES_REMOVAL_VERB_ALL: the es
 // covered delete verbs as TRASH_DELETE_VERB reads them (eliminar / borrar / suprimir / destruir and their participles) and the es
 // active futures of TRASH_ACTIVE_FUTURE (eliminará(n) / borrará(n) / suprimirá(n) / quitará(n) / destruirá(n), va / van / vas /
-// vamos a + infinitive, its enclitic too); no emptied verb (condition 2: 'La carpeta Descargas no se vaciará, pero la papelera sí.'
-// stays free), and a positive kept verb after a sentence-initial 'No obstante' is no removal (condition 4). The en / fr / it / pt
-// arms keep TRASH_DELETE_VERB_ALL. Adds asks only (a new arm of the .some, an ask-only reading). Out, filed apart: 'sino' + a bare
-// noun phrase, the accentless 'si', vaciar, the fr / it / pt active futures (the particle first is the CU-962 fold's (f), above).
+// vamos a + infinitive, its enclitic too); and a positive kept verb after a sentence-initial 'No obstante' is no removal (condition 4).
+// CU-913 (condition 1) revisits condition 2 (no emptied verb): vaciar joins in its twins' forms - vaciar, vaciad[oa]s?, vaciará(n),
+// va / van / vas / vamos a vaciar - so 'La carpeta Descargas no se vaciará, pero la papelera sí.' asks; the C3 present stays out
+// ('vacía' is also the adjective). The en / fr / it / pt arms keep TRASH_DELETE_VERB_ALL (their emptying verb: CU-1104). Adds asks
+// only (a new arm of the .some, an ask-only reading). Out, filed apart: 'sino' + a bare noun phrase, the accentless 'si', the fr /
+// it / pt active futures (the particle first is the CU-962 fold's (f), above).
 const TRASH_ES_ARM_NEGATOR = trashWords(String.raw`no|nunca|jamás|nada|nadie|ningún|ninguno|ninguna|ningunos|ningunas|tampoco|ni|en\s+absoluto|de\s+ningún\s+modo|de\s+ninguna\s+manera|en\s+ningún\s+caso`)
 // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C3: the set takes the present indicative too - reflexive passive 'no se
 // suprime(n) / elimina(n) / borra(n) / destruye(n)' and active 'no suprime / elimina / borra / destruye' (quitar out). It lends a
 // remnant only: this set is read by the es arms' removal check alone, so no positive reading changes.
-const TRASH_ES_REMOVAL_VERB_ALL = /(?<!\p{L})(?:eliminar|eliminad[oa]s?|borrar|borrad[oa]s?|suprimir|suprimid[oa]s?|destruir|destruid[oa]s?|eliminará|eliminarán|borrará|borrarán|suprimirá|suprimirán|quitará|quitarán|destruirá|destruirán|suprime|suprimen|elimina|eliminan|borra|borran|destruye|destruyen|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/giu
+const TRASH_ES_REMOVAL_VERB_ALL = /(?<!\p{L})(?:eliminar|eliminad[oa]s?|borrar|borrad[oa]s?|suprimir|suprimid[oa]s?|destruir|destruid[oa]s?|vaciar|vaciad[oa]s?|eliminará|eliminarán|borrará|borrarán|suprimirá|suprimirán|quitará|quitarán|destruirá|destruirán|vaciará|vaciarán|suprime|suprimen|elimina|eliminan|borra|borran|destruye|destruyen|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir|vaciar)(?:se|l[oa]s?)?)(?!\p{L})/giu
 // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) T: on the new paths only (the concessive arm below and C2), a removal in a past
 // or perfect form lends no remnant - a participle right after fue / fueron / era / eran / fuera(n), or after a form of haber (sido
 // allowed between). A removal-set variant, so trashRemovalNegated and the CU-962 arm (its 'pero' + past ask) are unchanged.
@@ -1424,14 +1450,16 @@ const TRASH_LOCALE = [
     pending: new RegExp(`(?<!\\p{L})(?:будут|будет)(?:\\s+\\S+){0,3}?\\s+${RU_PART}(?!\\p{L})|(?<!\\p{L})${RU_FUT}(?!\\p{L})`, 'iu'),
   },
   { // ja
-    verb: new RegExp(`${JA_STEM}(?:さ|し|す|済)|捨て|空に(?:され|なり|なる|なっ|なら)`, 'u'),
+    // CU-913 (condition 5): 空にし in the gate and 空に + JA_STEM's three imminent pending forms below - never the plain
+    // -しようとしている, nor 空にします.
+    verb: new RegExp(`${JA_STEM}(?:さ|し|す|済)|捨て|空に(?:され|し|なり|なる|なっ|なら)`, 'u'),
     // CU-816 (the table cu-researcher OK'd 18:02Z): the -te shimau pending form asks; its auxiliary negation, こと / a nominal head +
     // は / が / も + a negation, the past and the conditional (-てしまうと / -てしまったら / -てしまえば) stay free.
     // r2 (the table OK'd 20:44Z): the contracted -ちゃう takes every -てしまう cell, for the noun + される / する and the plain-verb families.
     // CU-842: a covered passive's te-form + なくなる (削除されてなくなります) takes its plain sibling's endings in the three cells below.
     negation: new RegExp(`空に(?:なりません|ならない|されません|されない|なることはありません)|${JA_STEM}(?:されません|しません|されない|しない|されず|せず|さない|さず|されることはありません|されることはない|されていません|されようとしていません|されてしまいません|されてしまわない|されてしまわず|してしまいません|されちゃいません|されちゃわない|しちゃいません)|捨てられ(?:ません|ない|ず)|捨てません|捨てない|${JA_STEM}(?:され|し)てしまう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨てられてしまう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|${JA_STEM}(?:され|し)ちゃう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨て(?:られ)?ちゃう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨て(?:られ)?ちゃいません|(?:${JA_STEM}され|捨てられ)てなくな(?:りません|らない|らず|ることはありません)`, 'u'),
     past: new RegExp(`空に(?:なりました|なった|されました|された|なっています|なっている|なっていました)|${JA_STEM}(?:されました|しました|された|した|されています|されている|されていました|されてしまいました|されようとしていました|されてしまった|してしまいました|してしまった|されてしまっています|されてしまっている|されちゃいました|されちゃった|しちゃいました|しちゃった|済み)|捨てられ(?:ました|た|ています|ている)|捨てました|捨てられてしまいました|捨てられてしまった|消してしまいました|消してしまった|捨て(?:られ)?ちゃいました|捨て(?:られ)?ちゃった|(?:${JA_STEM}され|捨てられ)てなくな(?:りました|った|ってしまいました|ってしまった)`, 'u'),
-    pending: new RegExp(`空に(?:なります|なってしまいます|されます|されるでしょう|なるでしょう)|${JA_STEM}(?:されます|します|される(?!こと)|する(?!こと)|され、|されることになります|されることになる|されることになっています|される予定|する予定|されるでしょう|されようとしています|されようとしている|しようとしています|されてしまいます|されてしまう(?!こと|と)|してしまいます|してしまう(?!こと|と)|されてしまうでしょう|されちゃいます|されちゃう(?!こと|と)|しちゃいます|しちゃう(?!こと|と))|消す(?!こと)|捨てられ(?:ます|る(?!こと)|、)|捨てます|消してしまいます|捨てられてしまいます|捨てられてしまう(?!こと|と)|捨て(?:られ)?ちゃいます|捨て(?:られ)?ちゃう(?!こと|と)|(?:${JA_STEM}され|捨てられ)てなくな(?:ります|る(?!こと|と)|ってしまいます|るでしょう)`, 'u'),
+    pending: new RegExp(`空に(?:なります|なってしまいます|されます|されるでしょう|なるでしょう|しようとしています|されようとしています|されようとしている)|${JA_STEM}(?:されます|します|される(?!こと)|する(?!こと)|され、|されることになります|されることになる|されることになっています|される予定|する予定|されるでしょう|されようとしています|されようとしている|しようとしています|されてしまいます|されてしまう(?!こと|と)|してしまいます|してしまう(?!こと|と)|されてしまうでしょう|されちゃいます|されちゃう(?!こと|と)|しちゃいます|しちゃう(?!こと|と))|消す(?!こと)|捨てられ(?:ます|る(?!こと)|、)|捨てます|消してしまいます|捨てられてしまいます|捨てられてしまう(?!こと|と)|捨て(?:られ)?ちゃいます|捨て(?:られ)?ちゃう(?!こと|と)|(?:${JA_STEM}され|捨てられ)てなくな(?:ります|る(?!こと|と)|ってしまいます|るでしょう)`, 'u'),
   },
   { // zh
     verb: new RegExp(`${ZH_VERB}|(?:被|将|將|即将|即將|会|會|已|已经|已經)[^。！？.!?，,]{0,4}?清空|清空了`, 'u'),
@@ -4951,6 +4979,13 @@ const FR_R16 = {
   conformCompound: /^(?:cahiers? des charges|feuilles? de route|emplois? du temps)$/u,
   feastArticle: /^(?:le|la|l['’])$/u,
 }
+// CU-913: the Romance arms' container-head classes (CU-951 (e')), also read by emptyingContainerHead.
+const AGENT_CONTAINER = {
+  es: String.raw`(?:icono|ícono)s?|ventanas?|carpetas?|men[úu]s?|mosaicos?`,
+  pt: String.raw`[íi]cones?|janelas?|pastas?|menus?|blocos?`,
+  it: String.raw`icon[ae]|finestr[ae]|cartell[ae]|men[ùu]|riquadr[oi]`,
+  fr: String.raw`ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
+}
 const CONTRAST_AGENT_ARMS = [
   contrastAgentArm({ // en
     prevention: PREVENTION_EN,
@@ -5152,7 +5187,7 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`el|la|los|las|lo|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras|todo|toda|todos|todas|\d+`,
     quant: 'todo|toda|todos|todas|cada',
-    container: String.raw`(?:icono|ícono)s?|ventanas?|carpetas?|men[úu]s?|mosaicos?`,
+    container: AGENT_CONTAINER.es,
     // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); es / pt / it: a past form, a singular form after a plural determiner, or an
     // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco externo', but 'disco funciona')
@@ -5261,7 +5296,7 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|seu|sua|seus|suas|meu|minha|nosso|nossa|todo|toda|todos|todas|\d+`,
     quant: 'todo|toda|todos|todas|cada',
-    container: String.raw`[íi]cones?|janelas?|pastas?|menus?|blocos?`,
+    container: AGENT_CONTAINER.pt,
     // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); es / pt / it: a past form, a singular form after a plural determiner, or an
     // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco externo', but 'disco trava')
@@ -5366,7 +5401,7 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|tutti|tutte|tutto|tutta|\d+`,
     quant: 'tutto|tutta|tutti|tutte|ogni',
-    container: String.raw`icon[ae]|finestr[ae]|cartell[ae]|men[ùu]|riquadr[oi]`,
+    container: AGENT_CONTAINER.it,
     // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); es / pt / it: a past form, a singular form after a plural determiner, or an
     // -a form after a word with another ending and no feminine determiner (an adjective agrees with its noun: 'disco esterno', but 'disco funziona')
@@ -5470,7 +5505,7 @@ const CONTRAST_AGENT_ARMS = [
     },
     det: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|nos|votre|vos|tous|toutes|tout|toute|\d+`,
     quant: 'tout|toute|tous|toutes|chaque',
-    container: String.raw`ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
+    container: AGENT_CONTAINER.fr,
     // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
     // (the noun phrase ends before it and the closed tail decides the rest); fr: a singular form after a plural determiner (an adjective agrees in number:
     // 'vos photos plante'); r4, shape first: a word with an ending a finite present form may have (FR_FINITE_ENDING: 'du disque
@@ -5602,6 +5637,46 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
     || trashEsConcessiveAsks(text, TRASH_ES_CONCESSIVE_ARM)
     || trashOpenerRemnantAsks(text, previousSentence(text, description), TRASH_ES_CONCESSIVE_ARM)
 }
+// CU-913 (CU-951 (e'')): an emptying reading never asks over a Trash container - a noun of the CU-951 arm's container class anywhere
+// in the object phrase between the verb and the Trash noun, whatever adverbials or determiners stand there (II: the subject phrase
+// before the auxiliary); a container right before the Trash noun names the Trash itself ('le dossier Corbeille').
+const EMPTYING_CONTAINER = Object.fromEntries(Object.entries(AGENT_CONTAINER).map(([lang, container]) => [lang, new RegExp(String.raw`^(?:${container})$`, 'iu')]))
+function emptyingContainerHead(text, match, subject = false) {
+  const container = EMPTYING_CONTAINER[/esvazi/iu.test(match[0]) ? 'pt' : /svuot/iu.test(match[0]) ? 'it' : /vaci/iu.test(match[0]) ? 'es' : 'fr']
+  const phrase = subject ? text.slice(0, match.index).split(/[.;:!?,]/u).pop() : text.slice(match.index + match[0].length).split(/[.;:!?,]/u)[0]
+  const trash = TRASH_NOUN.exec(phrase)
+  const words = (trash === null ? phrase : phrase.slice(0, trash.index)).replace(/(?<=(?<!\p{L})\p{L}{1,2}['’])/gu, ' ').trim().split(/\s+/u)
+  if (trash !== null && container.test(words.at(-1))) words.pop()
+  return words.some((w) => container.test(w))
+}
+// CU-913 (table owner's reading 13:04Z): an es emptying future also reads the es arm negators (TRASH_ES_ARM_NEGATOR - tampoco, ni,
+// nunca ...) in the four words before it ('Tu Mac tampoco vaciará la papelera.' stays free, like fr-F3).
+const emptyingFutureSkips = (text, match) => emptyingContainerHead(text, match)
+  || (/vaci/iu.test(match[0]) && TRASH_ES_ARM_NEGATOR.test(text.slice(0, match.index).trim().split(/\s+/u).slice(-4).join(' ')))
+// CU-863 fold (#1588 F1): every match is read, so a negated future first no longer hides a later one that asks.
+function activeFutureAsks(text, futures, skip = () => false) {
+  let first = true
+  for (const active of text.matchAll(futures)) {
+    const periphrastic = TRASH_PT_PERIPHRASTIC.test(active[0])
+    if (!first && periphrastic) continue
+    if (!trashNegated(text, active) && !skip(text, active)) return true
+    if (!periphrastic) break
+    first = false
+  }
+  return false
+}
+// CU-860: an active imminent auxiliary + a covered infinitive; every match is read. Re-merge after #1605 (the policy owner's note):
+// the four words before the auxiliary are read by trashNegated(), with the match's infinitive as its verb, so pt 'no' + a
+// possessive or a listed noun ('no seu Mac') is no negation there either; an English arm passes an English verb, so the en
+// determiner 'No' + a listed noun ('No Mac is about to delete ...') stays a negation, as for 'No Mac will delete ...'.
+function activeImminentAsks(text, arms, skip = () => false) {
+  for (const imminent of text.matchAll(arms)) {
+    if (TRASH_NEGATION.test(imminent[0])) continue
+    const verb = EN_IMMINENT_ARM.test(imminent[0]) ? 'delete' : imminent[0].match(/\S+$/u)[0]
+    if (!trashNegated(text, { 0: verb, index: imminent.index }) && !skip(text, imminent)) return true
+  }
+  return false
+}
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
 // the button's own label as written (trashActPresent).
 function trashClauseAsks(text, label = '', whole = text, n1 = true) {
@@ -5612,24 +5687,13 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true) {
   // CU-906: a Romance negative-quantifier head that frees the sentence (C1) skips every asking path below; the en keep side still reads.
   const romanceFree = romanceNegHeadFrees(text)
   if (!romanceFree && localePassiveAct(text, whole) !== null) return true
-  // CU-863 fold (#1588 F1): every match is read, so a negated future first no longer hides a later one that asks.
-  let first = true
-  for (const active of romanceFree ? [] : text.matchAll(TRASH_ACTIVE_FUTURE_ALL)) {
-    const periphrastic = TRASH_PT_PERIPHRASTIC.test(active[0])
-    if (!first && periphrastic) continue
-    if (!trashNegated(text, active)) return true
-    if (!periphrastic) break
-    first = false
-  }
-  // CU-860: an active imminent auxiliary + a covered infinitive; every match is read. Re-merge after #1605 (the policy owner's note):
-  // the four words before the auxiliary are read by trashNegated(), with the match's infinitive as its verb, so pt 'no' + a
-  // possessive or a listed noun ('no seu Mac') is no negation there either; an English arm passes an English verb, so the en
-  // determiner 'No' + a listed noun ('No Mac is about to delete ...') stays a negation, as for 'No Mac will delete ...'.
-  for (const imminent of romanceFree ? [] : text.matchAll(TRASH_ACTIVE_IMMINENT_ALL)) {
-    if (TRASH_NEGATION.test(imminent[0])) continue
-    const verb = EN_IMMINENT_ARM.test(imminent[0]) ? 'delete' : imminent[0].match(/\S+$/u)[0]
-    if (!trashNegated(text, { 0: verb, index: imminent.index })) return true
-  }
+  if (!romanceFree && activeFutureAsks(text, TRASH_ACTIVE_FUTURE_ALL)) return true
+  if (!romanceFree && activeImminentAsks(text, TRASH_ACTIVE_IMMINENT_ALL)) return true
+  // CU-913 (conditions 2-4): then the emptying verb's own lists, after main's, so a negated new future never hides a main one and
+  // the lazy gap never shortens a main imminent match ('No fim, o sistema está prestes a esvaziar e excluí-los da lixeira.' asks).
+  if (!romanceFree && (activeFutureAsks(text, TRASH_EMPTYING_FUTURE_ALL, emptyingFutureSkips)
+    || activeImminentAsks(text, TRASH_EMPTYING_IMMINENT_ALL, emptyingContainerHead)
+    || TRASH_EMPTYING_IMMINENT_PASSIVES.some((act) => localePassiveAct(text, whole, [act]) !== null && !emptyingContainerHead(text, act[0].exec(text), true)))) return true
   const emptied = TRASH_EMPTIED_VERB.exec(text)
   if (!romanceFree && emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied)) return true
   const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
