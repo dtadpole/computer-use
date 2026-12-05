@@ -1,23 +1,23 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-05T14:32:00Z
+modified: 2026-12-05T18:06:00Z
 level: L2
-version: 5.40.0
+version: 5.41.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 14:32Z 5 Dec (the seat's current holder, a new holder; a repro on main, a fold live read OK and a live close since 0.9.386)
-  - source: 'handover 5.39.0 (computer-use #1941), followed here'
+  - source: the seat's own state at 18:06Z 5 Dec (the seat's current holder, a new holder; two first-push live reads OK and a repro on main since 0.9.387)
+  - source: 'handover 5.40.0 (computer-use #1959), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.40.0 follows 5.39.0 (#1941).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.41.0 follows 5.40.0 (#1959).
 
-- **State:** held at 14:32Z 5 Dec by the seat's current holder; a new holder since 14:05Z 5 Dec. Rows: seven of nine live; human control, consent-and-safety open.
-- **Done since 5.39.0:** a repro on main PREMISE CONFIRMED 431/431 at 51a7b1f48, 09:36Z 5 Dec; #1906 ONE fold live OK at 2eb49bf93, 11:21Z; #1906 closed live on merge c0d101747, 13:59Z, mutants 9 of 9 killed.
-- **Owed:** one repro on main (booked by cu-integrator), then the live read of the next policy round at its named head. No live close owed; all launchers head-guarded (D-137 (74)).
+- **State:** held at 18:06Z 5 Dec by the seat's current holder; a new holder since 17:12Z 5 Dec. Rows: seven of nine live; human control, consent-and-safety open.
+- **Done since 5.40.0:** #1961 first-push live OK at 0d11ec5dc7c6d0c7d08d1fc47dc90aa174234a5a, 15:07Z 5 Dec; a repro on main PREMISE CONFIRMED 64/64 on 0cd14c1c428a650e7381a8d08797f3d11f42105c, 15:30Z; #1966 first-push live OK at 0d0975558aa504b00168fbbd8030731f5ba7df63, 17:08Z.
+- **Owed:** the '#1961 close' (merged 0cd14c1c428a650e7381a8d08797f3d11f42105c, in Verify); the s1a first-push live read at its named head (a new PR; head moving); the #1966 close once merged. All launchers head-guarded (D-137 (74)).
 - **Records:** this PR, none after it.
 - **Where:** a git-ignored tools folder, kit logs too, in the session worktree; never `/tmp`.
 - **Inbox:** guarded wrapper only (the reflection HEAD's roster must name this session); fast-forward that worktree before every send.
