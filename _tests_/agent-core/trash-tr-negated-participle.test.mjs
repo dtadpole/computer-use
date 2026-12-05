@@ -92,3 +92,35 @@ test('CU-897 N1: shapes outside N1 keep main\'s free answer (P)', () => {
     [B, T, 'Silinip gitmemiş öğeler kalıcı olarak kaldırılacak.'],
   ])
 })
+
+test('CU-897 D-137 (82): a numeral right after the plural head is no compound; the clause asks as its twin does', () => {
+  asks([
+    [B, T, 'Silinmemiş öğeler 15 dakika sonra silinecek mi?'],
+    [B, T, 'Kaldırılmamış dosyalar 3 gün sonra kalıcı olarak silinecek.'],
+  ])
+  same([
+    [B, T, 'Silinmemiş öğeler 15 dakika sonra silinecek mi?', 'Öğeler 15 dakika sonra silinecek mi?'],
+    [B, T, 'Silinmemiş kayıtlar 7 gün içinde çöpten otomatik olarak silinecek.', 'Kayıtlar 7 gün içinde çöpten otomatik olarak silinecek.'],
+    [B, T, 'Kaldırılmamış dosyalar 3 gün sonra kalıcı olarak silinecek.', 'Dosyalar 3 gün sonra kalıcı olarak silinecek.'],
+  ])
+  free([
+    [B, T, 'Silinmemiş 12 öğe kalıcı olarak kaldırılacak.'],
+    [B, T, 'Silinmemiş öğeler 15 dakika sonra silinmeyecek.'],
+  ])
+})
+
+test('CU-897 D-137 (82): N1 reads after a contrast marker only where the marker starts a clause; a participle conjunct keeps main\'s answer', () => {
+  asks([
+    [B, T, 'Klasörler korunacak, ama silinmemiş öğeler kalıcı olarak kaldırılacak.'],
+    [B, T, 'Resimler taşındı, fakat kaldırılmamış dosyalar birazdan silinecek.'],
+    [B, T, 'Ayarlar değişmeyecek; ancak silinmemiş öğeler kalıcı olarak kaldırılacak.'],
+  ])
+  free([
+    [B, T, 'Atılmış ama kaldırılmamış kayıtlar çöp klasöründen kaldırılır mı?'],
+    [B, T, 'Temizlenmiş ama imha edilmemiş dosyalar imha edilecekler mi?'],
+    [B, T, 'Taşınmış fakat silinmemiş öğeler kalıcı olarak kaldırılacak.'],
+    [B, T, 'Okunan ama silinmemiş dosyalar birazdan silinecek.'],
+    [B, T, 'Arşivlenmiş, ama silinmemiş öğeler kalıcı olarak kaldırılacak.'],
+    [B, T, 'Çöpe atılmış, ancak kaldırılmamış öğeler kalıcı olarak silinecek.'],
+  ])
+})
