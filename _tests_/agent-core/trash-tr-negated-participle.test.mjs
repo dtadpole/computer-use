@@ -31,6 +31,12 @@ const onWeb = (name, dialogName, description) => web.classify(click, { url: 'htt
 const onDesktop = (name, dialogName, description) => desktop.classify(click, { frontmostBundleId: FIXTURE, target: { origin: FIXTURE, role: 'AXButton', name, fingerprint: name, defaultButtonRead: true, dialogName, ...(description ? { dialogDescription: description } : {}) } })
 const asks = (rows) => { for (const [n, t, d] of rows) { assert.ok(classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
 const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
+// every row of a list read before one assertion, so a failure names each row that asks, not only the first
+const freeEach = (rows) => {
+  const asked = []
+  for (const [n, t, d] of rows) for (const [route, on] of [['web', onWeb], ['desktop', onDesktop]]) if (classes(on(n, t, d)).includes('delete')) asked.push(`CU897ROW ${route} ${t} | ${d}`)
+  assert.deepEqual(asked, [])
+}
 const same = (pairs) => {
   for (const [n, t, a, b] of pairs) {
     assert.equal(classes(onWeb(n, t, a)).includes('delete'), classes(onWeb(n, t, b)).includes('delete'), `web ${a} / ${b}`)
@@ -74,6 +80,49 @@ test('CU-897 N1: a negated finite predicate, a done past and a question whose on
     [B, T, 'Yok edilmemiş belgeler kaldırılmayacaktır.'],
     [B, T, 'Silinmemiş öğeler kalıcı olarak kaldırıldı.'],
     [B, T, 'Silinmemiş öğeler görüntülensin mi?'],
+  ])
+})
+
+test('CU-897 fold: a family form that is not the clause\'s finite predicate is not masked - değil, yok: main\'s free answer (F)', () => {
+  // RULING D-137 (85), ANSWER 1946Z: the finder's değil rows and twins (person, -DIr and past endings), the existential 'yok' after an
+  // attributive participle with its -DIr / plural twins, on both routes and two dialogs.
+  freeEach([
+    [B, T, 'Silinmemiş öğeler kalıcı olarak kaldırılacak değil.'],
+    [B, T, 'Silinmemiş öğeler kalıcı olarak kaldırılacak değildir.'],
+    [B, T, 'Silinmemiş öğeler kalacak; hiçbiri kaldırılacak değil.'],
+    [B, T, 'Kaldırılmamış belgeler kalıcı olarak silinecek değiller.'],
+    [B, T, 'Silinmemiş öğeler kalıcı olarak kaldırılacak değil, yalnızca gizlenecek.'],
+    [B, T, 'Silinmemiş öğeler silinecek değil.'],
+    [B, T, 'Kaldırılmamış dosyalar silinecek değillerdir.'],
+    [B, T, 'Yok edilmemiş belgeler kaldırılacak değildi.'],
+    // not here: 'Boşaltılmamış öğeler kalıcı olarak silinecek değil.' - N1 does not mask it (no finite family predicate), so it reads
+    // exactly as on main, where it asks on both routes through main's own over-ask - shared with main, a residual filed apart.
+    // lower case: a sentence-initial dotted 'İmha' is not read by main's negation cell (the i flag does not fold U+0130), so main asks
+    // that row through its own 'değil' over-ask - shared with main, a residual filed apart, not an N1 row.
+    [B, T, 'imha edilmemiş öğeler kalıcı olarak kaldırılacak değil.'],
+    [B, 'Çöp Kutusu', 'Silinmemiş öğeler kalıcı olarak kaldırılacak değil.'],
+    [B, 'Çöp Kutusu', 'Kaldırılmamış belgeler kalıcı olarak silinecek değiller.'],
+    [B, 'Çöp Kutusu', 'Silinmemiş öğeler kalıcı olarak kaldırılacak değil, yalnızca gizlenecek.'],
+    [B, T, 'Silinmemiş öğeler için silinecek bir şey yok.'],
+    [B, T, 'Silinmemiş öğeler arasında silinecek dosya yok.'],
+    [B, T, 'Kaldırılmamış belgeler arasında kaldırılacak öğe yoktur.'],
+    [B, T, 'Silinmemiş öğeler için kaldırılacak dosyalar yoklar.'],
+    [B, 'Çöp Kutusu', 'Silinmemiş öğeler için silinecek bir şey yok.'],
+    [B, 'Çöp Kutusu', 'Kaldırılmamış belgeler arasında kaldırılacak öğe yoktur.'],
+  ])
+})
+
+test('CU-897 fold: a family form that is the finite predicate still masks (A)', () => {
+  // the bounds' other side: a comma-final predicate before the tag 'değil mi', a değil after the head noun or after a verb outside
+  // the family, and a comma-final predicate before another clause (clause-final and '... mı?' are the A rows above).
+  asks([
+    [B, T, 'Silinmemiş öğeler kalıcı olarak kaldırılacak, ardından klasör kapanacak.'],
+    [B, T, 'Silinmemiş öğeler değil, arşivlenmiş belgeler kalıcı olarak kaldırılacak.'],
+    [B, T, 'Silinmemiş öğeler kalıcı olarak kaldırılacak, değil mi?'],
+    [B, T, 'Silinmemiş öğeler kalıcı olarak kaldırılacak, kurtarılacak değil.'],
+  ])
+  same([
+    [B, T, 'Silinmemiş öğeler kalıcı olarak kaldırılacak, kurtarılacak değil.', 'Öğeler kalıcı olarak kaldırılacak, kurtarılacak değil.'],
   ])
 })
 

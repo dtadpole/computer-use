@@ -1555,6 +1555,14 @@ function trN1CutOpens(before, marker) {
   const words = bare.split(/\s+/u)
   return words.length >= 2 && !TR_N1_BARE_PART.test(words[words.length - 1])
 }
+// CU-897 fold (RULING D-137 (85) and ANSWER 1946Z, after cu-verifier's live NOT OK at c3e950b65): the clause's own predicate decides,
+// stated once by role - N1 masks only where a family verb form in the masked clause is that clause's finite predicate, read as
+// TR_FINITE reads it (end of text, punctuation including a comma, a coordinator, or the question particle). Where the family form
+// is not the predicate - a following copula 'değil' ('kaldırılacak değil(dir)', 'silinecek değiller'), an existential 'yok' after
+// an attributive participle ('silinecek bir şey yok', '... dosya yoktur'), any attributive participle before a noun - N1 does not
+// mask and the clause keeps main's answer: main's tr cells have no arm for those predicates, so the masked clause would carry main's
+// own over-ask on the participle-less twin into a sentence main answers free. This only narrows the mask.
+const TR_N1_FINITE = new RegExp(String.raw`(?:${TRASH_LOCALE.find((l) => l.n1 === true).verb.source})${TR_FINITE}`, 'iu')
 // null when no ru / ja / zh / ko / tr verb of the family stands in the sentence.
 function localeTrashPending(text, n1 = true) {
   for (const lang of TRASH_LOCALE) {
@@ -1564,7 +1572,7 @@ function localeTrashPending(text, n1 = true) {
     let read = text
     if (lang.n1 === true && n1) {
       const masked = trN1Masked(text)
-      if (masked !== text && lang.verb.test(masked)) read = masked
+      if (masked !== text && TR_N1_FINITE.test(masked)) read = masked
     }
     if (lang.negation.test(read) || lang.past.test(read)) return false
     return lang.pending.test(read) || /[?？]\s*$/u.test(read)
