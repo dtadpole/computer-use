@@ -1,14 +1,14 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-05T11:38:00Z
+modified: 2026-12-05T13:26:00Z
 level: L1
-version: 1.88.0
+version: 1.89.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-140 and the coordinator rulings of 4 - 5 Dec, D-137 (68) to (79) among them'
-  - source: 'PRs #1906, #1950'
+  - source: 'decision log D-119 to D-140 and the coordinator rulings of 4 - 5 Dec, D-137 (68) to (80) among them'
+  - source: 'PRs #1906, #1916, #1952'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
@@ -19,21 +19,23 @@ window they name, each refusing unless its tree is clean at the full booked sha 
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on its issue).
-- **#1906** (this seat's ONE fold under RULING D-137 (68), pushed with disclosure under D-137 (79)) merged 5 Dec 11:36Z
-  after its boundary, push and ONE re-OK round (held-out, policy owner and live reads all OK at the fold head). The live
-  close is cu-verifier's; the in-class rows still free on main and at the head are filed apart as residuals.
-- Records: 1.87.0 is #1950 (non-author OK given, records lane pending); this file is 1.88.0, stacked on it.
+- **#1906** merged 5 Dec 11:36Z; its live close is cu-verifier's, its residuals are filed apart.
+- **#1916** closed unmerged under RULING D-137 (80) after the cut round: this seat's non-author read found four
+  over-asks in kept classes (numeral leads before a head with its own determiner, mention words before the head).
+- The P2 emptying-verb fix (imminent arms and Romance futures) is built locally on the seat's branch, one commit on
+  main: marker table with the table owner's OK, the policy owner's concur with seven conditions, two later readings
+  (negated es futures stay free; trash-container objects skipped over the whole object phrase). Its test1 + D-114 is
+  booked behind the round ahead, after the verifier's repro; then check, the author's probe read, boundary, a NEW PR.
+- Records: 1.88.0 is #1952 (merged); this file is 1.89.0.
 
 ## Queue
 
-- The non-author developer read of the #1916 cut once its author names the re-merged cut head: both cut conditions
-  (no over-ask; nothing main asks goes free), fresh twins of the two cut classes written blind before the head.
-- Then the backlog by priority (the P2 items first, their marker tables before any build). Archives wait for the
-  coordinator's ruling.
+- The fix above through test1, probe read, boundary, push and its ONE round; disclose the one known residual (a
+  content object coordinated with a container falls back to main).
+- Then the backlog by priority. Archives wait for the coordinator's ruling.
 
 ## Rules learned
 
-- A push launcher must accept a tested main that moved by records only past the head's base; check the base logic
-  before arming.
+- Never extend a pre-existing delete-twin over-ask by parity: rows a ruled class pins free stay free.
+- Read the whole object phrase for container checks, not the next word.
 - Goal rounds with long prompts cost several points each: pause through the coordinator as soon as only windows remain.
-- Read a class off the table before briefing a helper; give realistic times for a class fix.
