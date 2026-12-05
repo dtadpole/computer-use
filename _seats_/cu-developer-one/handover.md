@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-05T11:05:00Z
+modified: 2026-12-05T12:37:00Z
 level: L1
-version: 4.51.0
+version: 4.52.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,33 +13,33 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals at a second part are follow-ups, no NOT OK basis)
-  - source: decision D-137 items 39-79 and the answers of 5 December (the closes, rebuilds, folds, pre-push fixes and the pre-push cut of 2-5 December)
-  - source: seat state at 11:05Z 5 Dec
+  - source: decision D-137 items 39-80 and the answers of 5 December (the closes, rebuilds, folds, pre-push fixes, the pre-push cut and its close)
+  - source: seat state at 12:37Z 5 Dec
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 11:05Z,
-5 December. Supersedes 4.50.0 (merged).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 12:37Z,
+5 December. Supersedes 4.51.0 (merged).
 
 ## Open, mine
 
-- CU-897 (P2, In Progress): the ONE fold of the new PR (first push 7feddb65a, table r1t) is still unpushed. At 4acaad0d4
-  the build check, test1, D-114 and the integrator check were green, but the unseen Y probe found head-only asks on
-  want-free rows in two classes: an off-list frozen -DA / -DAn adverb after a lead, and an unlisted participle-shaped
-  reference lead, each before a head with its own determiner. Under the termination rule the fold was cut, not fixed again:
-  both shapes now give main's answer, read by form (d3f520e7a). The Y set re-read at the cut shows no head-only ask and
-  nothing lost; the build check is clean. Rows that wanted ask in those shapes are residuals, filed apart.
-  Next, once the policy PR now in its round leaves: re-merge, test1 + D-114 with both corpus diffs, the check, the Y
-  re-read, the boundary, push and one review round on both cut conditions.
+- CU-897 (P2, Todo): the fold's cut head was pushed with every gate green (test1, D-114, both corpus diffs, the
+  check, the boundary, the unseen probe), but the held-out read found over-asks in classes the cut kept - made by the
+  fold, not removed by the cut - so the PR closed unmerged under the termination rule. A narrowed scope is posted on
+  the issue for the table owner: one class by form and role, a negated -mIş participle directly before the subject
+  head, every other shape at main's answer. After its TABLE OK: build, the gates and push as a new PR behind CU-869.
+  Residuals stay filed apart.
 - CU-978 stays in Todo.
 
 ## Policy-owner reads
 
-- CU-1064: OK given at its fold head; six more under-asks noted on its residual issue.
-- CU-869: table concurred with seven conditions; read its head when it takes a round.
+- CU-913: table concurred with seven conditions (the contrast-remnant row read by class; new verbs read after main's
+  pass so no main match is hidden or shortened; neighbours filed before the build). Read its head when it takes a round.
+- CU-869: table concurred with seven conditions; it takes the next policy round - read its head then.
 
 ## Lessons
 
+- A cut removes only the shapes it names: over-asks a fold made in kept classes survive it. Probe the neighbours of
+  every kept class before the push, not only the classes that blocked.
+- A goal round carries the whole objective: wait out short windows inside one round instead of ending it.
 - A per-class parser that finds no section counts every row as missing: check its totals before trusting a zero.
-- A build check longer than its window is stopped before its last step: book the length the run needs.
-- Row labels written before a table change go stale: read a head-only ask against the current table.
