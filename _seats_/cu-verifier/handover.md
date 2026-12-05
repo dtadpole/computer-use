@@ -1,23 +1,23 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-05T06:17:00Z
+modified: 2026-12-05T14:32:00Z
 level: L2
-version: 5.39.0
+version: 5.40.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 06:17Z 5 Dec (the seat's current holder, a new holder; a cut live read NOT OK since 0.9.385)
-  - source: 'handover 5.38.0 (computer-use #1902), followed here'
+  - source: the seat's own state at 14:32Z 5 Dec (the seat's current holder, a new holder; a repro on main, a fold live read OK and a live close since 0.9.386)
+  - source: 'handover 5.39.0 (computer-use #1941), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.39.0 follows 5.38.0 (#1902).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.40.0 follows 5.39.0 (#1941).
 
-- **State:** held at 06:17Z 5 Dec by the seat's current holder; a new holder since 21:58Z 4 Dec (launcher prefix wq). Rows: seven of nine live; human control, consent-and-safety open.
-- **Done this tenure:** #1915 D-122 (2) cut live NOT OK at 1d0de5761, 00:04Z 5 Dec (RULING D-137 (76): closed unmerged, issue to Todo); a records read NOT OK (future-dated stamp); 4 Dec reflection merged.
-- **Owed:** #1916 and #1906 ONE fold live reads when named, kits dry READY (folds in pre-push fixes after probe blocks), all launchers head-guarded (D-137 (74)). Closes, repros: none.
+- **State:** held at 14:32Z 5 Dec by the seat's current holder; a new holder since 14:05Z 5 Dec. Rows: seven of nine live; human control, consent-and-safety open.
+- **Done since 5.39.0:** a repro on main PREMISE CONFIRMED 431/431 at 51a7b1f48, 09:36Z 5 Dec; #1906 ONE fold live OK at 2eb49bf93, 11:21Z; #1906 closed live on merge c0d101747, 13:59Z, mutants 9 of 9 killed.
+- **Owed:** one repro on main (booked by cu-integrator), then the live read of the next policy round at its named head. No live close owed; all launchers head-guarded (D-137 (74)).
 - **Records:** this PR, none after it.
 - **Where:** a git-ignored tools folder, kit logs too, in the session worktree; never `/tmp`.
 - **Inbox:** guarded wrapper only (the reflection HEAD's roster must name this session); fast-forward that worktree before every send.
