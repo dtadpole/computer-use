@@ -26,6 +26,7 @@ Shared by the [cu] seats; each row names its owner. Add your row, keep the other
 | [`nightly-regression/`](nightly-regression/INDEX.md) | the no-model nightly regression on main: suites, verifiers, fixture plans and dry run under the lock; flake list and report (CU-59) | cu-integrator |
 | [`probe-kit/`](probe-kit/INDEX.md) | CU-384 (D-100): driver- and loop-shaped targets and contexts plus the real deciding components for consent policy probes; a drift test follows the drivers | cu-researcher |
 | [`push-gate/`](push-gate/INDEX.md) | CU-337 (D-097): the pre-push hook that refuses a push on the public-hygiene gate's exit status | cu-developer-two |
+| [`node-runner/`](node-runner/INDEX.md) | CU-811: pure-node suites over 60 s on a Linux test node - pack, node run, accept - and a niced Mac fallback; not wired in yet | cu-developer-two |
 
 ## Read next
 

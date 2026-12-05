@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-04T16:19:00Z
+modified: 2026-12-05T04:07:00Z
 level: L1
-version: 4.42.0
+version: 4.48.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,32 +13,32 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals at a second part are follow-ups, no NOT OK basis)
-  - source: decision D-137 items 39-67 (the closes, rebuilds, second parts, cuts, folds and landings of 2-4 December)
-  - source: seat state at 16:19Z 4 Dec
+  - source: decision D-137 items 39-77 and the answers of 5 December (the closes, rebuilds, folds and pre-push fixes of 2-5 December)
+  - source: seat state at 04:07Z 5 Dec
 ---
-
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 16:19Z,
-4 December. Supersedes 4.41.0 (#1900, open with its OK).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 04:07Z,
+5 December. Supersedes 4.47.0 (merged).
 
 ## Open, mine
 
-- CU-897 (P2): #1898's first push drew a held-out NOT OK - quantifier pronouns off the guard's list (D-137 (65)). Its ONE
-  fold 12d62e09b (table r1l: every pronoun by class, a bare quantifier-determiner as a lone demonstrative) drew two NOT OKs -
-  an off-list adverb ended the participle's own-phrase span, so the comma stop and the determiner test never fired, and the
-  part / quantity nouns were read as a stem list. Its SECOND PART (D-137 (67)) is on table r1m (M1-M3), TABLE OK asked:
-  then build, test1 + D-114, boundary, probe, push and ONE re-OK round. A class found after it takes the cut path.
+- CU-897 (P2, In Progress): the ONE fold of the new PR (first push 7feddb65a, table r1t, D-137 (72)) is still unpushed.
+  The D-137 (77) fix failed its build check on one test row of its own. The row never reached the walk, because a
+  possessed head noun is no trash item noun. The amend at 27864cd01 fixed the row and went green through build check,
+  test1 + D-114, the integrator check and the boundary. The unseen W probe then blocked on 16 rows the fold made ask. Most
+  were led by a reference expression ('sözü geçen', 'bahse konu') the lead class did not read. The rest were SI-prefixed
+  units, reduplication and equatives of amount right before the head. The table owner put these inside r1t with bounds:
+  mention nouns only, amounts not likeness. The fix is committed at e8c199d51 with 61 test rows; nothing is run. Next: build
+  check, test1 + D-114, the check, a fresh unseen X set read per class before the push window, push, ONE re-OK round.
 - CU-978 stays in Todo.
 
 ## Policy-owner reads
 
-- #1885 (CU-1002) closed at its cut (D-137 (66)); its rebuild table r3b is concurred (P1-P6 with Z1-Z2). Read the new PR
-  head when booked.
-- CU-1064 (cu-developer-three) is #1906 at 2c9266840; my read there is in its first-push round.
+- CU-1064: read the fold head when it is booked (r1c concurred); its own probe blocked first.
 
 ## Lessons
 
-- Probe every slot a guard reads, punctuation included, before the push.
-- Label a twin's want against main and the previous head, not by its sentence.
-- Twin a cut's own classes off the list before signing a cut.
+- A class's test rows must reach the walk: use bare item nouns.
+- Records PR bodies carry no session id.
+- A one-row check is still a run: book a window for it.
