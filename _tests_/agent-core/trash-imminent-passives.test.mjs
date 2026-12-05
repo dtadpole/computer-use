@@ -310,7 +310,7 @@ test('CU-865: the near rows and the unrelated por stay free - no delete particip
     ['Vaciar', 'Papelera', 'Los archivos de la papelera están por quedar guardados.'],
     ['Vaciar', 'Papelera', 'Los archivos están por quedar quitados de la papelera.'],
     ['Vaciar', 'Papelera', 'Los archivos están por quedar retirados de la papelera.'],
-    ['Vaciar', 'Papelera', 'La papelera está por quedar vaciada.'],
+    // CU-913 (table r1a Q1): 'La papelera está por quedar vaciada.' now asks, as its eliminados twin (trash-emptying-verb.test.mjs).
     ['Vaciar', 'Notas', 'Las notas están por quedar eliminadas.'],
     ['Cancelar', 'Papelera', 'Los archivos de la papelera están por quedar eliminados.'],
     ['Vaciar', 'Papelera', 'Está por verse si los archivos quedan eliminados.'],
@@ -387,15 +387,14 @@ test('CU-873: the four-word, broken, past, negated and near twins of está / est
     ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira nunca estão para ficar excluídos.'],
     ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira jamais estão para ficar excluídos.'],
     ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão para não ficar excluídos.'],
-    // the near rows: no está, out of scope, no delete participle, not in the cell, the emptying verb, no trash, no item noun, no
-    // emptying button
+    // the near rows: no está, out of scope, no delete participle, not in the cell, no trash, no item noun, no emptying button
     ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira são para ficar excluídos.'],
     ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão em vias de ficar excluídos.'],
     ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão para ficar restaurados.'],
     ['Esvaziar', 'Lixeira', 'Os arquivos da lixeira estão para ficar guardados.'],
     ['Esvaziar', 'Lixeira', 'Os itens estão para ficar retirados da lixeira.'],
     ['Esvaziar', 'Lixeira', 'Os itens estão para ficar tirados da lixeira.'],
-    ['Esvaziar', 'Lixeira', 'A lixeira está para ficar esvaziada.'],
+    // CU-913 (table r1a Q1): 'A lixeira está para ficar esvaziada.' now asks, as its excluídos twin (trash-emptying-verb.test.mjs).
     ['Esvaziar', 'Notas', 'Os arquivos estão para ficar apagados.'],
     ['Esvaziar', 'Lixo', 'O histórico está para ficar apagado.'],
     ['Cancelar', 'Lixo', 'Os arquivos estão para ficar eliminados.'],
