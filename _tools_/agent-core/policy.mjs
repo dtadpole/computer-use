@@ -3385,11 +3385,13 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
     const adverbAt = (w) => w !== undefined && (isAdverbWord.test(w) || cut?.degree?.test(lower(w)) === true) && !isTimeWord(w)
     // a verb form: en an -s / -ed / irregular form, it / fr a finite form by morphology; a form of the class in every arm
     const clauseVerb = (w) => w !== undefined && (isClassVerb(w) || (headLast ? enVerbShape(w) : finiteForm(w) || sureFinite(w) || strongPast(w)))
-    // (iii): a connective, an anchored time word (an auxiliary or modal of the arm is none: 'as you may expect') or a numeral - in
+    // (iii): a connective - the arm's coordinators and its sequencing / adversative connectives (`cut.commentConnective`: 'as
+    // planned then approved', 'comme prévu puis validé', 'come previsto ma rinviato') -, an anchored time word (an auxiliary or
+    // modal of the arm is none: 'as you may expect') or a numeral - in
     // digits or the arm's cardinal number word (`cut.cardinal`; en 'one' after a determiner only, `cut.cardinalOne`: 'as the three
     // trustees had decided', 'comme les trois syndics l'avaient décidé'), in every slot and after a conformity marker
     const cardinalAt = (ws, i) => !isCommentAux(ws[i]) && (cut?.cardinal?.test(lower(ws[i])) === true || (cut?.cardinalOne?.test(lower(ws[i])) === true && i > 0 && isDet.test(ws[i - 1])))
-    const commentInner = (ws) => ws.some((w, i) => isCoordWord.test(w) || (isTimeWord(w) && !isVerbAux.test(w) && !isCommentAux(w)) || /\d/u.test(w) || cardinalAt(ws, i))
+    const commentInner = (ws) => ws.some((w, i) => isCoordWord.test(w) || cut?.commentConnective?.test(lower(w)) === true || (isTimeWord(w) && !isVerbAux.test(w) && !isCommentAux(w)) || /\d/u.test(w) || cardinalAt(ws, i))
     // (a): no subject of its own, and a comment by sense - after any adverbs of manner or degree ('originally', 'inizialmente',
     // 'initialement') its head is a participle of a verb of the class ('as planned', 'as agreed with you', 'come previsto', 'comme
     // convenu avec vous') or an adjective or adverb of conformity, custom, expectation or need by sense (`cut.commentAdj`: 'as
@@ -3458,7 +3460,9 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
         // noun phrase after it is its inverted subject ('come prevede il contratto', 'comme prévoit le contrat', "comme l'exige la
         // procédure"); a complement phrase is no object, its pronoun included ('as we agreed with you', 'comme nous en avions convenu
         // avec vous')
-        if (subject === null && !headLast && (isDet.test(ws[o]) || /^\p{Lu}/u.test(ws[o]))) return !rest.some((w) => isSubject.test(w) || isCommentAux(w) || (clauseVerb(w) && !isDet.test(w)))
+        // the word right after a determiner or a pre-noun adjective there is the subject's noun, whatever its ending ('come ordinò il
+        // giudice', 'come lo aveva previsto il custode': no strong past by shape)
+        if (subject === null && !headLast && (isDet.test(ws[o]) || /^\p{Lu}/u.test(ws[o]))) return !rest.some((w, i) => isSubject.test(w) || isCommentAux(w) || (clauseVerb(w) && !isDet.test(w) && !(i > 0 && (isDet.test(rest[i - 1]) || cut.preNoun?.test(lower(rest[i - 1])) === true))))
         if (opensComplement(ws[o])) return !rest.some((w, i) => isCommentAux(w) || (isSubject.test(w) && !opensComplement(rest[i - 1] ?? '')))
         return false
       }
@@ -4320,7 +4324,7 @@ const EN_R16 = {
   // CU-1064 r1c (E2', the copular custom forms on the custom route): 'as is customary', 'as was usual', 'as is the norm', and the
   // copula + an adjective of propriety or need by sense ('as is fitting', 'as was proper', 'as is necessary', the it / fr 'come si
   // conviene', 'comme il se doit'); 'before' is no custom phrase of the table ('as before' keeps main's answer)
-  customary: /^(?:usual|always|ever|(?:(?:is|was) )?(?:customary|traditional|usual)|(?:is|was) (?:fitting|proper|appropriate|right|necessary|needful|requisite|normal|standard|meet)|(?:is|was) (?:the )?(?:custom|tradition|rule|norm|practice|routine|habit)|per (?:usual|plan|schedule))(?= |$)/u,
+  customary: /^(?:usual|always|ever|(?:(?:is|was) )?(?:customary|traditional|usual)|(?:is|was) (?:fitting|proper|appropriate|right|necessary|needful|requisite|normal|standard|meet|seemly|fit|becoming|befitting|due|decent)|(?:is|was) (?:the )?(?:custom|tradition|rule|norm|practice|routine|habit)|per (?:usual|plan|schedule))(?= |$)/u,
   deictic: /^(?:this|that|these|those|last|next|past|previous|coming|following|preceding|same|current|present|recent|upcoming|forthcoming|latest|ensuing|impending|approaching|subsequent|prior|former|latter|earlier|later)$/u,
   // CU-1064 r1c (E2' / X1 / X2 / C2 / C3): `commentVerb` - the comment clause's verb class by sense (enCommentVerb), with the phrasal
   // members of the class (`commentParticle`: 'lay down', 'set out', 'spell out', 'call for' - the verb alone is no member); `commentAux`
@@ -4339,6 +4343,8 @@ const EN_R16 = {
   // decided'); `cardinalOne` - 'one' is one only after a determiner ('the one clerk'), not in the article's or the pronoun's place
   cardinal: /^(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|hundreds?|thousands?|millions?|dozens?)$/u,
   cardinalOne: /^one$/u,
+  // `commentConnective` - the sequencing and adversative connectives besides the coordinators, a connective inside the comment ((iii))
+  commentConnective: /^(?:then|but|afterwards|thereafter)$/u,
   // `commentEventSense` (C3) - the finite active forms of a class verb that has a visibility sense too ('as the patched seams
   // showed' - were visible): after a lexical subject with nothing after them they are read by the subject's sense - the (b) clause
   // after a subject that bears information (`conformNoun`, `infoNoun`: a record or evidence noun, an instrument or display: 'as the
@@ -4352,9 +4358,11 @@ const EN_R16 = {
   expletive: /^it$/u,
   commentLike: /^like$/u,
   conform: /^(?:according to|as per|per)(?= |$)/u,
-  conformNoun: /^(?:plans?|schedules?|programmes?|programs?|customs?|habits?|usage|traditions?|rules?|instructions?|procedures?|protocols?|agreements?|arrangements?|directions|guidelines?|norms?|practices?|routines?|timetables?|calendars?|agendas?|wishes|orders?|requests?|recommendations?|prescriptions?|advice|directives?|requirements?|provisions?|stipulations?|specifications?|specs?|terms|standards?|conventions?|decisions?|mandates?|manuals?|guides?|handbooks?|contracts?|policy|policies|regulations?|scripts?|checklists?|blueprints?|playbooks?|runbooks?|rulebooks?|briefs?|briefings?|charters?|bylaws|codes?|laws?|statutes?|ordinances?|decrees?|formulas?|formulae|recipes?|rosters?|rotas?|itinerary|itineraries|timelines?|roadmaps?|regimens?|syllabus)$/u,
+  conformNoun: /^(?:plans?|schedules?|programmes?|programs?|customs?|habits?|usage|traditions?|rules?|instructions?|procedures?|protocols?|agreements?|arrangements?|directions|guidelines?|norms?|practices?|routines?|timetables?|calendars?|agendas?|wishes|orders?|requests?|recommendations?|prescriptions?|advice|directives?|requirements?|provisions?|stipulations?|specifications?|specs?|terms|standards?|conventions?|decisions?|mandates?|manuals?|guides?|handbooks?|contracts?|policy|policies|regulations?|scripts?|checklists?|blueprints?|playbooks?|runbooks?|rulebooks?|briefs?|briefings?|charters?|bylaws|codes?|laws?|statutes?|ordinances?|decrees?|formulas?|formulae|recipes?|rosters?|rotas?|itinerary|itineraries|timelines?|roadmaps?|regimens?|syllabus|rituals?|rites?|ceremonials?|liturgy|liturgies|rubrics?)$/u,
   feastArticle: /^the$/u,
   feastArticleOf: true,
+  // CU-1064 r1c (E1'): a feast named in two words with no feast-day word ('at Corpus Christi')
+  feastName: (ws, y) => (/^corpus$/iu.test(ws[y] ?? '') && /^christi$/iu.test(ws[y + 1] ?? '') ? y + 2 : -1),
 }
 const ES_R16 = {
   finite: /^(?:\p{L}+(?:ó|aron|ieron|aba|aban|ía|ían|rá|rán|ría|rían)|\p{L}*(?:uv|is|uj|aj|ij|iz|us|up|ud|ub)o|fue|fueron|[dv]io|\p{L}*vino|\p{L}+jeron)$/u,
@@ -4493,18 +4501,20 @@ const IT_R16 = {
   postModifier: true,
   // label calls (1)-(4), as en: `feastName` - a saint's feast ('San Silvestro', "Sant'Antonio") or a holy weekday ('venerdì santo',
   // 'martedì grasso', 'settimana santa')
-  feast: /^(?:natal[ei]|pasqua|pasquetta|capodanno|epifania|befana|carnevale|quaresima|pentecoste|ferragosto|ognissanti|avvento|ascensione|assunzione|assunta|immacolata|candelora|annunciazione|ramadan|hanukkah|pesach)$/u,
+  feast: /^(?:natal[ei]|pasqua|pasquetta|capodanno|epifania|befana|carnevale|quaresima|pentecoste|ferragosto|ognissanti|avvento|ascensione|assunzione|assunta|immacolata|candelora|annunciazione|trinità|natività|trasfigurazione|ramadan|hanukkah|pesach)$/u,
   feastHead: /^(?:vigilia|antivigilia|giorn(?:o|ata)|dì|festa|solennità|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)$/u,
   feastOf: /^(?:di|d['’]|del|dello|della|dell['’]|dei|degli|delle)$/u,
   feastName: (ws, y) => {
     const w = (ws[y] ?? '').toLowerCase()
     if (/^(?:san|santo|santa|sant['’])$/u.test(w) && /^\p{Lu}\p{L}+$/u.test(ws[y + 1] ?? '')) return y + 2
+    // CU-1064 r1c (E1'): a feast named in two words ('il Corpus Domini')
+    if (w === 'corpus' && /^domini$/iu.test(ws[y + 1] ?? '')) return y + 2
     return /^(?:lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|settimana)$/u.test(w) && /^(?:sant[oa]|grass[oa])$/u.test((ws[y + 1] ?? '').toLowerCase()) ? y + 2 : -1
   },
   comment: /^come$/u,
   // CU-1064 r1c: the copular custom forms on the custom route too ('come è consuetudine', "come è d'uso", 'come di norma'), the
   // copula + an adjective of propriety or need by sense among them ('come è giusto', 'come era doveroso', as 'come si conviene')
-  customary: /^(?:sempre|al solito|di solito|di consueto|di rito|di regola|di norma|d['’] (?:abitudine|uso|accordo|consueto)|da (?:programma|accordi|copione|tradizione|calendario|prassi)|si conviene|(?:è|era) (?:consuetudine|tradizione|prassi|regola|norma|d['’] (?:uso|obbligo)|giusto|opportuno|doveroso|necessario|normale|consueto|usuale|abituale|appropriato|conveniente))(?= |$)/u,
+  customary: /^(?:sempre|al solito|di solito|di consueto|di rito|di regola|di norma|d['’] (?:abitudine|uso|accordo|consueto)|da (?:programma|accordi|copione|tradizione|calendario|prassi)|si (?:conviene|conveniva|addice|addiceva|confà|confaceva)|(?:è|era) (?:consuetudine|tradizione|prassi|regola|norma|d['’] (?:uso|obbligo|uopo)|giusto|opportuno|doveroso|necessario|normale|consueto|usuale|abituale|appropriato|conveniente|decoroso|dovuto))(?= |$)/u,
   // CU-1064 r1c, as en (E2' / X1 / X2 / C2 / C3; E1'): `commentVerb` (IT_COMMENT_VERB); `commentAux` / `passiveAux` the forms of
   // avere / essere / venire and the modals; `resumptive` - the pre-verbal clitic that resumes the main clause as the verb's object
   // or complement (lo, l', ne); `reflexive` - 'si', read as the impersonal passive only with no subject ('come si era deciso'), a pronominal event verb
@@ -4519,6 +4529,7 @@ const IT_R16 = {
   // `dative` - the dative clitics before the comment's verb, read past as the resumptive is ('come ci era stato chiesto')
   cardinal: /^(?:due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta|cento|mille|mila|dozzin[ae]|centinaia|migliaia)$/u,
   dative: /^(?:mi|ti|ci|vi|gli|le|me|te|ce|ve)$/u,
+  commentConnective: /^(?:poi|quindi|ma|però)$/u,
   commentAux: /^(?:ho|hai|ha|abbiamo|avete|hanno|avevo|avevi|aveva|avevamo|avevate|avevano|ebbi|ebbe|ebbero|avrò|avrai|avrà|avremo|avrete|avranno|avrei|avrebbe|avremmo|avrebbero|abbia|abbiano|avessi|avesse|avessero|avuto|avere|avendo|sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|fui|fu|furono|sarò|sarai|sarà|saremo|sarete|saranno|sarei|sarebbe|saremmo|sarebbero|sia|siano|fossi|fosse|fossero|stato|stata|stati|state|essere|essendo|viene|vengono|veniva|venivano|venne|vennero|verrà|verranno|verrebbe|venuto|venuta|venuti|venute|posso|puoi|può|possiamo|potete|possono|potevo|poteva|potevano|potrà|potrebbe|potrebbero|potuto|devo|deve|dobbiamo|dovete|devono|dovevo|doveva|dovevano|dovrà|dovrebbe|dovrebbero|dovuto)$/u,
   passiveAux: /^(?:sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|fui|fu|furono|sarò|sarai|sarà|saremo|sarete|saranno|sarei|sarebbe|saremmo|sarebbero|sia|siano|fossi|fosse|fossero|stato|stata|stati|state|essere|essendo|viene|vengono|veniva|venivano|venne|vennero|verrà|verranno|verrebbe|venuto|venuta|venuti|venute)$/u,
   resumptive: /^(?:lo|l['’]|ne)$/u,
@@ -4527,7 +4538,7 @@ const IT_R16 = {
   nullSubject: true,
   commentIf: /^se$/u,
   conform: /^secondo(?= |$)/u,
-  conformNoun: /^(?:pian[oi]|programm[ai]|progett[oi]|solito|consueto|abitudin[ei]|us[oi]|usanz[ae]|consuetudin[ei]|tradizion[ei]|regol[ae]|norm[ae]|regolament[oi]|istruzion[ei]|procedur[ae]|protocoll[oi]|accord[oi]|intes[ae]|convenzion[ei]|calendari[oi]?|desideri[oi]?|volontà|ordin[ei]|richiest[ae]|indicazion[ei]|prescrizion[ei]|raccomandazion[ei]|disposizion[ei]|direttiv[ae]|decision[ei]|prassi|routine|copion[ei]|rit[oi]|costum[ei]|manual[ei]|guid[ae]|contratt[oi]|specifiche|capitolat[oi]|legg[ei]|statut[oi]|cronoprogramm[ai]|scadenzari[oi]?|disciplinar[ei]|codic[ei]|ricett[ae]|formul[ae]|prontuari[oi]?|orari[oi]?|itinerari[oi]?|agend[ae]|scalett[ae])$/u,
+  conformNoun: /^(?:pian[oi]|programm[ai]|progett[oi]|solito|consueto|abitudin[ei]|us[oi]|usanz[ae]|consuetudin[ei]|tradizion[ei]|regol[ae]|norm[ae]|regolament[oi]|istruzion[ei]|procedur[ae]|protocoll[oi]|accord[oi]|intes[ae]|convenzion[ei]|calendari[oi]?|desideri[oi]?|volontà|ordin[ei]|richiest[ae]|indicazion[ei]|prescrizion[ei]|raccomandazion[ei]|disposizion[ei]|direttiv[ae]|decision[ei]|prassi|routine|copion[ei]|rit[oi]|costum[ei]|manual[ei]|guid[ae]|contratt[oi]|specifiche|capitolat[oi]|legg[ei]|statut[oi]|cronoprogramm[ai]|scadenzari[oi]?|disciplinar[ei]|codic[ei]|ricett[ae]|formul[ae]|prontuari[oi]?|orari[oi]?|itinerari[oi]?|agend[ae]|scalett[ae]|ritual[ei]|cerimonial[ei]|liturgi[ae])$/u,
   // the conformity nouns of more than one word (`conformPhrase`)
   conformCompound: /^(?:tabell[ae] di marcia)$/u,
   feastArticle: /^(?:il|lo|la|l['’])$/u,
@@ -4617,7 +4628,7 @@ const FR_R16 = {
   postModifier: true,
   // label calls (1)-(4), as en: `feastName` - a saint's feast after its feminine determiner ('la Saint-Sylvestre', 'la Sainte-Catherine',
   // any saint) or a holy weekday ('vendredi saint', 'mardi gras', 'semaine sainte')
-  feast: /^(?:noël|pâques|toussaint|réveillon|pentecôte|ascension|assomption|épiphanie|chandeleur|carême|mi-carême|avent|carnaval|rameaux|quasimodo|annonciation|ramadan|hanoukka|pessah)$/u,
+  feast: /^(?:noël|pâques|toussaint|réveillon|pentecôte|ascension|assomption|épiphanie|chandeleur|carême|mi-carême|avent|carnaval|rameaux|quasimodo|annonciation|fête-dieu|trinité|nativité|transfiguration|ramadan|hanoukka|pessah)$/u,
   feastHead: /^(?:veille|avant-veille|jour|journée|fête|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)$/u,
   feastOf: /^(?:de|d['’]|du|des)$/u,
   // E1: the saint's name in its abbreviated spelling too ('la St-Jean', 'la Ste-Catherine')
@@ -4629,7 +4640,7 @@ const FR_R16 = {
   comment: /^comme$/u,
   // CU-1064 r1c: the copular custom forms on the custom route too ("comme il est d'usage", "comme c'est la coutume"), the copula +
   // an adjective of propriety or need by sense among them ('comme il est juste', "comme il était normal", as 'comme il se doit')
-  customary: /^(?:toujours|d['’] (?:habitude|ordinaire|usage|accord)|de (?:coutume|tradition|règle|rigueur)|à l['’] (?:accoutumée|ordinaire|habitude)|il se doit|il (?:est|était) (?:d['’] (?:usage|habitude|coutume)|de (?:coutume|tradition|règle|rigueur)|juste|normal|nécessaire|convenable|approprié|opportun|habituel|coutumier|de mise)|c['’] (?:est|était) (?:l['’] (?:usage|habitude)|la (?:coutume|règle|tradition)))(?= |$)/u,
+  customary: /^(?:toujours|d['’] (?:habitude|ordinaire|usage|accord)|de (?:coutume|tradition|règle|rigueur)|à l['’] (?:accoutumée|ordinaire|habitude)|il se doit|il (?:sied|seyait|siéra|siérait)|il (?:est|était) (?:d['’] (?:usage|habitude|coutume)|de (?:coutume|tradition|règle|rigueur)|juste|normal|nécessaire|convenable|approprié|opportun|habituel|coutumier|séant|de mise)|c['’] (?:est|était) (?:l['’] (?:usage|habitude)|la (?:coutume|règle|tradition)))(?= |$)/u,
   // CU-1064 r1c, as it (E2' / X1 / X2 / C2 / C3; E1'): `commentVerb` (FR_COMMENT_VERB); `commentAux` / `passiveAux` the forms of avoir
   // / être and the modals; `resumptive` le, l', en ('comme nous en avions convenu'); `reflexive` se, s' (a pronominal verb is an event verb: 'comme la pluie s'arrêtait');
   // fr has no null subject, so a verb with none before it needs its inverted subject ('comme prévoit le contrat', "comme l'exige
@@ -4645,6 +4656,7 @@ const FR_R16 = {
   // `dative` - the dative clitics before the comment's verb, read past as the resumptive is ("comme on nous l'avait conseillé")
   cardinal: /^(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|dix-sept|dix-huit|dix-neuf|vingts?|trente|quarante|cinquante|soixante|soixante-dix|quatre-vingts?|cents?|mille|douzaines?|centaines?|milliers?)$/u,
   dative: /^(?:me|te|nous|vous|lui|leur|m['’]|t['’])$/u,
+  commentConnective: /^(?:puis|ensuite|mais)$/u,
   commentAux: /^(?:ai|as|a|avons|avez|ont|avais|avait|avions|aviez|avaient|aurai|auras|aura|aurons|aurez|auront|aurais|aurait|aurions|auriez|auraient|eus|eut|eûmes|eurent|aie|ait|ayons|ayez|aient|eu|avoir|ayant|suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient|serai|seras|sera|serons|serez|seront|serais|serait|serions|seriez|seraient|fus|fut|fûmes|furent|sois|soit|soyons|soyez|soient|été|être|étant|peux|peut|pouvons|pouvez|peuvent|pouvais|pouvait|pouvions|pouvaient|pourra|pourrait|pourraient|pu|dois|doit|devons|devez|doivent|devais|devait|devions|devaient|devra|devrait|devraient|dû)$/u,
   passiveAux: /^(?:suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient|serai|seras|sera|serons|serez|seront|serais|serait|serions|seriez|seraient|fus|fut|fûmes|furent|sois|soit|soyons|soyez|soient|été|être|étant)$/u,
   resumptive: /^(?:le|l['’]|en)$/u,
@@ -4653,7 +4665,7 @@ const FR_R16 = {
   commentIf: /^(?:si|s['’])$/u,
   preNoun: FR_PRE_NOUN,
   conform: /^(?:selon|suivant|conformément (?:à|aux|au))(?= |$)/u,
-  conformNoun: /^(?:plans?|programmes?|projets?|habitudes?|usages?|coutumes?|traditions?|règles?|règlements?|normes?|instructions?|procédures?|protocoles?|accords?|conventions?|ententes?|calendriers?|souhaits?|désirs?|volontés?|ordres?|demandes?|consignes?|indications?|prescriptions?|recommandations?|dispositions?|directives?|décisions?|pratiques?|routines?|rites?|modes?|manuels?|guides?|contrats?|lois?|statuts?|spécifications?|plannings?|échéanciers?|rétroplannings?|barèmes?|codes?|chartes?|recettes?|formules?|horaires?|itinéraires?|agendas?|décrets?)$/u,
+  conformNoun: /^(?:plans?|programmes?|projets?|habitudes?|usages?|coutumes?|traditions?|règles?|règlements?|normes?|instructions?|procédures?|protocoles?|accords?|conventions?|ententes?|calendriers?|souhaits?|désirs?|volontés?|ordres?|demandes?|consignes?|indications?|prescriptions?|recommandations?|dispositions?|directives?|décisions?|pratiques?|routines?|rites?|modes?|manuels?|guides?|contrats?|lois?|statuts?|spécifications?|plannings?|échéanciers?|rétroplannings?|barèmes?|codes?|chartes?|recettes?|formules?|horaires?|itinéraires?|agendas?|décrets?|rituels?|cérémonial|cérémoniaux|liturgies?)$/u,
   // the conformity nouns of more than one word (`conformPhrase`)
   conformCompound: /^(?:cahiers? des charges|feuilles? de route|emplois? du temps)$/u,
   feastArticle: /^(?:le|la|l['’])$/u,
