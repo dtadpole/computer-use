@@ -1511,10 +1511,14 @@ const TR_TEMPORAL_KI = /^(?:dünkü|bugünkü|yarınki|önceki|sonraki|şimdiki|
 // measure noun (not the time adverbs 'yıllarca'); (c) the quantifiers, native and loan, and -sIz on a count or limit noun ('sayısız');
 // (d) the part and quantity nouns (with a possessive only); (e) the other determiners. Words are read after trFold (Turkish
 // lower-casing, circumflex folded: 'kâffe' reads 'kaffe'); a stem softens before a vowel suffix (çok / çoğ, çeyrek / çeyreğ).
+// CU-897 r1t pre-push (the fold's second probe: the 'gırla dosya' and 'Sair' rows; table bounds (a), (c)): 'gırla' (in abundance),
+// a quantity word by sense, is a disclosed member of the quantifiers (c) - never a degree word on an adjective, so not in
+// TR_DEGREE_QUANTITY ('gırla eski belge' is still many old documents); archaic 'sair' (other) joins the other determiners (e) beside
+// diğer / öbür.
 const TR_Q0_NUMERAL = String.raw`(?:(?:bir|iki|üç|dört|dörd|beş|altı|yedi|sekiz|dokuz|on|yirmi|otuz|kırk|elli|altmış|yetmiş|seksen|doksan|yüz|bin|milyon|milyar|trilyon)+(?:[ıiuü]?nc[ıiuü]|ş?[ae]r)?)`
-const TR_Q0_QUANTIFIER = String.raw`(?:her|hiçbir|bazı|kimi|birkaç|birçok|birçoğ|çok|çoğ|az|biraz|hayli|epey|epeyce|fazla|tüm|bütün|hep|tamam|umum|kaffe|ekseri|nice|tekmil|cümle|bilcümle|bilumum|yeterince|yeterli|onca|bunca|şunca|kaç|kaçar|birtakım|çeşitli|muhtelif|türlü|envai|yarı|yarım|çeyrek|çeyreğ|(?:sayı|hesap|sınır|son|had|ölçü)s[ıiuü]z)`
+const TR_Q0_QUANTIFIER = String.raw`(?:her|hiçbir|bazı|kimi|birkaç|birçok|birçoğ|çok|çoğ|az|biraz|hayli|epey|epeyce|fazla|tüm|bütün|hep|tamam|umum|kaffe|ekseri|nice|tekmil|cümle|bilcümle|bilumum|yeterince|yeterli|onca|bunca|şunca|kaç|kaçar|birtakım|çeşitli|muhtelif|türlü|envai|gırla|yarı|yarım|çeyrek|çeyreğ|(?:sayı|hesap|sınır|son|had|ölçü)s[ıiuü]z)`
 const TR_Q0_PART = String.raw`(?:kısım|kısm|bölüm|parça|kesim|dilim|pay|miktar|yığın|sürü|tane|adet|aded|toplam|genel|kalan|çoğunluk|çoğunluğ|azınlık|azınlığ|ekseriyet)`
-const TR_Q0_OTHER = String.raw`(?:öteki|öbür|diğer|başka|aynı|herhangi|hangi|falan|filan|böyle|şöyle|öyle)`
+const TR_Q0_OTHER = String.raw`(?:öteki|öbür|diğer|başka|sair|aynı|herhangi|hangi|falan|filan|böyle|şöyle|öyle)`
 const TR_Q0_LARCA = String.raw`(?:(?!(?:yıl|gün|hafta|ay|saat|dakika|saniye|sene|asır|ömür|ömr)l[ae]rc[ae]$)\p{L}+l[ae]rc[ae])`
 // CU-897 r1s S1 + r1t W1 (Q1 by stem; the finder's f04, f07, f08, g03 rows): the quantity and part stems a pronoun is made from,
 // beside Q0, read by form and disclosed whole - (b) the remainder nouns made from a verb of remaining or exceeding by -An / -Ik /
@@ -1540,9 +1544,16 @@ const TR_Q1_RESIDUE = String.raw`(?:posa|enkaz|tortu|döküntü|kırpıntı|tala
 // r1t fix (W1 by sense; the r1t F 'Eksikliğiniz' rows): the comparative quantity words of S2 (b) outside Q0 are amount stems too -
 // eksik (softened eksiğ-) and ziyade, with their -lIk nouns ('eksiği', 'eksikliğiniz', 'ziyadesi').
 const TR_Q1_COMPARATIVE = String.raw`(?:eksik|eksiğ|ziyade)`
-const TR_METRIC_PREFIX = String.raw`(?:yott?a|zett?a|eksa|peta|tera|giga|mega|kilo|hekto|deka|desi|santi|mili|mikro|nano|piko|femto|atto|zepto|yokto)`
-const TR_METRIC_PREFIX_BEFORE_VOWEL = String.raw`(?:yott?|zett?|eks|pet|ter|gig|meg|kil|hekt|dek|des|sant|mil|mikr|nan|pik|femt|att|zept|yokt)`
-const TR_Q1_UNIT = String.raw`(?:${TR_METRIC_PREFIX}(?:bayt|bit|gram|metre|litre|saniye|dakika|saat|ton|watt|piksel)?|${TR_METRIC_PREFIX_BEFORE_VOWEL}ar|bayt|metre|litre|saniye|dakika|watt|piksel|dönüm)`
+// CU-897 r1t pre-push (W1 (d); the fold's second probe: 'Hektopaskalı', 'Kilovoltları', 'Kuettagramları', 'Varilimiz'): the metric
+// prefix is the full SI standard set, the 2022 ronna / quetta / ronto / quecto in Turkish spelling (ronna, kuetta, ronto, kuekto)
+// included, and the unit root after a prefix is read BY FORM - any root of three or more letters (TR_UNIT_ROOT: hekto + paskal, kilo
+// + volt, kuetta + gram; bayt, bit, gram, metre, litre, saniye, dakika, saat, ton, watt and piksel are such roots) - with the W1
+// forms' case and possessive endings; a unit word after no prefix stays a common noun ('Paskalı,', 'Programı,' keep the ask). The
+// barrel 'varil', a unit of volume by sense, is a disclosed member of the bare units.
+const TR_METRIC_PREFIX = String.raw`(?:kuetta|ronna|yott?a|zett?a|eksa|peta|tera|giga|mega|kilo|hekto|deka|desi|santi|mili|mikro|nano|piko|femto|atto|zepto|yokto|ronto|kuekto)`
+const TR_METRIC_PREFIX_BEFORE_VOWEL = String.raw`(?:kuett|ronn|yott?|zett?|eks|pet|ter|gig|meg|kil|hekt|dek|des|sant|mil|mikr|nan|pik|femt|att|zept|yokt|ront|kuekt)`
+const TR_UNIT_ROOT = String.raw`\p{L}{3,}`
+const TR_Q1_UNIT = String.raw`(?:${TR_METRIC_PREFIX}(?:${TR_UNIT_ROOT})?|${TR_METRIC_PREFIX_BEFORE_VOWEL}ar|bayt|metre|litre|saniye|dakika|watt|piksel|dönüm|varil)`
 const TR_Q1_STEM = String.raw`(?:${TR_Q0_NUMERAL}|${TR_Q0_QUANTIFIER}|${TR_Q0_PART}|${TR_Q0_OTHER}|${TR_Q1_REMAINDER}|${TR_Q1_WHOLE}|${TR_Q1_SHARE}|${TR_Q1_BIT}|${TR_Q1_GROUP}|${TR_Q1_AMOUNT}|${TR_Q1_ORDER}|${TR_Q1_RESIDUE}|${TR_Q1_COMPARATIVE}|${TR_Q1_UNIT})(?:l[ıiuü][kğ]|[ıiuü]?[cç][ıiuü][kğ])?`
 const trFold = (w) => w.toLocaleLowerCase('tr').normalize('NFD').replace(/\u0302/gu, '').normalize('NFC')
 // r1q Q3 (K2): the lone word is a Q0 word that is a determiner and, bare, a pronoun - the demonstratives, öteki / öbür, and the
@@ -1557,7 +1568,9 @@ const TR_LONE_DETERMINER = /^(?:bu|şu|o|kimi|öteki|öbür|çoğu)$/u
 // time or count phrase ('iki gün önce', 'bir kez'). C1 holds by role: when the head after the chain has no determiner, quantifier or
 // numeral of its own, the lead word is the head's determiner and the attributive reading keeps its ask. TR_LONE_DETERMINER stays the
 // pronoun reading of a bare word (the K1 / D3 stops).
-const TR_LEAD_DETERMINER = /^(?:bu|şu|o|işbu|öteki|öbür|diğer|başka|her|hiçbir|bazı|kimi|çoğu|tüm|bütün|birkaç|birçok|birtakım|bilumum|bilcümle)$/u
+// CU-897 r1t pre-push (table bound (a); the fold's second probe: the 'Sair' rows): archaic 'sair' (other) joins the alterity
+// determiners by sense; a reference expression in the lead slot is read as ONE lead beside this class (trLeadSpan below).
+const TR_LEAD_DETERMINER = /^(?:bu|şu|o|işbu|öteki|öbür|diğer|başka|sair|her|hiçbir|bazı|kimi|çoğu|tüm|bütün|birkaç|birçok|birtakım|bilumum|bilcümle)$/u
 // r1k K1 / K4 (RULING D-137 (65)): every pronoun in the nominative or the accusative stops, by class, not a list - personal,
 // demonstrative and reflexive ('kendi' with a person suffix) pronouns, and quantifier / indefinite pronouns: a quantifier stem with a
 // possessive or person suffix ('biri', 'her biri', 'diğeri', 'üçü', 'hepimiz', 'bazılarını'; r1l L2: a part or quantity noun - 'bir kısmı', 'geri kalanı'), 'herkes', 'kimse', and 'şey'
@@ -1598,12 +1611,15 @@ const TR_BARE_PLACE_CASE = /^\p{L}+?(?:l[ae]r)?[dt][ae]n?$/iu
 // r1o X3 (RULING D-137 (69); cu-developer-three's NOT OK at eff08247b): N1 holds only for a noun - a case-shaped adverb is the
 // participle's own phrase (M2), so the K2 / C1 word before it stays lone and, as the subject under L1, stops the walk ('Öteki kasten
 // silinmiş ve diğer tüm dosyalar ...' keeps main's answer). The frozen -DA / -DAn adverbs are a closed class, listed and disclosed.
-const TR_CASE_SHAPED_ADVERB = /^(?:zaten|önceden|sonradan|yeniden|tekrardan|baştan|başta|şimdiden|erkenden|geçenlerde|gerçekte|toptan|kökten|yukarıda|aşağıda|burada|orada|şurada|içeride|dışarıda|kasten|cidden|gerçekten|sahiden|aniden|birden|eskiden|içten|dıştan|candan|gönülden|yürekten|uzaktan|derinden|hafiften|gizliden|açıktan|yavaştan|ilkten|sondan|önden|arkadan|alttan|üstten|yandan|ezelden|evvelden|temelden|ileride|geride|ortada|arada|önde|arkada|tümden|epeyden|çoktan|deminden|bundan|ondan|şundan|yukarıdan|aşağıdan|içeriden|dışarıdan|uzaklarda|yakınlarda|şimdilerde|bugünlerde|eskilerde|zamanında|vaktinde|sonunda|başında|nihayetinde|doğrudan|halihazırda|aslında|ortadan|aceleden|başlangıçta|yerinde|peşinen)$/iu
+const TR_CASE_SHAPED_ADVERB = /^(?:zaten|önceden|sonradan|yeniden|tekrardan|baştan|başta|şimdiden|erkenden|geçenlerde|gerçekte|toptan|kökten|yukarıda|aşağıda|burada|orada|şurada|içeride|dışarıda|kasten|cidden|gerçekten|sahiden|aniden|birden|eskiden|içten|dıştan|candan|gönülden|yürekten|uzaktan|derinden|hafiften|gizliden|açıktan|yavaştan|ilkten|sondan|önden|arkadan|alttan|üstten|yandan|ezelden|evvelden|temelden|ileride|geride|ortada|arada|önde|arkada|tümden|epeyden|çoktan|deminden|bundan|ondan|şundan|yukarıdan|aşağıdan|içeriden|dışarıdan|uzaklarda|yakınlarda|şimdilerde|bugünlerde|eskilerde|zamanında|vaktinde|sonunda|başında|nihayetinde|doğrudan|halihazırda|aslında|ortadan|aceleden|başlangıçta|yerinde|peşinen|hakikatte|neticede)$/iu
 // CU-897 r1s S4 (Y3; the finder's f21, f22, f23, g08 rows and cu-developer-three's oF18): the case-frozen adverbials are no N1 noun and
 // no genitive - (a) the -(I)n / -leyin time forms by form ('kışın', 'yazın', 'sabahleyin', 'geceleyin'), (b) the case forms of an
 // adjective, adverb or numeral stem and (c) the frozen case adverbials of noun stems, in TR_CASE_SHAPED_ADVERB above ('doğrudan',
 // 'halihazırda', 'ortadan', 'aceleden' ...). The lone word before one stays lone; a common noun in the case ('Bu klasörde', 'O
 // arşivden') is still the lone word's noun (N1 keeps its ask).
+// CU-897 r1t pre-push (the fold's second probe: the 'Bahse konu hakikatte' / 'Zikri geçen neticede' rows): the frozen -DA adverbials
+// 'hakikatte' (in truth, as 'gerçekte') and 'neticede' (in the end, as 'nihayetinde') are disclosed members of that closed class; the
+// possessed 'özünde' / 'esasında' are read by TR_COMPOUND_CASE's form already.
 const TR_TIME_ADVERB_FORM = /^(?:(?:kış|yaz|güz|bahar|ilkbahar|sonbahar)[ıiuü]n|\p{L}+leyin)$/u
 const trCaseShapedAdverb = (w) => TR_CASE_SHAPED_ADVERB.test(w) || TR_TIME_ADVERB_FORM.test(w)
 // CU-897 r1t pre-push (S4 (a) by form; the probe's 'ilkin' row): an -(I)n word is a genitive only when a possessed noun follows it in
@@ -1681,8 +1697,16 @@ const TR_APPROXIMATING = /^(?:yakın|varan)$/u
 const TR_MEASURE_NOUN = String.raw`(?:ton|kucak|sepet|kova)`
 const TR_QUANTITY_INSTRUMENTAL = new RegExp(String.raw`^(?:yığın|sürü|küme|deste|öbek|demet|düzine|${TR_MEASURE_NOUN})(?:l[ae]r)?y?l[ae]$`, 'iu')
 const TR_REDUPLICATED_QUANTITY = new RegExp(String.raw`^(?:${TR_Q1_GROUP}|${TR_Q1_BIT}|${TR_Q1_AMOUNT}|${TR_Q1_UNIT}|${TR_MEASURE_NOUN})$`, 'iu')
-const TR_SPECIFIC_WORD = /^(?:belli|belirli|muayyen|malum|mezkur|falan(?:ca)?|filan(?:ca)?|tek|yegane|biricik|zikredilen|anılan)$/u
-const TR_REFERENCE_PAIR = /^(?:söz konusu|(?:adı|ad|sözü|söz|bahsi|bahis|zikri|zikir) (?:anılan|geçen|edilen|belirtilen))$/u
+// CU-897 r1t pre-push (table bound (a); the fold's second probe: the 'Sözü geçen' / 'Zikri geçen' / 'Bahse konu' / 'Mevzubahis'
+// rows): (c)'s reference words are ONE class read in the head's phrase and in the lead slot (trLeadSpan) - the one-word words of
+// reference (mezkûr, zikredilen, anılan, mevzubahis / mevzuubahis) and the two-word expressions: a noun of mention or topic (söz,
+// ad, bahis, zikir, mevzu, konu, bare or with -(s)I) with a participle of mentioning or passing (geçen, edilen, anılan, belirtilen),
+// söz konusu, the dative of a mention noun with konu ('bahse konu', 'söze konu') and 'mevzu bahis'. Only a noun of mention makes
+// one: an -(s)I noun of any other sense with geçen / edilen ('süresi geçen', 'modası geçen', 'kabul edilen', 'teslim edilen')
+// describes the head and is no reference expression.
+const TR_SPECIFIC_WORD = /^(?:belli|belirli|muayyen|malum|falan(?:ca)?|filan(?:ca)?|tek|yegane|biricik)$/u
+const TR_REFERENCE_WORD = /^(?:mezkur|zikredilen|anılan|mevzuu?bahis)$/u
+const TR_REFERENCE_PAIR = /^(?:söz konusu|(?:bahse|söze) konu|mevzuu? bahis|(?:adı|ad|sözü|söz|bahsi|bahis|zikri|zikir|mevzu(?:su)?|konu(?:su)?) (?:anılan|geçen|edilen|belirtilen))$/u
 const TR_HEAD_ITEM = /^(?:dosya|belge|öğe|nesne|klasör|veri|içerik)$/u
 // r1s S3: a quantity noun's locative after a degree word makes it a quantity phrase ('çok sayıda', 'az miktarda'), not a degree.
 const TR_QUANTITY_LOCATIVE = /^(?:sayı|miktar|adet|aded|oran|ölçü)['’]?[dt][ae]$/u
@@ -1707,7 +1731,7 @@ function trHeadNounAt(words, from) {
 function trQuantityPhrase(words, j) {
   const x = words[j] ?? '', next = words[j + 1] ?? ''
   let span = 0
-  if (TR_SPECIFIC_WORD.test(x) || TR_QUANTITY_INSTRUMENTAL.test(x) || x === 'dolusu') span = 1
+  if (TR_SPECIFIC_WORD.test(x) || TR_REFERENCE_WORD.test(x) || TR_QUANTITY_INSTRUMENTAL.test(x) || x === 'dolusu') span = 1
   else if (next === 'dolusu' || (TR_QUANTITY_ABLATIVE.test(x) && TR_COMPARATIVE_QUANTITY.test(next)) || (TR_QUANTITY_ACCUSATIVE.test(x) && TR_EXCEEDING.test(next)) ||
     (TR_QUANTITY_DATIVE.test(x) && TR_APPROXIMATING.test(next)) || TR_REFERENCE_PAIR.test(`${x} ${next}`) || (x === next && TR_REDUPLICATED_QUANTITY.test(x))) span = 2
   const after = words[j + span] ?? ''
@@ -1733,6 +1757,24 @@ function trPhraseDeterminerAt(words, j, head) {
   if (trDegreeAdverb(words, j, head)) return false
   const span = trQuantityPhrase(words, j) || (TR_HEAD_DET.test(words[j]) && !TR_TIME_NOUN.test(words[j + 1] ?? '') && !/^(?:kez|defa|kere|daha|an|süre|şey)$/u.test(words[j + 1] ?? '') ? 1 : 0)
   return span > 0 && !words.slice(j + span, head).some((y) => TR_CASE_MARKED.test(y))
+}
+// CU-897 r1t pre-push (S2 (b), (c) by position, table bounds (b), (c); the fold's second probe: 'tomar tomar dosya', 'yeteri kadar
+// öğe', 'dünya kadar nesne', 'dağ gibi nesne'): right before the head noun - and only there - two words are the head's own quantity
+// determiner by form, as 'yığınla' / 'tonla' / 'N dolusu' are: (b) a reduplicated word, the same bare word twice ('tomar tomar
+// dosya'; a listed group or measure noun's reduplication is still read anywhere, TR_REDUPLICATED_QUANTITY), and (c) an equative of
+// amount, a bare word with kadar / gibi before a bare singular head - the number a quantity determiner takes ('yeteri kadar öğe').
+// Neither is a word in a case or the plural, nor a time word ('akşama kadar' is 'until'). An equative of likeness or kind is no
+// amount and no determiner: a pronoun or genitive with gibi / kadar ('bunun gibi', 'onun kadar'), an equative before a plural head
+// ('fatura gibi belgeler'), or one after which 'bir' stands ('dağ gibi bir nesne', one object's size - the indefinite reads there as
+// before); 'X kadar' after a numeral or Q0 word stays that word's own reading (Z2 (a), found by position).
+const TR_EQUATIVE = /^(?:kadar|gibi)$/u
+function trBeforeHeadQuantity(words, k, head) {
+  if (head < k + 2) return false
+  const x = words[head - 2], y = words[head - 1]
+  if (TR_CASE_MARKED.test(x) || /l[ae]r$/u.test(x) || [x, x.replace(/[ae]$/u, ''), x.replace(/y[ae]$/u, '')].some((t) => TR_TIME_NOUN.test(t))) return false
+  if (x === y) return true
+  return TR_EQUATIVE.test(y) && !/l[ae]r$/u.test(words[head]) && !TR_HEAD_DET.test(x) && !TR_LONE_DETERMINER.test(x) && !trPronounStop(x) &&
+    !TR_SPAN_END.test(x) && !/^(?:benim|bizim)$/u.test(x)
 }
 // The words of the head's phrase: it starts after the participle chain - each coordinated conjunct runs to its own participle (at most
 // six words) - and runs to the clause's mark.
@@ -1781,6 +1823,8 @@ function trHeadHasDeterminer(text, end) {
   if (!intensifier && !trDegreeAdverb(words, k, head) && TR_HEAD_DET.test(w)) return true
   // CU-897 r1t pre-push (S2 by position): a Q0 -cA / -(s)I word right before the head noun, only there ('çokça belge', 'epeyi öğe').
   if (head > k && TR_HEAD_DET_SUFFIXED.test(words[head - 1])) return true
+  // CU-897 r1t pre-push (S2 (b), (c) by position): a reduplicated word or an equative of amount right before the head noun, only there.
+  if (trBeforeHeadQuantity(words, k, head)) return true
   // r1s S2: a determiner at any later position of the head's phrase, up to the head noun - after an approximating, limiting or
   // focus word ('topu topu üç', 'tamı tamına kırk', 'son derece az') or a conjunct's own material ('alanda görünen yüzden fazla').
   for (let j = k + 1; j < head; j++) if (trPhraseDeterminerAt(words, j, head)) return true
@@ -1820,6 +1864,17 @@ function trCommaPronoun(text, index, ownOnly = true) {
   // pronoun subject whatever the head carries. `ownOnly` stays in the signature for the walk's callers.
   return w !== undefined && (trPronounStop(w, lead.at(-2) ?? '') || TR_LONE_DETERMINER.test(w))
 }
+// CU-897 r1t pre-push (RULING D-137 (77), table bound (a); the fold's second probe: the 'Sözü geçen' / 'Zikri geçen' / 'Bahse konu' /
+// 'Mevzubahis' / 'Sair' rows): the lead slot BY ROLE - a closed-class lead determiner (TR_LEAD_DETERMINER) or ONE reference expression
+// of (c)'s class (TR_REFERENCE_WORD, TR_REFERENCE_PAIR: a noun of mention with its participle, söz konusu, bahse / söze konu). How many
+// words the lead ending at words[i] spans - 2 for a pair, read first ('adı anılan'), 1 for one word - or 0. The walk consumes a pair
+// as one lead whatever the head carries: its participle-shaped second word ('geçen') starts no chain of its own and its first word
+// is never read alone (the -(s)I of 'konusu' is no subject stop there). A look-alike whose noun is not one of mention ('süresi geçen',
+// 'kabul edilen') is no lead and reads as before.
+function trLeadSpan(words, i) {
+  if (i > 0 && TR_REFERENCE_PAIR.test(`${words[i - 1]} ${words[i]}`)) return 2
+  return TR_LEAD_DETERMINER.test(words[i] ?? '') || TR_REFERENCE_WORD.test(words[i] ?? '') ? 1 : 0
+}
 function trAttributiveStart(text, index, end = index) {
   const before = /(?:([\p{L}'’\d]+)\s+)?([\p{L}'’\d]+)\s+$/u.exec(text.slice(0, index))
   if (before === null) return !trCommaPronoun(text, index)
@@ -1849,14 +1904,21 @@ function trAttributiveStart(text, index, end = index) {
       const prior = i > 0 ? words[i - 1] : ''
       // r1r call: a Q0 pronoun in the genitive before the possessed case word is the clause's subject side ('Hepsinin klasöründen ...').
       if (TR_QUANTIFIER_GENITIVE.test(prior) && !TR_LONE_DETERMINER.test(prior)) return false
-      if (i > 0 && !TR_ATTRIBUTIVE_LEAD.test(prior) && !trChainStop(prior, i > 1 ? words[i - 2] : '') &&
-        !(ownOnly && TR_LEAD_DETERMINER.test(prior) && trHeadHasDeterminer(text, end))) i--
+      // CU-897 r1t pre-push (bound (a)): the second word of a reference pair is never taken as the compound's first noun - the walk
+      // reads the pair next as one lead ('Sözü geçen özünde ...').
+      const priorLead = i > 0 ? trLeadSpan(words, i - 1) : 0
+      if (i > 0 && !TR_ATTRIBUTIVE_LEAD.test(prior) && !trChainStop(prior, i > 1 ? words[i - 2] : '') && priorLead !== 2 &&
+        !(ownOnly && priorLead === 1 && trHeadHasDeterminer(text, end))) i--
       continue
     }
     // r1j C1 / r1q Q3, by role (RULING D-137 (77)): any lead determiner (TR_LEAD_DETERMINER, read before the r1e modifiers that list
     // tüm / bütün / her / bazı) with only its own phrase after it is the subject before a head with its own determiner (S2 / S3),
     // past a case-frozen adverbial (S4); before a head with none it is that head's determiner and the walk goes on (C1 asks).
-    if (ownOnly && TR_LEAD_DETERMINER.test(w) && trLoneBefore(words, i) && trHeadHasDeterminer(text, end)) return false
+    // CU-897 r1t pre-push (bound (a)): so is a reference expression in that slot, read as ONE lead (trLeadSpan); a pair the walk
+    // passes is consumed whole.
+    const lead = trLeadSpan(words, i)
+    if (ownOnly && lead > 0 && trLoneBefore(words, i) && trHeadHasDeterminer(text, end)) return false
+    if (lead === 2) { i--; continue }
     if (TR_ATTRIBUTIVE_LEAD.test(w)) {
       // r1n M2, pre-push fix: a listed locative -ki adjectival ('klasörlerdeki') ends the span too; the listed adverbs and case
       // complements do not.
