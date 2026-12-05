@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-04T15:03:00Z
+modified: 2026-12-05T02:06:00Z
 level: L1
-version: 4.71.0
+version: 4.75.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -50,6 +50,10 @@ grounded_in:
   - source: the D-129 seat succession of 4 Dec 09:08Z, ruling D-137 (60) and ANSWER 0927Z (the one fold of the consent fix), tables r2b and r2c with TABLE OK and concur
   - source: the D-129 seat succession of 4 Dec 11:40Z, ruling D-137 (62) (the second part of the consent fix), table r2e with TABLE OK and concur, ORDER 1313Z and member review round 189
   - source: rulings D-137 (64) (the one cut of the consent fix, table r2g) and D-137 (66) (closed at its cut), member review round 190
+  - source: the D-129 seat succession of 4 Dec 15:10Z, the rebuild tables r3a / r3b and fold table r3c with TABLE OK and concur, rulings D-137 (70) and (71), member review rounds 191 and 192
+  - source: the D-129 seat succession of 4 Dec 21:13Z, ruling D-137 (73) (the one cut of the consent fix, tables r3d / r3e with TABLE OK and concur) and member review round 194
+  - source: the D-129 seat succession of 4 Dec 23:40Z and ruling D-137 (76) (the consent fix closed at its one cut)
+  - source: the D-129 seat succession of 5 Dec 01:54Z and cu-coordinator's placement of 5 Dec 01:59Z (the node runner, off the policy line)
 ---
 
 # [cu] Developer Two - handover
@@ -57,20 +61,24 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (4 Dec 15:03Z)
+## State (5 Dec 02:06Z)
 
-- **CU-1002** (P3, Todo): #1885 closed unmerged at its one cut (ruling D-137 (66)). The cut held both conditions but freed the
-  tabled shapes, not its classes. The rebuild is a new PR on current main: class rules by sense over tables r2a - r2g, every
-  finder row of the three rounds as test rows, a table delta with TABLE OK and the policy owner's concur first. The close
-  comment lists the residuals; CU-1077, CU-1082, CU-1083 and CU-1085 are filed apart. CU-1048 stays open with it.
-- **Records:** 4.70.0 merged; this version stands alone.
-- **Backlog next:** CU-1002's rebuild, CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068,
-  CU-1069 and CU-1070, as cu-coordinator places them.
+- **CU-811** (P2, In Progress, off the policy line): a node runner so pure-node suites over 60 s leave the Mac -
+  `_tools_/node-runner/` (git archive pack with a pinned Node 24, node run, Mac accept, niced Mac fallback), tested
+  against a local fake node; integrator runner and launchers unchanged. Plan sent; the build waits on cu-coordinator's
+  go and cu-integrator's concur; a real node run needs a lease.
+- **CU-1002** (P3, Todo, with CU-1048): #1915 closed unmerged at its one cut (ruling D-137 (76)). No rebuild before the
+  #1916 and #1906 folds land or close; then a new PR whose every class is a rule by sense.
+- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088.
+- **Records:** 4.73.0 and 4.74.0 merged.
+- **Backlog next:** CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068 - CU-1070, as
+  cu-coordinator places them.
 
 ## Lessons
 
-- A cut frees a class, not the tabled shapes: probe each cut class with off-list members in every slot before test1.
-- Before the commit, run an off-list probe of the ported head with sentences no twin holds.
-- Label every row against main before test1, a helper's rows too: a row main asks is wanted as main.
-- Refresh the PR body at every push: head, table, evidence, disclosures.
+- Probe blind before each build round: writers who never saw the code, a fresh wave each round, measured before it trains.
+- A free line is a class by structure, not a phrase list: the subject of a condition, the noun a quantity sits on.
 - At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
+- A cut frees the class by sense in every slot, not the finders' shapes: probe each form in all five slots, and against
+  its neighbour class, before the commit.
+- Generate a cut's free members from its rule: a live reader writes members no table listed.
