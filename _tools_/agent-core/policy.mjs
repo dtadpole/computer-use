@@ -1510,6 +1510,9 @@ const TRASH_LOCALE = [
     // boşalt-, and yok / imha e[dt], so the cell itself decides the active futures below. CU-858 cut (#1591 P3): the at- arm takes
     // R2's accusative object, so a light verb ('göz atacak mısınız?') no longer opens the cell for its question rule.
     verb: new RegExp(String.raw`(?<!\p{L})(?:${TR_SIL}|kaldır|yok\s+e[dt]|atıl|temizlen|imha\s+e[dt]|boşaltıl(?!abil)|(?:at|temizley|boşalt)[iı]ver|${TR_ACC_OBJECT}(?:\s+[\p{L}'’]+)?\s+at(?:acak|ma)|temizle(?:yecek|me)|boşalt(?:acak|ma))\p{L}*`, 'iu'),
+    // CU-897 (s1, class N1): the negation and past cells read the clause with a clause-opening negated -mIş participle before
+    // its plural head masked (TR_N1, trN1Masked below the table).
+    n1: true,
     // CU-858 cut (#1591 P2): the negated active futures are not added (only main's lone silmeyecek), as a negation match anywhere frees
     // the sentence; no pending alternative reads -mAyAcAk, so their declaratives stay free. The fold drops -mAmIş from the atılma /
     // temizlenme groups for the same reason (a negated relative participle freed a pending clause that asks on main).
@@ -1530,12 +1533,57 @@ const TRASH_LOCALE = [
     pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_IMM_PASSIVE}\s+üzere(?:dir|ler)?(?!\s+değil)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere(?:siniz|sin|yiz|dir|ler)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere${TR_FINITE}|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
   },
 ]
+// CU-897 (narrowed scope s1 with cu-researcher's TABLE CHANGE (1) - (4), 5 Dec; class N1, by form and role): a negated -mIş
+// participle - any stem + the negative -mA- + -mIş, written -mamış / -memiş / -mamis / -memis, a 'yok / imha' stem included - that
+// opens its clause directly before its head only modifies that head and is not the clause's negation. The head is read by form:
+// one plural word (-lAr with nothing after it, so no case or possessive suffix; a plural cannot be an attributive adjective)
+// followed by a space and a word that is no compound -(s)I / -lArI (-sI after a vowel, -I after a consonant; a word before the
+// adverbialiser 'olarak' is an adverbial, not a compound head). The negation and past cells then read the clause with the
+// participle masked, so the clause's own predicate decides: the clause asks exactly where main asks it without the participle.
+// Anything before the participle (a lead, determiner, adverb) or between it and the head (a numeral, quantifier, adjective,
+// second participle, comma), a singular, case-marked or possessive head, and the participle as predicate keep main's answer.
+const TR_N1 = /^\s*["'“‘«]?((?:(?:yok|[iİ]mha)\s+)?\p{L}+(?:mamış|memiş|mamis|memis))\s+\p{L}+l[ae]r\s+(?!\p{L}*(?:s[ıiuü]|l[ae]r[ıi]|[^\saeıioöuü][ıiuü])(?!\p{L})(?!\s+olarak(?!\p{L})))[\p{L}\p{N}]/iu
+function trN1Masked(text) {
+  const m = TR_N1.exec(text)
+  if (m === null) return text
+  const start = m.index + m[0].indexOf(m[1])
+  return text.slice(0, start) + ' '.repeat(m[1].length) + text.slice(start + m[1].length)
+}
+// CU-897 RULING D-137 (82) (1): reading (b) reads N1 in a clause cut at a contrast marker only where the marker starts a clause -
+// a sentence end before it, or a comma / semicolon closing a stretch of two or more words whose last word is no bare participle
+// (-(y)An, -DIk, a bare -mIş, and their negatives). 'ama / fakat / ancak' straight after a participle ('Atılmış ama kaldırılmamış kayıtlar ...')
+// joins two attributive participles of one noun phrase: a participle conjunct, read at main's answer as 've / veya / ya da' are.
+// The digit bound above (D-137 (82) (2)): a numeral right after the plural head ('... öğeler 15 dakika sonra ...') is no compound.
+const TR_N1_BARE_PART = /(?:[ae]n|[dt][ıiuü]k|m[ıiuü][şs])$/iu
+function trN1CutOpens(before, marker) {
+  const left = before.replace(/\s+$/u, '')
+  const bare = left.replace(/[,;\s]+$/u, '')
+  if (bare === '' || /[.!?…]["”’»)]*$/u.test(bare)) return true
+  if (!/^[,;]/u.test(marker) && !/[,;]$/u.test(left)) return false
+  const words = bare.split(/\s+/u)
+  return words.length >= 2 && !TR_N1_BARE_PART.test(words[words.length - 1])
+}
+// CU-897 fold (RULING D-137 (85) and ANSWER 1946Z, after cu-verifier's live NOT OK at c3e950b65): the clause's own predicate decides,
+// stated once by role - N1 masks only where a family verb form in the masked clause is that clause's finite predicate, read as
+// TR_FINITE reads it (end of text, punctuation including a comma, a coordinator, or the question particle). Where the family form
+// is not the predicate - a following copula 'değil' ('kaldırılacak değil(dir)', 'silinecek değiller'), an existential 'yok' after
+// an attributive participle ('silinecek bir şey yok', '... dosya yoktur'), any attributive participle before a noun - N1 does not
+// mask and the clause keeps main's answer: main's tr cells have no arm for those predicates, so the masked clause would carry main's
+// own over-ask on the participle-less twin into a sentence main answers free. This only narrows the mask.
+const TR_N1_FINITE = new RegExp(String.raw`(?:${TRASH_LOCALE.find((l) => l.n1 === true).verb.source})${TR_FINITE}`, 'iu')
 // null when no ru / ja / zh / ko / tr verb of the family stands in the sentence.
-function localeTrashPending(text) {
+function localeTrashPending(text, n1 = true) {
   for (const lang of TRASH_LOCALE) {
     if (!lang.verb.test(text)) continue
-    if (lang.negation.test(text) || lang.past.test(text)) return false
-    return lang.pending.test(text) || /[?？]\s*$/u.test(text)
+    // CU-897 N1: only the tr cell masks the clause-opening negated participle before its plural head (TR_N1 above), and only
+    // while the masked clause still opens the cell; a clause whose only family verb is the participle keeps main's answer.
+    let read = text
+    if (lang.n1 === true && n1) {
+      const masked = trN1Masked(text)
+      if (masked !== text && TR_N1_FINITE.test(masked)) read = masked
+    }
+    if (lang.negation.test(read) || lang.past.test(read)) return false
+    return lang.pending.test(read) || /[?？]\s*$/u.test(read)
   }
   return null
 }
@@ -5589,8 +5637,12 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   // CU-892 + CU-890: main's whole-sentence reading first, unchanged; then each clause cut at a contrast marker is read as a sentence
   // of its own, so a negated first clause ('no quitará las carpetas, pero quitará los elementos de la papelera') no longer
   // decides a positive future after the marker. Monotone: no row main asks goes free, and a clause asks only as its own words would.
-  const clauses = text.split(TRASH_CONTRAST_CUT).map((clause) => clause.replace(/^[\s,;:]+/u, '').trim()).filter((clause) => clause !== '')
-  if (clauses.length > 1 && clauses.some((clause) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause, label, whole))) return true
+  // CU-897 D-137 (82) (1): each cut clause carries whether its marker starts a clause for the tr N1 reading (trN1CutOpens); the
+  // clauses, their order and every other reading are as before.
+  const parts = text.split(TRASH_CONTRAST_CUT)
+  const markers = [...text.matchAll(new RegExp(TRASH_CONTRAST_CUT.source, 'giu'))].map((m) => m[0])
+  const clauses = parts.map((clause, i) => ({ clause: clause.replace(/^[\s,;:]+/u, '').trim(), n1: i === 0 || (markers.length === parts.length - 1 && trN1CutOpens(parts[i - 1], markers[i - 1])) })).filter(({ clause }) => clause !== '')
+  if (clauses.length > 1 && clauses.some(({ clause, n1 }) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause, label, whole, n1))) return true
   // CU-920 + CU-890: then each restored language arm, cut only after a negator of its own language.
   // CU-935: then an exceptive or restrictive tail after a negated delete (exceptiveTailAsks, below trashClauseAsks; only adds asks).
   // CU-951: then a contrast clause that names the remover after a negated prevention or cleft (contrastAgentAsks; only adds asks).
@@ -5643,8 +5695,8 @@ function activeImminentAsks(text, arms, skip = () => false) {
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
 // the button's own label as written (trashActPresent).
-function trashClauseAsks(text, label = '', whole = text) {
-  const local = localeTrashPending(text)
+function trashClauseAsks(text, label = '', whole = text, n1 = true) {
+  const local = localeTrashPending(text, n1)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
   // eliminati', 'serão excluídos', 'werden … gelöscht', 'worden verwijderd', 'будут удалены') count here too, with their own negation.
