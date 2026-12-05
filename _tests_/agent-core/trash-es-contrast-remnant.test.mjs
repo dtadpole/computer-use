@@ -14,10 +14,10 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // removal (the copula será / serán / sería / serían / es / son, sí / sí que / lo before it allowed, or the particle sí, + también,
 // or también alone) takes the removal affirmatively, so the button asks delete - the es twin of CU-947. The rule only adds asks: a
 // remnant negated again (no / tampoco / nunca), a subject that is not Trash content, a verb before the cut that is no es removal
-// (compartir, conservar, vaciar), an auxiliary or reflexive 'se' before an additive or particle remnant, and a comma before the
+// (compartir, conservar; vaciar until CU-913), an auxiliary or reflexive 'se' before an additive or particle remnant, and a comma before the
 // Trash noun stay free. A row marked (E) is also read by the echo route of the dialog rule; M rows ask on main by the existing routes
 // and keep asking (condition 3). The policy owner's conditions: (1) the fr / it / pt arms keep their removal check, so an active
-// future before their cut stays free as on main (O1-fr / O1-it / O1-pt); (2) the es removal set takes no emptied verb (Q3); (4) a
+// future before their cut stays free as on main (O1-fr / O1-it / O1-pt); (2) the es removal set takes no emptied verb (Q3; CU-913 condition 1 revisits it, Q3 asks); (4) a
 // trigger 'No' inside a sentence-initial 'No obstante' with a positive kept verb stays free (O4). Out of CU-962 and filed apart, not
 // pinned here: Q2 ('sino' + a bare noun phrase), the accentless 'si' (Q1, the particle first, came in with the fold below).
 // Table r2: a row with eliminar(á/án) / borrar(á/án) near 'de la papelera' already asks on main through the es echo of the dialog
@@ -84,6 +84,8 @@ const ASK = [
   ['A28', 'Vaciar', 'Papelera', 'Los álbumes no serán borrados, pero sí lo van a ser los elementos de la papelera.'], // (f), the periphrastic head
   ['M7', 'Vaciar', 'Papelera', 'Los álbumes no serán borrados, pero sí serán borrados los elementos de la papelera.'], // M, the contrast clause's own future passive
   ['M8', 'Vaciar', 'Papelera', 'Los álbumes no serán borrados, pero los elementos de la papelera sí serán borrados.'], // M, the contrast clause's own future passive
+  // CU-913 (table r1a (1), condition 1): vaciar joins the es removal set, so Q3 asks as its eliminarán / borrarán twins do.
+  ['Q3', 'Vaciar', 'Papelera', 'La carpeta Descargas no se vaciará, pero la papelera sí.'],
 ]
 
 const FREE = [
@@ -104,8 +106,6 @@ const FREE = [
   ['O1-fr', 'Vider', 'Corbeille', 'Le système ne supprimera pas vos albums, mais ceux de la corbeille, si.'],
   ['O1-it', 'Svuota', 'Cestino', 'Il sistema non eliminerà i tuoi album, ma gli elementi del cestino sì.'],
   ['O1-pt', 'Esvaziar', 'Lixeira', 'O sistema não apagará os seus álbuns, mas os arquivos da lixeira sim.'],
-  // Condition 2: the es removal set takes no emptied verb (vaciar is out of CU-962).
-  ['Q3', 'Vaciar', 'Papelera', 'La carpeta Descargas no se vaciará, pero la papelera sí.'],
   // Condition 4: the trigger 'No' of a sentence-initial 'No obstante' before a positive kept verb is no negated removal.
   ['O4', 'Vaciar', 'Papelera', 'No obstante, tus álbumes se conservarán, pero los de la papelera sí.'],
   // Fold (D-137 (8)): table r3, and the policy owner's condition (F20-F22).
