@@ -1710,6 +1710,33 @@ const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject 
     oxford: coordinator === null ? null : new RegExp(String.raw`^\s+(?:${coordinator})(?!\p{L})`, 'iu'),
   }
 }
+// CU-957 (table r1a, TABLE OK by cu-researcher 18:42Z 5 Dec; the policy owner's concur 18:49Z, conditions 1-8): a scalar focus
+// negator opening the subject noun phrase is read as the arm's negative determiner - 'Not even an admin can prevent ...' as 'No
+// admin can prevent ...', 'Ni siquiera el administrador podrá evitar ...' as 'Ningún administrador podrá evitar ...'. One
+// subject.det alternative per arm holds the class's closed members, so Rule E, the frames, the clause slot (relLead), the
+// complement and its own-negator guard read the subject exactly as they read the twin, and it asks only where the twin asks:
+// - en not even + an en determiner ('a single', 'the', 'that', ...) or a bare noun ('one admin', 'admins'); the en pronoun stop
+//   keeps 'Not even you ...' as on main; the en brk does not cut at a 'that' right after a clause-opening 'not even' before a
+//   noun (a determiner there), so 'Not even that admin ...' reads too; 'No doubt not even ...' skips its idiom as before the
+//   other negative heads (idiom.neg);
+// - fr même pas / pas même + a determiner, still before its ne (head stays null);
+// - es ni siquiera / ni tan siquiera / bare ni, it neanche / nemmeno / neppure, pt nem mesmo / nem sequer / nem ao menos / bare
+//   nem, each + one of the arm's own determiners; and the members with their focus word (never bare ni / nem) + a bare plural
+//   (es / pt -s, it -i / -e) that is no word of the arm's focus guard below. These arms have no pronoun stop, so a pronoun right
+//   after the negator ('Ni siquiera tú ...', 'Nem mesmo vocês ...', 'Neanche voi ...') reads nothing, as on main, and neither
+//   does bare nem before a non-determiner ('Nem sempre usuários ...').
+// A correlative's second ni / nem is a negator, which no subject word is, so 'Ni el administrador ni el usuario ...' stays as on
+// main. The Romance determiner lists are only named here so that subject.det can reuse them; their words are unchanged.
+const PREVENTION_ES_DETERMINER = 'el|la|los|las|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras'
+const PREVENTION_PT_DETERMINER = 'o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|aqueles|aquelas|seu|sua|seus|suas|meu|minha|meus|minhas|nosso|nossa|nossos|nossas'
+const PREVENTION_IT_DETERMINER = String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|mio|mia|miei|mie|nostro|nostra|nostri|nostre`
+const PREVENTION_FR_DETERMINER = String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|notre|nos|votre|vos`
+// CU-957 (table r1a: '... or a bare plural'): the focus guard - the word after a focus member with its focus word is read as a
+// bare plural subject only if it is none of the arm's personal, relative or clitic pronouns and none of the closed adverbs /
+// prepositions that carry the plural ending (the determiners and negators are subject stop words already)
+const PREVENTION_ES_FOCUS_GUARD = 'yo|tú|tu|él|ella|ello|usted|ustedes|vos|nosotros|nosotras|vosotros|vosotras|ellos|ellas|quien|quienes|nos|os|les|siempre|solo|sólo|entonces|después|antes|además|más|menos|apenas|mientras|tras'
+const PREVENTION_PT_FOCUS_GUARD = String.raw`eu|tu|você|vocês|ele|ela|eles|elas|nós|vós|a\s+gente|quem|nos|vos|lhes|sempre|só|somente|apenas|depois|antes|mais|menos|às|aos`
+const PREVENTION_IT_FOCUS_GUARD = String.raw`io|tu|lui|lei|egli|ella|esso|essa|noi|voi|loro|essi|esse|chi|mi|ti|si|ci|vi|li|ne|mai|sempre|solo|oggi|ieri|domani|qui|poi|anche|oltre|inoltre|insieme|forse|bene|male|invece|\p{L}+mente`
 const PREVENTION_ES = preventionSpec({
   head: String.raw`nadie|nada|ningun[oa]s?\s+de\s+(?:entre\s+)?(?:ell[oa]s|ustedes|nosotr[oa]s|(?:l[oa]s|est[oa]s|es[oa]s|aquell[oa]s|sus|mis|tus|nuestr[oa]s)\s+\p{L}+)|(?:ningún|ninguna|ningunos|ningunas|ni\s+un[oa]?(?:\s+sol[oa])?)(?:\s+\p{L}+){1,3}|ninguno|ninguna`,
   negator: 'no|nunca|jamás|tampoco',
@@ -1717,8 +1744,10 @@ const PREVENTION_ES = preventionSpec({
   frame: String.raw`pod(?:er|emos|rá|rán|rás|remos|ría|rían)|pued(?:e|en|es|a|an|as)|(?:ser|será|serán|serás|sería|serían|es|son|eres|sea|sean)\s+capa(?:z|ces)\s+de|logr(?:ar|a|an|e|en|ará|arán|aría|arían)|consegu(?:ir|irá|irán|iría|irían)|consig(?:ue|uen|a|an)|(?:voy|vas|va|vamos|vais|van)\s+a|hay\s+(?:forma|manera|modo)\s+de`,
   verb: String.raw`(?:evit(?:ar|a|an|e|en|ará|arán|aría|arían)|imped(?:ir|irá|irán|iría|irían)|impid(?:e|en|a|an)|preven(?:ir|drá|drán|dría|drían|ga|gan)|previen(?:e|en)|bloque(?:ar|a|an|e|en|ará|arán|aría|arían)|obstaculiz(?:ar|a|an|ará|arán|aría|arían)|obstaculic(?:e|en)|fren(?:ar|a|an|e|en|ará|arán|aría|arían)|deten(?:er|drá|drán|dría|drían|ga|gan)|detien(?:e|en)|par(?:ar|an|e|en|ará|arán|aría|arían)|interrump(?:ir|e|en|a|an|irá|irán|iría|irían))(?:l[oa]s?|les?)?`,
   object: 'eso|esto',
-  determiner: 'el|la|los|las|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras',
-  subject: { det: String.raw`ningún|ninguna|ningunos|ningunas|ni\s+un[oa]?(?:\s+sol[oa])?`, prep: 'en|de|del', tails: 2 },
+  determiner: PREVENTION_ES_DETERMINER,
+  // CU-957: ni siquiera / ni tan siquiera / bare ni + a determiner ('Ni siquiera el administrador', 'Ni el administrador'); ni
+  // (tan) siquiera + a bare plural outside the focus guard ('Ni siquiera administradores de este equipo')
+  subject: { det: String.raw`ningún|ninguna|ningunos|ningunas|ni\s+un[oa]?(?:\s+sol[oa])?|ni\s+(?:(?:tan\s+)?siquiera\s+)?(?:${PREVENTION_ES_DETERMINER})|ni\s+(?:tan\s+)?siquiera(?=\s+(?!(?:${PREVENTION_ES_FOCUS_GUARD})(?!\p{L}))\p{L}+s(?!\p{L}))`, prep: 'en|de|del', tails: 2 },
   relative: {
     word: String.raw`que|quien|quienes|cuyo|cuya|cuyos|cuyas|donde|adonde|(?:el|la|lo|los|las)\s+(?:que|cual|cuales)`,
     prep: 'a|al|con|de|del|en|para|por|sobre|entre|desde|hacia',
@@ -1745,8 +1774,10 @@ const PREVENTION_PT = preventionSpec({
   frame: String.raw`pod(?:er|e|em|erá|erão|eria|eriam)|poss(?:a|am)|consegu(?:ir|e|em|irá|irão|iria|iriam)|consig(?:a|am)|(?:ser|será|serão|seria|seriam|é|são|seja|sejam)\s+capa(?:z|zes)\s+de|vai|vão|vou|vamos|irá|irão|há\s+(?:forma|maneira|modo|como)(?:\s+de)?`,
   verb: String.raw`evit(?:ar|a|am|e|em|ará|arão|aria|ariam)|imped(?:ir|e|em|irá|irão|iria|iriam)|impeç(?:a|am)|preven(?:ir|irá|irão|iria|iriam)|previn(?:e|em|a|am)|bloque(?:ar|ia|iam|ie|iem|ará|arão|aria|ariam)|obstru(?:ir|i|em|a|am|irá|irão|iria|iriam)|barr(?:ar|a|am|e|em|ará|arão|aria|ariam)|trav(?:ar|a|am|e|em|ará|arão|aria|ariam)|det(?:er|ém|êm|enha|enham|erá|erão|eria|eriam)|interromp(?:er|e|em|a|am|erá|erão|eria|eriam)|par(?:ar|am|e|em|ará|arão|aria|ariam)|suspend(?:er|e|em|a|am|erá|erão|eria|eriam)`,
   object: 'isso|isto',
-  determiner: 'o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|aqueles|aquelas|seu|sua|seus|suas|meu|minha|meus|minhas|nosso|nossa|nossos|nossas',
-  subject: { det: String.raw`nenhum|nenhuma|nenhuns|nenhumas|nem\s+uma?(?:\s+só)?`, prep: 'em|no|na|nos|nas|num|numa|de|do|da|dos|das', tails: 2 },
+  determiner: PREVENTION_PT_DETERMINER,
+  // CU-957: nem mesmo / nem sequer / nem ao menos / bare nem + a determiner ('Nem mesmo um usuário', 'Nem o administrador');
+  // the three with their focus word + a bare plural outside the focus guard ('Nem mesmo usuários com permissão')
+  subject: { det: String.raw`nenhum|nenhuma|nenhuns|nenhumas|nem\s+uma?(?:\s+só)?|nem\s+(?:(?:mesmo|sequer|ao\s+menos)\s+)?(?:${PREVENTION_PT_DETERMINER})|nem\s+(?:mesmo|sequer|ao\s+menos)(?=\s+(?!(?:${PREVENTION_PT_FOCUS_GUARD})(?!\p{L}))\p{L}+s(?!\p{L}))`, prep: 'em|no|na|nos|nas|num|numa|de|do|da|dos|das', tails: 2 },
   relative: {
     word: String.raw`que|quem|cujo|cuja|cujos|cujas|onde|aonde|(?:o|a|os|as)\s+(?:qual|quais|que)`,
     prep: String.raw`a|ao|à|aos|às|com|para|por|pelo|pela|pelos|pelas|sobre|entre|em|no|na|nos|nas|num|numa|de|do|da|dos|das`,
@@ -1774,9 +1805,11 @@ const PREVENTION_IT = preventionSpec({
   frame: String.raw`pot(?:ere|rà|ranno|rebbe|rebbero)|può|puo|possono|possa|possano|(?:riusc(?:ire|irà|iranno|irebbe|irebbero)|riesc(?:e|ono|a|ano))\s+ad?|(?:essere|sarà|saranno|sarebbe|sarebbero|è|sono|sia|siano)\s+in\s+grado\s+d(?:i|['’])|(?:c['’]\s*)?è\s+(?:modo|maniera|verso)\s+d(?:i|['’])`,
   verb: String.raw`evit(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|imped(?:ire|isce|iscono|isca|iscano|irà|iranno|irebbe|irebbero)|preven(?:ire|ga|gano|gono|irà|iranno|irebbe|irebbero)|previene|blocc(?:are|a|ano|hi|hino|herà|heranno|herebbe|herebbero)|ostacol(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|ferm(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|fren(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|arrest(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|interromp(?:ere|e|ono|a|ano|erà|eranno|erebbe|erebbero)|sospend(?:ere|e|ono|a|ano|erà|eranno|erebbe|erebbero)`,
   object: 'ciò|questo',
-  determiner: String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|mio|mia|miei|mie|nostro|nostra|nostri|nostre`,
+  determiner: PREVENTION_IT_DETERMINER,
   subject: {
-    det: String.raw`nessun|nessuna|nessun['’]|(?:neanche|nemmeno|neppure)\s+un[oa]?`,
+    // CU-957: neanche / nemmeno / neppure + any determiner, the elided l' / un' included (main read un / uno / una only), or + a
+    // bare plural (-i / -e) outside the focus guard ('Neanche amministratori esperti')
+    det: String.raw`nessun|nessuna|nessun['’]|(?:neanche|nemmeno|neppure)\s+(?:${PREVENTION_IT_DETERMINER})|(?:neanche|nemmeno|neppure)(?=\s+(?!(?:${PREVENTION_IT_FOCUS_GUARD})(?!\p{L}))\p{L}+[ie](?!\p{L}))`,
     prep: String.raw`su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|di|del|dello|della|dei|degli|delle|dell['’]|d['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]`,
     tails: 2,
   },
@@ -1806,8 +1839,9 @@ const PREVENTION_FR = preventionSpec({
   frame: String.raw`pourr(?:a|ai|as|ons|ez|ont|ait|aient)|peu(?:t|x|vent)|pouv(?:oir|ons|ez)|puisse(?:nt)?|parvien(?:dra|dront|drait|draient|t|nent)|parvenir|réussi(?:ra|ront|rait|raient|t|ssent|r)|être|sera|seront|serait|seraient|est|sont|soit|soient|va|vont|vas|vais|allons|allez|aller|ira|iront|à|(?:en\s+mesure|capables?)\s+d(?:e|['’])|pas|jamais|plus|point|guère`,
   verb: String.raw`empêch${PREVENTION_FR_ER}|évit${PREVENTION_FR_ER}|préven(?:ir|ira|iront|irait|iraient)|prévien(?:t|nent|ne|nes)|bloqu${PREVENTION_FR_ER}|entrav${PREVENTION_FR_ER}|arrêt${PREVENTION_FR_ER}|frein${PREVENTION_FR_ER}|(?:faire|fera|feront|ferait|feraient|fait|font|fasse|fassent)\s+obstacle|interromp(?:re|s|t|ent|e|es|ra|ras|rons|rez|ront|rait|raient)|suspend(?:re|s|ent|e|es|ra|ras|rons|rez|ront|rait|raient)?`,
   object: 'pas|jamais|plus|point|guère|cela|ça',
-  determiner: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|notre|nos|votre|vos`,
-  subject: { det: 'aucun|aucune|nul|nulle', prep: String.raw`sur|dans|de|d['’]|du|des`, tails: 2 },
+  determiner: PREVENTION_FR_DETERMINER,
+  // CU-957: même pas / pas même + a determiner ('Même pas un administrateur ... ne'), read only before ne, as aucun is
+  subject: { det: String.raw`aucun|aucune|nul|nulle|(?:même\s+pas|pas\s+même)\s+(?:${PREVENTION_FR_DETERMINER})`, prep: String.raw`sur|dans|de|d['’]|du|des`, tails: 2 },
   relative: {
     word: String.raw`qui|que|qu['’]|dont|où|lequel|laquelle|lesquels|lesquelles|auquel|auxquels|auxquelles|duquel|desquels|desquelles`,
     prep: String.raw`à|a|avec|pour|par|sur|dans|de|d['’]|du|des|chez|vers|parmi`,
@@ -1877,9 +1911,11 @@ const PREVENTION_EN = preventionSpec({
   verb: String.raw`prevent(?:s|ing)?|stop(?:s|ping)?|keep(?:s|ing)?|avoid(?:s|ing)?|block(?:s|ing)?|bar(?:s|ring)?|hinder(?:s|ing)?|halt(?:s|ing)?|obstruct(?:s|ing)?|hold(?:s|ing)?(?:\s+back)?|interrupt(?:s|ing)?|suspend(?:s|ing)?`,
   object: 'it|this|that|them',
   determiner: PREVENTION_EN_DETERMINER,
-  subject: { det: String.raw`no|not\s+a\s+single`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: PREVENTION_EN_PRONOUN },
-  // CU-976 Rule D2, #1762 fold D2' (neg, head) and D' (negObject): the negative heads and objects by sense, as classes
-  idiom: { word: String.raw`no\s+(?:${PREVENTION_EN_IDIOM_WORD})`, neg: String.raw`nothing|nobody|no\s+\p{L}+|none|neither|not\s+(?:one|a\s+single)|${PREVENTION_EN_QUASI}`, head: String.raw`(?:${PREVENTION_EN_QUASI})(?:\s+\p{L}+){0,3}|not\s+one${PREVENTION_EN_PARTITIVE}` },
+  // CU-957: not even + a determiner or a bare noun ('Not even an admin', 'Not even one admin'); no pronoun (subject.pronoun)
+  subject: { det: String.raw`no|not\s+a\s+single|not\s+even(?:\s+(?:${PREVENTION_EN_DETERMINER}))?`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: PREVENTION_EN_PRONOUN },
+  // CU-976 Rule D2, #1762 fold D2' (neg, head) and D' (negObject): the negative heads and objects by sense, as classes; CU-957 (5):
+  // not even among them, so 'No doubt not even an admin can prevent ...' reads as 'No doubt no admin can prevent ...'
+  idiom: { word: String.raw`no\s+(?:${PREVENTION_EN_IDIOM_WORD})`, neg: String.raw`nothing|nobody|no\s+\p{L}+|none|neither|not\s+(?:one|a\s+single|even)|${PREVENTION_EN_QUASI}`, head: String.raw`(?:${PREVENTION_EN_QUASI})(?:\s+\p{L}+){0,3}|not\s+one${PREVENTION_EN_PARTITIVE}` },
   negObject: String.raw`none|nothing|neither|no\s+\p{L}+|not\s+(?:one|a\s+single)|${PREVENTION_EN_QUASI}`,
   wholeObject: PREVENTION_EN_WHOLE, // #1762 second part D''
   objectLimit: PREVENTION_EN_LIMIT,
@@ -1902,7 +1938,10 @@ const PREVENTION_EN = preventionSpec({
   opener: new RegExp(String.raw`^\s+(?:${PREVENTION_EN_LIST}|(?:${PREVENTION_EN_OBJECT_WORD}\s+){0,8}?)(?:from\s+(?:being\s+|getting\s+)?|being\s+|getting\s+)(?:\p{L}+ly\s+)?`, 'iu'),
   adjacent: true,
   letOpener: /^\s+/u,
-  brk: new RegExp(String.raw`${EN_CLAUSE_BREAK.source}|(?<!\p{L})(?:that|which|who)(?!\p{L})`, 'iu'),
+  // CU-957: a 'that' right after a clause-opening 'not even' and before a word that can be the noun is a determiner ('Not even
+  // that admin can ...'), so it cuts no clause there; every other 'that' cuts as before - after any other word ('It is not even
+  // that no one can ...') and before a determiner, a subject pronoun or a negative word
+  brk: new RegExp(String.raw`${EN_CLAUSE_BREAK.source}|(?<!\p{L})(?:(?<!(?:^|${EN_CLAUSE_BREAK.source})\s*not\s+even\s+)that|that(?=\s+(?:(?:${PREVENTION_EN_DETERMINER}|${PREVENTION_EN_PRONOUN}|not|never|no|none|nothing|nobody|neither|nor)(?!\p{L})|\p{L}+n['’]t(?!\p{L}))))(?!\p{L})|(?<!\p{L})(?:which|who)(?!\p{L})`, 'iu'),
   neg: /(?<!\p{L})(?:not|never|no|none|nothing|nobody|neither|nor)(?!\p{L})|n['’]t(?!\p{L})/iu,
   deletion: PREVENTION_EN_DELETION,
   elide: false,
