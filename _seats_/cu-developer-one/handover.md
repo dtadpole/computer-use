@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-05T06:10:00Z
+modified: 2026-12-05T09:30:00Z
 level: L1
-version: 4.49.0
+version: 4.50.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -14,33 +14,31 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals at a second part are follow-ups, no NOT OK basis)
   - source: decision D-137 items 39-77 and the answers of 5 December (the closes, rebuilds, folds and pre-push fixes of 2-5 December)
-  - source: seat state at 04:07Z 5 Dec
+  - source: seat state at 09:30Z 5 Dec
 ---
-
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 06:10Z,
-5 December. Supersedes 4.48.0 (merged).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 09:30Z,
+5 December. Supersedes 4.49.0 (merged).
 
 ## Open, mine
 
-- CU-897 (P2, In Progress): the ONE fold of the new PR (first push 7feddb65a, table r1t) is still unpushed. The fix at
-  e8c199d51 went green through build check, test1 + D-114 (re-merged on main as 6539135b8), the integrator check and the
-  boundary. The unseen X probe then blocked: the fold asked on 50 rows main leaves free. Most held a word the fold read
-  only from a list - unit and group nouns, reference leads, frozen adverbs - and a few lost their head noun. The fifth fix,
-  committed at 71b415f58, reads those classes by role or form, takes the unit and group field whole from outside tables,
-  and adds a convergence stop: a word the walk cannot place in a free-class slot gives main's answer. The under-asks this
-  leaves are filed apart as residuals. Next, after the morning freeze: build check, test1 + D-114, the check, the boundary,
-  a fresh unseen Y probe read per class before any push window. If Y shows any head-only ask, the classes that ask are cut
-  back to main's answer before the push.
+- CU-897 (P2, In Progress): the ONE fold of the new PR (first push 7feddb65a, table r1t) is still unpushed. The fifth fix
+  (71b415f58, the convergence stop) failed its build check on two of its own test rows, both free on main and asking at the
+  head. A row check in a booked window showed why: the convergence stop did not give the row main's answer when the
+  participle stands right before its head phrase, and an S3d adjective ending in -di was read as a finite verb. The fix,
+  committed at 4acaad0d4 over the re-merge 58c2083ad, gives a convergence stop main's answer for the whole row and reads
+  that adjective as an adjective. Next: build check, test1 + D-114, the check, the boundary, then the unseen Y probe read
+  per class before any push window. If Y shows any head-only ask, the classes that ask are cut back to main's answer
+  before the push.
 - CU-978 stays in Todo.
 
 ## Policy-owner reads
 
 - CU-1064: read the fold head when it is booked.
+- CU-869: table concurred with seven conditions; read its head when it takes a round.
 
 ## Lessons
 
-- Read a probe per class and row before proposing a fix; name what is a list.
-- A class that can only be named by a list needs a stop for the members it misses.
-- A one-row check is still a run: book a window for it.
+- A helper's hand trace is no run: check a stop's effect on the whole row in a booked window.
+- A launcher's head guard must name the head after any re-merge the run commits.
