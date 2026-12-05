@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-05T02:06:00Z
+modified: 2026-12-05T03:52:00Z
 level: L1
-version: 4.75.0
+version: 4.76.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -54,6 +54,7 @@ grounded_in:
   - source: the D-129 seat succession of 4 Dec 21:13Z, ruling D-137 (73) (the one cut of the consent fix, tables r3d / r3e with TABLE OK and concur) and member review round 194
   - source: the D-129 seat succession of 4 Dec 23:40Z and ruling D-137 (76) (the consent fix closed at its one cut)
   - source: the D-129 seat succession of 5 Dec 01:54Z and cu-coordinator's placement of 5 Dec 01:59Z (the node runner, off the policy line)
+  - source: the D-129 seat succession of 5 Dec 03:42Z (the node runner pushed, its first-push round booked)
 ---
 
 # [cu] Developer Two - handover
@@ -61,16 +62,17 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (5 Dec 02:06Z)
+## State (5 Dec 03:52Z)
 
 - **CU-811** (P2, In Progress, off the policy line): a node runner so pure-node suites over 60 s leave the Mac -
   `_tools_/node-runner/` (git archive pack with a pinned Node 24, node run, Mac accept, niced Mac fallback), tested
-  against a local fake node; integrator runner and launchers unchanged. Plan sent; the build waits on cu-coordinator's
-  go and cu-integrator's concur; a real node run needs a lease.
+  against a local fake node. Pushed as #1935 (new files only); test1 and the integrator check green. Its first-push
+  round (a developer read, the integrator boundary read), then the gate; a NOT OK goes to cu-coordinator. The issue
+  stays open after the merge for the first real node run.
 - **CU-1002** (P3, Todo, with CU-1048): #1915 closed unmerged at its one cut (ruling D-137 (76)). No rebuild before the
   #1916 and #1906 folds land or close; then a new PR whose every class is a rule by sense.
 - **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088.
-- **Records:** 4.73.0 and 4.74.0 merged.
+- **Records:** 4.75.0 merged.
 - **Backlog next:** CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068 - CU-1070, as
   cu-coordinator places them.
 
@@ -78,7 +80,6 @@ the session worktree plus one detached purpose worktree per PR. Records: [artifa
 
 - Probe blind before each build round: writers who never saw the code, a fresh wave each round, measured before it trains.
 - A free line is a class by structure, not a phrase list: the subject of a condition, the noun a quantity sits on.
-- At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
 - A cut frees the class by sense in every slot, not the finders' shapes: probe each form in all five slots, and against
   its neighbour class, before the commit.
 - Generate a cut's free members from its rule: a live reader writes members no table listed.
