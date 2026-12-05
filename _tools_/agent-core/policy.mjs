@@ -397,6 +397,12 @@ const EMPTYING_DERIVE = Object.freeze({
     return { core: forms.flatMap((f) => [L(f), `${O} ${L(f)}`]), inner: forms.map((f) => `${O} ${N} ${L(f)}`) }
   },
 })
+// CU-1111 (table r1b, rule F1): a tr label written without its diacritics ('Bosaltin' for 'Boşaltın') is a spelling of the same
+// R1 form. The label and the tr shape are both folded to ASCII after the tr I / İ rule (r1a (6)) - object, adverb and verb in one
+// pass, whichever of them carry diacritics - so a folded or partly folded label reads exactly as its written twin; no new stem,
+// form, object or adverb, and TRASH_NOUN, the dialog's title / text and the echo's written verb stay as they are.
+const TR_ASCII = Object.freeze({ ş: 's', ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ü: 'u' })
+const trAscii = (text) => text.replace(/[şçğıöü]/gu, (letter) => TR_ASCII[letter])
 // One anchored shape per listed verb: adverb + frame (never a bare homograph) | frame [+ adverb] | a frame with its adverb inside.
 const EMPTYING_FORMS = Object.freeze(Object.entries(EMPTYING_FORM_TABLE).flatMap(([arm, spec]) => {
   const D = spec.dets.length === 0 ? emptyingAlt(spec.nouns) : `${emptyingAlt(spec.dets)} ${emptyingAlt(spec.nouns)}`
@@ -407,7 +413,9 @@ const EMPTYING_FORMS = Object.freeze(Object.entries(EMPTYING_FORM_TABLE).flatMap
     const { core, inner } = EMPTYING_DERIVE[arm](verb, { D, O, N, P: spec.pronouns })
     const C = `(?:${core.join('|')})`
     const led = `(?:${core.filter((frame) => !homographs.has(frame)).join('|')})`
-    return Object.freeze({ arm, listed: verb.listed, shape: new RegExp(`^(?:${N} ${led}|${C}(?: ${N})?${inner.map((frame) => `|${frame}`).join('')})$`, 'u') })
+    const source = `^(?:${N} ${led}|${C}(?: ${N})?${inner.map((frame) => `|${frame}`).join('')})$`
+    const ascii = arm === 'tr' ? new RegExp(trAscii(source), 'u') : null
+    return Object.freeze({ arm, listed: verb.listed, shape: new RegExp(source, 'u'), ascii })
   })
 }))
 // r1a (6): the trailing run of ellipses ('...' or '…') and '!' a twin may carry ('Leeg!!', 'Vacía…!').
@@ -421,7 +429,7 @@ function emptyingButtonForm(name) {
   if (label === '' || label.length > 80) return null
   const plain = label.toLowerCase()
   const folded = label.replace(/I/gu, 'ı').replace(/İ/gu, 'i').toLowerCase()
-  const hit = EMPTYING_FORMS.find(({ arm, shape }) => shape.test(arm === 'tr' ? folded : plain))
+  const hit = EMPTYING_FORMS.find(({ arm, shape, ascii }) => (arm === 'tr' ? shape.test(folded) || ascii.test(trAscii(folded)) : shape.test(plain)))
   return hit === undefined ? null : { arm: hit.arm, listed: hit.listed }
 }
 // CU-833 (the table cu-researcher OK'd 12:27Z): pt deletar joins every place pt excluir / apagar are read - the trash-locative
