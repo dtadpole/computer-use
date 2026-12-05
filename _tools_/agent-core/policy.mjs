@@ -5603,7 +5603,7 @@ function emptyingContainerHead(text, match, subject = false) {
   const trash = TRASH_NOUN.exec(phrase)
   const words = (trash === null ? phrase : phrase.slice(0, trash.index)).replace(/(?<=(?<!\p{L})\p{L}{1,2}['’])/gu, ' ').trim().split(/\s+/u)
   if (trash !== null && container.test(words.at(-1))) words.pop()
-  return words.some((word) => container.test(word))
+  return words.some((w) => container.test(w))
 }
 // CU-913 (table owner's reading 13:04Z): an es emptying future also reads the es arm negators (TRASH_ES_ARM_NEGATOR - tampoco, ni,
 // nunca ...) in the four words before it ('Tu Mac tampoco vaciará la papelera.' stays free, like fr-F3).
