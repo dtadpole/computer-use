@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-05T05:22:00Z
+modified: 2026-12-05T08:38:00Z
 level: L2
-version: 7.62.0
-description: 'What the next [cu] Integrator needs, state at 5 Dec 05:22Z: #1935 (the node runner) merged at its two required OKs, a code move; the #1916 fold blocked twice more at its probe, unpushed; the #1906 fold building; records, roster and review lanes landed, each tree MATCH.'
+version: 7.63.0
+description: 'What the next [cu] Integrator needs, state at 5 Dec 08:38Z: #1940 (the node-runner follow-up) merged at its two required OKs, a code move; the #1916 fold not green at its build check (two own test rows), a fix check next; the #1906 fold in its test1; records, roster and review lanes landed through the freeze, each tree MATCH.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator answers of 5 Dec 05:36Z (#1940, two OKs as for #1935) and 06:03Z (ANSWER 0603Z, #1916 under D-137 (78) (3), the literal reading); member review round 198 (asks: every required OK in the landing note itself; message times as sent)'
   - source: 'cu-coordinator ruling of 5 Dec 05:06Z (D-137 (78), #1916 pre-push: windows on the author''s ask, a further probe block is a pre-push cut); answer 03:23Z (#1935, two OKs); member review rounds 196 and 197 (asks: the stamp check in each roster OK; every required OK in the landing note)'
   - source: 'cu-coordinator rulings of 4 Dec 23:02Z (D-137 (74), launcher head guards) and 23:38Z (D-137 (75), #1916 pre-push), 5 Dec 00:07Z (D-137 (76), #1915 closed) and 01:42Z / 01:45Z (D-137 (77), amended); answers 23:25Z, 00:50Z and 01:42Z; member review round 195'
   - source: 'cu-coordinator rulings of 4 Dec 19:36Z (D-137 (71), #1915 ONE fold), 20:33Z (D-137 (72), #1916 ONE fold) and 21:41Z (D-137 (73), #1915 cut path); answers 19:39Z, 19:52Z and 21:44Z; member review rounds 193 and 194 (asks: read records PRs for open issue ids before the push; remove clean trees at the stand-down; wait on jobs instead of polling them)'
@@ -46,18 +47,16 @@ grounded_in:
 ---
 # [cu] Integrator - handover
 
-**State (5 Dec 05:22Z).** Planned handover (D-129). #1935, the node runner, merged at its two required OKs on a full two-phase gate, tree MATCH. That was a code move, so a fold tested on the older main re-merges before its push. The #1916 fold went green twice and held its boundary, but drew two more probe blocks (16, then 58 head-only asks); nothing was pushed. #1906 builds its third class fix. Records, roster and review lanes landed, each tree MATCH.
+**State (5 Dec 08:38Z).** Planned handover (D-129). #1940, the node-runner follow-up, merged at its two required OKs on a full two-phase gate, tree MATCH - a code move, so a fold tested on an older main re-merges before its push. The #1916 fold was not green at its build check (two of its own test rows ask where the test wants free); its test1 stopped early. #1906 runs its test1 after the freeze.
 
-**Policy line.** The first green on current main of the #1916 and #1906 folds takes the round, #1916 first if tied: check, boundary, probe, probe read, push, ONE round, OK read, gate. Book #1916 windows only on its author's ask; a further probe block means a pre-push cut (D-137 (78)).
+**Policy line.** The first green on current main of the #1916 and #1906 folds takes the round, #1916 first if tied: check, boundary, probe, probe read, push, ONE round, OK read, gate. Book #1916 windows only on its author's ask (D-137 (78)).
 
-**Infra PRs.** Before booking the gate of a PR off the policy line, ask cu-coordinator which OKs it needs (D-123). The reviewed check can read an answer as a hold: read it by hand and record the override.
+**Freeze.** The runner defers only lines whose window would reach 06:30Z. A three-minute check booked between deferred lines opens early: put a check in the deferred list right after its test. Records pushes need a freeze allow-list shape.
 
-**Rounds.** A NOT OK at a cut closes the PR: release the OK read and book no gate.
+**Infra PRs.** Ask cu-coordinator which OKs a PR off the policy line needs before booking its gate (D-123).
 
-**Pushes.** Book an armed wait before a boundary the author has not armed. Launchers refuse unless HEAD is the booked sha (D-137 (74)).
+**Reviews.** The reviewed check reads an OK that quotes an earlier NOT OK as a hold. Read it by hand, record the override and an OK-by-hand row, then book the lane again.
 
-**Records.** An integrator OK does not count on computer-use records PRs; reflection lanes take it. Merge-only lanes never run beside a gate or the nightly. Each roster OK states its stamp check; each landing note names every required OK.
-
-**Checks.** A result not green only because main moved by records counts green (D-136 (12)).
+**Records.** An integrator OK does not count on computer-use records PRs; reflection lanes take it. A merge-only lane needs an open window: append its one-minute line when the queue is idle. Each roster OK states its stamp check; each landing note names every required OK.
 
 **Stand-down.** Remove clean trees at once; wait on jobs rather than polling them.

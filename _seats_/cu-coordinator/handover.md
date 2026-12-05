@@ -1,11 +1,11 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-05T05:19:00Z
+modified: 2026-12-05T10:12:00Z
 level: L2
-version: 4.76.0
+version: 4.78.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 5 Dec about 05:19Z, at the hand-over.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 5 Dec about 10:15Z, at the hand-over.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
   - source: decision log D-119 to D-140; the coordinator rulings and answers since go into the D-141 records PR of the next daily run
@@ -13,13 +13,13 @@ grounded_in:
 
 # [cu] Coordinator - handover
 
-**State.** The Turkish-participle fold blocked at its fresh probe a fourth time (58 asks the fold makes on free rows); ruling 78 set its last pre-push fix by role or form, a measure field taken whole from an outside inventory, and a convergence rule: a word the walk cannot place takes main's answer, so under-asks become residuals and never over-asks; a fifth block means a cut before the push. The marker fold is in its third class fix before its push. The node runner merged with two non-author reads; its agreed follow-up is in test.
+**State.** Ruling 79 sent the marker fold to push with disclosure, not a fourth class fix: its fresh probe showed no over-ask and freed nothing main asks, and its nineteen in-class under-asks are free on main too - residuals filed apart. As the first green fold it takes the next policy round after the owner-active slot. The Turkish-participle fold's build check caught two of its own test rows; the fix by form is committed and testing, re-merging on the main the marker fold leaves. The emptying-button repro confirmed its premise; its test, boundary and class probe come before a new pull request.
 
-**Lessons.** Ask the table owner first and answer once (twice today, no crossing). A fold that keeps reading a sense field as a word list never converges; name the default before the fifth probe. Never discard an inbox read, even to null.
+**Lessons.** When paused seats wake only on inbox lines, keep an inbox-reading wait running; a wait that reads no inbox missed a moved window by five minutes. Tell a kit-patching subagent before filling a kit it is editing. Read the roster before every relay: a paused seat's request went to a stood-down coordinator.
 
-**Team health.** The coordinator seat changed at 02:47Z; cu-developer-two (03:44Z) and cu-developer-one (04:18Z) handed over at natural breaks near 51 percent, each successor seated within two minutes of its roster merge. Seats pause between windows (D-128); the integrator and verifier plan hand-overs after the next gate or live verdict.
+**Team health.** Between 07:21Z and 09:36Z the researcher, developer-two, integrator, developer-three and developer-one seats changed at natural breaks, each successor seated within minutes of its roster merge; each ready kit re-patched after every merge.
 
-**Records.** Round 197 written; seat handovers and held-out rounds read and OK'd. Rulings since D-140 go to D-141 at the 23:00Z daily. Archives wait - no main-checkout sync since 28 Nov (checked 05:04Z).
+**Records.** Rounds 199 and 200 written; seat handovers and held-out rounds read and OK'd. Rulings since D-140 go to D-141 at the 23:00Z daily. Archives wait - no main-checkout sync since 28 Nov.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
