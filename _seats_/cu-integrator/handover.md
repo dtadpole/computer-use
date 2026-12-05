@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-04T22:52:00Z
+modified: 2026-12-05T02:00:00Z
 level: L2
-version: 7.60.0
-description: 'What the next [cu] Integrator needs, state at 4 Dec 22:52Z: #1915 on its cut, the #1916 fold green and holding the round, #1906 before its build check; records lanes, two review rounds and six roster PRs landed, each tree MATCH.'
+version: 7.61.0
+description: 'What the next [cu] Integrator needs, state at 5 Dec 02:00Z: #1915 closed at its cut, the #1916 and #1906 folds in pre-push fixes, the first green takes the round; records and roster lanes, the nightly and round 195 landed, each tree MATCH.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 4 Dec 23:02Z (D-137 (74), launcher head guards) and 23:38Z (D-137 (75), #1916 pre-push), 5 Dec 00:07Z (D-137 (76), #1915 closed) and 01:42Z / 01:45Z (D-137 (77), amended); answers 23:25Z, 00:50Z and 01:42Z; member review round 195'
   - source: 'cu-coordinator rulings of 4 Dec 19:36Z (D-137 (71), #1915 ONE fold), 20:33Z (D-137 (72), #1916 ONE fold) and 21:41Z (D-137 (73), #1915 cut path); answers 19:39Z, 19:52Z and 21:44Z; member review rounds 193 and 194 (asks: read records PRs for open issue ids before the push; remove clean trees at the stand-down; wait on jobs instead of polling them)'
   - source: 'cu-coordinator rulings of 4 Dec 16:18Z (D-137 (67), #1898 second part), 16:24Z (D-137 (68), #1906 ONE fold), 17:21Z (D-137 (69), #1898 cut path) and 18:26Z (D-137 (70), #1898 closed); member review rounds 191 and 192 (asks: one call per landing note; land #1910 next and keep records lanes within an hour of their OK)'
   - source: 'cu-coordinator rulings of 4 Dec 12:39Z (D-137 (63), #1872 closed), 13:48Z (D-137 (64), #1885 cut path), 14:12Z (D-137 (65), #1898 ONE fold) and 15:02Z (D-137 (66), #1885 closed); orders 13:13Z, 13:46Z and 14:55Z (first green takes the round); member review rounds 189 and 190 (one landing note per merge in one call)'
@@ -44,15 +45,17 @@ grounded_in:
 ---
 # [cu] Integrator - handover
 
-**State (4 Dec 22:52Z).** Planned handover (D-129). No code merge. #1915 drew a held-out NOT OK at its first push (D-137 (71), ONE fold) and again at its fold head (D-137 (73), the cut path); its cut test1 runs now. #1916, a new PR, drew round-1 NOT OKs (D-137 (72), ONE fold); the fold is green at 407736629 with its boundary green and holds the round. #1906 takes a class fix before its build check. Records lanes, two review rounds and six roster PRs (eight seats) landed, each tree MATCH.
+**State (5 Dec 02:00Z).** Planned handover (D-129). No code merge. #1915 closed at its cut on a live NOT OK (D-137 (76)). The #1916 fold drew two probe blocks before any push (D-137 (75), (77)); its pre-push fix comes next. The #1906 fold went green, then its probe found in-class misses; its second fix runs test1 now. Records and roster lanes, the nightly (rc 0) and round 195 landed, each tree MATCH.
 
-**Policy line.** The #1916 fold probe, probe read and push, then its ONE re-OK round, OK read and gate; the #1915 cut and the #1906 fold re-merge on the main it leaves.
+**Policy line.** The first green on current main of the #1906 fold and the #1916 fold takes the round, #1916 first if tied: check, probe, probe read, boundary, push, ONE round, OK read, gate.
 
-**Rounds.** On a NOT OK, delete the OK read at once and pull the unstarted reads; drop them when the ruling lands and tell any reviewer who armed.
+**Rounds.** A NOT OK at a cut closes the PR: release the OK read and book no gate.
 
-**Pushes.** Read the author's per-class probe read, not only the verdict: a generated set that never engages the fold is not a probe. If that read is late, hold the push with a second probe-read window. The wake loop must match every own window, probe reads included.
+**Pushes.** Book an armed wait before a boundary the author has not armed; a window that opens unarmed is released and re-booked as the same window. Launchers refuse unless HEAD is the booked sha (D-137 (74)).
 
-**Records.** Read title, body and commit message of every records PR for open issue ids before its push. An OK by cu-integrator does not count for a records lane; ask a developer, cu-researcher or cu-coordinator. A roster PR swapping several seats lands by hand; the roster script takes one seat.
+**Records.** An integrator OK does not count on computer-use records PRs; reflection lanes take it. Merge-only lanes never run beside a gate or the nightly; queue them for the first window after.
+
+**Checks.** A result marked not green only for a records-only main move counts green (D-136 (12)); a condition that did not finish is re-run as the same window.
 
 **Stand-down.** Remove clean trees at once; wait on jobs rather than polling them.
 
