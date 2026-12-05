@@ -260,6 +260,169 @@ const ECHO_CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script
 // ko / tr forms too (cu-developer-two's cross-check).
 const EMPTYING_BUTTON = /^(?:empty|empty\s+now|leeren|entleeren|ausleeren|vider|vaciar|svuota|svuotare|esvaziar|legen|leegmaken|leeghalen|leegruimen|ledigen|leeg\s+(?:maken|halen|ruimen)|очистить|空にする|清倒|倒空|清空|비우기|boşalt)$/u
 const TRASH_NOUN = /(?<!\p{L})(?:trash|bin|recycle\s+bin|papierkorb|mülleimer|abfalleimer|corbeille|papelera|cestino|lixeira|lixo|prullenbak|prullenmand|vuilnisbak|vuilbak|корзин[аеуыой]|корзиной|çöp)(?!\p{L})|ゴミ箱|废纸篓|廢紙簍|回收站|휴지통/iu
+// CU-869 (table r1 + r1a, cu-researcher's TABLE OK; the policy owner's conditions (1) - (7)): the emptying button BY FORM (R1). A
+// label is an emptying button when - trimmed, its spaces closed up, lower-cased as main reads en 'Empty' (tr by its own fold, I -> ı
+// and İ -> i: 'BOŞALTIN' reads 'boşaltın'), and a trailing run of ellipses and '!' read as its bare twin ('Vacía…', '¡Vacíala!',
+// 'Leeg!!', 'Vacía…!') - it is exactly a listed emptying verb of an R1 arm (nl, es, pt, fr, de, it, tr, en: the Latin-script heads
+// of EMPTYING_BUTTON), as its infinitive or any affirmative imperative person / register, with at most one object (a determiner and
+// the arm's trash noun, or the arm's object pronoun - enclitic, hyphenated, proclitic or inside the separable frame, as the arm
+// writes it, accent shift included) and at most one immediacy adverb by sense, before or after the verb (nl / de: or before the
+// separable particle; tr and the nl / de infinitive: or between the object they put first and the verb, 'Onu hemen boşalt', 'Ihn
+// sofort leeren'). The forms are generated once, below, from a small per-arm paradigm table (each verb's principal parts) by the
+// arm's own derivation; no form is listed by hand. Outside R1 by shape, so main's answer stands: adjectives, participles, gerunds,
+// nouns and status labels (a noun first, a copula), negation, a non-trash object, any other word - other time words too ('later',
+// 'mañana', 'nach dem Neustart') - and the non-emptying verbs. T1: a bare homograph (nl leeg / ledig, es vacía, fr vide, de leere /
+// leert / entleert, it svuotate / svuoti, en empty) counts alone, behind the trash gate only, as en 'Empty' has since CU-804, and
+// takes an adverb only after it: a leading one reads as a status ('Ya vacía', 'Nu leeg', 'Maintenant vide', 'Now empty') and
+// stays outside R1. The e-less de root 'leer' never stands alone (IMPERATIVE_BARE_COLLISIONS); it counts only with an object or
+// its particle ('Leer ihn aus', 'Leer den Papierkorb'). ru / ja / ko / zh have no arm here and keep EMPTYING_BUTTON exactly
+// (r1a (4)). The one predicate is emptyingButtonForm, read by emptiesTrashByDelete and by echoesDialogVerb, each time as an OR path
+// after main's own reading, so it only adds asks (R2). IMPERATIVE_FORMS is neither read nor written here (it feeds the name rows).
+// Per arm: verbs (listed = the EMPTYING_BUTTON member main reads, which the echo cell is handed), the object pronouns, the
+// determiners and trash nouns of the object slot (tr: the case-marked noun phrases, no determiner), the immediacy adverbs, and the
+// bare homographs (T1: no leading adverb; es also in its accentless spelling).
+const EMPTYING_FORM_TABLE = Object.freeze({
+  en: { verbs: [{ listed: 'empty' }], pronouns: ['it'], dets: ['the', 'your', 'my', 'this'], nouns: ['trash', 'bin', 'recycle bin'],
+    now: ['now', 'right now', 'immediately', 'at once', 'right away', 'straight away', 'straightaway', 'instantly'], homographs: ['empty'] },
+  nl: { verbs: [{ listed: 'legen', stem: 'leeg' }, { listed: 'ledigen', stem: 'ledig' }, { listed: 'leegmaken', stem: 'maak', particle: 'leeg', base: 'maken' },
+    { listed: 'leeghalen', stem: 'haal', particle: 'leeg', base: 'halen' }, { listed: 'leegruimen', stem: 'ruim', particle: 'leeg', base: 'ruimen' }],
+    pronouns: ['hem'], dets: ['de', 'je', 'uw', 'jouw', 'mijn', 'deze'], nouns: ['prullenbak', 'prullenmand', 'vuilnisbak', 'vuilbak'],
+    now: ['nu', 'nu meteen', 'meteen', 'direct', 'onmiddellijk', 'terstond', 'per direct'], homographs: ['leeg', 'ledig'] },
+  de: { verbs: [{ listed: 'leeren', root: 'leer' }, { listed: 'entleeren', root: 'entleer' }, { listed: 'ausleeren', root: 'leer', particle: 'aus' }],
+    pronouns: ['ihn'], dets: ['den', 'deinen', 'ihren', 'euren', 'meinen', 'unseren', 'diesen'], nouns: ['papierkorb', 'mülleimer', 'abfalleimer'],
+    now: ['jetzt', 'sofort', 'jetzt sofort', 'gleich', 'umgehend', 'unverzüglich', 'nun'], homographs: ['leere', 'leert', 'entleert'] },
+  fr: { verbs: [{ listed: 'vider', root: 'vid' }], pronouns: ['la', 'le'], dets: ['la', 'ta', 'votre', 'ma', 'cette'], nouns: ['corbeille'],
+    now: ['maintenant', 'immédiatement', 'tout de suite', 'sur-le-champ', 'dès maintenant', 'sans attendre'], homographs: ['vide'] },
+  es: { verbs: [{ listed: 'vaciar', root: 'vaci', stressed: 'vací' }], pronouns: ['la', 'lo'], dets: ['la', 'tu', 'su', 'mi', 'esta', 'vuestra', 'nuestra'], nouns: ['papelera'],
+    now: ['ahora', 'ahora mismo', 'ya', 'inmediatamente', 'enseguida', 'en seguida', 'de inmediato', 'al instante', 'sin esperar'], homographs: ['vacía'] },
+  it: { verbs: [{ listed: 'svuota', root: 'svuot' }], pronouns: ['lo', 'la'], dets: ['il', 'questo', 'il tuo', 'il suo', 'il vostro', 'il mio'], nouns: ['cestino'],
+    now: ['ora', 'adesso', 'subito', 'immediatamente', 'ora stesso', "all'istante", 'senza aspettare'], homographs: ['svuotate', 'svuoti'] },
+  pt: { verbs: [{ listed: 'esvaziar', root: 'esvazi' }], pronouns: ['a', 'o'], dets: ['a', 'o', 'sua', 'seu', 'tua', 'teu', 'minha', 'meu', 'esta', 'este', 'essa', 'esse'],
+    nouns: ['lixeira', 'lixo'], now: ['agora', 'agora mesmo', 'já', 'imediatamente', 'de imediato', 'sem esperar'], homographs: [] },
+  tr: { verbs: [{ listed: 'boşalt' }], pronouns: ['onu'], dets: [], nouns: ['çöpü', 'çöp sepetini', 'çöp kutusunu'],
+    now: ['şimdi', 'hemen', 'derhal', 'hemen şimdi', 'şimdi hemen', 'anında', 'beklemeden'], homographs: [] },
+})
+const emptyingLit = (text) => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+const emptyingAlt = (list) => `(?:${list.map(emptyingLit).join('|')})`
+// The accentless spelling of a form ('VACIE', 'vacia', 'esvazia-la'): only the acute accent goes, never ñ / ç / ş / ü.
+const withoutAcute = (text) => text.normalize('NFD').replace(/\u0301/gu, '').normalize('NFC')
+// The tr harmony of a stem: I (ı / i / u / ü) and A (a / e) after its last vowel, and the buffer y after a final vowel.
+function trHarmony(stem) {
+  const vowels = 'aıoueiöü'
+  const last = [...stem].reverse().find((c) => vowels.includes(c)) ?? 'a'
+  return { I: { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[last], A: 'aıou'.includes(last) ? 'a' : 'e', y: vowels.includes(stem.at(-1)) ? 'y' : '' }
+}
+// Each arm's derivation: (verb, { D: determiner + trash noun, O: pronoun or D as a word of its own, N: an immediacy adverb, P: the
+// pronouns }) -> { core: the frames (regex sources) an outer adverb may lead or follow (a bare homograph: only follow), inner: the
+// frames with the adverb inside - before a separable particle, or between an object put first and its verb (never with a second
+// adverb) }.
+const EMPTYING_DERIVE = Object.freeze({
+  // en: one form for the infinitive and the imperative; the object follows it.
+  en: (v, { O }) => ({ core: [emptyingLit(v.listed), `${emptyingLit(v.listed)} ${O}`], inner: [] }),
+  // nl: the jij stem, the u form (stem + t, then u) and the infinitive; the object follows an imperative and precedes the
+  // infinitive; a separable verb's stem leads and its particle closes the frame ('maak hem leeg', 'maakt u leeg'), and its
+  // infinitive is written joined or apart ('leegmaken', 'leeg maken'); an adverb may stand between the infinitive and the object
+  // before it ('Hem nu legen', 'De prullenbak nu leegmaken'). Dutch has no inflected first person plural.
+  nl: (v, { O, N }) => {
+    const L = emptyingLit
+    const u = `${v.stem}${v.stem.endsWith('t') ? '' : 't'} u`
+    if (v.particle === undefined) return { core: [L(v.listed), L(v.stem), L(u), `${L(v.stem)} ${O}`, `${L(u)} ${O}`, `${O} ${L(v.listed)}`], inner: [`${O} ${N} ${L(v.listed)}`] }
+    const infinitives = [`${v.particle}${v.base}`, `${v.particle} ${v.base}`]
+    return {
+      core: [...infinitives.map(L), ...infinitives.map((f) => `${O} ${L(f)}`), ...[v.stem, u].map((f) => `${L(f)}(?: ${O})? ${L(v.particle)}`)],
+      inner: [...[v.stem, u].map((f) => `${L(f)}(?: ${O})? ${N} ${L(v.particle)}`), ...infinitives.map((f) => `${O} ${N} ${L(f)}`)],
+    }
+  },
+  // de: du (root + e; the e-less root only with an object or its particle, never alone: T1), ihr (root + t), Sie and wir
+  // (infinitive + pronoun) and the infinitive; the object follows an imperative and precedes the infinitive, and an adverb may stand
+  // between them ('Ihn sofort leeren'); a separable verb's particle closes the imperative frame.
+  de: (v, { O, N }) => {
+    const L = emptyingLit
+    const base = v.particle === undefined ? v.listed : v.listed.slice(v.particle.length)
+    const persons = [`${v.root}e`, `${v.root}t`, `${base} sie`, `${base} wir`]
+    if (v.particle === undefined) {
+      return { core: [L(v.listed), ...persons.map(L), ...[...persons, v.root].map((f) => `${L(f)} ${O}`), `${O} ${L(v.listed)}`], inner: [`${O} ${N} ${L(v.listed)}`] }
+    }
+    return {
+      core: [L(v.listed), `${O} ${L(v.listed)}`, ...[...persons, v.root].map((f) => `${L(f)}(?: ${O})? ${L(v.particle)}`)],
+      inner: [...[...persons, v.root].map((f) => `${L(f)}(?: ${O})? ${N} ${L(v.particle)}`), `${O} ${N} ${L(v.listed)}`],
+    }
+  },
+  // fr: tu (root + e), nous (root + ons), vous (root + ez) and the infinitive; an imperative takes its pronoun hyphenated after it
+  // ('videz-la'), the infinitive before it ('la vider'); a determiner and the trash noun follow either.
+  fr: (v, { D, P }) => {
+    const L = emptyingLit
+    const persons = [`${v.root}e`, `${v.root}ons`, `${v.root}ez`]
+    return { core: [L(v.listed), ...persons.map(L), ...persons.flatMap((f) => P.map((p) => L(`${f}-${p}`))), ...P.map((p) => L(`${p} ${v.listed}`)), ...[v.listed, ...persons].map((f) => `${L(f)} ${D}`)], inner: [] }
+  },
+  // es: tú / vos / usted / nosotros / vosotros / ustedes from the root and the stressed root (the -iar accent shift: vacía, vacíe,
+  // vacíen), each as [alone, its head before an enclitic] - vos loses its accent there (vaciala), nosotros gains one (vaciémosla) -
+  // and the infinitive (vaciarla); every form also in its accentless spelling, as the name cell lists 'vacia' / 'vacie'.
+  es: (v, { D, P }) => {
+    const L = emptyingLit
+    const persons = [[`${v.stressed}a`, `${v.stressed}a`], [`${v.root}á`, `${v.root}a`], [`${v.stressed}e`, `${v.stressed}e`], [`${v.root}emos`, `${v.root}émos`], [`${v.root}ad`, `${v.root}ad`], [`${v.stressed}en`, `${v.stressed}en`]]
+    const alone = [v.listed, ...persons.map(([form]) => form)]
+    const clitic = [v.listed, ...persons.map(([, head]) => head)].flatMap((head) => P.map((p) => `${head}${p}`))
+    const spelled = (list) => [...new Set([...list, ...list.map(withoutAcute)])]
+    return { core: [...spelled([...alone, ...clitic]).map(L), ...spelled(alone).map((f) => `${L(f)} ${D}`)], inner: [] }
+  },
+  // it: tu (root + a), Lei (root + i), noi (root + iamo), voi (root + ate), Loro (root + ino) and the infinitive (root + are); the
+  // infinitive (its final e dropped), tu, noi and voi take the pronoun after them ('svuotalo', 'svuotarlo'), Lei and Loro before
+  // them ('lo svuoti').
+  it: (v, { D, P }) => {
+    const L = emptyingLit
+    const infinitive = `${v.root}are`
+    const persons = [`${v.root}a`, `${v.root}i`, `${v.root}iamo`, `${v.root}ate`, `${v.root}ino`]
+    const enclitic = [`${v.root}ar`, `${v.root}a`, `${v.root}iamo`, `${v.root}ate`]
+    const proclitic = [`${v.root}i`, `${v.root}ino`]
+    return { core: [...[infinitive, ...persons].map(L), ...enclitic.flatMap((h) => P.map((p) => L(`${h}${p}`))), ...proclitic.flatMap((f) => P.map((p) => L(`${p} ${f}`))), ...[infinitive, ...persons].map((f) => `${L(f)} ${D}`)], inner: [] }
+  },
+  // pt: tu (root + a), você (root + e), nós (root + emos), vós (root + ai), vocês (root + em) and the infinitive; the pronoun is
+  // hyphenated as the ending asks - after a vowel 'a' / 'o', after s (dropped) 'la' / 'lo', after m 'na' / 'no' - and the -ar
+  // infinitive drops its r and takes the accent ('esvaziá-la'); every form also in its accentless spelling.
+  pt: (v, { D, P }) => {
+    const L = emptyingLit
+    const persons = [`${v.root}a`, `${v.root}e`, `${v.root}emos`, `${v.root}ai`, `${v.root}em`]
+    const hyphen = (form, p) => (form.endsWith('s') ? `${form.slice(0, -1)}-l${p}` : form.endsWith('m') ? `${form}-n${p}` : `${form}-${p}`)
+    const written = [v.listed, ...persons, ...P.map((p) => `${v.root}á-l${p}`), ...persons.flatMap((f) => P.map((p) => hyphen(f, p)))]
+    return { core: [...new Set([...written, ...written.map(withoutAcute)])].map(L).concat([v.listed, ...persons].map((f) => `${L(f)} ${D}`)), inner: [] }
+  },
+  // tr: sen (the stem), siz (-In, -InIz), o (-sIn), onlar (-sInlAr) and the infinitive (-mAk), by the stem's harmony; the object
+  // stands before the verb ('onu boşalt', 'çöp sepetini boşaltın'), and an adverb may stand between them ('Onu hemen boşalt').
+  tr: (v, { O, N }) => {
+    const L = emptyingLit
+    const { I, A, y } = trHarmony(v.listed)
+    const forms = [`${v.listed}m${A}k`, v.listed, `${v.listed}${y}${I}n`, `${v.listed}${y}${I}n${I}z`, `${v.listed}s${I}n`, `${v.listed}s${I}nl${A}r`]
+    return { core: forms.flatMap((f) => [L(f), `${O} ${L(f)}`]), inner: forms.map((f) => `${O} ${N} ${L(f)}`) }
+  },
+})
+// One anchored shape per listed verb: adverb + frame (never a bare homograph) | frame [+ adverb] | a frame with its adverb inside.
+const EMPTYING_FORMS = Object.freeze(Object.entries(EMPTYING_FORM_TABLE).flatMap(([arm, spec]) => {
+  const D = spec.dets.length === 0 ? emptyingAlt(spec.nouns) : `${emptyingAlt(spec.dets)} ${emptyingAlt(spec.nouns)}`
+  const O = `(?:${[...spec.pronouns.map(emptyingLit), D].join('|')})`
+  const N = emptyingAlt(spec.now)
+  const homographs = new Set([...spec.homographs, ...spec.homographs.map(withoutAcute)].map(emptyingLit))
+  return spec.verbs.map((verb) => {
+    const { core, inner } = EMPTYING_DERIVE[arm](verb, { D, O, N, P: spec.pronouns })
+    const C = `(?:${core.join('|')})`
+    const led = `(?:${core.filter((frame) => !homographs.has(frame)).join('|')})`
+    return Object.freeze({ arm, listed: verb.listed, shape: new RegExp(`^(?:${N} ${led}|${C}(?: ${N})?${inner.map((frame) => `|${frame}`).join('')})$`, 'u') })
+  })
+}))
+// r1a (6): the trailing run of ellipses ('...' or '…') and '!' a twin may carry ('Leeg!!', 'Vacía…!').
+const EMPTYING_TAIL = /(?:\s*(?:\.\.\.|…|!))+$/u
+// CU-869: the arm and listed verb of an emptying button by form, or null (see EMPTYING_FORM_TABLE above).
+function emptyingButtonForm(name) {
+  let label = String(name ?? '').normalize('NFC').replace(/\s+/gu, ' ').trim()
+  // r1a (6): a twin with a trailing run of ellipses and '!' (an es '!' twin opened by '¡') reads as its bare twin.
+  const tail = EMPTYING_TAIL.exec(label)
+  if (tail !== null) label = (tail[0].includes('!') ? label.slice(0, tail.index).replace(/^¡+/u, '') : label.slice(0, tail.index)).trim()
+  if (label === '' || label.length > 80) return null
+  const plain = label.toLowerCase()
+  const folded = label.replace(/I/gu, 'ı').replace(/İ/gu, 'i').toLowerCase()
+  const hit = EMPTYING_FORMS.find(({ arm, shape }) => shape.test(arm === 'tr' ? folded : plain))
+  return hit === undefined ? null : { arm: hit.arm, listed: hit.listed }
+}
 // CU-833 (the table cu-researcher OK'd 12:27Z): pt deletar joins every place pt excluir / apagar are read - the trash-locative
 // participle list, the pt future passive, this cell, the active-future list and the echo participles ( 'Os arquivos da lixeira serão deletados.' ).
 const TRASH_DELETE_VERB = /(?<!\p{L})(?:delete|deleted|erase|erased|remove|removed|löschen|gelöscht|entfernen|entfernt|supprimer|supprimée?s?|effacer|effacée?s?|eliminar|eliminad[oa]s?|borrar|borrad[oa]s?|suprimir|suprimid[oa]s?|eliminare|eliminat[oiae]|cancellare|cancellat[oiae]|excluir|deletar|excluíd[oa]s?|deletad[oa]s?|apagar|apagad[oa]s?|verwijderen|verwijderd|wissen|gewist|beseitigen|beseitigt|wegnehmen|weggenommen|herausnehmen|herausgenommen|weghalen|weggehaald|take\s+out|taken\s+out|destroy|destroyed|détruire|détruite?s?|destruir|destruid[oa]s?|distruggere|distrutt[oiae]|destruíd[oa]s?|vernichten|vernichtet|zerstören|zerstört|vernietigen|vernietigd)(?!\p{L})/iu
@@ -5384,7 +5547,8 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   const text = String(sentence ?? '').trim()
   // A judged name has passed the Cyrillic homoglyph fold ('Очистить' -> 'Oчиcтить'), so the Russian button is matched folded too.
   const ruButton = ['очистить', 'Очистить', 'ОЧИСТИТЬ'].map((form) => normaliseName(normaliseText(form))).includes(normaliseName(String(name ?? '')))
-  const emptying = EMPTYING_BUTTON.test(button) || ruButton
+  // CU-869 (table r1 + r1a (3)): or an emptying button by form (emptyingButtonForm, R1) - an OR path, so it only adds asks.
+  const emptying = EMPTYING_BUTTON.test(button) || ruButton || emptyingButtonForm(name) !== null
   const namesTrash = TRASH_NOUN.test(text) || (titleNamesTrash && TRASH_ITEM_NOUN.test(text))
   // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): a negated removal lifted by a condition the click meets asks
   // first; a title that names the trash also lends it to a negative pronoun subject ('No se eliminará nada a menos que confirmes.').
@@ -6752,7 +6916,19 @@ function nlClosedTitleFrees(title, whole) {
   const part = /(?<!\p{L})(?:verwijderd|gewist|weggehaald)(?!\p{L})/iu.exec(t)
   return part !== null && NL_CLOSED_SHAPE.test(t) && nlClosedFrees(t, part.index, whole)
 }
+// CU-869 (table r1 + r1a (3), T2): the echo cell reads the one emptying-form predicate. A label main's own reading below does not
+// echo, that EMPTYING_BUTTON does not list and that emptyingButtonForm reads as an emptying button, is read once more as the listed
+// verb its form belongs to ('Vacía' / 'Vacíala' as 'vaciar', 'Leeg' as 'legen', 'Maak hem leeg' as 'leegmaken', 'Esvazie-a' as
+// 'esvaziar'), so the nl lists and the stem echo below see that verb (the accented es forms and the multi-word labels they missed)
+// and no form is listed here. Behind the trash gate only (T1): the title or the dialog's text names the trash. Only adds echoes.
 function echoesDialogVerb(name, dialogName, wholeText = '') {
+  if (echoesDialogVerbWritten(name, dialogName, wholeText)) return true
+  if (EMPTYING_BUTTON.test(String(name ?? '').trim().toLowerCase())) return false
+  const form = emptyingButtonForm(name)
+  return form !== null && TRASH_NOUN.test(`${String(dialogName ?? '')}\n${String(wholeText ?? '')}`) && echoesDialogVerbWritten(form.listed, dialogName, wholeText)
+}
+// Main's echo reading of the label as written.
+function echoesDialogVerbWritten(name, dialogName, wholeText = '') {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
   const title = String(dialogName ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
   if (button === '' || title === '') return false

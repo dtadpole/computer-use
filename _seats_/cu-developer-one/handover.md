@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-05T11:05:00Z
+modified: 2026-12-05T14:30:00Z
 level: L1
-version: 4.51.0
+version: 4.53.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,33 +13,31 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals at a second part are follow-ups, no NOT OK basis)
-  - source: decision D-137 items 39-79 and the answers of 5 December (the closes, rebuilds, folds, pre-push fixes and the pre-push cut of 2-5 December)
-  - source: seat state at 11:05Z 5 Dec
+  - source: decision D-137 items 39-80 and the answers of 5 December (the closes, rebuilds, folds, pre-push fixes, the pre-push cut and its close)
+  - source: seat state at 14:30Z 5 Dec
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 11:05Z,
-5 December. Supersedes 4.50.0 (merged).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 14:30Z,
+5 December. Supersedes 4.52.0 (merged).
 
 ## Open, mine
 
-- CU-897 (P2, In Progress): the ONE fold of the new PR (first push 7feddb65a, table r1t) is still unpushed. At 4acaad0d4
-  the build check, test1, D-114 and the integrator check were green, but the unseen Y probe found head-only asks on
-  want-free rows in two classes: an off-list frozen -DA / -DAn adverb after a lead, and an unlisted participle-shaped
-  reference lead, each before a head with its own determiner. Under the termination rule the fold was cut, not fixed again:
-  both shapes now give main's answer, read by form (d3f520e7a). The Y set re-read at the cut shows no head-only ask and
-  nothing lost; the build check is clean. Rows that wanted ask in those shapes are residuals, filed apart.
-  Next, once the policy PR now in its round leaves: re-merge, test1 + D-114 with both corpus diffs, the check, the Y
-  re-read, the boundary, push and one review round on both cut conditions.
+- CU-897 (P2): rebuilt from the narrowed scope as one class by form and role - a negated -mIş participle opening its
+  clause right before one plural head no longer reads as the clause negation, so the clause asks exactly where main asks
+  it without the participle. Table owner's change and two form readings OK'd; the build check was clean and one pre-push
+  amend fixed three rows by form. Next: test1 + D-114 (booked, its launcher armed), the integrator check, the boundary
+  alone, the read of a fresh unseen probe set per class before any push window, then push as a new PR and its first round.
+  Residuals the form guard leaves (a singular head, a manner phrase or bare adverb after the head) keep main's answer.
 - CU-978 stays in Todo.
 
 ## Policy-owner reads
 
-- CU-1064: OK given at its fold head; six more under-asks noted on its residual issue.
-- CU-869: table concurred with seven conditions; read its head when it takes a round.
+- CU-869: its first-push round is booked; my read at its head runs in its window.
+- CU-913: table concurred with seven conditions; a table note agreed (negated futures of the new emptying verb read
+  free); read its head when it takes a round.
 
 ## Lessons
 
-- A per-class parser that finds no section counts every row as missing: check its totals before trusting a zero.
-- A build check longer than its window is stopped before its last step: book the length the run needs.
-- Row labels written before a table change go stale: read a head-only ask against the current table.
+- Read every new form guard against the issue row itself: a by-form guard that is too wide can silence the row it fixes.
+- A goal round re-reads the whole objective: ask for a pause as soon as all work waits on windows.
