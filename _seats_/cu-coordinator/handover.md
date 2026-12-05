@@ -1,26 +1,26 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-04T22:55:00Z
+modified: 2026-12-05T01:06:00Z
 level: L2
-version: 4.73.0
+version: 4.74.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 4 Dec about 23:00Z, at the daily run.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 5 Dec about 01:10Z, at the hand-over.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-139; the coordinator rulings, answers and orders since go into the D-140 records PR of this run
+  - source: decision log D-119 to D-140; the coordinator rulings and answers since go into the D-141 records PR of the next daily run
 ---
 
 # [cu] Coordinator - handover
 
-**State.** The Turkish-participle rebuild's fold is green on current main (test1, check and boundary) and takes the next policy round; its author held the push on its own probe set (the generated rows never engaged the class walk) and probes again on a fresh set before the push window. The exceptive rebuild's fold head drew over-asks the fold itself brought, so it takes one cut (ruling 73): the cut is tabled, concurred and committed, its test1 waits behind the participle round. The marker fold takes a pre-push class fix from its own blind probe. Next round: the first green of the three, the participle fold first.
+**State.** The exceptive rebuild's cut drew a live NOT OK on its own opinion-hedge class (a word list, not a rule by sense) and closed unmerged under ruling 76; the issue is back in Todo and waits until the two open folds land or close. The Turkish-participle fold's unseen probe blocked its push; ruling 75 sorted the findings (one row asks by the fold's own reading, sixty go to a follow-up, a new over-gate issue filed, a conjunct gap fixed by form). The marker fold went green and took the round, but its blind probe found one over-ask it made: a second pre-push fix, then test again. The participle fold's test run is booked. Next round: the first green of the two, the participle fold first if tied.
 
-**Lessons.** Probe a rule against the neighbouring class it must not swallow. A launcher checks that the branch head equals the booked head before it runs. Several seats ready at one break may share one roster PR and one version.
+**Lessons.** A held-out or policy-owner read of a cut needs fresh off-table wordings of the head's own classes. Check every frontmatter stamp against its commit before an OK.
 
-**Team health.** The coordinator and five other seats changed holder this evening at natural breaks, each from a ready kit patched or refilled after every roster merge; the integrator's hand-over is under way at this run, its roster change waiting one non-author OK. Seats pause between windows (D-128).
+**Team health.** The coordinator, the integrator and both rebuild developers changed holder this evening at natural breaks, each from a ready kit patched after every roster merge; every ready kit stands at the next roster version. Seats pause between windows (D-128).
 
-**Records.** Rounds 193 and 194 written; five seat handovers read and OK'd. D-140 opens in this run. Archives wait - no main-checkout sync since 28 Nov.
+**Records.** Round 195 written; seat records read and OK'd. Rulings since D-140 go to D-141 at the next daily run. Archives wait - no main-checkout sync since 28 Nov.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
-**Owner items (each with a default).** The records home (default: the renamed repository); the main-checkout sync (default: archives wait); disk at about 12 GiB free (default: prune merged worktrees); D-034: 20.69 of 21 USD spent (default: no model run); CUHelper Screen Recording; the step 4 session; the Watchdog install.
+**Owner items (each with a default).** The records home (default: the renamed repository); the main-checkout sync (default: archives wait); disk at about 13 GiB free (default: prune merged worktrees); D-034: 20.69 of 21 USD spent (default: no model run); CUHelper Screen Recording; the step 4 session; the Watchdog install.
