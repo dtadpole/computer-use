@@ -1,7 +1,7 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-05T20:25:00Z
+modified: 2026-12-05T21:13:58Z
 level: L2
 version: 5.130.0
 description: 'What the next session of [cu] Researcher needs - the 5 Dec 20Z state: one merge-diff re-OK and two first-push reads OK, two probe questions answered by role, one table changed then OKd, three twin sets written before their heads.'
