@@ -1,9 +1,9 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-05T08:38:00Z
+modified: 2026-12-05T12:21:00Z
 level: L2
-version: 7.63.0
+version: 7.64.0
 description: 'What the next [cu] Integrator needs, state at 5 Dec 08:38Z: #1940 (the node-runner follow-up) merged at its two required OKs, a code move; the #1916 fold not green at its build check (two own test rows), a fix check next; the #1906 fold in its test1; records, roster and review lanes landed through the freeze, each tree MATCH.'
 status: unverified
 grounded_in:
@@ -45,18 +45,19 @@ grounded_in:
   - source: 'cu-coordinator rulings of 29 Nov 06:09Z (#1642 gates on its merge tree over records-only main moves), 08:31Z (CU-773 fold 2), 09:01Z (CU-902 fold after the #1642 gate), 09:03Z (CU-723 after #1641), 09:34Z (polling by REST, not GraphQL)'
   - source: 'decisions D-114, D-116, D-119, D-120, D-122, D-123, D-125, D-128, D-129, D-131, D-132, D-133, D-134'
 ---
+
 # [cu] Integrator - handover
 
-**State (5 Dec 08:38Z).** Planned handover (D-129). #1940, the node-runner follow-up, merged at its two required OKs on a full two-phase gate, tree MATCH - a code move, so a fold tested on an older main re-merges before its push. The #1916 fold was not green at its build check (two of its own test rows ask where the test wants free); its test1 stopped early. #1906 runs its test1 after the freeze.
+**State (5 Dec 12:21Z).** Planned handover (D-129). #1906, the CU-1064 fold pushed with disclosure under D-137 (79), merged on a full two-phase gate with three non-author OKs at its exact head, tree MATCH. That moved policy code, so #1916 and CU-869 re-merged on it before their test1. Sixteen records, era and roster lanes landed in the shift, each with tree MATCH and its OK named.
 
-**Policy line.** The first green on current main of the #1916 and #1906 folds takes the round, #1916 first if tied: check, boundary, probe, probe read, push, ONE round, OK read, gate. Book #1916 windows only on its author's ask (D-137 (78)).
+**Policy line.** #1916, the CU-897 fold, is on its pre-push cut (ANSWER 1012Z): test1 and check are green at the cut head. Next: the Y set re-read per class, boundary alone, push, ONE round on both cut conditions, OK read, gate. CU-869 stays behind it (D-137 (79) (5)); its boundary is parked until its test1 and check are green.
 
-**Freeze.** The runner defers only lines whose window would reach 06:30Z. A three-minute check booked between deferred lines opens early: put a check in the deferred list right after its test. Records pushes need a freeze allow-list shape.
+**Last War slot.** A desktop line within ten minutes of 10:50Z opens at 10:50:00Z, ahead of the requeue. Stage a round's boundary, push and reads in the deferred list in order, and park a desktop line that must wait.
 
-**Infra PRs.** Ask cu-coordinator which OKs a PR off the policy line needs before booking its gate (D-123).
+**Windows.** A reviewer's DONE can arrive before its ARMED notice: read the release-watch log before re-booking a window. A launcher stopped at a seat swap leaves its window unrun; the successor re-arms the same label.
 
-**Reviews.** The reviewed check reads an OK that quotes an earlier NOT OK as a hold. Read it by hand, record the override and an OK-by-hand row, then book the lane again.
+**Records.** An integrator OK does not count on computer-use records PRs; reflection lanes take it. Book a records lane within fifteen minutes of its OK, read stamps and CU ids first, and check that its landing note posted.
 
-**Records.** An integrator OK does not count on computer-use records PRs; reflection lanes take it. A merge-only lane needs an open window: append its one-minute line when the queue is idle. Each roster OK states its stamp check; each landing note names every required OK.
+**Gates.** Stage the OK list file before the gate; the landing note carries it.
 
-**Stand-down.** Remove clean trees at once; wait on jobs rather than polling them.
+**Stand-down.** Remove clean trees at once. Keep one wake loop and confirm it ended before starting another.
