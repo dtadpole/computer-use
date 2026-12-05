@@ -161,7 +161,8 @@ test("CU-1048 R2 keeps: a contrast clause, 'except when / that', a non-W subject
     ['c4f', ZF_EA, 'Nothing is deleted, save your changes before you continue.', 'W'],
     // noun / verb homographs after 'but the <noun>' read as a contrast clause - main's answer (not table rows)
     ['h1', ZF_EA, 'Nothing is deleted but the cache reset.', 'W'],
-    ['h2', ZF_EA, 'Nothing is deleted but the data refresh.', 'W'],
+    // h2 asks on main ('data' reads as whole data) - a keep row keeps main's answer
+    ['h2', ZA_EA, 'Nothing is deleted but the data refresh.', 'W'],
     ['h3', ZF_EA, 'Nothing is deleted but the layout changes.', 'W'],
     ['h4', ZF_EA, 'Nothing is deleted but a tab refreshes and the page reloads.', 'W'],
     ['h5', ZF_EA, 'Nothing is deleted but the table loads.', 'W'],
