@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-05T04:07:00Z
+modified: 2026-12-05T06:10:00Z
 level: L1
-version: 4.48.0
+version: 4.49.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -16,29 +16,31 @@ grounded_in:
   - source: decision D-137 items 39-77 and the answers of 5 December (the closes, rebuilds, folds and pre-push fixes of 2-5 December)
   - source: seat state at 04:07Z 5 Dec
 ---
+
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 04:07Z,
-5 December. Supersedes 4.47.0 (merged).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 06:10Z,
+5 December. Supersedes 4.48.0 (merged).
 
 ## Open, mine
 
-- CU-897 (P2, In Progress): the ONE fold of the new PR (first push 7feddb65a, table r1t, D-137 (72)) is still unpushed.
-  The D-137 (77) fix failed its build check on one test row of its own. The row never reached the walk, because a
-  possessed head noun is no trash item noun. The amend at 27864cd01 fixed the row and went green through build check,
-  test1 + D-114, the integrator check and the boundary. The unseen W probe then blocked on 16 rows the fold made ask. Most
-  were led by a reference expression ('sözü geçen', 'bahse konu') the lead class did not read. The rest were SI-prefixed
-  units, reduplication and equatives of amount right before the head. The table owner put these inside r1t with bounds:
-  mention nouns only, amounts not likeness. The fix is committed at e8c199d51 with 61 test rows; nothing is run. Next: build
-  check, test1 + D-114, the check, a fresh unseen X set read per class before the push window, push, ONE re-OK round.
+- CU-897 (P2, In Progress): the ONE fold of the new PR (first push 7feddb65a, table r1t) is still unpushed. The fix at
+  e8c199d51 went green through build check, test1 + D-114 (re-merged on main as 6539135b8), the integrator check and the
+  boundary. The unseen X probe then blocked: the fold asked on 50 rows main leaves free. Most held a word the fold read
+  only from a list - unit and group nouns, reference leads, frozen adverbs - and a few lost their head noun. The fifth fix,
+  committed at 71b415f58, reads those classes by role or form, takes the unit and group field whole from outside tables,
+  and adds a convergence stop: a word the walk cannot place in a free-class slot gives main's answer. The under-asks this
+  leaves are filed apart as residuals. Next, after the morning freeze: build check, test1 + D-114, the check, the boundary,
+  a fresh unseen Y probe read per class before any push window. If Y shows any head-only ask, the classes that ask are cut
+  back to main's answer before the push.
 - CU-978 stays in Todo.
 
 ## Policy-owner reads
 
-- CU-1064: read the fold head when it is booked (r1c concurred); its own probe blocked first.
+- CU-1064: read the fold head when it is booked.
 
 ## Lessons
 
-- A class's test rows must reach the walk: use bare item nouns.
-- Records PR bodies carry no session id.
+- Read a probe per class and row before proposing a fix; name what is a list.
+- A class that can only be named by a list needs a stop for the members it misses.
 - A one-row check is still a run: book a window for it.
