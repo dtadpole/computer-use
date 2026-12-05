@@ -1812,11 +1812,12 @@ const TR_ERTESI_TIME = /^(?:pazar|cumar|er)tesi$/u
 // role - (a) a compound-case word with a time postposition right after it (TR_TIME_POSTPOSITION: 'yılbaşından önce') is the clause's
 // time adverbial, not a compound's second noun, so the noun before it is still the head ('belge klasöründen' stays a compound); (b) a
 // word right before kadar / gibi (TR_EQUATIVE) is the equative's complement, never a finite verb, whatever TR_FINITE_LIKE reads in its
-// shape ('ordu' as -DI, 'yetecek' as -AcAk), so the search goes on to the head.
+// shape ('ordu' as -DI, 'yetecek' as -AcAk), so the search goes on to the head; so is (c) the adjective of an S3d amount phrase, a
+// word right before a measure noun in the locative (TR_QUANTITY_LOCATIVE: 'ciddi miktarda belge', 'sınırlı sayıda öğe').
 function trHeadNounAt(words, from) {
   for (let j = from; j < words.length && j < from + 10; j++) {
     const x = words[j], next = words[j + 1] ?? ''
-    if (TR_PHRASE_TAIL.test(x) || (TR_FINITE_LIKE.test(x) && !TR_HEAD_DET.test(x) && !TR_EQUATIVE.test(next))) return -1
+    if (TR_PHRASE_TAIL.test(x) || (TR_FINITE_LIKE.test(x) && !TR_HEAD_DET.test(x) && !TR_EQUATIVE.test(next) && !TR_QUANTITY_LOCATIVE.test(next))) return -1
     const compound = TR_COMPOUND_CASE.test(next) && !TR_TIME_POSTPOSITION.test(words[j + 2] ?? '')
     if ((/l[ae]r$/u.test(x) || TR_HEAD_ITEM.test(x)) && !compound && !(/[aeıioöuü]s[ıiuü]$/u.test(next) && !TR_ERTESI_TIME.test(next))) return j
   }
@@ -1941,8 +1942,9 @@ function trHeadHasDeterminer(text, end) {
     if (/(?:l[ae]r|[ıiuü]n|[dt][ae]n?)$/u.test(x) || TR_PHRASE_TAIL.test(x) || TR_FINITE_LIKE.test(x) || TR_TIME_NOUN.test(x)) break
     if (TR_HEAD_DET.test(x) && !TR_DEGREE_QUANTITY.test(x)) break
   }
-  // CU-897 stage 3 convergence (iii): a word before the head noun that no class above places stops - main's answer.
-  for (let j = k; j < head; j++) if (!trPlacedInHeadPhrase(words, j)) return true
+  // CU-897 stage 3 convergence (iii): a word before the head noun that no class above places stops - main's answer ('converge':
+  // truthy for every caller; the walk's lead reading turns it into main's answer for the whole row, trClauseReads).
+  for (let j = k; j < head; j++) if (!trPlacedInHeadPhrase(words, j)) return 'converge'
   return false
 }
 // CU-897 r1t pre-push (RULING D-137 (78) stage 3, convergence - binding): an off-list member of a FREE class never makes a head-only
@@ -2009,14 +2011,17 @@ function trCommaPronoun(text, index, ownOnly = true) {
     const wi = inner.at(-1)
     if (wi !== undefined && (trPronounStop(wi, inner.at(-2) ?? '') || TR_LONE_DETERMINER.test(wi))) return true
     // CU-897 stage 3 convergence (ii): so does an unplaced pronoun-shaped word that is itself the parenthetical ('(Bakayası)').
-    if (wi !== undefined && !/\p{L}/u.test(before.slice(0, open)) && trUnplacedSetOff(wi)) return true
+    if (wi !== undefined && !/\p{L}/u.test(before.slice(0, open)) && trUnplacedSetOff(wi)) return 'converge'
     before = before.slice(0, open)
   } else if (!(cut[2] === ',' || cut[2] === '–' || cut[2] === '—' || (cut[2] === '-' && /\s$/u.test(before)))) return false
   const lead = (before.match(/[\p{L}\p{N}'’]+/gu) ?? []).map(trFold)
   const w = lead.at(-1)
   // r1p D3: a determiner is never set off by a comma, a dash or a parenthetical - a lone word there ('Çoğu, zaten silinmiş ...') is the
   // pronoun subject whatever the head carries. `ownOnly` stays in the signature for the walk's callers.
-  return w !== undefined && (trPronounStop(w, lead.at(-2) ?? '') || TR_LONE_DETERMINER.test(w) || trUnplacedSetOff(w))
+  if (w === undefined) return false
+  if (trPronounStop(w, lead.at(-2) ?? '') || TR_LONE_DETERMINER.test(w)) return true
+  // CU-897 stage 3 convergence (ii): an unplaced pronoun-shaped word set off - main's answer ('converge', truthy for every caller).
+  return trUnplacedSetOff(w) ? 'converge' : false
 }
 // CU-897 r1t pre-push (RULING D-137 (78) (4b); the fold's third probe, the NL rows 'Mevsimi geçen', 'Miadı geçen', 'Tarihi geçen'): a
 // common noun with the third person -(s)I - after a vowel or a consonant alike - and a bare participle right after it (-(y)An /
@@ -2040,9 +2045,13 @@ function trLeadSpan(words, i) {
   if (i > 0 && trReferencePair(words[i - 1], words[i])) return 2
   return TR_LEAD_DETERMINER.test(words[i] ?? '') || trReferenceWord(words[i] ?? '') ? 1 : 0
 }
+// The participle's start: true = attributive (the walk goes on), false = a stop (its lead is the subject; the next word decides),
+// null = a convergence stop (RULING D-137 (78), ANSWER 0603Z: an unplaced word of a free-class slot gives the whole row main's
+// answer, so trClauseReads reads the form as main does, whatever word follows).
+const trCommaReading = (comma) => (comma === 'converge' ? null : !comma)
 function trAttributiveStart(text, index, end = index) {
   const before = /(?:([\p{L}'’\d]+)\s+)?([\p{L}'’\d]+)\s+$/u.exec(text.slice(0, index))
-  if (before === null) return !trCommaPronoun(text, index)
+  if (before === null) return trCommaReading(trCommaPronoun(text, index))
   const [, prior, word] = before
   if (/^d[ae]$/iu.test(word)) return prior !== undefined && /^(?:ya|yahut|hem|ne|ve|veya)$/iu.test(prior)
   // Lower-cased with the Turkish rules, so a capital İ / I reads as i / ı ('İki gün önce silinmiş ...').
@@ -2082,7 +2091,10 @@ function trAttributiveStart(text, index, end = index) {
     // CU-897 r1t pre-push (bound (a)): so is a reference expression in that slot, read as ONE lead (trLeadSpan); a pair the walk
     // passes is consumed whole.
     const lead = trLeadSpan(words, i)
-    if (ownOnly && lead > 0 && trLoneBefore(words, i) && trHeadHasDeterminer(text, end)) return false
+    if (ownOnly && lead > 0 && trLoneBefore(words, i)) {
+      const determiner = trHeadHasDeterminer(text, end)
+      if (determiner) return determiner === 'converge' ? null : false
+    }
     if (lead === 2) { i--; continue }
     // CU-897 r1t pre-push (RULING D-137 (78) (4b)): a noun of another sense with its -(s)I and a bare participle ('süresi geçen',
     // 'mevsimi geçen', 'kopyası alınan') is a relative clause on the head, no lead and no subject - the walk passes both words, so the
@@ -2100,15 +2112,18 @@ function trAttributiveStart(text, index, end = index) {
     // the participle or in the head's phrase after the chain ('Bu klasörün zaten silinmiş ... tüm belgeleri' asks; 'Bu ilkin ...').
     if (trSpanEnd(w, () => trPossessedFollows(words.slice(i + 1)) || trPossessedFollows(trHeadPhrase(text, end))) || TR_TEMPORAL_KI.test(w)) { ownOnly = false; continue }
     // CU-897 stage 3 convergence (i): any other word of the lead slot the walk cannot place stops - main's answer.
-    if (lead === 0 && !trPlacedInLeadSlot(words, i)) return false
+    if (lead === 0 && !trPlacedInLeadSlot(words, i)) return null
   }
-  return !trCommaPronoun(text, index, ownOnly)
+  return trCommaReading(trCommaPronoun(text, index, ownOnly))
 }
 function trClauseReads(re, text) {
   for (const match of text.matchAll(new RegExp(re.source, `${re.flags}g`))) {
     if (!TR_PARTICIPLE_END.test(match[0])) return true
     let end = match.index + match[0].length
-    if (trAttributiveStart(text, match.index, end)) for (let conjunct = trConjunctEnd(text, end); conjunct !== null; conjunct = trConjunctEnd(text, end)) end = conjunct
+    const attributive = trAttributiveStart(text, match.index, end)
+    // A convergence stop gives main's answer: the form reads as main reads it (localeTrashPending's non-attributive branch).
+    if (attributive === null) return true
+    if (attributive) for (let conjunct = trConjunctEnd(text, end); conjunct !== null; conjunct = trConjunctEnd(text, end)) end = conjunct
     const next = trNextWord(text, end)
     if (next === null || TR_PREDICATE_NEXT.test(next.word)) return true
   }
