@@ -164,8 +164,10 @@ test('CU-869 bound: status shapes, participles, gerunds and nouns stay free of d
     ['Papierkorb leer', ...DE, 'keep'], ['Der Papierkorb ist leer', ...DE, 'keep'], ['Geleert', ...DE, 'keep'], ['Papierkorb geleert', ...DE, 'keep'], ['Leerung', ...DE, 'keep'],
     ['Cestino vuoto', ...IT, 'keep'], ['Il cestino è vuoto', ...IT, 'keep'], ['Svuotato', ...IT, 'keep'], ['Svuotata', ...IT, 'keep'], ['Svuotamento', ...IT, 'keep'],
     ['Boş', ...TR, 'keep'], ['Çöp sepeti boş', ...TR, 'keep'], ['Boşaltıldı', ...TR, 'keep'], ['Boşaltılıyor', ...TR, 'keep'],
-    ['Emptied', ...EN, 'keep'], ['Emptying', ...EN, 'keep'], ['Trash is empty', ...EN, 'keep'],
+    ['Emptied', ...EN, 'keep'], ['Emptying', ...EN, 'keep'],
   ])
+  // A status shape main already asks on keeps main's answer: R1 never makes a status shape ask and frees nothing main asks (r1a (2)).
+  asks([['Trash is empty', ...EN, 'keep: asks on main']])
 })
 
 test('CU-869 bound: negation, a non-trash object, extra content and the non-emptying verbs stay free of delete in every arm', () => {
