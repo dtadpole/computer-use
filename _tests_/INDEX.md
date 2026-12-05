@@ -31,6 +31,7 @@ Component suites, no browser and no key. Delivered behaviour is judged in
 | [`fixture-shapes/`](fixture-shapes/INDEX.md) | not a suite: [`shapes.mjs`](fixture-shapes/shapes.mjs), the key-shaped test values built from fragments | shared |
 | [`probe-kit/`](probe-kit/INDEX.md) | CU-384: the probe kit's drift test (fields still named by their producers; builders match describeElement) | cu-researcher |
 | [`push-gate/`](push-gate/INDEX.md) | the CU-337 pre-push hook: ranges, refusal on the gate's exit status, a real push to a bare remote | cu-developer-two |
+| [`node-runner/`](node-runner/INDEX.md) | [`_tools_/node-runner/`](../_tools_/node-runner/INDEX.md) | cu-developer-two |
 
 ```bash
 node --test _tests_/*/*.test.mjs
