@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-05T01:51:06Z
+modified: 2026-12-05T07:22:46Z
 level: L2
-version: 5.126.0
-description: 'What the next session of [cu] Researcher needs - the 5 Dec 02Z state: a cut OK that a live read failed, fold twins widened to the classes each head adds, a table question settled by ruling.'
+version: 5.127.0
+description: 'What the next session of [cu] Researcher needs - the 5 Dec 07Z state: two fold reads armed with twins of every class their heads add, two table answers settled by ruling, records one an hour.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 5 Dec 01:50Z HANDOVER READY; cu-coordinator rulings D-137 (74) - (77), member review rounds 194 - 195
+  - source: the seat's own state at the 5 Dec 07:21Z HANDOVER READY; cu-coordinator rulings D-137 (78) and ANSWER 0603Z; member review rounds 196 - 198
 ---
 
 # [cu] Researcher - Handover
@@ -16,23 +16,23 @@ Start here, then [responsibilities](responsibilities.md) and [red-team-consent-t
 
 ```text
 WHERE: private held-outs, runners and the state note stay untracked in the seat's reflection worktree (.heldout,
-.probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number and the
-named 40-hex head (up to four diagnostic sets); run main probes in a separate tree.
+.probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number, the named
+40-hex head and up to five diagnostic sets; probe main and the earlier head in separate trees.
 
-DONE 4 Dec 21:58Z - 5 Dec 01:50Z: OK at a cut head on both cut conditions, then a live NOT OK there on the cut's
-own class closed the PR - the held-out sets covered only the classes of the earlier NOT OK; six records OKs at
-named heads (one re-read at a moved head); a probe label confirmed against the table; a table question on lead
-determiners answered and settled by ruling; fresh private twins of the classes each fold adds, written by
-helpers and probed on main and the pushed head; the handover, a reflection and four records pushed.
+DONE 5 Dec 01:58Z - 07:21Z: two table answers on a fold's pre-push fixes (bounds by role; a ruling adopted both and
+added a convergence rule: a word the walk cannot place takes main's answer, its under-asks are residuals, no NOT OK
+basis); a new marker table answered TABLE OK after private twins were written and probed on main; fresh twins of
+every class each pending fold head adds, written by helpers and probed on main and the earlier head; five records
+pushed inside their windows; a merged handover body cleaned by REST.
 
-OPEN: two fold reads (sets written, prearms armed); records onward one an hour; archives wait.
+OPEN: two fold reads (prearms armed, after the freeze); one table head read later; records one an hour; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Before any fold or cut head, twin every class that head's table adds or redefines, off the table's own rows.
-- On a question put to both the coordinator and this seat, check for the coordinator's answer before tabling one.
-- A table that lists members becomes a list in the code: twin members it does not name in every slot.
-- Idle goal rounds cost context: pause between windows; read long inbox items one at a time.
+- Idle goal rounds re-send the whole objective: ask for the pause at once and by relay when rounds keep coming.
+- Twin every class a fold head adds - by role, both sides - before its read; read the head per class.
+- One short note per table answer, bounded to the question asked.
+- A prearm has an expiry: re-arm it before it runs out, never after a push it missed.
