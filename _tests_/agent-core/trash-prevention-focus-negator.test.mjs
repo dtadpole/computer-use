@@ -279,3 +279,27 @@ test('CU-957 condition 8: what main asks still asks - an affirmative \'even\' su
   ['Empty', 'Trash', 'Even an admin cannot prevent the files in the Trash from being deleted.'],
   ['Empty', 'Trash', 'It is not even that no one can prevent the files in the Trash from being deleted.'], // 'that' still cuts here
 ]))
+
+test('#1988 fold (D-137 (88)): after a clause-opening \'not even\', \'that\' before a plural, an indefinite pronoun or a quantifier still cuts, as on main', () => {
+  const cut = [
+    ['Empty', 'Trash', 'Not even that admins say the app cannot prevent the files in the Trash from being deleted.', 'Admins say the app cannot prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that people say the app cannot stop the items in the Trash from being erased.', 'People say the app cannot stop the items in the Trash from being erased.'],
+    ['Empty', 'Trash', 'Not even that someone says the app cannot prevent the files in the Trash from being deleted.', 'Someone says the app cannot prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that many say the app cannot prevent the files in the Trash from being deleted.', 'Many say the app cannot prevent the files in the Trash from being deleted.'],
+  ]
+  asks(cut.map(([n, t, d]) => [n, t, d]))
+  same(cut)
+  const affirmative = ['Empty', 'Trash', 'Not even that admins say the app can prevent the files in the Trash from being deleted.', 'Admins say the app can prevent the files in the Trash from being deleted.']
+  free([affirmative.slice(0, 3)])
+  same([affirmative])
+})
+
+test('#1988 fold (D-137 (88)): \'that\' before a singular noun head stays a determiner, -ss / -us nouns included - asks as its twin', () => {
+  const pairs = [
+    ['Empty', 'Trash', 'Not even that process can stop the items in the Trash from being erased.', 'No process can stop the items in the Trash from being erased.'],
+    ['Empty', 'Trash', 'Not even that virus can prevent the files in the Trash from being deleted.', 'No virus can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that boss can prevent the files in the Trash from being deleted.', 'No boss can prevent the files in the Trash from being deleted.'],
+  ]
+  asks(pairs.map(([n, t, d]) => [n, t, d]))
+  same(pairs)
+})

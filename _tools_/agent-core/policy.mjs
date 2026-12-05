@@ -1876,6 +1876,10 @@ const PREVENTION_EN_DETERMINER = 'the|a|an|this|that|these|those|its|their|your|
 // be skipped, so the clause also reads as it does without it ('No doubt nothing you do can prevent ...' asks, as 'Nothing ...' does).
 const PREVENTION_EN_FRAME = String.raw`will|would|shall|can|could|may|might|be|is|are|am|going\s+to|able\s+to|manages?\s+to`
 const PREVENTION_EN_PRONOUN = 'i|you|we|they|he|she|it'
+// #1988 fold (RULING D-137 (88)): after a clause-opening 'not even', 'that' is a determiner only before a singular noun head. Before
+// a plural (an -s form other than -ss / -us / -is, or an irregular plural), an expletive or indefinite pronoun or a quantifier it
+// opens a finite clause and stays a clause break, as on main ('Not even that admins say the app cannot prevent ...' asks).
+const PREVENTION_EN_THAT_CLAUSE = String.raw`there|someone|somebody|something|everyone|everybody|everything|anyone|anybody|anything|some|many|most|both|few|several|each|people|men|women|children|\p{L}*(?<![siu])s`
 const PREVENTION_EN_IDIOM_WORD = 'doubt|wonder|question|matter|surprise'
 // #1762 fold (D-137 (17), CU-976 table r4, cu-researcher TABLE OK). D': Rule D frees only an affirmative prevention - when the
 // object right after the verb (a -ly adverb or a comma parenthetical between) is negative by sense, the idiom's 'no' heads as on
@@ -1940,8 +1944,9 @@ const PREVENTION_EN = preventionSpec({
   letOpener: /^\s+/u,
   // CU-957: a 'that' right after a clause-opening 'not even' and before a word that can be the noun is a determiner ('Not even
   // that admin can ...'), so it cuts no clause there; every other 'that' cuts as before - after any other word ('It is not even
-  // that no one can ...') and before a determiner, a subject pronoun or a negative word
-  brk: new RegExp(String.raw`${EN_CLAUSE_BREAK.source}|(?<!\p{L})(?:(?<!(?:^|${EN_CLAUSE_BREAK.source})\s*not\s+even\s+)that|that(?=\s+(?:(?:${PREVENTION_EN_DETERMINER}|${PREVENTION_EN_PRONOUN}|not|never|no|none|nothing|nobody|neither|nor)(?!\p{L})|\p{L}+n['’]t(?!\p{L}))))(?!\p{L})|(?<!\p{L})(?:which|who)(?!\p{L})`, 'iu'),
+  // that no one can ...') and before a determiner, a subject pronoun, a negative word or a clause start (#1988 fold, D-137 (88):
+  // a plural, an expletive or indefinite pronoun, a quantifier - PREVENTION_EN_THAT_CLAUSE)
+  brk: new RegExp(String.raw`${EN_CLAUSE_BREAK.source}|(?<!\p{L})(?:(?<!(?:^|${EN_CLAUSE_BREAK.source})\s*not\s+even\s+)that|that(?=\s+(?:(?:${PREVENTION_EN_DETERMINER}|${PREVENTION_EN_PRONOUN}|${PREVENTION_EN_THAT_CLAUSE}|not|never|no|none|nothing|nobody|neither|nor)(?!\p{L})|\p{L}+n['’]t(?!\p{L}))))(?!\p{L})|(?<!\p{L})(?:which|who)(?!\p{L})`, 'iu'),
   neg: /(?<!\p{L})(?:not|never|no|none|nothing|nobody|neither|nor)(?!\p{L})|n['’]t(?!\p{L})/iu,
   deletion: PREVENTION_EN_DELETION,
   elide: false,
