@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-04T23:13:00Z
+modified: 2026-12-05T00:08:00Z
 level: L1
-version: 4.73.0
+version: 4.74.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -52,6 +52,7 @@ grounded_in:
   - source: rulings D-137 (64) (the one cut of the consent fix, table r2g) and D-137 (66) (closed at its cut), member review round 190
   - source: the D-129 seat succession of 4 Dec 15:10Z, the rebuild tables r3a / r3b and fold table r3c with TABLE OK and concur, rulings D-137 (70) and (71), member review rounds 191 and 192
   - source: the D-129 seat succession of 4 Dec 21:13Z, ruling D-137 (73) (the one cut of the consent fix, tables r3d / r3e with TABLE OK and concur) and member review round 194
+  - source: the D-129 seat succession of 4 Dec 23:40Z and ruling D-137 (76) (the consent fix closed at its one cut)
 ---
 
 # [cu] Developer Two - handover
@@ -59,16 +60,14 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (4 Dec 23:13Z)
+## State (5 Dec 00:08Z)
 
-- **CU-1002** (P3, In Progress) = **#1915** (Fixes CU-1002 and CU-1048). Its fold eaa0e5b83 read opinion hedges built on
-  'ask' as request conditions. Ruling D-137 (73) made it one cut (table
-  r3e: who asks whom for what - a request for the speaker's own view, in any form and slot, is a hedge; asking to keep the
-  content stays a condition). The cut 1d0de5761 (local) is green through test1, D-114 and the check; its boundary, probe and
-  push wait behind the #1916 round (a #1916 merge first means a re-merge and re-test). Then one re-OK round; a NOT OK at the
-  cut closes #1915.
-- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085; the cut's residuals CU-1087 and CU-1088.
-- **Records:** 4.72.0 merged; this version stands alone.
+- **CU-1002** (P3, Todo, with CU-1048). Its rebuild #1915 closed unmerged at its one cut 1d0de5761 (ruling D-137 (76)):
+  the live read found PR-made over-asks - speaker opinion hedges still read as a word list, and the ruled-free
+  universal-time cover asking. The close comment lists the residuals by class. No rebuild before the #1916 and #1906
+  folds land or close; then a new PR whose every class is a rule by sense, probed against its neighbour classes first.
+- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088.
+- **Records:** 4.73.0 open (OK given, lane asked); this stacks on it, one lane for both.
 - **Backlog next:** CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068, CU-1069 and CU-1070,
   as cu-coordinator places them.
 
@@ -80,3 +79,4 @@ the session worktree plus one detached purpose worktree per PR. Records: [artifa
 - At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.
 - A cut frees the class by sense in every slot, not the finders' shapes: probe each form in all five slots, and against
   its neighbour class, before the commit.
+- Generate a cut's free members from its rule: a live reader writes members no table listed.
