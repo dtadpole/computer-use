@@ -9818,7 +9818,10 @@ function splitActFits(instruction, other) {
   for (const m of other.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:${forms.join('|')})(?:s|es)?(?![\\p{L}\\p{N}])`, 'giu'))) {
     if (!SPLIT_NONCONTENT_PLURAL.test(other.slice(m.index + m[0].length))) return true
   }
-  return false
+  // CU-1002 + CU-1048: an ask-only arm read after every check above (the pointer check keeps its free first) - a pending span or
+  // an excepted part on a whole negation fits any instruction (zoneWholeNegationOpens). Z only: the entry shape (entrySplit /
+  // entryOpens) never reads this function.
+  return zoneWholeNegationOpens(other)
 }
 // CU-988 + CU-990 (tables r1 + r1b, TABLE CHANGE taken whole; policy owner's concur 15:29Z (b)): a removal negated in its own clause
 // is no act - a negative subject heading its clause ('nothing / nobody / no one / none of the <x> / no <noun>' and an optional 'in /
@@ -9911,6 +9914,147 @@ function zoneNegatedRemovalsMasked(zone, entries = []) {
   })
   // a removal or any other act the destroy / transfer test still reads keeps the zone as on main
   return changed && !masked.some((text) => typedDestroy(text) || typedTransfer(text)) ? masked : zone
+}
+// CU-1002 + CU-1048 (table r4 with cu-researcher's TABLE CHANGE (1) - (4) taken whole; the policy owner's concur (1) - (7)): two
+// class rules on role W, ask-only, shape Z only - splitActFits reads them last; shape E, the negation mask above, ZONE_STILL_ACTS
+// and the three-text / 300-character read are untouched. English only; one sentence at a time, split at . ! ? ; as the mask does.
+// Role W: the removal's patient is a bare whole negation - 'nothing' (alone, or with only the zone's locative 'in here' / 'in it')
+// or 'none' (alone, or 'of' + a pronoun) - as the passive subject of a ZONE_REMOVAL_WORD verb group or the active object of a
+// ZONE_REMOVAL_WORD verb, with nothing else in its sentence but the slots below. 'no' + a noun, 'not ... anything', any other
+// modifier on 'nothing' ('Nothing important', 'Nothing created before Friday') and any other verb ('cleared', 'trashed') keep main.
+// R1 pending span (CU-1002): exactly one adjunct from the closed list bounds the W clause's own negation - 'for now / the time
+// being / the moment / a while', 'so far', 'up to now', 'to date', 'as yet', 'meanwhile', 'in the meantime', 'yet' in the verb
+// group or clause-final, 'until / till / pending / before' + a time or event - fronted (an event closed by a comma), between commas
+// after W, in the verb group, or final. Any other word keeps main: a point in time ('now', 'at the moment'), a cover or an unbounded
+// span ('now or ever', 'for now or later', 'from now on', 'for good'), a second clause, a condition, a means or step, 'yet' as a
+// conjunction, and an event holding a negation, a coordinator, a later or unbounded word or a condition.
+// R2 excepted part (CU-1048): an exceptive - but, except (for), other than, apart from, aside from, besides, save (for) - whose
+// complement is a noun phrase by form: a determiner or amount word, one to four plain words, optionally its own relative clause
+// ('the pages you marked'); fronted before a comma (never 'but' / 'save'), between W and its verb group, or final. Keep main: a
+// bare demonstrative ('Other than that'), 'that' + a clause, a function word in the complement, no determiner unless it ends in a
+// plural (final: one plural word after a prepositional exceptive; 'but archived', 'but hidden' keep main), ', but' / ', save' /
+// ', besides', and an imperative 'save your ...'.
+// Final, the complement has no reading as a subject with its own finite verb: after a / an / each / every / one / another no word
+// ends in -s and none after the first in -ed; after an amount word the last word is plural, no word after the first ends in -ed and
+// no base form follows a plural; after the / your / these / those / some / any one word only - 'but a tab refreshes', 'but a few tabs
+// refresh', 'but the page reloads', 'but the cache reset', 'but the data refresh' and 'but the layout changes' keep main.
+const WHOLE_NEG_HEAD = String.raw`(?:nothing(?:\s+in\s+(?:here|it))?|none(?:\s+of\s+(?:it|them|these|those))?)(?![\p{L}\p{N}])`
+const WHOLE_NEG_SPAN = String.raw`(?:for\s+(?:now|the\s+time\s+being|the\s+moment|a\s+while)|so\s+far|up\s+to\s+now|to\s+date|as\s+yet|meanwhile|in\s+the\s+meantime)(?![\p{L}\p{N}])`
+const WHOLE_NEG_UNTIL = String.raw`(?:until|till|pending|before)\s+(?=[\p{L}\p{N}])`
+const WHOLE_NEG_EXCEPT = String.raw`(?:except(?:\s+for)?|other\s+than|apart\s+from|aside\s+from|besides|save(?:\s+for)?|but)`
+const WHOLE_NEG_AUX = String.raw`(?:is|are|was|were|will|would|shall|should|can|could|may|might|must|gets?|got|has|have|had)`
+const WHOLE_NEG_AUX2 = String.raw`(?:be|been|being|get|got|gotten|getting)`
+const WHOLE_NEG_PASSIVE = new RegExp(String.raw`^${WHOLE_NEG_HEAD}(?:\s*,\s*(?<par>[^,]+?)\s*,|\s+(?<exc>${WHOLE_NEG_EXCEPT})\s+(?<part>[^,]+?))?\s+(?<group>${WHOLE_NEG_AUX}(?:\s+(?:${WHOLE_NEG_AUX2}|yet|${WHOLE_NEG_SPAN}))*)\s+${ZONE_REMOVAL_WORD.source}`, 'iu')
+const WHOLE_NEG_ACTIVE = new RegExp(String.raw`^(?<subject>[\p{L}\p{N}'\u2019-]+(?:\s+[\p{L}\p{N}'\u2019-]+){0,2})\s+(?:${WHOLE_NEG_AUX}(?:\s+${WHOLE_NEG_AUX2})*\s+)?${ZONE_REMOVAL_WORD.source}\s+${WHOLE_NEG_HEAD}`, 'iu')
+const WHOLE_NEG_SUBJECT_STOP = /(?<![\p{L}\p{N}])(?:not|never|no|nothing|none|nobody|neither|nor|cannot|if|unless|when|whenever|once|after|before|until|till|pending|as|since|because|while|although|though|whether|but|except|save|besides|apart|aside|than|yet|now|so|far|meanwhile|for|to|up|by|only|even|still|also|then|and|or)(?![\p{L}\p{N}])|n['\u2019]t(?![\p{L}\p{N}])/iu
+const WHOLE_NEG_INNER = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:yet(?![\p{L}\p{N}])|${WHOLE_NEG_SPAN})`, 'giu')
+const WHOLE_NEG_SPAN_ALONE = new RegExp(String.raw`^${WHOLE_NEG_SPAN}$`, 'iu')
+const WHOLE_NEG_UNTIL_ALONE = new RegExp(String.raw`^${WHOLE_NEG_UNTIL}(?<event>.+)$`, 'iu')
+const WHOLE_NEG_LEAD_SPAN = new RegExp(String.raw`^${WHOLE_NEG_SPAN}\s*,?\s*`, 'iu')
+const WHOLE_NEG_LEAD_UNTIL = new RegExp(String.raw`^${WHOLE_NEG_UNTIL}(?<event>[^,]+),\s*`, 'iu')
+const WHOLE_NEG_LEAD_EXCEPT = /^(?<exc>except(?:\s+for)?|other\s+than|apart\s+from|aside\s+from|besides)\s+(?<part>[^,]+),\s*/iu
+const WHOLE_NEG_TAIL_SPAN = new RegExp(String.raw`^\s*,?\s+(?:${WHOLE_NEG_SPAN}|yet)\s*$`, 'iu')
+const WHOLE_NEG_TAIL_UNTIL = new RegExp(String.raw`^\s*,?\s+${WHOLE_NEG_UNTIL}(?<event>[^,]+)$`, 'iu')
+const WHOLE_NEG_TAIL_EXCEPT = new RegExp(String.raw`^(?<comma>\s*,)?\s+(?<exc>${WHOLE_NEG_EXCEPT})\s+(?<part>[^,]+)$`, 'iu')
+const WHOLE_NEG_EVENT_STOP = /(?<![\p{L}\p{N}])(?:not|never|no|nothing|none|nobody|nor|cannot|but|yet|ever|forever|always|indefinitely|permanently|later|after|afterwards|during|then|if|unless|whether|provided|in\s+case)(?![\p{L}\p{N}])|n['\u2019]t(?![\p{L}\p{N}])/iu
+// RULING D-137 (86): 'pending' bounds the W clause only as a preposition heading its own event or time ('pending the sync',
+// 'pending your approval', ', pending review', 'pending further testing'). An attributive 'pending' inside a noun phrase is no bound
+// and the clause keeps main's answer: 'pending' coordinated with another state word ('pending or otherwise'), 'pending' taking its
+// own prepositional complement ('pending in the queue'), or a bare noun after it given a predicate of its own that closes the
+// phrase - an absolute ('pending uploads included', 'pending ones excluded', 'pending items being kept', 'pending drafts too / and
+// all / among them / aside'). In every slot (fronted, between commas, final) and on both W routes; 'until / till / before' unchanged.
+const WHOLE_NEG_PENDING_LEAD = /^\s*,?\s*pending\s/iu
+const WHOLE_NEG_PENDING_ATTRIBUTIVE = new RegExp(String.raw`^(?:(?:or|and)\s|(?:in|on|at(?!\s+least)|for|with|from|inside|within|under|over|among|into)\s)|^(?!(?:the|a|an|your|our|my|their|his|her|its|this|that|these|those|some|any|each|every|all|no|one)\s)[\p{L}\p{N}'\u2019-]+(?:\s+[\p{L}\p{N}'\u2019-]+){0,3}?\s+(?:\p{L}{3,}(?<!e)ed|kept|left|done|being\s+\p{L}+|aside|apart|too|alike|also|as\s+well|and\s+all|among\s+them)\s*$`, 'iu')
+// an 'until / till / pending / before' adjunct bounds the W clause unless its event stops it or 'pending' is attributive
+function wholeNegUntilBounds(phrase, event) {
+  if (WHOLE_NEG_EVENT_STOP.test(event)) return false
+  return !(WHOLE_NEG_PENDING_LEAD.test(phrase) && WHOLE_NEG_PENDING_ATTRIBUTIVE.test(event.trim()))
+}
+// review: a contrast clause after the W clause's own slots ('..., but the page reloads') leaves the W clause as it reads; a clause
+// extending the negation or the span ('..., and nothing ever will be', '..., but not forever') or bare time words ('..., and later')
+// keep main's answer
+const WHOLE_NEG_CONTRAST = /,\s*(?:and|but|yet|while|whereas|although|though|so)\s+(?<clause>[^,]+)$/iu
+const WHOLE_NEG_CONTRAST_STOP = /(?<![\p{L}\p{N}])(?:not|never|no|nothing|none|nobody|neither|nor|cannot|ever|forever|always|indefinitely|permanently|anymore|any\s+(?:more|longer))(?![\p{L}\p{N}])|n['\u2019]t(?![\p{L}\p{N}])/iu
+const WHOLE_NEG_TIME_ONLY = /^(?:(?:now|then|later|afterwards|after|before|during|today|tomorrow|soon|too|also|again|only|just|for|the|time|being|moment|a|while)(?![\p{L}\p{N}])[\s,]*)+$/iu
+// review: before a final 'the / your ...' head, modifiers that read only as adjectives by form keep the noun phrase ('but the old logs')
+const WHOLE_NEG_ADJ = /^(?:old|older|oldest|new|newer|newest|stale|temporary|local|recent|latest|previous|unused|hidden|broken|empty|duplicate|extra|large|small|big|\p{L}{3,}(?<!e)ed|\p{L}+(?:ous|less|ful))$/iu
+const WHOLE_NEG_RELATIVE = /\s(?:(?:that|which|whom)\s+)?(?:you|we|they|i|he|she)\s+(?:(?:have|had|just|already)\s+)?[\p{L}'\u2019-]+$/iu
+const WHOLE_NEG_AMOUNT = /^(?:a\s+(?:few|couple(?:\s+of)?|dozen|handful\s+of|great\s+many|lot\s+of|number\s+of)|lots\s+of|several|many|few|both|\p{N}+|two|three|four|five|six|seven|eight|nine|ten)\s+/iu
+const WHOLE_NEG_ONE = /^(?:a|an|each|every|one|another)\s+/iu
+const WHOLE_NEG_DET = /^(?:the|your|our|my|their|these|those|some|any)\s+/iu
+const WHOLE_NEG_WORD = /^[\p{L}\p{N}][\p{L}\p{N}'\u2019-]*$/u
+const WHOLE_NEG_FUNCTION = /^(?:is|are|was|were|am|be|been|being|will|would|shall|should|can|could|may|might|must|has|have|had|do|does|did|get|gets|got|it|its|i|you|we|they|he|she|there|that|this|which|who|what|when|where|why|how|if|unless|whether|while|because|as|so|then|until|till|before|after|since|once|not|no|nothing|none|never|ever|and|or|but|nor|yet|now|also|still|only|just|first|of|in|on|at|from|for|with|by|to|into|inside|within|under|over|about|during|than)$|n['\u2019]t$/iu
+const wholeNegPlural = (word) => /s$/iu.test(word) && !/(?:ss|us|is|['\u2019]s)$/iu.test(word)
+// R2's complement test, by slot: 'fronted' (before a comma), 'medial' (between W and its verb group) or 'final'.
+function wholeNegExcepted(exception, complement, slot) {
+  let phrase = complement.trim()
+  if (/^(?:that|this)(?![\p{L}\p{N}])|^(?:these|those)$/iu.test(phrase)) return false
+  if (slot === 'final' && /^save/iu.test(exception) && /^your(?![\p{L}\p{N}])/iu.test(phrase)) return false
+  // review: coordinated noun phrases ('the logs and the cache') - every conjunct a noun phrase by the same test
+  const conjuncts = phrase.split(/\s+(?:and|or)\s+/iu)
+  if (conjuncts.length > 1) return conjuncts.length <= 3 && conjuncts.every((conjunct) => wholeNegExcepted(exception, conjunct, slot))
+  const relative = WHOLE_NEG_RELATIVE.exec(phrase)
+  if (relative !== null) phrase = phrase.slice(0, relative.index)
+  const amount = WHOLE_NEG_AMOUNT.exec(phrase)
+  const one = amount === null ? WHOLE_NEG_ONE.exec(phrase) : null
+  const det = amount ?? one ?? WHOLE_NEG_DET.exec(phrase)
+  const words = phrase.slice(det === null ? 0 : det[0].length).split(/\s+/u).filter(Boolean)
+  if (words.length === 0 || words.length > 4 || words.some((word) => !WHOLE_NEG_WORD.test(word) || WHOLE_NEG_FUNCTION.test(word))) return false
+  if (det === null) return wholeNegPlural(words.at(-1)) && (slot !== 'final' || (words.length === 1 && !/^(?:but|save)/iu.test(exception)))
+  if (slot !== 'final') return true
+  if (amount !== null) return wholeNegPlural(words.at(-1)) && words.every((word, i) => i === 0 || (!/ed$/iu.test(word) && !(wholeNegPlural(words[i - 1]) && !wholeNegPlural(word))))
+  if (one !== null) return words.every((word, i) => !wholeNegPlural(word) && (i === 0 || !/ed$/iu.test(word)))
+  return words.length === 1 || (words.length <= 3 && !/ed$/iu.test(words.at(-1)) && words.slice(0, -1).every((word) => WHOLE_NEG_ADJ.test(word)))
+}
+function wholeNegationAsks(sentence) {
+  let bounds = 0
+  let excepted = false
+  // fronted slot: a plain span (comma optional), 'until / till / pending / before' + an event and a comma, or an exceptive + a comma
+  const leadSpan = WHOLE_NEG_LEAD_SPAN.exec(sentence)
+  const leadUntil = leadSpan === null ? WHOLE_NEG_LEAD_UNTIL.exec(sentence) : null
+  const leadExcept = leadSpan === null && leadUntil === null ? WHOLE_NEG_LEAD_EXCEPT.exec(sentence) : null
+  if (leadUntil !== null && !wholeNegUntilBounds(leadUntil[0], leadUntil.groups.event)) return false
+  if (leadExcept !== null && !wholeNegExcepted(leadExcept.groups.exc, leadExcept.groups.part, 'fronted')) return false
+  if (leadSpan !== null || leadUntil !== null) bounds += 1
+  if (leadExcept !== null) excepted = true
+  const lead = leadSpan ?? leadUntil ?? leadExcept
+  const rest = lead === null ? sentence : sentence.slice(lead[0].length)
+  // the W clause: a passive subject (a span between commas or a medial exceptive after it) and its verb group, or an active object
+  let core = WHOLE_NEG_PASSIVE.exec(rest)
+  if (core !== null) {
+    const { par, exc, part, group } = core.groups
+    if (par !== undefined) {
+      const event = WHOLE_NEG_UNTIL_ALONE.exec(par)
+      if (!WHOLE_NEG_SPAN_ALONE.test(par) && (event === null || !wholeNegUntilBounds(par, event.groups.event))) return false
+      bounds += 1
+    }
+    if (exc !== undefined) {
+      if (!wholeNegExcepted(exc, part, 'medial')) return false
+      excepted = true
+    }
+    bounds += [...group.matchAll(WHOLE_NEG_INNER)].length
+  } else {
+    core = WHOLE_NEG_ACTIVE.exec(rest)
+    if (core === null || WHOLE_NEG_SUBJECT_STOP.test(core.groups.subject)) return false
+  }
+  // final slot: a span or clause-final 'yet', 'until / till / pending / before' + an event, or an exceptive - nothing else
+  let tail = rest.slice(core[0].length)
+  const contrast = WHOLE_NEG_CONTRAST.exec(tail)
+  if (contrast !== null) {
+    if (WHOLE_NEG_CONTRAST_STOP.test(contrast.groups.clause) || WHOLE_NEG_TIME_ONLY.test(contrast.groups.clause.trim())) return false
+    tail = tail.slice(0, contrast.index)
+  }
+  if (/\S/u.test(tail)) {
+    const until = WHOLE_NEG_TAIL_UNTIL.exec(tail)
+    const except = WHOLE_NEG_TAIL_EXCEPT.exec(tail)
+    if (WHOLE_NEG_TAIL_SPAN.test(tail) || (until !== null && wholeNegUntilBounds(tail, until.groups.event))) bounds += 1
+    else if (except !== null && !(except.groups.comma !== undefined && /^(?:but|save|besides)/iu.test(except.groups.exc)) && wholeNegExcepted(except.groups.exc, except.groups.part, 'final')) excepted = true
+    else return false
+  }
+  return excepted || bounds === 1
+}
+function zoneWholeNegationOpens(text) {
+  return text.split(/[.!?;]/u).some((sentence) => wholeNegationAsks(sentence.trim()))
 }
 export function typedConfirmClasses(entries, zoneWords = []) {
   // Policy-owner spec 07:33Z (23 Nov); CU-973: zone sentences to 300, entries 80. The first 3 texts of each list, as before; a
