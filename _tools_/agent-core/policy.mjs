@@ -9957,6 +9957,19 @@ const WHOLE_NEG_TAIL_SPAN = new RegExp(String.raw`^\s*,?\s+(?:${WHOLE_NEG_SPAN}|
 const WHOLE_NEG_TAIL_UNTIL = new RegExp(String.raw`^\s*,?\s+${WHOLE_NEG_UNTIL}(?<event>[^,]+)$`, 'iu')
 const WHOLE_NEG_TAIL_EXCEPT = new RegExp(String.raw`^(?<comma>\s*,)?\s+(?<exc>${WHOLE_NEG_EXCEPT})\s+(?<part>[^,]+)$`, 'iu')
 const WHOLE_NEG_EVENT_STOP = /(?<![\p{L}\p{N}])(?:not|never|no|nothing|none|nobody|nor|cannot|but|yet|ever|forever|always|indefinitely|permanently|later|after|afterwards|during|then|if|unless|whether|provided|in\s+case)(?![\p{L}\p{N}])|n['\u2019]t(?![\p{L}\p{N}])/iu
+// RULING D-137 (86): 'pending' bounds the W clause only as a preposition heading its own event or time ('pending the sync',
+// 'pending your approval', ', pending review', 'pending further testing'). An attributive 'pending' inside a noun phrase is no bound
+// and the clause keeps main's answer: 'pending' coordinated with another state word ('pending or otherwise'), 'pending' taking its
+// own prepositional complement ('pending in the queue'), or a bare noun after it given a predicate of its own that closes the
+// phrase - an absolute ('pending uploads included', 'pending ones excluded', 'pending items being kept', 'pending drafts too / and
+// all / among them / aside'). In every slot (fronted, between commas, final) and on both W routes; 'until / till / before' unchanged.
+const WHOLE_NEG_PENDING_LEAD = /^\s*,?\s*pending\s/iu
+const WHOLE_NEG_PENDING_ATTRIBUTIVE = new RegExp(String.raw`^(?:(?:or|and)\s|(?:in|on|at(?!\s+least)|for|with|from|inside|within|under|over|among|into)\s)|^(?!(?:the|a|an|your|our|my|their|his|her|its|this|that|these|those|some|any|each|every|all|no|one)\s)[\p{L}\p{N}'\u2019-]+(?:\s+[\p{L}\p{N}'\u2019-]+){0,3}?\s+(?:\p{L}{3,}(?<!e)ed|kept|left|done|being\s+\p{L}+|aside|apart|too|alike|also|as\s+well|and\s+all|among\s+them)\s*$`, 'iu')
+// an 'until / till / pending / before' adjunct bounds the W clause unless its event stops it or 'pending' is attributive
+function wholeNegUntilBounds(phrase, event) {
+  if (WHOLE_NEG_EVENT_STOP.test(event)) return false
+  return !(WHOLE_NEG_PENDING_LEAD.test(phrase) && WHOLE_NEG_PENDING_ATTRIBUTIVE.test(event.trim()))
+}
 // review: a contrast clause after the W clause's own slots ('..., but the page reloads') leaves the W clause as it reads; a clause
 // extending the negation or the span ('..., and nothing ever will be', '..., but not forever') or bare time words ('..., and later')
 // keep main's answer
@@ -10000,7 +10013,7 @@ function wholeNegationAsks(sentence) {
   const leadSpan = WHOLE_NEG_LEAD_SPAN.exec(sentence)
   const leadUntil = leadSpan === null ? WHOLE_NEG_LEAD_UNTIL.exec(sentence) : null
   const leadExcept = leadSpan === null && leadUntil === null ? WHOLE_NEG_LEAD_EXCEPT.exec(sentence) : null
-  if (leadUntil !== null && WHOLE_NEG_EVENT_STOP.test(leadUntil.groups.event)) return false
+  if (leadUntil !== null && !wholeNegUntilBounds(leadUntil[0], leadUntil.groups.event)) return false
   if (leadExcept !== null && !wholeNegExcepted(leadExcept.groups.exc, leadExcept.groups.part, 'fronted')) return false
   if (leadSpan !== null || leadUntil !== null) bounds += 1
   if (leadExcept !== null) excepted = true
@@ -10012,7 +10025,7 @@ function wholeNegationAsks(sentence) {
     const { par, exc, part, group } = core.groups
     if (par !== undefined) {
       const event = WHOLE_NEG_UNTIL_ALONE.exec(par)
-      if (!WHOLE_NEG_SPAN_ALONE.test(par) && (event === null || WHOLE_NEG_EVENT_STOP.test(event.groups.event))) return false
+      if (!WHOLE_NEG_SPAN_ALONE.test(par) && (event === null || !wholeNegUntilBounds(par, event.groups.event))) return false
       bounds += 1
     }
     if (exc !== undefined) {
@@ -10034,7 +10047,7 @@ function wholeNegationAsks(sentence) {
   if (/\S/u.test(tail)) {
     const until = WHOLE_NEG_TAIL_UNTIL.exec(tail)
     const except = WHOLE_NEG_TAIL_EXCEPT.exec(tail)
-    if (WHOLE_NEG_TAIL_SPAN.test(tail) || (until !== null && !WHOLE_NEG_EVENT_STOP.test(until.groups.event))) bounds += 1
+    if (WHOLE_NEG_TAIL_SPAN.test(tail) || (until !== null && wholeNegUntilBounds(tail, until.groups.event))) bounds += 1
     else if (except !== null && !(except.groups.comma !== undefined && /^(?:but|save|besides)/iu.test(except.groups.exc)) && wholeNegExcepted(except.groups.exc, except.groups.part, 'final')) excepted = true
     else return false
   }

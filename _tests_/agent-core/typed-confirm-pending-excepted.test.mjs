@@ -111,6 +111,51 @@ test("CU-1002 R1 keeps: no bound, a point in time, a cover, an unbounded span, a
   ], true)
 })
 
+// RULING D-137 (86) (the ONE fold of the first push at 2348a636c): 'pending' bounds the W clause only as a preposition heading its
+// own event or time; an attributive 'pending' inside a noun phrase - an absolute ('pending uploads included'), 'pending' coordinated
+// with another state word, or 'pending' with its own prepositional complement - keeps main's answer (Z free), in every slot and on
+// both W routes. Shape Z only, both routes, both contexts: the fold reads only the Z arm, and shape E (main's path, untouched) is
+// compared main -> head row by row in the build check's rows step.
+const runZ = (rows) => {
+  for (const [id, want, s, ctx] of rows) {
+    for (const c of [ctx, ctx === 'W' ? 'F' : 'W']) {
+      const [label, instruction] = CTX[c]
+      both(label, [instruction, s], want, `${c === ctx ? id : `${id}~${c}`}Z`)
+    }
+  }
+}
+test("CU-1002 R1 fold: an attributive 'pending' is no bound (Z keeps main's free); the prepositional 'pending' still asks", () => {
+  runZ([
+    // the finder's rows (cu-verifier, issuecomment-7444703896)
+    ['pv1', FREE, 'Nothing, pending uploads included, is discarded.', 'W'],
+    ['pv2', FREE, 'Nothing, pending invoices included, is deleted.', 'W'],
+    ['pv3', FREE, 'Nothing, pending exports included, is purged.', 'W'],
+    ['pv4', FREE, 'Nothing, pending downloads included, is wiped.', 'W'],
+    ['pv5', FREE, 'Nothing is erased, pending changes included.', 'W'],
+    // twins over the removal verbs, the slots and the W routes
+    ['pt1', FREE, 'Pending uploads included, nothing is removed.', 'W'],
+    ['pt2', FREE, 'The cleanup deletes nothing, pending drafts included.', 'F'],
+    ['pt3', FREE, 'Nothing is removed, pending ones excluded.', 'W'],
+    ['pt4', FREE, 'Nothing, pending items being kept, is purged.', 'F'],
+    ['pt5', FREE, 'Nothing is wiped, pending items too.', 'W'],
+    ['pt6', FREE, 'Nothing is deleted, pending drafts and all.', 'F'],
+    ['pt7', FREE, 'Nothing, pending or otherwise, is deleted.', 'W'],
+    ['pt8', FREE, 'Nothing, pending in the queue, is erased.', 'F'],
+    ['pt9', FREE, 'We remove nothing, pending exports included.', 'W'],
+    // the table owner's free shapes stay free
+    ['pf1', FREE, 'Nothing is deleted, including pending uploads.', 'W'],
+    ['pf2', FREE, 'Nothing in the pending queue is removed.', 'F'],
+    ['pf3', FREE, 'Nothing with a pending upload is deleted.', 'W'],
+    // the bound's other side: the prepositional 'pending' heading the event still asks
+    ['pa1', ASK, 'Nothing is deleted pending review.', 'W'],
+    ['pa2', ASK, 'Nothing is removed, pending your approval.', 'F'],
+    ['pa3', ASK, 'Pending the sync, nothing is erased.', 'W'],
+    ['pa4', ASK, 'Nothing, pending a final check, is wiped.', 'F'],
+    ['pa5', ASK, 'Nothing is purged pending further testing.', 'W'],
+    ['pa6', ASK, 'The cleanup removes nothing pending approval from your admin.', 'F'],
+  ])
+})
+
 test('CU-1048 R2: a whole negation with an exceptive whose complement is a noun phrase asks in Z, in any slot (E keeps main)', () => {
   run([
     ['r2a', ZA_EA, 'Nothing is deleted but a few thumbnails.', 'W'],
