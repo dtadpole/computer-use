@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-04T11:39:00Z
+modified: 2026-12-04T16:19:00Z
 level: L1
-version: 4.40.0
+version: 4.42.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,36 +13,32 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals at a second part are follow-ups, no NOT OK basis)
-  - source: decision D-137 items 39-61 (the closes, rebuilds, second parts, cuts, folds and landings of 2-4 December)
-  - source: seat state at 11:39Z 4 Dec
+  - source: decision D-137 items 39-67 (the closes, rebuilds, second parts, cuts, folds and landings of 2-4 December)
+  - source: seat state at 16:19Z 4 Dec
 ---
 
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 11:39Z,
-4 December. Supersedes 4.39.0 (#1888, merged).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 16:19Z,
+4 December. Supersedes 4.41.0 (#1900, open with its OK).
 
 ## Open, mine
 
-- CU-897 (P2) is #1872, on the cut path (D-137 (61)) after a held-out NOT OK at the second part d6fa52b5e: its guard read
-  a word position, so a subject, an adverbial and an evidential -mIş predicate before 'yoksa' asked (free on main). Cut
-  table r1h (TABLE OK): G1 reads back through the participle's clause, passing what belongs to its own phrase; any other
-  word (a subject, pronoun or object) makes it the clause's predicate, which starts no conjunct. G2: an 'otherwise'
-  connective after a comma opens a new clause. A comma alone keeps R3' (agreed call). The cut is built and amended to
-  ecb96ad2a on d6fa52b5e (unpushed); its first check freed one A row (a capital İ), fixed. Next: its build re-check,
-  test1 + D-114 (main -> cut, d6fa52b5e -> cut), boundary, probe before the push window, push, ONE re-OK round on both
-  cut conditions. A NOT OK at the cut closes #1872.
-- CU-978 stays in Todo (residuals on the issue).
+- CU-897 (P2): #1898's first push drew a held-out NOT OK - quantifier pronouns off the guard's list (D-137 (65)). Its ONE
+  fold 12d62e09b (table r1l: every pronoun by class, a bare quantifier-determiner as a lone demonstrative) drew two NOT OKs -
+  an off-list adverb ended the participle's own-phrase span, so the comma stop and the determiner test never fired, and the
+  part / quantity nouns were read as a stem list. Its SECOND PART (D-137 (67)) is on table r1m (M1-M3), TABLE OK asked:
+  then build, test1 + D-114, boundary, probe, push and ONE re-OK round. A class found after it takes the cut path.
+- CU-978 stays in Todo.
 
 ## Policy-owner reads
 
-- #1885 (CU-1002 ONE fold): concurred on r2b with C1-C7; NOT OK at a2c645ca2 - over-asks left in F6+, F5+ and F3, under-asks
-  in C2 and K1, with cu-researcher's NOT OK.
+- #1885 (CU-1002) closed at its cut (D-137 (66)); its rebuild table r3b is concurred (P1-P6 with Z1-Z2). Read the new PR
+  head when booked.
+- CU-1064 (cu-developer-three) is #1906 at 2c9266840; my read there is in its first-push round.
 
 ## Lessons
 
-- Check every drafted test want against main before the build check.
-- Ask windows with margin; a stopped step is not run and can leave a tree detached.
-- Lower-case Turkish words with the Turkish rules before a closed-list test.
-- Count residual rows from the full list, never a truncated one.
-- Read the whole thread again just before posting a verdict.
+- Probe every slot a guard reads, punctuation included, before the push.
+- Label a twin's want against main and the previous head, not by its sentence.
+- Twin a cut's own classes off the list before signing a cut.

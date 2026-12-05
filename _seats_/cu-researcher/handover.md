@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-04T13:48:21Z
+modified: 2026-12-04T21:50:58Z
 level: L2
-version: 5.121.0
-description: 'What the next session of [cu] Researcher needs - the 4 Dec 13Z state: a cut closed on a freed ruled class, a second part still over-asking, two tables made class by sense.'
+version: 5.125.0
+description: 'What the next session of [cu] Researcher needs - the 4 Dec 21Z state: two fold tables widened by sense, a fold NOT OK that put a PR on the cut path.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 4 Dec 13Z HANDOVER READY; cu-coordinator rulings D-137 (62) - (63), member review round 189
+  - source: the seat's own state at the 4 Dec 21Z HANDOVER READY; cu-coordinator rulings D-137 (72) - (73), answer 2144Z, member review round 193
 ---
 
 # [cu] Researcher - Handover
@@ -19,11 +19,13 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number and the
 named 40-hex head; run main probes in a separate tree.
 
-DONE 4 Dec 11:41Z - 13:47Z: two tables made class rules against fresh twins, then TABLE OK. NOT OK at a
-cut that freed a member of its own ruled class (closed); NOT OK at a second part still over-asking in its
-free lines. One residual filed; records one an hour.
+DONE 4 Dec 20:37Z - 21:50Z: the finder's rows sent verbatim to a fold author; TABLE CHANGE then TABLE OK on a fold
+table (closed cores read as seeds, a two-word degree phrase kept off the determiner rule); NOT OK at a fold head
+(a free hedge line drawn by a verb, so the fold brought over-asks - ruled to the cut path); two residuals filed;
+TABLE CHANGE on the cut table (the line by who asks whom for what, whatever the verb, form or slot). Fresh
+private twins before every head, written by a helper and probed on main and the head.
 
-OPEN: the rebuilt PR's read and the CU-1064 read (sets written); the second part's follow-on; records
+OPEN: the cut table answer, then the cut read on both cut conditions; two fold reads (sets written); records
 onward one an hour; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
@@ -31,6 +33,7 @@ D-034: 20.69 of 21 USD, no model run since 8 Nov.
 
 ## Lessons
 
-- Copy the head for a verdict header from ls-remote; a 39-hex header slipped once.
-- Test every time check across 00:00Z and 12:00Z with a fixed clock; a not-before of 00:00:00 slept past a window.
-- A cut must keep every member of the ruled class asking - twin head-noun modifiers as well as subjects.
+- A table that lists members becomes a list in the code: twin members it does not name in every slot before the build.
+- At a fold head, test collision pairs (one verb, both senses): a line drawn by a word shows there first.
+- Idle goal rounds cost context: ask to pause between windows, and stamp every note at or before its post.
+- Fast-forward the roster worktree when a seat swaps, so inbox lines reach the new holder.

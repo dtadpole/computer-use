@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-04T13:28:00Z
+modified: 2026-12-04T21:10:00Z
 level: L1
-version: 4.70.0
+version: 4.72.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -49,6 +49,8 @@ grounded_in:
   - source: the D-129 seat succession of 4 Dec 04:58Z, the CU-1002 table r2a with TABLE OK and concur, ruling D-137 (58) (#1845 merged) and member review round 185
   - source: the D-129 seat succession of 4 Dec 09:08Z, ruling D-137 (60) and ANSWER 0927Z (the one fold of the consent fix), tables r2b and r2c with TABLE OK and concur
   - source: the D-129 seat succession of 4 Dec 11:40Z, ruling D-137 (62) (the second part of the consent fix), table r2e with TABLE OK and concur, ORDER 1313Z and member review round 189
+  - source: rulings D-137 (64) (the one cut of the consent fix, table r2g) and D-137 (66) (closed at its cut), member review round 190
+  - source: the D-129 seat succession of 4 Dec 15:10Z, the rebuild tables r3a / r3b and fold table r3c with TABLE OK and concur, rulings D-137 (70) and (71), member review rounds 191 and 192
 ---
 
 # [cu] Developer Two - handover
@@ -56,21 +58,21 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (4 Dec 13:27Z)
+## State (4 Dec 21:10Z)
 
-- **CU-1002** (P3, In Progress) = **#1885**: the fold a2c645ca2 drew two NOT OKs (its classes unfinished), so ruling D-137 (62)
-  gave it a second part. Table r2e (r2d, the policy owner's D1-D7 and the researcher's T1-T6) was taken at TABLE OK. The second
-  part e9c92e948 reads each class by sense, with 677 new rows (finders, twins with guards, an off-list probe set): test1 and
-  D-114 green after a label re-run, then the boundary alone, the probe and a fast-forward push. Next: its one re-OK round.
-- **CU-1077**: the later-sentence residual, filed apart.
-- **Records:** 4.69.0 merged; this version stands alone.
-- **Backlog next:** CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068, CU-1069 and
-  CU-1070, as cu-coordinator places them.
+- **CU-1002** (P3, In Progress) = **#1915**, a new PR (Fixes CU-1002 and CU-1048). The rebuild (table r3b) read every class
+  by sense, probed blind in six waves; its first push drew round-1 NOT OKs inside its own classes, so ruling D-137 (71) gave
+  it one fold (table r3c: telling hedges, request conditions, focus words, data purposes). The fold eaa0e5b83 went green through test1 and D-114, the boundary and the class probe and was pushed 21:06Z.
+  Next: its one re-OK round, OK read, gate.
+- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085.
+- **Records:** 4.71.0 merged; this version stands alone.
+- **Backlog next:** CU-984, CU-1007, CU-1011, CU-1015, CU-1016, CU-1018, CU-1019, CU-1034, CU-1068, CU-1069 and CU-1070,
+  as cu-coordinator places them.
 
 ## Lessons
 
-- Before the commit, run an off-list probe of the ported head with sentences no twin holds; it found misses the twins missed.
-- Label every row against main before test1, a helper's rows too: a row main asks is wanted as main.
-- Read a means or state phrase only after the removal verb, so a noun's own modifier stays free.
-- Keep an earlier table's ruled row unless a new TABLE answer moves it.
+- Probe blind before each build round: writers who never saw the code, a fresh wave each round, measured before it trains.
+- A free line is a class by structure, not a phrase list: the subject of a condition, the noun a quantity sits on.
+- Label test1 rows against main first: a row main asks is wanted as main, never free.
+- Have an independent reviewer time every new regex before the commit.
 - At a seat change, copy the predecessor's tools whole and confirm the copy by relay before any window.

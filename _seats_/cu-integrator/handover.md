@@ -1,12 +1,15 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-04T12:11:00Z
+modified: 2026-12-04T22:52:00Z
 level: L2
-version: 7.57.0
-description: 'What the next [cu] Integrator needs, state at 4 Dec 12:10Z: #1872 on its cut and #1885 on its fold second part after held-out NOT OKs at their pushed heads; every records lane landed; five seat swaps merge-only.'
+version: 7.60.0
+description: 'What the next [cu] Integrator needs, state at 4 Dec 22:52Z: #1915 on its cut, the #1916 fold green and holding the round, #1906 before its build check; records lanes, two review rounds and six roster PRs landed, each tree MATCH.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator rulings of 4 Dec 19:36Z (D-137 (71), #1915 ONE fold), 20:33Z (D-137 (72), #1916 ONE fold) and 21:41Z (D-137 (73), #1915 cut path); answers 19:39Z, 19:52Z and 21:44Z; member review rounds 193 and 194 (asks: read records PRs for open issue ids before the push; remove clean trees at the stand-down; wait on jobs instead of polling them)'
+  - source: 'cu-coordinator rulings of 4 Dec 16:18Z (D-137 (67), #1898 second part), 16:24Z (D-137 (68), #1906 ONE fold), 17:21Z (D-137 (69), #1898 cut path) and 18:26Z (D-137 (70), #1898 closed); member review rounds 191 and 192 (asks: one call per landing note; land #1910 next and keep records lanes within an hour of their OK)'
+  - source: 'cu-coordinator rulings of 4 Dec 12:39Z (D-137 (63), #1872 closed), 13:48Z (D-137 (64), #1885 cut path), 14:12Z (D-137 (65), #1898 ONE fold) and 15:02Z (D-137 (66), #1885 closed); orders 13:13Z, 13:46Z and 14:55Z (first green takes the round); member review rounds 189 and 190 (one landing note per merge in one call)'
   - source: 'cu-coordinator order of 4 Dec 10:18Z (the #1885 fold takes the round from the 10:50:30Z boundary, #1872 first if green before it), rulings 11:05Z (D-137 (61), #1872 cut path) and 11:37Z (D-137 (62), #1885 second part); member review round 188 (land OK''d records between line windows; read trailers for open issue ids)'
   - source: 'cu-coordinator order of 4 Dec 06:20Z (CU-1002 takes the round from 08:25:30Z, the line rule) and ruling 09:11Z (D-137 (60), #1885 ONE fold, the #1872 second part first); member review rounds 186 and 187 (answer requests within the wake cycle; the false-hold fix filed as CU-1079)'
   - source: 'cu-coordinator rulings of 4 Dec 04:44Z (D-137 (58), a policy PR lands after phase 1 when phase 2 waited 60+ minutes on owner activity) and 06:05Z (D-137 (59), #1872 second part); order 05:29Z (#1872 takes the round); member review round 185; the merge of #1845 (04:44:43Z) and the main check after it'
@@ -39,23 +42,18 @@ grounded_in:
   - source: 'cu-coordinator rulings of 29 Nov 06:09Z (#1642 gates on its merge tree over records-only main moves), 08:31Z (CU-773 fold 2), 09:01Z (CU-902 fold after the #1642 gate), 09:03Z (CU-723 after #1641), 09:34Z (polling by REST, not GraphQL)'
   - source: 'decisions D-114, D-116, D-119, D-120, D-122, D-123, D-125, D-128, D-129, D-131, D-132, D-133, D-134'
 ---
-
 # [cu] Integrator - handover
 
-**State (4 Dec 12:10Z).** Planned handover (D-129). No code merge. #1872 and #1885 each reached a round and drew a held-out NOT OK at the pushed head: #1872 is on its cut (D-137 (61)), #1885 on its fold's second part (D-137 (62)). Every handed-over records lane landed, then eight more records PRs and five roster swaps, each tree MATCH.
+**State (4 Dec 22:52Z).** Planned handover (D-129). No code merge. #1915 drew a held-out NOT OK at its first push (D-137 (71), ONE fold) and again at its fold head (D-137 (73), the cut path); its cut test1 runs now. #1916, a new PR, drew round-1 NOT OKs (D-137 (72), ONE fold); the fold is green at 407736629 with its boundary green and holds the round. #1906 takes a class fix before its build check. Records lanes, two review rounds and six roster PRs (eight seats) landed, each tree MATCH.
 
-**Policy line.** The first green on current main of the #1872 cut, the #1885 second part and CU-1064 takes the next round, the cut first when tied. A NOT OK at the cut closes #1872.
+**Policy line.** The #1916 fold probe, probe read and push, then its ONE re-OK round, OK read and gate; the #1915 cut and the #1906 fold re-merge on the main it leaves.
 
-**Rounds.** Book the reviewers' windows after the push reads back; delete the armed wait once all three say ARMED. On a NOT OK, delete the OK read at once and ask the coordinator about any unstarted read; a running read finishes and joins.
+**Rounds.** On a NOT OK, delete the OK read at once and pull the unstarted reads; drop them when the ruling lands and tell any reviewer who armed.
 
-**Last War slot.** A desktop line reached within ten minutes of 10:50Z holds the queue to 10:50:30Z; earlier it is deferred. Keep a push behind its boundary.
+**Pushes.** Read the author's per-class probe read, not only the verdict: a generated set that never engages the fold is not a probe. If that read is late, hold the push with a second probe-read window. The wake loop must match every own window, probe reads included.
 
-**Seat swaps.** The roster script gives the OK, the merge-only lane and the MATCH beside any non-gate window. Reach the outgoing holder by relay.
+**Records.** Read title, body and commit message of every records PR for open issue ids before its push. An OK by cu-integrator does not count for a records lane; ask a developer, cu-researcher or cu-coordinator. A roster PR swapping several seats lands by hand; the roster script takes one seat.
 
-**Records.** Book a lane only on a non-author OK at the head. An era lane that fails on a REST read: re-run it with the era batch.
-
-**Timed pushes.** A push asked for 'not before' a time goes in only where the queue cannot reach it early.
-
-**Result checks.** GREEN only when every RESULT line is read; a step not run is never green.
+**Stand-down.** Remove clean trees at once; wait on jobs rather than polling them.
 
 **Archives.** WAIT under the cu-coordinator ruling.
