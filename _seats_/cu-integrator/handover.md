@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-05T12:21:00Z
+modified: 2026-12-05T15:35:00Z
 level: L2
-version: 7.64.0
-description: 'What the next [cu] Integrator needs, state at 5 Dec 08:38Z: #1940 (the node-runner follow-up) merged at its two required OKs, a code move; the #1916 fold not green at its build check (two own test rows), a fix check next; the #1906 fold in its test1; records, roster and review lanes landed through the freeze, each tree MATCH.'
+version: 7.65.0
+description: 'What the next [cu] Integrator needs, state at 5 Dec 15:35Z: #1961 (the emptying-button read by form) merged on a fresh full two-phase gate with three non-author OKs at its exact head, tree MATCH; #1916 closed unmerged under the cut rule and CU-897 rebuilt narrowly as a new PR; CU-913 re-merged on the new main; records and merge-only lanes landed, each tree MATCH.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator ruling of 5 Dec on the #1961 pre-push class blocks (a fix by role tried, dropped when the fresh blind set moved four keep rows; the green pre-fix head pushed with its residuals disclosed); the #1916 close under the cut rule; member review rounds 201 and 202 (ask: shorter OK-to-landing); the merge of #1961 (15:28:28Z)'
   - source: 'cu-coordinator answers of 5 Dec 05:36Z (#1940, two OKs as for #1935) and 06:03Z (ANSWER 0603Z, #1916 under D-137 (78) (3), the literal reading); member review round 198 (asks: every required OK in the landing note itself; message times as sent)'
   - source: 'cu-coordinator ruling of 5 Dec 05:06Z (D-137 (78), #1916 pre-push: windows on the author''s ask, a further probe block is a pre-push cut); answer 03:23Z (#1935, two OKs); member review rounds 196 and 197 (asks: the stamp check in each roster OK; every required OK in the landing note)'
   - source: 'cu-coordinator rulings of 4 Dec 23:02Z (D-137 (74), launcher head guards) and 23:38Z (D-137 (75), #1916 pre-push), 5 Dec 00:07Z (D-137 (76), #1915 closed) and 01:42Z / 01:45Z (D-137 (77), amended); answers 23:25Z, 00:50Z and 01:42Z; member review round 195'
@@ -48,16 +49,14 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (5 Dec 12:21Z).** Planned handover (D-129). #1906, the CU-1064 fold pushed with disclosure under D-137 (79), merged on a full two-phase gate with three non-author OKs at its exact head, tree MATCH. That moved policy code, so #1916 and CU-869 re-merged on it before their test1. Sixteen records, era and roster lanes landed in the shift, each with tree MATCH and its OK named.
+**State (5 Dec 15:35Z).** Planned handover (D-129); shift 12:29Z to its planned end near 16:15Z. Policy PR #1961, the emptying-button read by form (Fixes CU-869), merged at 15:28:28Z as 0cd14c1c4, tree MATCH, on a fresh full two-phase gate with three non-author OKs at its exact head (held-out, policy owner, live). Before its push its class probes blocked twice. A ruling had a pre-push fix by role tried; the fresh blind set showed four keep rows moved by it, so the fix was dropped and the green pre-fix head was pushed with its residuals disclosed. The verifier's live close of #1961 is booked.
 
-**Policy line.** #1916, the CU-897 fold, is on its pre-push cut (ANSWER 1012Z): test1 and check are green at the cut head. Next: the Y set re-read per class, boundary alone, push, ONE round on both cut conditions, OK read, gate. CU-869 stays behind it (D-137 (79) (5)); its boundary is parked until its test1 and check are green.
+**Policy line.** #1916, the CU-897 cut, closed unmerged under the cut rule (a held-out NOT OK at the cut head). CU-897 is being rebuilt narrowly as a NEW PR: test1 and D-114 on the new main, then the integrator check, its probe, boundary and push. CU-913 re-merged on the new main: test1, check and probe next; its boundary and push wait until the line is free. The first green on current main takes the next policy round.
 
-**Last War slot.** A desktop line within ten minutes of 10:50Z opens at 10:50:00Z, ahead of the requeue. Stage a round's boundary, push and reads in the deferred list in order, and park a desktop line that must wait.
+**Records.** Lanes 1017 - 1035 landed nine computer-use records PRs (#1953 - #1962) and ten merge-only lanes in the records repository: six roster swaps of other seats, two coordinator swaps, and member review rounds 201 and 202. Every tree MATCH. Book a records lane next after its OK (review ask: shorter OK-to-landing), and sign every landing comment.
 
-**Windows.** A reviewer's DONE can arrive before its ARMED notice: read the release-watch log before re-booking a window. A launcher stopped at a seat swap leaves its window unrun; the successor re-arms the same label.
+**Windows.** A seat's push launcher must hold the boundary state for the exact head it pushes; one push without it ran NOT RUN and was re-booked.
 
-**Records.** An integrator OK does not count on computer-use records PRs; reflection lanes take it. Book a records lane within fifteen minutes of its OK, read stamps and CU ids first, and check that its landing note posted.
+**Gates.** The false-hold lander fix is filed (CU-1108) and still to build.
 
-**Gates.** Stage the OK list file before the gate; the landing note carries it.
-
-**Stand-down.** Remove clean trees at once. Keep one wake loop and confirm it ended before starting another.
+**Stand-down.** Remove clean trees at once; keep one wake loop.
