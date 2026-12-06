@@ -177,9 +177,9 @@ const MAC_FIELDS = Object.freeze(['label', 'cores', 'wall_s'])
  * `reasons` are its provenance refusals: a record or pack for another head or tree; a node record without its pack,
  * answering another pack (`packSha256`, the sha256 of the PACK.json bytes), without its node block or run on a node other
  * than the pack's pinned version; a mac record without its mac block; a packed suite with no run, a run of a suite not
- * packed. `failed` are the suites that did not pass (failedSuites: a failure, a non-zero exit, no summary, a timeout).
- * `ok` only when both are empty: a record with a failed suite is not accepted either (the CLI exits 1 for it, 2 for a
- * provenance refusal). The record is as good as the host that wrote it.
+ * packed; an empty run (no suite, or 0 tests counted in all). `failed` are the suites that did not pass (failedSuites:
+ * a failure, a non-zero exit, no summary, a timeout). `ok` only when both are empty: a record with a failed suite is not
+ * accepted either (the CLI exits 1 for it, 2 for a provenance refusal). The record is as good as the host that wrote it.
  */
 export function acceptRecord({ pack = null, packSha256 = null, record, expectSha, expectTree } = {}) {
   if (!isObject(record)) return { ok: false, reasons: ['no record'], failed: [] }
@@ -222,12 +222,21 @@ export function acceptRecord({ pack = null, packSha256 = null, record, expectSha
     const missing = isObject(mac) ? MAC_FIELDS.filter((k) => !present(mac[k])) : [...MAC_FIELDS]
     if (missing.length) reasons.push(`the record has no mac block (missing ${missing.join(', ')}): it did not come from node-runner mac`)
   }
-  if (!Array.isArray(record.suites)) reasons.push('the record has no suite list')
+  // an empty run proves nothing: no suite, or suites that all printed a summary counting 0 tests in all (a suite with
+  // no summary has failed already, below)
+  const suites = suitesOf(record)
+  if (!Array.isArray(record.suites)) {
+    reasons.push('the record has no suite list')
+  } else if (!suites.length) {
+    reasons.push('the record runs no suite: an empty run is not accepted')
+  } else if (suites.every((s) => typeof s.tests === 'number') && suites.reduce((n, s) => n + s.tests, 0) === 0) {
+    reasons.push('the record counts 0 tests: an empty run is not accepted')
+  }
   if (isObject(pack)) {
     if (!Array.isArray(pack.suites)) {
       reasons.push('the pack has no suite list')
     } else {
-      const ran = suitesOf(record).map((s) => s.name)
+      const ran = suites.map((s) => s.name)
       const packed = pack.suites.filter(isObject).map((s) => s.name)
       const lacking = packed.filter((n) => !ran.includes(n))
       const extra = ran.filter((n) => !packed.includes(n))
