@@ -1735,7 +1735,10 @@ const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|n
 // default to off, so the other arms' regexes are unchanged.
 // CU-956 (table r1b): coordinated, the coordinated negative subject - join the coordinators the arm's brk cuts at, pair its
 // correlative pair (first, second word) and single the negative pronoun its leads read in that subject's place (coordinatedClause).
-const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, wholeObject = null, objectLimit = null, middle = null, coordinator = null, coordinated = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
+// CU-1006 (table r1a): inability, the inability predicate read in the negator's place (inabilityLead) - predicate its forms (the
+// arm's ability predicate under its clause negator by role, or the privative form on those stems, each with its copula by role and
+// linker), comma (de) a comma before the zu-infinitive. Off by default.
+const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, wholeObject = null, objectLimit = null, middle = null, coordinator = null, coordinated = null, inability = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
   const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
   const middleWord = middle === null ? null : String.raw`(?!(?:${frame}|${verb}|${letVerb}|${middle.stop})(?!\p{L})|${lists.neg.source}|${lists.brk.source})[^\s,;:.!?]+`
   const middleRun = middle === null ? '' : String.raw`(?:\s+${middleWord}){0,${middle.most}}`
@@ -1802,9 +1805,24 @@ const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject 
   const skip = idiom === null ? '' : String.raw`(?:${idiomAt}\s+)?`
   const idiomLead = idiom === null ? '' : String.raw`${idiomAt}\s+(?:${idiom.head})(?!\p{L})|`
   const leadOf = (h) => new RegExp(String.raw`^\s*(?:${idiomLead}${skip}(?:${h === null ? '' : String.raw`(?:${h}|${negSubject})(?!\p{L})|`}(?:${negSubject}\s+|(?:\S+\s+){0,5}?)(?:${negator})(?!\p{L})))(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*${middleRun}\s*$`, 'iu')
+  // CU-1006 (table r1a): the inability lead - leadOf's negator branch with the arm's inability predicate in the negator's place, so
+  // the frames, the middle, the prevention verb, the complement and Rule E's tails read on exactly as for the plain negated-modal
+  // twin. Guard (r1a (4)): none of the up to five words before the predicate is the arm's negator, a negative head, a negative
+  // determiner, the CU-956 pair's first word or single subject, so a negator before a privative form ('is not unable', 'no es
+  // incapaz') and a negative subject ('Nobody is unable', 'Weder ... noch ...') read nothing. A contracted en copula ('s / 're / 'm
+  // / 'll / 'd) leans on the last word (host), which the guard reads too; en may open with its idiom ('No doubt she is unable ...'
+  // as 'No doubt she cannot ...'). The words are comma-free, so only the predicate's own linker may take the de comma.
+  const inabilityStop = String.raw`(?:${[negator, head, subject.det, coordinated?.pair[0], coordinated?.single].filter(Boolean).join('|')})(?!\p{L})`
+  const inabilityWord = String.raw`(?!${inabilityStop})[^\s,]+`
+  const inabilityHost = String.raw`(?!${inabilityStop})[^\s,'’]+(?=['’])`
+  const inabilityOpen = idiom === null ? '' : String.raw`(?:${idiom.word}(?:\s+\p{L}+ly)?\s+)?`
+  const inabilityLead = inability === null ? null : new RegExp(String.raw`^\s*${inabilityOpen}(?:${inabilityWord}\s+){0,5}?(?:${inabilityHost})?(?:${inability.predicate})(?!\p{L})(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*${middleRun}\s*$`, 'iu')
   return {
     ...lists,
     lead: leadOf(head),
+    // CU-1006 (table r1a): read after main's leads only (inabilityLeads), so it adds asks and frees nothing
+    inabilityLead,
+    inabilityComma: inability !== null && inability.comma === true,
     // #1762 fold D': main's lead (mainHead), read when lead fails only with an object negative by sense right after the verb
     leadMain: mainHead === null ? null : leadOf(mainHead),
     negObject: negObject === null ? null : new RegExp(String.raw`^(?:\s*,(?:\s+[^\s,;:.!?]+){1,4}\s*,|\s+\p{L}+ly(?!\p{L}))?\s+(?:${negObject})(?!\p{L})`, 'iu'),
@@ -1856,9 +1874,16 @@ const PREVENTION_FR_DETERMINER = String.raw`le|la|les|l['’]|un|une|des|du|ce|c
 const PREVENTION_ES_FOCUS_GUARD = 'yo|tú|tu|él|ella|ello|usted|ustedes|vos|nosotros|nosotras|vosotros|vosotras|ellos|ellas|quien|quienes|nos|os|les|siempre|solo|sólo|entonces|después|antes|además|más|menos|apenas|mientras|tras'
 const PREVENTION_PT_FOCUS_GUARD = String.raw`eu|tu|você|vocês|ele|ela|eles|elas|nós|vós|a\s+gente|quem|nos|vos|lhes|sempre|só|somente|apenas|depois|antes|mais|menos|às|aos`
 const PREVENTION_IT_FOCUS_GUARD = String.raw`io|tu|lui|lei|egli|ella|esso|essa|noi|voi|loro|essi|esse|chi|mi|ti|si|ci|vi|li|ne|mai|sempre|solo|oggi|ieri|domani|qui|poi|anche|oltre|inoltre|insieme|forse|bene|male|invece|\p{L}+mente`
+// CU-1006 (table r1a): es - the ability predicate (capaz / capaces, en condiciones, en situación) under the clause negator before
+// its copula ('no está en condiciones de', 'ya no está ...': ya a free word), or the privative incapaz / incapaces; the copula by
+// role (ser and estar) in the present, future, conditional and subjunctive forms whose poder twin the es frames hold (puede /
+// pueden / puedes / podemos, podrá ..., podría / podrían, pueda / puedan / puedas); fue / era / estuvo / estaba and every past out
+const PREVENTION_ES_COPULA = String.raw`es|son|eres|somos|será|serán|serás|seremos|sería|serían|sea|sean|seas|está|están|estás|estamos|estará|estarán|estarás|estaremos|estaría|estarían|esté|estén|estés`
+const PREVENTION_ES_INABILITY = String.raw`(?:(?:no|nunca|jamás|tampoco)\s+(?:${PREVENTION_ES_COPULA})\s+(?:capa(?:z|ces)|en\s+condiciones|en\s+situaci[oó]n)|(?:${PREVENTION_ES_COPULA})\s+incapa(?:z|ces))\s+de`
 const PREVENTION_ES = preventionSpec({
   head: String.raw`nadie|nada|ningun[oa]s?\s+de\s+(?:entre\s+)?(?:ell[oa]s|ustedes|nosotr[oa]s|(?:l[oa]s|est[oa]s|es[oa]s|aquell[oa]s|sus|mis|tus|nuestr[oa]s)\s+\p{L}+)|(?:ningún|ninguna|ningunos|ningunas|ni\s+un[oa]?(?:\s+sol[oa])?)(?:\s+\p{L}+){1,3}|ninguno|ninguna`,
   negator: 'no|nunca|jamás|tampoco',
+  inability: { predicate: PREVENTION_ES_INABILITY }, // CU-1006 (table r1a)
   clitic: 'se|lo|la|los|las|le|les|me|te|nos',
   frame: String.raw`pod(?:er|emos|rá|rán|rás|remos|ría|rían)|pued(?:e|en|es|a|an|as)|(?:ser|será|serán|serás|sería|serían|es|son|eres|sea|sean)\s+capa(?:z|ces)\s+de|logr(?:ar|a|an|e|en|ará|arán|aría|arían)|consegu(?:ir|irá|irán|iría|irían)|consig(?:ue|uen|a|an)|(?:voy|vas|va|vamos|vais|van)\s+a|hay\s+(?:forma|manera|modo)\s+de`,
   verb: String.raw`(?:evit(?:ar|a|an|e|en|ará|arán|aría|arían)|imped(?:ir|irá|irán|iría|irían)|impid(?:e|en|a|an)|preven(?:ir|drá|drán|dría|drían|ga|gan)|previen(?:e|en)|bloque(?:ar|a|an|e|en|ará|arán|aría|arían)|obstaculiz(?:ar|a|an|ará|arán|aría|arían)|obstaculic(?:e|en)|fren(?:ar|a|an|e|en|ará|arán|aría|arían)|deten(?:er|drá|drán|dría|drían|ga|gan)|detien(?:e|en)|par(?:ar|an|e|en|ará|arán|aría|arían)|interrump(?:ir|e|en|a|an|irá|irán|iría|irían))(?:l[oa]s?|les?)?`,
@@ -1887,9 +1912,16 @@ const PREVENTION_ES = preventionSpec({
   deletion: ROMANCE_COVERED_VERB_ONE,
   elide: true,
 })
+// CU-1006 (table r1a): pt - the ability predicate (capaz / capazes, em condições, em condição) under the clause negator before its
+// copula, mais allowed after the copula ('não é mais capaz de'), or the privative incapaz / incapazes; the copula by role (ser and
+// estar) in the third-person present, future, conditional and subjunctive forms whose poder twin the pt frames hold (pode / podem,
+// poderá / poderão, poderia / poderiam, possa / possam); foi / era / esteve / estava and every past out
+const PREVENTION_PT_COPULA = String.raw`é|são|será|serão|seria|seriam|seja|sejam|está|estão|estará|estarão|estaria|estariam|esteja|estejam`
+const PREVENTION_PT_INABILITY = String.raw`(?:(?:não|nao|nunca|jamais)\s+(?:${PREVENTION_PT_COPULA})(?:\s+mais)?\s+(?:capa(?:z|zes)|em\s+condi[çc](?:[õo]es|[ãa]o))|(?:${PREVENTION_PT_COPULA})\s+incapa(?:z|zes))\s+de`
 const PREVENTION_PT = preventionSpec({
   head: String.raw`ninguém|ninguem|nada|(?:nenhum|nenhuma|nenhuns|nenhumas)\s+d(?:e|o|a|os|as|estes|estas|esses|essas|eles|elas|entre)(?:\s+\p{L}+){0,2}|(?:nenhum|nenhuma|nenhuns|nenhumas|nem\s+uma?(?:\s+só)?)(?:\s+\p{L}+){0,3}`,
   negator: 'não|nao|nunca|jamais',
+  inability: { predicate: PREVENTION_PT_INABILITY }, // CU-1006 (table r1a)
   clitic: 'se|o|a|os|as|lhe|lhes|me|te|nos',
   frame: String.raw`pod(?:er|e|em|erá|erão|eria|eriam)|poss(?:a|am)|consegu(?:ir|e|em|irá|irão|iria|iriam)|consig(?:a|am)|(?:ser|será|serão|seria|seriam|é|são|seja|sejam)\s+capa(?:z|zes)\s+de|vai|vão|vou|vamos|irá|irão|há\s+(?:forma|maneira|modo|como)(?:\s+de)?`,
   verb: String.raw`evit(?:ar|a|am|e|em|ará|arão|aria|ariam)|imped(?:ir|e|em|irá|irão|iria|iriam)|impeç(?:a|am)|preven(?:ir|irá|irão|iria|iriam)|previn(?:e|em|a|am)|bloque(?:ar|ia|iam|ie|iem|ará|arão|aria|ariam)|obstru(?:ir|i|em|a|am|irá|irão|iria|iriam)|barr(?:ar|a|am|e|em|ará|arão|aria|ariam)|trav(?:ar|a|am|e|em|ará|arão|aria|ariam)|det(?:er|ém|êm|enha|enham|erá|erão|eria|eriam)|interromp(?:er|e|em|a|am|erá|erão|eria|eriam)|par(?:ar|am|e|em|ará|arão|aria|ariam)|suspend(?:er|e|em|a|am|erá|erão|eria|eriam)`,
@@ -1919,9 +1951,16 @@ const PREVENTION_PT = preventionSpec({
   deletion: ROMANCE_COVERED_VERB_ONE,
   elide: true,
 })
+// CU-1006 (table r1a): it - the ability predicate (capace / capaci, in grado, in condizione / condizioni) under non before its
+// copula, più / mai allowed after the copula ('non è più in grado di', 'non sarà mai in grado di'), or the privative incapace /
+// incapaci; the copula by role (essere) in the third-person present, future, conditional and subjunctive forms whose potere twin
+// the it frames hold (può / possono, potrà / potranno, potrebbe / potrebbero, possa / possano); era / fu / fosse and every past out
+const PREVENTION_IT_COPULA = String.raw`è|sono|sarà|saranno|sarebbe|sarebbero|sia|siano`
+const PREVENTION_IT_INABILITY = String.raw`(?:non\s+(?:${PREVENTION_IT_COPULA})(?:\s+(?:più|mai))?\s+(?:capac[ei]|in\s+grado|in\s+condizion[ei])|(?:${PREVENTION_IT_COPULA})\s+incapac[ei])\s+d(?:i|['’])`
 const PREVENTION_IT = preventionSpec({
   head: String.raw`nessuno|nessuna|niente|nulla|(?:nessuno|nessuna)\s+(?:di|dei|degli|delle|della|dello|tra|fra)(?:\s+\p{L}+){0,2}|(?:nessun|nessuna|nessun['’]|(?:neanche|nemmeno|neppure)\s+un[oa]?)(?:\s+\p{L}+){1,3}`,
   negator: 'non|mai',
+  inability: { predicate: PREVENTION_IT_INABILITY }, // CU-1006 (table r1a)
   clitic: String.raw`si|lo|la|li|le|gli|ne|ci|vi|mi|ti|l['’]`,
   frame: String.raw`pot(?:ere|rà|ranno|rebbe|rebbero)|può|puo|possono|possa|possano|(?:riusc(?:ire|irà|iranno|irebbe|irebbero)|riesc(?:e|ono|a|ano))\s+ad?|(?:essere|sarà|saranno|sarebbe|sarebbero|è|sono|sia|siano)\s+in\s+grado\s+d(?:i|['’])|(?:c['’]\s*)?è\s+(?:modo|maniera|verso)\s+d(?:i|['’])`,
   verb: String.raw`evit(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|imped(?:ire|isce|iscono|isca|iscano|irà|iranno|irebbe|irebbero)|preven(?:ire|ga|gano|gono|irà|iranno|irebbe|irebbero)|previene|blocc(?:are|a|ano|hi|hino|herà|heranno|herebbe|herebbero)|ostacol(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|ferm(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|fren(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|arrest(?:are|a|ano|i|ino|erà|eranno|erebbe|erebbero)|interromp(?:ere|e|ono|a|ano|erà|eranno|erebbe|erebbero)|sospend(?:ere|e|ono|a|ano|erà|eranno|erebbe|erebbero)`,
@@ -1974,8 +2013,15 @@ const PREVENTION_FR_SUBJECT = String.raw`(?<!\p{L})${PREVENTION_FR_NOT_AFTER_NE}
 // negator particles or été between (read on the clause with its non-negative phrases blanked)
 const PREVENTION_FR_AUXILIARY = String.raw`suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient|serai|seras|sera|serons|serez|seront|serais|serait|serions|seriez|seraient|sois|soit|soyons|soyez|soient|fus|fut|fûmes|fûtes|furent|fusse|fusses|fût|fussions|fussiez|fussent|être|étant|ai|as|a|avons|avez|ont|avais|avait|avions|aviez|avaient|aurai|auras|aura|aurons|aurez|auront|aurais|aurait|aurions|auriez|auraient|aie|aies|ait|ayons|ayez|aient|eus|eut|eûmes|eûtes|eurent|eusse|eusses|eût|eussions|eussiez|eussent|avoir|ayant`
 const PREVENTION_FR_AUX_GAP = String.raw`été|ne|n['’]|pas|plus|jamais|point|guère|rien|\p{L}{2,}ment|aussi|également|déjà|encore|toujours|souvent|parfois|vite|bien|mal|mieux|tôt|tard|alors|enfin|ensuite|puis|désormais|ainsi|même|trop|très|tant|tellement|assez|presque|soudain|peut-être|tout|tous|toutes`
+// CU-1006 (table r1a): fr - the ability predicate (capable(s), en mesure, en état, à même, en position) under ne / n' before être
+// and pas / plus / jamais / point / guère after it, or the privative incapable(s) / hors d'état (no ne: a ne before it is the
+// guard's); être in the forms whose pouvoir twin the fr frames hold (peut / peux / peuvent, pourra ..., pourrait / pourraient,
+// puisse / puissent); était / fut / a été and every past out; then de / d' (the elision leaves "d' ")
+const PREVENTION_FR_COPULA = String.raw`suis|es|est|sommes|êtes|sont|serai|seras|sera|serons|serez|seront|serait|seraient|sois|soit|soient`
+const PREVENTION_FR_INABILITY = String.raw`(?:(?:ne\s+|n['’]\s*)(?:${PREVENTION_FR_COPULA})\s+(?:pas|plus|jamais|point|guère)\s+(?:capables?|en\s+mesure|en\s+état|à\s+même|en\s+position)|(?:${PREVENTION_FR_COPULA})\s+(?:incapables?|hors\s+d['’]\s*état))\s+d(?:e|['’])`
 const PREVENTION_FR = preventionSpec({
   negator: String.raw`ne|n['’]`,
+  inability: { predicate: PREVENTION_FR_INABILITY }, // CU-1006 (table r1a)
   clitic: String.raw`le|la|les|l['’]|y|en|se|s['’]|lui|leur|me|m['’]|te|t['’]|nous|vous`,
   frame: String.raw`pourr(?:a|ai|as|ons|ez|ont|ait|aient)|peu(?:t|x|vent)|pouv(?:oir|ons|ez)|puisse(?:nt)?|parvien(?:dra|dront|drait|draient|t|nent)|parvenir|réussi(?:ra|ront|rait|raient|t|ssent|r)|être|sera|seront|serait|seraient|est|sont|soit|soient|va|vont|vas|vais|allons|allez|aller|ira|iront|à|(?:en\s+mesure|capables?)\s+d(?:e|['’])|pas|jamais|plus|point|guère`,
   verb: String.raw`empêch${PREVENTION_FR_ER}|évit${PREVENTION_FR_ER}|préven(?:ir|ira|iront|irait|iraient)|prévien(?:t|nent|ne|nes)|bloqu${PREVENTION_FR_ER}|entrav${PREVENTION_FR_ER}|arrêt${PREVENTION_FR_ER}|frein${PREVENTION_FR_ER}|(?:faire|fera|feront|ferait|feraient|fait|font|fasse|fassent)\s+obstacle|interromp(?:re|s|t|ent|e|es|ra|ras|rons|rez|ront|rait|raient)|suspend(?:re|s|ent|e|es|ra|ras|rons|rez|ront|rait|raient)?`,
@@ -2061,10 +2107,23 @@ const PREVENTION_EN_LIST_WORD = String.raw`(?!(?:will|would|shall|should|can|cou
 const PREVENTION_EN_ITEM_WORD = String.raw`(?!(?:and|or)(?!\p{L}))${PREVENTION_EN_LIST_WORD}`
 const PREVENTION_EN_ITEM = String.raw`${PREVENTION_EN_ITEM_WORD}(?:\s+${PREVENTION_EN_ITEM_WORD}){0,3}`
 const PREVENTION_EN_LIST = String.raw`${PREVENTION_EN_ITEM}(?:,\s+${PREVENTION_EN_ITEM}){0,8},?\s+(?:and|or)\s+(?:${PREVENTION_EN_LIST_WORD}\s+){1,8}?`
+// CU-1006 (table r1a): en - able to / capable of / in a position to under not / never / no longer after the copula (is / are / am
+// not, isn't / aren't, 's / 're / 'm not; a modal of the en negator list + not / never / no longer + be, won't / wouldn't /
+// shan't / can't / couldn't be, cannot be), in no position to (its 'no' inside the phrase), or the privative un- / in- on the
+// stems; the copula by role: is / are / am, their contractions on the subject, or a modal of the en negator list (and 'll / 'd)
+// + be; was / were and every past out ('could not prevent' asks on main by its own reading, unchanged)
+const PREVENTION_EN_MODAL = String.raw`will|would|shall|can|could|may|might|['’]ll|['’]d`
+const PREVENTION_EN_COPULA = String.raw`is|are|am|['’](?:s|re|m)`
+const PREVENTION_EN_ABLE = String.raw`able\s+to|capable\s+of|in\s+a\s+position\s+to`
+const PREVENTION_EN_INABILITY = [
+  String.raw`(?:(?:${PREVENTION_EN_COPULA})\s+(?:not|never|no\s+longer)|(?:isn|aren)['’]t|(?:(?:${PREVENTION_EN_MODAL})\s+(?:not|never|no\s+longer)|(?:won|wouldn|shan|can|couldn)['’]t|cannot)\s+be)\s+(?:${PREVENTION_EN_ABLE})`,
+  String.raw`(?:${PREVENTION_EN_COPULA}|(?:${PREVENTION_EN_MODAL})\s+be)\s+(?:in\s+no\s+position\s+to|(?:un|in)(?:able\s+to|capable\s+of))`,
+].join('|')
 const PREVENTION_EN = preventionSpec({
   head: preventionEnHead(PREVENTION_EN_RULE_D),
   mainHead: preventionEnHead(''), // #1762 fold D'
   negator: String.raw`(?:will|would|shall|can|could|may|might|is|are|am|do|does)\s+(?:not|never)|cannot|(?:won|wouldn|shan|can|couldn|isn|aren|don|doesn)['’]t|never`,
+  inability: { predicate: PREVENTION_EN_INABILITY }, // CU-1006 (table r1a)
   frame: PREVENTION_EN_FRAME,
   verb: String.raw`prevent(?:s|ing)?|stop(?:s|ping)?|keep(?:s|ing)?|avoid(?:s|ing)?|block(?:s|ing)?|bar(?:s|ring)?|hinder(?:s|ing)?|halt(?:s|ing)?|obstruct(?:s|ing)?|hold(?:s|ing)?(?:\s+back)?|interrupt(?:s|ing)?|suspend(?:s|ing)?`,
   object: 'it|this|that|them',
@@ -2148,9 +2207,20 @@ const PREVENTION_DE_DELETION_FORM = [
   String.raw`(?:weg|ver)(?:zu)?werfen|(?:weg|ver)wirfs?t|(?:wegge|ver)worfen|(?:weg|heraus)(?:zu)?nehmen|(?:weg|heraus)nimms?t|(?:weg|heraus)genommen`,
 ].join('|')
 const PREVENTION_DE_AUX = String.raw`werden|wird|worden|sein|ist|sind|kann|können|könnte|könnten|soll|sollen|sollte|sollten|muss|müssen|müsste|müssten|darf|dürfen|dürfte|dürften|will|wollen|würde|würden|lässt|lassen`
+// CU-1006 (table r1a): de - imstande / im Stande / in der Lage / fähig under nicht / nie / niemals (mehr / länger may follow), or
+// the privative außerstande / außer Stande / ausserstande / unfähig; the copula by role (sein, werden) in the forms whose twin the
+// de frames hold (kann / kannst / können / könnt, wird ..., könnte / könnten / könntest), the future and conditional with a final
+// sein ('wird außerstande sein zu', 'wird nicht in der Lage sein zu'), verb-second or verb-final ('..., weil die App außerstande
+// ist zu'); war / wurde / gewesen and every past out; then zu, a comma before it allowed (inability.comma; A58, A59)
+const PREVENTION_DE_COPULA = String.raw`ist|sind|bin|bist|seid|wäre|wären|wärst|wärest|wird|wirst|werden|werdet`
+const PREVENTION_DE_FUTURE = String.raw`wird|wirst|werden|werdet|würde|würden|würdest`
+const PREVENTION_DE_NOT_ABLE = String.raw`(?:nicht|nie|niemals)(?:\s+(?:mehr|länger))?\s+(?:imstande|im\s+stande|in\s+der\s+lage|fähig)`
+const PREVENTION_DE_UNABLE = String.raw`au(?:ß|ss)er\s*stande|unfähig`
+const PREVENTION_DE_INABILITY = String.raw`(?:(?:${PREVENTION_DE_COPULA}|${PREVENTION_DE_FUTURE})\s+(?:${PREVENTION_DE_NOT_ABLE}|${PREVENTION_DE_UNABLE})(?:\s+sein)?|(?:${PREVENTION_DE_NOT_ABLE}|${PREVENTION_DE_UNABLE})\s+(?:${PREVENTION_DE_COPULA}|sein\s+(?:${PREVENTION_DE_FUTURE})))\s*,?\s+zu`
 const PREVENTION_DE = preventionSpec({
   head: String.raw`nichts|niemand(?:en|em)?|(?:keiner|keine|keines|keins)\s+(?:der|dieser|jener|ihrer|seiner|meiner|deiner|unserer|eurer|von\s+(?:ihnen|uns|euch|den|diesen))(?:\s+\p{L}+){0,2}|keiner|keines|keins`,
   negator: 'nicht|nie|niemals',
+  inability: { predicate: PREVENTION_DE_INABILITY, comma: true }, // CU-1006 (table r1a)
   frame: PREVENTION_DE_FRAME,
   middle: { most: 4, stop: PREVENTION_DE_MIDDLE_STOP },
   verb: PREVENTION_DE_VERB,
@@ -2245,11 +2315,27 @@ const coordinatedLeads = (before, spec) => {
   const relClause = coordinatedClause(before, spec.relBrk, spec)
   return (clause !== null && spec.lead.test(clause)) || (relClause !== null && spec.relLead.test(relClause))
 }
+// CU-1006 (table r1a): the inability lead, read after main's leads (so it only adds asks) on the text after the last break, as the
+// lead is; in de (spec.inabilityComma) also from the break before it when that last break is a comma - the comma that opens the
+// zu-infinitive after the predicate ('außerstande, zu', A58; 'nicht in der Lage, zu', A59), which only the predicate's own linker
+// may take (the guarded words are comma-free, and leadOf's frames and middle cross no comma). The arm reads no question form
+// (r1a K08, K45 - K49): a verb whose sentence ends in a question mark (rest, the text after it) takes no inability reading.
+const PREVENTION_QUESTION = /^[^.!?]*\?/u
+function inabilityLeads(before, rest, spec) {
+  if (spec.inabilityLead === null || PREVENTION_QUESTION.test(rest)) return false
+  if (spec.inabilityLead.test(before.split(spec.brk).pop())) return true
+  if (!spec.inabilityComma) return false
+  const cuts = [...before.matchAll(new RegExp(spec.brk.source, 'giu'))]
+  if (cuts.length === 0 || cuts.at(-1)[0] !== ',') return false
+  const prior = cuts.at(-2)
+  return spec.inabilityLead.test(before.slice(prior === undefined ? 0 : prior.index + prior[0].length))
+}
 // One language: a negation opening the clause reaches a prevention verb through the closed frames only, and that verb's clausal
 // complement (or, past a contrast word, a let / make verb's complement) holds the deletion.
 // CU-959: the lead is read as before; when it fails, the second lead reads the negated subject with its relative, contact or
 // reduced clause on the text cut only at the breaks that are no relative word. The complement is read the same either way.
 // CU-956: when both fail, they read a coordinated negative subject as its single form (coordinatedLeads).
+// CU-1006 (table r1a): when all three fail, the inability lead reads an inability predicate in the negator's place (inabilityLeads).
 function preventionVerbBetween(text, spec) {
   const t = spec.elide ? text.replace(PREVENTION_ELISION, "' ") : text
   for (const verb of t.matchAll(spec.verb)) {
@@ -2257,7 +2343,7 @@ function preventionVerbBetween(text, spec) {
     const before = spec.idiomComma === null ? t.slice(0, verb.index) : t.slice(0, verb.index).replace(spec.idiomComma, '$1')
     let after = t.slice(verb.index + verb[0].length)
     let lifted = false
-    if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop()) && !coordinatedLeads(before, spec)) {
+    if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop()) && !coordinatedLeads(before, spec) && !inabilityLeads(before, after, spec)) {
       // #1762 fold D': Rule D alone failed the lead (main's lead holds); an object negative by sense reads on from its rest, as main
       if (spec.leadMain === null || !spec.leadMain.test(before.split(spec.brk).pop())) continue
       const object = spec.negObject.exec(after)
