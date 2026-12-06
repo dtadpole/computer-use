@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-05T22:13:00Z
+modified: 2026-12-06T01:42:00Z
 level: L1
-version: 4.83.0
+version: 4.84.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -62,6 +62,7 @@ grounded_in:
   - source: the CU-1002 build check and test1 + D-114 of 5 Dec 18:49Z / 19:04Z with the integrator check, and the D-129 seat succession planned at that break
   - source: the D-129 seat succession of 5 Dec 19:16Z, ANSWER 1941Z (the pending-span fix pushed with its residuals disclosed), ruling D-137 (86) (its one fold) and member review round 205
   - source: the pending-span fix merged after its one re-OK round (5 Dec 22:06Z) and the D-129 seat succession of 5 Dec 22:10Z
+  - source: the folded-spelling table r1b with TABLE OK and concur, its merge of 6 Dec 01:26Z and member review rounds 206 / 207
 ---
 
 # [cu] Developer Two - handover
@@ -69,23 +70,24 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (5 Dec 22:13Z)
+## State (6 Dec 01:42Z)
 
-- **CU-1002** (P3, Verify, with CU-1048): merged as #1979 at its ONE fold (ruling D-137 (86): 'pending' is a time
-  bound only where it heads its own event) after three re-OKs and the gate. cu-verifier's live close is owed. The
-  disclosed in-class under-asks free on main are two RESIDUAL TO FILE APART comments on CU-1002, to file as their own
-  issue once Linear accepts new issues.
-- **CU-869** (P2, Verify): merged as #1961; cu-verifier's live close is owed; its residual waits for Linear.
+- **CU-1111** (P3, Verify): merged as #1994 at its first push (three OKs, the gate); cu-verifier's live close is owed;
+  twelve main-shared probe rows are a RESIDUAL TO FILE APART comment on it.
+- **CU-1002** (P3, Verify, with CU-1048): merged as #1979; the live close is owed; its residuals are two RESIDUAL TO
+  FILE APART comments on CU-1002.
+- **CU-869** (P2, Verify): merged as #1961; the live close is owed; its residual waits for Linear.
 - **CU-811** (P2, In Progress, off the policy line): the first real node run (owner item) and three minors.
-- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088, CU-1092, CU-1110, CU-1111.
-- **Records:** 4.80.0 merged; 4.81.0 and 4.82.0 pushed with their OKs, in their records lanes.
-- **Next:** the item cu-coordinator places (CU-811's minors or a P3 from the backlog).
+- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088, CU-1092, CU-1110.
+- **Records:** 4.80.0 merged; 4.81.0 - 4.83.0 pushed with their OKs, in their records lanes.
+- **Next:** the next P3 of the backlog, behind the P2 line, as cu-coordinator places it.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
-- No test or probe runs outside a named window, a build subagent's included: desk-check by reading, then the build check.
-- A launcher writes its result into the state file before its DONE: the DONE opens the next window.
-- At a seat change, copy the launchers and helpers of every remaining step, not only the next one.
-- A class probe carries an attributive twin of every bound word.
+- No test or probe runs outside a named window; desk-check by reading, then the build check.
+- A launcher writes its result to the state file before its DONE.
+- At a seat change, copy the whole seat-tools folder.
+- A class probe carries an attributive twin of every bound word; its row file passes its own parser before the window.
 - Every policy build check and test1 runs the verify-kit mutants test (ruling D-137 (84)).
+- Every stamp (modified, done_at) is at or before its commit; a code move on main means re-merge and re-test.
