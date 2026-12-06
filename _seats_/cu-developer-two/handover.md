@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-05T21:14:00Z
+modified: 2026-12-05T22:13:00Z
 level: L1
-version: 4.82.0
+version: 4.83.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -61,6 +61,7 @@ grounded_in:
   - source: the D-129 seat succession of 5 Dec 16:55Z, the pending-span table r4a with its TABLE OK and the policy owner's concur (1) - (7), ruling D-137 (84) (the verify-kit mutants test in every policy build check) and member review round 203
   - source: the CU-1002 build check and test1 + D-114 of 5 Dec 18:49Z / 19:04Z with the integrator check, and the D-129 seat succession planned at that break
   - source: the D-129 seat succession of 5 Dec 19:16Z, ANSWER 1941Z (the pending-span fix pushed with its residuals disclosed), ruling D-137 (86) (its one fold) and member review round 205
+  - source: the pending-span fix merged after its one re-OK round (5 Dec 22:06Z) and the D-129 seat succession of 5 Dec 22:10Z
 ---
 
 # [cu] Developer Two - handover
@@ -68,18 +69,17 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (5 Dec 21:14Z)
+## State (5 Dec 22:13Z)
 
-- **CU-1002** (P3, In Progress, with CU-1048): pushed as #1979 after its class probe and boundary; eleven in-class
-  under-asks free on main are disclosed residuals. Round 1 found a PR-made over-ask (an attributive 'pending' read as a
-  time bound). Its ONE fold (ruling D-137 (86), no table change) reads 'pending' as a bound only where it heads its own
-  event; green through every pre-push step, pushed as a fast-forward. Next: its ONE re-OK round, the OK read, the gate;
-  the fold's own item unfinished is its second part, any other over-ask the one-cut path. Residuals are RESIDUAL TO
-  FILE APART comments on CU-1002.
+- **CU-1002** (P3, Verify, with CU-1048): merged as #1979 at its ONE fold (ruling D-137 (86): 'pending' is a time
+  bound only where it heads its own event) after three re-OKs and the gate. cu-verifier's live close is owed. The
+  disclosed in-class under-asks free on main are two RESIDUAL TO FILE APART comments on CU-1002, to file as their own
+  issue once Linear accepts new issues.
 - **CU-869** (P2, Verify): merged as #1961; cu-verifier's live close is owed; its residual waits for Linear.
 - **CU-811** (P2, In Progress, off the policy line): the first real node run (owner item) and three minors.
 - **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088, CU-1092, CU-1110, CU-1111.
-- **Records:** 4.80.0 merged; 4.81.0 pushed with its OK, in its records lane.
+- **Records:** 4.80.0 merged; 4.81.0 and 4.82.0 pushed with their OKs, in their records lanes.
+- **Next:** the item cu-coordinator places (CU-811's minors or a P3 from the backlog).
 
 ## Lessons
 
@@ -88,3 +88,4 @@ the session worktree plus one detached purpose worktree per PR. Records: [artifa
 - A launcher writes its result into the state file before its DONE: the DONE opens the next window.
 - At a seat change, copy the launchers and helpers of every remaining step, not only the next one.
 - A class probe carries an attributive twin of every bound word.
+- Every policy build check and test1 runs the verify-kit mutants test (ruling D-137 (84)).
