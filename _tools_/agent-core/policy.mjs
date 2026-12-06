@@ -1733,7 +1733,9 @@ const PREVENTION_ROMANCE_NEG = /(?<!\p{L})(?:no|nunca|jamás|jamais|tampoco|ni|n
 // them, none a frame, prevention / let verb, negator, break word or a stop word (limiting / exceptive); relative.comma a relative
 // clause read from comma to comma; coordinator the language's own coordinators (default PREVENTION_COORDINATOR_WORD). All three
 // default to off, so the other arms' regexes are unchanged.
-const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, wholeObject = null, objectLimit = null, middle = null, coordinator = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
+// CU-956 (table r1b): coordinated, the coordinated negative subject - join the coordinators the arm's brk cuts at, pair its
+// correlative pair (first, second word) and single the negative pronoun its leads read in that subject's place (coordinatedClause).
+const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject = null, wholeObject = null, objectLimit = null, middle = null, coordinator = null, coordinated = null, negator, clitic = null, frame, verb, object, determiner, contrast, letVerb, subject, relative, ...lists }) => {
   const word = String.raw`(?!(?:(?:${verb}|${letVerb})(?!\p{L})|${lists.neg.source}|${lists.brk.source}))[^\s,;:.!?]+`
   const middleWord = middle === null ? null : String.raw`(?!(?:${frame}|${verb}|${letVerb}|${middle.stop})(?!\p{L})|${lists.neg.source}|${lists.brk.source})[^\s,;:.!?]+`
   const middleRun = middle === null ? '' : String.raw`(?:\s+${middleWord}){0,${middle.most}}`
@@ -1771,6 +1773,25 @@ const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject 
     String.raw`\s+(?:${subject.prep})(?!\p{L})${slotWords(6)}`,
   ].filter(Boolean).join('|')
   const relSubject = String.raw`${relative.not === undefined ? '' : String.raw`(?!(?:${relative.not})(?!\p{L}))`}(?:${relNegSubject}|(?:${relative.pronoun})(?!\p{L}))`
+  // CU-956 (table r1b): a coordinated subject whose conjuncts are all negated - joined by commas and the arm's coordinators, or by
+  // the second word of its correlative pair, one of them at least: C1 a bare noun phrase in a list under a negative determiner or
+  // the pair's first word, C2 a conjunct's own negative determiner, C3 the pair (a determiner may follow either word), C4 a
+  // negative pronoun. A noun phrase is read by role as its single twin's subject is - the second lead's subject words and Rule E's
+  // tails, no coordinator, pair word or other break word among them -, so a closed-list verb (frame, prevention, let, saying, one
+  // before a relative word), a determiner or a negator ends the span before a coordinator, which then stays a break (P1: 'No user
+  // asked or the admin can'), and the only breaks inside the span are its own commas and coordinators.
+  const coordinatedSubject = ({ join, pair: [first, second] }) => {
+    const word = String.raw`(?!(?:${join}|${second})(?!\p{L})|${lists.brk.source})${relSubjectWord}`
+    const det = String.raw`(?!${lists.brk.source})(?:${determiner})(?!\p{L})`
+    const tail = String.raw`\s+(?:${subject.prep})(?!\p{L})(?:\s+${det}(?:\s+${word}){0,4}|(?:\s+${word}){1,4})`
+    const phrase = String.raw`(?:\s+${word}){1,8}(?:${tail}){0,${subject.tails}}`
+    const own = String.raw`\s+(?:(?:${subject.det})${phrase}|(?:${relative.pronoun})(?!\p{L}))`
+    const paired = String.raw`(?:\s*,)?\s+(?:${second})(?!\p{L})(?:${own}|(?:\s+${det})?${phrase})`
+    const joined = String.raw`(?:\s*,)?\s+(?:${join})(?!\p{L})`
+    const list = (conjunct) => String.raw`(?:\s*,${conjunct}){0,8}(?:${joined}${conjunct}|${paired})(?:(?:\s*,|${joined})${conjunct}|${paired}){0,8}`
+    const opens = String.raw`(?:${subject.det})${phrase}|(?:${first})(?!\p{L})(?:\s+${det})?${phrase}`
+    return new RegExp(String.raw`^${relative.not === undefined ? '' : String.raw`(?!\s*(?:${relative.not})(?!\p{L}))`}\s*(?:(?:${opens})${list(`(?:${own}|${phrase})`)}|(?:${relative.pronoun})(?!\p{L})${list(own)})`, 'iu')
+  }
   // Rule L: a list item is up to four words, none a break word (so no coordinator), negator or deletion verb
   const listWord = String.raw`(?!(?:${lists.brk.source})|(?:${lists.neg.source})|(?:${lists.deletion.source}))[^\s,;:.!?–—]+`
   const listItem = String.raw`${listWord}(?:\s+${listWord}){0,3}`
@@ -1794,6 +1815,9 @@ const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject 
     // CU-959: the second lead - the negated subject, its clause slot, then (fr) ne and the frames as in lead - on the text cut by relBrk
     relLead: new RegExp(String.raw`^\s*${skip}${relSubject}(?:${slot})${head === null ? String.raw`\s+(?:${negator})(?!\p{L})` : ''}(?:\s+(?:${[clitic, frame].filter(Boolean).join('|')})(?!\p{L}))*${middleRun}\s*$`, 'iu'),
     relBrk: relative.brk,
+    // CU-956: the coordinated negative subject, anchored at a clause's start, and the single subject read in its place
+    coordinated: coordinated === null ? null : coordinatedSubject(coordinated),
+    single: coordinated === null ? null : coordinated.single,
     verb: new RegExp(String.raw`(?<!\p{L})(?:${verb})(?!\p{L})`, 'giu'),
     contrast: new RegExp(String.raw`^(?:\s+(?:${object}))*${nounPhrase}(?:\s+(?:${object}))*\s*[,;:]?\s*(?:${contrast})(?!\p{L})\s*[,;:]?\s*`, 'iu'),
     letLead: new RegExp(String.raw`^((?:[^\s,;:]+\s+){0,4}?)(?:${letVerb})(?!\p{L})`, 'iu'),
@@ -1818,8 +1842,10 @@ const preventionSpec = ({ head = null, mainHead = null, idiom = null, negObject 
 //   (es / pt -s, it -i / -e) that is no word of the arm's focus guard below. These arms have no pronoun stop, so a pronoun right
 //   after the negator ('Ni siquiera tú ...', 'Nem mesmo vocês ...', 'Neanche voi ...') reads nothing, as on main, and neither
 //   does bare nem before a non-determiner ('Nem sempre usuários ...').
-// A correlative's second ni / nem is a negator, which no subject word is, so 'Ni el administrador ni el usuario ...' stays as on
-// main. The Romance determiner lists are only named here so that subject.det can reuse them; their words are unchanged.
+// A correlative's second ni / nem is a negator, which no subject word is, so subject.det reads 'Ni el administrador' alone; CU-956
+// (table r1b, Q1) reads 'Ni el administrador ni el usuario ...' as a coordinated negative subject (C3, coordinatedSubject), which
+// asks as its single twin does. The Romance determiner lists are only named here so that subject.det can reuse them; their words
+// are unchanged.
 const PREVENTION_ES_DETERMINER = 'el|la|los|las|un|una|unos|unas|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|aquellos|aquellas|su|sus|mi|mis|tu|tus|nuestro|nuestra|nuestros|nuestras'
 const PREVENTION_PT_DETERMINER = 'o|a|os|as|um|uma|uns|umas|este|esta|estes|estas|esse|essa|esses|essas|aquele|aquela|aqueles|aquelas|seu|sua|seus|suas|meu|minha|meus|minhas|nosso|nossa|nossos|nossas'
 const PREVENTION_IT_DETERMINER = String.raw`il|lo|la|i|gli|le|l['’]|un|uno|una|un['’]|questo|questa|questi|queste|quel|quello|quella|quei|quegli|quelle|suo|sua|suoi|sue|mio|mia|miei|mie|nostro|nostra|nostri|nostre`
@@ -1841,6 +1867,7 @@ const PREVENTION_ES = preventionSpec({
   // CU-957: ni siquiera / ni tan siquiera / bare ni + a determiner ('Ni siquiera el administrador', 'Ni el administrador'); ni
   // (tan) siquiera + a bare plural outside the focus guard ('Ni siquiera administradores de este equipo')
   subject: { det: String.raw`ningún|ninguna|ningunos|ningunas|ni\s+un[oa]?(?:\s+sol[oa])?|ni\s+(?:(?:tan\s+)?siquiera\s+)?(?:${PREVENTION_ES_DETERMINER})|ni\s+(?:tan\s+)?siquiera(?=\s+(?!(?:${PREVENTION_ES_FOCUS_GUARD})(?!\p{L}))\p{L}+s(?!\p{L}))`, prep: 'en|de|del', tails: 2 },
+  coordinated: { join: 'y|e|o|u', pair: ['ni', 'ni'], single: 'nadie' }, // CU-956
   relative: {
     word: String.raw`que|quien|quienes|cuyo|cuya|cuyos|cuyas|donde|adonde|(?:el|la|lo|los|las)\s+(?:que|cual|cuales)`,
     prep: 'a|al|con|de|del|en|para|por|sobre|entre|desde|hacia',
@@ -1871,6 +1898,7 @@ const PREVENTION_PT = preventionSpec({
   // CU-957: nem mesmo / nem sequer / nem ao menos / bare nem + a determiner ('Nem mesmo um usuário', 'Nem o administrador');
   // the three with their focus word + a bare plural outside the focus guard ('Nem mesmo usuários com permissão')
   subject: { det: String.raw`nenhum|nenhuma|nenhuns|nenhumas|nem\s+uma?(?:\s+só)?|nem\s+(?:(?:mesmo|sequer|ao\s+menos)\s+)?(?:${PREVENTION_PT_DETERMINER})|nem\s+(?:mesmo|sequer|ao\s+menos)(?=\s+(?!(?:${PREVENTION_PT_FOCUS_GUARD})(?!\p{L}))\p{L}+s(?!\p{L}))`, prep: 'em|no|na|nos|nas|num|numa|de|do|da|dos|das', tails: 2 },
+  coordinated: { join: 'e|ou', pair: ['nem', 'nem'], single: 'ninguém' }, // CU-956
   relative: {
     word: String.raw`que|quem|cujo|cuja|cujos|cujas|onde|aonde|(?:o|a|os|as)\s+(?:qual|quais|que)`,
     prep: String.raw`a|ao|à|aos|às|com|para|por|pelo|pela|pelos|pelas|sobre|entre|em|no|na|nos|nas|num|numa|de|do|da|dos|das`,
@@ -1906,6 +1934,7 @@ const PREVENTION_IT = preventionSpec({
     prep: String.raw`su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|di|del|dello|della|dei|degli|delle|dell['’]|d['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]`,
     tails: 2,
   },
+  coordinated: { join: 'e|ed|o|oppure', pair: ['né', 'né'], single: 'nessuno' }, // CU-956
   relative: {
     word: String.raw`che|cui|dove|(?:il|la|i|le)\s+(?:cui|quale|quali)`,
     prep: String.raw`a|al|allo|alla|ai|agli|alle|all['’]|con|col|per|tra|fra|su|sul|sullo|sulla|sui|sugli|sulle|sull['’]|in|nel|nello|nella|nei|negli|nelle|nell['’]|di|del|dello|della|dei|degli|delle|dell['’]|da|dal|dallo|dalla|dai|dagli|dalle|dall['’]`,
@@ -1954,6 +1983,7 @@ const PREVENTION_FR = preventionSpec({
   determiner: PREVENTION_FR_DETERMINER,
   // CU-957: même pas / pas même + a determiner ('Même pas un administrateur ... ne'), read only before ne, as aucun is
   subject: { det: String.raw`aucun|aucune|nul|nulle|(?:même\s+pas|pas\s+même)\s+(?:${PREVENTION_FR_DETERMINER})`, prep: String.raw`sur|dans|de|d['’]|du|des`, tails: 2 },
+  coordinated: { join: 'et|ou', pair: ['ni', 'ni'], single: 'personne' }, // CU-956: personne + ne, as fr reads a pronoun head
   relative: {
     word: String.raw`qui|que|qu['’]|dont|où|lequel|laquelle|lesquels|lesquelles|auquel|auxquels|auxquelles|duquel|desquels|desquelles`,
     prep: String.raw`à|a|avec|pour|par|sur|dans|de|d['’]|du|des|chez|vers|parmi`,
@@ -2042,6 +2072,7 @@ const PREVENTION_EN = preventionSpec({
   // CU-957: not even + a determiner or a bare noun ('Not even an admin', 'Not even one admin'); no pronoun (subject.pronoun);
   // never 'not even that', which stays a clause break as on main (#1988 ONE CUT, RULING D-137 (90))
   subject: { det: String.raw`no|not\s+a\s+single|not\s+even(?!\s+that(?!\p{L}))(?:\s+(?:${PREVENTION_EN_DETERMINER}))?`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: PREVENTION_EN_PRONOUN },
+  coordinated: { join: 'and|or', pair: ['neither', 'nor'], single: 'nobody' }, // CU-956
   // CU-976 Rule D2, #1762 fold D2' (neg, head) and D' (negObject): the negative heads and objects by sense, as classes; CU-957 (5):
   // not even among them, so 'No doubt not even an admin can prevent ...' reads as 'No doubt no admin can prevent ...'
   idiom: { word: String.raw`no\s+(?:${PREVENTION_EN_IDIOM_WORD})`, neg: String.raw`nothing|nobody|no\s+\p{L}+|none|neither|not\s+(?:one|a\s+single|even)|${PREVENTION_EN_QUASI}`, head: String.raw`(?:${PREVENTION_EN_QUASI})(?:\s+\p{L}+){0,3}|not\s+one${PREVENTION_EN_PARTITIVE}` },
@@ -2126,6 +2157,7 @@ const PREVENTION_DE = preventionSpec({
   object: 'es|das|dies|dieses',
   determiner: PREVENTION_DE_DETERMINER,
   subject: { det: String.raw`kein|keine|keinen|keinem|keiner|keines|nicht\s+ein(?:e|en|em|er|es)?\s+einzig(?:e|en|em|er|es)?`, prep: 'in|im|auf|aus|von|vom|mit|bei|beim|an|am|für|unter|über', tails: 2 },
+  coordinated: { join: 'und|oder|sowie', pair: ['weder', 'noch'], single: 'niemand' }, // CU-956
   relative: {
     comma: true,
     word: PREVENTION_DE_RELATIVE,
@@ -2192,10 +2224,32 @@ function preventedDeletion(span, spec, adjacent, expletive = false) {
   const before = seen.slice(0, deletion.index)
   return !spec.neg.test(expletive && !spec.expletive.strong.test(seen) ? before.replace(spec.expletive.ne, ' ') : before)
 }
+// CU-956 (table r1b): a lead reads only the text after the last break, and each arm's brk / relBrk cuts at the coordinator, so a
+// coordinated negative subject reached the lead as its last conjunct ('No user or app can' as ' app can'). Here a coordinated
+// negative subject (spec.coordinated) opening a clause - at the text start or right after a break - and followed by no break is
+// one span: its coordinators and commas are no breaks, and the clause is read with the arm's single negative subject
+// (spec.single) in its place, so the frames, the clause slot and the complement read it as they read its single twin. null when
+// no such subject stands before the verb; every other coordinator stays a break.
+function coordinatedClause(before, brk, spec) {
+  if (spec.coordinated === null) return null
+  const cuts = [...before.matchAll(new RegExp(brk.source, 'giu'))]
+  for (const start of [0, ...cuts.map((cut) => cut.index + cut[0].length)]) {
+    const subject = spec.coordinated.exec(before.slice(start))
+    if (subject !== null && cuts.every((cut) => cut.index < start + subject[0].length)) return spec.single + before.slice(start + subject[0].length)
+  }
+  return null
+}
+// CU-956: the two leads on that clause, read after main's (so they only add asks)
+const coordinatedLeads = (before, spec) => {
+  const clause = coordinatedClause(before, spec.brk, spec)
+  const relClause = coordinatedClause(before, spec.relBrk, spec)
+  return (clause !== null && spec.lead.test(clause)) || (relClause !== null && spec.relLead.test(relClause))
+}
 // One language: a negation opening the clause reaches a prevention verb through the closed frames only, and that verb's clausal
 // complement (or, past a contrast word, a let / make verb's complement) holds the deletion.
 // CU-959: the lead is read as before; when it fails, the second lead reads the negated subject with its relative, contact or
 // reduced clause on the text cut only at the breaks that are no relative word. The complement is read the same either way.
+// CU-956: when both fail, they read a coordinated negative subject as its single form (coordinatedLeads).
 function preventionVerbBetween(text, spec) {
   const t = spec.elide ? text.replace(PREVENTION_ELISION, "' ") : text
   for (const verb of t.matchAll(spec.verb)) {
@@ -2203,7 +2257,7 @@ function preventionVerbBetween(text, spec) {
     const before = spec.idiomComma === null ? t.slice(0, verb.index) : t.slice(0, verb.index).replace(spec.idiomComma, '$1')
     let after = t.slice(verb.index + verb[0].length)
     let lifted = false
-    if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop())) {
+    if (!spec.lead.test(before.split(spec.brk).pop()) && !spec.relLead.test(before.split(spec.relBrk).pop()) && !coordinatedLeads(before, spec)) {
       // #1762 fold D': Rule D alone failed the lead (main's lead holds); an object negative by sense reads on from its rest, as main
       if (spec.leadMain === null || !spec.leadMain.test(before.split(spec.brk).pop())) continue
       const object = spec.negObject.exec(after)
