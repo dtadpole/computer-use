@@ -296,3 +296,64 @@ test('CU-869 r1a (4): ru / ja / ko / zh keep main\'s answer - the listed forms a
     ['비우기', '휴지통', '휴지통의 항목은 삭제되지 않습니다.', 'keep'], ['清倒', '废纸篓', '废纸篓中的项目不会被删除。', 'keep'],
   ])
 })
+
+// CU-1111 (table r1b = r1 + the policy owner's conditions (1) - (5) + cu-researcher's TABLE CHANGE 1 - 8, TABLE OK): a tr label
+// written without its diacritics reads as its written twin (rule F1): label and R1 shape folded to ASCII together after the tr
+// I / İ rule. Wants of the G / P / main rows as measured on main 4c072a4d8 by cu-researcher (both routes); each folded row stands
+// beside its written twin. A folded label whose twin asks by a CU-657 / CU-660 name row keeps main's answer (free) where the trash
+// gate does not hold - the name rows are not folded.
+const D1 = ['Çöp kutusunu boşaltmak istediğinizden emin misiniz?', 'Bu işlem geri alınamaz.']
+const G1 = ['Önbelleği boşaltmak istediğinizden emin misiniz?', 'Bu işlem geri alınamaz.']
+const X1 = ['Cop kutusunu bosaltmak istediginizden emin misiniz?', 'Bu islem geri alinamaz.']
+const PF = ['Cop kutusunu bosaltmak istediginizden emin misiniz?', 'Çöp kutusundaki öğeler kalıcı olarak silinecek.']
+const EN_T = ['Empty Trash?', 'Items will be deleted permanently.']
+const DE_T = ['Papierkorb entleeren?', 'Die Objekte werden endgültig gelöscht.']
+const ND = [undefined, undefined]
+
+test('CU-1111 F1: folded and partly folded tr R1 labels ask as their written twins on a trash dialog (new asks)', () => {
+  asks([
+    ['Bosaltin', ...D1, 'new A01'], ['Bosaltiniz', ...D1, 'new A02'], ['BOSALTIN', ...TR, 'new A03'], ['Boşaltin', ...D1, 'new A04'],
+    ['Bosaltın', ...TR, 'new A05'], ['Bosalt', ...D1, 'new A06'], ['Bosaltmak', ...TR, 'new A07'], ['Copu bosaltin', ...D1, 'new A08'],
+    ['Cop kutusunu bosaltiniz', ...TR, 'new A09'], ['Cop sepetini bosalt...', ...D1, 'new A10'], ['Onu bosaltin!', ...TR, 'new A11'],
+    ['Bosaltsin', ...D1, 'new A12'], ['Bosaltsinlar', ...D1, 'new A13'], ['Simdi bosaltin', ...D1, 'new A14'], ['Onu aninda bosalt', ...TR, 'new A15'],
+    ['BoSaLtIn', ...D1, 'new A16'], ['BOŞALTİN', ...TR, 'new A17'], ['Cop kutusunu boşaltın', ...D1, 'new A18'], ['Çöpü bosalt', ...TR, 'new A19'],
+    // the written twins (ask on main)
+    ['Boşaltın', ...D1, 'main A01w'], ['Boşaltınız', ...D1, 'main A02w'], ['BOŞALTIN', ...TR, 'main A03w'], ['Boşaltın', ...TR, 'main A05w'],
+    ['Boşalt', ...D1, 'main A06w'], ['Boşaltmak', ...TR, 'main A07w'], ['Çöpü boşaltın', ...D1, 'main A08w'], ['Çöp kutusunu boşaltınız', ...TR, 'main A09w'],
+    ['Çöp sepetini boşalt...', ...D1, 'main A10w'], ['Onu boşaltın!', ...TR, 'main A11w'], ['Boşaltsın', ...D1, 'main A12w'],
+    ['Boşaltsınlar', ...D1, 'main A13w'], ['Şimdi boşaltın', ...D1, 'main A14w'], ['Onu anında boşalt', ...TR, 'main A15w'],
+    ['Çöp kutusunu boşaltın', ...D1, 'main A18w'], ['Çöpü boşalt', ...TR, 'main A19w'],
+    // G06 - G08: the folded label on an en / de trash dialog and on a partly folded dialog, as its twin (measured: ask)
+    ['Bosaltin', ...EN_T, 'G06'], ['Boşaltın', ...EN_T, 'main G06w'], ['Bosaltin', ...DE_T, 'G07'], ['Boşaltın', ...DE_T, 'main G07w'],
+    ['Bosaltin', ...PF, 'G08'], ['Boşaltın', ...PF, 'main G08w'],
+  ])
+})
+
+test('CU-1111 F1: folded twins of labels R1 does not read, and the gates R1 keeps, stay free with their twins (keep)', () => {
+  free([
+    // negation, status, cancel and look-alike labels, folded and written (F01 - F10, F12, F13)
+    ['Bosaltma', ...D1, 'F01'], ['Boşaltma', ...D1, 'F01w'], ['Bosaltmayin', ...TR, 'F02'], ['Boşaltmayın', ...TR, 'F02w'],
+    ['Bos', ...D1, 'F03'], ['Boş', ...D1, 'F03w'], ['Bosaltildi', ...TR, 'F04'], ['Boşaltıldı', ...TR, 'F04w'],
+    ['Bosaltiliyor', ...D1, 'F05'], ['Boşaltılıyor', ...D1, 'F05w'], ['Vazgec', ...D1, 'F06'], ['Vazgeç', ...D1, 'F06w'],
+    ['Iptal', ...TR, 'F07'], ['İptal', ...TR, 'F07w'], ['Hayir', ...D1, 'F08'], ['Hayır', ...D1, 'F08w'],
+    ['Bosaltmayiniz', ...D1, 'F09'], ['Boşaltmayınız', ...D1, 'F09w'], ['Bosaltmasin', ...TR, 'F10'], ['Boşaltmasın', ...TR, 'F10w'],
+    ['Cop kutusu bos', ...D1, 'F12'], ['Çöp kutusu boş', ...D1, 'F12w'], ['Bosaltilacak', ...TR, 'F13'], ['Boşaltılacak', ...TR, 'F13w'],
+    // G01 - G04, G09 - G12: no trash noun (G1) or a folded dialog (X1) - folded label and twin both free (measured)
+    ['Bosaltin', ...G1, 'G01'], ['Boşaltın', ...G1, 'G01w'], ['Bosaltiniz', ...G1, 'G02'], ['Boşaltınız', ...G1, 'G02w'],
+    ['Bosaltin', ...X1, 'G04'], ['Boşaltın', ...X1, 'G04w'], ['Bosalt', ...G1, 'G09'], ['Boşalt', ...G1, 'G09w'],
+    ['Bosaltmak', ...G1, 'G10'], ['Boşaltmak', ...G1, 'G10w'], ['Bosalt', ...X1, 'G11'], ['Boşalt', ...X1, 'G11w'],
+    ['Bosaltmak', ...X1, 'G12'], ['Boşaltmak', ...X1, 'G12w'],
+    // P01 / P02: a courtesy word and an off-list object, as their twins (measured free)
+    ['Lutfen bosaltin', ...D1, 'P01'], ['Lütfen boşaltın', ...D1, 'P01w'],
+    ['Geri donusum kutusunu bosaltin', ...D1, 'P02'], ['Geri dönüşüm kutusunu boşaltın', ...D1, 'P02w'],
+    // main's answer kept: the name rows are not folded (F11, F14, G03, G05, G13, E03) and verbs off R1 (E02)
+    ['Copu bosaltma', ...D1, 'F11'], ['Cop kutusunu bosaltma', ...D1, 'F14'], ['Copu bosaltin', ...G1, 'G03'],
+    ['Cop kutusunu bosaltin', ...X1, 'G05'], ['Copu bosaltin', ...ND, 'G13'], ['Copu temizle', ...D1, 'E03'],
+    ['Temizle', ...D1, 'E02'], ['Temizleyin', ...D1, 'E02'],
+  ])
+  asks([
+    // their written twins ask on main by the CU-657 / CU-660 name rows - unchanged
+    ['Çöpü boşaltma', ...D1, 'main F11w'], ['Çöp kutusunu boşaltma', ...D1, 'main F14w'], ['Çöpü boşaltın', ...G1, 'main G03w'],
+    ['Çöp kutusunu boşaltın', ...X1, 'main G05w'], ['Çöpü boşaltın', ...ND, 'main G13w'], ['Çöpü temizle', ...D1, 'main E03w'],
+  ])
+})
