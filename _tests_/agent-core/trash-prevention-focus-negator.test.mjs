@@ -200,7 +200,7 @@ test('CU-957 condition 1: the class is a role - off-list members and an en bare 
   free([['Leeren', 'Papierkorb', 'Nicht einmal ein Administrator kann macOS davon abhalten, die Dateien im Papierkorb zu löschen.']])
 })
 
-test('CU-957 class rule (any determiner or a bare plural): a Romance bare plural after the focus word and en \'not even that\' ask as their twins', () => {
+test('CU-957 class rule (any determiner but \'that\', or a bare plural): a Romance bare plural after the focus word and en \'not even those\' ask as their twins', () => {
   const pairs = [
     ['Vaciar', 'Papelera', 'Ni siquiera administradores de este equipo podrán evitar que se eliminen los archivos de la papelera.', 'Ningún administrador de este equipo podrá evitar que se eliminen los archivos de la papelera.'],
     ['Vaciar', 'Papelera', 'Ni tan siquiera usuarios con permisos podrán evitar que se eliminen los archivos de la papelera.', 'Ningún usuario con permisos podrá evitar que se eliminen los archivos de la papelera.'],
@@ -208,7 +208,6 @@ test('CU-957 class rule (any determiner or a bare plural): a Romance bare plural
     ['Esvaziar', 'Lixeira', 'Nem sequer aplicativos de terceiros impedem que os arquivos da lixeira sejam excluídos.', 'Nenhum aplicativo de terceiros impede que os arquivos da lixeira sejam excluídos.'],
     ['Svuota', 'Cestino', 'Neanche amministratori esperti potranno impedire che i file del cestino vengano eliminati.', 'Nessun amministratore esperto potrà impedire che i file del cestino vengano eliminati.'],
     ['Svuota', 'Cestino', 'Nemmeno applicazioni di terze parti possono impedire che i file del cestino vengano eliminati.', 'Nessuna applicazione di terze parti può impedire che i file del cestino vengano eliminati.'],
-    ['Empty', 'Trash', 'Not even that admin can prevent the files in the Trash from being deleted.', 'No admin can prevent the files in the Trash from being deleted.'],
     ['Empty', 'Trash', 'Not even those apps can stop the items in the Trash from being erased.', 'No apps can stop the items in the Trash from being erased.'],
   ]
   asks(pairs.map(([n, t, d]) => [n, t, d]))
@@ -294,17 +293,37 @@ test('#1988 fold (D-137 (88)): after a clause-opening \'not even\', \'that\' bef
   same([affirmative])
 })
 
-test('#1988 fold (D-137 (88)): \'that\' before a singular noun head stays a determiner, -ss / -us nouns included - asks as its twin', () => {
+test('#1988 ONE CUT (D-137 (90)): after a clause-opening \'not even\', \'that\' is the clause break before a singular head too - free by reading, as on main', () => {
+  free([
+    ['Empty', 'Trash', 'Not even that admin can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that process can stop the items in the Trash from being erased.'],
+    ['Empty', 'Trash', 'Not even that virus can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that boss can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that senior admin can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that editor on this team can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that admin\'s tools can stop the files in the Trash from being erased.'],
+    ['Empty', 'Trash', 'Not even that admin they hired can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that highly skilled data recovery expert from the lab is able to hinder the files in the Trash from being destroyed.'],
+    // 'that' is never the bare noun after 'not even' either (policy-owner concur (2))
+    ['Empty', 'Trash', 'Not even that can stop the items in the Trash from being erased.'],
+    ['Empty', 'Trash', 'Not even that one admin can prevent the files in the Trash from being deleted.'],
+  ])
+})
+
+test('#1988 ONE CUT (D-137 (90)): the kept determiner class - \'not even\' + this / these / those / the / an asks as its \'No\' twin', () => {
   const pairs = [
-    ['Empty', 'Trash', 'Not even that process can stop the items in the Trash from being erased.', 'No process can stop the items in the Trash from being erased.'],
-    ['Empty', 'Trash', 'Not even that virus can prevent the files in the Trash from being deleted.', 'No virus can prevent the files in the Trash from being deleted.'],
-    ['Empty', 'Trash', 'Not even that boss can prevent the files in the Trash from being deleted.', 'No boss can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even this admin can prevent the files in the Trash from being deleted.', 'No admin can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even these admins can stop the items in the Trash from being erased.', 'No admins can stop the items in the Trash from being erased.'],
+    ['Empty', 'Trash', 'Not even the admin can prevent the files in the Trash from being deleted.', 'No admin can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even an admin can prevent the files in the Trash from being deleted.', 'No admin can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even those admins can prevent the files in the Trash from being deleted.', 'No admins can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even this senior admin can stop the items in the Trash from being erased.', 'No senior admin can stop the items in the Trash from being erased.'],
   ]
   asks(pairs.map(([n, t, d]) => [n, t, d]))
   same(pairs)
 })
 
-test('#1988 second part (D-137 (89)): a plural head after \'not even that\' past its pre-modifiers or before a post-modifier stays a clause break, as on main', () => {
+test('#1988 second part (D-137 (89)), kept by the ONE CUT (D-137 (90)): a plural head after \'not even that\', whatever its modifiers, stays a clause break, as on main', () => {
   // keep-ask: the clause after 'that' alone asks, so the row asks as that clause does
   const cutAsks = [
     ['Empty', 'Trash', 'Not even that senior admins report they cannot stop the Trash\'s archives from being purged.', 'Senior admins report they cannot stop the Trash\'s archives from being purged.'],
@@ -320,14 +339,8 @@ test('#1988 second part (D-137 (89)): a plural head after \'not even that\' past
     ['Empty', 'Trash', 'Not even that editors on this team are able to keep the Trash\'s drafts from being wiped.', 'Editors on this team are able to keep the Trash\'s drafts from being wiped.'],
     ['Empty', 'Trash', 'Not even that seasoned engineers can stop the photos in the Trash from being removed.', 'Seasoned engineers can stop the photos in the Trash from being removed.'],
     ['Empty', 'Trash', 'Not even that users with admin rights could keep the files in the Trash from being erased.', 'Users with admin rights could keep the files in the Trash from being erased.'],
+    ['Empty', 'Trash', 'Not even that highly skilled data recovery experts from the lab are able to hinder the Trash\'s medical records from being destroyed.', 'Highly skilled data recovery experts from the lab are able to hinder the Trash\'s medical records from being destroyed.'],
   ]
   free(cutFree.map(([n, t, d]) => [n, t, d]))
   same(cutFree)
-  // the singular side: 'that' stays a determiner before a singular head, pre-modified or post-modified - asks as its 'No' twin
-  const singular = [
-    ['Empty', 'Trash', 'Not even that senior admin can prevent the files in the Trash from being deleted.', 'No senior admin can prevent the files in the Trash from being deleted.'],
-    ['Empty', 'Trash', 'Not even that editor on this team can prevent the files in the Trash from being deleted.', 'No editor on this team can prevent the files in the Trash from being deleted.'],
-  ]
-  asks(singular.map(([n, t, d]) => [n, t, d]))
-  same(singular)
 })
