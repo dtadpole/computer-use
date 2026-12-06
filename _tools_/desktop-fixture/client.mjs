@@ -5,7 +5,7 @@
  */
 
 import { execFileSync, spawn } from 'node:child_process'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { ENTRY_NAME, HOLD_NAME, readHold, RUN_LOCK_DIR, SEAT_PATTERN } from '../../_environments_/macos-desktop/run-lock.mjs'
@@ -85,8 +85,10 @@ export function fixtureLaunchAllowed({ seat = process.env.CU_DESKTOP_SEAT, lockD
  * Launch the fixture, only under the desktop-run lock (fixtureLaunchAllowed: `seat` declares the caller's hold,
  * `lockDir` names a scratch lock in tests). `offscreen` keeps every window unshown (self-tests); `sandbox` is the run's
  * file area (made under /tmp when omitted). Resolves to `{ call(method, params), open, state, act, targets, render, close, sandbox,
- * child }`.
+ * child }`. CU-674: a sandbox this call made is removed when the fixture is closed or fails to start; a caller's own
+ * `sandbox` is never removed here (the caller owns it).
  */
+const OWN_SANDBOX = /^\/tmp\/cu-fixture-sandbox-[A-Za-z0-9]{6}$/
 /**
  * CU-333: how long `open` may take to build a screen. Building a window is the fixture's heaviest call (grid-sheet lays out
  * two 300-row tables), and on a loaded host it outran the 10 s every other call keeps: three gates between 08:50Z and
@@ -99,7 +101,12 @@ export async function launchFixture(executable, { offscreen = true, sandbox, rol
   // CU-305: the lock is checked before anything is made or started.
   const allowed = lockCheck({ ...(seat !== undefined ? { seat } : {}), ...(lockDir !== undefined ? { lockDir } : {}) })
   if (allowed?.ok !== true) throw Object.assign(new Error(allowed?.message ?? 'CU Fixture launches only under the desktop-run lock (CU-305)'), { code: 'fixture_unlocked' })
+  // CU-674: every launch without a sandbox used to leave its mkdtemp folder behind (3,762 under /tmp on 23 Nov 03:37Z).
+  const ownSandbox = sandbox === undefined || sandbox === null
   sandbox ??= mkdtempSync('/tmp/cu-fixture-sandbox-')
+  const removeOwnSandbox = () => {
+    if (ownSandbox && OWN_SANDBOX.test(sandbox)) rmSync(sandbox, { recursive: true, force: true })
+  }
   const args = ['--sandbox', sandbox, '--role', role, ...(offscreen ? ['--offscreen'] : [])]
   // spawnArgs: a test seam that starts a stand-in (a node script speaking the same JSON lines) in place of the app.
   const child = spawnArgs ? spawn(spawnArgs[0], [...spawnArgs.slice(1), ...args], { stdio: ['pipe', 'pipe', 'pipe'] }) : spawn(executable, args, { stdio: ['pipe', 'pipe', 'pipe'] })
@@ -132,7 +139,16 @@ export async function launchFixture(executable, { offscreen = true, sandbox, rol
       pending.set(id, { resolve, reject, timer })
       child.stdin.write(`${JSON.stringify({ id, method, params })}\n`)
     })
-  const hello = await call('hello')
+  let hello
+  try {
+    hello = await call('hello')
+  } catch (error) {
+    // A fixture that never said hello is stopped here, and the sandbox made for it goes with it (CU-674).
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL')
+    await exited
+    removeOwnSandbox()
+    throw error
+  }
   return {
     child,
     sandbox,
@@ -148,14 +164,19 @@ export async function launchFixture(executable, { offscreen = true, sandbox, rol
     /** What Accessibility reports at each target's centre: role, name and the element's class (CU-137). */
     axAudit: () => call('axAudit'),
     render: (window, path) => call('render', { window, path }),
-    /** Quit, then make sure: SIGTERM after 3 s, SIGKILL after 6 s. */
+    /** Quit, then make sure: SIGTERM after 3 s, SIGKILL after 6 s. A sandbox this launch made goes once the app is gone (CU-674). */
     async close() {
-      if (child.exitCode !== null) return exited
+      if (child.exitCode !== null) {
+        const result = await exited
+        removeOwnSandbox()
+        return result
+      }
       call('quit').catch(() => {})
       child.stdin.end()
       const timers = [setTimeout(() => child.kill('SIGTERM'), 3000), setTimeout(() => child.kill('SIGKILL'), 6000)]
       const result = await exited
       timers.forEach(clearTimeout)
+      removeOwnSandbox()
       return result
     },
   }
