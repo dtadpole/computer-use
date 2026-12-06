@@ -1,11 +1,11 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-06T10:53:00Z
+modified: 2026-12-06T13:15:00Z
 level: L2
-version: 4.90.0
+version: 4.91.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 6 Dec about 11:00Z, at the hand-over.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 6 Dec about 13:30Z, at the hand-over.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
   - source: decision log D-119 to D-141; the coordinator rulings and answers since go into the D-142 records PR of the next daily run
@@ -13,18 +13,18 @@ grounded_in:
 
 # [cu] Coordinator - handover
 
-**State.** The scratch-folder cleanup merged. The French expletive 'ne' policy item (P2) passed its build check, full test run and blind probe; one shortfall main shares was disclosed, not fixed (an answer, no ruling). Pushed as a new PR, its first-push round runs. A small node-runner PR waits for its gate until that item merges. Two live closes ran clean; four follow.
+**State.** The French expletive 'ne' policy item (P2) drew a real over-ask at its first push: one fold by role under ruling 91, table agreed; the fold passed its build check, its full test run is running, then check, blind probe, push and one re-OK round. Two node-runner PRs merged. One live close ran clean; four follow.
 
-**Team health.** Since 07:49Z the integrator and developer-three seats changed holder at natural breaks; every ready kit carries both swaps. Disk about 57 GiB free.
+**Team health.** Since 11:15Z the developer-one, verifier, developer-two and integrator seats changed holder at natural breaks; every ready kit carries the swaps. Disk about 56 GiB free.
 
-**Records.** Rounds 211 and 212 ran (asks: full signatures, current main in results, lanes in order). No ruling since 90.
+**Records.** Round 213 ran. One handover drew a NOT OK for missing commit trailers and was fixed. Ruling 91 is the latest.
 
-**Archives.** No main-checkout sync since 28 Nov; archives wait. The 13:04Z check is next.
+**Archives.** No main-checkout sync since 28 Nov (13:04Z check); archives wait. The 17:04Z check is next.
 
-**Lessons.** Answer a probe question from precedent at once.
+**Lessons.** Fill a kit only after its patch subagent reports it.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The first-push round's verdicts, the OK read and gate, the closes, round 213 about 12:45Z, the 13:04Z archive check.
+**Next.** The fold chain and its re-OK round, the closes, round 214 about 14:45Z, the 17:04Z check.
