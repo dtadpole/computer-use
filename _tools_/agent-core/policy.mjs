@@ -450,16 +450,32 @@ const TRASH_EMPTIED_VERB = /(?<!\p{L})(?:emptied|vidée?s?|vaciad[oa]s?|vaciar[�
 // CU-863 (table OK'd by cu-researcher 03:36Z): pt vai / vão / irá / irão + a covered infinitive ('vão se eliminar', 'vai excluí-los').
 // CU-863 fold (#1588 F2): not right after the word 'em', so the idiom 'em vão' (in vain) is no auxiliary;
 // and the European clitic on the auxiliary ('vão-se / vai-se' + a covered infinitive) is the same optional reflexive.
+// CU-867 (table r1a, TABLE OK 1837Z 6 Dec) takes in the 1st person CU-863 Q2 left out: the periphrastic vou / vamos / irei / iremos
+// with the same guards, clitics and infinitives ('Vamos eliminar os itens da lixeira.', 'Iremos apagá-los da lixeira.'; es 'vamos a'
+// keeps its own arm), and the synthetic -rei of the six covered verbs and -remos of eliminar / destruir / deletar (es 'Eliminaremos
+// ...' asks with them, disclosed). The shared -remos spellings apagaremos / excluiremos / removeremos are keyed to the pt cell
+// (TRASH_PT_KEYED_FUTURE below). Out: a word inside ('Vamos agora eliminar ...'), 2sg vais / irás, mesoclisis, retirar / tirar.
 // CU-866 (table r1 + r1a, TABLE OK by cu-researcher 02:42Z 29 Nov): es va / van / vas / vamos a + a covered infinitive, bare or with
 // its 'se' / object enclitic ('van a suprimir', 'va a borrarlos', 'van a quitarse'); 'voy' / 'vais', a word inside and 'iba(n) a' stay out.
-const TRASH_ACTIVE_FUTURE = /(?<!\p{L})(?:cancellerà|cancelleranno|eliminerà|elimineranno|rimuoverà|rimuoveranno|apagará|apagarão|excluirá|excluirão|deletará|deletarão|removerá|removerão|eliminará|eliminarán|eliminarão|borrará|borrarán|suprimirá|suprimirán|supprimera|supprimeront|effacera|effaceront|quitará|quitarán|toglierà|toglieranno|retirarão|tirarão|retirera|retireront|enlèvera|enlèveront|ôtera|ôteront|éliminera|élimineront|destruirá|destruirán|destruirão|détruira|détruiront|distruggerà|distruggeranno|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá)(?:-se)?\s+(?:se\s+)?(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?)|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/iu
+const TRASH_ACTIVE_FUTURE = /(?<!\p{L})(?:cancellerà|cancelleranno|eliminerà|elimineranno|rimuoverà|rimuoveranno|apagará|apagarão|excluirá|excluirão|deletará|deletarão|removerá|removerão|eliminará|eliminarán|eliminarão|borrará|borrarán|suprimirá|suprimirán|supprimera|supprimeront|effacera|effaceront|quitará|quitarán|toglierà|toglieranno|retirarão|tirarão|retirera|retireront|enlèvera|enlèveront|ôtera|ôteront|éliminera|élimineront|destruirá|destruirán|destruirão|détruira|détruiront|distruggerà|distruggeranno|apagarei|excluirei|deletarei|removerei|eliminarei|destruirei|eliminaremos|destruiremos|deletaremos|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá|vou|vamos|irei|iremos)(?:-se)?\s+(?:se\s+)?(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?)|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/iu
 const TRASH_ACTIVE_FUTURE_ALL = new RegExp(TRASH_ACTIVE_FUTURE.source, TRASH_ACTIVE_FUTURE.flags + 'g')
+// CU-867 (table r1a (1)): apagaremos / excluiremos / removeremos are also es words (switch off / exclude / stir), so they read as their
+// -rão forms only in a dialog that is Portuguese by the pt cell's own words (EMPTYING_FORM_TABLE.pt): its emptying verb on the button
+// ('Esvaziar') or its trash nouns (lixeira / lixo) in the title or the sentence (ptCellDialog, read in emptiesTrashByDelete); there
+// trashClauseAsks reads TRASH_ACTIVE_FUTURE_PT_ALL and a cut clause finds them as its verb. Their es twins under 'Vaciar' / 'Papelera'
+// and every other reading of TRASH_ACTIVE_FUTURE keep main's answer.
+const TRASH_PT_KEYED_FUTURE = /(?<!\p{L})(?:apagaremos|excluiremos|removeremos)(?!\p{L})/iu
+const TRASH_ACTIVE_FUTURE_PT_ALL = new RegExp(`${TRASH_PT_KEYED_FUTURE.source}|${TRASH_ACTIVE_FUTURE.source}`, TRASH_ACTIVE_FUTURE.flags + 'g')
+const PT_CELL_BUTTON = new RegExp(String.raw`(?<!\p{L})${emptyingAlt(EMPTYING_FORM_TABLE.pt.verbs.map((verb) => verb.root))}`, 'iu')
+const PT_CELL_NOUN = new RegExp(String.raw`(?<!\p{L})${emptyingAlt(EMPTYING_FORM_TABLE.pt.nouns)}(?!\p{L})`, 'iu')
+const ptCellDialog = (button, title, sentence) => PT_CELL_BUTTON.test(button) || PT_CELL_NOUN.test(title) || PT_CELL_NOUN.test(sentence)
 // #1588 cut (D-121 (1), cu-coordinator 23:16Z): later matches are read exactly as on main. Main has no periphrastic arm, so its
 // first match is the first non-periphrastic one: the loop reads the first match and, when that is a negated periphrastic
 // (vai / vão / irá / irão + infinitive), main's first match after it - nothing more.
 // CU-866 (table r1 + r1a): the es periphrastic (va / van / vas / vamos a + infinitive) is read the same way, so a negated es first
 // still reaches the synthetic future after it ('El sistema no va a quitar las carpetas y quitará los elementos de la papelera.').
-const TRASH_PT_PERIPHRASTIC = /^(?:vão|vai|irão|irá|va|van|vas|vamos)(?!\p{L})/iu
+// CU-867 (table r1a): and so is the pt 1st person (vou / vamos / irei / iremos + infinitive; 'vamos' was already listed for es).
+const TRASH_PT_PERIPHRASTIC = /^(?:vão|vai|irão|irá|vou|irei|iremos|va|van|vas|vamos)(?!\p{L})/iu
 // CU-860 (table r1 OK'd by cu-researcher, with amendments): the ACTIVE twin of each imminent auxiliary the passive cells read, with a
 // covered delete verb, asks over an emptying button as its passive does ('You are about to permanently delete the items in the
 // Trash.', 'Il sistema sta per eliminare tutti i file del cestino.'): en 'is / are (just / now / right) about to' + an infinitive or
@@ -762,7 +778,9 @@ const PT_LOCATIVE_NO = /(?<!\p{L})no(?=\s+(?:seu|meu|teu|nosso|vosso|próprio|li
 const TRASH_EN_VERB = /^(?:delete|deleted|erase|erased|remove|removed|take\s+out|taken\s+out|destroy|destroyed|empty|emptied|cleared|purged)$/iu
 // CU-881 (B): a pt-only form of the matched verb - a -rão future, deletar / deletará / deletad-, excluíd-, destruíd-, esvaziad-, an
 // enclitic (-á-lo, -ê-lo, -í-lo) or the vai / vão / irá / irão periphrasis - is never negated by a bare 'no'; es / en have no such form.
-const TRASH_PT_ONLY_VERB = /(?:rão|deletar|deletará|deletad[oa]s?|excluíd[oa]s?|destruíd[oa]s?|esvaziad[oa]s?|[áéêí]-l[oa]s?)$|^(?:vão|vai|irão|irá)(?!\p{L})/iu
+// CU-867 (table r1a): nor the 1st-person -rei future or the vou / irei / iremos periphrasis, nor 'vamos' unless 'a' follows (es 'vamos
+// a' keeps 'No' a negator); never -remos, which es shares ('No eliminaremos ...' is a negation).
+const TRASH_PT_ONLY_VERB = /(?:rão|rei|deletar|deletará|deletad[oa]s?|excluíd[oa]s?|destruíd[oa]s?|esvaziad[oa]s?|[áéêí]-l[oa]s?)$|^(?:vão|vai|irão|irá|vou|irei|iremos)(?!\p{L})|^vamos(?!\p{L})(?!\s+a(?!\p{L}))/iu
 const PT_BARE_NO = /(?<!\p{L})no(?!\p{L})/giu
 // CU-975 (table r1a item 3): the it anchor 'non appena' (as soon as) - its 'non' is no negator, masked inside that phrase only.
 const IT_NON_APPENA = /(?<!\p{L})non(?=\s+appena(?!\p{L}))/giu
@@ -1017,9 +1035,10 @@ const TRASH_CUT_EMPTYING_VERBS = [TRASH_EMPTYING_FUTURE_ALL, TRASH_EMPTYING_IMMI
 // CU-919 (table r1a OK'd by cu-researcher 21:33Z): a cut clause's negators are read as trashNegated() reads its window - pt locative 'no'
 // (em + o) before a possessive or a listed noun is masked before a verb that is not English, and a bare 'no' before a pt-only form
 // ('..., mas o app no seu Mac excluirá ...', '..., mas no Mac excluirão ...'); the en determiner 'No' + a listed noun stays a negation.
-function cutClauseSharesNegation(clause, armNegator = null) {
+// CU-867: `ptCell` (the pt cell's key, ptCellDialog) adds the keyed 1pl futures to the verbs a clause's first verb is found among.
+function cutClauseSharesNegation(clause, armNegator = null, ptCell = false) {
   const found = (list) => list.map((verb) => verb.exec(clause)).filter((match) => match !== null)
-  const main = found(TRASH_CUT_VERBS)
+  const main = found(ptCell ? [...TRASH_CUT_VERBS, TRASH_PT_KEYED_FUTURE] : TRASH_CUT_VERBS)
   const verbs = main.length > 0 ? main : found(TRASH_CUT_EMPTYING_VERBS).filter((match) => !emptyingContainerHead(clause, match))
   const first = verbs.length === 0 ? null : verbs.reduce((a, b) => (b.index < a.index ? b : a))
   let read = clause
@@ -1325,7 +1344,8 @@ function trashRemnantHeadReads(head, arm) {
 // One arm: the text is cut at each of its contrast words that follows a negator of its language; every clause after a cut is read
 // as a sentence of its own unless it shares the sentence's negation. CU-975: `label` (the button's own label) reaches trashActPresent.
 // CU-927: `whole` (the dialog's text) reaches trashClauseAsks for the negated-group dialog rule.
-function trashArmAsks(text, arm, label = '', whole = text) {
+// CU-867: `ptCell` (ptCellDialog) reaches cutClauseSharesNegation and trashClauseAsks.
+function trashArmAsks(text, arm, label = '', whole = text, ptCell = false) {
   const cuts = [...text.matchAll(arm.cut)].filter((cut) => {
     const before = text.slice(0, cut.index)
     return arm.trigger.test(before) && (/^[,;]/u.test(cut[0]) || !arm.rightAfter.test(before))
@@ -1336,7 +1356,7 @@ function trashArmAsks(text, arm, label = '', whole = text) {
     if (arm.fixesLanguage !== null && arm.fixesLanguage(cut[0], text.slice(0, cut.index))) clause = clause.replace(PT_BARE_NO, '  ')
     // CU-947: a remnant clause asks as the negated removal before the cut would, positive.
     // CU-962: a remnantOnly arm (es) reads its clause as a remnant only, never through trashClauseAsks.
-    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator) && ((!arm.remnantOnly && trashClauseAsks(clause, label, whole)) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
+    return clause !== '' && !cutClauseSharesNegation(clause, arm.negator, ptCell) && ((!arm.remnantOnly && trashClauseAsks(clause, label, whole, true, ptCell)) || trashRemnantAsks(clause, text.slice(0, cut.index), arm))
   })
 }
 // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: a sentence that opens with an es arm cut word (the arm's opener class) and
@@ -5805,7 +5825,11 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   // rule reads (enRemovalGroupFrees, nlVerbFinalFolded) - on every trashClauseAsks path below, the clause and twin paths included;
   // every other reading of trashClauseAsks is unchanged.
   const whole = `${text}\n${String(description ?? '')}\n${String(dialog ?? '')}`
-  if (trashClauseAsks(text, label, whole)) return true
+  // CU-867 (table r1a (1)): the pt cell's key for the shared 1pl futures (TRASH_PT_KEYED_FUTURE) - the button, the title (`dialog` is
+  // the title, a line break and the description) and the sentence - reaches the sentence, its contrast clauses and the language arms.
+  const dialogText = String(dialog ?? ''), descriptionTail = `\n${String(description ?? '')}`
+  const ptCell = ptCellDialog(label, dialogText.endsWith(descriptionTail) ? dialogText.slice(0, -descriptionTail.length) : '', text)
+  if (trashClauseAsks(text, label, whole, true, ptCell)) return true
   // CU-939: a negation that reaches the deletion only through a prevention verb leaves it pending (adds asks, frees nothing).
   if (negationThroughPrevention(text)) return true
   // CU-892 + CU-890: main's whole-sentence reading first, unchanged; then each clause cut at a contrast marker is read as a sentence
@@ -5816,14 +5840,14 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   const parts = text.split(TRASH_CONTRAST_CUT)
   const markers = [...text.matchAll(new RegExp(TRASH_CONTRAST_CUT.source, 'giu'))].map((m) => m[0])
   const clauses = parts.map((clause, i) => ({ clause: clause.replace(/^[\s,;:]+/u, '').trim(), n1: i === 0 || (markers.length === parts.length - 1 && trN1CutOpens(parts[i - 1], markers[i - 1])) })).filter(({ clause }) => clause !== '')
-  if (clauses.length > 1 && clauses.some(({ clause, n1 }) => !cutClauseSharesNegation(clause) && trashClauseAsks(clause, label, whole, n1))) return true
+  if (clauses.length > 1 && clauses.some(({ clause, n1 }) => !cutClauseSharesNegation(clause, null, ptCell) && trashClauseAsks(clause, label, whole, n1, ptCell))) return true
   // CU-920 + CU-890: then each restored language arm, cut only after a negator of its own language.
   // CU-935: then an exceptive or restrictive tail after a negated delete (exceptiveTailAsks, below trashClauseAsks; only adds asks).
   // CU-951: then a contrast clause that names the remover after a negated prevention or cleft (contrastAgentAsks; only adds asks).
   // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: then a sentence opening with an es arm cut word, against the previous
   // sentence of the description (taken here, passed to the es remnant path alone; the global sentence split is unchanged).
   // CU-985 fold (tables r1b-r1f, D-137 (13)): the concessive arm reads its own cuts (K), still OR-ed after main's paths.
-  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label, whole)) || exceptiveTailAsks(text, whole) || contrastAgentAsks(text, titleNamesTrash)
+  return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label, whole, ptCell)) || exceptiveTailAsks(text, whole) || contrastAgentAsks(text, titleNamesTrash)
     || trashEsConcessiveAsks(text, TRASH_ES_CONCESSIVE_ARM)
     || trashOpenerRemnantAsks(text, previousSentence(text, description), TRASH_ES_CONCESSIVE_ARM)
 }
@@ -5868,8 +5892,8 @@ function activeImminentAsks(text, arms, skip = () => false) {
   return false
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
-// the button's own label as written (trashActPresent).
-function trashClauseAsks(text, label = '', whole = text, n1 = true) {
+// the button's own label as written (trashActPresent). CU-867: `ptCell` (ptCellDialog) reads the keyed 1pl futures as active futures.
+function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false) {
   const local = localeTrashPending(text, n1)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
@@ -5877,7 +5901,7 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true) {
   // CU-906: a Romance negative-quantifier head that frees the sentence (C1) skips every asking path below; the en keep side still reads.
   const romanceFree = romanceNegHeadFrees(text)
   if (!romanceFree && localePassiveAct(text, whole) !== null) return true
-  if (!romanceFree && activeFutureAsks(text, TRASH_ACTIVE_FUTURE_ALL)) return true
+  if (!romanceFree && activeFutureAsks(text, ptCell ? TRASH_ACTIVE_FUTURE_PT_ALL : TRASH_ACTIVE_FUTURE_ALL)) return true
   if (!romanceFree && activeImminentAsks(text, TRASH_ACTIVE_IMMINENT_ALL)) return true
   // CU-913 (conditions 2-4): then the emptying verb's own lists, after main's, so a negated new future never hides a main one and
   // the lazy gap never shortens a main imminent match ('No fim, o sistema está prestes a esvaziar e excluí-los da lixeira.' asks).

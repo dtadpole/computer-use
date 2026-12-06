@@ -111,9 +111,12 @@ test('CU-863: a negation after the verb keeps the row asking, and its remover tw
   ])
 })
 
-test('CU-863: the table\'s bounds stay free - retirar (Q1 out) and the first person (Q2 out)', () => {
+// CU-867 (table r1a, TABLE OK 1837Z 6 Dec) takes in the first person CU-863 Q2 left out, so its row moves to ask; retirar stays out.
+test('CU-863: the table\'s bound retirar (Q1 out) stays free; CU-867: the first person (Q2) now asks', () => {
   free([
     ['Esvaziar', 'Lixeira', 'Estes comandos vão retirar os itens da lixeira.'],
+  ])
+  asks([
     ['Esvaziar', 'Lixeira', 'Vamos eliminar os itens da lixeira.'],
   ])
 })
