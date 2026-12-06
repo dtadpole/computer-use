@@ -1542,7 +1542,10 @@ const TRASH_LOCALE = [
 // participle masked, so the clause's own predicate decides: the clause asks exactly where main asks it without the participle.
 // Anything before the participle (a lead, determiner, adverb) or between it and the head (a numeral, quantifier, adjective,
 // second participle, comma), a singular, case-marked or possessive head, and the participle as predicate keep main's answer.
-const TR_N1 = /^\s*["'“‘«]?((?:(?:yok|[iİ]mha)\s+)?\p{L}+(?:mamış|memiş|mamis|memis))\s+\p{L}+l[ae]r\s+(?!\p{L}*(?:s[ıiuü]|l[ae]r[ıi]|[^\saeıioöuü][ıiuü])(?!\p{L})(?!\s+olarak(?!\p{L})))[\p{L}\p{N}]/iu
+// CU-1105 (table r1b C3, TABLE OK by cu-researcher 1341Z 6 Dec): the head slot also takes a plural possessive head - -lAr plus ONE
+// possessive suffix of the closed paradigm, nothing after it ('Silinmemiş öğeleriniz ...', 'Silinmemiş öğeleri ...') - under the
+// same conditions; a singular possessive head stays out with the bare singular (a named residual).
+const TR_N1 = /^\s*["'“‘«]?((?:(?:yok|[iİ]mha)\s+)?\p{L}+(?:mamış|memiş|mamis|memis))\s+\p{L}+l[ae]r(?:[ıi]m|[ıi]n|[ıi]|[ıi]m[ıi]z|[ıi]n[ıi]z)?\s+(?!\p{L}*(?:s[ıiuü]|l[ae]r[ıi]|[^\saeıioöuü][ıiuü])(?!\p{L})(?!\s+olarak(?!\p{L})))[\p{L}\p{N}]/iu
 function trN1Masked(text) {
   const m = TR_N1.exec(text)
   if (m === null) return text
@@ -1604,6 +1607,40 @@ function localeTrashPending(text, n1 = true) {
 // içerikler; oggetto / oggetti, documenti, contenuti; fichero(s), contenidos; objet(s), contenus - bare forms only, as the plural
 // cell on main. Pronouns and the CU-832 data nouns stay as they were (tr 'veri' stays out, like pt 'dado').
 const TRASH_ITEM_NOUN = /(?<!\p{L})(?:items?|files?|documents?|contents?|objects?|everything|all|they|them|these|it|elemente?|objekte?|datei(?:en)?|dokumente?|alles|alle|éléments?|fichiers?|objets?|tout|tous|elementos?|archivos?|ficheros?|todo|todos|elementi|oggett[oi]|documenti|tutto|tutti|itens|arquivos?|ficheiros?|documentos?|objetos?|tudo|onderde(?:el|len)|bestand(?:en)?|documenten|objecten|items|объекты?|файлы?|элементы?|документы?|всё|все|öğe(?:ler)?|dosya(?:lar)?|belge(?:ler)?|nesne(?:ler)?|tümü|contenus?|contenidos?|contenut[oi]|conteúdos?|inhalte?|inhoud|содержимое|içeri(?:k|ği|kler)|données|datos|dati|dados|daten|gegevens|data|данные|veriler)(?!\p{L})|項目|ファイル|書類|すべて|全て|中身|データ|数据|數據|데이터|项目|文件|所有|全部|항목|파일|모든|전부/iu
+// CU-1105 (table r1b = r1a + cu-researcher's TABLE CHANGE 1314Z (1) - (6), TABLE OK 1341Z 6 Dec): a tr item noun of the list above
+// with ONE nominative possessive suffix of the closed paradigm - 1sg -(I)m, 2sg -(I)n, 3sg -(s)I, 1pl -(I)mIz, 2pl -(I)nIz, on the
+// plural -lArIm, -lArIn, -lArI, -lArImIz, -lArInIz ('Öğeleriniz', 'Dosyanız', 'Projenin belgesi') - and no case ending after it
+// names the trash's items under a trash title as its bare form does (C1), but only as the head of a subject (C2, by role): a -(I)n
+// form whose noun phrase closes on a word with a third-person possessive is the genitive of a compound ('Dosyaların küçük resimleri
+// ...'), while a word followed by 'olarak' or an adverb the tr cell already reads (TR_IMM_AT_ACTIVE) ends the noun phrase; 'ile'
+// right after the word, or the nominative postpositions için / gibi / kadar, govern it; and -lArI, which the plural accusative
+// shares, is a subject only where the clause's removal is passive (an accusative object of an active verb keeps main's answer).
+// 'tümü', 'içeriği' and the bare forms stay as listed; 'veri' keeps only its plural.
+const TR_POSS_ITEM = /(?<!\p{L})(?:(?:öğe|belge|nesne|dosya)(?<s1>m|n|s[ıi]|m[ıi]z|n[ıi]z)|içeriğ(?<s2>im|in|imiz|iniz)|(?:öğeler|belgeler|nesneler|dosyalar|içerikler|veriler)(?<s3>[ıi]m|[ıi]n|[ıi]|[ıi]m[ıi]z|[ıi]n[ıi]z))(?!\p{L})/giu
+const TR_POSS_GOVERNED = /^\s+(?:ile|için|gibi|kadar)(?!\p{L})/iu
+const TR_POSS_ADVERB = /^(?:birazdan|şimdi|hemen|tamamen|otomatik)$/iu
+const TR_POSS_POSSESSEE = /(?:[aeıioöuü]s[ıiuü]|l[ae]r[ıi]|[^aeıioöuü][ıiuü])$/iu
+const TR_POSS_PASSIVE = /(?<!\p{L})(?:silin|kaldırıl|yok\s+edil|imha\s+edil|boşaltıl|atıl|temizlen)/iu
+function trPossessiveItemSubject(text) {
+  const verb = TRASH_LOCALE.find((l) => l.n1 === true).verb
+  for (const m of text.matchAll(TR_POSS_ITEM)) {
+    const rest = text.slice(m.index + m[0].length)
+    if (TR_POSS_GOVERNED.test(rest)) continue
+    const { s1, s2, s3 } = m.groups
+    if (s3 !== undefined && /^[ıi]$/iu.test(s3) && !TR_POSS_PASSIVE.test(rest)) continue
+    if (/^[ıi]?n$/iu.test(s1 ?? s2 ?? s3)) {
+      const words = rest.split(/[,.;:!?…]/u)[0].trim().split(/\s+/u).filter(Boolean)
+      let genitive = false
+      for (let i = 0; i < words.length; i++) {
+        if (/^olarak$/iu.test(words[i + 1] ?? '') || TR_POSS_ADVERB.test(words[i]) || verb.test(words[i])) break
+        if (TR_POSS_POSSESSEE.test(words[i])) { genitive = true; break }
+      }
+      if (genitive) continue
+    }
+    return true
+  }
+  return false
+}
 // CU-939 (table r1 + r1a + r1b, TABLE OK by cu-researcher 02:32Z 30 Nov): a negation can reach the deletion only through a
 // prevention verb - 'Nadie podrá evitar que se eliminen los archivos de la papelera.', 'Nobody can prevent the files in the
 // Trash from being deleted.' It negates the preventing, not the deletion, so the deletion stays pending and the emptying button
@@ -5697,7 +5734,7 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   const ruButton = ['очистить', 'Очистить', 'ОЧИСТИТЬ'].map((form) => normaliseName(normaliseText(form))).includes(normaliseName(String(name ?? '')))
   // CU-869 (table r1 + r1a (3)): or an emptying button by form (emptyingButtonForm, R1) - an OR path, so it only adds asks.
   const emptying = EMPTYING_BUTTON.test(button) || ruButton || emptyingButtonForm(name) !== null
-  const namesTrash = TRASH_NOUN.test(text) || (titleNamesTrash && TRASH_ITEM_NOUN.test(text))
+  const namesTrash = TRASH_NOUN.test(text) || (titleNamesTrash && (TRASH_ITEM_NOUN.test(text) || trPossessiveItemSubject(text)))
   // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): a negated removal lifted by a condition the click meets asks
   // first; a title that names the trash also lends it to a negative pronoun subject ('No se eliminará nada a menos que confirmes.').
   // The button's label as written goes along for Rule G (a clause that names the button by it), and so does the whole description:

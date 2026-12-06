@@ -16,7 +16,8 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // negation and past cells read the clause with it masked, so the clause asks exactly where main asks it without the participle
 // (A rows, pinned beside their participle-less twins). A negated finite predicate still frees (F), a done past or a question whose
 // only family verb is the participle stays free (X), and every other shape keeps main's answer (P): anything before the participle
-// or between it and the head, a case-marked or possessive head, a compound head and the participle as predicate. Each row is
+// or between it and the head, a case-marked or singular possessive head, a compound head and the participle as predicate. A plural
+// possessive head reads as N1 since CU-1105 (table r1b C3; its rows are in trash-tr-possessive-subject.test.mjs). Each row is
 // pressed on both routes.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-897-'))
@@ -132,7 +133,6 @@ test('CU-897 N1: shapes outside N1 keep main\'s free answer (P)', () => {
     [B, T, 'Silinmemiş eski dosyalar kalıcı olarak silinecek.'],
     [B, T, 'Silinmemiş, eski öğeler kalıcı olarak kaldırılacak.'],
     [B, T, 'Bu silinmemiş öğeler kalıcı olarak kaldırılacak.'],
-    [B, T, 'Silinmemiş öğeleri kalıcı olarak kaldırılacak.'],
     [B, T, 'Silinmemiş öğelerden biri kalıcı olarak kaldırılacak.'],
     [B, T, 'Silinmemiş öğeler listesi kalıcı olarak kaldırılacak.'],
     [B, T, 'Silinmemiş dosyalar klasörü birazdan kaldırılacak.'],
