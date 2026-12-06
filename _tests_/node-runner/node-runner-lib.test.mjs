@@ -201,6 +201,22 @@ test('acceptRecord: each tamper is refused with its reason', () => {
   assert.equal(acceptRecord({ record: null, expectSha: SHA, expectTree: TREE }).ok, false)
 })
 
+test('acceptRecord: CU-811 - a run whose tests were all skipped or todo is refused as an empty run; one passing test anywhere, or a failure, keeps the old verdict', () => {
+  const noPass = 'the record passes 0 tests (every test skipped or todo): an empty run is not accepted'
+  const macAccept = (record) => acceptRecord({ record, expectSha: SHA, expectTree: TREE })
+  const skippedAll = suite({ tests: 3, pass: 0, skipped: 2, todo: 1 })
+  assert.equal(suiteFailed(skippedAll), false)
+  assert.deepEqual(accept(nodeRecord({ suites: [skippedAll] })), { ok: false, reasons: [noPass], failed: [] })
+  assert.deepEqual(macAccept(macRecord({ suites: [skippedAll] })), { ok: false, reasons: [noPass], failed: [] })
+  const twoPack = pack({ suites: [{ name: 'agent-core', files: ['_tests_/agent-core/a.test.mjs'] }, { name: 'fixture-site', files: ['_tests_/fixture-site/x.test.mjs'] }] })
+  // the total counts: an all-skipped suite beside one that passed tests is accepted as before
+  assert.deepEqual(accept(nodeRecord({ suites: [skippedAll, suite({ name: 'fixture-site', tests: 4, pass: 4 })] }), { pack: twoPack }), { ok: true, reasons: [], failed: [] })
+  // a suite that failed with 0 passing is refused as failed (the CLI exits 1), not as an empty run
+  const failedNone = suite({ tests: 2, pass: 0, fail: 2, exit: 1 })
+  const verdict = accept(nodeRecord({ suites: [failedNone] }))
+  assert.deepEqual([verdict.ok, verdict.reasons, verdict.failed.length], [false, [], 1])
+})
+
 test('acceptRecord: CU-811 - an empty run is refused (no suite, or 0 tests counted in all); a record that ran tests is still accepted', () => {
   const noSuite = 'the record runs no suite: an empty run is not accepted'
   const noTests = 'the record counts 0 tests: an empty run is not accepted'

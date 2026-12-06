@@ -182,6 +182,9 @@ test('pack, run.sh on a fake node, accept; tampered records refused; a failing s
     'node-block': [(r) => { delete r.node }, /the record has no node block \(missing host, /],
     'node-version': [(r) => { r.node.node_version = 'v0.0.0' }, /the record ran node v0\.0\.0, the pack pins v\d+\.\d+\.\d+/],
     suite: [(r) => { r.suites = [] }, /the record lacks a run for 1 packed suite\(s\): agent-core/],
+    // CU-811: an empty run is a refusal through the CLI too (exit 2, its reason on stderr)
+    'zero-tests': [(r) => { Object.assign(r.suites[0], { tests: 0, pass: 0 }) }, /the record counts 0 tests: an empty run is not accepted/],
+    'all-skipped': [(r) => { Object.assign(r.suites[0], { pass: 0, skipped: r.suites[0].tests }) }, /the record passes 0 tests \(every test skipped or todo\): an empty run is not accepted/],
   }
   for (const [what, [change, reason]] of Object.entries(tampers)) {
     const copy = structuredClone(record)

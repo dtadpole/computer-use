@@ -1,9 +1,9 @@
 ---
 title: node-runner test suite
 created: 2026-12-05T02:30:00Z
-modified: 2026-12-06T08:56:00Z
-version: 0.3.0
-description: "Unit and end-to-end tests of the CU-811 node runner - jobs, the suite plan, the TAP summary, the summary line and the redacted quote (no N of N for a suite that did not pass), the progress line, accept and each tamper it refuses, an empty run refused, a failed suite refusing a record with exit 1, the tar and text scans, the environment allowlist, pack, run.sh and accept on a local fake node, the refusals on the node (tarball, tree.tar, pack.env, commit id, node sha256 against PACK.json in run.sh and run, the tarball hashed by run, NODE_RUNNER_JOBS 1 to 64, a refusal after the fresh folder exists), suite timeouts and process-group kills, a stop killing only the groups of suites whose leader has not exited, SIGHUP on the Mac fallback (exit 129), SIGINT and SIGTERM on a run (exit 130 and 143), NODE_RUNNER_TIMEOUT_S end to end, run.sh's signal traps, and the Mac fallback."
+modified: 2026-12-06T11:19:00Z
+version: 0.4.0
+description: "Unit and end-to-end tests of the CU-811 node runner - jobs, the suite plan, the TAP summary, the summary line and the redacted quote (no N of N for a suite that did not pass), the progress line, accept and each tamper it refuses, an empty run refused (no suite, 0 tests, or every test skipped or todo; exit 2 through the CLI too), a failed suite refusing a record with exit 1, the tar and text scans, the environment allowlist, pack, run.sh and accept on a local fake node, the refusals on the node (tarball, tree.tar, pack.env, commit id, node sha256 against PACK.json in run.sh and run, the tarball hashed by run, NODE_RUNNER_JOBS 1 to 64, a refusal after the fresh folder exists), suite timeouts and process-group kills, a stop killing only the groups of suites whose leader has not exited, SIGHUP on the Mac fallback (exit 129), SIGINT and SIGTERM on a run (exit 130 and 143), NODE_RUNNER_TIMEOUT_S end to end, run.sh's signal traps, and the Mac fallback."
 grounded_in:
   - source: _tools_/node-runner/INDEX.md@0.3.0
   - source: Linear CU-811
