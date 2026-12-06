@@ -1,8 +1,8 @@
 ---
 title: node-runner
 created: 2026-12-05T02:30:00Z
-modified: 2026-12-05T04:40:00Z
-version: 0.2.0
+modified: 2026-12-06T08:56:00Z
+version: 0.3.0
 description: "CU-811 phase 1 - pure-node suites over 60 s run on a Linux test node instead of the Mac: the Mac packs a commit (git archive, the pinned Node 24 tarball, the packed run.sh), the node runs it niced with an allowlisted environment and writes a record, the Mac accepts the record only for the head, tree and pack it expects and only when every suite passed; until a node is in reach, a niced Mac fallback. No key, token, checkout or local config reaches the node."
 grounded_in:
   - source: shared/_conventions_/core-conventions/heavy-runs.md (knowledge bank core conventions - pure-node suites over 60 s leave the Mac)
@@ -11,6 +11,7 @@ grounded_in:
   - source: reflection _tools_/integrator-merge/node-test.py (the model for pack, run and accept)
   - source: Linear CU-811
   - source: the CU-811 phase 1 review (accept refuses failed suites, SIGHUP and process-group kills, an environment allowlist, the node sha256 checked on the node, NODE_RUNNER_JOBS 1 to 64)
+  - source: the CU-811 follow-up review minors (accept refuses an empty run, a stop kills only the groups of suites whose leader has not exited, the runner exits 128 + the signal as run.sh does)
 ---
 
 # `node-runner`
@@ -55,8 +56,10 @@ node _tools_/node-runner/node-runner.mjs accept --pack /tmp/cu-pack --record /tm
    `--timeout-s`, default 900, which run.sh takes from `NODE_RUNNER_TIMEOUT_S`, whole seconds, counted until the
    suite's process exits; when a suite ends, whatever is left of its process group - a grandchild still holding its
    output 5 s after it exited - is killed too, though a grandchild that made its own session or group is beyond
-   reach; SIGINT, SIGTERM and SIGHUP kill every running suite's group and exit 130, and the runner's own exit, however
-   it comes, kills any group still running), prints a line per suite (`agent-core 2582 of 2582, 130.2 s`, or its failed form, as in the quote), and
+   reach; SIGINT, SIGTERM and SIGHUP kill every running suite's group and exit 130, 143 or 129 - 128 + the signal,
+   as run.sh does - and the runner's own exit, however it comes, kills any group still running: only the group of a
+   suite whose leader has not exited, since once node has reaped a leader its pid and group id may name someone
+   else's processes), prints a line per suite (`agent-core 2582 of 2582, 130.2 s`, or its failed form, as in the quote), and
    writes `record.json` (schema
    `cu-node-runner/record@1`, kind node, per suite tests, pass, fail, skipped, exit, timed out and wall, and a node
    block: host, cores, jobs, platform, node version, wall, tree, pack sha256). It prints
@@ -64,8 +67,8 @@ node _tools_/node-runner/node-runner.mjs accept --pack /tmp/cu-pack --record /tm
    `logs/`, removes the fresh folder (`NODE_RUNNER_KEEP=1` keeps it) and exits with the runner's code.
 3. **accept** takes the head and tree from git and the pack sha256 from `PACK.json`, and refuses (exit 2) a record
    for another head, tree or pack, a node record without its node block or run on a node version other than the
-   pack's, a packed suite with no run and a run of a suite not packed. A record whose provenance holds but that shows
-   a suite that did not pass (a failed test, a non-zero exit, no summary or a timeout) is refused too, with exit 1 and
+   pack's, a packed suite with no run, a run of a suite not packed and an empty run (no suite, or suites that count 0
+   tests in all). A record whose provenance holds but that shows a suite that did not pass (a failed test, a non-zero exit, no summary or a timeout) is refused too, with exit 1 and
    each such suite named (`refused: 1 suite(s) did not pass: agent-core failed - exit 1, 2581 passed, 1 failed, 2582 tests`); only a record with
    its provenance in order and every suite passed is accepted (exit 0).
 
@@ -80,7 +83,7 @@ node _tools_/node-runner/node-runner.mjs mac --repo . --sha <sha> [--suite agent
 
 Its record has kind mac and a mac block labelled `Mac (no node yet)` with cores, wall and node version, and no host name.
 SIGINT, SIGTERM or SIGHUP stops it: its suites' process groups are killed, its temporary folder is removed and it
-exits 130 without a record.
+exits 130, 143 or 129 (128 + the signal) without a record.
 
 ## The suites' environment
 
@@ -108,7 +111,8 @@ host name stays in the node's `record.json` and the summary line, which are not 
 | [`run.sh`](run.sh) | the node's bootstrap, packed from the commit |
 | [`node-pin.lock`](node-pin.lock) | Node 24.19.0 for linux-x64 and linux-arm64: file, url, sha256 |
 
-Exit codes: 0 ok, 1 a suite failed (run, mac) or the record shows one (accept), 2 refused or a usage error.
+Exit codes: 0 ok, 1 a suite failed (run, mac) or the record shows one (accept), 2 refused or a usage error, 129, 130
+or 143 stopped by SIGHUP, SIGINT or SIGTERM (run, mac; 128 + the signal, as run.sh).
 
 Tests: [`_tests_/node-runner/`](../../_tests_/node-runner/INDEX.md), `node --test _tests_/node-runner/*.test.mjs`
 (the end-to-end tests pack a throwaway repository and run `run.sh` on a local fake node).

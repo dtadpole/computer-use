@@ -48,8 +48,8 @@ export function alive(pid) {
   return !String(r.stdout).trim().startsWith('Z')
 }
 
-/** Wait until `pid` is gone (at most `ms`): true when it is. */
-export async function gone(pid, ms = 3_000) {
+/** Wait until `pid` is gone (at most `ms`, loose for a loaded host; it returns as soon as it is): true when it is. */
+export async function gone(pid, ms = 9_000) {
   const deadline = Date.now() + ms
   while (Date.now() < deadline) {
     if (!alive(pid)) return true

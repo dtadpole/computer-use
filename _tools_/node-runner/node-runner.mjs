@@ -42,15 +42,19 @@ const MAX_BUFFER = 256 * 1024 * 1024
 export const CLOSE_GRACE_MS = 5_000
 /** NODE_RUNNER_JOBS: at most this many test files side by side. */
 export const MAX_JOBS = 64
-/** The signals that stop a run or a fallback: its suites' process groups are killed first. */
-const STOP_SIGNALS = Object.freeze(['SIGINT', 'SIGTERM', 'SIGHUP'])
+/**
+ * The signals that stop a run or a fallback (its suites' process groups are killed first) and the exit code each
+ * gives: 128 + the signal's number, as run.sh exits.
+ */
+const STOP_SIGNALS = Object.freeze({ SIGHUP: 129, SIGINT: 130, SIGTERM: 143 })
 
 export const USAGE = `usage:
   node node-runner.mjs pack --repo DIR --sha SHA --out DIR --node-tarball FILE --arch linux-x64|linux-arm64 [--lock FILE] [--suite NAME]...
   node node-runner.mjs run --pack DIR --root DIR --node-sha256 HEX [--timeout-s N]          (on the node, from run.sh)
   node node-runner.mjs accept --pack DIR --record FILE --repo DIR --sha SHA
   node node-runner.mjs mac --repo DIR --sha SHA [--suite NAME]... [--out FILE] [--timeout-s N]
-exit: 0 ok, 1 a suite failed (accept: the record shows one), 2 refused or a usage error`
+exit: 0 ok, 1 a suite failed (accept: the record shows one), 2 refused or a usage error, 129, 130 or 143 stopped by
+  HUP, INT or TERM (run, mac)`
 
 /** A refusal: the message says why; nothing beyond what it names was changed. */
 export class Refusal extends Error {}
@@ -289,32 +293,49 @@ export function prepareRoot(root, env) {
   return childEnv
 }
 
-/** Process groups of the suites now running, killed if this process is stopped or exits. */
-const ACTIVE = new Set()
+/**
+ * The suites now running, each leader's pid (the process group it leads) -> its ChildProcess: killed if this process
+ * is stopped or exits.
+ */
+const ACTIVE = new Map()
 /** What a stop signal removes before this process exits (process.exit skips finally blocks): the Mac fallback's root. */
 const STOP_CLEANUPS = new Set()
 
 /**
  * SIGKILL to the process group `pid` leads (a negative pid). With `orLeader`, the process itself when the group cannot
  * be signalled; without, only the group (once the leader has exited and been reaped, its pid is not ours to signal).
+ * `kill` is process.kill (a seam for the tests).
  */
-function killGroup(pid, { orLeader = true } = {}) {
+function killGroup(pid, { orLeader = true, kill = (p, sig) => process.kill(p, sig) } = {}) {
   if (!pid) return
   try {
-    process.kill(-pid, 'SIGKILL')
+    kill(-pid, 'SIGKILL')
   } catch {
     if (!orLeader) return
     try {
-      process.kill(pid, 'SIGKILL')
+      kill(pid, 'SIGKILL')
     } catch {
       // already gone
     }
   }
 }
 
+/**
+ * SIGKILL the process group of each suite in `active` (leader pid -> its ChildProcess) whose leader has not exited:
+ * until node reaps it (and sets its exitCode or signalCode) its pid is ours and names its group. A leader that has
+ * exited is left alone, group and pid: both may already name someone else's processes (what is left of its group,
+ * a stray still holding the output, is runSuite's to kill when the suite ends; a stop within that grace leaves it).
+ * `kill` is process.kill (a seam for the tests).
+ */
+export function killRunning(active, kill) {
+  for (const [pid, child] of active) {
+    if (child?.exitCode === null && child?.signalCode === null) killGroup(pid, { kill })
+  }
+}
+
 /** Kill the process group of every suite still running (on a stop signal and when this process exits). */
 function killActive() {
-  for (const pid of ACTIVE) killGroup(pid)
+  killRunning(ACTIVE)
 }
 
 /**
@@ -379,7 +400,7 @@ export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node
       finish(error)
       return
     }
-    if (child.pid) ACTIVE.add(child.pid)
+    if (child.pid) ACTIVE.set(child.pid, child)
     child.stdout.on('data', (chunk) => out.push(chunk))
     child.stderr.on('data', (chunk) => err.push(chunk))
     child.on('error', (error) => finish(error))
@@ -476,9 +497,9 @@ export async function runPack({ pack: packDir, root, nodeSha256, timeoutS = DEFA
 /**
  * Mac: accept a record for `sha` - the head and tree from git, the pack's checksum from its PACK.json bytes (a node
  * record needs `pack`) - and only when every suite in it passed. Returns `{ ok, reasons, failed, exit, record }`: exit 2
- * for a provenance refusal (it wins over failures), exit 1 for a record whose provenance holds but that shows a failed
- * suite (the reason names each, 'agent-core failed - exit 1, 2 passed, 1 failed, 3 tests'), exit 0 otherwise, printing
- * the redacted quote and the summary line.
+ * for a provenance refusal or an empty run (it wins over failures), exit 1 for a record whose provenance holds but that
+ * shows a failed suite (the reason names each, 'agent-core failed - exit 1, 2 passed, 1 failed, 3 tests'), exit 0
+ * otherwise, printing the redacted quote and the summary line.
  */
 export function accept({ pack: packDir = null, record: recordPath, repo, sha: rev, log = console.log }) {
   const { sha, tree } = resolveCommit(resolve(repo), rev)
@@ -602,8 +623,9 @@ export async function main(argv = process.argv.slice(2), { log = console.log, wa
     }
     timeoutS = Number(values['timeout-s'])
   }
-  // a stop signal: every suite's process group killed, the Mac fallback's root removed, exit 130
-  const stop = () => {
+  // a stop signal: every suite's process group killed, the Mac fallback's root removed, exit 128 + the signal's number
+  // as run.sh does (HUP 129, INT 130, TERM 143)
+  const stop = (signal) => {
     killActive()
     for (const cleanup of STOP_CLEANUPS) {
       try {
@@ -612,7 +634,7 @@ export async function main(argv = process.argv.slice(2), { log = console.log, wa
         // best effort: the process is stopping
       }
     }
-    process.exit(130)
+    process.exit(STOP_SIGNALS[signal] ?? 130)
   }
   try {
     if (cmd === 'pack') {
@@ -627,7 +649,7 @@ export async function main(argv = process.argv.slice(2), { log = console.log, wa
       if (!r.ok) warn(`refused: ${r.reasons.join('; ')}`)
       return r.exit
     }
-    for (const signal of STOP_SIGNALS) process.once(signal, stop)
+    for (const signal of Object.keys(STOP_SIGNALS)) process.once(signal, stop)
     process.once('exit', killActive)
     if (cmd === 'run') {
       return (await runPack({ pack: values.pack, root: values.root, nodeSha256: values['node-sha256'], timeoutS, env, log })).exit
@@ -641,7 +663,7 @@ export async function main(argv = process.argv.slice(2), { log = console.log, wa
     }
     return 2
   } finally {
-    for (const signal of STOP_SIGNALS) process.removeListener(signal, stop)
+    for (const signal of Object.keys(STOP_SIGNALS)) process.removeListener(signal, stop)
     process.removeListener('exit', killActive)
   }
 }

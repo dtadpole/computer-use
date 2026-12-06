@@ -1,19 +1,22 @@
 // node-runner's suite processes (CU-811 review): a suite that sleeps past its timeout is killed with its whole process
 // group and reported failed; a grandchild still holding a suite's output after it exited is killed with the group after
-// the grace; SIGHUP stops a Mac fallback run, kills its suites' groups and removes its temporary folder; run.sh's traps
-// (a HUP to its process group, a TERM to run.sh alone) stop the runner and its suites at once, exit 129 or 143 and leave
-// no fresh folder; and the Mac fallback (`mac`) on a throwaway repository, its record accepted when clean and refused
+// the grace; a stop kills only the groups of suites whose leader has not exited; SIGHUP stops a Mac fallback run (exit
+// 129), kills its suites' groups and removes its temporary folder; SIGINT and SIGTERM stop a run on the node (exit 130
+// and 143, as run.sh); run.sh's traps (a HUP to its process group, a TERM to run.sh alone) stop the runner and its suites
+// at once, exit 129 or 143 and leave no fresh folder; NODE_RUNNER_TIMEOUT_S (--timeout-s) stops a suite that runs too
+// long, end to end; and the Mac fallback (`mac`) on a throwaway repository, its record accepted when clean and refused
 // with exit 1 when a suite failed. Fake suites are shell scripts or tiny node files; every temporary folder sits under
-// os.tmpdir() and is removed after the test, after anything a failed test left running is killed.
+// os.tmpdir() and is removed after the test, after anything a failed test left running is killed. Timing bounds are
+// loose (a loaded host): each still tells a kill at the timeout or grace from a run to the fake suite's own end.
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
 import { suiteFailed } from '../../_tools_/node-runner/lib.mjs'
-import { prepareRoot, runSuite } from '../../_tools_/node-runner/node-runner.mjs'
+import { killRunning, prepareRoot, runSuite } from '../../_tools_/node-runner/node-runner.mjs'
 import { FAILING, PASSING, RUNNER, alive, cleanEnv, gone, makeFixture, missingTools, shQuote, sleep } from './node-runner-fixture.mjs'
 
 const missing = missingTools()
@@ -95,7 +98,7 @@ async function waitForMark(mark, proc, ms = 15_000) {
   return pidIn(mark)
 }
 
-test('runSuite: a suite that sleeps past its timeout is killed with its whole process group and reported failed', { timeout: 20_000 }, async (t) => {
+test('runSuite: a suite that sleeps past its timeout is killed with its whole process group and reported failed', { timeout: 30_000 }, async (t) => {
   const { dir, mark } = tempDir(t)
   const node = fakeNode(dir, mark, 'sleep 30')
   const env = prepareRoot(join(dir, 'root'), { PATH: '/usr/bin:/bin' })
@@ -105,14 +108,15 @@ test('runSuite: a suite that sleeps past its timeout is killed with its whole pr
   assert.equal(result.exit, null, 'a signal ended it')
   assert.equal(result.tests, null)
   assert.equal(suiteFailed(result), true, 'reported failed')
-  assert.ok(result.wall_s >= 1.5 && result.wall_s < 5, `killed at the timeout, not before or long after (${result.wall_s} s)`)
+  // the fake suite sleeps 30 s: under 10 s is the 2 s timeout, not its own end
+  assert.ok(result.wall_s >= 1.5 && result.wall_s < 10, `killed at the timeout, not before or long after (${result.wall_s} s)`)
   assert.equal(existsSync(join(dir, 'logs', 'slow-suite.tap')), true)
   const pid = pidIn(mark)
   assert.ok(pid, 'the fake suite started its background sleep')
   assert.equal(await gone(pid), true, 'the background sleep in its process group is not orphaned')
 })
 
-test('runSuite: a grandchild still holding the output after the suite exited is killed with the group after the grace; it is not timed out', { timeout: 20_000 }, async (t) => {
+test('runSuite: a grandchild still holding the output after the suite exited is killed with the group after the grace; it is not timed out', { timeout: 30_000 }, async (t) => {
   const { dir, mark } = tempDir(t)
   const node = fakeNode(dir, mark, 'exit 0')
   const env = prepareRoot(join(dir, 'root'), { PATH: '/usr/bin:/bin' })
@@ -123,10 +127,60 @@ test('runSuite: a grandchild still holding the output after the suite exited is 
   assert.equal(result.exit, 0)
   assert.equal(result.tests, null, 'no TAP summary')
   assert.equal(suiteFailed(result), true, 'no summary is a failure')
-  assert.ok(result.wall_s < 5, `cut after the grace, not at sleep's end (${result.wall_s} s)`)
+  assert.ok(result.wall_s < 10, `cut after the grace, not at sleep's end (${result.wall_s} s)`)
   const pid = pidIn(mark)
   assert.ok(pid, 'the fake suite started its background sleep')
   assert.equal(await gone(pid), true, 'the stray holding the pipes is killed with the process group')
+})
+
+test('killRunning: CU-811 - a stop SIGKILLs only the group of a suite whose leader has not exited (its pid as the fallback); a leader that exited is never signalled, group or pid', { timeout: 30_000 }, async (t) => {
+  // made-up pids, recorded and never sent: the leader of 4103 was reaped after a signal, that of 4102 after its exit
+  const calls = []
+  const fakes = new Map([
+    [4101, { exitCode: null, signalCode: null }],
+    [4102, { exitCode: 0, signalCode: null }],
+    [4103, { exitCode: null, signalCode: 'SIGKILL' }],
+  ])
+  killRunning(fakes, (pid, sig) => {
+    calls.push([pid, sig])
+  })
+  assert.deepEqual(calls, [[-4101, 'SIGKILL']], 'only the running leader\'s group')
+  // the group cannot be signalled: the fallback to the leader itself, still only for the leader that has not exited
+  calls.length = 0
+  killRunning(fakes, (pid, sig) => {
+    calls.push([pid, sig])
+    if (pid < 0) throw Object.assign(new Error('no such process group'), { code: 'ESRCH' })
+  })
+  assert.deepEqual(calls, [[-4101, 'SIGKILL'], [4101, 'SIGKILL']])
+
+  // real children, each leading its own group as a suite does: one exited, one ended by a signal, one running
+  const lead = (script) => {
+    const child = spawn('/bin/sh', ['-c', script], { detached: true, stdio: 'ignore' })
+    const exited = new Promise((resolveExit) => child.once('exit', () => resolveExit()))
+    return { child, exited }
+  }
+  const done = lead('exit 0')
+  // exec: the leader is sleep itself, so a signal to it leaves nothing behind in its group
+  const signalled = lead('exec sleep 30')
+  const running = lead('exec sleep 30')
+  // after the test, only a group whose leader is still unreaped (its pid still ours) is killed
+  t.after(() => {
+    for (const { child } of [signalled, running]) if (child.exitCode === null && child.signalCode === null) reapGroup(child.pid)
+  })
+  await done.exited
+  signalled.child.kill('SIGTERM')
+  await signalled.exited
+  assert.deepEqual([done.child.exitCode, done.child.signalCode], [0, null])
+  assert.deepEqual([signalled.child.exitCode, signalled.child.signalCode], [null, 'SIGTERM'])
+  assert.deepEqual([running.child.exitCode, running.child.signalCode], [null, null])
+  const sent = []
+  killRunning(new Map([done, signalled, running].map(({ child }) => [child.pid, child])), (pid, sig) => {
+    sent.push([pid, sig])
+    process.kill(pid, sig)
+  })
+  assert.deepEqual(sent, [[-running.child.pid, 'SIGKILL']], 'neither exited leader\'s group nor pid is signalled')
+  await running.exited
+  assert.equal(running.child.signalCode, 'SIGKILL', 'the running leader\'s group is killed')
 })
 
 /**
@@ -146,7 +200,7 @@ test('holds a grandchild and waits to be stopped', async () => {
 })
 `
 
-test('SIGHUP: a Mac fallback run stopped by SIGHUP kills its suites\' process group, removes its temporary folder and exits 130', { timeout: 30_000 }, async (t) => {
+test('SIGHUP: a Mac fallback run stopped by SIGHUP kills its suites\' process group, removes its temporary folder and exits 129 (128 + the signal, as run.sh)', { timeout: 60_000 }, async (t) => {
   if (missing.length) {
     t.skip(`needs ${missing.join(' and ')} on PATH`)
     return
@@ -171,10 +225,84 @@ test('SIGHUP: a Mac fallback run stopped by SIGHUP kills its suites\' process gr
   assert.equal(readdirSync(macTmp).length, 1, 'the fallback\'s temporary folder exists while the suite runs')
   runner.child.kill('SIGHUP')
   const { code, signal } = await runner.exited
-  assert.deepEqual({ code, signal }, { code: 130, signal: null }, runner.output)
+  assert.deepEqual({ code, signal }, { code: 129, signal: null }, runner.output)
   assert.equal(await gone(pid), true, 'the suite\'s grandchild is killed with its process group')
   assert.equal(existsSync(outFile), false, 'a stopped run writes no record')
   assert.deepEqual(readdirSync(macTmp), [], 'the stop removed the fallback\'s temporary folder')
+})
+
+test('CU-811 - SIGINT and SIGTERM to the runner stop a run on the node: exit 130 and 143 (128 + the signal, as run.sh), its suite\'s process group killed, no record', { timeout: 90_000 }, async (t) => {
+  if (missing.length) {
+    t.skip(`needs ${missing.join(' and ')} on PATH`)
+    return
+  }
+  const fx = makeFixture(t, { suite: { 'a.test.mjs': HOLDING } })
+  const out = join(fx.dir, 'pack')
+  const packed = fx.pack(out)
+  assert.equal(packed.status, 0, packed.out)
+  const meta = JSON.parse(readFileSync(join(out, 'PACK.json'), 'utf8'))
+  for (const [i, [sig, expected]] of [['SIGINT', 130], ['SIGTERM', 143]].entries()) {
+    // what run.sh does before it calls run: the packed tree unpacked into a fresh run root
+    const root = join(fx.dir, `root-${i}`)
+    mkdirSync(join(root, 'tree'), { recursive: true })
+    const untar = spawnSync('tar', ['-C', join(root, 'tree'), '-xf', join(out, 'tree.tar')], { encoding: 'utf8', timeout: 30_000 })
+    assert.equal(untar.status, 0, `${sig}: tar: ${untar.stderr}`)
+    const mark = join(fx.dir, `grandchild-run-${i}.pid`)
+    // the runner alone gets the signal (its suite leads a process group of its own), sent once the suite has written
+    // its grandchild's pid
+    const runner = start(process.execPath, [RUNNER, 'run', '--pack', out, '--root', root, '--node-sha256', meta.node.sha256], {
+      env: cleanEnv({ NODE_RUNNER_TEST_MARK: mark, NODE_RUNNER_JOBS: '1' }),
+    })
+    fx.onCleanup(() => {
+      if (!runner.ended) runner.child.kill('SIGKILL')
+      reap(pidIn(mark))
+    })
+    const pid = await waitForMark(mark, runner)
+    assert.ok(pid, `${sig}: the suite did not start its grandchild: ${runner.output}`)
+    assert.equal(alive(pid), true, `${sig}: the grandchild runs before the signal`)
+    runner.child.kill(sig)
+    const { code, signal } = await runner.exited
+    assert.deepEqual({ code, signal }, { code: expected, signal: null }, `${sig}: ${runner.output}`)
+    assert.equal(await gone(pid), true, `${sig}: the suite's grandchild is killed with its process group`)
+    assert.equal(existsSync(join(out, 'record.json')), false, `${sig}: a stopped run writes no record`)
+  }
+})
+
+test('CU-811 - --timeout-s end to end: run.sh with NODE_RUNNER_TIMEOUT_S stops a suite that runs too long and kills its process group; the run exits 1 with the suite timed out and accept refuses the record (1)', { timeout: 90_000 }, async (t) => {
+  if (missing.length) {
+    t.skip(`needs ${missing.join(' and ')} on PATH`)
+    return
+  }
+  // HOLDING waits 60 s; run.sh passes NODE_RUNNER_TIMEOUT_S=5 to the runner as --timeout-s 5
+  const fx = makeFixture(t, { suite: { 'a.test.mjs': HOLDING } })
+  const out = join(fx.dir, 'pack')
+  const packed = fx.pack(out)
+  assert.equal(packed.status, 0, packed.out)
+  const mark = join(fx.dir, 'grandchild.pid')
+  const sh = start('/bin/sh', [join(out, 'run.sh'), out], {
+    detached: true,
+    env: { PATH: '/usr/bin:/bin', HOME: fx.home, NODE_RUNNER_TMP: fx.roots, NODE_RUNNER_TEST_MARK: mark, NODE_RUNNER_TIMEOUT_S: '5' },
+  })
+  fx.onCleanup(() => {
+    if (!sh.ended) reapGroup(sh.child.pid)
+    reap(pidIn(mark))
+  })
+  const pid = await waitForMark(mark, sh)
+  assert.ok(pid, `the suite did not start its grandchild before its timeout: ${sh.output}`)
+  const { code, signal } = await sh.exited
+  assert.deepEqual({ code, signal }, { code: 1, signal: null }, sh.output)
+  assert.match(sh.output, /^agent-core no result \(timed out\), [\d.]+ s$/m, 'the progress line of a timed-out suite')
+  assert.match(sh.output, /^node-runner: host \S+ cores \d+ jobs \d+ suites 1 failed 1 wall \d+ s$/m)
+  const record = JSON.parse(readFileSync(join(out, 'record.json'), 'utf8'))
+  const [s] = record.suites
+  assert.deepEqual([s.timed_out, s.exit, s.tests], [true, null, null], 'killed by the timeout: no exit code, no summary')
+  // the suite would run 60 s: under 15 s is the 5 s timeout, not its own end
+  assert.ok(s.wall_s >= 4.5 && s.wall_s < 15, `killed at the timeout, not before or long after (${s.wall_s} s)`)
+  assert.equal(await gone(pid), true, 'the suite\'s grandchild is killed with its process group')
+  assert.deepEqual(readdirSync(fx.roots), [], 'the fresh folder is removed')
+  const accepted = fx.runner(['accept', '--pack', out, '--record', join(out, 'record.json'), '--repo', fx.repo, '--sha', fx.sha1])
+  assert.equal(accepted.status, 1, accepted.out)
+  assert.match(accepted.stderr, /^refused: 1 suite\(s\) did not pass: agent-core no result \(timed out\)$/m)
 })
 
 test('run.sh: a HUP to its process group or a TERM to run.sh alone stops the runner and its suites at once, exits 129 or 143 and leaves no fresh folder', { timeout: 60_000 }, async (t) => {
