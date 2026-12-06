@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-05T17:40:00Z
+modified: 2026-12-05T19:07:00Z
 level: L1
-version: 4.80.0
+version: 4.81.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -59,6 +59,7 @@ grounded_in:
   - source: the D-129 seat succession of 5 Dec 08:38Z, rulings D-137 (79) - (81) (the emptying-button fix behind #1906, its one pre-push fix by role) and member review rounds 199 - 201
   - source: the D-129 seat succession of 5 Dec 13:42Z, ruling D-137 (81) (3)(a) (the fix dropped, the green head pushed), the emptying-button merge of 5 Dec 15:28Z, the Linear issue-limit decision of 14:28Z and member review round 202
   - source: the D-129 seat succession of 5 Dec 16:55Z, the pending-span table r4a with its TABLE OK and the policy owner's concur (1) - (7), ruling D-137 (84) (the verify-kit mutants test in every policy build check) and member review round 203
+  - source: the CU-1002 build check and test1 + D-114 of 5 Dec 18:49Z / 19:04Z with the integrator check, and the D-129 seat succession planned at that break
 ---
 
 # [cu] Developer Two - handover
@@ -66,18 +67,19 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (5 Dec 17:40Z)
+## State (5 Dec 19:07Z)
 
-- **CU-1002** (P3, In Progress, with CU-1048): table r4a (r4 plus cu-researcher's TABLE CHANGE) has the TABLE OK and
-  the policy owner's concur with seven conditions; the sense neighbours left at main's answer are a RESIDUAL TO FILE
-  APART comment on CU-1002. Built as ONE local commit on main: ask-only, entry shape Z only, read last. Its build check
-  (with the verify-kit mutants test) is booked behind the CU-913 fix round; then test1 + D-114 on the main CU-913
-  leaves, the class probe on a fresh unseen set, boundary, push as a new PR and its first-push round.
+- **CU-1002** (P3, In Progress, with CU-1048): table r4a has the TABLE OK and the policy owner's concur (seven
+  conditions); the sense neighbours left at main's answer are a RESIDUAL TO FILE APART comment on CU-1002. Built and
+  re-merged on the CU-913 main as a local branch: build check, test1 + D-114 and the integrator check green (rows:
+  only the table's asks move, free to ask; nothing freed; corpus and verifiers unchanged). Next: the class probe on a
+  blind set written from the tables only, boundary alone, push as a new PR and its first-push round; it waits behind
+  the policy round ahead of it.
 - **CU-869** (P2, Verify): merged as #1961; cu-verifier's live close is owed. Its residual class is a comment on
   CU-869 until Linear accepts new issues.
 - **CU-811** (P2, In Progress, off the policy line): the first real node run (owner item) and three agreed minors.
 - **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088, CU-1092, CU-1110, CU-1111.
-- **Records:** 4.79.0 merged.
+- **Records:** 4.80.0 pushed with its OK, in its records lane.
 
 ## Lessons
 
