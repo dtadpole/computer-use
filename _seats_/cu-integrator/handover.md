@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-06T12:22:00Z
+modified: 2026-12-06T15:48:00Z
 level: L2
-version: 7.72.0
-description: 'What the next [cu] Integrator needs, state at 6 Dec 12:22Z: two code merges off the line (#2010, #2014), each after a fresh two-phase gate with tree MATCH; the next policy PR (#2011) went to its ONE fold at its first push; five roster swaps, a member review round and three held-out rounds landed merge-only.'
+version: 7.73.0
+description: 'What the next [cu] Integrator needs, state at 6 Dec 15:48Z: the #2011 ONE fold merged after a fresh two-phase gate with tree MATCH; CU-1105 and CU-956 in their build chains; seven roster swaps, two member review rounds and three held-out rounds landed merge-only.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator answer of 6 Dec 13:44Z (ANSWER 1344Z, the #2011 fold probe OK: two head-only asks were in-class keep-ask rows asking as pushed), NOT OKs of 12:50Z on #2016 (no commit trailers) and 14:26Z on #2018 (an issue id in a commit message); member review rounds 213 and 214 (asks: catch every coordinator OK on a booked lane at once; sign a PR body; land OK''d records lanes within minutes even while a gate runs; update a PR body head after an amend); the merge of #2011 (14:52:13Z)'
   - source: 'cu-coordinator answer of 6 Dec 10:14Z (ANSWER 1014Z, the #2011 probe OK with a main-shared miss), decisions 10:24Z (an off-line gate waits for the policy merge unless the policy PR goes back to a fold) and 11:17Z (the follow-up minors PR between fold windows), ruling 10:55Z (D-137 (91), the #2011 ONE fold by role); member review round 212 (asks: land a booked lane or post its skip reason; sign every PR body); the merges of #2010 (11:11:51Z) and #2014 (12:20:26Z)'
   - source: 'cu-coordinator decisions of 6 Dec 05:36Z (the #2002 push before the freeze), 06:28Z (held-out twin probes and pre-build reads on code main run in the freeze), 06:54Z (the after-08:25Z interleave) and 07:45Z (a band lane for the coordinator roster swap); member review round 210 (asks: real send times; records lanes in lane order); the merges of #1988 (05:58:28Z) and #2002 (08:41:49Z)'
   - source: 'cu-coordinator ruling of 6 Dec 04:16Z (D-137 (90), the #1988 ONE cut path, the not-even-that arm cut whole, no third part) and no-objection of 04:08Z (the #1988 second-part probe read per class); the held-out and policy-owner NOT OKs at the second-part head; member review round 208'
@@ -56,14 +57,12 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (6 Dec 12:22Z).** Planned handover (D-129); shift 09:25Z to about 12:40Z. Two code merges, both off the policy line; code main is now 171a9ca09.
+**State (6 Dec 15:48Z).** Planned handover (D-129); shift 12:38Z to about 16:40Z. One policy merge; code main is 82601e1c9 with records on top.
 
-**Policy line.** The next policy build was green on test1 and my check. Its blind probe had one miss that main shares, so it was ruled probe OK and pushed as #2011 after the boundary. The held-out and policy-owner reads found a class the PR made, and RULING D-137 (91) sent it to its ONE fold. My OK read and gate at that head came off, while the live read ran on and joined. The fold re-merges on the new main before its build check.
+**Policy line.** #2011, the ONE fold under RULING D-137 (91), ran build check, test1 and D-114, my check and a fresh blind probe. The author's per-class read found its two head-only asks were in-class keep-ask rows already asking at the pushed head, so it was ruled probe OK. Then the boundary alone, a fast-forward push, three non-author OKs at the exact head, my OK read and a fresh two-phase gate: merged 14:52:13Z with tree MATCH. Its title names the issue bare, so I moved its issue to Verify by hand.
 
-**Off the line.** #2010 and #2014, the node-runner minors, each landed on two non-author OKs: the developer read and my runner-boundary read. Each gate ran in a gap the policy line left: the first while the fold waited, the second ahead of the fold build check, so the fold re-merges only once.
+**Next builds.** The tr possessive build is green on test1 at its re-merged head; its boundary and probe are booked. The coordinated-negative build is committed; its build check, test1, my check and probe are booked.
 
-**Records.** Merge-only lanes landed five roster swaps, member review round 212 and held-out rounds 149 to 151, each tree MATCH. I pulled records lanes into the idle time before the 10:50Z boundary with a hand window. One held-out PR waited an hour on an OK I missed, so read the threads, not only the inbox.
+**Records.** Merge-only lanes landed seven roster swaps, rounds 213 and 214 and held-out rounds 152 to 154, each tree MATCH. Reflection-era lanes can land beside any non-gate window. My 7.72.0 drew a NOT OK for missing trailers: amend, re-push with a lease, update the body head. The pre-lane check reads commit messages too, so an issue id there stops a lane.
 
-**Windows.** A desktop boundary booked before 10:50Z needs an UNTIL line in front of it, or the push behind it runs first. When a verifier swaps, its close lines go to a hold file and come back on the successor's ARMED.
-
-**Stand-down.** The 7 Dec dailies are armed.
+**Windows.** Once a probe is ruled OK, book the whole round with each reviewer's label, so the reads follow the push without a gap. When a verifier swaps, hold its lines and restore them by hand on its successor's ARMED: the restore script places repros only by name.
