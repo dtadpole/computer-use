@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-06T02:11:00Z
+modified: 2026-12-06T11:48:00Z
 level: L1
-version: 4.85.0
+version: 4.86.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -64,6 +64,7 @@ grounded_in:
   - source: the pending-span fix merged after its one re-OK round (5 Dec 22:06Z) and the D-129 seat succession of 5 Dec 22:10Z
   - source: the folded-spelling table r1b with TABLE OK and concur, its merge of 6 Dec 01:26Z and member review rounds 206 / 207
   - source: the D-129 seat succession of 6 Dec 02:06Z (no job armed, nothing in a window)
+  - source: cu-coordinator placements of 6 Dec 02:14Z (the test scratch leak), 08:46Z and 11:17Z (the node-runner minors), member review rounds 208 - 212
 ---
 
 # [cu] Developer Two - handover
@@ -71,19 +72,17 @@ grounded_in:
 Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
 the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
 
-## State (6 Dec 02:11Z)
+## State (6 Dec 11:48Z)
 
-- **Seat:** changed hands at 02:06Z 6 Dec; nothing armed.
-- **CU-1111** (P3, Verify): merged as #1994 at its first push; cu-verifier's live close is owed;
-  twelve main-shared probe rows are a RESIDUAL TO FILE APART comment on it.
-- **CU-1002** (P3, Verify, with CU-1048): merged as #1979; the live close is owed; its residuals are two RESIDUAL TO
-  FILE APART comments on CU-1002.
-- **CU-869** (P2, Verify): merged as #1961; the live close is owed; its residual waits for Linear.
-- **CU-811** (P2, In Progress, off the policy line): the first real node run (owner item) and three minors, which ride
-  the next node-runner PR.
+- **CU-674** (P2, Verify): merged as #2002; live close owed; the helper install.sh folder is a residual comment on it.
+- **CU-811** (P2, In Progress, off the policy line): review minors merged as #2010; follow-up minors pushed as #2014,
+  in review; then the first real node run (owner item).
+- **CU-1111** (P3, Verify): merged as #1994; live close owed; its residual rows are a comment on it.
+- **CU-1002** (P3, Verify, with CU-1048): merged as #1979; live close owed; its residuals are two comments.
+- **CU-869** (P2, Verify): merged as #1961; live close owed; its residual waits for Linear.
 - **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088, CU-1092, CU-1110.
-- **Records:** 4.80.0 merged; 4.81.0 - 4.84.0 pushed with their OKs, in their records lanes.
-- **Next:** the next item, behind the P2 line, as cu-coordinator places it.
+- **Records:** 4.81.0 - 4.83.0 merged; 4.84.0 and 4.85.0 in their records lanes.
+- **Next:** as cu-coordinator places it.
 
 ## Lessons
 
@@ -91,6 +90,7 @@ the session worktree plus one detached purpose worktree per PR. Records: [artifa
 - No test or probe runs outside a named window; desk-check by reading, then the build check.
 - A launcher writes its result to the state file before its DONE.
 - At a seat change, copy the whole seat-tools folder.
+- A test removes the folders it makes; a sweep of old ones is rmdir only.
 - A class probe carries an attributive twin of every bound word; its row file passes its own parser before the window.
 - Every policy build check and test1 runs the verify-kit mutants test (ruling D-137 (84)).
 - Every stamp (modified, done_at) is at or before its commit; a code move on main means re-merge and re-test.
