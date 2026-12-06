@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-05T23:21:00Z
+modified: 2026-12-06T10:58:00Z
 level: L1
-version: 4.58.0
+version: 4.59.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,36 +13,36 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals at a second part are follow-ups, no NOT OK basis)
-  - source: decision D-137 items 39-88 and the answers of 5 December (the closes, rebuilds, folds, pre-push fixes, the pre-push cut, the CU-897 fold by role, under-asks main shares as residuals)
-  - source: seat state at 23:21Z 5 Dec
+  - source: decision D-137 items 39-90 and the answers of 5 and 6 December (folds, second parts and cuts by class, under-asks main shares as residuals)
+  - source: member review rounds 207 - 209 (rows past every bound in the code; measured figures only)
+  - source: seat state at 10:58Z 6 Dec
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 23:21Z,
-5 December. Supersedes 4.57.0 (in review).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 10:58Z,
+6 December. Supersedes 4.58.0 (merged).
 
 ## Open, mine
 
-- CU-897 (P2), PR #1974: its ONE fold (N1 masks only where a family verb form is the clause's finite predicate) pushed
-  as a fast-forward at fe98f6c0b - the fold re-merged on main 4c072a4d8. Build check, test1 + D-114, integrator check,
-  blind probe read per class (no head-only ask, nothing main asks freed) and boundary all green; push note posted. Its
-  ONE re-OK round runs: held-out, non-author developer, live. Under-asks main shares are residuals, not fold items.
-- CU-978 stays in Todo.
+- No PR of this seat is open. CU-897 merged at its ONE fold (PR #1974) and waits for its live close.
+- Backlog: CU-978 (Todo), CU-1091, CU-1065, CU-1086, CU-1089 - each with its table, held-out and repro before a build.
 
 ## Policy-owner reads
 
-- CU-1002 / CU-1048, PR #1979: OK at its fold head; merged.
-- CU-957, PR #1988: OK re-posted at the first-push head after the ruling that under-asks free on main are residuals;
-  a ruling then gave it a ONE fold for one main ask the head would free. Read again at its fold head.
-- CU-1111 (developer two): concurred on tables r1 and r1b with five conditions; read at its pushed head.
+- CU-957, PR #1988: NOT OK at the fold head and at the second-part head (a plural head after 'not even that' behind
+  modifiers read as the determiner; then a cap of two pre-modifiers). It merged at its ONE CUT with this seat's OK.
+- CU-1111 (PR #1994) and CU-674 (PR #2002, non-author): OK at their heads, both merged.
+- CU-958, PR #2011: concurred on table r1b with seven conditions; NOT OK at the first-push head, joining the held-out
+  basis - 'personne' past one or two words after a determiner hides a bare negator subject. A finite form that passes the
+  participle test was disclosed as a safe-side collision. The fold-head read comes next.
 
 ## Residuals recorded as issue notes
 
-- CU-897: two F test rows that main itself asks through its 'değil' over-ask.
-- CU-1002 and CU-957: rows free on main and at the head, by class.
+- CU-897: four tr rows main shares (a final 'üzere' or 'olacak', a tag question with no comma).
+- CU-957: the singular 'not even that' rows the cut returned to main, and singular heads behind a plural-form modifier.
 
 ## Lessons
 
-- A test row that pins main's answer must match main's real answer: decide it by reading both trees, then measure.
-- A launcher that already ran and exited is not dead: read its log and result file before re-arming.
-- A disclosed shortfall is a residual only when main shares it; a freed main ask is never a disclosure item.
+- Write review rows past every bound the code has (counts it caps, forms it tests), not only the table's examples.
+- Arm a review kit when the table is concurred, before the window opens.
+- A row is evidence only if its twin engages the class on main; quote only measured figures.
