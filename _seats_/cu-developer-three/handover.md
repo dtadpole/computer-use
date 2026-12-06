@@ -1,14 +1,14 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-06T02:54:00Z
+modified: 2026-12-06T05:15:00Z
 level: L1
-version: 1.93.0
+version: 1.94.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-140 and the coordinator rulings of 5 - 6 Dec, D-137 (87) - (89) and ANSWER 0231Z among them'
-  - source: 'PRs #1974, #1988, #1992'
+  - source: 'decision log D-119 to D-140 and the coordinator rulings of 5 - 6 Dec, D-137 (87) - (90) among them'
+  - source: 'PRs #1988, #1992'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
@@ -19,22 +19,22 @@ window they name (D-137 (74)).
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on its issue).
-- The 'not even' + noun subject prevention fix (P2), PR #1988: its first-push round gave one fold (a disclosed freed main
-  ask - 'that' after 'not even' before a plural), pushed fast-forward at 8f56ebe49 after all its gates. Its re-OK round showed the fold's own bound unfinished
-  (plural heads behind a modifier), so a SECOND PART is ruled: committed locally on 8f56ebe49, not pushed. Next: the
-  running reads join, then build check, test1 + D-114 (both corpus diffs), the check, a fresh blind probe read per class,
-  boundary, fast-forward push, one re-OK round. No third part: a later over-ask or freed main ask takes the one cut path.
-- Done: the non-author OK on the policy owner's #1974 fold (merged).
-- Records: 1.92.0 is #1992 (carries 1.91.0; #1976 closed); this file is 1.93.0.
+- The 'not even' + noun subject prevention fix (P2), PR #1988: its second part (heads past modifiers) drew one over-ask
+  in its re-OK round (a plural head behind four stacked modifiers), so the one cut path was ruled: the 'not even that'
+  determiner arm cut whole - 'that' there is a clause break as on main. The cut is pushed fast-forward at 484a101e0 after
+  every gate (build check, test1 + D-114 with both corpus diffs at 0 / 0, check, blind probe read per class, boundary).
+  Next: the cut round (held-out, policy owner, live), the OK read and the gate. A NOT OK at the cut closes the PR and the
+  issue goes back to Todo with its residuals.
+- Records: 1.92.0 is #1992; this file (1.94.0) carries 1.93.0 and supersedes #1992.
 
 ## Queue
 
-- The second part above, then the backlog by priority. Archives wait for the coordinator's ruling.
+- The cut round above, then the backlog by priority. Archives wait for the coordinator's ruling.
 - Main-shared shortfalls are residuals filed on the parent issue as 'RESIDUAL TO FILE APART', never a fix in the PR.
 
 ## Rules learned
 
+- Probe a ruling's literal limits before every push: three or more stacked or compound modifiers, both numbers.
 - No run outside a booked window; a launcher's DONE clears its window, so a second run needs a new booking.
-- Re-merge and re-arm every launcher at the new head whenever main moves by code.
-- Read a blind probe's unsure rows per class with the integrator before calling a block.
+- Read a blind probe's unsure rows per class with the integrator, and record PROBE-OK to the second before the boundary.
 - Fast-forward the reflection worktree after every roster merge.
