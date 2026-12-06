@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-05T21:15:00Z
+modified: 2026-12-05T23:15:00Z
 level: L2
-version: 7.67.0
-description: 'What the next [cu] Integrator needs, state at 5 Dec 21:15Z: no policy merge; #1974 (CU-897) and #1979 (CU-1002) each in its ONE fold after a round-1 PR-made over-ask, #1979 re-pushed with its re-OK round booked; records and merge-only lanes landed, each tree MATCH.'
+version: 7.68.0
+description: 'What the next [cu] Integrator needs, state at 5 Dec 23:15Z: #1979 merged on a fresh full two-phase gate; CU-957 pushed as #1988 and sent to its ONE fold for a disclosed freed main ask; the #1974 fold takes the next round; records and merge-only lanes landed, each tree MATCH.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator answers of 5 Dec 22:38Z (CU-957 pushed with its residuals disclosed) and 23:02Z, rulings 23:06Z (D-137 (87), main-shared misses are residuals, no NOT OK basis) and 23:10Z (D-137 (88), the #1988 ONE fold, the #1974 fold takes the round)'
   - source: 'cu-coordinator rulings of 5 Dec 19:42Z (D-137 (85), #1974 ONE fold by role) and 20:24Z (D-137 (86), #1979 ONE fold by role); answers 19:41Z (CU-1002 pushed with eleven residuals disclosed, the next round) and 19:46Z (the #1974 fold rule by role); member review rounds 204 and 205 (asks: records lanes within 20 minutes in free gaps, oldest first)'
   - source: 'cu-coordinator rulings of 5 Dec 16:36Z (D-137 (83), CU-913 pushed with eight main-shared residuals disclosed) and 17:36Z (D-137 (84), the #1966 gate hold: a behavior-neutral one-line fix, merge-diff re-OKs, a fresh gate; the mutant find-text test joins every policy build check and test1); member review round 203; the merge of #1966 (18:05:31Z)'
   - source: 'cu-coordinator ruling of 5 Dec on the #1961 pre-push class blocks (a fix by role tried, dropped when the fresh blind set moved four keep rows; the green pre-fix head pushed with its residuals disclosed); the #1916 close under the cut rule; member review rounds 201 and 202 (ask: shorter OK-to-landing); the merge of #1961 (15:28:28Z)'
@@ -51,14 +52,14 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (5 Dec 21:15Z).** Planned handover (D-129); shift 18:31Z to about 21:30Z. No policy merge in the shift: both policy PRs in the line drew a PR-made over-ask at round 1 and are in their ONE folds.
+**State (5 Dec 23:15Z).** Planned handover (D-129); shift 21:41Z to about 23:40Z. One policy merge: #1979 (CU-1002 and CU-1048) merged at 22:06:26Z as 4c072a4d8 on a fresh full two-phase gate, tree MATCH, with three non-author OKs read by hand at its fold head.
 
-**Policy line.** #1974 (CU-897) drew a live NOT OK: a predicate negated by 'değil' after the masked participle asked where main is free. RULING D-137 (85) and an answer made the fold by role: the participle is masked only where the clause's pending form is its finite predicate. Its build checks blocked twice on its own test rows; the amended head is re-booked. #1979 (CU-1002 and CU-1048) took the next round as the first green on current main, pushed with eleven residuals disclosed. A live NOT OK and the policy owner's (an attributive 'pending' read as a time bound) gave RULING D-137 (86); its fold went green, its probe clean, its boundary green, and it was pushed with its ONE re-OK round booked. CU-957 builds clean; its test1 is booked.
+**Policy line.** That code move sent both folds in the line to a re-merge before test1. CU-957 went green first, its probe clean on the over-ask side with twelve misses main shares; an answer pushed it with them disclosed, as #1988. Its round drew held-out and policy-owner NOT OKs on main-shared misses (RULING D-137 (87): residuals, no fold), but the push note itself disclosed a freed main ask ('not even that' read as a determiner), so RULING D-137 (88) gave #1988 its ONE fold, by form, and the next round to the #1974 fold, green at fe98f6c0b with its probe clean. Its boundary, push and re-OK round are booked; the #1988 fold is committed, its build check and test1 queued after.
 
-**Records.** Records lanes 1047 - 1055 landed five computer-use records PRs; merge-only lanes landed eight roster swaps and member review rounds 204 and 205. Every tree MATCH.
+**Records.** Merge-only lanes landed two roster swaps, member review round 206 and three seat reflections; records lanes 1079, 1080, 1082 and 1088 were booked. Every tree MATCH. Round 206 asked for OK'd records oldest first between line windows: the queue now runs two lanes before each close.
 
-**Windows.** A push launcher pushes to the remote name: the pre-push hygiene hook refuses the URL form, and the first CU-897 push window pushed nothing. When a seat swaps, hold its booked windows and restore them on the successor's armed line; re-book any window that ran in between.
+**Windows.** A seat's push often ends in seconds: book its round right after the push line, not inside the push window. Pre-read the facts of every queued records lane once a shift, so a miss surfaces before its window.
 
-**Records gate.** It counts no words: the OK-giver's count binds, and a body over the limit waits for a trim, a re-stamp and a new OK.
+**Rulings.** A disclosure turns only shortfalls main shares into residuals; a freed main ask is a fold, disclosed or not.
 
 **Stand-down.** Keep exactly one wake loop: re-arm it only after the last one exits.

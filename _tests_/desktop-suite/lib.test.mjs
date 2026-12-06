@@ -142,11 +142,12 @@ test('a row\'s input evidence counts tagged events, names the posting pids and w
   assert.deepEqual(inputEvidence(undefined, 1), { events: 0, tagged: 0, pids: [], mouseDowns: [] })
 })
 
-test('CU-22: readRunConsent reads escalations and inspector hits from the run log, null when unreadable', async () => {
+test('CU-22: readRunConsent reads escalations and inspector hits from the run log, null when unreadable', async (t) => {
   const { readRunConsent } = await import('../../_evaluators_/desktop-suite/lib.mjs')
   const { mkdtempSync, mkdirSync, writeFileSync } = await import('node:fs')
   const { join } = await import('node:path')
   const dir = mkdtempSync('/tmp/cu22-')
+  t.after(() => rmSync(dir, { recursive: true, force: true })) // CU-674: the scratch run folder goes with the test
   mkdirSync(join(dir, 'r1'))
   const lines = [
     { seq: 1, step: 0, kind: 'consent', phase: 'request', request: { id: 'a', kind: 'safety_check', origin: 'inspector', class: 'suspected_injection' } },
@@ -364,6 +365,7 @@ test('CU-84: --prune-with-thinking reaches the CLI only when given', async () =>
     assert.ok(!JSON.parse(readFileSync(argvFile, 'utf8')).includes('--prune-with-thinking'), 'the default (skip) passed a flag')
   } finally {
     delete process.env.CU_SUITE_TEST_ARGV
+    rmSync(dir, { recursive: true, force: true }) // CU-674: the scratch CLI folder goes with the test
   }
 })
 
