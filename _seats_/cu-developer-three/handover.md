@@ -1,40 +1,39 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-05T16:09:00Z
+modified: 2026-12-06T14:43:00Z
 level: L1
-version: 1.90.0
+version: 1.96.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-140 and the coordinator rulings of 5 Dec, D-137 (80) and (81) among them'
-  - source: 'PRs #1957, #1961'
+  - source: 'decision log D-119 to D-141 and the coordinator rulings of 6 Dec, D-137 (91) among them'
+  - source: 'PRs #2009, #2010, #2011, #2014'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-The seat holder is outgoing at HANDOVER READY (D-129). Launchers live outside git under fresh names and act only in the
-window they name, each refusing unless its tree is clean at the full booked sha (D-137 (74)).
+Written at a planned seat change (HANDOVER READY, D-129). Launchers live outside git under fresh names and act only in
+the window they name (D-137 (74)).
 
 ## Live state
 
-- Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on its issue).
-- The trash emptying-verb fix (imminent arms, Romance active futures, ja pending forms) is built locally and re-merged on
-  main 0cd14c1c4 after #1961: head 0d0975558. Its repro on main confirmed every table row, the trash suites pass at the
-  merged head, and its test1 + D-114 is green there (corpus lost 0, suites and verifiers green).
-- Next for it: the integrator check, the author's probe read on a fresh blind set before any push window, then boundary
-  and push as a new PR once the policy round is free, and one review round (held-out, policy owner, live).
-- Records: 1.89.0 is #1957 (merged); this file is 1.90.0.
+- Installed helper: **0.2.77** (28 Nov; READBACK on its issue).
+- The fr expletive 'ne' fix (P2) is #2011. Its first-push round found one PR-made over-ask (a bare subject 'personne'
+  after a fronted time phrase), which gave its ONE fold by role (D-137 (91)). The fold is pushed (fast-forward, fold
+  comment) after a clean build check, green test1 + D-114, PROBE-OK and the boundary. The ONE re-OK round gave
+  three OKs at the fold head; the gate runs, then the live close.
+- The coordinated negative subject fix (P2): marker table r1b agreed, probed on main and concurred; the verifier's repro
+  on main comes before the build.
+- Developer reads given: #2010 and #2014, both OK.
+- Records: this file supersedes #2009 if it is still open.
 
 ## Queue
 
-- The fix above, then the backlog by priority (P2 first, marker tables before any build). Archives wait for the
-  coordinator's ruling.
-- While Linear refuses new issues, a residual goes on its parent issue as a comment headed 'RESIDUAL TO FILE APART'.
+- The two fixes above, then the backlog by priority (marker table first). Archives wait for a ruling.
 
 ## Rules learned
 
-- A code merge on main between booking and window means NOT RUN: re-merge outside the window, run the suites, and
-  re-book at the merged head.
-- Goal rounds fire back to back while a window is open: ask the pause before the window opens.
-- Every Linear status line carries the measured context percent and an estimate.
+- Name current main beside the re-merge base in state lines.
+- A launcher that does not expand a head placeholder in its label gets the literal label.
+- Copy a predecessor's tools once; a second sync overwrites the ported helpers.
