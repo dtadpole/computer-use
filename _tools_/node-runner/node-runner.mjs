@@ -323,8 +323,8 @@ function killGroup(pid, { orLeader = true, kill = (p, sig) => process.kill(p, si
 /**
  * SIGKILL the process group of each suite in `active` (leader pid -> its ChildProcess) whose leader has not exited:
  * until node reaps it (and sets its exitCode or signalCode) its pid is ours and names its group. A leader that has
- * exited is left alone, group and pid: both may already name someone else's processes (what is left of its group,
- * a stray still holding the output, is runSuite's to kill when the suite ends; a stop within that grace leaves it).
+ * exited is left alone, group and pid: both may already name someone else's processes. A suite's leader outlives its
+ * command (runSuite), so a stop within the grace still reaches a stray holding the output.
  * `kill` is process.kill (a seam for the tests).
  */
 export function killRunning(active, kill) {
@@ -334,19 +334,41 @@ export function killRunning(active, kill) {
 }
 
 /** Kill the process group of every suite still running (on a stop signal and when this process exits). */
-function killActive() {
+export function killActive() {
   killRunning(ACTIVE)
 }
 
 /**
- * One suite: `nice -n 10 <this node> --test --test-concurrency=N --test-reporter=tap <files>` in `cwd` with `env`, in
- * its own process group, killed whole after `timeoutMs` (counted until its process exits: one that exits in time is
- * never recorded timed out). When it ends - its output closed, or `closeGraceMs` after its process exited with a stray
- * grandchild still holding the pipes - whatever is left of its process group is killed, so no process of the group
- * outlives it (a grandchild that made its own session or group has left it and is beyond reach). The TAP output and
- * stderr go to `<logDir>/<name>.tap|.err`. Resolves to the suite's entry in the record.
+ * A suite has ended: SIGKILL whatever is left of the process group its leader `child` leads (a stray still holding the
+ * output) - only while that leader is alive or unreaped (exitCode and signalCode both null), so its pid, and the group
+ * id it gives, are still ours. A leader that has exited is never signalled, group or bare pid.
+ * `kill` is process.kill (a seam for the tests).
  */
-export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node = process.execPath, closeGraceMs = CLOSE_GRACE_MS }) {
+export function endSuite(child, kill = (p, sig) => process.kill(p, sig)) {
+  if (child?.pid && child.exitCode === null && child.signalCode === null) killGroup(child.pid, { orLeader: false, kill })
+}
+
+/**
+ * A suite's process-group leader: a POSIX sh that runs the suite's command (its argv, "$@", never a string) niced,
+ * without the runner's stdin or report pipe and without the variables a shell adds (_, PWD, OLDPWD, SHLVL: none is in
+ * the allowlist), reports the command's exit status on fd 3, closes its output and then blocks reading stdin - a pipe
+ * the runner holds - so it stays alive, unreaped, until the runner has ended the group (or the runner itself has gone:
+ * stdin then reads EOF).
+ */
+const LEADER = 'env -u _ -u PWD -u OLDPWD -u SHLVL nice -n 10 "$@" </dev/null 3>&-; echo "$?" >&3; exec >&- 2>&- 3>&-; read -r _ || :'
+
+/**
+ * One suite: `nice -n 10 <this node> --test --test-concurrency=N --test-reporter=tap <files>` in `cwd` with `env`, in
+ * its own process group led by LEADER, killed whole after `timeoutMs` (counted until the command ends: one that ends in
+ * time is never recorded timed out). When it ends - its output closed, or `closeGraceMs` after the command ended with a
+ * stray grandchild still holding the pipes - whatever is left of its process group is killed (endSuite, while the
+ * leader still holds the group), so no process of the group outlives it (a grandchild that made its own session or
+ * group has left it and is beyond reach). The TAP output and stderr go to `<logDir>/<name>.tap|.err`. Resolves to the
+ * suite's entry in the record. `kill` is process.kill (a seam for the tests).
+ */
+export function runSuite({
+  suite, cwd, env, concurrency, timeoutMs, logDir, node = process.execPath, closeGraceMs = CLOSE_GRACE_MS, kill = (p, sig) => process.kill(p, sig),
+}) {
   return new Promise((resolveRun) => {
     const started = Date.now()
     const out = []
@@ -355,6 +377,9 @@ export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node
     let exitCode = null
     let settled = false
     let grace = null
+    let report = ''
+    let reported = false
+    let outputOpen = 2
     let child
     const finish = (spawnError) => {
       if (settled) return
@@ -363,13 +388,12 @@ export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node
       clearTimeout(grace)
       if (child?.pid) {
         ACTIVE.delete(child.pid)
-        // the leader has exited; what is left in its group (a grandchild still in it, a stray holding the pipes past
-        // the grace) is killed whole, never orphaned. A grandchild that made its own session or group (detached) has
-        // left the group and is not reached. Only the group: the leader's own pid may already be reaped and reused.
-        killGroup(child.pid, { orLeader: false })
+        // what is left in its group (a stray holding the pipes past the grace) is killed whole, never orphaned, while
+        // the leader still holds the group; once the leader has exited nothing is signalled. A grandchild that made
+        // its own session or group (detached) has left the group and is not reached.
+        endSuite(child, kill)
       }
-      child?.stdout?.destroy()
-      child?.stderr?.destroy()
+      for (const stream of child?.stdio ?? []) stream?.destroy()
       const tap = Buffer.concat(out).toString('utf8')
       const errText = Buffer.concat(err).toString('utf8') + (spawnError ? `\nnode-runner: could not start: ${spawnError.message}\n` : '')
       mkdirSync(logDir, { recursive: true })
@@ -388,14 +412,21 @@ export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node
         wall_s: round1((Date.now() - started) / 1000),
       })
     }
+    // the command ended (the leader's report) or the leader exited without one: no timeout from here on (it is not
+    // timed out, and an exited leader is never signalled); a grandchild still holding the pipes is cut after the grace
+    const ended = (code) => {
+      if (settled) return
+      if (exitCode === null) exitCode = code
+      clearTimeout(timer)
+      grace ??= setTimeout(() => finish(null), closeGraceMs)
+    }
     const timer = setTimeout(() => {
       timedOut = true
-      killGroup(child?.pid)
+      killGroup(child?.pid, { kill })
     }, timeoutMs)
     try {
-      child = spawn('nice', ['-n', '10', node, '--test', `--test-concurrency=${concurrency}`, '--test-reporter=tap', ...suite.files], {
-        cwd, env, detached: true, stdio: ['ignore', 'pipe', 'pipe'],
-      })
+      const command = [node, '--test', `--test-concurrency=${concurrency}`, '--test-reporter=tap', ...suite.files]
+      child = spawn('/bin/sh', ['-c', LEADER, 'sh', ...command], { cwd, env, detached: true, stdio: ['pipe', 'pipe', 'pipe', 'pipe'] })
     } catch (error) {
       finish(error)
       return
@@ -403,18 +434,28 @@ export function runSuite({ suite, cwd, env, concurrency, timeoutMs, logDir, node
     if (child.pid) ACTIVE.set(child.pid, child)
     child.stdout.on('data', (chunk) => out.push(chunk))
     child.stderr.on('data', (chunk) => err.push(chunk))
+    // the suite is over once the leader has reported (or its report pipe closed) and its output has closed
+    const maybeDone = () => {
+      if (reported && outputOpen === 0) finish(null)
+    }
+    for (const stream of [child.stdout, child.stderr]) {
+      stream.on('close', () => {
+        outputOpen -= 1
+        maybeDone()
+      })
+    }
+    child.stdio[3].on('data', (chunk) => {
+      report += chunk
+    })
+    child.stdio[3].on('close', () => {
+      const status = /^(\d+)\n$/.exec(report)
+      reported = true
+      ended(status ? Number(status[1]) : null)
+      maybeDone()
+    })
     child.on('error', (error) => finish(error))
-    child.on('exit', (code) => {
-      exitCode = code
-      // it exited: no timeout from here on (it is not timed out, and its reaped pid is never signalled)
-      clearTimeout(timer)
-      // a grandchild still holding the pipes: after the grace, finish cuts them and kills the group (above)
-      grace = setTimeout(() => finish(null), closeGraceMs)
-    })
-    child.on('close', (code) => {
-      if (exitCode === null) exitCode = code
-      finish(null)
-    })
+    child.on('exit', (code) => ended(code))
+    child.on('close', () => finish(null))
   })
 }
 

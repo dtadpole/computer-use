@@ -1,8 +1,8 @@
 ---
 title: node-runner
 created: 2026-12-05T02:30:00Z
-modified: 2026-12-06T11:19:00Z
-version: 0.4.0
+modified: 2026-12-06T23:45:00Z
+version: 0.5.0
 description: "CU-811 phase 1 - pure-node suites over 60 s run on a Linux test node instead of the Mac: the Mac packs a commit (git archive, the pinned Node 24 tarball, the packed run.sh), the node runs it niced with an allowlisted environment and writes a record, the Mac accepts the record only for the head, tree and pack it expects and only when every suite passed; until a node is in reach, a niced Mac fallback. No key, token, checkout or local config reaches the node."
 grounded_in:
   - source: shared/_conventions_/core-conventions/heavy-runs.md (knowledge bank core conventions - pure-node suites over 60 s leave the Mac)
@@ -64,8 +64,11 @@ node _tools_/node-runner/node-runner.mjs accept --pack /tmp/cu-pack --record /tm
    writes `record.json` (schema
    `cu-node-runner/record@1`, kind node, per suite tests, pass, fail, skipped, exit, timed out and wall, and a node
    block: host, cores, jobs, platform, node version, wall, tree, pack sha256). It prints
-   `node-runner: host H cores C jobs J suites N failed F wall W s`. run.sh then copies the TAP logs into the pack's
-   `logs/`, removes the fresh folder (`NODE_RUNNER_KEEP=1` keeps it) and exits with the runner's code.
+   `node-runner: host H cores C jobs J suites N failed F wall W s`. Each suite's group leader is a thin POSIX sh that
+   runs the niced command, reports its exit status on a pipe and then blocks on a pipe the runner holds, so it stays
+   alive and unreaped until the runner has killed what is left of its group (`endSuite`): no signal goes to a group
+   or pid after its leader's exit, and a stop within the grace still reaches a stray. run.sh then copies the TAP
+   logs into the pack's `logs/`, removes the fresh folder (`NODE_RUNNER_KEEP=1` keeps it) and exits with the runner's code.
 3. **accept** takes the head and tree from git and the pack sha256 from `PACK.json`, and refuses (exit 2) a record
    for another head, tree or pack, a node record without its node block or run on a node version other than the
    pack's, a packed suite with no run, a run of a suite not packed and an empty run (no suite, suites that count 0
