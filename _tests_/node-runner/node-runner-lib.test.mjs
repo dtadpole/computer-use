@@ -1,6 +1,6 @@
 // node-runner's pure parts (CU-811): job count, suite plan, TAP summary, summary line, the redacted quote (no
-// 'N of N' for a suite that did not pass), accepting a record, each way a record is refused and a failed suite refusing
-// it, the pack's hygiene scans and the suites' allowlisted environment.
+// 'N of N' for a suite that did not pass), accepting a record, each way a record is refused (an empty run too) and a
+// failed suite refusing it, the pack's hygiene scans and the suites' allowlisted environment.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
@@ -199,6 +199,36 @@ test('acceptRecord: each tamper is refused with its reason', () => {
   assert.equal(noMac.ok, false)
   assert.match(noMac.reasons.join('; '), /no mac block/)
   assert.equal(acceptRecord({ record: null, expectSha: SHA, expectTree: TREE }).ok, false)
+})
+
+test('acceptRecord: CU-811 - an empty run is refused (no suite, or 0 tests counted in all); a record that ran tests is still accepted', () => {
+  const noSuite = 'the record runs no suite: an empty run is not accepted'
+  const noTests = 'the record counts 0 tests: an empty run is not accepted'
+  const macAccept = (record) => acceptRecord({ record, expectSha: SHA, expectTree: TREE })
+  // no suite: a mac record (no pack names its suites) and a node record whose pack holds none either
+  assert.deepEqual(macAccept(macRecord({ suites: [] })), { ok: false, reasons: [noSuite], failed: [] })
+  assert.deepEqual(accept(nodeRecord({ suites: [] }), { pack: pack({ suites: [] }) }), { ok: false, reasons: [noSuite], failed: [] })
+  assert.deepEqual(macAccept(macRecord({ suites: [null, 'agent-core'] })).reasons, [noSuite], 'entries that are not suites count for none')
+  const packedNoRun = accept(nodeRecord({ suites: [] }))
+  assert.ok(packedNoRun.reasons.includes(noSuite), 'beside the packed suite with no run')
+  assert.match(packedNoRun.reasons.join('; '), /lacks a run for 1 packed suite\(s\): agent-core/)
+  // 0 tests: a suite that printed its summary, exited 0 and counted nothing has not failed on its own, yet proves nothing
+  const zero = suite({ tests: 0, pass: 0 })
+  assert.equal(suiteFailed(zero), false)
+  assert.deepEqual(accept(nodeRecord({ suites: [zero] })), { ok: false, reasons: [noTests], failed: [] })
+  assert.deepEqual(macAccept(macRecord({ suites: [zero] })), { ok: false, reasons: [noTests], failed: [] })
+  const twoPack = pack({ suites: [{ name: 'agent-core', files: ['_tests_/agent-core/a.test.mjs'] }, { name: 'fixture-site', files: ['_tests_/fixture-site/x.test.mjs'] }] })
+  const zeroSite = suite({ name: 'fixture-site', tests: 0, pass: 0 })
+  assert.deepEqual(accept(nodeRecord({ suites: [zero, zeroSite] }), { pack: twoPack }), { ok: false, reasons: [noTests], failed: [] })
+  // a suite with no summary has failed already: refused as failed (the CLI exits 1), not as an empty run
+  assert.deepEqual(accept(nodeRecord({ suites: [suite({ tests: null, pass: null, fail: null, exit: 1 })] })),
+    { ok: false, reasons: [], failed: ['agent-core no result (exit 1)'] })
+  // a record that ran tests is accepted as before: the total counts, so a suite of 0 beside one that ran tests passes
+  assert.deepEqual(accept(nodeRecord()), { ok: true, reasons: [], failed: [] })
+  assert.deepEqual(macAccept(macRecord()), { ok: true, reasons: [], failed: [] })
+  assert.deepEqual(accept(nodeRecord({ suites: [suite({ tests: 1, pass: 1 })] })), { ok: true, reasons: [], failed: [] })
+  const oneRan = nodeRecord({ suites: [zero, suite({ name: 'fixture-site', tests: 50, pass: 50 })] })
+  assert.deepEqual(accept(oneRan, { pack: twoPack }), { ok: true, reasons: [], failed: [] })
 })
 
 test('scanTarEntries: git metadata, absolute paths, .. segments and local configuration are problems', () => {
