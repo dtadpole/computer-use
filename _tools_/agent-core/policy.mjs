@@ -1935,7 +1935,10 @@ const PREVENTION_EN_PRONOUN = 'i|you|we|they|he|she|it'
 // #1988 fold (RULING D-137 (88)): after a clause-opening 'not even', 'that' is a determiner only before a singular noun head. Before
 // a plural (an -s form other than -ss / -us / -is, or an irregular plural), an expletive or indefinite pronoun or a quantifier it
 // opens a finite clause and stays a clause break, as on main ('Not even that admins say the app cannot prevent ...' asks).
-const PREVENTION_EN_THAT_CLAUSE = String.raw`there|someone|somebody|something|everyone|everybody|everything|anyone|anybody|anything|some|many|most|both|few|several|each|people|men|women|children|\p{L}*(?<![siu])s`
+// #1988 second part (D-137 (89)): the plural forms are named apart (PREVENTION_EN_PLURAL) so that the head read past its
+// pre-modifiers (PREVENTION_EN_THAT_BREAK) can reuse them; the words are unchanged.
+const PREVENTION_EN_PLURAL = String.raw`people|men|women|children|\p{L}*(?<![siu])s`
+const PREVENTION_EN_THAT_CLAUSE = String.raw`there|someone|somebody|something|everyone|everybody|everything|anyone|anybody|anything|some|many|most|both|few|several|each|${PREVENTION_EN_PLURAL}`
 const PREVENTION_EN_IDIOM_WORD = 'doubt|wonder|question|matter|surprise'
 // #1762 fold (D-137 (17), CU-976 table r4, cu-researcher TABLE OK). D': Rule D frees only an affirmative prevention - when the
 // object right after the verb (a -ly adverb or a comma parenthetical between) is negative by sense, the idiom's 'no' heads as on
@@ -1959,20 +1962,47 @@ const PREVENTION_EN_LIMIT = String.raw`not|never|no|none|nothing|nobody|neither|
 // Rule L (fold part 2): the en object before from + V-ing may be an N-item list (items of up to four words joined by commas,
 // ended by and / or, an Oxford comma allowed); no list word is a modal or auxiliary, so a comma before a clause still cuts.
 const PREVENTION_EN_OBJECT_WORD = String.raw`(?!(?:from|being|getting|not|never|no)(?!\p{L}))[^\s,;:.!?]+`
-const PREVENTION_EN_LIST_WORD = String.raw`(?!(?:will|would|shall|should|can|could|may|might|must|is|are|am|was|were|be|been|has|have|had|do|does|did)(?!\p{L}))${PREVENTION_EN_OBJECT_WORD}`
+const PREVENTION_EN_AUX = 'will|would|shall|should|can|could|may|might|must|is|are|am|was|were|be|been|has|have|had|do|does|did'
+const PREVENTION_EN_LIST_WORD = String.raw`(?!(?:${PREVENTION_EN_AUX})(?!\p{L}))${PREVENTION_EN_OBJECT_WORD}`
 const PREVENTION_EN_ITEM_WORD = String.raw`(?!(?:and|or)(?!\p{L}))${PREVENTION_EN_LIST_WORD}`
 const PREVENTION_EN_ITEM = String.raw`${PREVENTION_EN_ITEM_WORD}(?:\s+${PREVENTION_EN_ITEM_WORD}){0,3}`
 const PREVENTION_EN_LIST = String.raw`${PREVENTION_EN_ITEM}(?:,\s+${PREVENTION_EN_ITEM}){0,8},?\s+(?:and|or)\s+(?:${PREVENTION_EN_LIST_WORD}\s+){1,8}?`
+// The en arm's verb, let verb and relative lists, named only so that PREVENTION_EN_THAT_STOP can reuse them; their words are
+// unchanged.
+const PREVENTION_EN_VERB = String.raw`prevent(?:s|ing)?|stop(?:s|ping)?|keep(?:s|ing)?|avoid(?:s|ing)?|block(?:s|ing)?|bar(?:s|ring)?|hinder(?:s|ing)?|halt(?:s|ing)?|obstruct(?:s|ing)?|hold(?:s|ing)?(?:\s+back)?|interrupt(?:s|ing)?|suspend(?:s|ing)?`
+const PREVENTION_EN_LET_VERB = String.raw`let|lets|letting|allow(?:s|ing)?|make|makes|making`
+const PREVENTION_EN_RELATIVE_WORD = 'that|which|who|whom|whose|where'
+const PREVENTION_EN_RELATIVE_PREP = 'on|in|from|of|with|at|to|for|by|through|about'
+const PREVENTION_EN_ASK = String.raw`ask|asks|wonder|wonders|check|checks|see|sees|saw|show|shows|decide|decides|remember|remembers|forget|forgets|forgot|understand|understands|understood|explain|explains|(?:find|finds|figure|figures)\s+out|learn|learns|learnt|guess|guesses|choose|chooses|chose|notice|notices|care|cares|mind|minds|doubt|doubts|verify|verifies|determine|determines|discover|discovers|consider|considers`
+const PREVENTION_EN_SAY = String.raw`(?:tell|tells|telling|told)(?:\s+(?:me|us|you|him|her|them))?|say|says|saying|said|think|thinks|thinking|thought|know|knows|knowing|knew|believe|believes|believing|believed|claim|claims|claiming|claimed|expect|expects|expecting|expected|assume|assumes|assuming|assumed|hope|hopes|hoping|hoped|agree|agrees|agreeing|agreed|report|reports|reporting|reported`
+// #1988 second part (RULING D-137 (89)): after a clause-opening 'not even', 'that' is read for the number of its noun HEAD, found
+// past up to two pre-modifiers ('that senior admins', 'that trusted helpers') and read the same with or without a post-modifier
+// after it ('that editors on this team'). The scan stops at the first word that can be no pre-modifier or head - a modal or
+// auxiliary, a verb of the arm (prevention, let, asking, saying), a preposition, a relative word, a determiner, a subject pronoun or
+// a negative word (PREVENTION_EN_THAT_STOP) - and at a possessive, which a pre-modifier never is ('that admin's tools'), so the
+// head of 'that admin prevents ...', 'that senior admin can ...' or 'that editor on this team ...' is the singular before it.
+// PREVENTION_EN_THAT_BREAK is the one lookahead both readers share: brk cuts a 'that' right after a clause-opening 'not even' where
+// it holds, and subject.det takes that 'that' as its determiner only where it fails, so the lead (on the brk cut) and the second
+// lead (on the relBrk cut, which keeps every 'that') read the subject alike. It holds before a word of PREVENTION_EN_THAT_CLAUSE, a
+// determiner, a subject pronoun or a negative word right after 'that' (#1988 fold), or, past one or two pre-modifiers, before a
+// plural form (PREVENTION_EN_PLURAL) that is no stop word; a pronoun or quantifier past a word opens a contact clause ('that admin
+// they hired') and leaves the head singular. Residuals: a singular head whose form looks plural ('alias', accepted by the ruling),
+// or one that a -s word outside these lists follows ('that admin always / wants ...'), goes to the clause-break side, as on main.
+const PREVENTION_EN_THAT_STOP = String.raw`(?:${PREVENTION_EN_FRAME}|${PREVENTION_EN_AUX}|${PREVENTION_EN_VERB}|${PREVENTION_EN_LET_VERB}|${PREVENTION_EN_ASK}|${PREVENTION_EN_SAY}|${PREVENTION_EN_RELATIVE_PREP}|${PREVENTION_EN_RELATIVE_WORD}|${PREVENTION_EN_DETERMINER}|${PREVENTION_EN_PRONOUN}|not|never|no|none|nothing|nobody|neither|nor)(?!\p{L})`
+const PREVENTION_EN_THAT_MODIFIER = String.raw`(?!${PREVENTION_EN_THAT_STOP})\p{L}+(?:-\p{L}+)*`
+const PREVENTION_EN_THAT_BREAK = String.raw`(?=\s+(?:(?:${PREVENTION_EN_DETERMINER}|${PREVENTION_EN_PRONOUN}|${PREVENTION_EN_THAT_CLAUSE}|not|never|no|none|nothing|nobody|neither|nor)(?!\p{L})|\p{L}+n['’]t(?!\p{L})|(?:${PREVENTION_EN_THAT_MODIFIER}\s+){1,2}(?!${PREVENTION_EN_THAT_STOP})(?:${PREVENTION_EN_PLURAL})(?!\p{L})))`
 const PREVENTION_EN = preventionSpec({
   head: preventionEnHead(PREVENTION_EN_RULE_D),
   mainHead: preventionEnHead(''), // #1762 fold D'
   negator: String.raw`(?:will|would|shall|can|could|may|might|is|are|am|do|does)\s+(?:not|never)|cannot|(?:won|wouldn|shan|can|couldn|isn|aren|don|doesn)['’]t|never`,
   frame: PREVENTION_EN_FRAME,
-  verb: String.raw`prevent(?:s|ing)?|stop(?:s|ping)?|keep(?:s|ing)?|avoid(?:s|ing)?|block(?:s|ing)?|bar(?:s|ring)?|hinder(?:s|ing)?|halt(?:s|ing)?|obstruct(?:s|ing)?|hold(?:s|ing)?(?:\s+back)?|interrupt(?:s|ing)?|suspend(?:s|ing)?`,
+  verb: PREVENTION_EN_VERB,
   object: 'it|this|that|them',
   determiner: PREVENTION_EN_DETERMINER,
-  // CU-957: not even + a determiner or a bare noun ('Not even an admin', 'Not even one admin'); no pronoun (subject.pronoun)
-  subject: { det: String.raw`no|not\s+a\s+single|not\s+even(?:\s+(?:${PREVENTION_EN_DETERMINER}))?`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: PREVENTION_EN_PRONOUN },
+  // CU-957: not even + a determiner or a bare noun ('Not even an admin', 'Not even one admin'); no pronoun (subject.pronoun);
+  // #1988 second part (D-137 (89)): never a 'that' that brk cuts (PREVENTION_EN_THAT_BREAK), so 'Not even that editors on this team
+  // are able to ...' reads no negated subject in the second lead either
+  subject: { det: String.raw`no|not\s+a\s+single|not\s+even(?:\s+(?!that${PREVENTION_EN_THAT_BREAK})(?:${PREVENTION_EN_DETERMINER}))?`, prep: 'on|in|from|of|with|at', tails: 1, pronoun: PREVENTION_EN_PRONOUN },
   // CU-976 Rule D2, #1762 fold D2' (neg, head) and D' (negObject): the negative heads and objects by sense, as classes; CU-957 (5):
   // not even among them, so 'No doubt not even an admin can prevent ...' reads as 'No doubt no admin can prevent ...'
   idiom: { word: String.raw`no\s+(?:${PREVENTION_EN_IDIOM_WORD})`, neg: String.raw`nothing|nobody|no\s+\p{L}+|none|neither|not\s+(?:one|a\s+single|even)|${PREVENTION_EN_QUASI}`, head: String.raw`(?:${PREVENTION_EN_QUASI})(?:\s+\p{L}+){0,3}|not\s+one${PREVENTION_EN_PARTITIVE}` },
@@ -1980,19 +2010,19 @@ const PREVENTION_EN = preventionSpec({
   wholeObject: PREVENTION_EN_WHOLE, // #1762 second part D''
   objectLimit: PREVENTION_EN_LIMIT,
   relative: {
-    word: 'that|which|who|whom|whose|where',
-    prep: 'on|in|from|of|with|at|to|for|by|through|about',
+    word: PREVENTION_EN_RELATIVE_WORD,
+    prep: PREVENTION_EN_RELATIVE_PREP,
     form: String.raw`\p{L}{3,}ed|built|made|sent|kept|held|found|bought|sold|seen|shown|known|chosen|given|taken|written|forgotten`,
-    ask: String.raw`ask|asks|wonder|wonders|check|checks|see|sees|saw|show|shows|decide|decides|remember|remembers|forget|forgets|forgot|understand|understands|understood|explain|explains|(?:find|finds|figure|figures)\s+out|learn|learns|learnt|guess|guesses|choose|chooses|chose|notice|notices|care|cares|mind|minds|doubt|doubts|verify|verifies|determine|determines|discover|discovers|consider|considers`,
+    ask: PREVENTION_EN_ASK,
     contact: 'i|you|we|they|he|she',
     pronoun: String.raw`nothing|nobody|no\s+one|no-one|none`,
     participle: String.raw`\p{L}+(?:ed|en|ing)|built|made|sent|kept|held|found|bought|sold`,
     not: String.raw`no\s+(?:doubt|wonder|question|matter)`,
-    say: String.raw`(?:tell|tells|telling|told)(?:\s+(?:me|us|you|him|her|them))?|say|says|saying|said|think|thinks|thinking|thought|know|knows|knowing|knew|believe|believes|believing|believed|claim|claims|claiming|claimed|expect|expects|expecting|expected|assume|assumes|assuming|assumed|hope|hopes|hoping|hoped|agree|agrees|agreeing|agreed|report|reports|reporting|reported`,
+    say: PREVENTION_EN_SAY,
     brk: EN_CLAUSE_BREAK,
   },
   contrast: String.raw`instead|rather|on\s+the\s+contrary|but\s+(?:rather|instead)`,
-  letVerb: String.raw`let|lets|letting|allow(?:s|ing)?|make|makes|making`,
+  letVerb: PREVENTION_EN_LET_VERB,
   // the object noun phrase (no negator) or the Rule L list, then from (being / getting), being or getting, and the deletion right
   // after it; neither crosses a from / being / getting, so both end at the same first one
   opener: new RegExp(String.raw`^\s+(?:${PREVENTION_EN_LIST}|(?:${PREVENTION_EN_OBJECT_WORD}\s+){0,8}?)(?:from\s+(?:being\s+|getting\s+)?|being\s+|getting\s+)(?:\p{L}+ly\s+)?`, 'iu'),
@@ -2001,8 +2031,9 @@ const PREVENTION_EN = preventionSpec({
   // CU-957: a 'that' right after a clause-opening 'not even' and before a word that can be the noun is a determiner ('Not even
   // that admin can ...'), so it cuts no clause there; every other 'that' cuts as before - after any other word ('It is not even
   // that no one can ...') and before a determiner, a subject pronoun, a negative word or a clause start (#1988 fold, D-137 (88):
-  // a plural, an expletive or indefinite pronoun, a quantifier - PREVENTION_EN_THAT_CLAUSE)
-  brk: new RegExp(String.raw`${EN_CLAUSE_BREAK.source}|(?<!\p{L})(?:(?<!(?:^|${EN_CLAUSE_BREAK.source})\s*not\s+even\s+)that|that(?=\s+(?:(?:${PREVENTION_EN_DETERMINER}|${PREVENTION_EN_PRONOUN}|${PREVENTION_EN_THAT_CLAUSE}|not|never|no|none|nothing|nobody|neither|nor)(?!\p{L})|\p{L}+n['’]t(?!\p{L}))))(?!\p{L})|(?<!\p{L})(?:which|who)(?!\p{L})`, 'iu'),
+  // a plural, an expletive or indefinite pronoun, a quantifier - PREVENTION_EN_THAT_CLAUSE; #1988 second part, D-137 (89): or a
+  // plural head past one or two pre-modifiers - PREVENTION_EN_THAT_BREAK, shared with subject.det)
+  brk: new RegExp(String.raw`${EN_CLAUSE_BREAK.source}|(?<!\p{L})(?:(?<!(?:^|${EN_CLAUSE_BREAK.source})\s*not\s+even\s+)that|that${PREVENTION_EN_THAT_BREAK})(?!\p{L})|(?<!\p{L})(?:which|who)(?!\p{L})`, 'iu'),
   neg: /(?<!\p{L})(?:not|never|no|none|nothing|nobody|neither|nor)(?!\p{L})|n['’]t(?!\p{L})/iu,
   deletion: PREVENTION_EN_DELETION,
   elide: false,

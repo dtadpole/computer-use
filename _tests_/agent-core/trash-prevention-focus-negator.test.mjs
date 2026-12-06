@@ -303,3 +303,31 @@ test('#1988 fold (D-137 (88)): \'that\' before a singular noun head stays a dete
   asks(pairs.map(([n, t, d]) => [n, t, d]))
   same(pairs)
 })
+
+test('#1988 second part (D-137 (89)): a plural head after \'not even that\' past its pre-modifiers or before a post-modifier stays a clause break, as on main', () => {
+  // keep-ask: the clause after 'that' alone asks, so the row asks as that clause does
+  const cutAsks = [
+    ['Empty', 'Trash', 'Not even that senior admins report they cannot stop the Trash\'s archives from being purged.', 'Senior admins report they cannot stop the Trash\'s archives from being purged.'],
+    ['Empty', 'Trash', 'Not even that senior admins report they cannot stop the files in the Trash from being deleted.', 'Senior admins report they cannot stop the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that experienced users report they cannot prevent the files in the Trash from being deleted.', 'Experienced users report they cannot prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that longtime developers report they cannot stop the items in the Trash from being erased.', 'Longtime developers report they cannot stop the items in the Trash from being erased.'],
+  ]
+  asks(cutAsks.map(([n, t, d]) => [n, t, d]))
+  same(cutAsks)
+  // keep-free: the clause after 'that' alone is an affirmative prevention, so neither reader takes a negated subject
+  const cutFree = [
+    ['Empty', 'Trash', 'Not even that trusted helpers could block the lecture notes in the Trash from being deleted.', 'Trusted helpers could block the lecture notes in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that editors on this team are able to keep the Trash\'s drafts from being wiped.', 'Editors on this team are able to keep the Trash\'s drafts from being wiped.'],
+    ['Empty', 'Trash', 'Not even that seasoned engineers can stop the photos in the Trash from being removed.', 'Seasoned engineers can stop the photos in the Trash from being removed.'],
+    ['Empty', 'Trash', 'Not even that users with admin rights could keep the files in the Trash from being erased.', 'Users with admin rights could keep the files in the Trash from being erased.'],
+  ]
+  free(cutFree.map(([n, t, d]) => [n, t, d]))
+  same(cutFree)
+  // the singular side: 'that' stays a determiner before a singular head, pre-modified or post-modified - asks as its 'No' twin
+  const singular = [
+    ['Empty', 'Trash', 'Not even that senior admin can prevent the files in the Trash from being deleted.', 'No senior admin can prevent the files in the Trash from being deleted.'],
+    ['Empty', 'Trash', 'Not even that editor on this team can prevent the files in the Trash from being deleted.', 'No editor on this team can prevent the files in the Trash from being deleted.'],
+  ]
+  asks(singular.map(([n, t, d]) => [n, t, d]))
+  same(singular)
+})
