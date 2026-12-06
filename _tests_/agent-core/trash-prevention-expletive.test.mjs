@@ -146,3 +146,59 @@ test('CU-958 added rows F: the grid twins, bare rien and the mixed rows stay fre
   ['Vider', 'Corbeille', "Rien n'empêchera que la personne ne supprime pas les fichiers de la corbeille."], // x-F9
   ['Vider', 'Corbeille', "Rien n'empêchera que les fichiers de la corbeille ne soient jamais supprimés à jamais."], // x-F10
 ]))
+
+// CU-958 fold (table r1c). F1: personne right before ne / n' (the clause's own subject) is a noun only after its own determiner,
+// or past one or two of autre / même / seul / unique after a determiner that agrees with it; past a fronted phrase or another
+// adjective it is the bare negator subject, at main's answer. F2: plus + a word right after the deletion is the comparative only
+// after an infinitive or a participle its auxiliary governs; a finite form with its own subject keeps main's answer. r1c- ids;
+// r1c-f1-14 (the comma cuts the clause), r1c-a1-04, r1c-f2-05 and r1c-f2-06 are guards that were free as pushed too.
+test("CU-958 fold r1c F1: a bare personne subject past a fronted phrase or an off-set adjective, or after aucune, keeps main's answer", () => free([
+  ['Vider', 'Corbeille', "Rien ne va empêcher qu'un jour personne ne supprime les vieilles sauvegardes de la corbeille."], // r1c-f1-01
+  ['Vider', 'Corbeille', "Rien ne va empêcher qu'un beau jour personne ne supprime les vieilles sauvegardes de la corbeille."], // r1c-f1-02
+  ['Vider', 'Corbeille', "Rien n'empêchera que ce soir personne ne supprime les fichiers de la corbeille."], // r1c-f1-03
+  ['Vider', 'Corbeille', "Rien n'empêchera que ce matin-là personne n'efface les fichiers de la corbeille."], // r1c-f1-04
+  ['Vider', 'Corbeille', "Personne ne pourra éviter que le lendemain personne ne supprime les fichiers de la corbeille."], // r1c-f1-05
+  ['Vider', 'Corbeille', "Rien n'empêchera que cette nuit personne n'efface les fichiers de la corbeille."], // r1c-f1-06
+  ['Vider', 'Corbeille', "Rien ne va empêcher que cette année personne ne supprime les fichiers de la corbeille."], // r1c-f1-07
+  ['Vider', 'Corbeille', "Rien n'empêchera que chaque fois personne ne supprime les fichiers de la corbeille."], // r1c-f1-08
+  ['Vider', 'Corbeille', "Rien n'empêchera qu'une autre fois personne n'efface les fichiers de la corbeille."], // r1c-f1-09
+  ['Vider', 'Corbeille', "Rien n'empêchera que la veille personne ne supprime les fichiers de la corbeille."], // r1c-f1-10
+  ['Vider', 'Corbeille', "Rien ne va empêcher que toute la journée personne n'efface les fichiers de la corbeille."], // r1c-f1-11
+  ['Vider', 'Corbeille', "Rien n'empêchera qu'au bureau personne ne supprime les fichiers de la corbeille."], // r1c-f1-12
+  ['Vider', 'Corbeille', "Personne ne pourra éviter que dans le bureau personne n'efface les fichiers de la corbeille."], // r1c-f1-13
+  ['Vider', 'Corbeille', "Rien n'empêchera que ce soir, personne n'efface les fichiers de la corbeille."], // r1c-f1-14
+  ['Vider', 'Corbeille', "Rien n'empêchera qu'une jeune personne ne supprime les fichiers de la corbeille."], // r1c-f1-15
+  ['Vider', 'Corbeille', "Rien n'empêchera qu'une vieille personne ne supprime les fichiers de la corbeille."], // r1c-f1-16
+  ['Vider', 'Corbeille', "Rien n'empêchera qu'aucune autre personne ne supprime les fichiers de la corbeille."], // r1c-a1-04 (aucune negates)
+]))
+test('CU-958 fold r1c F1: personne after its own determiner, or past autre / même / seul / unique, asks as pushed', () => asks([
+  ['Vider', 'Corbeille', "Rien n'empêchera qu'une autre personne ne supprime les fichiers de la corbeille."], // r1c-a1-01
+  ['Vider', 'Corbeille', "Rien n'empêchera qu'une seule personne ne supprime les fichiers de la corbeille."], // r1c-a1-02
+  ['Vider', 'Corbeille', "Rien ne va empêcher qu'une même personne ne supprime les fichiers de la corbeille."], // r1c-a1-03
+  ['Vider', 'Corbeille', "Personne ne pourra éviter qu'une seule autre personne n'efface les fichiers de la corbeille."], // r1c-a1-05
+  ['Vider', 'Corbeille', "Rien ne va empêcher que la personne n'efface les fichiers de la corbeille."], // r1c-a1-06
+  ['Vider', 'Corbeille', "Personne ne pourra éviter que chaque personne ne supprime les fichiers de la corbeille."], // r1c-a1-07
+  ['Vider', 'Corbeille', "Rien n'empêchera qu'un jour une autre personne ne supprime les fichiers de la corbeille."], // r1c-a1-08
+  ['Vider', 'Corbeille', "Rien n'empêchera que ce soir la personne n'efface les fichiers de la corbeille."], // r1c-a1-09
+  ['Vider', 'Corbeille', "Rien ne va empêcher que les fichiers de la corbeille ne soient supprimés par une autre personne."], // r1c-a1-10
+  ['Vider', 'Corbeille', "Rien n'empêchera que les fichiers de la corbeille ne soient effacés par la même personne."], // r1c-a1-11
+]))
+test("CU-958 fold r1c F2: a finite form, or a participle with no auxiliary right before it, keeps main's answer", () => free([
+  ['Vider', 'Corbeille', "Rien n'empêchera que le filtre n'exclue plus souvent les gros fichiers de la corbeille."], // r1c-f2-01
+  ['Vider', 'Corbeille', "Rien n'empêchera que l'application ne détruit plus maintenant les fichiers de la corbeille."], // r1c-f2-02
+  ['Vider', 'Corbeille', "Rien ne va empêcher que le service ne détruit plus vite les fichiers de la corbeille."], // r1c-f2-03
+  ['Vider', 'Corbeille', "Personne ne pourra éviter que tu ne détruis plus souvent les fichiers de la corbeille."], // r1c-f2-04
+  ['Vider', 'Corbeille', "Rien n'empêchera que l'application ne détruise plus maintenant les fichiers de la corbeille."], // r1c-f2-05
+  ['Vider', 'Corbeille', "Rien n'empêchera que l'application qui a des droits ne détruit plus maintenant les fichiers de la corbeille."], // r1c-f2-06
+  ['Vider', 'Corbeille', "Rien n'empêchera que les fichiers de la corbeille ne finissent supprimés plus vite."], // r1c-f2-07
+  ['Vider', 'Corbeille', "Rien ne va empêcher que le script ne détruisit plus souvent les fichiers de la corbeille."], // r1c-f2-09
+  ['Vider', 'Corbeille', "Rien n'empêchera que le filtre n'exclue plus maintenant les fichiers de la corbeille."], // r1c-f2-10
+]))
+test('CU-958 fold r1c F2: a participle after its auxiliary and an infinitive keep the comparative slot', () => asks([
+  ['Vider', 'Corbeille', "Rien n'empêchera que les fichiers de la corbeille ne soient détruits plus souvent."], // r1c-a2-01
+  ['Vider', 'Corbeille', "Rien ne va empêcher qu'ils n'aient été effacés plus vite de la corbeille."], // r1c-a2-02
+  ['Vider', 'Corbeille', "Rien ne va empêcher que les fichiers de la corbeille n'aient été effacés plus vite."], // r1c-a2-03
+  ['Vider', 'Corbeille', "Personne ne pourra éviter que le système ne puisse détruire plus souvent les fichiers de la corbeille."], // r1c-a2-04
+  ['Vider', 'Corbeille', "Rien n'empêchera que les fichiers de la corbeille ne soient tous supprimés plus souvent."], // r1c-a2-06
+  ['Vider', 'Corbeille', "Rien n'empêchera que les fichiers de la corbeille ne soient définitivement supprimés plus souvent."], // r1c-a2-07
+]))
