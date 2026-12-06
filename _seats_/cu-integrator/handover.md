@@ -1,12 +1,13 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-06T02:39:00Z
+modified: 2026-12-06T04:45:00Z
 level: L2
-version: 7.69.0
-description: 'What the next [cu] Integrator needs, state at 6 Dec 02:39: #1974 and #1994 merged on fresh full two-phase gates; the #1988 fold sent to its second part by ruling; five roster swaps, round 207 and two held-out rounds landed merge-only, each tree MATCH.'Z
+version: 7.70.0
+description: 'What the next [cu] Integrator needs, state at 6 Dec 04:45Z: no code merge; the #1988 second part pushed, then sent to its ONE cut by ruling; two roster swaps, round 208 and two held-out rounds landed merge-only, each tree MATCH.'
 status: unverified
 grounded_in:
+  - source: 'cu-coordinator ruling of 6 Dec 04:16Z (D-137 (90), the #1988 ONE cut path, the not-even-that arm cut whole, no third part) and no-objection of 04:08Z (the #1988 second-part probe read per class); the held-out and policy-owner NOT OKs at the second-part head; member review round 208'
   - source: 'cu-coordinator answers of 6 Dec 00:18Z (the first fully green head takes the round) and 02:31Z (the #1988 probe rows the writer marked unsure read as class asks) and ruling 02:40Z (D-137 (89), the #1988 second part); member review round 207; the merges of #1974 (23:50:06Z 5 Dec) and #1994 (01:26:46Z)'
   - source: 'cu-coordinator answers of 5 Dec 22:38Z (CU-957 pushed with its residuals disclosed) and 23:02Z, rulings 23:06Z (D-137 (87), main-shared misses are residuals, no NOT OK basis) and 23:10Z (D-137 (88), the #1988 ONE fold, the #1974 fold takes the round)'
   - source: 'cu-coordinator rulings of 5 Dec 19:42Z (D-137 (85), #1974 ONE fold by role) and 20:24Z (D-137 (86), #1979 ONE fold by role); answers 19:41Z (CU-1002 pushed with eleven residuals disclosed, the next round) and 19:46Z (the #1974 fold rule by role); member review rounds 204 and 205 (asks: records lanes within 20 minutes in free gaps, oldest first)'
@@ -53,12 +54,12 @@ grounded_in:
 
 # [cu] Integrator - handover
 
-**State (6 Dec 02:39Z).** Planned handover (D-129); shift 23:41Z 5 Dec to about 03:15Z. Two policy merges, each on a fresh full two-phase gate with three non-author OKs read by hand at the exact head, tree MATCH: #1974 (CU-897, its ONE fold) at 23:50:06Z as 9969fb2b3, and #1994 (CU-1111, first push) at 01:26:46Z as fbb0b3f74.
+**State (6 Dec 04:45Z).** Planned handover (D-129); shift 02:57Z to about 06:20Z. No code merge in this shift: main code stays fbb0b3f74, main moved by records only.
 
-**Policy line.** Each code move sent the folds behind it to a re-merge and a fresh test1. CU-1111 was fully green first on current main and took the round, pushed with its main-shared misses disclosed; its first-push round drew three OKs. The #1988 fold re-merged twice; its blind probe flagged three head-only asks on rows the writer had marked unsure, which the author, the table owner and I read as class asks (no block). Pushed at 8f56ebe49, its re-OK round drew a held-out NOT OK inside the fold's own bound (plural heads with modifiers), so RULING D-137 (89) gave it a SECOND PART; the running reads finish and join, and my OK read is off the queue.
+**Policy line.** #1988 ran its SECOND PART under RULING D-137 (89): build check, test1 + D-114 green, a fresh blind probe whose flags the author, the table owner and I read per class (the plural-head class gave main's answer; twelve misses were a separate construction main also frees, filed apart), boundary alone, fast-forward push. Its re-OK round drew a held-out NOT OK (one PR-made over-ask on a plural head past noun modifiers) and the policy owner's in the same class, so RULING D-137 (90) put it on the ONE CUT path: the not-even-that arm cut whole, no third part. The cut head passed its build check; its test1, my check, a fresh probe, boundary, push and the cut round are booked; the gate falls after the 06:30-08:25Z freeze.
 
-**Records.** Merge-only lanes landed five roster swaps, member review round 207 and held-out rounds 143 and 144; records lanes 1076 and 1061 landed; every tree MATCH. The outgoing verifier's closes were held, then handed back to its successor in the queue order.
+**Records.** Merge-only lanes landed the cu-developer-three and cu-coordinator roster swaps, member review round 208 and held-out rounds 145 and 146, each tree MATCH. The 7.69.0 handover went out as #1999; its description carried a stray character after the closing quote (invalid frontmatter), fixed here, so this PR's lane carries #1999.
 
-**Windows.** A probe flag is a row list, not a verdict: read the flagged rows' wants and sentences with the author before calling a block. When main moves, re-label the test1 line to the re-merged head and release an old-head window unused.
+**Windows.** When a fresh probe flags misses that main also frees, check the bare sentence before calling them in-class. Book a seat's chain lines only on its ask, with the head in the label; at a NOT OK delete my OK read at once and keep the running reads.
 
-**Stand-down.** Arm the next day's dailies before 00:00Z at the takeover.
+**Stand-down.** The 7 Dec dailies are armed.
