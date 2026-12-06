@@ -1,8 +1,8 @@
 ---
 title: node-runner
 created: 2026-12-05T02:30:00Z
-modified: 2026-12-06T08:56:00Z
-version: 0.3.0
+modified: 2026-12-06T11:19:00Z
+version: 0.4.0
 description: "CU-811 phase 1 - pure-node suites over 60 s run on a Linux test node instead of the Mac: the Mac packs a commit (git archive, the pinned Node 24 tarball, the packed run.sh), the node runs it niced with an allowlisted environment and writes a record, the Mac accepts the record only for the head, tree and pack it expects and only when every suite passed; until a node is in reach, a niced Mac fallback. No key, token, checkout or local config reaches the node."
 grounded_in:
   - source: shared/_conventions_/core-conventions/heavy-runs.md (knowledge bank core conventions - pure-node suites over 60 s leave the Mac)
@@ -12,6 +12,7 @@ grounded_in:
   - source: Linear CU-811
   - source: the CU-811 phase 1 review (accept refuses failed suites, SIGHUP and process-group kills, an environment allowlist, the node sha256 checked on the node, NODE_RUNNER_JOBS 1 to 64)
   - source: the CU-811 follow-up review minors (accept refuses an empty run, a stop kills only the groups of suites whose leader has not exited, the runner exits 128 + the signal as run.sh does)
+  - source: the integrator's notes on the minors PR (an all-skipped run refused as empty; exit 2 for an empty run end to end)
 ---
 
 # `node-runner`
@@ -67,8 +68,8 @@ node _tools_/node-runner/node-runner.mjs accept --pack /tmp/cu-pack --record /tm
    `logs/`, removes the fresh folder (`NODE_RUNNER_KEEP=1` keeps it) and exits with the runner's code.
 3. **accept** takes the head and tree from git and the pack sha256 from `PACK.json`, and refuses (exit 2) a record
    for another head, tree or pack, a node record without its node block or run on a node version other than the
-   pack's, a packed suite with no run, a run of a suite not packed and an empty run (no suite, or suites that count 0
-   tests in all). A record whose provenance holds but that shows a suite that did not pass (a failed test, a non-zero exit, no summary or a timeout) is refused too, with exit 1 and
+   pack's, a packed suite with no run, a run of a suite not packed and an empty run (no suite, suites that count 0
+   tests in all, or suites that passed on their own terms with 0 tests passing - every test skipped or todo). A record whose provenance holds but that shows a suite that did not pass (a failed test, a non-zero exit, no summary or a timeout) is refused too, with exit 1 and
    each such suite named (`refused: 1 suite(s) did not pass: agent-core failed - exit 1, 2581 passed, 1 failed, 2582 tests`); only a record with
    its provenance in order and every suite passed is accepted (exit 0).
 
