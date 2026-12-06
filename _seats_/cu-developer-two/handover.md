@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-06T11:48:00Z
+modified: 2026-12-06T21:21:00Z
 level: L1
-version: 4.86.0
+version: 4.87.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -65,32 +65,33 @@ grounded_in:
   - source: the folded-spelling table r1b with TABLE OK and concur, its merge of 6 Dec 01:26Z and member review rounds 206 / 207
   - source: the D-129 seat succession of 6 Dec 02:06Z (no job armed, nothing in a window)
   - source: cu-coordinator placements of 6 Dec 02:14Z (the test scratch leak), 08:46Z and 11:17Z (the node-runner minors), member review rounds 208 - 212
+  - source: the D-129 seat succession of 6 Dec 12:22Z, cu-coordinator placement of 6 Dec 14:46Z (CU-878), its tables r1a / r1b, the re-merges on #2024 / #2027 and member review rounds 213 to 217
 ---
 
 # [cu] Developer Two - handover
 
-Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line. Code:
-the session worktree plus one detached purpose worktree per PR. Records: [artifacts.md](artifacts.md).
+Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
+Records: [artifacts.md](artifacts.md).
 
-## State (6 Dec 11:48Z)
+## State (6 Dec)
 
-- **CU-674** (P2, Verify): merged as #2002; live close owed; the helper install.sh folder is a residual comment on it.
-- **CU-811** (P2, In Progress, off the policy line): review minors merged as #2010; follow-up minors pushed as #2014,
-  in review; then the first real node run (owner item).
-- **CU-1111** (P3, Verify): merged as #1994; live close owed; its residual rows are a comment on it.
-- **CU-1002** (P3, Verify, with CU-1048): merged as #1979; live close owed; its residuals are two comments.
-- **CU-869** (P2, Verify): merged as #1961; live close owed; its residual waits for Linear.
-- **Filed apart:** CU-1077, CU-1082, CU-1083, CU-1085, CU-1087, CU-1088, CU-1092, CU-1110.
-- **Records:** 4.81.0 - 4.83.0 merged; 4.84.0 and 4.85.0 in their records lanes.
-- **Next:** as cu-coordinator places it.
+- **Seat:** holder changed 6 Dec 12:22Z (D-129 succession). **Records:** 4.84.0 - 4.86.0 merged (#1997, #1998, #2015).
+- **CU-878** (P2, In Progress): an emptying button under a Trash title whose pending removal statement removes a folder
+  went free. Premise read on main; tables r1a / r1b (TABLE OK, policy-owner concur). Build: one OR at the
+  emptiesTrashByDelete gate - `FOLDER_HEAD_FORM` (folder noun by form), `folderPatientHead` (by role: the removal's
+  patient head); tr folder nouns also via the CU-1105 possessive paradigm (shared helper). Re-merged on #2024, #2027;
+  head 3b9a7a918 green through build check, test1 + D-114 (both corpus diffs), integrator check; its blind class probe read
+  PROBE-BLOCK 2 (a conditional and a negative-determiner folder row ask; three in-class under-asks), so no push yet:
+  ONE pre-push fix as the coordinator orders, a fresh blind set, then boundary, push, first-push round.
+- **CU-811** (P2, In Progress): open for the owner's first real node run; later, the end-of-suite kill by an exited
+  leader's pid.
+- **Verify, live closes owed:** CU-1111, CU-1002 + CU-1048, CU-869 (CU-674 Done 6 Dec).
+- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869 until Linear takes new issues.
+- **Tools:** launchers (build check, test1 + D-114, class probe, boundary, push); rows harness (tcprobe, cmp,
+  cmpclass); the blind set, written from the tables by someone who did not build.
+- **Next:** the CU-878 pre-push fix and its chain; then the next item cu-coordinator places.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
-- No test or probe runs outside a named window; desk-check by reading, then the build check.
-- A launcher writes its result to the state file before its DONE.
-- At a seat change, copy the whole seat-tools folder.
-- A test removes the folders it makes; a sweep of old ones is rmdir only.
-- A class probe carries an attributive twin of every bound word; its row file passes its own parser before the window.
-- Every policy build check and test1 runs the verify-kit mutants test (ruling D-137 (84)).
-- Every stamp (modified, done_at) is at or before its commit; a code move on main means re-merge and re-test.
+- Every stamp is at or before its commit; a code move on main means re-merge and re-test.
