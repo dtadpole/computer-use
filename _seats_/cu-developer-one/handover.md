@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-06T10:58:00Z
+modified: 2026-12-06T15:29:00Z
 level: L1
-version: 4.59.0
+version: 4.60.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,36 +13,37 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals at a second part are follow-ups, no NOT OK basis)
-  - source: decision D-137 items 39-90 and the answers of 5 and 6 December (folds, second parts and cuts by class, under-asks main shares as residuals)
-  - source: member review rounds 207 - 209 (rows past every bound in the code; measured figures only)
-  - source: seat state at 10:58Z 6 Dec
+  - source: decision D-137 items 39-91 and the answers of 5 and 6 December (folds, second parts and cuts by class, under-asks main shares as residuals)
+  - source: member review rounds 207 - 214 (rows past every bound in the code; measured figures only; role gaps written into a table before its TABLE OK; length bounds by role)
+  - source: seat state at 15:29Z 6 Dec
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 10:58Z,
-6 December. Supersedes 4.58.0 (merged).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 15:29Z,
+6 December. Supersedes 4.59.0 (in review).
 
 ## Open, mine
 
-- No PR of this seat is open. CU-897 merged at its ONE fold (PR #1974) and waits for its live close.
+- CU-1105 (P2, tr possessive item-noun subjects of a pending removal go free): table r1b (TABLE OK). Build: a listed item
+  noun with one possessive suffix and no case ending opens the trash gate as its bare form does, only as a subject head;
+  the negated-participle head also takes a plural possessive. 71 test rows; one pinned row moves to ask. Build check
+  passed; test1 + D-114 green on current code main (re-merged head 56abd0132). Next: the integrator check, a boundary, a fresh blind probe read per class, then the
+  push as a new PR and its first-push round. Unpushed.
 - Backlog: CU-978 (Todo), CU-1091, CU-1065, CU-1086, CU-1089 - each with its table, held-out and repro before a build.
 
-## Policy-owner reads
+## Policy-owner reads and concurs
 
-- CU-957, PR #1988: NOT OK at the fold head and at the second-part head (a plural head after 'not even that' behind
-  modifiers read as the determiner; then a cap of two pre-modifiers). It merged at its ONE CUT with this seat's OK.
-- CU-1111 (PR #1994) and CU-674 (PR #2002, non-author): OK at their heads, both merged.
-- CU-958, PR #2011: concurred on table r1b with seven conditions; NOT OK at the first-push head, joining the held-out
-  basis - 'personne' past one or two words after a determiner hides a bare negator subject. A finite form that passes the
-  participle test was disclosed as a safe-side collision. The fold-head read comes next.
+- CU-958, PR #2011: OK at the fold head; merged.
+- Concurs given: CU-956 tables r1a and r1b (coordinated negative subjects), CU-878 table r1a (folder nouns as the
+  removed item; the later of it and CU-1105 carries the tr folder noun through the possessive rule).
 
 ## Residuals recorded as issue notes
 
-- CU-897: four tr rows main shares (a final 'üzere' or 'olacak', a tag question with no comma).
-- CU-957: the singular 'not even that' rows the cut returned to main, and singular heads behind a plural-form modifier.
+- CU-958: two set adjectives joined by 'et' before a subject 'personne' stay at main's answer.
+- CU-1105: a singular possessive head after a negated participle; a quantifier possessee after a genitive.
 
 ## Lessons
 
-- Write review rows past every bound the code has (counts it caps, forms it tests), not only the table's examples.
-- Arm a review kit when the table is concurred, before the window opens.
-- A row is evidence only if its twin engages the class on main; quote only measured figures.
+- Arm a review kit on the exact label the integrator books; re-check the label when the booking comes.
+- Write review rows past every bound the code has; a row is evidence only if its twin engages the class on main.
+- Quote only measured figures; stamp from the clock, never ahead of it.
