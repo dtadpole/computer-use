@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-05T17:50:00Z
+modified: 2026-12-05T18:49:00Z
 level: L1
-version: 4.55.0
+version: 4.56.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -14,31 +14,30 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals at a second part are follow-ups, no NOT OK basis)
   - source: decision D-137 items 39-84 and the answers of 5 December (the closes, rebuilds, folds, pre-push fixes, the pre-push cut, the mutant-test fix)
-  - source: seat state at 17:50Z 5 Dec
+  - source: seat state at 18:49Z 5 Dec
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 17:50Z,
-5 December. Supersedes 4.54.0 (in its records lane).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 18:49Z,
+5 December. Supersedes 4.55.0 (in its records lane).
 
 ## Open, mine
 
-- CU-897 (P2), unpushed: one pre-push fix under the coordinator's ruling - a contrast clause reads the class only where
-  the marker starts a clause, a participle conjunct keeps main's answer, a numeral may follow the head. Build check clean.
-  Its test1 + D-114 (both corpus diffs, now with the verify-kit mutant test) is armed to run after the CU-913 merge,
-  re-merging that code move first. Next: the integrator check, then the fresh blind set (260 rows) read per class
-  before any push window. Binding: a head-only ask on a want-free row or a freed main ask sends the issue back to Todo
-  with its residuals. If clean: boundary alone, push as a new PR with the residual disclosure, its first round.
+- CU-897 (P2): pushed as a new PR #1974 at c3e950b65 - the narrowed scope with its one pre-push fix, re-merged on the
+  CU-913 merge. Gates: test1 + D-114 green with the verify-kit mutant test, integrator check green, boundary green alone,
+  a fresh blind probe of 260 rows read per class before the push window - nothing main asks goes free, no new ask on a
+  row that should stay free. The residuals main shares are disclosed in the body and recorded on the issue (Linear takes
+  no new issues). First-push round asked: researcher held-out, non-author developer read, live read.
 - CU-978 stays in Todo.
 
 ## Policy-owner reads
 
-- CU-913: OK at its first push and a merge-diff re-OK after the one-line mutant fix; two pre-existing residuals posted
-  on the issue (a plural Trash noun never opens main's gate; es delete futures after 'nunca' over-ask).
-- CU-1002 / CU-1048 table r4a: concurred with seven conditions.
+- CU-957 marker table r1 (developer three): concurred with eight conditions; table r1a also concurred; its build follows.
+- CU-1002 / CU-1048 table r4a: concurred with seven conditions; read at its pushed head when booked.
 
 ## Lessons
 
-- Before signing, run the delete twins of every off-want row: two rows that looked like class misses were main's gate.
-- Every build check and test1 of a policy.mjs change also runs the verify-kit mutant test.
-- A goal round re-reads the whole objective: ask for a pause as soon as all work waits on windows.
+- Push a code branch to the remote name, not its URL: the pre-push hook builds its hygiene range from the remote name and
+  refuses a URL target, so the first push window ran without pushing.
+- A goal round re-reads the whole objective: ask for the pause before ending a turn while work waits on windows.
+- Run the delete twins of every off-want row before signing a policy-owner OK.
