@@ -1889,6 +1889,12 @@ const PREVENTION_IT = preventionSpec({
   deletion: ROMANCE_COVERED_VERB_ONE,
   elide: true,
 })
+// CU-958 (table r1b): the words of the fr non-negative phrases - a numeral, a determiner or quantifier (numerals included) right
+// before a noun, and no determiner or phrase standing right after a negator ne / n' ('ne les plus voir' keeps its plus)
+const PREVENTION_FR_NUMERAL = String.raw`\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|vingts|trente|quarante|cinquante|soixante|cent|cents|mille|millions?|milliards?`
+const PREVENTION_FR_QUANTIFIER = String.raw`le|la|les|un|une|des|du|au|aux|ce|cet|cette|ces|chaque|tout|toute|toutes|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|${PREVENTION_FR_NUMERAL}`
+const PREVENTION_FR_NOT_AFTER_NE = String.raw`(?<!(?<!\p{L})(?:ne\s+|n['’]\s*))`
+const PREVENTION_FR_HEAD = String.raw`(?<!\p{L})${PREVENTION_FR_NOT_AFTER_NE}(?:(?:${PREVENTION_FR_QUANTIFIER})\s+|l['’]\s*)`
 const PREVENTION_FR = preventionSpec({
   negator: String.raw`ne|n['’]`,
   clitic: String.raw`le|la|les|l['’]|y|en|se|s['’]|lui|leur|me|m['’]|te|t['’]|nous|vous`,
@@ -1921,6 +1927,17 @@ const PREVENTION_FR = preventionSpec({
     verb: /^(?:empêch|évit)/iu,
     strong: /(?<!\p{L})(?:pas|plus|jamais|rien|personne|aucun|aucune|aucuns|aucunes|guère|point)(?!\p{L})/iu,
     ne: /(?<!\p{L})(?:ne|n['’])(?!\p{L})/giu,
+    // CU-958 (table r1b): a strong word inside a non-negative phrase is no negator, so it keeps no ne and the negator test does
+    // not read it, in any complement position: N1 the jamais of 'forever' (à / pour (tout) jamais); N2 personne / rien / point /
+    // pas as a noun (after a determiner or quantifier - personne also past one or two words - or en personne, pas à pas, point
+    // par point); N3 the comparative or quantity plus (plus de + a numeral or a share, plus tard / tôt, de plus en plus, tout au
+    // plus, en plus, de plus, the superlative, and plus + a word right after a participle or infinitive deletion).
+    hide: {
+      phrase: new RegExp(String.raw`(?<!\p{L})(?:(?:à|pour)\s+(?:tout\s+)?jamais|${PREVENTION_FR_HEAD}(?:personnes?|rien|point|pas)|${PREVENTION_FR_HEAD}(?:(?!(?:à|a|au|aux|de|du|des|par|pour|sur|avec|sans|chez|en|dans|vers|parmi|contre|entre|ne|pas|plus|jamais|rien|guère|point|aucun|aucune|aucuns|aucunes)(?!\p{L}))\p{L}+(?:-\p{L}+)*\s+){1,2}personnes?|en\s+personne|pas\s+à\s+pas|point\s+par\s+point|plus\s+(?:d(?:e\s+|['’]\s*)(?:${PREVENTION_FR_NUMERAL})|de\s+(?:la|le)\s+(?:moitié|tiers|quart|double)|du\s+(?:tiers|quart|double)|tard|tôt)|de\s+plus\s+en\s+plus|tout\s+au\s+plus|${PREVENTION_FR_NOT_AFTER_NE}en\s+plus|de\s+plus|${PREVENTION_FR_NOT_AFTER_NE}(?:(?:le|la|les|au|aux|des)\s+|l['’]\s*)plus\s+\p{L}+)(?!\p{L})`, 'giu'),
+      // a participle or infinitive (not a finite form: 'retire', 'supprimait'), and the comparative plus right after it
+      form: /(?:é|ée|és|ées|(?<!a)(?:i|is|ie|ies|it|its|ite|ites)|u|us|ue|ues|er|ir|uire|ure)$/iu,
+      comparative: new RegExp(String.raw`^\s+plus(?=\s+(?!(?:${PREVENTION_FR_QUANTIFIER}|de|tous|pas|jamais|aucun|aucune|aucuns|aucunes|rien|personne|guère|point|nul|nulle)(?!\p{L})|[ld]['’])\p{L})`, 'iu'),
+    },
   },
 })
 // Rule E (fold part 2): the en determiners, shared by the noun-phrase object, the subject's stop words and the K29 guard - a 'no'
@@ -2101,13 +2118,23 @@ function complementClause(span, spec) {
 // The complement clause holds a deletion with no negator of its own before it; en 'from being' takes the deletion right after
 // it. expletive (fr after empêcher / éviter que): a bare ne is dropped before the negator test when no pas / plus / jamais /
 // rien / personne / aucun / guère / point stands in the clause.
+// CU-958 (table r1b): in that reading both tests read the clause with its non-negative phrases (spec.expletive.hide) blanked to
+// spaces of their length, so the deletion's index holds; the clause, its cut and the deletion are found as before.
+function hideNonNegative(clause, deletion, hide) {
+  const blank = (phrase) => ' '.repeat(phrase.length)
+  const seen = clause.replace(hide.phrase, blank)
+  if (!hide.form.test(deletion[0])) return seen
+  const end = deletion.index + deletion[0].length
+  return seen.slice(0, end) + seen.slice(end).replace(hide.comparative, blank)
+}
 function preventedDeletion(span, spec, adjacent, expletive = false) {
   const clause = complementClause(span, spec)
   const deletion = spec.deletion.exec(clause)
   if (deletion === null) return false
   if (adjacent) return deletion.index === 0
-  const before = clause.slice(0, deletion.index)
-  return !spec.neg.test(expletive && !spec.expletive.strong.test(clause) ? before.replace(spec.expletive.ne, ' ') : before)
+  const seen = expletive && spec.expletive.hide !== undefined ? hideNonNegative(clause, deletion, spec.expletive.hide) : clause
+  const before = seen.slice(0, deletion.index)
+  return !spec.neg.test(expletive && !spec.expletive.strong.test(seen) ? before.replace(spec.expletive.ne, ' ') : before)
 }
 // One language: a negation opening the clause reaches a prevention verb through the closed frames only, and that verb's clausal
 // complement (or, past a contrast word, a let / make verb's complement) holds the deletion.
