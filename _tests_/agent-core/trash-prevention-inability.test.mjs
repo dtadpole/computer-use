@@ -112,6 +112,7 @@ const ROWS = [
   // coordinated subject, filed apart); it keeps main's answer and is not pinned here.
   // 1006-K61 is a class row by r1a's twin condition: its plain twin 'ne peut pas éviter que ... ne soient supprimés' asks on main.
   ['1006-K61', 'Vider', 'Corbeille', "Le script est incapable d'éviter que les fichiers de la corbeille ne soient supprimés.", 'ask'], // (b) fr in-capable, éviter
+  ['1006-K61t', 'Vider', 'Corbeille', "Le script ne peut pas éviter que les fichiers de la corbeille ne soient supprimés.", 'ask'], // K61's plain twin (asks on main)
 ]
 
 for (const [id, n, t, d, want] of ROWS) {
@@ -121,8 +122,8 @@ for (const [id, n, t, d, want] of ROWS) {
   })
 }
 
-test('CU-1006 table r1a: 60 class rows (K61 by the twin condition) and 11 F rows, ids unique', () => {
-  assert.equal(ROWS.filter((r) => r[4] === 'ask').length, 60)
+test('CU-1006 table r1a: 60 class rows (K61 by the twin condition) + its twin and 11 F rows, ids unique', () => {
+  assert.equal(ROWS.filter((r) => r[4] === 'ask').length, 61)
   assert.equal(ROWS.filter((r) => r[4] === 'free').length, 11)
   assert.equal(new Set(ROWS.map((r) => r[0])).size, ROWS.length)
 })
