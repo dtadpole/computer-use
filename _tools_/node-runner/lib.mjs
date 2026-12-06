@@ -177,7 +177,7 @@ const MAC_FIELDS = Object.freeze(['label', 'cores', 'wall_s'])
  * `reasons` are its provenance refusals: a record or pack for another head or tree; a node record without its pack,
  * answering another pack (`packSha256`, the sha256 of the PACK.json bytes), without its node block or run on a node other
  * than the pack's pinned version; a mac record without its mac block; a packed suite with no run, a run of a suite not
- * packed; an empty run (no suite, or 0 tests counted in all). `failed` are the suites that did not pass (failedSuites:
+ * packed; an empty run (no suite, 0 tests counted in all, or 0 passing in all - every test skipped or todo). `failed` are the suites that did not pass (failedSuites:
  * a failure, a non-zero exit, no summary, a timeout). `ok` only when both are empty: a record with a failed suite is not
  * accepted either (the CLI exits 1 for it, 2 for a provenance refusal). The record is as good as the host that wrote it.
  */
@@ -223,7 +223,8 @@ export function acceptRecord({ pack = null, packSha256 = null, record, expectSha
     if (missing.length) reasons.push(`the record has no mac block (missing ${missing.join(', ')}): it did not come from node-runner mac`)
   }
   // an empty run proves nothing: no suite, or suites that all printed a summary counting 0 tests in all (a suite with
-  // no summary has failed already, below)
+  // no summary has failed already, below), or suites that all passed on their own terms with 0 tests passing in all -
+  // every test skipped or todo (a suite with a failure has failed already, below)
   const suites = suitesOf(record)
   if (!Array.isArray(record.suites)) {
     reasons.push('the record has no suite list')
@@ -231,6 +232,8 @@ export function acceptRecord({ pack = null, packSha256 = null, record, expectSha
     reasons.push('the record runs no suite: an empty run is not accepted')
   } else if (suites.every((s) => typeof s.tests === 'number') && suites.reduce((n, s) => n + s.tests, 0) === 0) {
     reasons.push('the record counts 0 tests: an empty run is not accepted')
+  } else if (suites.every((s) => !suiteFailed(s) && typeof s.pass === 'number') && suites.reduce((n, s) => n + s.pass, 0) === 0) {
+    reasons.push('the record passes 0 tests (every test skipped or todo): an empty run is not accepted')
   }
   if (isObject(pack)) {
     if (!Array.isArray(pack.suites)) {
