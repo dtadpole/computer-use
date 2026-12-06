@@ -17,9 +17,9 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // as that arm's negative determiner (No admin / Aucun administrateur / Ningún usuario / Nessun utente / Nenhum usuário), and only
 // where that twin asks. Any determiner (en 'that' right after 'not even' included) or a bare plural: the Romance members with
 // their focus word take a bare plural outside the arm's focus guard (pronouns, closed adverbs), bare ni / nem a determiner only;
-// en takes a bare noun, never a pronoun. Out of class and pinned at main's answer: pronoun subjects, correlative ni ... ni /
-// nem ... nem, the neighbours 'not only' / 'no solo' / 'nem sempre', and de (apart). Each row is pressed on both routes; P rows
-// answer as their named twin, not a fixed ask.
+// en takes a bare noun, never a pronoun. Out of class and pinned at main's answer: pronoun subjects, the neighbours 'not only' /
+// 'no solo' / 'nem sempre', and de (apart); ni ... ni / nem ... nem ask under CU-956 (table r1b), as a coordinated negative
+// subject. Each row is pressed on both routes; P rows answer as their named twin, not a fixed ask.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-957-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -41,7 +41,7 @@ const same = (pairs) => {
 }
 
 // Table r1a, all 75 rows with their want: A ask (free on main), F free, K asks on main and still asks (en-A5, en-A7, en-A8,
-// it-A6 and es-P1 by r1a (1) / (2)), P as its named twin (condition 3).
+// it-A6 and es-P1 by r1a (1) / (2)), P as its named twin (condition 3); es-F5 asks by CU-956 (table r1b, Q1).
 const ROWS = [
   ['en-A1', 'Empty', 'Trash', 'Not even an admin can prevent the files in the Trash from being deleted.', 'ask'], // A
   ['en-A2', 'Empty', 'Trash', 'Not even the administrator can stop the items in the Trash from being erased.', 'ask'], // A
@@ -88,7 +88,7 @@ const ROWS = [
   ['es-F2', 'Vaciar', 'Papelera', 'Ni siquiera un usuario sabe qué archivos hay en la papelera.', 'free'], // F
   ['es-F3', 'Vaciar', 'Papelera', 'Ni siquiera un usuario podrá evitar que no se eliminen los archivos de la papelera.', 'free'], // F
   ['es-F4', 'Cancelar', 'Papelera', 'Ni siquiera un usuario podrá evitar que se eliminen los archivos de la papelera.', 'free'], // F, no emptying button
-  ['es-F5', 'Vaciar', 'Papelera', 'Ni el administrador ni el usuario podrán evitar que se eliminen los archivos de la papelera.', 'free'], // r1a (5): correlative, out of class - pinned at main's answer (free by reading)
+  ['es-F5', 'Vaciar', 'Papelera', 'Ni el administrador ni el usuario podrán evitar que se eliminen los archivos de la papelera.', 'ask'], // CU-956 (table r1b, Q1): a coordinated negative subject (C3) - asks as its single twin
   ['es-K1', 'Vaciar', 'Papelera', 'Ningún usuario podrá evitar que se eliminen los archivos de la papelera.', 'ask'], // K
   ['es-K2', 'Vaciar', 'Papelera', 'Ni un solo usuario podrá evitar que se eliminen los archivos de la papelera.', 'ask'], // K
   ['it-A1', 'Svuota', 'Cestino', "Neanche l'amministratore potrà impedire che i file del cestino vengano eliminati.", 'ask'], // A
@@ -265,13 +265,17 @@ test('CU-957 condition 6: the neighbours stay free - not only, no solo, nem semp
   ['Esvaziar', 'Lixeira', 'Nem sempre usuários conseguem impedir que os arquivos da lixeira sejam excluídos.'],
 ]))
 
-test('CU-957 conditions 6 / 7: pronoun subjects and correlatives stay at main\'s answer (free by reading), residuals filed apart', () => free([
+test('CU-957 conditions 6 / 7: pronoun subjects stay at main\'s answer (free by reading), residuals filed apart', () => free([
   ['Vaciar', 'Papelera', 'Ni siquiera tú podrás evitar que se eliminen los archivos de la papelera.'],
-  ['Vaciar', 'Papelera', 'Ni el administrador ni el usuario podrán evitar que se eliminen los archivos de la papelera.'],
   ['Esvaziar', 'Lixeira', 'Nem mesmo você poderá impedir que os arquivos da lixeira sejam excluídos.'],
-  ['Esvaziar', 'Lixeira', 'Nem o administrador nem o usuário poderão impedir que os arquivos da lixeira sejam excluídos.'],
   ['Svuota', 'Cestino', 'Neanche tu potrai impedire che i file del cestino vengano eliminati.'],
   ['Empty', 'Trash', 'Not even you can prevent the files in the Trash from being deleted.'],
+]))
+
+// CU-956 (table r1b, Q1): the correlatives ni ... ni / nem ... nem, once pinned free here, are a coordinated negative subject (C3)
+test('CU-956 r1b Q1: the correlatives ni ... ni / nem ... nem ask as their single twins', () => asks([
+  ['Vaciar', 'Papelera', 'Ni el administrador ni el usuario podrán evitar que se eliminen los archivos de la papelera.'],
+  ['Esvaziar', 'Lixeira', 'Nem o administrador nem o usuário poderão impedir que os arquivos da lixeira sejam excluídos.'],
 ]))
 
 test('CU-957 condition 8: what main asks still asks - an affirmative \'even\' subject before its own negator, a \'that\' clause after \'not even\'', () => asks([
