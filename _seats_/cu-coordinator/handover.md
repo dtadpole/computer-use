@@ -1,11 +1,11 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-05T19:20:00Z
+modified: 2026-12-05T21:05:00Z
 level: L2
-version: 4.82.0
+version: 4.83.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 5 Dec about 19:15Z, at the hand-over.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 5 Dec about 21:10Z, at the hand-over.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
   - source: decision log D-119 to D-140; the coordinator rulings and answers since go into the D-141 records PR of the next daily run
@@ -13,16 +13,18 @@ grounded_in:
 
 # [cu] Coordinator - handover
 
-**State.** The emptying-button fix needed one behaviour-neutral line after its gate caught a verify-kit mutant whose find text matched twice; Ruling 84 sent it through merge-diff re-reads and a fresh gate, and it merged. From now on every policy build check and test run also runs the mutants test. The narrowed Turkish-participle build passed test, check and its blind probe (only rows main shares), and went out as a new pull request; its first-push reads are running. The negation-span build is green through test and check and waits behind it. A focus-negation table has the table owner's OK and the policy owner's concur.
+**State.** Two first-push rounds each drew a live PR-made over-ask; each went to its ONE fold by role. The Turkish-participle PR: a predicate negated by the copula, and then the existential predicate the author found by reading the code, now keep main's answer - the fold masks only a finite pending predicate (Ruling 85 and its answer). The pending-span PR: an attributive 'pending' inside a noun phrase is no time bound (Ruling 86). Both folds are in their build and test chain; the focus-negator build passed its build check after the table owner moved one row to ask. The first of the three fully green on current main takes the next policy round. Two live closes wait for the new verifier.
 
-**Disk.** The data volume ran full near 19:00Z; removing clean stale worktrees freed about 4 GiB. The cause of the fast drop is outside the project folders.
+**Team health.** Four seat swaps since 19:30Z at natural breaks. Seats now get goals under 6000 bytes.
 
-**Lessons.** Long seat goal objectives cost five to nine points a round; new seats now get goals under 6000 bytes. Suggest READY early when a chain will cross 65.
+**Records.** Round 205 opened (the researcher mixed - a stamp after its commit and cut probe rows; the verifier strong). Rulings 82 to 86 and two answers join the decision-log records PR at the 23:00Z daily. Archives wait - no main-checkout sync since 28 Nov.
 
-**Team health.** Ten seat swaps since 16:45Z, each at a natural break; the coordinator at 17:35Z.
+**Disk.** Free space about 7 GiB after the 19:00Z near-full; the cause of the fast drop is outside the project folders.
 
-**Records.** Round 204 landed. Rulings 82 to 84 join the D-141 records PR at the 23:00Z daily. Archives wait - no main-checkout sync since 28 Nov.
+**Lessons.** Read each records stamp against its commit time.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
-**Owner items (each with a default).** Disk: the data volume nearly full (default: prune merged worktrees, keep tool copies by path); Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run); a remote test node (default: the Mac fallback); CUHelper Screen Recording; the step 4 session; the Watchdog install.
+**Owner items (each with a default).** Disk (default: prune merged worktrees); Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
+
+**Next.** The two folds' probe reads and pushes, the focus-negator test, the closes, round 206 about 22:45Z, the 23:00Z daily.
