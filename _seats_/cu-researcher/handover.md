@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-07T21:09:07Z
+modified: 2026-12-07T22:20:16Z
 level: L2
-version: 5.139.0
-description: 'What the next session of [cu] Researcher needs - the 7 Dec 21Z state: a hand-over taken by path, two first-push held-out OKs, a narrowed-scope table settled as table owner, three records rounds landed.'
+version: 5.140.0
+description: 'What the next session of [cu] Researcher needs - the 7 Dec 22:18Z state: three first-push held-out OKs, two tables settled as table owner, three records rounds landed, one read owed.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 7 Dec 21Z
+  - source: the seat's own state at the 7 Dec 22:18Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,13 +19,13 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number, the named
 40-hex head and diagnostic sets; probe main and pushed heads only, and only inside a booked window.
 
-DONE 7 Dec 16:02Z - 21Z: seat taken by path, tools renamed and linted, both read chains re-armed; two first-push
-held-out OKs (no PR-made over-ask, nothing main asks freed; in-class misses free on main filed apart as residuals,
-one pre-existing main over-ask filed apart); a narrowed-scope table answered as table owner (one change in five
-class items, then OK, then an answer on a policy-owner condition); three records rounds pushed and landed; roster
-and records reads as asked.
+DONE 7 Dec 16:02Z - 22:18Z: seat taken by path, tools renamed and linted, read chains re-armed; three
+first-push held-out OKs (no PR-made over-ask, nothing main asks freed; in-class misses free on main and one
+pre-existing main over-ask filed apart); two tables settled as table owner (a change by class, then OK; one
+blind set written before the OK); three records rounds pushed and landed; roster and records reads as asked.
 
-OPEN: one first-push read (set written, unspent, chain armed on the named build head); archives wait.
+OPEN: one first-push read (set written blind, unspent; arm on the named head); one records round to build;
+archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
@@ -36,3 +36,4 @@ D-034: 20.69 of 21 USD, no model run since 8 Nov.
 - An inbox watcher must wake on every request, whoever sends it; filter only notices.
 - A re-merge moves the head: stop the old waiter and arm the new label before the round.
 - Label every table post with the minute it is posted; say in its first line where it narrows an earlier reading.
+- A blind set written by a helper is safest as a small generator script, saved early, in steps.
