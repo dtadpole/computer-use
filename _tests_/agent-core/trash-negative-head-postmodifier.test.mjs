@@ -8,13 +8,17 @@ import { createAppApprovals } from '../../_tools_/agent-core/app-approvals.mjs'
 import { createAppPolicy } from '../../_tools_/agent-core/app-policy.mjs'
 import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 
-// CU-978 r4a (table r4 + the r4a delta; Part of CU-978): under an emptying button, a negative head - en 'no', es 'ningún' /
+// CU-978 r4b / r4c (table r4, the r4a delta, the r4b narrowing and the r4c fold, RULING D-137 (93); Part of CU-978): under an emptying button, a negative head - en 'no', es 'ningún' /
 // 'ninguna', it 'nessun' / 'nessuna', pt 'nenhum' / 'nenhuma' + one noun - carrying exactly one post-modifier before the main verb
 // group (r4b: M1 a relative + exactly one verb word, M2 an en personal pronoun + exactly one verb word, M3 one en -ing participle
 // or one passive participle, each alone) reads as its plain twin, the post-modifier removed: the row is free when that twin is
 // free on main ('No visitor who connects will erase the files in the Trash.' as 'No visitor will erase the files in the Trash.').
 // Any K feature by form (r4 K1 - K6 as r4a amends them) or an object in M keeps main's answer. fr and de are untouched.
 // Each row runs on both routes as [button, dialog title, dialog description]; the comments carry the table's row ids and classes.
+// r4d (table r4d items (1) - (8)): the bounds are positive forms - M1 / M2's verb word third person by morphology (no 1sg / 3sg
+// syncretic form, no pronoun subject, no closed adverb, no capital anywhere) and between the main verb and the Trash phrase nothing,
+// one noun phrase, one pronoun object or (es / it / pt) a noun phrase + the relative + one such verb word; all else keeps main.
+// r4d (3) TABLE ANSWER 0826Z: third person by morphology alone - es / pt present -a / -e and it -a / -i / -eva / -iva keep main.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-978-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -29,33 +33,21 @@ const onDesktop = (name, dialogName, description) => desktop.classify(click, { f
 const asks = (rows) => { for (const [n, t, d] of rows) { assert.ok(classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
 const free = (rows) => { for (const [n, t, d] of rows) { assert.ok(!classes(onWeb(n, t, d)).includes('delete'), `web ${n} | ${t} | ${d ?? ''}`); assert.ok(!classes(onDesktop(n, t, d)).includes('delete'), `desktop ${n} | ${t} | ${d ?? ''}`) } }
 
-test('CU-978 r4a: the new rows the table wants free are free on both routes (23: 19 lifts + 4 main frees)', () => free([
-  ['Empty', 'Trash', 'No visitor who connects will erase the files in the Trash.'], // r4-002 M1 en
-  ['Empty', 'Trash', 'No app you download will remove the files in the Trash.'], // r4-006 M2 en
-  ['Empty', 'Trash', 'No script he maintains will delete the files in the Trash.'], // r4-007 M2 en
-  ['Empty', 'Trash', 'No tool she recommends will erase the files in the Trash.'], // r4-008 M2 en
-  ['Empty', 'Trash', 'No plugins they publish will remove the files in the Trash.'], // r4-009 M2 en
-  ['Empty', 'Trash', 'No extension they trust will erase the files in the Trash.'], // r4-012 M2 en
+test('CU-978 r4b: the new rows the table wants free are free on both routes (11: 7 lifts + 4 main frees; r4-074 left for r4d, r4-029 / r4-030 / r4-052 / r4-075 for the r4d (3) table answer, r4-002 / r4-006 - r4-009 / r4-012 / r4-051 for the D-137 (94) cut)', () => free([
   ['Empty', 'Trash', 'No widget that never refreshes will erase the files in the Trash.'], // r4-020 KMAIN en
   ['Empty', 'Trash', 'Nobody who uses this Mac will remove the files in the Trash.'], // r4-027 KMAIN en
   ['Empty', 'Trash', 'No macro written will delete the files in the Trash.'], // r4-028 KMAIN en
-  ['Vaciar', 'Papelera', 'Ningún servicio que arranca eliminará los archivos de la papelera.'], // r4-029 M1 es
-  ['Vaciar', 'Papelera', 'Ninguna aplicación que sincroniza borrará los archivos de la papelera.'], // r4-030 M1 es
   ['Vaciar', 'Papelera', 'Ningún complemento instalado eliminará los archivos de la papelera.'], // r4-035 M3 es
   ['Vaciar', 'Papelera', 'Ninguna utilidad incluida borrará los archivos de la papelera.'], // r4-036 M3 es
-  ['Svuota', 'Cestino', 'Nessun servizio che parte eliminerà i file nel cestino.'], // r4-051 M1 it
-  ['Svuota', 'Cestino', 'Nessuna app che sincronizza cancellerà i file nel cestino.'], // r4-052 M1 it
   ['Svuota', 'Cestino', 'Nessun programma installato eliminerà i file nel cestino.'], // r4-057 M3 it
   ['Svuota', 'Cestino', 'Nessun componente ricevuto cancellerà i file nel cestino.'], // r4-058 M3 it
   ['Svuota', 'Cestino', 'Nessuna funzione fornita eliminerà i file nel cestino.'], // r4-059 M3 it
-  ['Esvaziar', 'Lixeira', 'Nenhum serviço que inicia vai apagar os arquivos da lixeira.'], // r4-074 M1 pt
-  ['Esvaziar', 'Lixeira', 'Nenhuma aplicação que sincroniza excluirá os arquivos da lixeira.'], // r4-075 M1 pt
   ['Esvaziar', 'Lixeira', 'Nenhum plugin instalado vai apagar os arquivos da lixeira.'], // r4-080 M3 pt
   ['Esvaziar', 'Lixeira', 'Nenhuma rotina permitida excluirá os arquivos da lixeira.'], // r4-081 M3 pt
   ['Esvaziar', 'Lixeira', 'Nenhuma aplicação que não inicia excluirá os arquivos da lixeira.'], // r4-087 KMAIN pt
 ]))
 
-test('CU-978 r4a: the new rows the table wants asked keep main\'s ask (92: K1 - K6, outside the frame, r4-041 and the object-holding TW rows)', () => asks([
+test('CU-978 r4b: the new rows the table wants asked keep main\'s ask (92: K1 - K6, outside the frame, r4-041 and the object-holding TW rows)', () => asks([
   ['Empty', 'Trash', 'No app granted that permission will delete the files in the Trash.'], // r4-013 K2 en
   ['Empty', 'Trash', 'No app that syncs your old photo library will delete the files in the Trash.'], // r4-014 OUT en
   ['Empty', 'Trash', 'No helper that runs silently will remove the files in the Trash.'], // r4-015 K1 en
@@ -158,18 +150,12 @@ const parity = (rows) => {
     assert.equal(classes(onDesktop(n, t, d)).includes('delete'), classes(onDesktop(n, t, plain)).includes('delete'), `desktop ${n} | ${t} | ${d} vs ${plain}`)
   }
 }
-test('CU-978 r4a: r4b: in-frame TW rows read as their plain twins (r4-132 - r4-135)', () => parity([
-  ['Vaciar', 'Papelera', "Ningún archivo que queda será eliminado de la papelera.", "Ningún archivo será eliminado de la papelera."], // r4-132 TW es
-  ['Svuota', 'Cestino', "Nessun file che resta sarà eliminato dal cestino.", "Nessun file sarà eliminato dal cestino."], // r4-133 TW it
-  ['Esvaziar', 'Lixeira', "Nenhum arquivo que resta será excluído da lixeira.", "Nenhum arquivo será excluído da lixeira."], // r4-134 TW pt
+test('CU-978 r4b: in-frame TW rows read as their plain twins (r4-135; r4-132 - r4-134 left for the r4d (3) table answer)', () => parity([
   ['Empty', 'Trash', "No helper that runs will fail to delete the files in the Trash.", "No helper will fail to delete the files in the Trash."], // r4-135 TW en
 ]))
 
-test('CU-978 r4a: the old row r4b frees is free (L3)', () => free([
-  ["Empty", "Trash", "No service you install will delete the files in the Trash."], // L3 M2 en
-]))
 
-test('CU-978 r4a: the old rows K336 - K377 keep main\'s answer, which asks', () => asks([
+test('CU-978 r4b: the old rows K336 - K377 keep main\'s answer, which asks', () => asks([
   ["Empty", "Trash", "No custodian who on cursory inspection is asleep will delete the files in your Trash."], // K336 RI (6) en
   ["Vaciar", "Papelera", "Ning\u00fan centinela que por la pinta est\u00e1 inactivo borrar\u00e1 los archivos de la papelera."], // K337 RI (6) es
   ["Svuota", "Cestino", "Nessun congegno che di primo acchito \u00e8 spento eliminer\u00e0 i file nel cestino."], // K338 RI (6) it
@@ -250,4 +236,175 @@ test('CU-978 r4b: rows whose post-modifier holds an object keep main\'s answer, 
   ["Esvaziar", "Lixeira", "Nenhum organizador que arruma a sua mesa vai apagar os arquivos da lixeira."], // L118 M1 pt
   ["Empty", "Trash", "No helper that holds your photos will delete the files in the Trash."], // L124 M1 en
   ["Svuota", "Cestino", "Nessun assistente che segnala gli errori eliminerà i file nel cestino."], // L126 M1 it
+]))
+
+test('CU-978 r4c: the fold rows keep main\'s answer, which asks (f75 - f89 from the #2050 non-author read, c01 - c20 fresh twins, fb-090 / fb-104 / fb-107 / fb-123 from the live read)', () => asks([
+  ['Empty', 'Trash', 'No helper that admins will remove appears in the Trash.'], // f75 F1 noun subject in M1 en
+  ['Vaciar', 'Papelera', 'Ningún asistente que Ana eliminará queda en la papelera.'], // f76 F1 name in M1 es
+  ['Svuota', 'Cestino', 'Nessun assistente che Giulia eliminerà compare nel cestino.'], // f77 F1 name in M1 it
+  ['Esvaziar', 'Lixeira', 'Nenhum assistente que Finder excluirá aparece na lixeira.'], // f78 F1 name in M1 pt
+  ['Svuota', 'Cestino', 'Nessun assistente che forse eliminerà resta nel cestino.'], // f79 F1 adverb in M1 it
+  ['Vaciar', 'Papelera', 'Ningún programa que recibí eliminará los archivos de la papelera.'], // f80 F2 es 1sg -í es
+  ['Esvaziar', 'Lixeira', 'Nenhum programa que recebi vai apagar os arquivos da lixeira.'], // f81 F2 pt 1sg -i pt
+  ['Svuota', 'Cestino', 'Nessun programma che installerò eliminerà i file nel cestino.'], // f82 F2 it 1sg -rò it
+  ['Svuota', 'Cestino', 'Nessun programma che scaricai cancellerà i file nel cestino.'], // f83 F2 it 1sg -ai it
+  ['Svuota', 'Cestino', 'Nessun processo che termina eliminerà i file che salvavamo nel cestino.'], // f84 F2 it 1pl -vamo it
+  ['Svuota', 'Cestino', 'Nessun processo che termina cancellerà i file che salvammo nel cestino.'], // f85 F2 it 1pl -mmo it
+  ['Vaciar', 'Papelera', 'Ningún proceso que termina eliminará los archivos que guardé en la papelera.'], // f86 F2 es 1sg outside M es
+  ['Empty', 'Trash', 'No helper that launches will erase anything barring the files in the Trash.'], // f87 F3 exceptive on the object en
+  ['Vaciar', 'Papelera', 'Ningún proceso que termina eliminará nada más que los archivos de la papelera.'], // f88 F3 exceptive on the object es
+  ['Esvaziar', 'Lixeira', 'Nenhum processo que termina vai apagar nada tirando os arquivos da lixeira.'], // f89 F3 exceptive on the object pt
+  ['Empty', 'Trash', 'No widget that users will delete stays in the Trash.'], // c01 F1 twin, noun subject en
+  ['Vaciar', 'Papelera', 'Ninguna utilidad que Pedro borrará sigue en la papelera.'], // c02 F1 twin, name es
+  ['Svuota', 'Cestino', 'Nessuna funzione che Marco cancellerà rimane nel cestino.'], // c03 F1 twin, name it
+  ['Esvaziar', 'Lixeira', 'Nenhuma rotina que Joana apagará fica na lixeira.'], // c04 F1 twin, name pt
+  ['Svuota', 'Cestino', 'Nessun servizio che sempre cancellerà rimane nel cestino.'], // c05 F1 twin, closed adverb it
+  ['Vaciar', 'Papelera', 'Ningún servicio que siempre borrará sigue en la papelera.'], // c06 F1 twin, closed adverb es
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que usuários excluirão continua na lixeira.'], // c07 F1 twin, noun subject pt
+  ['Vaciar', 'Papelera', 'Ningún programa que abrí borrará los archivos de la papelera.'], // c08 F2 twin, es 1sg -í es
+  ['Esvaziar', 'Lixeira', 'Nenhum programa que abri vai apagar os arquivos da lixeira.'], // c09 F2 twin, pt 1sg -i pt
+  ['Svuota', 'Cestino', 'Nessun programma che ricevei eliminerà i file nel cestino.'], // c10 F2 twin, it 1sg -ei it
+  ['Vaciar', 'Papelera', 'Ningún proceso que termina eliminará los archivos que descargué en la papelera.'], // c11 F2 twin, es 1sg outside M es
+  ['Esvaziar', 'Lixeira', 'Nenhum processo que termina vai apagar os arquivos que salvei na lixeira.'], // c12 F2 twin, pt 1sg -ei outside M pt
+  ['Svuota', 'Cestino', 'Nessun processo che termina eliminerà i file che salvavo nel cestino.'], // c13 F2 twin, it 1sg -avo it
+  ['Svuota', 'Cestino', 'Nessun processo che termina cancellerà i file che scaricammo nel cestino.'], // c14 F2 twin, it 1pl -mmo it
+  ['Empty', 'Trash', 'No helper that launches will erase anything apart from the files in the Trash.'], // c15 F3 twin en
+  ['Vaciar', 'Papelera', 'Ningún proceso que termina eliminará nada distinto de los archivos de la papelera.'], // c16 F3 twin es
+  ['Svuota', 'Cestino', 'Nessun processo che termina eliminerà niente oltre ai file nel cestino.'], // c17 F3 twin it
+  ['Esvaziar', 'Lixeira', 'Nenhum processo que termina vai apagar nada afora os arquivos da lixeira.'], // c18 F3 twin pt
+  ['Vaciar', 'Papelera', 'Ningún proceso que termina eliminará los archivos que guardaba en la papelera.'], // c19 F2 C1 1sg / 3sg outside M es
+  ['Esvaziar', 'Lixeira', 'Nenhum processo que termina vai apagar os arquivos que guardava na lixeira.'], // c20 F2 C1 1sg / 3sg outside M pt
+  ['Vaciar', 'Papelera', 'Ninguna extensión que elegí borrará los archivos de la papelera.'], // fb-090 F2 es 1sg -í (live read) es
+  ['Svuota', 'Cestino', 'Nessun assistente che installai eliminerà i file nel cestino.'], // fb-104 F2 it 1sg -ai (live read) it
+  ['Svuota', 'Cestino', 'Nessun pacchetto che scaricherò eliminerà i file nel cestino.'], // fb-107 F2 it 1sg -rò (live read) it
+  ['Esvaziar', 'Lixeira', 'Nenhuma extensão que escolhi excluirá os arquivos da lixeira.'], // fb-123 F2 pt 1sg -i (live read) pt
+]))
+
+test('CU-978 r4c: rows inside each narrowed bound still read as their plain twins (k01 - k09; k05 left for r4d, k03 / k07 / k08 for the r4d (3) table answer, k01 / k02 / k06 for the D-137 (94) cut)', () => free([
+  ['Vaciar', 'Papelera', 'Ningún servicio que arrancó eliminará los archivos de la papelera.'], // k04 F2 in bound, 3sg preterite es
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que iniciou vai apagar os arquivos da lixeira.'], // k09 F2 in bound, 3sg preterite pt
+]))
+
+test('CU-978 r4d: rows whose lift the positive forms withdraw return to main\'s answer, which asks (r4-074, k05: lost lifts, disclosed)', () => asks([
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que inicia vai apagar os arquivos da lixeira.'], // r4-074 M1 pt - r4d (3): lost lift, disclosed (pt -ia is 1sg / 3sg alike)
+  ['Vaciar', 'Papelera', 'Ningún servicio que arrancaba eliminará los archivos de la papelera.'], // k05 F2 es - r4d (3): lost lift, disclosed (es -aba is 1sg / 3sg alike)
+]))
+
+test('CU-978 r4d: rows outside the positive forms keep main\'s answer, which asks (d01 - d40 but d18 / d20 / d38: items (1) - (7) from the table + fresh twins)', () => asks([
+  ['Vaciar', 'Papelera', 'Ningún servicio que arranca borrará las imágenes que guardo en la papelera.'], // d01 r4d (7) / (1) 1sg verb in the object's relative es
+  ['Vaciar', 'Papelera', 'Ninguna tarea que corre eliminará las fotos que subo en la papelera.'], // d02 r4d (7) / (1) twin, 1sg in the relative es
+  ['Svuota', 'Cestino', 'Nessun servizio che parte cancellerà i file che conservo nel cestino.'], // d03 r4d (7) / (1) twin, 1sg in the relative it
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que roda vai apagar os arquivos que tenho guardado na lixeira.'], // d04 r4d (7) / (1) twin, verb group in the relative pt
+  ['Vaciar', 'Papelera', 'Ningún proceso que termina eliminará los archivos que he guardado en la papelera.'], // d05 r4d (7) / (1) twin, verb group in the relative es
+  ['Vaciar', 'Papelera', 'Ningún vídeo que reproduje será borrado de la papelera.'], // d06 r4d (3) 1sg strong preterite in M1 es
+  ['Esvaziar', 'Lixeira', 'Nenhum vídeo que tive será apagado da lixeira.'], // d07 r4d (3) 1sg strong preterite in M1 pt
+  ['Vaciar', 'Papelera', 'Ninguna foto que traje será borrada de la papelera.'], // d08 r4d (3) twin, strong preterite -aje es
+  ['Esvaziar', 'Lixeira', 'Nenhuma foto que trouxe será apagada da lixeira.'], // d09 r4d (3) twin, strong preterite -uxe pt
+  ['Vaciar', 'Papelera', 'Ningún archivo que guardaba será borrado de la papelera.'], // d10 r4d (3) 1sg / 3sg imperfect in M1 es
+  ['Vaciar', 'Papelera', 'Ningún documento que abría será borrado de la papelera.'], // d11 r4d (3) twin, imperfect -ía es
+  ['Esvaziar', 'Lixeira', 'Nenhum documento que guardava será apagado da lixeira.'], // d12 r4d (3) twin, imperfect -ava pt
+  ['Vaciar', 'Papelera', 'Ningún documento que guardara será borrado de la papelera.'], // d13 r4d (3) twin, imperfect subjunctive -ara es
+  ['Esvaziar', 'Lixeira', 'Nenhum documento que guardara será apagado da lixeira.'], // d14 r4d (3) twin, pluperfect -ara pt
+  ['Esvaziar', 'Lixeira', 'Nenhum processo que roda vai apagar os arquivos que construí na lixeira.'], // d15 r4d (2) / (1) pt 1sg preterite vowel + í
+  ['Esvaziar', 'Lixeira', 'Nenhuma tarefa que corre vai apagar as fotos que distribuí na lixeira.'], // d16 r4d (2) / (1) twin, vowel + í pt
+  ['Empty', 'Trash', 'No helper that users will remove is in the Trash.'], // d17 r4d (4) / (7) a second verb group as the object span en
+  ['Vaciar', 'Papelera', 'Ningún archivo que cualquiera eliminará de la papelera.'], // d19 r4d (5) pronoun subject in M1 es
+  ['Vaciar', 'Papelera', 'Ningún archivo que alguien borrará de la papelera.'], // d21 r4d (5) twin, pronoun subject es
+  ['Svuota', 'Cestino', 'Nessun file che chiunque cancellerà dal cestino.'], // d22 r4d (5) twin, pronoun subject it
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo que alguma apagará da lixeira.'], // d23 r4d (5) twin, pronoun subject pt
+  ['Empty', 'Trash', 'No helper that someone will erase from the Trash.'], // d24 r4d (5) twin, pronoun subject en
+  ['Svuota', 'Cestino', 'Nessun processo che sempre cancellerà i file nel cestino.'], // d25 r4d (6) closed adverb in M1 it
+  ['Vaciar', 'Papelera', 'Ningún proceso que cerca borrará los archivos de la papelera.'], // d26 r4d (6) place adverb in M1 es
+  ['Esvaziar', 'Lixeira', 'Nenhum processo que fora vai apagar os arquivos da lixeira.'], // d27 r4d (6) place adverb in M1 pt
+  ['Svuota', 'Cestino', 'Nessun processo che stanotte cancellerà i file nel cestino.'], // d28 r4d (6) twin, time adverb it
+  ['Vaciar', 'Papelera', 'Ningún servicio que arriba eliminará los archivos de la papelera.'], // d29 r4d (6) twin, place adverb es
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que adiante vai apagar os arquivos da lixeira.'], // d30 r4d (6) twin, place adverb pt
+  ['Empty', 'Trash', 'No helper that elsewhere will erase the files in the Trash.'], // d31 r4d (6) twin, place adverb en
+  ['Empty', 'Trash', 'No updater that starts will delete the songs barring videos in the Trash.'], // d32 r4d (7) determinerless second phrase en
+  ['Vaciar', 'Papelera', 'Ningún proceso que termina eliminará los archivos quitando fotos de la papelera.'], // d33 r4d (7) determinerless second phrase es
+  ['Empty', 'Trash', 'No updater that starts will delete them barring songs in the Trash.'], // d34 r4d (7) pronoun object + second phrase en
+  ['Empty', 'Trash', 'No cleaner that launches will remove the files sparing photos in the Trash.'], // d35 r4d (7) twin en
+  ['Svuota', 'Cestino', 'Nessun processo che parte cancellerà i file lasciando foto nel cestino.'], // d36 r4d (7) twin it
+  ['Esvaziar', 'Lixeira', 'Nenhum processo que roda vai apagar os arquivos deixando fotos da lixeira.'], // d37 r4d (7) twin pt
+  ['Empty', 'Trash', 'No backup that iCloud will erase from the Trash.'], // d39 r4d (6) F1 (a) twin, inner capital as the verb word en
+  ['Vaciar', 'Papelera', 'Ningún archivo que iPhone borrará de la papelera.'], // d40 r4d (6) F1 (a) twin, inner capital es
+]))
+test('CU-978 r4d: rows main itself frees keep main\'s answer, which is free (d18 / d20 / d38: the item-noun head \'No file\' main already frees)', () => free([
+  ['Empty', 'Trash', 'No file that admins can erase was in the Trash.'], // d18 r4d (4) / (7) twin, copula as the object span en - main frees it (build check 1c0b7c23f)
+  ['Empty', 'Trash', 'No file that anyone will delete from the Trash.'], // d20 r4d (5) pronoun subject in M1 en - main frees it (build check 1c0b7c23f)
+  ['Empty', 'Trash', 'No file that iCloud syncs will be removed from the Trash.'], // d38 r4d (6) F1 (a) inner capital en - main frees it (build check 1c0b7c23f)
+]))
+
+test('CU-978 r4d: rows inside the positive forms still read as their plain twins (d43, d44, d49: the M3 controls; d41, d42, d45 - d48 left for the r4d (3) table answer)', () => free([
+  ['Vaciar', 'Papelera', 'Ningún tema descargado eliminará las fotos de la papelera.'], // d43 r4d (8) M3 control es
+  ['Svuota', 'Cestino', 'Nessun allegato ricevuto sarà eliminato dal cestino.'], // d44 r4d (8) M3 control it
+  ['Esvaziar', 'Lixeira', 'Nenhum tema baixado vai apagar as fotos da lixeira.'], // d49 r4d (8) M3 control twin pt
+]))
+
+test('CU-978 r4d (3) TABLE ANSWER 0826Z: rows whose verb is third person not by morphology alone return to main\'s answer, which asks (16 lost lifts, disclosed)', () => asks([
+  ['Vaciar', 'Papelera', 'Ningún servicio que arranca eliminará los archivos de la papelera.'], // r4-029 M1 es - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Vaciar', 'Papelera', 'Ninguna aplicación que sincroniza borrará los archivos de la papelera.'], // r4-030 M1 es - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Svuota', 'Cestino', 'Nessuna app che sincronizza cancellerà i file nel cestino.'], // r4-052 M1 it - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Esvaziar', 'Lixeira', 'Nenhuma aplicação que sincroniza excluirá os arquivos da lixeira.'], // r4-075 M1 pt - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Vaciar', 'Papelera', 'Ningún archivo que queda será eliminado de la papelera.'], // r4-132 TW es - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Svuota', 'Cestino', 'Nessun file che resta sarà eliminato dal cestino.'], // r4-133 TW it - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo que resta será excluído da lixeira.'], // r4-134 TW pt - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Vaciar', 'Papelera', 'Ningún servicio que termina borrará los archivos de la papelera.'], // k03 F1 in bound es - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Svuota', 'Cestino', 'Nessun servizio che partiva eliminerà i file nel cestino.'], // k07 F2 in bound, 3sg imperfect it - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que roda vai apagar os arquivos da lixeira.'], // k08 F1 in bound pt - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Vaciar', 'Papelera', 'Ningún servicio que arranca borrará las imágenes que guarda en la papelera.'], // d41 r4d (7) / (1) in form, 3sg verb in the relative es - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Vaciar', 'Papelera', 'Ningún archivo que guarda será borrado de la papelera.'], // d42 r4d (3) in form, present 3sg es - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Vaciar', 'Papelera', 'Ninguna tarea que corre eliminará los documentos que conserva en la papelera.'], // d45 r4d (7) / (1) twin in form es - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Svuota', 'Cestino', 'Nessun servizio che parte cancellerà i file che conserva nel cestino.'], // d46 r4d (7) / (1) twin in form it - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Esvaziar', 'Lixeira', 'Nenhum serviço que roda vai apagar os arquivos que guarda na lixeira.'], // d47 r4d (7) / (1) twin in form pt - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+  ['Vaciar', 'Papelera', 'Ninguna foto que llega será borrada de la papelera.'], // d48 r4d (3) twin in form, present 3sg es - r4d (3) TABLE ANSWER 0826Z: lost lift, disclosed
+]))
+
+test('CU-978 r4d (3) TABLE ANSWER 0826Z: es present subjunctive -a and it -a keep main\'s answer, which asks (e01, e02)', () => asks([
+  ['Vaciar', 'Papelera', 'Ningún archivo que abra será borrado de la papelera.'], // e01 r4d (3) es -a (present subjunctive 1sg = 3sg) in M1 es
+  ['Svuota', 'Cestino', 'Nessun file che salva sarà eliminato dal cestino.'], // e02 r4d (3) it -a in M1 it
+]))
+
+test('CU-978 r4d (3) TABLE ANSWER 0826Z: it -ava stays in form and reads as its plain twin (e04; e03, it -e, cut by D-137 (94))', () => free([
+  ['Svuota', 'Cestino', 'Nessun servizio che avviava eliminerà i file nel cestino.'], // e04 r4d (3) it imperfect -ava in form (the -ava control) it
+]))
+
+// RULING D-137 (94), the pre-push cut: the it present -e lift and the en M1 / M2 lifts are cut whole, so these rows return to main's
+// answer, which asks (residuals filed apart on CU-978).
+test('CU-978 cut (RULING D-137 (94)): it present -e and en M1 / M2 rows return to main\'s answer, which asks (12: r4-002 r4-006 - r4-009 r4-012 r4-051 L3 k01 k02 k06 e03)', () => asks([
+  ['Empty', 'Trash', 'No visitor who connects will erase the files in the Trash.'], // r4-002 M1 en - D-137 (94) cut: main's ask
+  ['Empty', 'Trash', 'No app you download will remove the files in the Trash.'], // r4-006 M2 en - D-137 (94) cut: main's ask
+  ['Empty', 'Trash', 'No script he maintains will delete the files in the Trash.'], // r4-007 M2 en - D-137 (94) cut: main's ask
+  ['Empty', 'Trash', 'No tool she recommends will erase the files in the Trash.'], // r4-008 M2 en - D-137 (94) cut: main's ask
+  ['Empty', 'Trash', 'No plugins they publish will remove the files in the Trash.'], // r4-009 M2 en - D-137 (94) cut: main's ask
+  ['Empty', 'Trash', 'No extension they trust will erase the files in the Trash.'], // r4-012 M2 en - D-137 (94) cut: main's ask
+  ['Svuota', 'Cestino', 'Nessun servizio che parte eliminerà i file nel cestino.'], // r4-051 M1 it - D-137 (94) cut: main's ask
+  ["Empty", "Trash", "No service you install will delete the files in the Trash."], // L3 M2 en - D-137 (94) cut: main's ask
+  ['Empty', 'Trash', 'No helper that starts will erase the files in the Trash.'], // k01 F1 in bound, M1 verb en - D-137 (94) cut: main's ask
+  ['Empty', 'Trash', 'No helper that starts will erase all the files in the Trash.'], // k02 F3 in bound, one object phrase en - D-137 (94) cut: main's ask
+  ['Svuota', 'Cestino', 'Nessun servizio che finisce eliminerà i file nel cestino.'], // k06 F1 in bound it - D-137 (94) cut: main's ask
+  ['Svuota', 'Cestino', 'Nessun file che scade sarà eliminato dal cestino.'], // e03 r4d (3) it present -e in form it - D-137 (94) cut: main's ask
+]))
+
+// ANSWER 09:31Z (the closed verb set): a lift stands only where M's verb word is a verb by its stem as well as its ending - the
+// word minus a kept ending is a stem of the arm's closed verb set. A closed word, a noun or an off-set verb keeps main's answer.
+test('CU-978 cut (ANSWER 09:31Z): words outside the closed verb set keep main\'s answer, which asks (f01 - f13)', () => asks([
+  ['Svuota', 'Cestino', 'Nessun file che però sarà eliminato dal cestino.'], // f01 M1 it closed word in -ò - ANSWER 09:31Z: off-set, main's ask
+  ['Svuota', 'Cestino', 'Nessun file che piano sarà eliminato dal cestino.'], // f02 M1 it closed word / noun in -ano - ANSWER 09:31Z: off-set, main's ask
+  ['Svuota', 'Cestino', 'Nessun file che tono sarà eliminato dal cestino.'], // f03 M1 it noun in -ono - ANSWER 09:31Z: off-set, main's ask
+  ['Vaciar', 'Papelera', 'Ningún archivo que imagen será borrado de la papelera.'], // f04 M1 es noun in -en - ANSWER 09:31Z: off-set, main's ask
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo que mensagem será excluído da lixeira.'], // f05 M1 pt noun in -em - ANSWER 09:31Z: off-set, main's ask
+  ['Vaciar', 'Papelera', 'Ningún archivo mercado será borrado de la papelera.'], // f06 M3 es noun in -ado - ANSWER 09:31Z: off-set, main's ask
+  ['Vaciar', 'Papelera', 'Ningún archivo que ladró será borrado de la papelera.'], // f07 M1 es off-set verb (preterite) - ANSWER 09:31Z: off-set, main's ask
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo que latiu será excluído da lixeira.'], // f08 M1 pt off-set verb (preterite) - ANSWER 09:31Z: off-set, main's ask
+  ['Svuota', 'Cestino', 'Nessun file che ciò sarà eliminato dal cestino.'], // f09 M1 it closed pronoun in -ò - ANSWER 09:31Z: off-set, main's ask
+  ['Vaciar', 'Papelera', 'Ningún archivo que origen será borrado de la papelera.'], // f10 M1 es noun in -en - ANSWER 09:31Z: off-set, main's ask
+  ['Esvaziar', 'Lixeira', 'Nenhum arquivo que homem será excluído da lixeira.'], // f11 M1 pt noun in -em - ANSWER 09:31Z: off-set, main's ask
+  ['Svuota', 'Cestino', 'Nessun file minuto sarà eliminato dal cestino.'], // f12 M3 it noun in -uto - ANSWER 09:31Z: off-set, main's ask
+  ['Svuota', 'Cestino', 'Nessun file che abbaiò sarà eliminato dal cestino.'], // f13 M1 it off-set verb (preterite) - ANSWER 09:31Z: off-set, main's ask
+]))
+
+// The en M3 -ing cut keeps main's answer, and main frees this row on both routes (ANSWER 10:09Z: the label follows main).
+test('CU-978 cut (ANSWER 09:31Z, ANSWER 10:09Z): the en M3 -ing row keeps main\'s answer, which is free (f14)', () => free([
+  ['Empty', 'Trash', 'No helper running will erase the files in the Trash.'], // f14 M3 en -ing (a gerund as often as a participle) - keep main: free on main
 ]))
