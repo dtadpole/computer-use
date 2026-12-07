@@ -3871,10 +3871,31 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       }
       const named = feastName(t)
       if (named > t) return named
+      // CU-1093 r1b: the slot right after the opener's determiners, before any premodifier is read (the meal's path, m = 0)
+      const t0 = t
       for (let m = 0; m < 2 && !isPeriod(t) && cut.feastHead?.test(lower(words[t] ?? '')) !== true && modifier(t); m += 1) t += 1
       const of = ofFeast(t)
       if (of > 0) return of
-      if (!isPeriod(t)) return -1
+      // CU-1093 r1b (the daily round): a meal of the arm's time-noun class (`cut.meal`, by role - a time word of the arm, never on
+      // `period`, so isPeriod, ofFeast, the second-noun / eve / postmodifier readings below and the bare-article path above never see
+      // it) is a period noun at the point where main returns -1, on main's no-modifier path only: t is still t0 (no premodifier); the
+      // opener is one word (no compound run) of the arm's role class, already opened above (`cut.mealOpen`: en 'at' / 'over', fr 'à' /
+      // 'au' / 'aux' / 'vers', it 'a' + its fused forms / 'verso'; or the arm's `timePrep`); the determiner slot holds nothing or the
+      // article alone (`cut.mealArticle`: a possessive or any other determiner keeps -1, a deictic already did), fr the article needed,
+      // fused or not (`cut.mealWithArticle`: bare 'à goûter' is the infinitive); after the meal only the clause's end, a break or a
+      // comment's lead - a postmodifier ('au dîner officiel'), an of-word ('the supper of the Guild', 'dîner de Noël'), a second noun
+      // ('dinner time') or the meal's own verb ('before lunch was served') keeps -1, main's answer. Its end is a one-noun period
+      // phrase's (t + 1). Ask-only: every path above and every on-list period noun read as before
+      if (!isPeriod(t)) {
+        if (cut.meal === undefined || t !== t0 || q !== x || !isTimeWord(words[t]) || !cut.meal.test(lower(words[t] ?? ''))) return -1
+        if (!cut.mealOpen.test(lower(words[x])) && !isTimePrep(words[x])) return -1
+        const det = words.slice(q + 1, t)
+        if (det.length > 1 || (det.length === 1 && !cut.mealArticle.test(lower(det[0])))) return -1
+        if (cut.mealWithArticle === true && det.length === 0 && isArticulated?.test(words[x]) !== true) return -1
+        const next = words[t + 1]
+        const closes = next === undefined || isBreak.test(next) || cut.comment?.test(lower(next)) === true || cut.commentLike?.test(lower(next)) === true || cut.conform?.test(words.slice(t + 1, t + 3).map(lower).join(' ')) === true
+        return closes ? t + 1 : -1
+      }
       if (isPeriod(t + 1) || cut.eve?.test(lower(words[t + 1] ?? '')) === true || (isFeastDay(t + 1) && /^\p{Lu}/u.test(words[t]))) return t + 2
       if (cut.postModifier === true && modifier(t + 1) && !isPeriod(t + 1) && (t + 2 >= words.length || isBreak.test(words[t + 2]))) return t + 2
       return t + 1
@@ -4886,6 +4907,13 @@ const EN_R16 = {
   // ('midsummer', 'midwinter'), its plurals ('on winter nights'); `feastDay` - the word closing a feast's proper name; `deictic` -
   // the relative-time modifiers whole ('current', 'recent', 'upcoming', 'latest')
   period: /^(?:(?:mid-?)?(?:dawn|daybreak|sunrise|sunup|morning|forenoon|noon|midday|afternoon|evening|dusk|sunset|sundown|twilight|gloaming|nightfall|night|midnight|spring|summer|autumn|fall|winter|christmas|easter|thanksgiving|halloween|lent|advent|pentecost|whitsun|passover|ramadan|hanukkah|diwali|yule|candlemas|michaelmas|martinmas|lammas|hogmanay|epiphany|harvest|haymaking|seedtime|sowing|lambing|solstice|equinox)(?:time|tide)?|(?:lunch|tea|dinner|supper|breakfast|bed|day|even)(?:time|tide))(?:s|es)?$/u,
+  // CU-1093 r1b (by role): `meal` - exactly the meal members of the arm's time-noun class (EN_TIME_NOUN: breakfast / brunch / lunch /
+  // dinner / supper) and a member + 'time' as one word, with 'mealtime' named (EN_TIME_EXTRA's -time form) - a period noun on
+  // periodEnd's no-modifier path only, never on `period` ('tea', 'meal', 'snack', 'elevenses' are no members); `mealOpen` - its
+  // openers besides `timePrep`; `mealArticle` - the article its determiner slot may hold
+  meal: /^(?:breakfast|brunch|lunch|dinner|supper|(?:breakfast|brunch|lunch|dinner|supper|meal)time)$/u,
+  mealOpen: /^(?:at|over)$/u,
+  mealArticle: /^the$/u,
   eve: /^eve$/u,
   // Label calls (1)-(4): `feastDay` - a word closing a feast's proper name, a weekday too ('Easter Sunday', 'Good Friday'); `feast` -
   // the feast and holy-day nouns (with their -tide / -time compounds); `feastHead` - an eve or a day noun, a period noun only before
@@ -5088,6 +5116,13 @@ const IT_R16 = {
   period: /^(?:alb[ae]|auror[ae]|mattin[aoie]|mattinat[ae]|mezzogiorn[oi]|mezzodì|meriggio|pomerigg(?:io|i)|ser[ae]|serat[ae]|vesp(?:ro|ri)|tramont[oi]|crepuscol[oi]|imbrunire|nott[ei]|nottat[ae]|mezzanotte|controra|primaver[ae]|estat[ei]|autunn[oi]|invern[oi]|natal[ei]|pasqua|capodanno|epifania|befana|carnevale|quaresima|pentecoste|ferragosto|ognissanti|avvento|vendemmi[ae]|mietitur[ae]|fienagione|semina|trebbiatura|canicola|solleone)$/u,
   deictic: /^(?:quest[oaie]|quest['’]|quel|quell[oaie]|quell['’]|quei|quegli|scors[oaie]|prossim[oaie]|passat[oaie]|ultim[oaie]|stess[oaie]|seguente|successiv[oaie]|precedente|ventur[oa]|entrante|uscente|corrent[ei]|recent[ei]|present[ei]|attual[ei]|imminent[ei]|trascors[oaie]|decors[oaie]|futur[oaie]|odiern[oaie]|medesim[oaie])$/u,
   periodPrep: /^verso$/u,
+  // CU-1093 r1b (by role): `meal` - exactly the meal members of the arm's time-noun class (IT_TIME_NOUN: colazione / pranzo / merenda
+  // / cena) - a period noun on periodEnd's no-modifier path only, never on `period` ('pasto', 'spuntino', 'aperitivo' are no
+  // members); `mealOpen` - its openers besides `timePrep`: 'a' and its fused forms, 'verso' (`periodPrep`); `mealArticle` - the
+  // article its determiner slot may hold
+  meal: /^(?:colazione|pranzo|merenda|cena)$/u,
+  mealOpen: /^(?:a|al|allo|alla|ai|agli|alle|all['’]|verso)$/u,
+  mealArticle: /^(?:il|lo|la|l['’]|i|gli|le)$/u,
   postModifier: true,
   // label calls (1)-(4), as en: `feastName` - a saint's feast ('San Silvestro', "Sant'Antonio") or a holy weekday ('venerdì santo',
   // 'martedì grasso', 'settimana santa')
@@ -5223,6 +5258,15 @@ const FR_R16 = {
   // is a month, anchored); `deictic` the relative-time modifiers whole ('récente', 'actuel', 'courant', 'écoulé')
   period: /^(?:(?:mi-)?(?:aubes?|aurores?|matins?|matinées?|midi|après-midi|soirs?|soirées?|crépuscules?|nuits?|minuit|printemps|étés?|automnes?|hivers?|noël|pâques|toussaint|réveillons?|pentecôte|ascension|assomption|épiphanie|chandeleur|carême|avent|carnaval|saint-(?:jean|sylvestre|valentin|martin|nicolas|michel|étienne)|vendanges?|moissons?|fenaisons?|semailles|canicule|solstice|équinoxe)|mi-journée)$/u,
   deictic: /^(?:ce|cet|cette|ces|derni(?:er|ère)s?|prochaine?s?|passée?s?|même|suivante?|précédente?|récente?s?|actuel(?:le)?s?|présente?s?|courante?s?|future?s?|écoulée?s?|ultérieure?s?|antérieure?s?|imminente?s?)$/u,
+  // CU-1093 r1b (by role): `meal` - exactly the meal members of the arm's time-noun class (FR_TIME_NOUN: petit-déjeuner / déjeuner /
+  // goûter / dîner / souper) - a period noun on periodEnd's no-modifier path only, never on `period` ('repas',
+  // 'apéritif', 'collation' are no members); `mealOpen` - its openers besides `timePrep`: 'à' with its article ('au', 'aux', 'à la',
+  // "à l'"), 'vers'; `mealArticle` - the article its determiner slot may hold; `mealWithArticle` - the meal only with its article,
+  // fused or not (bare 'à goûter' after a participle is the infinitive)
+  meal: /^(?:petit-déjeuner|déjeuner|goûter|dîner|souper)$/u,
+  mealOpen: /^(?:à|au|aux|vers)$/u,
+  mealArticle: /^(?:le|la|l['’]|les)$/u,
+  mealWithArticle: true,
   postModifier: true,
   // label calls (1)-(4), as en: `feastName` - a saint's feast after its feminine determiner ('la Saint-Sylvestre', 'la Sainte-Catherine',
   // any saint) or a holy weekday ('vendredi saint', 'mardi gras', 'semaine sainte')
