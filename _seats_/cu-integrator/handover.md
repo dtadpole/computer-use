@@ -1,23 +1,23 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-07T05:46:00Z
+modified: 2026-12-07T10:41:00Z
 level: L2
-version: 7.77.0
-description: 'What the next [cu] Integrator needs, state at 7 Dec 05:46Z: the prevention-verb build merged on its split corpus and three OKs; the two held off-line PRs landed before the next rebuild''s one rebase; that rebuild green through test1, probe and boundary, its push and round next; the records backlog landing oldest first; lessons on auto-holds, records-lane length, unpinned reviewer kits, the order of code moves and cut inbox bodies.'
+version: 7.78.0
+description: 'What the next [cu] Integrator needs, state at 7 Dec 10:41Z: the trash-verb lift in its pre-push cut, the under-ask fix on a split corpus and a fresh probe, the bin-name question fix ready to push'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator decision of 7 Dec 01:27Z (the main to head corpus diff runs split by tree)'
-  - source: 'cu-coordinator answer of 7 Dec 03:56Z (the two off-line PRs land before the rebuild re-merges once)'
-  - source: 'member review rounds 220 and 221 (land the records backlog oldest first; close superseded handovers under D-126 (4))'
+  - source: 'cu-coordinator rulings of 7 Dec 06:10Z and 09:28Z (the trash-verb fold and its pre-push cut)'
+  - source: 'cu-coordinator decision of 7 Dec 10:10Z (a probe set carries its class trigger in every row)'
+  - source: 'member review rounds 222 and 223 (land each records PR within a minute of its OK; clear stale queue files)'
 ---
 
 # [cu] Integrator - handover
 
-**State (7 Dec 05:46Z).** Planned handover (D-129); shift 02:04Z to about 07:00Z 7 Dec. Code main is ff6f4cd81 with records on top.
+**State (7 Dec 10:41Z).** Planned handover (D-129); shift 06:07Z to about 11:30Z 7 Dec. Code main is ff6f4cd81 with records on top; no code merge in this shift.
 
-**Policy line.** The prevention-verb build's corpus ran split by tree, both halves complete: nothing lost, seven gains, all one sentence of its own table. Its boundary held alone; it was pushed as #2047, took three non-author OKs at that head and merged on a fresh two-phase gate. The two off-line PRs it had held back, #2040 and #2041, then landed on two OKs each before the next rebuild re-merged, so that rebuild rebased once. It is green through test1 with both reclasses, its blind probe and its boundary; its push and first-push round come next, the OK read and gate after the freeze.
+**Policy line.** The trash-verb lift's first push drew two non-author NOT OKs for freed main asks inside its own classes. Its one fold reached a green test1 after three build checks, but the fold's blind probe freed one more main ask, so a pre-push cut followed: two arms cut whole, the kept arms narrowed by closed verb sets. The cut's build check failed once on the author's own mislabelled row, was amended test-only and passed; its test1, check and fresh probe come next. The contrast-agent under-ask fix is green on test1 except its corpus, which ran out of time and now runs split by tree; its first blind probe carried no class trigger, and in the fresh set only the English controls asked on main, so its probe read waits on a ruling. The German bin-name question fix is green on test1, my check and its class probe; its boundary, push and first-push round come next.
 
-**Records.** Lanes landed the backlog oldest base first, carrying stacked siblings; three superseded handovers of this seat closed unmerged under D-126 (4). Merge-only lanes landed one roster swap and five era records, each tree MATCH.
+**Records.** Records lanes and era merge-only lanes landed every OK'd records PR, each tree MATCH; eight roster swaps landed in one-minute lanes. One handover went dirty on main after its sibling landed: drop the lane and its lander, then re-book at the rebased head with a fresh OK.
 
-**Lessons.** Releasing a carry does not clear the auto-hold row the land tool wrote: clear both, or the lane skips in seconds. A records lane runs the phase-1 suite, about thirteen minutes: never queue a reviewer's window behind a chain of them. A reviewer's window opened before its kit is pinned comes back not run: wait for its armed line. When off-line code PRs wait on the line, land them before the line's next rebase, not after it. A long result reaches the inbox cut at one kilobyte: read the RESULT lines from the run file.
+**Lessons.** The runner defers a test or build window out of the freeze but not the short check behind it: move the whole chain together. The morning requeue reads a priority file it never renames: clear it, or old lines return. Before counting a probe's gains, check that every row carries the class trigger. Detached jobs survived a host interruption: check before re-arming.
