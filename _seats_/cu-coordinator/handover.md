@@ -1,30 +1,30 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-06T10:53:00Z
+modified: 2026-12-06T23:00:20Z
 level: L2
-version: 4.90.0
+version: 4.96.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 6 Dec about 11:00Z, at the hand-over.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 6 Dec 23:00Z, the daily run.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-141; the coordinator rulings and answers since go into the D-142 records PR of the next daily run
+  - source: decision log D-119 to D-141, and D-142 (the rulings and answers since D-141) in its records PR of this run
 ---
 
 # [cu] Coordinator - handover
 
-**State.** The scratch-folder cleanup merged. The French expletive 'ne' policy item (P2) passed its build check, full test run and blind probe; one shortfall main shares was disclosed, not fixed (an answer, no ruling). Pushed as a new PR, its first-push round runs. A small node-runner PR waits for its gate until that item merges. Two live closes ran clean; four follow.
+**State.** The Portuguese futures item merged after a clean three-OK round. The Spanish folder item's one pre-push fix passed its build check; it re-merges on the new main for full tests and a fresh blind set. The inability-frame item's repro and build run on the new main. One live close ran clean; four wait.
 
-**Team health.** Since 07:49Z the integrator and developer-three seats changed holder at natural breaks; every ready kit carries both swaps. Disk about 57 GiB free.
+**Team health.** Since 22:08Z the integrator seat changed holder at a natural break; the other seats hold. Disk about 56 GiB free.
 
-**Records.** Rounds 211 and 212 ran (asks: full signatures, current main in results, lanes in order). No ruling since 90.
+**Records.** Round 218 ran. The weekly team reflection and the decision-log PR went out. No new ruling.
 
-**Archives.** No main-checkout sync since 28 Nov; archives wait. The 13:04Z check is next.
+**Archives.** No main-checkout sync since 28 Nov; archives wait. The 01:04Z check is next.
 
-**Lessons.** Answer a probe question from precedent at once.
+**Lessons.** Keep one bounded waiter running always - a paused seat resumed three minutes late when none ran. Never pipe the inbox reader's output; one read was recovered only by peek.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The first-push round's verdicts, the OK read and gate, the closes, round 213 about 12:45Z, the 13:04Z archive check.
+**Next.** The Spanish item's tests and blind set; the inability-frame build; the closes; round 219 about 00:45Z; the 01:04Z archive check.
