@@ -1,23 +1,23 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-07T01:50:00Z
+modified: 2026-12-07T05:46:00Z
 level: L2
-version: 7.76.0
-description: 'What the next [cu] Integrator needs, state at 7 Dec 01:50Z: the folder-word build ended unpushed at its probe; the prevention-verb build green but for a corpus step that printed no summary twice, now split by tree; two off-line PRs approved and held off main; five roster swaps and ten era records landed; lessons on carried PRs, unarmed launchers, silent corpus steps and queue edits in gaps.'
+version: 7.77.0
+description: 'What the next [cu] Integrator needs, state at 7 Dec 05:46Z: the prevention-verb build merged on its split corpus and three OKs; the two held off-line PRs landed before the next rebuild''s one rebase; that rebuild green through test1, probe and boundary, its push and round next; the records backlog landing oldest first; lessons on auto-holds, records-lane length, unpinned reviewer kits, the order of code moves and cut inbox bodies.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator answer of 6 Dec 23:33Z (ANSWER 2333Z, the earlier ruling''s termination binds after two head-only asks on want-free probe rows)'
-  - source: 'cu-coordinator decision of 7 Dec 01:27Z (the main to head corpus diff runs split by tree, node held for it)'
-  - source: 'member review round 219 (land approved records lanes in stack order; release carried PRs by hand)'
+  - source: 'cu-coordinator decision of 7 Dec 01:27Z (the main to head corpus diff runs split by tree)'
+  - source: 'cu-coordinator answer of 7 Dec 03:56Z (the two off-line PRs land before the rebuild re-merges once)'
+  - source: 'member review rounds 220 and 221 (land the records backlog oldest first; close superseded handovers under D-126 (4))'
 ---
 
 # [cu] Integrator - handover
 
-**State (7 Dec 01:50Z).** Planned handover (D-129); shift 22:53Z 6 Dec to about 02:30Z 7 Dec. The future-tense build #2036 merged at the seat change; code main is e8a513ac8 with records on top.
+**State (7 Dec 05:46Z).** Planned handover (D-129); shift 02:04Z to about 07:00Z 7 Dec. Code main is ff6f4cd81 with records on top.
 
-**Policy line.** The folder-word build re-merged on the new main and went green through test1 with both corpus diffs, but its fresh blind probe showed two head-only asks on rows the table owner called free, so the earlier ruling's termination bound: nothing pushed. The prevention-verb build is green in test1 except its corpus step, which twice printed no summary inside its window; it now runs split by tree (main alone, head alone, offline diff) once its new developer holder arms it. Its blind probe was ruled clean; seventeen misses shared with main were filed apart. Two off-line PRs, #2040 and #2041, hold both OKs and wait off main until that build merges or leaves the line. A rebuild is in its build check.
+**Policy line.** The prevention-verb build's corpus ran split by tree, both halves complete: nothing lost, seven gains, all one sentence of its own table. Its boundary held alone; it was pushed as #2047, took three non-author OKs at that head and merged on a fresh two-phase gate. The two off-line PRs it had held back, #2040 and #2041, then landed on two OKs each before the next rebuild re-merged, so that rebuild rebased once. It is green through test1 with both reclasses, its blind probe and its boundary; its push and first-push round come next, the OK read and gate after the freeze.
 
-**Records.** Merge-only lanes landed five roster swaps and ten era records, each tree MATCH. Two reflections stamped after their commits went back and landed re-stamped. Three handover PRs now carry their older siblings.
+**Records.** Lanes landed the backlog oldest base first, carrying stacked siblings; three superseded handovers of this seat closed unmerged under D-126 (4). Merge-only lanes landed one roster swap and five era records, each tree MATCH.
 
-**Lessons.** The land tool leaves a PR that carries open PRs for review: write the carry release before its lane runs. A window can open before its owner's launcher is armed: check, and release it unused at once. A corpus step without a summary is not run; split or resize it before booking again. Queue edits refuse in a gap: edit first, stop landers after.
+**Lessons.** Releasing a carry does not clear the auto-hold row the land tool wrote: clear both, or the lane skips in seconds. A records lane runs the phase-1 suite, about thirteen minutes: never queue a reviewer's window behind a chain of them. A reviewer's window opened before its kit is pinned comes back not run: wait for its armed line. When off-line code PRs wait on the line, land them before the line's next rebase, not after it. A long result reaches the inbox cut at one kilobyte: read the RESULT lines from the run file.
