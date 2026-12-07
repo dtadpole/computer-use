@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-07T19:50:54Z
+modified: 2026-12-07T22:55:03Z
 level: L1
-version: 4.90.0
+version: 4.91.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -69,6 +69,7 @@ grounded_in:
   - source: the D-129 seat succession of 6 Dec 21:52Z, ruling D-137 (92) and ANSWER 2333Z (CU-878 to Todo at its blind probe), the node-runner leader fix merged 7 Dec 04:48Z, cu-coordinator placement of 7 Dec 04:52Z (CU-1110) and member review rounds 218 to 221
   - source: the D-129 seat succession of 7 Dec 06:12Z, the CU-1110 build design with the table owner's no objection, its first push of 7 Dec 15:40Z, cu-coordinator decisions of 7 Dec 12:10Z (owner-idle boundary re-tries) and 15:43Z (its round after the CU-978 cut's) and member review rounds 222 to 226
   - source: the D-129 seat succession of 7 Dec 16:56Z, the CU-1110 re-merge and its merge of 7 Dec 18:42Z, the CU-878 narrowed scope s1a with TABLE OK and the policy owner's concur, ruling D-137 (96) and member review rounds 227 and 228
+  - source: the D-129 seat succession of 7 Dec 19:58Z, the CU-878 re-merge on the CU-1093 main, its first push of 7 Dec 22:08Z, its first-push round and its merge of 7 Dec 22:51Z, member review round 229
 ---
 
 # [cu] Developer Two - handover
@@ -78,17 +79,16 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (7 Dec)
 
-- **Seat:** holder changed 7 Dec 16:56Z (D-129 succession). **Records:** 4.89.0 merged.
-- **CU-1110** (P3): re-merged on the CU-978 cut's main (one conflict, as prepared), green again, pushed as a
-  fast-forward and merged after its first-push round; in Verify, live close owed.
-- **CU-878** (P2, In Progress): rebuilt on a narrowed scope (one Spanish folder rule by role, ask-only, the rest
-  at main's answer) with TABLE OK, the policy owner's concur and the coordinator's ruling. One build commit, local:
-  build check and test1 asked, then the integrator check, a blind class probe written before any run, the boundary,
-  push as a NEW PR and its round. One pre-push fix at most, then termination.
+- **Seat:** holder changed 7 Dec 19:58Z (D-129 succession). **Records:** 4.90.0 merged.
+- **CU-878** (P2): the narrowed Spanish folder rule (ask-only, by role) re-merged cleanly on the CU-1093 main,
+  green through test1, the integrator check and the boundary (the blind class probe at the pre-merge head
+  carried), pushed as a NEW PR and merged after an all-OK first-push round; in Verify, live close owed.
+  Its author residuals and the reviewers' main-shared rows are noted on the issue to file apart.
 - **CU-811** (P2, In Progress): open for the owner's first real node run; the runner INDEX minor rides its next PR.
-- **Verify, live closes owed:** CU-1110, CU-1111, CU-1002 + CU-1048, CU-869.
-- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110.
-- **Next:** the CU-878 chain behind the line.
+- **Verify, live closes owed:** CU-878, CU-1110, CU-1111, CU-1002 + CU-1048, CU-869.
+- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110 -
+  each its own issue once Linear takes new issues again.
+- **Next:** the oldest backlog item as the coordinator places it (CU-1007 proposed), table first.
 
 ## Lessons
 
@@ -96,3 +96,4 @@ Records: [artifacts.md](artifacts.md).
 - A blind read gates by the twin: an ask past a free twin blocks; a free row whose twin asks is a residual.
 - A narrowed scope states each exclusion as a class and one rule for frames; the table owner checks the wording.
 - Every stamp comes from the clock at posting; every PR comment carries the seat and session.
+- Write a hand-written gate line (CHECK=GREEN) before arming the launcher it gates: windows can open at once.
