@@ -1,8 +1,8 @@
 ---
 title: probe-kit
 created: 2026-11-09T23:30:00Z
-modified: 2026-11-16T11:15:00Z
-version: 0.6.1
+modified: 2026-12-06T23:20:00Z
+version: 0.7.0
 description: "CU-384 (D-100): target and context builders shaped as the drivers and the loop send them, and the real deciding components, so a consent policy probe judges the shape a run will see; a drift test fails when a producing file stops naming a field."
 grounded_in:
   - source: _context_/team-operations/decision-log.yaml (D-100 - a probe builds its target as the driver sends it and runs the real deciding components)
@@ -10,6 +10,7 @@ grounded_in:
   - source: _context_/team-operations/decision-log.yaml (D-103 - a fix that depends on a loop-derived field is probed through the loop)
   - source: Linear CU-458 (the review tools kept on the kit; cu-coordinator's go 20:36Z 11 Nov)
   - source: Linear CU-562 (a reboot emptied /tmp on 15 Nov and took the review's matrix specs with it)
+  - source: Linear CU-944 (the shared class-twin probe set, table r1 with the r1a additions)
 ---
 
 # `probe-kit`
@@ -28,6 +29,7 @@ policy decides for a shape, not what a live run does; name it a policy probe in 
 | [`heldout.mjs`](heldout.mjs) | Part of CU-458: `measure(set)` runs a private held-out set (web items on their page, dialog items with the dialog's words, desktop items by bundle id; classes may be 'a+b' (a union: every class present) or 'a|b'; out-of-scope items reported apart); the CLI refuses a spent set and `--retire PR` marks it spent |
 | [`lowering-check.mjs`](lowering-check.mjs) | Part of CU-458 (CU-429 rounds): `checkLowering(ruling)` - every LOWER item free, every KEEP item asking, every CLASS item with its ruled class, on one tree; pair it with the reclass diff so nothing else is lost |
 | [`test-matrices.mjs`](test-matrices.mjs) | Part of CU-562: `testMatrices({ cap })` rebuilds the kept matrices from the agent-core tests on demand - per test file, the first page it names, its asking names by class (first `cap`) and a few free ones; the CLI writes one `{ site, rows, free }` file each for `sweeps.mjs` and `reclass.mjs` (`node test-matrices.mjs OUT_DIR 10`), so the sweep set follows the tests and no reboot can lose it |
+| [`class-twins.mjs`](class-twins.mjs) | Part of CU-944: `CLASS_TWINS`, the team's shared class-twin set - T1 adversative correction, T2 restrictive comparative, T3 determiner-head subjects, T4 pronoun + locative, T5 exceptive tails, T6 until / without-confirmation, in en es fr pt it de nl tr under each language's own Empty Trash button and Trash title; K twins keep the removal asserted, F twins negate it or never state it (wants are documentation). CLI `class-twins.mjs MAIN_TREE HEAD_TREE [--rows FILE] [--class NAME]` answers every row on each tree in its own child process (web click and desktop click), prints one line per row and a CHANGED block (freed K twins first), ends `SUMMARY rows N changed C unread U`; exit 0 clean, 1 changed, 2 error or unread. Public shapes only, never held-out rows |
 | [`matrices/`](matrices/) | kept red-team matrices on the kit: [`cu370-select.mjs`](matrices/cu370-select.mjs), [`cu377-file-into-app.mjs`](matrices/cu377-file-into-app.mjs), [`cu381-delete-key.mjs`](matrices/cu381-delete-key.mjs), [`cu387-drag-through-loop.mjs`](matrices/cu387-drag-through-loop.mjs) (through the loop; its url-leaf row fails until PR #429 lands); each prints the rows that disagree and exits 1 when any does |
 
 Rules for a probe built here: when the fix depends on a field loop.mjs derives, use `throughLoop`, not a hand-filled context (D-103) - a keypress's target is one (keyTarget, else the focus), so a key probe sets `focused`; take every target from a builder (add a field to `shapes.mjs` and `SOURCES` with its
