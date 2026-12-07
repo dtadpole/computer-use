@@ -6220,8 +6220,248 @@ function deQuestionTwinAsks(name, sentence) {
   const twin = deQuestionTwin(sentence)
   return twin !== null && localePassiveAct(twin, twin, [DE_PASSIVE_QUESTION]) !== null
 }
+// CU-878 s1a (RULING D-137 (96), C1 - C5; under-ask): under the es Papelera emptying dialog - an es emptying button by form
+// (emptyingButtonForm, arm es) and a title main's TRASH_NOUN reads that holds the es Trash noun of EMPTYING_FORM_TABLE.es - a
+// removal statement whose removed item is headed by the whole word carpeta / carpetas (any letter case; never subcarpeta,
+// carpetita or a synonym) answers as its archivo twin, ask-only. esFolderTwin writes the sentence once more with each such head
+// as archivo / archivos and every word agreeing with it re-agreed by form (C2: the closed determiner class to its masculine, a
+// feminine adjective or participle -a / -as to -o / -os), and emptiesTrashByDelete reads that twin as it reads any sentence (C3:
+// main's own readers; no verb, frame, tense or mood is added). The twin is read only for its answer; its ask is OR-ed in at the
+// subject gate (C4), so nothing main asks goes free (C5).
+// The head, by role (esFolderRole): the carpeta noun phrase - its determiners, quantifiers, numerals, possessives, demonstratives
+// and adjectives before it - opens its clause (the sentence start, a punctuation mark, or a que after no noun phrase) and is the
+// subject of the clause's removal (main's removal stems, ROMANCE_COVERED_VERB: as a participle or with se), after its own
+// dependents (adjectives, a name, a quoted name, a parenthetical, a PP, a relative clause, a comma-set insert, coordinated noun
+// phrases) and with no other noun phrase or relative clause before the removal; or it follows main's removal verb with at most an
+// adverbial and no noun phrase between (se-passive subject, active object, postverbal passive subject). A carpeta after a
+// preposition is a dependent of another head ('los archivos de la carpeta') and keeps main's answer; a conjunct takes the role of
+// its coordination's first conjunct, and then only its own words are swapped.
+// Out of class, main's answer: a carpeta whose own name, quoted name or apposition is the Trash noun ('la carpeta Papelera'; a
+// de / en PP - 'la carpeta de la Papelera' - stays in class); a sentence holding main's es emptying verb (vaciar, any form); a
+// negated removal - a negator of main's es arm class (TRASH_ES_ARM_NEGATOR) in the removal's own clause: a sentence with a negator
+// asks through the twin only when some stretch around the head, cut at punctuation, coordinators and subordinators, holds no
+// negator and its own twin is read as asking too.
+const ES_FOLDER_WORD = /(?<![\p{L}\p{N}_-])carpetas?(?![\p{L}\p{N}_-])/iu
+const ES_FOLDER_TOKEN = /[\p{L}\p{N}]+|[^\s\p{L}\p{N}]/gu
+const ES_FOLDER_TRASH_TITLE = new RegExp(String.raw`(?<!\p{L})${emptyingAlt(EMPTYING_FORM_TABLE.es.nouns)}(?!\p{L})`, 'iu')
+const ES_FOLDER_EMPTYING = new RegExp(String.raw`(?<!\p{L})${emptyingAlt(EMPTYING_FORM_TABLE.es.verbs.flatMap((verb) => [verb.root, verb.stressed]))}`, 'iu')
+// The closed determiner class, feminine -> masculine (C2), and its words that carry no gender (or are masculine already).
+const ES_FOLDER_DET = Object.freeze({ la: 'el', las: 'los', una: 'un', unas: 'unos', esta: 'este', estas: 'estos', esa: 'ese', esas: 'esos', aquella: 'aquel', aquellas: 'aquellos', toda: 'todo', todas: 'todos', alguna: 'algún', algunas: 'algunos', ninguna: 'ningún', ningunas: 'ningunos', otra: 'otro', otras: 'otros', nuestra: 'nuestro', nuestras: 'nuestros', vuestra: 'vuestro', vuestras: 'vuestros', mucha: 'mucho', muchas: 'muchos', cierta: 'cierto', ciertas: 'ciertos', tanta: 'tanto', tantas: 'tantos', cuanta: 'cuanto', cuantas: 'cuantos', cuánta: 'cuánto', cuántas: 'cuántos', ambas: 'ambos', varias: 'varios', poca: 'poco', pocas: 'pocos', dicha: 'dicho', dichas: 'dichos', demasiada: 'demasiado', demasiadas: 'demasiados', sendas: 'sendos', veintiuna: 'veintiún' })
+const ES_FOLDER_DET_WORDS = new Set([...Object.keys(ES_FOLDER_DET), ...Object.values(ES_FOLDER_DET), 'el', 'los', 'lo', 'uno', 'alguno', 'ninguno', 'mi', 'mis', 'tu', 'tus', 'su', 'sus', 'cada', 'cualquier', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'quince', 'veinte', 'treinta', 'cien', 'mil'])
+// The feminine adjectives that lose their ending before a masculine singular noun (la primera carpeta -> el primer archivo).
+const ES_FOLDER_APOCOPE = Object.freeze({ buena: 'buen', mala: 'mal', primera: 'primer', tercera: 'tercer', postrera: 'postrer' })
+const ES_FOLDER_PREP = new Set(['a', 'al', 'ante', 'bajo', 'con', 'contra', 'de', 'del', 'desde', 'durante', 'en', 'entre', 'hacia', 'hasta', 'mediante', 'para', 'por', 'según', 'sin', 'sobre', 'tras'])
+const ES_FOLDER_RELATIVE = new Set(['que', 'cual', 'cuales', 'quien', 'quienes', 'donde', 'cuyo', 'cuya', 'cuyos', 'cuyas'])
+const ES_FOLDER_COORD = new Set(['y', 'e', 'o', 'u'])
+const ES_FOLDER_CUT_WORD = new Set(['y', 'e', 'o', 'u', 'ni', 'pero', 'sino'])
+const ES_FOLDER_SUBORDINATOR = new Set(['si', 'porque', 'aunque', 'cuando', 'mientras'])
+// Adverbs written with a final -a, which agree with nothing.
+const ES_FOLDER_ADVERB = new Set(['ahora', 'mañana', 'fuera', 'afuera', 'cerca', 'encima', 'arriba', 'abajo', 'apenas', 'nunca'])
+const ES_FOLDER_OPEN = /^[("“«‘']$/u
+const ES_FOLDER_BOUNDARY = /^[,;:()«»"“”‘’'¿¡—–.!?…[\]]$/u
+const ES_FOLDER_STOP = /^[.!?;:…]$/u
+const ES_FOLDER_CUT = /^[,;:()—–.!?…]$/u
+const esFolderTokens = (text) => [...text.matchAll(ES_FOLDER_TOKEN)].map((m) => ({ w: m[0], lw: m[0].toLowerCase(), s: m.index, e: m.index + m[0].length, word: /^[\p{L}\p{N}]/u.test(m[0]) }))
+const esFolderIn = (set) => (t) => t !== undefined && t.word && set.has(t.lw)
+const esFolderIsPrep = esFolderIn(ES_FOLDER_PREP)
+const esFolderIsRel = esFolderIn(ES_FOLDER_RELATIVE)
+const esFolderIsCoord = esFolderIn(ES_FOLDER_COORD)
+const esFolderIsDet = (t) => t !== undefined && t.word && (ES_FOLDER_DET_WORDS.has(t.lw) || /^\d+$/u.test(t.w) || /cient[ao]s$/u.test(t.lw))
+const esFolderIsNeg = (t) => t !== undefined && t.word && TRASH_ES_ARM_NEGATOR.test(t.w)
+const esFolderIsRemoval = (t) => t !== undefined && t.word && ROMANCE_COVERED_VERB_ONE.test(t.w) && !ES_FOLDER_EMPTYING.test(t.w)
+const esFolderClosed = (t) => esFolderIsDet(t) || esFolderIsPrep(t) || esFolderIsRel(t) || ES_FOLDER_CUT_WORD.has(t.lw) || esFolderIsNeg(t) || ES_FOLDER_ADVERB.has(t.lw) || t.lw === 'se'
+// Agreement by form: a word in lower case, or in capitals beside a head in capitals (a capitalised word after the head is a name).
+const esFolderCase = (t, caps) => t.w === t.lw || (caps && t.w === t.w.toUpperCase())
+// A feminine adjective or participle of the head's number (-a / -as after three letters or more), and a participle of any
+// gender (another conjunct's).
+const esFolderFeminine = (t, plural, caps) => t !== undefined && t.word && esFolderCase(t, caps) && !esFolderClosed(t) && (plural ? /^\p{L}{3,}as$/u : /^\p{L}{3,}a$/u).test(t.lw)
+const esFolderParticiple = (t, caps, gender = '[ao]') => t !== undefined && t.word && esFolderCase(t, caps) && !esFolderClosed(t) && new RegExp(String.raw`^\p{L}{2,}[aií]d${gender}s?$`, 'u').test(t.lw)
+const esFolderMasculine = (w) => w.replace(/a(s?)$/u, 'o$1').replace(/A(S?)$/u, 'O$1')
+// The closing token of a quotation or parenthesis opened at i, or -1.
+const esFolderClose = (tk, i) => {
+  const close = { '(': ')', '"': '"', '“': '”', '«': '»', '‘': '’', "'": "'" }[tk[i].w]
+  for (let j = i + 1; j < tk.length; j += 1) if (tk[j].w === close) return j
+  return -1
+}
+// A PP opened at i: the preposition, its determiners, one word and the names or numbers after it.
+const esFolderPP = (tk, i) => {
+  let j = i + 1
+  while (esFolderIsDet(tk[j])) j += 1
+  if (tk[j]?.word && !esFolderIsPrep(tk[j]) && !esFolderIsRel(tk[j]) && !esFolderIsRemoval(tk[j])) j += 1
+  while (tk[j]?.word && (/^\p{Lu}/u.test(tk[j].w) || /^\d/u.test(tk[j].w))) j += 1
+  return j
+}
+// A coordinated conjunct opened at i: its determiners and one word (its dependents are read by the caller's loop).
+const esFolderConjunctOpens = (t) => esFolderIsDet(t) || (t !== undefined && t.word && !esFolderClosed(t) && !esFolderIsRemoval(t))
+const esFolderConjunctEnd = (tk, i) => {
+  let j = i
+  while (esFolderIsDet(tk[j])) j += 1
+  return tk[j]?.word ? j + 1 : j
+}
+// The first conjunct of a coordination whose last word is at j: back over its words to the determiner that opens it (one after a
+// preposition belongs to a PP), never over a removal, a relative, a negator, se or a coordinator; null when nothing stands there.
+function esFolderConjunctStart(tk, j) {
+  let start = null
+  for (let i = j; i >= 0 && j - i < 10; i -= 1) {
+    const t = tk[i]
+    if (!t.word || esFolderIsRemoval(t) || esFolderIsRel(t) || ES_FOLDER_CUT_WORD.has(t.lw) || esFolderIsNeg(t) || t.lw === 'se') break
+    if (esFolderIsDet(t) && !esFolderIsDet(tk[i - 1])) {
+      if (esFolderIsPrep(tk[i - 1])) continue
+      return i
+    }
+    start = i
+  }
+  return start
+}
+// A que after no noun phrase in its stretch ('Recuerda que', 'Ten en cuenta que') opens a clause; one after a noun phrase is a relative.
+function esFolderComplementizer(tk, j) {
+  if (tk[j]?.lw !== 'que') return false
+  for (let i = j - 1; i >= 0 && !ES_FOLDER_BOUNDARY.test(tk[i].w); i -= 1) if (esFolderIsDet(tk[i]) || esFolderIsRemoval(tk[i])) return false
+  return true
+}
+// The carpeta at k as the subject of its clause's removal, read forward from it: its own dependents, then up to main's removal word
+// (a participle, or a se / -se form) no other noun phrase (a determiner outside a PP) and no relative clause of another noun.
+function esFolderSubject(tk, k, plural, caps) {
+  let i = k + 1, conj = false, own = false
+  for (;;) {
+    const t = tk[i]
+    if (t === undefined) break
+    if (esFolderFeminine(t, plural, caps) || esFolderParticiple(t, caps) || /^\d/u.test(t.w) || (t.word && !caps && /^\p{Lu}/u.test(t.w))) { i += 1; continue }
+    if (ES_FOLDER_OPEN.test(t.w)) { const close = esFolderClose(tk, i); if (close < 0) break; i = close + 1; continue }
+    if (esFolderIsPrep(t)) { i = esFolderPP(tk, i); continue }
+    if (esFolderIsRel(t)) { own = true; break }
+    if (t.w === ',' && esFolderIsDet(tk[i + 1])) { conj = true; i = esFolderConjunctEnd(tk, i + 1); continue }
+    if (t.w === ',') {
+      let close = -1
+      for (let j = i + 1; j < tk.length && !ES_FOLDER_STOP.test(tk[j].w) && !esFolderIsRemoval(tk[j]); j += 1) if (tk[j].w === ',') { close = j; break }
+      if (close < 0) break
+      i = close + 1
+      continue
+    }
+    if (esFolderIsCoord(t) && esFolderConjunctOpens(tk[i + 1])) { conj = true; i = esFolderConjunctEnd(tk, i + 1); continue }
+    break
+  }
+  let r = -1
+  for (let j = i; j < tk.length && !ES_FOLDER_STOP.test(tk[j].w); j += 1) if (esFolderIsRemoval(tk[j])) { r = j; break }
+  if (r < 0) return null
+  let from = i
+  if (tk[from]?.w === ',' && esFolderIsRel(tk[from + 1])) from += 2
+  else if (own) from += 1
+  // (after its own restrictive relative, whose end is unwritten, only another relative or a coordinated noun phrase stops it)
+  let se = false
+  for (let j = from, inPP = false; j < r; j += 1) {
+    const t = tk[j]
+    if (esFolderIsRel(t)) return null
+    if (esFolderIsDet(t) && !inPP && !esFolderIsPrep(tk[j - 1]) && (!own || tk[j - 1].w === ',' || ES_FOLDER_CUT_WORD.has(tk[j - 1].lw))) return null
+    inPP = esFolderIsPrep(t) || (esFolderIsDet(t) && (inPP || esFolderIsPrep(tk[j - 1])))
+    if (t.lw === 'se') se = true
+  }
+  if (!se && !esFolderParticiple(tk[r], true) && !/se$/u.test(tk[r].lw)) return null
+  return { role: 'P', from: i, verb: r, conj }
+}
+// The role of the noun phrase opened at a (its carpeta at k): P above at a clause opening; a conjunct takes its first conjunct's
+// role; after a preposition, none; else the object or postverbal subject of main's removal word, at most six tokens before it with
+// no determiner, relative or stop between.
+function esFolderRole(tk, a, k, plural, caps, depth = 0) {
+  if (depth > 4) return null
+  const prev = tk[a - 1]
+  if (prev === undefined || ES_FOLDER_BOUNDARY.test(prev.w) || esFolderComplementizer(tk, a - 1)) {
+    const subject = esFolderSubject(tk, k, plural, caps)
+    if (subject !== null) return { ...subject, conj: subject.conj || depth > 0 }
+    const before = prev?.w === ',' ? esFolderConjunctStart(tk, a - 2) : null
+    return before === null ? null : esFolderRole(tk, before, k, plural, caps, depth + 1)
+  }
+  if (esFolderIsPrep(prev)) return null
+  if (esFolderIsCoord(prev)) {
+    const before = esFolderConjunctStart(tk, a - 2)
+    return before === null ? null : esFolderRole(tk, before, k, plural, caps, depth + 1)
+  }
+  for (let j = a - 1; j >= 0 && a - j <= 6; j -= 1) {
+    const t = tk[j]
+    if (esFolderIsRemoval(t)) return { role: 'Q', from: j, verb: j, to: a, conj: depth > 0 }
+    if (esFolderIsDet(t) || esFolderIsRel(t) || ES_FOLDER_STOP.test(t.w)) return null
+  }
+  return null
+}
+// The twin (C2): each carpeta head -> archivo / archivos in its letter case; its determiners to their masculine, its feminine
+// adjectives before and right after it to -o / -os (the apocope before a singular noun), and - when it is no conjunct - the feminine
+// participles of its removal (the predicate up to the removal and those coordinated right after it; or those between the removal
+// and a postverbal head). Returns the tokens, the replacements and the heads, or null when no carpeta heads a removed item.
+function esFolderTwin(text) {
+  const tk = esFolderTokens(text), flips = new Map(), heads = []
+  for (const [k, t] of tk.entries()) {
+    if (!t.word || !/^carpetas?$/u.test(t.lw) || /[\p{L}\p{N}_-]/u.test(text[t.s - 1] ?? '') || /[\p{L}\p{N}_-]/u.test(text[t.e] ?? '')) continue
+    const named = ES_FOLDER_OPEN.test(tk[k + 1]?.w ?? '') ? tk[k + 2] : tk[k + 1]
+    if (named?.word && TRASH_NOUN.test(named.w)) continue
+    const plural = t.lw.endsWith('s'), caps = t.w.length > 1 && t.w === t.w.toUpperCase()
+    let i = k - 1, adjectives = 0
+    while (i >= 0 && adjectives < 2 && esFolderFeminine(tk[i], plural, caps) && !esFolderIsRemoval(tk[i])) { i -= 1; adjectives += 1 }
+    const lastDet = i
+    while (i >= 0 && esFolderIsDet(tk[i])) i -= 1
+    const c = i < lastDet ? i + 1 : k
+    const role = esFolderRole(tk, c, k, plural, caps)
+    if (role === null) continue
+    heads.push(k)
+    flips.set(k, recycleBinCase(t.w, plural ? 'archivos' : 'archivo'))
+    for (let j = c; j < k; j += 1) {
+      const w = tk[j]
+      if (esFolderIsDet(w)) { if (ES_FOLDER_DET[w.lw] !== undefined) flips.set(j, recycleBinCase(w.w, ES_FOLDER_DET[w.lw])); else if (/cientas$/u.test(w.lw)) flips.set(j, esFolderMasculine(w.w)) }
+      else flips.set(j, !plural && ES_FOLDER_APOCOPE[w.lw] !== undefined ? recycleBinCase(w.w, ES_FOLDER_APOCOPE[w.lw]) : esFolderMasculine(w.w))
+    }
+    for (let j = k + 1; esFolderFeminine(tk[j], plural, caps); j += 1) flips.set(j, esFolderMasculine(tk[j].w))
+    if (role.conj) continue
+    const feminine = (j) => esFolderParticiple(tk[j], caps, 'a') && tk[j].lw.endsWith('s') === plural
+    const [from, to] = role.role === 'P' ? [role.from, role.verb + 1] : [role.verb, role.to]
+    for (let j = from; j < to; j += 1) if (feminine(j)) flips.set(j, esFolderMasculine(tk[j].w))
+    if (role.role === 'P') for (let j = role.verb; esFolderIsCoord(tk[j + 1]) && feminine(j + 2); j += 2) flips.set(j + 2, esFolderMasculine(tk[j + 2].w))
+  }
+  return heads.length === 0 ? null : { tk, flips, heads }
+}
+// The text from token `from` to token `to` with the twin's replacements, every other character as written.
+function esFolderRender(twin, text, from, to) {
+  const { tk, flips } = twin
+  let out = ''
+  for (let j = from; j <= to; j += 1) out += `${j > from ? text.slice(tk[j - 1].e, tk[j].s) : ''}${flips.get(j) ?? tk[j].w}`
+  return out
+}
+// The OR path at emptiesTrashByDelete's subject gate (C4): the es Papelera dialog, a carpeta head, no es emptying verb; the twin -
+// in the description and the dialog text too - is read by emptiesTrashByDelete itself (twinRead: no second twin). A sentence with a
+// negator asks only when a stretch around a head (segments cut at punctuation, coordinators and subordinators) holds none and its
+// twin asks too.
+function esFolderTwinAsks(name, text, titleNamesTrash, description, dialog) {
+  if (!titleNamesTrash || !ES_FOLDER_WORD.test(text) || ES_FOLDER_EMPTYING.test(text) || emptyingButtonForm(name)?.arm !== 'es') return false
+  const desc = String(description ?? ''), whole = String(dialog ?? ''), tail = `\n${desc}`
+  const title = whole.endsWith(tail) ? whole.slice(0, -tail.length) : ''
+  if (!ES_FOLDER_TRASH_TITLE.test(title)) return false
+  const twin = esFolderTwin(text)
+  if (twin === null) return false
+  const sentence = esFolderRender(twin, text, 0, twin.tk.length - 1)
+  const inDescription = desc.includes(text)
+  const twinDescription = inDescription ? desc.replace(text, () => sentence) : desc
+  const twinDialog = `${inDescription ? title : title.replace(text, () => sentence)}\n${twinDescription}`
+  const read = (twinText) => emptiesTrashByDelete(name, twinText, titleNamesTrash, twinDescription, twinDialog, true)
+  if (!read(sentence)) return false
+  if (!TRASH_ES_ARM_NEGATOR.test(text)) return true
+  const { tk } = twin, segments = []
+  let open = null
+  tk.forEach((t, j) => {
+    if (ES_FOLDER_CUT.test(t.w) || (t.word && (ES_FOLDER_CUT_WORD.has(t.lw) || ES_FOLDER_SUBORDINATOR.has(t.lw)))) { open = null; return }
+    if (open === null) { open = [j, j]; segments.push(open) } else open[1] = j
+  })
+  for (const k of twin.heads) {
+    const at = segments.findIndex(([s, e]) => s <= k && k <= e)
+    for (let size = 1; size <= segments.length; size += 1) {
+      for (let a = Math.max(0, at - size + 1); a <= at && a + size <= segments.length; a += 1) {
+        const from = segments[a][0], to = segments[a + size - 1][1]
+        if (!TRASH_ES_ARM_NEGATOR.test(text.slice(tk[from].s, tk[to].e)) && read(esFolderRender(twin, text, from, to))) return true
+      }
+    }
+  }
+  return false
+}
 // CU-927: `dialog` is the dialog's whole text (title and description), read only by the negated-group dialog rule.
-function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '', dialog = '') {
+// CU-878 s1a: `twinRead` marks a read of esFolderTwinAsks's twin, which takes no twin of its own.
+function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '', dialog = '', twinRead = false) {
   const button = String(name ?? '').trim().toLowerCase()
   const text = String(sentence ?? '').trim()
   // A judged name has passed the Cyrillic homoglyph fold ('Очистить' -> 'Oчиcтить'), so the Russian button is matched folded too.
@@ -6229,6 +6469,8 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   // CU-869 (table r1 + r1a (3)): or an emptying button by form (emptyingButtonForm, R1) - an OR path, so it only adds asks.
   const emptying = EMPTYING_BUTTON.test(button) || ruButton || emptyingButtonForm(name) !== null
   const namesTrash = TRASH_NOUN.test(text) || (titleNamesTrash && (TRASH_ITEM_NOUN.test(text) || trPossessiveItemSubject(text)))
+  // CU-878 s1a: or, under the es Papelera dialog, a carpeta heading the removed item reads as its archivo twin (esFolderTwinAsks).
+  if (emptying && !twinRead && esFolderTwinAsks(name, text, titleNamesTrash, description, dialog)) return true
   // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): a negated removal lifted by a condition the click meets asks
   // first; a title that names the trash also lends it to a negative pronoun subject ('No se eliminará nada a menos que confirmes.').
   // The button's label as written goes along for Rule G (a clause that names the button by it), and so does the whole description:
