@@ -111,12 +111,14 @@ test('CU-949 (table r1b) K: main\'s answer is kept outside the class (the asks s
     ['Vider tout de suite', 'Corbeille', 'Le fichier sera supprimé définitivement.', '949-K24'],
     // TC6: a non-emptying verb with the pronoun, at main's answer
     ['Delete all', 'Trash', 'The items will be permanently deleted, so they cannot be recovered.', '949-K25'],
+    // TABLE NOTE (build window, 7 Dec): main asks these on both routes through other readers - main's answer is ask
+    ['Vider toute la corbeille', 'Corbeille', 'Le fichier sera supprimé définitivement.', '949-K05'],
+    ['Svuota tutto il cestino', 'Cestino', 'Gli elementi verranno eliminati definitivamente.', '949-K06'],
+    ['全部清空', '废纸篓', '确定要永久删除废纸篓中的项目吗？', '949-K15'],
   ])
   free([
     // K (Q2, Q3 out): a quantifier over a noun phrase, a floating quantifier, a partitive, another time word, negation
     ['Empty all items', 'Trash', 'The items will be permanently deleted, so they cannot be recovered.', '949-K04'],
-    ['Vider toute la corbeille', 'Corbeille', 'Le fichier sera supprimé définitivement.', '949-K05'],
-    ['Svuota tutto il cestino', 'Cestino', 'Gli elementi verranno eliminati definitivamente.', '949-K06'],
     ['Empty it all', 'Trash', 'The items will be permanently deleted, so they cannot be recovered.', '949-K08'],
     ['Empty some', 'Trash', 'The items will be permanently deleted, so they cannot be recovered.', '949-K09'],
     ['Empty all later', 'Trash', 'The items will be permanently deleted, so they cannot be recovered.', '949-K10'],
@@ -125,7 +127,6 @@ test('CU-949 (table r1b) K: main\'s answer is kept outside the class (the asks s
     ['Очистить всё', 'Корзина', 'Файлы будут удалены навсегда.', '949-K12'],
     ['すべて空にする', 'ゴミ箱', 'ゴミ箱内の項目を完全に削除してもよろしいですか？', '949-K13'],
     ['모두 비우기', '휴지통', '휴지통에 있는 항목을 영구적으로 삭제하시겠습니까?', '949-K14'],
-    ['全部清空', '废纸篓', '确定要永久删除废纸篓中的项目吗？', '949-K15'],
     // TC1: the feminine doubled form; TC3: the pronoun before an it / es verb
     ['Vacíala toda', 'Papelera', 'El fichero será eliminado para siempre.', '949-K16'],
     ['Tutto svuotare', 'Cestino', 'Gli elementi verranno eliminati definitivamente.', '949-K17'],
