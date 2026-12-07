@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-07T05:57:30Z
+modified: 2026-12-07T15:46:39Z
 level: L1
-version: 4.88.0
+version: 4.89.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -67,6 +67,7 @@ grounded_in:
   - source: cu-coordinator placements of 6 Dec 02:14Z (the test scratch leak), 08:46Z and 11:17Z (the node-runner minors), member review rounds 208 - 212
   - source: the D-129 seat succession of 6 Dec 12:22Z, cu-coordinator placement of 6 Dec 14:46Z (CU-878), its tables r1a / r1b, the re-merges on #2024 / #2027 and member review rounds 213 to 217
   - source: the D-129 seat succession of 6 Dec 21:52Z, ruling D-137 (92) and ANSWER 2333Z (CU-878 to Todo at its blind probe), the node-runner leader fix merged 7 Dec 04:48Z, cu-coordinator placement of 7 Dec 04:52Z (CU-1110) and member review rounds 218 to 221
+  - source: the D-129 seat succession of 7 Dec 06:12Z, the CU-1110 build design with the table owner's no objection, its first push of 7 Dec 15:40Z, cu-coordinator decisions of 7 Dec 12:10Z (owner-idle boundary re-tries) and 15:43Z (its round after the CU-978 cut's) and member review rounds 222 to 226
 ---
 
 # [cu] Developer Two - handover
@@ -76,22 +77,23 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (7 Dec)
 
-- **Seat:** holder changed 6 Dec 21:52Z (D-129 succession). **Records:** 4.87.0 in its lane; this version stacks on it.
-- **CU-878** (P2, Todo): the one pre-push fix the coordinator ruled (a folder under a negative determiner, three by-form
-  items) went green through build check, test1 + D-114 and the integrator check, but its fresh blind set
-  blocked (a de / nl compound folder noun asks past its free twin): nothing pushed, Todo with residuals, heads on
-  local branches; a rebuild needs a narrowed scope with TABLE OK and concur.
-- **CU-811** (P2, In Progress): the exited-leader kill fix merged 7 Dec 04:48Z; open for the owner's first real node
-  run. Agreed minor for its next PR: the runner INDEX names the 128+N and 127 exit codes.
-- **CU-1110** (P3, In Progress): emptying dialogs main does not read as Trash dialogs (tr recycle-bin name, pt-PT
-  Reciclagem, de question titles). Table r1a with TABLE OK and the policy owner's concur ; build next.
+- **Seat:** holder changed 7 Dec 06:12Z (D-129 succession). **Records:** 4.87.0 and 4.88.0 merged.
+- **CU-1110** (P3, In Progress): pushed as #2064 at 63876680e (one commit) after build check, test1 + D-114, the
+  integrator check, a blind class probe (PROBE-OK, three main-shared under-asks disclosed) and the boundary alone,
+  which ran only at its eleventh window (owner activity). Its first-push round waits behind the CU-978 cut round (one
+  policy round at a time). If that cut merges: re-merge (prepared on a local branch, one conflict taken both ways),
+  test1 + D-114, check, boundary, fast-forward push, then the round.
+- **CU-811** (P2, In Progress): open for the owner's first real node run; the runner INDEX minor (128+N / 127) rides
+  its next PR.
+- **CU-878** (P2, Todo): heads on local branches; a rebuild needs a narrowed scope with TABLE OK and concur.
 - **Verify, live closes owed:** CU-1111, CU-1002 + CU-1048, CU-869.
-- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878.
-- **Tools:** launchers per window; rows harness; the twin-gated blind reader.
-- **Next:** the CU-1110 build, build check, test1 + D-114, blind probe, push.
+- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110.
+- **Tools:** launchers per window with head guards; a re-arm loop for boundary tries the owner's activity stops.
+- **Next:** the #2064 round, or its re-merge chain.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
 - A blind read gates by the twin: an ask past a free twin blocks; a free row whose twin asks is a residual.
+- A desktop boundary needs a window long enough to wait for owner idle inside it.
 - Every stamp is at or before its commit; a code move on main means re-merge and re-test.
