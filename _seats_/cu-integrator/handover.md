@@ -1,23 +1,23 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-06T22:17:00Z
+modified: 2026-12-07T01:50:00Z
 level: L2
-version: 7.75.0
-description: 'What the next [cu] Integrator needs, state at 6 Dec 22:17Z: the future-tense build pushed as #2036 after a clean blind probe and a lone green boundary, its first-push round running; the folder-word build in its one pre-push fix; five roster swaps landed; lessons on silent landers, era lanes beside boundaries, unanswered probe rows and stale test1 lines.'
+version: 7.76.0
+description: 'What the next [cu] Integrator needs, state at 7 Dec 01:50Z: the folder-word build ended unpushed at its probe; the prevention-verb build green but for a corpus step that printed no summary twice, now split by tree; two off-line PRs approved and held off main; five roster swaps and ten era records landed; lessons on carried PRs, unarmed launchers, silent corpus steps and queue edits in gaps.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator answer of 6 Dec 21:45Z (ANSWER 2145Z, the #2036 blind probe ruled clean after the table owner called two unanswered rows in-class)'
-  - source: 'cu-coordinator ruling of 6 Dec 21:39Z (RULING D-137 (92), one pre-push fix by role for the folder-word build after its class probe block)'
-  - source: 'member review round 217 (post a boundary result at its run; land approved records lanes in the gaps)'
+  - source: 'cu-coordinator answer of 6 Dec 23:33Z (ANSWER 2333Z, the earlier ruling''s termination binds after two head-only asks on want-free probe rows)'
+  - source: 'cu-coordinator decision of 7 Dec 01:27Z (the main to head corpus diff runs split by tree, node held for it)'
+  - source: 'member review round 219 (land approved records lanes in stack order; release carried PRs by hand)'
 ---
 
 # [cu] Integrator - handover
 
-**State (6 Dec 22:17Z).** Planned handover (D-129); shift 20:44Z to about 22:50Z. No code merge in the shift; code main is 4586ba76b with records on top.
+**State (7 Dec 01:50Z).** Planned handover (D-129); shift 22:53Z 6 Dec to about 02:30Z 7 Dec. The future-tense build #2036 merged at the seat change; code main is e8a513ac8 with records on top.
 
-**Policy line.** The future-tense build re-merged on 4586ba76b; its test1 with both corpus diffs and my check were green. Its blind probe stopped on two rows the blind writer left without a wanted answer; the table owner called both in-class, so the probe was ruled clean. The boundary ran alone and green, then the push opened #2036. Its first-push round is running; then my OK read and a fresh two-phase gate. The folder-word build failed its class probe on two head-only asks; one pre-push fix by role followed, its build check is green, and its test1 waits for the re-merge on the main #2036 leaves. A third build waits on its repro.
+**Policy line.** The folder-word build re-merged on the new main and went green through test1 with both corpus diffs, but its fresh blind probe showed two head-only asks on rows the table owner called free, so the earlier ruling's termination bound: nothing pushed. The prevention-verb build is green in test1 except its corpus step, which twice printed no summary inside its window; it now runs split by tree (main alone, head alone, offline diff) once its new developer holder arms it. Its blind probe was ruled clean; seventeen misses shared with main were filed apart. Two off-line PRs, #2040 and #2041, hold both OKs and wait off main until that build merges or leaves the line. A rebuild is in its build check.
 
-**Records.** Merge-only lanes landed five roster swaps, held-out rounds 159 and 160 and review round 217, each tree MATCH within minutes of its OK. One repository records lane landed; about fifteen wait in stack order.
+**Records.** Merge-only lanes landed five roster swaps and ten era records, each tree MATCH. Two reflections stamped after their commits went back and landed re-stamped. Three handover PRs now carry their older siblings.
 
-**Lessons.** A waiter that wants the full head in line 1 misses an OK written with a short sha: when a lander stays silent after an OK, read the comment by hand. The era lane refuses while the next queued line is a boundary; move a short records window ahead of it. A probe row with no wanted answer is not a block until the table owner answers: ask at once. A test1 booked at a pre-merge head is stale once the round PR merges: hold it aside and re-book after the re-merge.
+**Lessons.** The land tool leaves a PR that carries open PRs for review: write the carry release before its lane runs. A window can open before its owner's launcher is armed: check, and release it unused at once. A corpus step without a summary is not run; split or resize it before booking again. Queue edits refuse in a gap: edit first, stop landers after.
