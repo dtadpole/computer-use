@@ -995,7 +995,15 @@ const romanceRiskClause = (clause, lang) => {
 // C1: true only when a head frees at least one covered verb and every other covered verb (and every TRASH_DELETE_VERB) is freed by
 // a head or negated by its own window, with no exceptive of that head's language anywhere in the sentence, and (fold rule 2) every
 // span of the freeing language's brk that holds no freed verb is negated or empty.
-function romanceNegHeadFrees(text) {
+// CU-978 r4a: where that reading refuses, an es / it / pt clause that is exactly H + M + verb group + rest
+// (negHeadPostmodifierTwin, below) is read as its plain twin instead; `whole` is the dialog text its K5 check reads, and
+// twinRead (the twin's own pass) stops a second recognition. Only adds frees.
+function romanceNegHeadFrees(text, whole = text, twinRead = false) {
+  if (!twinRead) {
+    if (romanceNegHeadFrees(text, whole, true)) return true
+    const twin = negHeadPostmodifierTwin(text, ['es', 'it', 'pt'], whole)
+    return twin !== null && romanceNegHeadFrees(twin, twin, true)
+  }
   const freed = []
   for (const match of [...text.matchAll(ROMANCE_COVERED_VERB), ...text.matchAll(TRASH_DELETE_VERB_ALL)]) {
     const before = text.slice(0, match.index)
@@ -1007,6 +1015,83 @@ function romanceNegHeadFrees(text) {
   }
   return freed.length > 0 && freed.every(({ lang }) => romanceClauseSpans(text, lang).every(([start, end]) =>
     freed.some(({ at }) => at >= start && at < end) || !romanceRiskClause(text.slice(start, end), lang)))
+}
+// CU-978 r4a / r4b (table r4, the r4a delta, the r4b narrowing): the twin rule for a negative head with one post-modifier, by
+// form, en / es / it / pt only (fr and de untouched). A clause that is exactly H + M + the main verb group + rest returns its
+// plain twin (M removed), which the caller reads with main's own logic; anything else returns null - main's answer.
+//   H: sentence-initial, the arm's negative determiner (en no; es ningún / ninguna; it nessun / nessuna; pt nenhum / nenhuma) +
+//      one noun (letters, no closed-class word). Negative pronouns (nobody, nadie, nessuno) are no H.
+//   M (r4b: no object slot): M1 the relative (who / that / which; que; che) + exactly one verb word; M2 (en) a subject pronoun
+//      (you / he / she / it / they) + exactly one verb word; M3 one en -ing word or one passive participle by its suffix (-ed;
+//      -ado / -ido; -ato / -uto / -ito, gender and number endings), alone. The main verb group follows directly (en an
+//      auxiliary or modal; es / it / pt the head's aux or synthetic future, ROMANCE_NEG_HEADS - a passive future such as 'será
+//      eliminado' / 'sarà eliminato' too: the twin rule alone decides it); any other word there is no match.
+//   K, each giving null: K1 any non-letter in or around M (comma, dash, bracket, quote, apostrophe), an adverb by form (-ly /
+//      -mente; en: the policy's hedge and time words), and by the frame a PP, complement clause, infinitive, second verb or
+//      object; K2 a modal, auxiliary, negator, clitic, pronoun or determiner as M's verb, a removal or emptying form (the
+//      policy's recognisers, accents folded) or a Trash noun in M; K3 first person anywhere (pronouns, possessives, 1pl
+//      endings) and a 1sg ending on M's Romance verb (es -o / -é, it -o, pt -o / -ei); K4 an exceptive anywhere (EN_EXCEPTIVE +
+//      but / save / short of / outside; the head language's exc); K5 the clause ends on its Trash noun (+ '.' / '!') with no
+//      other sentence mark, and `whole` holds no line but it and a bare Trash title.
+const twinWords = (alt) => new RegExp(String.raw`^(?:${alt})$`, 'iu')
+const NEG_TWIN_END = new RegExp(String.raw`(?:${TRASH_NOUN.source})\s*[.!]?$`, 'iu')
+const NEG_TWIN_TITLE = new RegExp(String.raw`^(?:${TRASH_NOUN.source})\s*[.!]?$`, 'iu')
+const NEG_TWIN_LETTERS = /^\p{L}+(?:-\p{L}+)*$/u
+const NEG_TWIN_ROMANCE = { adverb: /\p{L}{3,}mente$/iu, firstEnd: /\p{L}{2,}mos$/iu }
+const NEG_TWIN_ARMS = {
+  en: { head: twinWords('no'), rel: twinWords('who|that|which'), pron: twinWords('you|he|she|it|they'), ing: /^\p{L}{2,}ing$/iu,
+    participle: /^\p{L}{3,}ed$/iu, adverb: /\p{L}{2,}ly$/iu,
+    vg: twinWords('will|would|shall|should|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did'),
+    first: twinWords('i|me|my|mine|myself|we|us|our|ours|ourselves'),
+    exc: new RegExp(String.raw`${EN_EXCEPTIVE.source}|(?<!\p{L})(?:but|save|short\s+of|outside)(?!\p{L})`, 'iu'),
+    closed: twinWords('will|would|shall|should|can|could|may|might|must|ought|do|does|did|doing|has|have|had|having|is|are|am|was|were|be|been|being|going|getting|' +
+      'i|you|he|she|it|we|they|me|him|her|us|them|one|the|a|an|this|that|these|those|my|your|his|its|our|their|every|each|any|some|all|both|several|many|few|another|other|such|more|most|' +
+      'who|whom|whose|which|what|where|when|why|how|and|or|but|nor|so|yet|if|because|while|although|though|unless|whether|than|as|no|not|never|none|nothing|nobody|neither|longer|' +
+      'about|above|across|after|against|along|among|around|at|before|behind|below|beside|between|beyond|by|despite|down|during|except|for|from|in|inside|into|like|near|of|off|on|onto|' +
+      'out|outside|over|past|per|since|through|till|to|toward|towards|under|until|up|upon|via|with|within|without') },
+  es: { ...NEG_TWIN_ROMANCE, spec: ROMANCE_NEG_HEADS[1], head: twinWords('ningún|ningun|ninguna'), rel: twinWords('que'), participle: /^\p{L}{3,}(?:ad|id)[oa]s?$/iu,
+    firstVerb: /\p{L}(?:o|é)$/iu,
+    first: twinWords('yo|me|mi|mis|mí|conmigo|nos|nosotros|nosotras|nuestro|nuestra|nuestros|nuestras'),
+    closed: twinWords('que|quien|quienes|cual|cuales|cuyo|cuya|donde|cuando|como|y|e|o|u|ni|pero|sino|si|porque|no|nunca|jamás|tampoco|nada|nadie|me|te|se|lo|le|los|les|nos|os|' +
+      'a|al|de|del|en|con|por|para|sin|sobre|entre|hasta|desde|hacia|según|contra|tras|yo|tú|él|ella|usted|ustedes|ellos|ellas|nosotros|nosotras|puede|pueden|debe|deben|suele|suelen|cada|todo|toda|todos|todas') },
+  it: { ...NEG_TWIN_ROMANCE, spec: ROMANCE_NEG_HEADS[2], head: twinWords('nessun|nessuna'), rel: twinWords('che'), participle: /^\p{L}{3,}(?:at|ut|it)[oiae]$/iu,
+    firstVerb: /\p{L}o$/iu, firstEnd: /\p{L}{2,}(?:iamo|remo|emmo)$/iu,
+    first: twinWords('io|me|mi|mio|mia|miei|mie|noi|ci|nostro|nostra|nostri|nostre'),
+    closed: twinWords('che|chi|cui|quale|quali|dove|quando|come|e|ed|o|ma|né|se|perché|non|mai|neanche|nemmeno|neppure|niente|nulla|mi|ti|si|li|ne|ci|vi|a|di|da|in|con|su|per|tra|fra|' +
+      'al|allo|alla|ai|agli|alle|del|dello|della|dei|degli|delle|dal|dallo|dalla|dai|dagli|dalle|nel|nello|nella|nei|negli|nelle|sul|sullo|sulla|sui|sugli|sulle|io|tu|lui|lei|noi|voi|loro|' +
+      'può|possono|deve|devono|vuole|vogliono|ogni|tutto|tutta|tutti|tutte') },
+  pt: { ...NEG_TWIN_ROMANCE, spec: ROMANCE_NEG_HEADS[0], head: twinWords('nenhum|nenhuma'), rel: twinWords('que'), participle: /^\p{L}{3,}(?:ad|[ií]d)[oa]s?$/iu,
+    firstVerb: /\p{L}(?:o|ei)$/iu,
+    first: twinWords('eu|me|mim|comigo|meu|minha|meus|minhas|nós|nos|conosco|nosso|nossa|nossos|nossas'),
+    closed: twinWords('que|quem|qual|quais|cujo|cuja|onde|quando|como|e|ou|nem|mas|se|porque|não|nunca|jamais|nada|ninguém|me|te|lhe|lhes|nos|vos|ao|aos|à|às|de|do|da|dos|das|em|no|na|nas|' +
+      'num|numa|com|por|pelo|pela|pelos|pelas|para|sem|sobre|entre|até|desde|contra|eu|tu|você|vocês|ele|ela|eles|elas|nós|pode|podem|deve|devem|quer|querem|cada|todo|toda|todos|todas') },
+}
+function negHeadPostmodifierTwin(text, arms, whole = text) {
+  const sentence = String(text ?? '').trim()
+  const raw = sentence.split(/\s+/u)
+  const words = [...raw.slice(0, -1), raw.at(-1).replace(/[.!]$/u, '')]
+  const key = arms.find((arm) => NEG_TWIN_ARMS[arm].head.test(words[0]))
+  if (key === undefined || words.length < 5) return null
+  const a = NEG_TWIN_ARMS[key], s = a.spec
+  // K5: one sentence ending on its Trash noun; every other line of the dialog text is blank or a bare Trash title.
+  if (!NEG_TWIN_END.test(sentence) || /[.!?;:…]/u.test(sentence.replace(/[.!]$/u, ''))) return null
+  if (!String(whole ?? '').split('\n').every((line) => line.trim() === '' || line.trim() === sentence || NEG_TWIN_TITLE.test(line.trim()))) return null
+  const letters = (w) => NEG_TWIN_LETTERS.test(w ?? '')
+  const closed = (w) => a.closed.test(w) || (s !== undefined && (s.npDet.test(w) || s.finite.test(w) || s.aux.test(w)))
+  const vg = (w) => letters(w) && (s === undefined ? a.vg.test(w) : s.aux.test(w) || s.future.test(w))
+  const verb = (w) => letters(w) && !w.includes('-') && !closed(w) && !a.firstVerb?.test(w)
+  if (!letters(words[1]) || closed(words[1])) return null
+  // r4b: M1 / M2 the relative or (en) a subject pronoun + exactly one verb word; M3 one -ing word (en) or passive participle;
+  // then the main verb group directly (index v) - any further word is no match.
+  const v = (a.rel.test(words[2]) || a.pron?.test(words[2])) && verb(words[3]) ? 4
+    : (a.ing?.test(words[2]) || a.participle.test(words[2])) && !closed(words[2]) ? 3 : -1
+  if (v < 0 || !vg(words[v])) return null
+  const fold = (w) => w.normalize('NFD').replace(/\p{M}/gu, '')
+  const removal = (w) => [w, fold(w)].some((x) => PREVENTION_EN_DELETION.test(x) || ROMANCE_COVERED_VERB_ONE.test(x) || TRASH_DELETE_VERB.test(x) || TRASH_EMPTIED_VERB.test(x))
+  const hedge = (w) => s === undefined && (EN_REMOVAL_KEEP_HEDGE.test(w) || EN_REMOVAL_KEEP_TIME.test(w) || EN_LEAD_HEDGE.test(w))
+  if (words.slice(2, v).some((w) => a.adverb.test(w) || hedge(w) || removal(w) || TRASH_NOUN.test(w) || TRASH_NEGATION.test(w))) return null
+  if (sentence.toLowerCase().split(/[^\p{L}]+/u).some((w) => a.first.test(w) || a.firstEnd?.test(w)) || (a.exc ?? s.exc).test(sentence)) return null
+  return [...raw.slice(0, 2), ...raw.slice(v)].join(' ')
 }
 // CU-892 + CU-890 (table r1 + r1a OK'd by cu-researcher 04:09Z): the contrast markers that cut a trash sentence into clauses, one
 // table, now three languages (more: CU-916) - the conjunctions anywhere (es pero / sino, tr ama / fakat / ancak), the sentence
@@ -5979,13 +6064,15 @@ function activeImminentAsks(text, arms, skip = () => false) {
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
 // the button's own label as written (trashActPresent). CU-867: `ptCell` (ptCellDialog) reads the keyed 1pl futures as active futures.
-function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false) {
+// CU-978 r4a: `twinRead` marks the pass over an en plain twin (negHeadPostmodifierTwin), which recognises no second twin.
+function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false, twinRead = false) {
   const local = localeTrashPending(text, n1)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
   // eliminati', 'serão excluídos', 'werden … gelöscht', 'worden verwijderd', 'будут удалены') count here too, with their own negation.
   // CU-906: a Romance negative-quantifier head that frees the sentence (C1) skips every asking path below; the en keep side still reads.
-  const romanceFree = romanceNegHeadFrees(text)
+  // CU-978 r4a: with the dialog text, which the Romance twin's K5 check reads.
+  const romanceFree = romanceNegHeadFrees(text, whole)
   if (!romanceFree && localePassiveAct(text, whole) !== null) return true
   if (!romanceFree && activeFutureAsks(text, ptCell ? TRASH_ACTIVE_FUTURE_PT_ALL : TRASH_ACTIVE_FUTURE_ALL)) return true
   if (!romanceFree && activeImminentAsks(text, TRASH_ACTIVE_IMMINENT_ALL)) return true
@@ -6025,8 +6112,12 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-927 (table r2 + r1a, r2b): or the en participle's own negated verb group in a closed sentence of a clear dialog, where the
   // window misses its negator ('The files will not in any way be removed from the Trash.'; enRemovalGroupFrees).
   const groupFrees = (match) => enRemovalGroupFrees(text, match, whole)
-  if (!headFrees(verb.index) && !groupFrees(verb)) return true
-  return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole))
+  const asks = (!headFrees(verb.index) && !groupFrees(verb))
+    || [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole))
+  // CU-978 r4a: where main asks here - the window misses a sentence-initial 'No' + a non-item noun (item heads freed above) -
+  // an en clause that is exactly H + M + verb group + rest asks only as its plain twin does, read by this same function once.
+  const twin = asks && !twinRead ? negHeadPostmodifierTwin(text, ['en'], whole) : null
+  return twin === null ? asks : trashClauseAsks(twin, label, String(whole ?? text).split(text).join(twin), n1, ptCell, true)
 }
 // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): under an emptying button, a negated removal whose negation a
 // condition connective lifts asks when the click itself meets that condition - 'No files will be deleted unless you confirm.',
@@ -12950,7 +13041,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         || ((dialogName !== '' || dialogDescription !== '') && (anyLocaleConfirm(target?.name) || anyLocaleConfirm(name)))
       // CU-747: final-step controls and a bare verb that echoes the dialog title's verb read the dialog too (additions only).
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
-      const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
+      // CU-978 r4a: the head reading takes the dialog's text for its twin's K5 check (dialogText, below; read at call time).
+      const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence, `${sentence}\n${dialogText}`) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
       // CU-997 fold (table r4): the dialog's whole text - its title and description - is what r2 (2) reads around a masked sentence.
       const dialogText = `${String(dialogName ?? '')}\n${dialogDescription}`
       const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName, dialogText) || echoesDialogVerb(target?.name, dialogName, dialogText)
