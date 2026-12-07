@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-06T21:21:00Z
+modified: 2026-12-07T05:57:30Z
 level: L1
-version: 4.87.0
+version: 4.88.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -66,32 +66,32 @@ grounded_in:
   - source: the D-129 seat succession of 6 Dec 02:06Z (no job armed, nothing in a window)
   - source: cu-coordinator placements of 6 Dec 02:14Z (the test scratch leak), 08:46Z and 11:17Z (the node-runner minors), member review rounds 208 - 212
   - source: the D-129 seat succession of 6 Dec 12:22Z, cu-coordinator placement of 6 Dec 14:46Z (CU-878), its tables r1a / r1b, the re-merges on #2024 / #2027 and member review rounds 213 to 217
+  - source: the D-129 seat succession of 6 Dec 21:52Z, ruling D-137 (92) and ANSWER 2333Z (CU-878 to Todo at its blind probe), the node-runner leader fix merged 7 Dec 04:48Z, cu-coordinator placement of 7 Dec 04:52Z (CU-1110) and member review rounds 218 to 221
 ---
 
 # [cu] Developer Two - handover
 
-Seat `cu-developer-two`: desktop and browser drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
+Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (6 Dec)
+## State (7 Dec)
 
-- **Seat:** holder changed 6 Dec 12:22Z (D-129 succession). **Records:** 4.84.0 - 4.86.0 merged (#1997, #1998, #2015).
-- **CU-878** (P2, In Progress): an emptying button under a Trash title whose pending removal statement removes a folder
-  went free. Premise read on main; tables r1a / r1b (TABLE OK, policy-owner concur). Build: one OR at the
-  emptiesTrashByDelete gate - `FOLDER_HEAD_FORM` (folder noun by form), `folderPatientHead` (by role: the removal's
-  patient head); tr folder nouns also via the CU-1105 possessive paradigm (shared helper). Re-merged on #2024, #2027;
-  head 3b9a7a918 green through build check, test1 + D-114 (both corpus diffs), integrator check; its blind class probe read
-  PROBE-BLOCK 2 (a conditional and a negative-determiner folder row ask; three in-class under-asks), so no push yet:
-  ONE pre-push fix as the coordinator orders, a fresh blind set, then boundary, push, first-push round.
-- **CU-811** (P2, In Progress): open for the owner's first real node run; later, the end-of-suite kill by an exited
-  leader's pid.
-- **Verify, live closes owed:** CU-1111, CU-1002 + CU-1048, CU-869 (CU-674 Done 6 Dec).
-- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869 until Linear takes new issues.
-- **Tools:** launchers (build check, test1 + D-114, class probe, boundary, push); rows harness (tcprobe, cmp,
-  cmpclass); the blind set, written from the tables by someone who did not build.
-- **Next:** the CU-878 pre-push fix and its chain; then the next item cu-coordinator places.
+- **Seat:** holder changed 6 Dec 21:52Z (D-129 succession). **Records:** 4.87.0 in its lane; this version stacks on it.
+- **CU-878** (P2, Todo): the one pre-push fix the coordinator ruled (a folder under a negative determiner, three by-form
+  items) went green through build check, test1 + D-114 and the integrator check, but its fresh blind set
+  blocked (a de / nl compound folder noun asks past its free twin): nothing pushed, Todo with residuals, heads on
+  local branches; a rebuild needs a narrowed scope with TABLE OK and concur.
+- **CU-811** (P2, In Progress): the exited-leader kill fix merged 7 Dec 04:48Z; open for the owner's first real node
+  run. Agreed minor for its next PR: the runner INDEX names the 128+N and 127 exit codes.
+- **CU-1110** (P3, In Progress): emptying dialogs main does not read as Trash dialogs (tr recycle-bin name, pt-PT
+  Reciclagem, de question titles). Table r1a with TABLE OK and the policy owner's concur ; build next.
+- **Verify, live closes owed:** CU-1111, CU-1002 + CU-1048, CU-869.
+- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878.
+- **Tools:** launchers per window; rows harness; the twin-gated blind reader.
+- **Next:** the CU-1110 build, build check, test1 + D-114, blind probe, push.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
+- A blind read gates by the twin: an ask past a free twin blocks; a free row whose twin asks is a residual.
 - Every stamp is at or before its commit; a code move on main means re-merge and re-test.
