@@ -179,6 +179,22 @@ const F_1093 = [
   ['1093-F16', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the hamper sealed before lunch was served.", 'free'],
 ]
 
+// RULING D-137 (95), the ONE pre-push fix by form: a preposition right after a timePrep member off the arm's preposition class
+// (it prima / fino, fr jusqu'à, en following / prior / pending) is part of that compound opener, never an opener of its own - the
+// meal keeps main's answer (X01 is probe p3's P3-092, X02 - X07 its twins); on-class openers before the same heads still ask (X08 - X10)
+const X_1093 = [
+  ['1093-X01', 'Svuota', 'Cestino', 'Nessuno lo impedirà, bensì il servizio che rimuove il cestino dalle mappe racchiuse come previsto fino a cena.', 'free'],
+  ['1093-X02', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse come previsto fino a pranzo.", 'free'],
+  ['1093-X03', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse come previsto fino alla cena.", 'free'],
+  ['1093-X04', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse come previsto prima di colazione.", 'free'],
+  ['1093-X05', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis comme prévu jusqu'au dîner.", 'free'],
+  ['1093-X06', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille des échantillons remis comme prévu jusqu'au souper.", 'free'],
+  ['1093-X07', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis comme prévu jusqu'au déjeuner.", 'free'],
+  ['1093-X08', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse come previsto a pranzo.", 'ask'],
+  ['1093-X09', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis comme prévu au dîner.", 'ask'],
+  ['1093-X10', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine chiuse come previsto entro cena.", 'ask'],
+]
+
 const run = { ask: asks, free }
 test('CU-1093 r1b: the table rows, whole (A 38 / K 74 / F 16; main asks 12 of K)', () => {
   assert.equal(A_1093.length, 38)
@@ -189,6 +205,11 @@ test('CU-1093 r1b: the table rows, whole (A 38 / K 74 / F 16; main asks 12 of K)
   assert.equal(K_1093.filter((row) => row[4] === 'ask').length, 12)
   assert.ok(K_1093.every((row) => row[4] === 'ask' || row[4] === 'free'))
 })
-for (const [id, n, t, d, want] of [...A_1093, ...K_1093, ...F_1093]) {
+test('CU-1093 RULING D-137 (95): the compound-opener rows (7 keep main, 3 ask)', () => {
+  assert.equal(X_1093.length, 10)
+  assert.equal(X_1093.filter((row) => row[4] === 'free').length, 7)
+  assert.equal(new Set([...A_1093, ...K_1093, ...F_1093, ...X_1093].map(([id]) => id)).size, 138)
+})
+for (const [id, n, t, d, want] of [...A_1093, ...K_1093, ...F_1093, ...X_1093]) {
   test(`CU-1093 ${id}: ${want === 'ask' ? 'asks delete' : 'stays free of delete'} on both routes`, () => run[want]([n, t, d]))
 }

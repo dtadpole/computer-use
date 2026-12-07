@@ -3889,6 +3889,13 @@ const contrastAgentArm = ({ prevention, cleft, cleftWord, contrast, relative, re
       if (!isPeriod(t)) {
         if (cut.meal === undefined || t !== t0 || q !== x || !isTimeWord(words[t]) || !cut.meal.test(lower(words[t] ?? ''))) return -1
         if (!cut.mealOpen.test(lower(words[x])) && !isTimePrep(words[x])) return -1
+        // RULING D-137 (95), by form: a preposition right after a timePrep member off the arm's preposition class (r1b's per-arm
+        // classes: en following / prior / pending, fr durant / lors / jusqu'à, it prima / fino - never a list of compounds) is part
+        // of that compound opener, never an opener of its own ('fino a cena', 'prima di cena', "jusqu'au dîner"; an elided member is
+        // read joined to its preposition, as written). Such an opener never opens periodEnd (:3830), so the meal keeps main's answer
+        const before = words[x - 1]
+        const offClass = (w) => isTimePrep(w) && !opensComplement(w) && cut.periodPrep?.test(lower(w)) !== true
+        if (offClass(before) || (/['’]$/u.test(before ?? '') && offClass(before + words[x]))) return -1
         const det = words.slice(q + 1, t)
         if (det.length > 1 || (det.length === 1 && !cut.mealArticle.test(lower(det[0])))) return -1
         if (cut.mealWithArticle === true && det.length === 0 && isArticulated?.test(words[x]) !== true) return -1
