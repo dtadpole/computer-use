@@ -1030,7 +1030,15 @@ const romanceRiskClause = (clause, lang) => {
 // C1: true only when a head frees at least one covered verb and every other covered verb (and every TRASH_DELETE_VERB) is freed by
 // a head or negated by its own window, with no exceptive of that head's language anywhere in the sentence, and (fold rule 2) every
 // span of the freeing language's brk that holds no freed verb is negated or empty.
-function romanceNegHeadFrees(text) {
+// CU-978 r4a: where that reading refuses, an es / it / pt clause that is exactly H + M + verb group + rest
+// (negHeadPostmodifierTwin, below) is read as its plain twin instead; `whole` is the dialog text its K5 check reads, and
+// twinRead (the twin's own pass) stops a second recognition. Only adds frees.
+function romanceNegHeadFrees(text, whole = text, twinRead = false) {
+  if (!twinRead) {
+    if (romanceNegHeadFrees(text, whole, true)) return true
+    const twin = negHeadPostmodifierTwin(text, ['es', 'it', 'pt'], whole)
+    return twin !== null && romanceNegHeadFrees(twin, twin, true)
+  }
   const freed = []
   for (const match of [...text.matchAll(ROMANCE_COVERED_VERB), ...text.matchAll(TRASH_DELETE_VERB_ALL)]) {
     const before = text.slice(0, match.index)
@@ -1042,6 +1050,229 @@ function romanceNegHeadFrees(text) {
   }
   return freed.length > 0 && freed.every(({ lang }) => romanceClauseSpans(text, lang).every(([start, end]) =>
     freed.some(({ at }) => at >= start && at < end) || !romanceRiskClause(text.slice(start, end), lang)))
+}
+// CU-978 r4a / r4b (table r4, the r4a delta, the r4b narrowing): the twin rule for a negative head with one post-modifier, by
+// form, en / es / it / pt only (fr and de untouched). A clause that is exactly H + M + the main verb group + rest returns its
+// plain twin (M removed), which the caller reads with main's own logic; anything else returns null - main's answer.
+//   H: sentence-initial, the arm's negative determiner (en no; es ningún / ninguna; it nessun / nessuna; pt nenhum / nenhuma) +
+//      one noun (letters, no closed-class word). Negative pronouns (nobody, nadie, nessuno) are no H.
+//   M (r4b: no object slot): M1 the relative (who / that / which; que; che) + exactly one verb word; M2 (en) a subject pronoun
+//      (you / he / she / it / they) + exactly one verb word; M3 one en -ing word or one passive participle by its suffix (-ed;
+//      -ado / -ido; -ato / -uto / -ito, gender and number endings), alone. The main verb group follows directly (en an
+//      auxiliary or modal; es / it / pt the head's aux or synthetic future, ROMANCE_NEG_HEADS - a passive future such as 'será
+//      eliminado' / 'sarà eliminato' too: the twin rule alone decides it); any other word there is no match.
+//   K, each giving null: K1 any non-letter in or around M (comma, dash, bracket, quote, apostrophe), an adverb by form (-ly /
+//      -mente; en: the policy's hedge and time words), and by the frame a PP, complement clause, infinitive, second verb or
+//      object; K2 a modal, auxiliary, negator, clitic, pronoun or determiner as M's verb, a removal or emptying form (the
+//      policy's recognisers, accents folded) or a Trash noun in M; K3 first person anywhere (pronouns, possessives, 1pl
+//      endings) and a 1sg ending on M's Romance verb (es -o / -é, it -o, pt -o / -ei); K4 an exceptive anywhere (EN_EXCEPTIVE +
+//      but / save / short of / outside; the head language's exc); K5 the clause ends on its Trash noun (+ '.' / '!') with no
+//      other sentence mark, and `whole` holds no line but it and a bare Trash title.
+//   r4c (the #2050 ONE fold, RULING D-137 (93); by role and form, each giving null): F1 (a) a capitalised word in M (a name by
+//      form); (b) the main verb group is the sentence's own - right after its lexical verb (en: the first open word after the
+//      auxiliary and any closed word; es / it / pt: the synthetic future itself, or the first open word after the auxiliary)
+//      comes a closed word, the Trash noun or the end, never an open word (a second verb, a bare noun: K6); (c) M's verb word
+//      is a verb by form - es / it / pt a third-person finite ending (finite3), and no closed adverb of the arm (NEG_TWIN_ADVERBS,
+//      with the policy's CU-957 focus guards); F2 K3 also a first-person verb ending anywhere outside H (firstForm, 1pl firstEnd), a 1sg / 3sg
+//      form reading as the subject relative's third person inside M only (C1: after the main verb it keeps main's answer); F3 K4 by role - between the lexical verb and the Trash phrase (the
+//      final Trash noun, at most its determiner and one preposition) one object noun phrase at most: a second determiner-led
+//      phrase, or any word after an indefinite pronoun object (indef), is an exceptive or comparison frame on the object.
+//   r4d (table r4d items (1) - (8), taken whole; the bounds are positive forms - a lift stands only where the clause matches the
+//      closed form word by word, anything outside it keeps main's answer; the lists are disclosed examples, never the condition):
+//      (2) / (3) M1 / M2's verb word is third person by morphology - es / pt finite3 and never a 1sg / 3sg syncretic form
+//      (syncretic: imperfect, conditional, pluperfect, imperfect subjunctive, 1sg strong preterite) - by the table owner's TABLE
+//      ANSWER 0826Z only morphology alone: es / pt present -a and -e (each the 1sg = 3sg present subjunctive of the other
+//      conjugation) and it -a, -i, -eva, -iva keep main, while preterite, future, plural and it -ava stay in form; pt 1sg
+//      preterite vowel + 'í' (construí, saí) is first person (firstForm); (5) no indefinite or other pronoun
+//      subject as that verb word, every arm (pronSubj); (6) a capital anywhere in an M word (iCloud), and NEG_TWIN_ADVERBS holds
+//      the place and time adverbs too; (8) these verb-word tests read M1 / M2 only, never M3's participle; (7) / (4) / (1) F3
+//      is a positive object form: nothing, a determiner run + one open noun, one pronoun object, or (es / it / pt) that noun
+//      phrase + the relative + one verb word passing the same verb test ('que guardó' stays free; 'que guarda', 'que guardo', 'que he
+//      guardado', a determinerless second phrase, a coordination, 'No helper that users will remove is in the Trash.' keep main).
+//   RULING D-137 (94) (the pre-push cut after the blind probe's block, 978pr-133 'che infine'): the it present -e lift is cut
+//      whole (an off-list adverb in -e read as the verb) and the en M1 / M2 lifts are cut whole (no verb morphology); it -ava,
+//      preterite, future, plural and M3, en M3, and es / pt stand as they are. The cut lifts return to main's answer (residuals).
+//      ANSWER 09:31Z: in every arm still lifting, M's verb word (M1's verb, the object relative's verb, M3's participle) is a verb
+//      by its stem as well as its ending - the word minus a kept ending is a stem of the arm's closed verb set (NEG_TWIN_VERBS);
+//      the sets are the condition for a lift, never an exclusion list, and an off-set word (a closed word, a noun, an off-set verb)
+//      keeps main's answer.
+const twinWords = (alt) => new RegExp(String.raw`^(?:${alt})$`, 'iu')
+// r4c F1 (c): the arm's closed adverbs (time, frequency, degree, place, doubt) - a closed class like the determiners and the
+// closed words above, never a verb word of M (r4d (6): the second line of each arm, place and time adverbs the table names).
+const NEG_TWIN_ADVERBS = {
+  en: 'always|already|again|almost|also|anyway|ever|even|just|later|maybe|nearly|now|often|once|only|perhaps|quite|rarely|seldom|sometimes|soon|still|then|there|here|today|tomorrow|tonight|too|very|yet|instead|otherwise|together|afterwards|beforehand|meanwhile|eventually|first|next|' +
+    'away|back|out|up|down|off|inside|outside|nearby|far|home|abroad|ago|late|early|yesterday|recently|lately|twice|everywhere|somewhere|anywhere|nowhere|elsewhere|forever|indeed|rather|else',
+  es: 'ya|aún|aun|todavía|todavia|ahora|antes|después|luego|pronto|siempre|nunca|jamás|tarde|temprano|hoy|ayer|mañana|anoche|bien|mal|casi|muy|tan|también|tampoco|solo|sólo|apenas|quizás|quizá|acaso|así|aquí|allí|allá|acá|ahí|entonces|además|incluso|enseguida|recién|primero|despacio|deprisa|juntos|' +
+    'cerca|fuera|dentro|lejos|arriba|abajo|delante|detrás|encima|debajo|afuera|adentro|atrás|adelante',
+  it: 'già|ancora|ora|adesso|allora|prima|dopo|poi|presto|tardi|sempre|mai|spesso|subito|oggi|ieri|domani|stasera|bene|male|quasi|molto|troppo|tanto|poco|anche|pure|solo|soltanto|appena|forse|magari|così|qui|qua|lì|là|insieme|invece|inoltre|ormai|finora|tuttora|intanto|davvero|proprio|' +
+    'fuori|dentro|lontano|vicino|sopra|sotto|dietro|davanti|giù|stamattina|stanotte',
+  pt: 'já|ainda|agora|antes|depois|logo|cedo|tarde|sempre|nunca|jamais|hoje|ontem|amanhã|bem|mal|quase|muito|tão|também|tampouco|só|somente|apenas|talvez|quiçá|assim|aqui|ali|lá|cá|aí|então|além|inclusive|mesmo|depressa|devagar|juntos|primeiro|' +
+    'fora|dentro|longe|perto|acima|abaixo|atrás|adiante|embaixo',
+}
+// ANSWER 09:31Z: the closed verb set of each arm - common non-removal verbs of a dialog about apps, files, services or devices,
+// as stems (es / it / pt the infinitive minus -ar / -er / -ir, plus the second spelling of a changing stem: empiez-, carich-,
+// finisc-; en the base form). No removal or emptying verb is in a set, nor a verb whose kept form reads first as a common noun or a
+// closed word (es llegada, it partito / fermata, en including / provided / save). fin: the kept finite endings (tried longest
+// first); part: the participle endings M3 strips.
+const twinEndings = (alt) => alt.split('|').sort((x, y) => y.length - x.length)
+const NEG_TWIN_VERBS = {
+  en: { stems: twinWords('start|restart|begin|run|launch|open|close|finish|end|stop|pause|wait|arrive|fail|crash|freeze|hang|remain|stay|appear|exist|' +
+    'expire|connect|disconnect|sync|load|reload|download|upload|receive|send|install|update|upgrade|copy|move|play|record|scan|import|export|share|' +
+    'print|process|generate|create|edit|compress|archive|restore|publish|convert|render|compile|test|check|monitor|track|index|cache|stream|deploy|' +
+    'refresh|attach|mount|encrypt|extract|transfer|migrate|schedule|queue|store|fetch|verify|validate|detect|register|sign|mirror|encode|optimize|' +
+    'analyze|display|preview|write|boot|execute|host|bundle') },
+  es: { stems: twinWords('arranc|inici|reinici|empez|empiez|comenz|comienz|ejecut|lanz|funcion|abr|cerr|cierr|termin|finaliz|complet|interrump|esper|' +
+    'fall|bloque|congel|qued|permanec|aparec|exist|expir|caduc|conect|desconect|sincroniz|carg|recarg|descarg|recib|envi|instal|actualiz|guard|copi|' +
+    'mov|muev|reproduc|grab|registr|escane|import|export|compart|imprim|proces|gener|cre|edit|archiv|restaur|public|convert|conviert|convirt|' +
+    'renderiz|compil|prob|prueb|verific|comprob|comprueb|monitoriz|supervis|rastre|index|almacen|transmit|respald|mostr|muestr|analiz|optimiz|' +
+    'calcul|acced|valid|escrib|busc|encontr|encuentr|detect|solicit|program|inclu|incluy|permit'),
+    fin: twinEndings('aron|ieron|aban|ían|arán|erán|irán|ará|erá|irá|an|en|ió|ó'), part: /(?:ad|id)[oa]s?$/iu },
+  it: { stems: twinWords('avvi|riavvi|inizi|cominci|cominc|lanci|lanc|esegu|apr|chiud|termin|fin|finisc|complet|interromp|sospend|attend|aspett|arriv|' +
+    'fall|fallisc|blocc|blocch|rest|riman|rimang|appar|appai|esist|scad|connett|colleg|collegh|sincronizz|caric|carich|ricaric|ricarich|scaric|' +
+    'scarich|ricev|invi|install|aggiorn|salv|copi|spost|riproduc|registr|scansion|import|esport|condivid|stamp|elabor|gener|cre|modific|modifich|' +
+    'comprim|archivi|ripristin|pubblic|pubblich|convert|compil|test|verific|verifich|controll|monitor|indicizz|memorizz|trasmett|mostr|analizz|' +
+    'ottimizz|visualizz|calcol|acced|scriv|cerc|cerch|trov|rilev|richied|programm|includ|forn|fornisc|permett'),
+    fin: twinEndings('arono|erono|irono|avano|ava|ano|ono|arà|erà|irà|aranno|eranno|iranno|ò|ì|é'), part: /(?:at|ut|it)[oiae]$/iu },
+  pt: { stems: twinWords('inici|reinici|começ|execut|lanç|funcion|abr|fech|termin|finaliz|conclu|complet|interromp|esper|falh|trav|congel|fic|' +
+    'permanec|aparec|exist|expir|venc|conect|desconect|sincroniz|carreg|recarreg|baix|envi|receb|instal|atualiz|salv|guard|copi|mov|reproduz|grav|' +
+    'registr|escane|digitaliz|import|export|compartilh|imprim|process|ger|edit|compact|arquiv|restaur|public|convert|renderiz|compil|test|verific|' +
+    'monitor|rastre|index|armazen|transmit|mostr|analis|otimiz|calcul|acess|valid|escrev|busc|encontr|detect|solicit|program|permit|inclu'),
+    fin: twinEndings('aram|eram|iram|avam|iam|arão|erão|irão|ará|erá|irá|am|em|ou|eu|iu|ê|õe|õem'), part: /(?:ad|[ií]d)[oa]s?$/iu },
+}
+// ANSWER 09:31Z: w is a verb of the arm's closed set by its stem - part: M3's participle (en -ing / -ed, a doubled consonant, a
+// dropped e or -ied undone), else a finite verb word (es / it / pt: some kept ending leaves a stem of the set).
+function negTwinSetVerb(key, w, part) {
+  const set = NEG_TWIN_VERBS[key], x = String(w ?? '').toLowerCase()
+  if (key === 'en') {
+    const base = !part ? null : /ing$/u.test(x) ? x.slice(0, -3) : /ed$/u.test(x) ? x.slice(0, -2) : null
+    return base !== null && [base, `${base}e`, base.replace(/(\p{L})\1$/u, '$1'), base.replace(/i$/u, 'y')].some((stem) => set.stems.test(stem))
+  }
+  if (part) { const m = set.part.exec(x); return m !== null && set.stems.test(x.slice(0, m.index)) }
+  return set.fin.some((end) => x.endsWith(end) && set.stems.test(x.slice(0, -end.length)))
+}
+const NEG_TWIN_EN_DET = twinWords('the|a|an|this|that|these|those|my|your|his|her|its|our|their|any|some|every|each|all|both|no|another')
+const NEG_TWIN_END = new RegExp(String.raw`(?:${TRASH_NOUN.source})\s*[.!]?$`, 'iu')
+const NEG_TWIN_TITLE = new RegExp(String.raw`^(?:${TRASH_NOUN.source})\s*[.!]?$`, 'iu')
+const NEG_TWIN_LETTERS = /^\p{L}+(?:-\p{L}+)*$/u
+const NEG_TWIN_ROMANCE = { adverb: /\p{L}{3,}mente$/iu, firstEnd: /\p{L}{2,}mos$/iu }
+const NEG_TWIN_ARMS = {
+  en: { head: twinWords('no'), rel: twinWords('who|that|which'), pron: twinWords('you|he|she|it|they'), ing: /^\p{L}{2,}ing$/iu,
+    participle: /^\p{L}{3,}ed$/iu, adverb: /\p{L}{2,}ly$/iu,
+    vg: twinWords('will|would|shall|should|can|could|may|might|must|is|are|was|were|has|have|had|do|does|did'),
+    first: twinWords('i|me|my|mine|myself|we|us|our|ours|ourselves'), objPron: twinWords('it|them|this|that|these|those'),
+    pronSubj: twinWords('(?:every|some|any|no)(?:one|body|thing)|whoever|whatever|whichever|whomever|each|either|neither|one|ones|other|others|another|many|' +
+      'several|few|most|all|both|none|such'),
+    indef: twinWords('anything|everything|nothing|something|anyone|anybody|everyone|everybody|someone|somebody|none'), guard: () => NEG_TWIN_ADVERBS.en,
+    exc: new RegExp(String.raw`${EN_EXCEPTIVE.source}|(?<!\p{L})(?:but|save|short\s+of|outside)(?!\p{L})`, 'iu'),
+    closed: twinWords('will|would|shall|should|can|could|may|might|must|ought|do|does|did|doing|has|have|had|having|is|are|am|was|were|be|been|being|going|getting|' +
+      'i|you|he|she|it|we|they|me|him|her|us|them|one|the|a|an|this|that|these|those|my|your|his|its|our|their|every|each|any|some|all|both|several|many|few|another|other|such|more|most|' +
+      'who|whom|whose|which|what|where|when|why|how|and|or|but|nor|so|yet|if|because|while|although|though|unless|whether|than|as|no|not|never|none|nothing|nobody|neither|longer|' +
+      'about|above|across|after|against|along|among|around|at|before|behind|below|beside|between|beyond|by|despite|down|during|except|for|from|in|inside|into|like|near|of|off|on|onto|' +
+      'out|outside|over|past|per|since|through|till|to|toward|towards|under|until|up|upon|via|with|within|without') },
+  es: { ...NEG_TWIN_ROMANCE, spec: ROMANCE_NEG_HEADS[1], head: twinWords('ningún|ningun|ninguna'), rel: twinWords('que'), participle: /^\p{L}{3,}(?:ad|id)[oa]s?$/iu,
+    firstVerb: /\p{L}(?:o|é)$/iu, firstForm: /^\p{L}{2,}[éí]$/iu, finite3: /(?:an|en|ó|ía|ían|aba|aban|aron|ieron|rá|rán)$/iu,
+    indef: twinWords('nada|algo|todo'), guard: () => `${PREVENTION_ES_FOCUS_GUARD}|${NEG_TWIN_ADVERBS.es}`, ambig: /^\p{L}{2,}(?:aba|ía)$/iu,
+    syncretic: /(?:aba|ía|ara|iera|uera|ase|iese|uje|ije|aje|uve|ube|ude|upe|use|ise|ice|ine)$/iu, quant: twinWords('todo|toda|todos|todas'),
+    pronSubj: twinWords('alguien|algo|alguno|alguna|algunos|algunas|cualquiera|cualesquiera|quienquiera|nadie|ninguno|ninguna|uno|una|unos|unas|otro|otra|' +
+      'otros|otras|mucho|mucha|muchos|muchas|poco|poca|pocos|pocas|varios|varias|ambos|ambas|demás|tal|tales|mismo|misma|este|esta|esto|estos|estas|ese|esa|' +
+      'eso|esos|esas|aquel|aquella|aquello|aquellos|aquellas|ello|usted|ustedes'),
+    first: twinWords('yo|me|mi|mis|mí|conmigo|nos|nosotros|nosotras|nuestro|nuestra|nuestros|nuestras'),
+    closed: twinWords('que|quien|quienes|cual|cuales|cuyo|cuya|donde|cuando|como|y|e|o|u|ni|pero|sino|si|porque|no|nunca|jamás|tampoco|nada|nadie|me|te|se|lo|le|los|les|nos|os|' +
+      'a|al|de|del|en|con|por|para|sin|sobre|entre|hasta|desde|hacia|según|contra|tras|yo|tú|él|ella|usted|ustedes|ellos|ellas|nosotros|nosotras|puede|pueden|debe|deben|suele|suelen|cada|todo|toda|todos|todas') },
+  it: { ...NEG_TWIN_ROMANCE, spec: ROMANCE_NEG_HEADS[2], head: twinWords('nessun|nessuna'), rel: twinWords('che'), participle: /^\p{L}{3,}(?:at|ut|it)[oiae]$/iu,
+    firstVerb: /\p{L}o$/iu, firstEnd: /\p{L}{2,}(?:iamo|vamo|mmo|remo)$/iu,
+    firstForm: /^(?:\p{L}{2,}rò|\p{L}{3,}ai|\p{L}{3,}ei|\p{L}{2,}ii|\p{L}{2,}[aei]vo)$/iu, finite3: /(?:ano|ono|ò|ì|é|ava|vano|rono|rà|ranno)$/iu,
+    indef: twinWords('niente|nulla|qualcosa|tutto'), guard: () => `${PREVENTION_IT_FOCUS_GUARD}|${NEG_TWIN_ADVERBS.it}`, quant: twinWords('tutto|tutta|tutti|tutte'),
+    pronSubj: twinWords('qualcuno|qualcuna|chiunque|ognuno|ognuna|nessuno|nessuna|uno|una|altro|altra|altri|altre|molti|molte|pochi|poche|alcuni|alcune|' +
+      'ciascuno|ciascuna|qualcosa|niente|nulla|tale|tali|questo|questa|quello|quella|questi|queste|quelli|quelle|costui|costei|colui|colei|coloro'),
+    first: twinWords('io|me|mi|mio|mia|miei|mie|noi|ci|nostro|nostra|nostri|nostre'),
+    closed: twinWords('che|chi|cui|quale|quali|dove|quando|come|e|ed|o|ma|né|se|perché|non|mai|neanche|nemmeno|neppure|niente|nulla|mi|ti|si|li|ne|ci|vi|a|di|da|in|con|su|per|tra|fra|' +
+      'al|allo|alla|ai|agli|alle|del|dello|della|dei|degli|delle|dal|dallo|dalla|dai|dagli|dalle|nel|nello|nella|nei|negli|nelle|sul|sullo|sulla|sui|sugli|sulle|io|tu|lui|lei|noi|voi|loro|' +
+      'può|possono|deve|devono|vuole|vogliono|ogni|tutto|tutta|tutti|tutte') },
+  pt: { ...NEG_TWIN_ROMANCE, spec: ROMANCE_NEG_HEADS[0], head: twinWords('nenhum|nenhuma'), rel: twinWords('que'), participle: /^\p{L}{3,}(?:ad|[ií]d)[oa]s?$/iu,
+    firstVerb: /\p{L}(?:o|ei)$/iu, firstForm: /^(?:\p{L}{2,}ei|\p{L}{2,}[^aeiouáéíóúâêôãõà]i|\p{L}+[aeiou]í)$/iu,
+    finite3: /(?:ê|am|em|ou|eu|iu|ia|iam|vam|ram|rá|rão|õe|õem)$/iu, indef: twinWords('nada|algo|tudo'), guard: () => `${PREVENTION_PT_FOCUS_GUARD}|${NEG_TWIN_ADVERBS.pt}`,
+    ambig: /^\p{L}{2,}(?:ava|ia)$/iu, syncretic: /(?:ava|ia|ara|era|ira|sse|ive|ude|oube|uxe|ouve)$/iu, quant: twinWords('todo|toda|todos|todas'),
+    pronSubj: twinWords('alguém|algo|algum|alguma|alguns|algumas|qualquer|quaisquer|ninguém|nenhum|nenhuma|outro|outra|outros|outras|muito|muita|muitos|' +
+      'muitas|pouco|pouca|poucos|poucas|vários|várias|ambos|ambas|um|uma|uns|umas|este|esta|isto|estes|estas|esse|essa|isso|esses|essas|aquele|aquela|aquilo|' +
+      'aqueles|aquelas|você|vocês'),
+    first: twinWords('eu|me|mim|comigo|meu|minha|meus|minhas|nós|nos|conosco|nosso|nossa|nossos|nossas'),
+    closed: twinWords('que|quem|qual|quais|cujo|cuja|onde|quando|como|e|ou|nem|mas|se|porque|não|nunca|jamais|nada|ninguém|me|te|lhe|lhes|nos|vos|ao|aos|à|às|de|do|da|dos|das|em|no|na|nas|' +
+      'num|numa|com|por|pelo|pela|pelos|pelas|para|sem|sobre|entre|até|desde|contra|eu|tu|você|vocês|ele|ela|eles|elas|nós|pode|podem|deve|devem|quer|querem|cada|todo|toda|todos|todas') },
+}
+function negHeadPostmodifierTwin(text, arms, whole = text) {
+  const sentence = String(text ?? '').trim()
+  const raw = sentence.split(/\s+/u)
+  const words = [...raw.slice(0, -1), raw.at(-1).replace(/[.!]$/u, '')]
+  const key = arms.find((arm) => NEG_TWIN_ARMS[arm].head.test(words[0]))
+  if (key === undefined || words.length < 5) return null
+  const a = NEG_TWIN_ARMS[key], s = a.spec
+  // K5: one sentence ending on its Trash noun; every other line of the dialog text is blank or a bare Trash title.
+  if (!NEG_TWIN_END.test(sentence) || /[.!?;:…]/u.test(sentence.replace(/[.!]$/u, ''))) return null
+  if (!String(whole ?? '').split('\n').every((line) => line.trim() === '' || line.trim() === sentence || NEG_TWIN_TITLE.test(line.trim()))) return null
+  const letters = (w) => NEG_TWIN_LETTERS.test(w ?? '')
+  const closed = (w) => a.closed.test(w) || (s !== undefined && (s.npDet.test(w) || s.finite.test(w) || s.aux.test(w)))
+  const vg = (w) => letters(w) && (s === undefined ? a.vg.test(w) : s.aux.test(w) || s.future.test(w))
+  const verb = (w) => letters(w) && !w.includes('-') && !closed(w) && !a.firstVerb?.test(w)
+  if (!letters(words[1]) || closed(words[1])) return null
+  // r4b: M1 / M2 the relative or (en) a subject pronoun + exactly one verb word; M3 one -ing word (en) or passive participle;
+  // then the main verb group directly (index v) - any further word is no match.
+  const v = (a.rel.test(words[2]) || a.pron?.test(words[2])) && verb(words[3]) ? 4
+    : (a.ing?.test(words[2]) || a.participle.test(words[2])) && !closed(words[2]) ? 3 : -1
+  if (v < 0 || !vg(words[v])) return null
+  // RULING D-137 (94), the pre-push cut: en has no verb morphology for M1 / M2's word (an off-list adverb or noun would read as
+  // the verb), so en M1 / M2 lift nothing - main's answer; en M3 (-ing / -ed by suffix) stands.
+  if (key === 'en' && v === 4) return null
+  // ANSWER 09:31Z (positive form): an en -ing word reads as a gerund noun as often as a participle (opening, recording), so en M3
+  // lifts only a passive participle in -ed.
+  if (key === 'en' && v === 3 && /ing$/iu.test(words[2])) return null
+  const fold = (w) => w.normalize('NFD').replace(/\p{M}/gu, '')
+  const removal = (w) => [w, fold(w)].some((x) => PREVENTION_EN_DELETION.test(x) || ROMANCE_COVERED_VERB_ONE.test(x) || TRASH_DELETE_VERB.test(x) || TRASH_EMPTIED_VERB.test(x))
+  const hedge = (w) => s === undefined && (EN_REMOVAL_KEEP_HEDGE.test(w) || EN_REMOVAL_KEEP_TIME.test(w) || EN_LEAD_HEDGE.test(w))
+  // r4c F1 (c): the arm's closed adverbs as the policy reads them (CU-957 focus guards) are no verb word either (r4d (8): M3's word
+  // keeps this r4c check unchanged - dropping it would free an adverb of participle form, it 'subito'; nothing r4d adds reaches M3).
+  const guard = a.guard === undefined ? null : twinWords(a.guard())
+  if (words.slice(2, v).some((w) => a.adverb.test(w) || hedge(w) || guard?.test(w) || removal(w) || TRASH_NOUN.test(w) || TRASH_NEGATION.test(w))) return null
+  // r4c F1 (a): no capitalised word (a name by form) in M - r4d: a capital anywhere in the word (iCloud, macOS); (c) M1 / M2's verb
+  // word (v === 4 only, r4d (8)) is third person by form - es / it / pt a third-person finite ending no 1sg form shares (r4d (2) /
+  // (3): finite3, never syncretic), and in every arm no indefinite or other pronoun subject (r4d (5): pronSubj).
+  const third = (w) => !a.pronSubj.test(w) && (a.finite3 === undefined || (a.finite3.test(w) && !a.syncretic?.test(w)))
+  if (words.slice(2, v).some((w) => /\p{Lu}/u.test(w)) || (v === 4 && !third(words[3]))) return null
+  // ANSWER 09:31Z: an extra AND - M's verb word (M1's verb, v === 4; M3's participle, v === 3) is a verb of the arm's closed set
+  // by its stem; any other word keeps main's answer.
+  if (!negTwinSetVerb(key, words[v - 1], v === 3)) return null
+  // r4c F1 (b): the main verb group is the sentence's own - right after its lexical verb a closed word, the Trash noun or the end.
+  let lex = v
+  if (s === undefined || s.aux.test(words[v])) { lex = v + 1; while (lex < words.length - 1 && closed(words[lex])) lex++ }
+  const after = words[lex + 1]
+  if (after !== undefined && !closed(after) && !TRASH_NOUN.test(after)) return null
+  // r4d (7) / (4) / (1) F3 as a positive object form (it replaces r4c's count): between the lexical verb and the Trash phrase (the
+  // final Trash noun, at most its determiner and one preposition) stands nothing, a determiner run (one or two words, the arm's
+  // quantifiers too) + one open noun, one pronoun object (indef; en objPron), or (es / it / pt) that noun phrase + the relative + one
+  // verb word passing M1's verb test ('... las imágenes que guardó en la papelera.'). Anything else - a determinerless or second
+  // phrase, a coordination, a verb group, a preposition phrase, an adjective - keeps main's answer.
+  const det = (w) => a.indef.test(w) || (s === undefined ? NEG_TWIN_EN_DET.test(w) : s.npDet.test(w))
+  let end = words.length - 1
+  while (end - 1 > lex && NEG_TWIN_TITLE.test(words.slice(end - 1).join(' '))) end--
+  if (end - 1 > lex && det(words[end - 1])) end--
+  if (end - 1 > lex && closed(words[end - 1]) && !det(words[end - 1])) end--
+  const mid = words.slice(lex + 1, end)
+  const lead = (w) => w !== undefined && !a.indef.test(w) && (det(w) || a.quant?.test(w) === true)
+  const run = !lead(mid[0]) ? 0 : lead(mid[1]) ? 2 : 1
+  const noun = (w) => letters(w) && !closed(w) && !det(w) && !a.pronSubj.test(w) && !TRASH_NOUN.test(w)
+  const relVerb = (w) => verb(w) && third(w) && !a.firstForm?.test(w) && !/\p{Lu}/u.test(w) && negTwinSetVerb(key, w, false)
+    && !(a.adverb.test(w) || guard?.test(w) || removal(w) || TRASH_NOUN.test(w) || TRASH_NEGATION.test(w))
+  const form = mid.length === 0 || (mid.length === 1 && (a.indef.test(mid[0]) || a.objPron?.test(mid[0]) === true))
+    || (run > 0 && noun(mid[run]) && (mid.length === run + 1
+      || (s !== undefined && mid.length === run + 3 && a.rel.test(mid[run + 1]) && relVerb(mid[run + 2]))))
+  if (!form) return null
+  // K3 (r4c F2): first-person pronouns, possessives and 1pl endings anywhere, a first-person verb ending anywhere outside H.
+  const lower = sentence.toLowerCase().split(/[^\p{L}]+/u).filter(Boolean)
+  if (lower.some((w) => a.first.test(w) || a.firstEnd?.test(w)) || lower.slice(2).some((w) => a.firstForm?.test(w)) || (a.exc ?? s.exc).test(sentence)) return null
+  // r4c F2 C1 (cu-developer-three's concur): a 1sg / 3sg form (es -aba / -ía, pt -ava / -ia, the conditionals) reads as third person
+  // only inside M, by agreement with the head; after the main verb its subject is unread, so it keeps main's answer.
+  if (words.slice(lex + 1).some((w) => a.ambig?.test(w))) return null
+  return [...raw.slice(0, 2), ...raw.slice(v)].join(' ')
 }
 // CU-892 + CU-890 (table r1 + r1a OK'd by cu-researcher 04:09Z): the contrast markers that cut a trash sentence into clauses, one
 // table, now three languages (more: CU-916) - the conjunctions anywhere (es pero / sino, tr ama / fakat / ancak), the sentence
@@ -6084,13 +6315,15 @@ function activeImminentAsks(text, arms, skip = () => false) {
 }
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
 // the button's own label as written (trashActPresent). CU-867: `ptCell` (ptCellDialog) reads the keyed 1pl futures as active futures.
-function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false) {
+// CU-978 r4a: `twinRead` marks the pass over an en plain twin (negHeadPostmodifierTwin), which recognises no second twin.
+function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false, twinRead = false) {
   const local = localeTrashPending(text, n1)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
   // eliminati', 'serão excluídos', 'werden … gelöscht', 'worden verwijderd', 'будут удалены') count here too, with their own negation.
   // CU-906: a Romance negative-quantifier head that frees the sentence (C1) skips every asking path below; the en keep side still reads.
-  const romanceFree = romanceNegHeadFrees(text)
+  // CU-978 r4a: with the dialog text, which the Romance twin's K5 check reads.
+  const romanceFree = romanceNegHeadFrees(text, whole)
   if (!romanceFree && localePassiveAct(text, whole) !== null) return true
   if (!romanceFree && activeFutureAsks(text, ptCell ? TRASH_ACTIVE_FUTURE_PT_ALL : TRASH_ACTIVE_FUTURE_ALL)) return true
   if (!romanceFree && activeImminentAsks(text, TRASH_ACTIVE_IMMINENT_ALL)) return true
@@ -6130,8 +6363,12 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-927 (table r2 + r1a, r2b): or the en participle's own negated verb group in a closed sentence of a clear dialog, where the
   // window misses its negator ('The files will not in any way be removed from the Trash.'; enRemovalGroupFrees).
   const groupFrees = (match) => enRemovalGroupFrees(text, match, whole)
-  if (!headFrees(verb.index) && !groupFrees(verb)) return true
-  return [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole))
+  const asks = (!headFrees(verb.index) && !groupFrees(verb))
+    || [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole))
+  // CU-978 r4a: where main asks here - the window misses a sentence-initial 'No' + a non-item noun (item heads freed above) -
+  // an en clause that is exactly H + M + verb group + rest asks only as its plain twin does, read by this same function once.
+  const twin = asks && !twinRead ? negHeadPostmodifierTwin(text, ['en'], whole) : null
+  return twin === null ? asks : trashClauseAsks(twin, label, String(whole ?? text).split(text).join(twin), n1, ptCell, true)
 }
 // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): under an emptying button, a negated removal whose negation a
 // condition connective lifts asks when the click itself meets that condition - 'No files will be deleted unless you confirm.',
@@ -13055,9 +13292,12 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         || ((dialogName !== '' || dialogDescription !== '') && (anyLocaleConfirm(target?.name) || anyLocaleConfirm(name)))
       // CU-747: final-step controls and a bare verb that echoes the dialog title's verb read the dialog too (additions only).
       // CU-790: or a sentence of the description - 'Leeren' under the title 'Hinweis' and 'Ist der Papierkorb danach geleert?'.
-      const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
       // CU-997 fold (table r4): the dialog's whole text - its title and description - is what r2 (2) reads around a masked sentence.
       const dialogText = `${String(dialogName ?? '')}\n${dialogDescription}`
+      // CU-978 r4a: the head reading takes the dialog's text for its twin's K5 check (r4c: declared first, not by call order).
+      // CU-1110 r1a RULE B (re-merged on CU-978): the text it reads is a parameter - the dialog's own by default - so the bin
+      // twin's echo below reads its sentences against the twin's text, as the dialog's own echo reads them against its own.
+      const headFreedSentence = (sentence, text = dialogText) => romanceNegHeadFrees(sentence, `${sentence}\n${text}`) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
       // CU-1110 r1a RULE B: the echo here and the trash reading below take the title, description and text they read, so the
       // dialog's recycle-bin twin (recycleBinTwin: 'Çöp' / 'Lixo' in the tr / pt-PT bin name's place) is read by the same
       // expressions and ORed in. Only these two values read the twin; the probed texts below stay the dialog's own.
@@ -13069,7 +13309,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         // CU-906 r1b: a sentence the Romance negative-quantifier head frees is no echo of the emptying button (es / fr 'Ningún archivo
         // de la papelera será eliminado.' echoed 'Vaciar' and its passive was then judged as 'eliminar'), as a negated echo is not (CU-936);
         // r1b pin: per sentence, and only when no clause of it asks by the trash rule (its contrast clauses included).
-        || description.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence, text) || echoesDialogVerb(target?.name, sentence, text)))
+        || description.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence, text) && (echoesDialogVerb(name, sentence, text) || echoesDialogVerb(target?.name, sentence, text)))
       const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesIn(dialogName, dialogDescription, dialogText) || (binTwin && echoesIn(binTitle, binDescription, binText))
       // CU-755: a store-style commit in a dialog that names a price reads the dialog too.
       const priceCommit = DIALOG_PRICE_COMMIT.test(String(name ?? '')) && [dialogName, dialogDescription].some((text) => amountClass(text, 'dialog') === 'purchase')

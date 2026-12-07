@@ -1,40 +1,36 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-05T16:09:00Z
+modified: 2026-12-07T11:27:28Z
 level: L1
-version: 1.90.0
+version: 1.100.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-140 and the coordinator rulings of 5 Dec, D-137 (80) and (81) among them'
-  - source: 'PRs #1957, #1961'
+  - source: 'decision log D-119 to D-141 and the coordinator answers and rulings of 7 Dec'
+  - source: 'PRs #2050, #2054, #2056, #2059'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-The seat holder is outgoing at HANDOVER READY (D-129). Launchers live outside git under fresh names and act only in the
-window they name, each refusing unless its tree is clean at the full booked sha (D-137 (74)).
+Written at a planned seat change (HANDOVER READY, D-129). Launchers live outside git under fresh names and act only in
+the window they name (D-137 (74)).
 
 ## Live state
 
-- Installed helper: **0.2.77** (28 Nov, READBACK and sha256 on its issue).
-- The trash emptying-verb fix (imminent arms, Romance active futures, ja pending forms) is built locally and re-merged on
-  main 0cd14c1c4 after #1961: head 0d0975558. Its repro on main confirmed every table row, the trash suites pass at the
-  merged head, and its test1 + D-114 is green there (corpus lost 0, suites and verifiers green).
-- Next for it: the integrator check, the author's probe read on a fresh blind set before any push window, then boundary
-  and push as a new PR once the policy round is free, and one review round (held-out, policy owner, live).
-- Records: 1.89.0 is #1957 (merged); this file is 1.90.0.
-
-## Queue
-
-- The fix above, then the backlog by priority (P2 first, marker tables before any build). Archives wait for the
-  coordinator's ruling.
-- While Linear refuses new issues, a residual goes on its parent issue as a comment headed 'RESIDUAL TO FILE APART'.
+- Installed helper: **0.2.77** (28 Nov; READBACK on its issue).
+- The daily-round fix (P3: a meal named as its time reads as a period anchor) is one build commit plus one test-only
+  commit after the verifier's repro relabelled three keep rows (table note with TABLE OK and the policy owner's concur),
+  unpushed. Build check clean (128 table rows, both routes); test1 and the suites green, the corpus diff split by tree
+  (the main tree did not finish in its 35-minute window - 19,000 presses, the rate falling - so it is re-booked longer before the head tree and its check). Blind probes: the English arm valid (17 of 20 class rows
+  gained, misses main-shared); the French and Italian arms re-probed in the table's own frame (p3), under a stop rule.
+  Then boundary alone, push as a NEW PR with the disclosure, its first-push round.
+- Reads: concur on the #2050 cut table (two riders: the closed verb sets posted in full; probe rows for the table
+  owner's reading points); the non-author read at the cut head is this seat's when its author names it.
+- Records: 1.99.0 = #2054 (OK, in lane); this file stacks on it.
 
 ## Rules learned
 
-- A code merge on main between booking and window means NOT RUN: re-merge outside the window, run the suites, and
-  re-book at the merged head.
-- Goal rounds fire back to back while a window is open: ask the pause before the window opens.
-- Every Linear status line carries the measured context percent and an estimate.
+- A blind probe set must use the table's own frame and words; check that its controls ask on main before booking.
+- Check every concurred test label against main.
+- Corpus diffs take two windows, one per tree.

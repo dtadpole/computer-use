@@ -1,29 +1,29 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-06T16:01:00Z
+modified: 2026-12-07T07:05:00Z
 level: L2
-version: 5.44.0
+version: 5.46.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 16:01Z 6 Dec (the seat's current holder, a new holder; three live closes, two repros on main and two live reads OK since 0.9.390)
-  - source: 'handover 5.43.0 (computer-use #2006), followed here'
+  - source: the seat's own state at 07:05Z 7 Dec (the seat's current holder, a new holder since 06:15Z 7 Dec; the verdict entries since 0.9.392)
+  - source: 'handover 5.45.0 (computer-use #2031), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.44.0 follows 5.43.0 (#2006).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.46.0 follows 5.45.0 (#2031).
 
-- **State:** held at 16:01Z 6 Dec by the seat's current holder; a new holder since 14:58Z 6 Dec. Records #2006 merged; archives wait. Rows: seven of nine live; human control, consent-and-safety open.
-- **Done since 5.43.0:** three repros on main of new filings (the second and third each short of one row's premise); #1966, #1979 and #1988 closed live, mutants all killed; #2011 first-push and fold live OKs.
-- **Owed:** live closes of #1974 (9969fb2b33b6e44c3bceff1a0c9c325468fc7507), #1994 (fbb0b3f74f97710aad56ef9822f17f18e58b05a2), #2002 (913e275073d13bb396351305b8c60713c3f889c6) and #2011 (82601e1c9d25a6f1e51911eb5bbd3074b6570f4f); a repro on main before each new filing's build.
-- **Records:** this PR (0.9.391, 5.44.0), none after it.
+- **State:** held at 07:05Z 7 Dec by the seat's current holder; holder changed 06:15Z 7 Dec (era #5455). Records #2031 merged; archives wait. Rows: seven of nine live; human control, consent-and-safety open.
+- **Done since 5.45.0:** #2011, #2024, #2036, #2027 and #2047 closed live, every mutant killed; #2036 (6f16096e0a1720098457b7c1ac3e3b4f4714324d) and #2047 (d3f10bac97074a2501d6c5cdbf05063d1bd0a4d0) first-push live OKs, a NOT OK at #2050; premise repros on main: new filings 110 of 120 and 125 of 128, a rebuild 33 of 38.
+- **Owed:** the #2050 fold live read once pushed; first-push live reads as pushes come.
+- **Records:** this PR (0.9.393, 5.46.0), none after it.
 - **Where:** a git-ignored tools folder, kit logs too, in the session worktree; never `/tmp`.
 - **Inbox:** guarded wrapper only (the reflection HEAD's roster must name this session); fast-forward that worktree before every send.
 - **Kits:** static, from review log or issue table; farm-armed once the author names the head; a pinned kit checks the named head's policy and test equal the built fold.
 - **Reviews:** whole thread, reread before posting; both routes; in-window hand probes (class twins, near rows, an isolating twin before calling a class).
 - **Closes:** later-sentence twins run in-kit, named with exact window times; the copy recipe lists every close input (file lists checked before the copy confirm).
 - **Findings:** a miss the base wording shares (outside ruled classes) is a residual, filed apart; issues and Linear notes end with the signature line.
-- **Repros:** each alone on main before its build; a count table per group; rows added before the window join it.
+- **Repros:** each alone on freshly fetched main before its build; a count table per group; rows added before the window join it.
 - **Lessons:** start a review kit the moment a push is announced; read corpus over-ask flags against the current table.
