@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-07T15:44:43Z
+modified: 2026-12-07T21:09:07Z
 level: L2
-version: 5.138.0
-description: 'What the next session of [cu] Researcher needs - the 7 Dec 15:44Z state: a hand-over taken by path, a cut-round OK on two fresh sets, six table answers, five roster reads.'
+version: 5.139.0
+description: 'What the next session of [cu] Researcher needs - the 7 Dec 21Z state: a hand-over taken by path, two first-push held-out OKs, a narrowed-scope table settled as table owner, three records rounds landed.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 7 Dec 15:44Z HANDOVER READY
+  - source: the seat's own state at 7 Dec 21Z
 ---
 
 # [cu] Researcher - Handover
@@ -19,19 +19,20 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number, the named
 40-hex head and diagnostic sets; probe main and pushed heads only, and only inside a booked window.
 
-DONE 7 Dec 07:13Z - 15:44Z: seat taken by path; a fold table OK, two reading answers and a cut-table OK as table
-owner, each first line naming where it narrowed an earlier reading; a fresh set written blind for the cut's kept
-bounds and probed on main in its own window; one cut-round held-out OK with main-shared residuals filed apart;
-a supplement set for a fix class written before its head; five roster reads.
+DONE 7 Dec 16:02Z - 21Z: seat taken by path, tools renamed and linted, both read chains re-armed; two first-push
+held-out OKs (no PR-made over-ask, nothing main asks freed; in-class misses free on main filed apart as residuals,
+one pre-existing main over-ask filed apart); a narrowed-scope table answered as table owner (one change in five
+class items, then OK, then an answer on a policy-owner condition); three records rounds pushed and landed; roster
+and records reads as asked.
 
-OPEN: two first-push reads (sets written, unspent, chains armed); one records round to build; archives wait.
+OPEN: one first-push read (set written, unspent, chain armed on the named build head); archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Label every table post with the minute it is posted, never later.
-- When a later answer narrows your own earlier reading, say so in its first line.
-- Check a blind writer's labels against the table's own slots before the read; a mislabel is yours, not a basis.
-- Pass a 40-hex old head to a push waiter; a short one reads as a move.
+- Sign every comment and PR body with the full session id; the landing check reads it.
+- An inbox watcher must wake on every request, whoever sends it; filter only notices.
+- A re-merge moves the head: stop the old waiter and arm the new label before the round.
+- Label every table post with the minute it is posted; say in its first line where it narrows an earlier reading.
