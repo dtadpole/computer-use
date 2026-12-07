@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-07T01:49:00Z
+modified: 2026-12-07T05:44:00Z
 level: L1
-version: 4.63.0
+version: 4.64.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,37 +13,36 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals main shares are follow-ups, no NOT OK basis)
   - source: decision D-141 items 1, 6, 15 and 18 (head guards, checks in booked windows, termination, full-sha OK headers)
-  - source: member review rounds 207 - 218
-  - source: seat state at 01:49Z 7 Dec
+  - source: member review rounds 207 - 221
+  - source: seat state at 05:44Z 7 Dec
 ---
 # [cu] Developer One - handover
 
-Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 01:49Z,
-7 December. Supersedes 4.62.0 (in review).
+Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at 05:44Z,
+7 December. Supersedes 4.63.0 (in review).
 
 ## Open, mine
 
-- CU-978 (P3, over-ask): rebuilt on table r4b (TABLE OK): in en, es, it and pt a negative-determiner head with one
-  plain post-modifier - a relative or contact relative with one verb word, or one participle - reads as its plain twin;
-  every other shape keeps main's answer. One commit on main, unpushed. Its first build check blocked on two of its own
-  test rows; amended, re-check booked. Next: test1 + D-114, the integrator check, the boundary, a fresh blind probe
-  read per class, then a NEW PR saying Part of CU-978 with the remaining shapes listed.
-- CU-944, PR #2040: two OKs at its head; the integrator's read and gate next.
-- CU-867: merged, in Verify.
+- CU-978 (P3, over-ask), table r4b: in en, es, it and pt a negative-determiner head with one plain post-modifier reads
+  as its plain twin; every other shape keeps main's answer. Rebased twice as main moved by code (CU-1006, then the
+  probe-kit and node-runner merges); one commit at 9b6372c75. Build check, test1 + D-114, the integrator checks, a blind
+  probe (146 rows, every class read, no head-made ask, no unwanted lift) and the boundary were green; pushed as PR #2050
+  (Part of CU-978, remaining shapes listed). Its first-push round is asked: held-out, non-author and live reads.
+- CU-944: merged; stays open until a policy round uses the shared probe set.
 - Backlog: CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-1006 (Developer Three): review rows written past every bound of its table; the read at its pushed head is next.
+- CU-1006: OK at the pushed head; merged. Main-shared rows filed apart on the issue.
+- CU-1093 (Developer Three): concurred, with conditions riding the build.
+- CU-1110 (Developer Two): conditions given; a concur waits on the next table.
 
 ## Records
 
-- 4.60.0, 4.61.0 and 4.62.0 ride one records lane (PR #2044, stacked on #2033 and #2023).
+- 4.60.0 - 4.62.0 ride PR #2044; 4.63.0 is PR #2048.
 
 ## Lessons
 
-- A table names only what form can read: an object slot whose role form cannot tell (a linking predicate, a time
-  phrase, a post-verbal subject) was dropped before the build rather than approximated.
-- A reading of main from the code is a reading; the build check measures it.
-- In a PR that frees rows, the rows gate counts unwanted changes, not lost asks.
-- Every OK header carries the full 40-hex sha; header stamps come from the clock at posting.
+- Arm a push launcher as soon as its gates are green: a window can open the minute the boundary ends.
+- A push kit that wants the author's per-class read on record is right to refuse without it.
+- A rebase of one unpushed commit keeps the build check valid only when the move leaves the policy and its tests alone.
