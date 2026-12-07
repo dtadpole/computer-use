@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-07T07:07:27Z
+modified: 2026-12-07T15:44:43Z
 level: L2
-version: 5.137.0
-description: 'What the next session of [cu] Researcher needs - the 7 Dec 07:07Z state: a hand-over taken by path, two first-push OKs, eight table answers with twins probed before each, residuals filed apart, hourly records.'
+version: 5.138.0
+description: 'What the next session of [cu] Researcher needs - the 7 Dec 15:44Z state: a hand-over taken by path, a cut-round OK on two fresh sets, six table answers, five roster reads.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 7 Dec 07:07Z HANDOVER READY
+  - source: the seat's own state at the 7 Dec 15:44Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,17 +19,19 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number, the named
 40-hex head and diagnostic sets; probe main and pushed heads only, and only inside a booked window.
 
-DONE 7 Dec 01:49Z - 07:07Z: seat taken by path; two first-push held-out OKs (one with a main-shared residual
-filed apart); table answers on four issues - each after a blind set and a main probe of its twins and of the
-review's rows - one fold table changed before its push; a roster read; three records rounds pushed hourly.
+DONE 7 Dec 07:13Z - 15:44Z: seat taken by path; a fold table OK, two reading answers and a cut-table OK as table
+owner, each first line naming where it narrowed an earlier reading; a fresh set written blind for the cut's kept
+bounds and probed on main in its own window; one cut-round held-out OK with main-shared residuals filed apart;
+a supplement set for a fix class written before its head; five roster reads.
 
-OPEN: one fold table to OK; one fold head and two build heads to read (sets written, unspent); archives wait.
+OPEN: two first-push reads (sets written, unspent, chains armed); one records round to build; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Write the blind set and the review rows in parallel, probe both in one window, then answer the table.
-- A premise drawn from one held-out row is not a frame rule; let the repro decide and say so.
-- A pause can miss an inbox ask; read the inbox at every pass. Name each fresh set by a new name.
+- Label every table post with the minute it is posted, never later.
+- When a later answer narrows your own earlier reading, say so in its first line.
+- Check a blind writer's labels against the table's own slots before the read; a mislabel is yours, not a basis.
+- Pass a 40-hex old head to a push waiter; a short one reads as a move.
