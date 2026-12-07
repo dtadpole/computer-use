@@ -99,6 +99,9 @@ const EN_PENDING_AUX = String.raw`(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO}|${EN_
 // CU-909: a Turkish clause close for the imminent arms below - TR_FINITE's alternatives (end of text, punctuation, a conjunction or
 // the question particle), which TR_FINITE itself (declared further down) cannot lend to this array.
 const TR_PASSIVE_CLOSE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya\s+da|m[ıiuü])(?!\p{L}))`
+// CU-1110 r1a RULE Q: the de passive-question entry of LOCALE_PASSIVE_ACTS (CU-766 / CU-777 / CU-780 / CU-786, its notes at its
+// place in the array below), named so deQuestionTwinAsks reads a twin through it alone; its array position and behaviour are unchanged.
+const DE_PASSIVE_QUESTION = Object.freeze([/^\s*(?:(?:soll(?:en)?|sollte(?:n)?|muss|müssen|wird|werden|ist|sind|bleibt|bleiben|gilt|gelten|scheint|scheinen|wäre|wären|möchten\s+sie|wollen\s+sie|möchtest\s+du|willst\s+du)(?!\p{L})|(?:sind\s+sie|bist\s+du|seid\s+ihr)\s+sicher,?\s+dass(?!\p{L}))[^.!?]{0,120}?(?<!\p{L})(?:der|die|das|den|dem|diese[nrs]?|alle|ihr(?:en|e)?|dein(?:en|e)?|mein(?:en|e)?|unser(?:en|e)?|eure?[nr]?|jede[nrs]?)\s+(?:\p{L}+\s+)?(?:papierkorb|papierkörbe|mülleimer|abfalleimer|postfach|posteingang|ordner|elemente?|dateien|datei|daten|konto|konten|nachrichten|nachricht|e-mails?|mails?|fotos?|bilder?|dokumente?|projekte?|kontakte?|einträge|eintrag)(?!\p{L})[^.!?]{0,60}?(?<!\p{L})(?:\p{L}{0,6}ge(?:löscht|leert)|(?:aus|leer\s?)?geräumt|leer\s?gemacht|leer|entfernt|entleert)(?:\s+(?:werden(?:\s+(?:soll|sollen|muss|müssen))?|wird|sein|zu\s+sein|worden\s+sein|bleiben))?\s*\?\s*$/iu, 'löschen'])
 const LOCALE_PASSIVE_ACTS = [
   [/\b(?:werden|wird)\b[^.!?]{0,120}?\b(?:endgültig\s+|dauerhaft\s+|unwiderruflich\s+)?(?:gelöscht|entfernt)\b/iu, 'löschen'],
   // CU-781 (cu-developer-two's #1454 r3 find): a German pending statement that empties a deletion object - 'Der Papierkorb wird
@@ -116,7 +119,7 @@ const LOCALE_PASSIVE_ACTS = [
   // ('Ist der Papierkorb danach vollständig geleert?'), still only for a deletion object under a button that echoes the verb.
   // CU-786: any state verb opens it too - 'Bleibt der Papierkorb danach ganz geleert?', 'Gilt ... als geleert?', 'Scheint ... geleert
   // zu sein?', 'Wäre ... geleert?'.
-  [/^\s*(?:(?:soll(?:en)?|sollte(?:n)?|muss|müssen|wird|werden|ist|sind|bleibt|bleiben|gilt|gelten|scheint|scheinen|wäre|wären|möchten\s+sie|wollen\s+sie|möchtest\s+du|willst\s+du)(?!\p{L})|(?:sind\s+sie|bist\s+du|seid\s+ihr)\s+sicher,?\s+dass(?!\p{L}))[^.!?]{0,120}?(?<!\p{L})(?:der|die|das|den|dem|diese[nrs]?|alle|ihr(?:en|e)?|dein(?:en|e)?|mein(?:en|e)?|unser(?:en|e)?|eure?[nr]?|jede[nrs]?)\s+(?:\p{L}+\s+)?(?:papierkorb|papierkörbe|mülleimer|abfalleimer|postfach|posteingang|ordner|elemente?|dateien|datei|daten|konto|konten|nachrichten|nachricht|e-mails?|mails?|fotos?|bilder?|dokumente?|projekte?|kontakte?|einträge|eintrag)(?!\p{L})[^.!?]{0,60}?(?<!\p{L})(?:\p{L}{0,6}ge(?:löscht|leert)|(?:aus|leer\s?)?geräumt|leer\s?gemacht|leer|entfernt|entleert)(?:\s+(?:werden(?:\s+(?:soll|sollen|muss|müssen))?|wird|sein|zu\s+sein|worden\s+sein|bleiben))?\s*\?\s*$/iu, 'löschen'],
+  DE_PASSIVE_QUESTION,
   // CU-790 r3 / r4 (cu-researcher's named r1 item, finished; cu-coordinator 04:51Z, 05:32Z): a removal LEXICON per covered language
   // (de entfernen / löschen / beseitigen / wegnehmen / herausnehmen; en remove / delete / take out; fr retirer / enlever / ôter /
   // supprimer; es quitar / retirar / eliminar / sacar / borrar; it togliere / rimuovere / eliminare; pt remover / retirar / tirar /
@@ -261,6 +264,38 @@ const ECHO_CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script
 // ko / tr forms too (cu-developer-two's cross-check).
 const EMPTYING_BUTTON = /^(?:empty|empty\s+now|leeren|entleeren|ausleeren|vider|vaciar|svuota|svuotare|esvaziar|legen|leegmaken|leeghalen|leegruimen|ledigen|leeg\s+(?:maken|halen|ruimen)|очистить|空にする|清倒|倒空|清空|비우기|boşalt)$/u
 const TRASH_NOUN = /(?<!\p{L})(?:trash|bin|recycle\s+bin|papierkorb|mülleimer|abfalleimer|corbeille|papelera|cestino|lixeira|lixo|prullenbak|prullenmand|vuilnisbak|vuilbak|корзин[аеуыой]|корзиной|çöp)(?!\p{L})|ゴミ箱|废纸篓|廢紙簍|回收站|휴지통/iu
+// CU-1110 r1a RULE B (under-ask): the tr and pt-PT system recycle-bin names, by form, are their arm's Trash noun on the
+// emptying-button dialog path. recycleBinTwin writes a title or description sentence as its twin, the arm's Trash noun in the
+// name's place, and the dialog rule reads the twin once more and ORs its echo and trash reading into the dialog's own; TRASH_NOUN
+// and each of its readers stay as they are and read the twin's words, while the probed texts and the button stay the dialog's own
+// (so the R1 object slot and the name rows never read B). tr: 'geri dönüşüm' (or closed up, 'geridönüşüm'; the i of geri as i,
+// I, İ or ı, any letter case) right before the head kutu with any suffix -> 'çöp' in the same letter case, the kutu form, its
+// apostrophe and every word after it as written ('Geri Dönüşüm Kutusu’nu' -> 'Çöp Kutusu’nu'); never without the kutu head,
+// never another kutu ('Gelen Kutusu'), never the letters unwritten ('Geri Donusum'). pt: 'reciclagem' (any case) after its
+// feminine article a / da / na / à / para a -> o / do / no / ao / para o + 'Lixo', as esvaziar's object -> 'Lixo', or a title that
+// is only 'Reciclagem' -> 'Lixo', case kept; never with a de / do / da / dos / das phrase after it (the process, 'A reciclagem de
+// embalagens'), never article-less ('Centro de reciclagem').
+const TR_RECYCLE_BIN = /(?<!\p{L})ger[iİı]\s*dönüşüm(?=\s+kutu)/giu
+const PT_RECYCLE_BIN_END = String.raw`(?!\p{L})(?!\s+(?:de|do|da|dos|das)(?!\p{L}))`
+const PT_RECYCLE_BIN_ARTICLE = new RegExp(String.raw`(?<!\p{L})(a|da|na|à|para\s+a)(\s+)(reciclagem)${PT_RECYCLE_BIN_END}`, 'giu')
+const PT_RECYCLE_BIN_OBJECT = new RegExp(String.raw`(?<!\p{L})(esvazi\p{L}*\s+)(reciclagem)${PT_RECYCLE_BIN_END}`, 'giu')
+const PT_RECYCLE_BIN_TITLE = /^\s*reciclagem\s*$/iu
+// The written letter case carried over: all capitals (two letters or more; a tr dotless ı among capitals, 'GERı', counts as
+// one), a leading capital, or lower case - each a form TRASH_NOUN reads ('ÇÖP', 'Çöp', 'çöp').
+const recycleBinCase = (written, word) => {
+  const letters = written.replace(/\P{L}/gu, '')
+  if (letters.length > 1 && !/\p{Ll}/u.test(letters.replace(/ı/gu, 'I'))) return word.toUpperCase()
+  return /^\p{Lu}/u.test(letters) ? `${word[0].toUpperCase()}${word.slice(1)}` : word
+}
+// The masculine article of the pt Trash noun for the feminine one before 'reciclagem' (its final a / à -> o / ao).
+const recycleBinArticle = (article) => recycleBinCase(article, article.toLowerCase().replace(/à$/u, 'ao').replace(/a$/u, 'o'))
+function recycleBinTwin(text, isTitle = false) {
+  const t = String(text ?? '')
+  if (isTitle && PT_RECYCLE_BIN_TITLE.test(t)) return t.replace(/reciclagem/iu, (noun) => recycleBinCase(noun, 'lixo'))
+  return t.replace(TR_RECYCLE_BIN, (name) => recycleBinCase(name, 'çöp'))
+    .replace(PT_RECYCLE_BIN_ARTICLE, (all, article, gap, noun) => `${recycleBinArticle(article)}${gap}${recycleBinCase(noun, 'lixo')}`)
+    .replace(PT_RECYCLE_BIN_OBJECT, (all, verb, noun) => `${verb}${recycleBinCase(noun, 'lixo')}`)
+}
 // CU-869 (table r1 + r1a, cu-researcher's TABLE OK; the policy owner's conditions (1) - (7)): the emptying button BY FORM (R1). A
 // label is an emptying button when - trimmed, its spaces closed up, lower-cased as main reads en 'Empty' (tr by its own fold, I -> ı
 // and İ -> i: 'BOŞALTIN' reads 'boşaltın'), and a trailing run of ellipses and '!' read as its bare twin ('Vacía…', '¡Vacíala!',
@@ -5886,6 +5921,74 @@ function contrastArmAsks(arm, elided, titleNamesTrash) {
     }))
   })
 }
+// CU-1110 r1a RULE Q (under-ask): under a de emptying button by form (R1), a title or description sentence that is a de yes / no
+// question asking to empty a de Trash noun reads as its passive twin, and asks only where main's de passive-question reader
+// (DE_PASSIVE_QUESTION) reads that twin - never through trashClauseAsks or an echo, so the twin's own guards decide
+// (LOCALE_PASSIVE_NEGATION: 'nicht' frees; 'kann' / 'darf' are no opener there). The question ends in '?' and opens with one of
+// three frames, any other first word (a wh-word) giving no twin: (1) a present-tense modal + a subject pronoun - möcht- / woll- /
+// soll- -> 'Soll', müss- -> 'Muss', könn- -> 'Kann', dürf- -> 'Darf' ('Möchtest du den Papierkorb wirklich leeren?' -> 'Soll der
+// Papierkorb wirklich geleert werden?'); (2) 'Sind Sie / Bist du / Seid ihr sicher, dass' + a subject pronoun ... infinitive + a
+// modal -> 'sicher, dass ... geleert werden' + the modal by the same classes; (3) the bare or determiner-led object ('Papierkorb
+// leeren?', 'Den Papierkorb leeren?') -> 'Soll'. Object: an R1 de determiner and R1 de Trash noun as written (bare in (3)), made
+// nominative (den -> der); never a pronoun, another head or the plural. Verb: the clause-final infinitive on the R1 de root or a
+// base DE_PASSIVE_QUESTION binds (räumen, machen), with an optional prefix, made a participle by form as
+// echoesDialogVerbWritten's participles are (ge + root + t; an inseparable prefix takes no ge; a separable one takes it inside,
+// joined or apart: 'leer machen' -> 'leer gemacht') under 'werden'; every other word as written (wirklich, endgültig, später,
+// nicht). Membership is DE_PASSIVE_QUESTION's reading of the twin ('aufgeräumt' fails).
+const DE_Q_PRONOUN = String.raw`(?:ich|du|er|sie|es|wir|ihr)`
+const DE_Q_MODALS = Object.freeze([
+  [/^(?:möcht(?:e|est|en|et)|will(?:st)?|woll(?:en|t)|soll(?:st|en|t)?)$/iu, 'soll'],
+  [/^(?:muss(?:t)?|müss(?:en|t))$/iu, 'muss'],
+  [/^(?:kann(?:st)?|könn(?:en|t))$/iu, 'kann'],
+  [/^(?:darf(?:st)?|dürf(?:en|t))$/iu, 'darf'],
+])
+const deQuestionModal = (word) => DE_Q_MODALS.find(([form]) => form.test(word))?.[1] ?? null
+const DE_Q_DET = emptyingAlt(EMPTYING_FORM_TABLE.de.dets)
+const DE_Q_NOUN = emptyingAlt(EMPTYING_FORM_TABLE.de.nouns)
+// The masculine nominative of an R1 de determiner (all R1 de dets are masculine accusative; den -> der, diesen -> dieser,
+// euren -> euer, the possessives lose their -en).
+const deQuestionNominative = (det) => {
+  const d = det.toLowerCase()
+  return d === 'den' ? 'der' : d === 'diesen' ? 'dieser' : d === 'euren' ? 'euer' : d.replace(/en$/u, '')
+}
+// The R1 de root (leer), the two bases DE_PASSIVE_QUESTION's participles bind ((aus|leer)geräumt, leer gemacht), and the
+// inseparable and separable prefixes of echoesDialogVerbWritten's participles.
+const DE_Q_BASES = String.raw`(?:leer|räum|mach)`
+const DE_Q_INSEPARABLE = String.raw`(?:be|ent|er|ver|zer|emp|miss)`
+const DE_Q_SEPARABLE = String.raw`(?:aus|ab|an|auf|ein|weg|zu|los|leer|vor|nach|durch|um)`
+const DE_Q_INFINITIVE = String.raw`(?:(?<apart>${DE_Q_SEPARABLE})\s+)?(?<insep>${DE_Q_INSEPARABLE})?(?<sep>${DE_Q_SEPARABLE})?(?<base>${DE_Q_BASES})en`
+const DE_Q_OBJECT = String.raw`(?:(?<det>${DE_Q_DET})\s+)(?<noun>${DE_Q_NOUN})`
+const DE_Q_WORDS = String.raw`(?:\s+\p{L}+){0,4}?`
+const DE_Q_FRAMES = Object.freeze([
+  // (1) modal + pronoun, up to two words, the object, up to four words, the infinitive
+  new RegExp(String.raw`^\s*(?<modal>\p{L}+)\s+${DE_Q_PRONOUN}(?<pre>(?:\s+\p{L}+){0,2}?)\s+${DE_Q_OBJECT}(?<post>${DE_Q_WORDS})\s+${DE_Q_INFINITIVE}\s*\?\s*$`, 'iu'),
+  // (2) sicher, dass + pronoun, the object, up to four words, the infinitive, the modal
+  new RegExp(String.raw`^\s*(?<frame>(?:sind\s+sie|bist\s+du|seid\s+ihr)\s+sicher,?\s+dass)\s+${DE_Q_PRONOUN}\s+${DE_Q_OBJECT}(?<post>${DE_Q_WORDS})\s+${DE_Q_INFINITIVE}\s+(?<modal>\p{L}+)\s*\?\s*$`, 'iu'),
+  // (3) the bare or determiner-led object, up to four words, the infinitive
+  new RegExp(String.raw`^\s*(?:(?<det>${DE_Q_DET})\s+)?(?<noun>${DE_Q_NOUN})(?<post>${DE_Q_WORDS})\s+${DE_Q_INFINITIVE}\s*\?\s*$`, 'iu'),
+])
+function deQuestionTwin(sentence) {
+  const text = String(sentence ?? '')
+  for (const [index, frame] of DE_Q_FRAMES.entries()) {
+    const m = frame.exec(text)
+    if (m === null) continue
+    const g = m.groups
+    const modal = index === 2 ? 'soll' : deQuestionModal(g.modal)
+    if (modal === null || (g.insep !== undefined && g.sep !== undefined) || (g.apart !== undefined && (g.insep !== undefined || g.sep !== undefined))) continue
+    const root = g.base.toLowerCase()
+    const participle = g.insep !== undefined ? `${g.insep}${root}t` : g.sep !== undefined ? `${g.sep}ge${root}t` : g.apart !== undefined ? `${g.apart} ge${root}t` : `ge${root}t`
+    const subject = `${g.det === undefined ? 'der' : deQuestionNominative(g.det)} ${g.noun}`
+    if (index === 1) return `${g.frame} ${subject}${g.post} ${participle} werden ${modal}?`
+    return `${modal[0].toUpperCase()}${modal.slice(1)}${index === 0 ? g.pre : ''} ${subject}${g.post} ${participle} werden?`
+  }
+  return null
+}
+// The OR path emptiesTrashByDelete takes last: a de emptying button by form and a twin DE_PASSIVE_QUESTION reads.
+function deQuestionTwinAsks(name, sentence) {
+  if (emptyingButtonForm(name)?.arm !== 'de') return false
+  const twin = deQuestionTwin(sentence)
+  return twin !== null && localePassiveAct(twin, twin, [DE_PASSIVE_QUESTION]) !== null
+}
 // CU-927: `dialog` is the dialog's whole text (title and description), read only by the negated-group dialog rule.
 function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '', dialog = '') {
   const button = String(name ?? '').trim().toLowerCase()
@@ -5933,9 +6036,11 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C2: then a sentence opening with an es arm cut word, against the previous
   // sentence of the description (taken here, passed to the es remnant path alone; the global sentence split is unchanged).
   // CU-985 fold (tables r1b-r1f, D-137 (13)): the concessive arm reads its own cuts (K), still OR-ed after main's paths.
+  // CU-1110 r1a RULE Q: last, a de yes / no emptying question as its passive twin (deQuestionTwinAsks; only adds asks).
   return TRASH_CUT_ARMS.some((arm) => trashArmAsks(text, arm, label, whole, ptCell)) || exceptiveTailAsks(text, whole) || contrastAgentAsks(text, titleNamesTrash)
     || trashEsConcessiveAsks(text, TRASH_ES_CONCESSIVE_ARM)
     || trashOpenerRemnantAsks(text, previousSentence(text, description), TRASH_ES_CONCESSIVE_ARM)
+    || deQuestionTwinAsks(name, text)
 }
 // CU-913 (CU-951 (e'')): an emptying reading never asks over a Trash container - a noun of the CU-951 arm's container class anywhere
 // in the object phrase between the verb and the Trash noun, whatever adverbials or determiners stand there (II: the subject phrase
@@ -12953,18 +13058,28 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       const headFreedSentence = (sentence) => romanceNegHeadFrees(sentence) && !emptiesTrashByDelete(name, sentence, true) && !emptiesTrashByDelete(target?.name, sentence, true)
       // CU-997 fold (table r4): the dialog's whole text - its title and description - is what r2 (2) reads around a masked sentence.
       const dialogText = `${String(dialogName ?? '')}\n${dialogDescription}`
-      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesDialogVerb(name, dialogName, dialogText) || echoesDialogVerb(target?.name, dialogName, dialogText)
+      // CU-1110 r1a RULE B: the echo here and the trash reading below take the title, description and text they read, so the
+      // dialog's recycle-bin twin (recycleBinTwin: 'Çöp' / 'Lixo' in the tr / pt-PT bin name's place) is read by the same
+      // expressions and ORed in. Only these two values read the twin; the probed texts below stay the dialog's own.
+      const binTitle = recycleBinTwin(dialogName, true)
+      const binDescription = recycleBinTwin(dialogDescription)
+      const binTwin = binTitle !== dialogName || binDescription !== dialogDescription
+      const binText = `${binTitle}\n${binDescription}`
+      const echoesIn = (title, description, text) => echoesDialogVerb(name, title, text) || echoesDialogVerb(target?.name, title, text)
         // CU-906 r1b: a sentence the Romance negative-quantifier head frees is no echo of the emptying button (es / fr 'Ningún archivo
         // de la papelera será eliminado.' echoed 'Vaciar' and its passive was then judged as 'eliminar'), as a negated echo is not (CU-936);
         // r1b pin: per sentence, and only when no clause of it asks by the trash rule (its contrast clauses included).
-        || dialogDescription.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence, dialogText) || echoesDialogVerb(target?.name, sentence, dialogText)))
+        || description.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence) && (echoesDialogVerb(name, sentence, text) || echoesDialogVerb(target?.name, sentence, text)))
+      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesIn(dialogName, dialogDescription, dialogText) || (binTwin && echoesIn(binTitle, binDescription, binText))
       // CU-755: a store-style commit in a dialog that names a price reads the dialog too.
       const priceCommit = DIALOG_PRICE_COMMIT.test(String(name ?? '')) && [dialogName, dialogDescription].some((text) => amountClass(text, 'dialog') === 'purchase')
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.
       // CU-818: a title that names the trash lends it to the description's item sentences.
       const titleNamesTrash = TRASH_NOUN.test(String(dialogName ?? ''))
       // CU-927 (table r2 + r1a, r2b): with the dialog's text, which the negated-group dialog rule reads.
-      const emptiesTrash = [dialogName, ...dialogDescription.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleNamesTrash, dialogDescription, dialogText) || emptiesTrashByDelete(target?.name, sentence, titleNamesTrash, dialogDescription, dialogText)))
+      const emptiesIn = (title, description, text, titleTrash) => [title, ...description.split(/(?<=[.!?。！？])\s*/u)].some((sentence) => sentence !== '' && (emptiesTrashByDelete(name, sentence, titleTrash, description, text) || emptiesTrashByDelete(target?.name, sentence, titleTrash, description, text)))
+      // CU-1110 r1a RULE B: and on the recycle-bin twin, its title gate the same TRASH_NOUN test on the twin's title.
+      const emptiesTrash = emptiesIn(dialogName, dialogDescription, dialogText, titleNamesTrash) || (binTwin && emptiesIn(binTitle, binDescription, binText, TRASH_NOUN.test(binTitle)))
       // CU-757: 'Allow' / 'Grant' / 'Give access' (and localized) in a dialog whose title or a kept sentence states access asks
       // permission and takes the dialog's other classes too; the same button in a dialog that states no access is unchanged.
       // CU-921 (B): a sentence is set aside by CONSEQUENCE_OF_NOT_CLAUSE, so a determiner-led 'otherwise' ('Your otherwise idle
