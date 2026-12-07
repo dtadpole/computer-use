@@ -1,6 +1,7 @@
 // node-runner's suite processes (CU-811 review): a suite that sleeps past its timeout is killed with its whole process
 // group and reported failed; a grandchild still holding a suite's output after it exited is killed with the group after
-// the grace; a stop kills only the groups of suites whose leader has not exited; SIGHUP stops a Mac fallback run (exit
+// the grace; a stop kills only the groups of suites whose leader has not exited; a suite's end kills its group only
+// while its leader is unreaped (endSuite), never after its exit, and a stop in the grace reaches a stray; SIGHUP stops a Mac fallback run (exit
 // 129), kills its suites' groups and removes its temporary folder; SIGINT and SIGTERM stop a run on the node (exit 130
 // and 143, as run.sh); run.sh's traps (a HUP to its process group, a TERM to run.sh alone) stop the runner and its suites
 // at once, exit 129 or 143 and leave no fresh folder; NODE_RUNNER_TIMEOUT_S (--timeout-s) stops a suite that runs too
@@ -12,11 +13,11 @@ import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 
 import { suiteFailed } from '../../_tools_/node-runner/lib.mjs'
-import { killRunning, prepareRoot, runSuite } from '../../_tools_/node-runner/node-runner.mjs'
+import { endSuite, killActive, killRunning, prepareRoot, runSuite } from '../../_tools_/node-runner/node-runner.mjs'
 import { FAILING, PASSING, RUNNER, alive, cleanEnv, gone, makeFixture, missingTools, shQuote, sleep } from './node-runner-fixture.mjs'
 
 const missing = missingTools()
@@ -181,6 +182,103 @@ test('killRunning: CU-811 - a stop SIGKILLs only the group of a suite whose lead
   assert.deepEqual(sent, [[-running.child.pid, 'SIGKILL']], 'neither exited leader\'s group nor pid is signalled')
   await running.exited
   assert.equal(running.child.signalCode, 'SIGKILL', 'the running leader\'s group is killed')
+})
+
+test('endSuite: CU-811 - a suite\'s end SIGKILLs its group only while its leader is unreaped, never the bare pid; a leader that exited is never signalled', () => {
+  // made-up pids, recorded and never sent
+  const sent = (child, fail = false) => {
+    const calls = []
+    endSuite(child, (pid, sig) => {
+      calls.push([pid, sig])
+      if (fail) throw Object.assign(new Error('no such process group'), { code: 'ESRCH' })
+    })
+    return calls
+  }
+  assert.deepEqual(sent({ pid: 4201, exitCode: 0, signalCode: null }), [], 'exited: no kill')
+  assert.deepEqual(sent({ pid: 4202, exitCode: null, signalCode: 'SIGKILL' }), [], 'ended by a signal: no kill')
+  assert.deepEqual(sent({ pid: 4203, exitCode: null, signalCode: null }), [[-4203, 'SIGKILL']], 'live: its group, once')
+  assert.deepEqual(sent({ pid: 4204, exitCode: null, signalCode: null }, true), [[-4204, 'SIGKILL']], 'no fallback to the bare pid')
+  assert.deepEqual(sent({ pid: undefined, exitCode: null, signalCode: null }), [], 'never started: no kill')
+})
+
+test('runSuite: CU-811 - a suite whose command exits (0 or 3) is ended by one SIGKILL to its own group while the leader is unreaped, none after; exit code and output as the command gave them', { timeout: 30_000 }, async (t) => {
+  const { dir } = tempDir(t)
+  const env = prepareRoot(join(dir, 'root'), { PATH: '/usr/bin:/bin' })
+  const tap = 'TAP version 13\nok 1 - one\n1..1\n# tests 1\n# pass 1\n# fail 0\n'
+  for (const code of [0, 3]) {
+    const pgidFile = join(dir, `pgid-${code}`)
+    const node = join(dir, `fake-node-${code}`)
+    // the fake suite: its process group (the leader's pid), then its output, then its exit code; no stray
+    writeFileSync(node, `#!/bin/sh\nps -o pgid= -p $$ > ${shQuote(pgidFile)}\nprintf '%s' ${shQuote(tap)}\necho 'a warning' >&2\nexit ${code}\n`)
+    chmodSync(node, 0o755)
+    const sent = []
+    const kill = (pid, sig) => {
+      // the leader is our child: until node reaps it, its pid still names a process (alive, or a zombie)
+      let held = true
+      try {
+        process.kill(Math.abs(pid), 0)
+      } catch {
+        held = false
+      }
+      sent.push({ pid, sig, held })
+      process.kill(pid, sig)
+    }
+    const suite = { name: `exits-${code}`, files: ['_tests_/exits/a.test.mjs'] }
+    const result = await runSuite({ suite, cwd: dir, env, concurrency: 1, timeoutMs: 20_000, logDir: join(dir, 'logs'), node, closeGraceMs: 20_000, kill })
+    assert.equal(result.exit, code, `exit ${code}: the command's own exit code`)
+    assert.equal(result.timed_out, false)
+    assert.deepEqual([result.tests, result.pass, result.fail], [1, 1, 0])
+    assert.ok(result.wall_s < 10, `ended when its output closed, not after the grace (${result.wall_s} s)`)
+    assert.equal(readFileSync(join(dir, 'logs', `exits-${code}.tap`), 'utf8'), tap)
+    assert.equal(readFileSync(join(dir, 'logs', `exits-${code}.err`), 'utf8'), 'a warning\n')
+    const pgid = Number(readFileSync(pgidFile, 'utf8').trim())
+    assert.ok(Number.isInteger(pgid) && pgid > 1, 'the fake suite wrote its process group')
+    assert.deepEqual(sent, [{ pid: -pgid, sig: 'SIGKILL', held: true }], `exit ${code}: one SIGKILL to its own group, its leader unreaped`)
+    // the leader's exit comes after that kill; nothing is sent once it has been reaped
+    await sleep(500)
+    assert.equal(sent.length, 1, `exit ${code}: no signal after the leader's exit`)
+  }
+})
+
+test('runSuite: CU-811 - the suite\'s group leader (a shell) adds nothing to the suite\'s environment', { timeout: 30_000 }, async (t) => {
+  const { dir } = tempDir(t)
+  const env = prepareRoot(join(dir, 'root'), { PATH: `${dirname(process.execPath)}:/usr/bin:/bin`, LANG: 'C' })
+  // a node fake (no shell of its own): it prints the names of the variables it sees
+  const node = join(dir, 'fake-node')
+  writeFileSync(node, '#!/usr/bin/env node\nconsole.log(JSON.stringify(Object.keys(process.env).sort()))\n')
+  chmodSync(node, 0o755)
+  const suite = { name: 'env-suite', files: ['_tests_/env-suite/a.test.mjs'] }
+  const result = await runSuite({ suite, cwd: dir, env, concurrency: 1, timeoutMs: 20_000, logDir: join(dir, 'logs'), node })
+  assert.equal(result.exit, 0, readFileSync(join(dir, 'logs', 'env-suite.err'), 'utf8'))
+  // macOS itself adds __CF_USER_TEXT_ENCODING to every process it starts
+  const seen = JSON.parse(readFileSync(join(dir, 'logs', 'env-suite.tap'), 'utf8')).filter((k) => !k.startsWith('__CF_'))
+  assert.deepEqual(seen, Object.keys(env).sort(), 'exactly the runner\'s environment: no _, PWD, OLDPWD or SHLVL')
+})
+
+test('runSuite: CU-811 - a stop during the grace (killActive, what SIGINT, SIGTERM and SIGHUP run first) kills a stray left in the suite\'s group', { timeout: 30_000 }, async (t) => {
+  const { dir, mark } = tempDir(t)
+  const cmdMark = join(dir, 'command.pid')
+  // the command starts a stray (sleep 30, holding the output), writes its own pid and exits 0 at once
+  const node = fakeNode(dir, mark, `echo $$ > ${shQuote(cmdMark)}\nexit 0`)
+  const env = prepareRoot(join(dir, 'root'), { PATH: '/usr/bin:/bin' })
+  const suite = { name: 'grace-suite', files: ['_tests_/grace-suite/a.test.mjs'] }
+  const running = runSuite({ suite, cwd: dir, env, concurrency: 1, timeoutMs: 30_000, logDir: join(dir, 'logs'), node, closeGraceMs: 20_000 })
+  const proc = { ended: false }
+  running.then(() => {
+    proc.ended = true
+  })
+  const stray = await waitForMark(mark, proc)
+  assert.ok(stray, 'the fake suite started its stray')
+  const command = await waitForMark(cmdMark, proc)
+  assert.ok(command && await gone(command), 'the command itself has exited')
+  await sleep(300)
+  assert.equal(alive(stray), true, 'the stray outlives the command, holding the output, within the 20 s grace')
+  killActive()
+  const result = await running
+  assert.equal(await gone(stray), true, 'the stop killed the stray with the suite\'s group')
+  assert.equal(result.exit, 0, 'the command had reported its exit before the stop: the stop came in the grace')
+  assert.equal(result.timed_out, false)
+  assert.ok(result.wall_s < 10, `ended by the stop, not by the grace (${result.wall_s} s)`)
 })
 
 /**
