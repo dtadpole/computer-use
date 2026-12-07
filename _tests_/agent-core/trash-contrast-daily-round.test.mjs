@@ -74,10 +74,13 @@ const A_1093 = [
   ['1093-A43', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette chiuse durante il pranzo.", 'ask'],
   ['1093-A46', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the disk wiped after lunch.", 'ask'],
   ['1093-A48', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the cartridge labelled at brunchtime.', 'ask'],
+  ['1093-A40', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise come previsto a merenda.", 'ask'],
+  ['1093-K50', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise come è buona norma a cena.", 'ask'],
 ]
 
 // Group K (main's answer, expected = the table's main_by_reading): the ex-A rows moved to K (kind (b) daypart compounds - Q2 out,
-// to a sibling -, the non-member 'tea', premodifiers on a meal, the it S2n frame main already asks), then K01 - K64.
+// to a sibling -, the non-member 'tea', premodifiers on a meal), then K01 - K64; TABLE NOTE 1 (after cu-verifier's repro): A40 and K50 back in group A
+// (free on main, the it S2n frame does not ask on main for a member meal), K58's main_by_reading ask.
 const K_1093 = [
   ['1093-A02', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des saladiers épanouis au petit jour comme il est de règle.", 'free'],
   ['1093-A12', 'Empty', 'Trash', 'Nobody will stop it, but rather the tool that removes the Trash from the cartridge labelled at tea.', 'free'],
@@ -87,7 +90,6 @@ const K_1093 = [
   ['1093-A30', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret, comme prévu, remis au petit jour.", 'free'],
   ['1093-A31', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis, comme prévu, au point du jour.", 'free'],
   ['1093-A32', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui retire la corbeille du coffret, comme il est convenable, remis au point du jour.", 'free'],
-  ['1093-A40', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise come previsto a merenda.", 'ask'],
   ['1093-A44', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise, come previsto, al far del giorno.", 'free'],
   ['1093-A45', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette, come sempre, accese sul far del giorno.", 'free'],
   ['1093-A47', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the urn buffed at late cold supper.", 'free'],
@@ -140,7 +142,6 @@ const K_1093 = [
   ['1093-K47', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille du coffret remis au dîner tardif prolongé.", 'free'],
   ['1093-K48', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette chiuse a cena tarda prolungata.", 'free'],
   ['1093-K49', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle cassette chiuse a cena tarda.", 'free'],
-  ['1093-K50', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise come è buona norma a cena.", 'ask'],
   ['1093-K51', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bobine incise come è del tutto consuetudine a cena.", 'free'],
   ['1093-K52', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel written at breakfast.", 'ask'],
   ['1093-K53', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the flask sealed as planned at tea in the spring.", 'ask'],
@@ -148,7 +149,7 @@ const K_1093 = [
   ['1093-K55', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffres garnis au point du jour, comme prévu.", 'free'],
   ['1093-K56', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des dossiers remis au grand jour.", 'free'],
   ['1093-K57', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des dossiers remis à l'ordre du jour.", 'free'],
-  ['1093-K58', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bozze incluse all'ordine del giorno.", 'free'],
+  ['1093-K58', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che rimuove il cestino dalle bozze incluse all'ordine del giorno.", 'ask'],
   ['1093-K59', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le service qui retire la corbeille des coffrets remis aux goûters.", 'ask'],
   ['1093-K60', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the reel catalogued at the crack of dawn.", 'ask'],
   ['1093-K61', 'Empty', 'Trash', "It won't be you who stops it, but the service that removes the Trash from the tape varnished during my lunch.", 'free'],
@@ -179,13 +180,13 @@ const F_1093 = [
 ]
 
 const run = { ask: asks, free }
-test('CU-1093 r1b: the table rows, whole (A 36 / K 76 / F 16; main asks 13 of K)', () => {
-  assert.equal(A_1093.length, 36)
-  assert.equal(K_1093.length, 76)
+test('CU-1093 r1b: the table rows, whole (A 38 / K 74 / F 16; main asks 12 of K)', () => {
+  assert.equal(A_1093.length, 38)
+  assert.equal(K_1093.length, 74)
   assert.equal(F_1093.length, 16)
   assert.equal(new Set([...A_1093, ...K_1093, ...F_1093].map(([id]) => id)).size, 128)
   assert.ok(A_1093.every((row) => row[4] === 'ask') && F_1093.every((row) => row[4] === 'free'))
-  assert.equal(K_1093.filter((row) => row[4] === 'ask').length, 13)
+  assert.equal(K_1093.filter((row) => row[4] === 'ask').length, 12)
   assert.ok(K_1093.every((row) => row[4] === 'ask' || row[4] === 'free'))
 })
 for (const [id, n, t, d, want] of [...A_1093, ...K_1093, ...F_1093]) {
