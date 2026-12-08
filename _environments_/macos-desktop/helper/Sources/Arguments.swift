@@ -2,7 +2,9 @@ import Foundation
 
 /// The command line. LaunchServices passes it after `open --args`; anything unknown is refused.
 struct HelperArguments: Equatable {
-  enum Command: Equatable { case serve, selftest, version, requestGrants }
+  /// CU-837: `bare` is a launch with no argument at all (a double-click, or LaunchServices' -psn alone) - no command
+  /// and no client, so the helper exits 0 at once and asks TCC nothing.
+  enum Command: Equatable { case serve, selftest, version, requestGrants, bare }
   enum Transport: Equatable {
     case socket(String)
     case stdio
@@ -48,8 +50,13 @@ struct HelperArguments: Equatable {
     mayHoldGrants && (enforceBoundary || grantsAtStart.any)
   }
 
+  /// CU-837: whether the options alone settle that the boundary applies (--enforce-boundary) - known before the connect,
+  /// where no TCC call may run. When this is true, `boundaryApplies(grantsAtStart:)` is true for any grants.
+  var boundaryCertain: Bool { mayHoldGrants && enforceBoundary }
+
   static let usage = """
-    usage: CUHelper --selftest [--out <abs path>]
+    usage: CUHelper                                        (no arguments: a bare launch, exits 0)
+           CUHelper --selftest [--out <abs path>]
            CUHelper --request-grants [--out <abs path>] [--wait-seconds <0-600, default 180>]   (the owner only)
            CUHelper --version
            CUHelper --socket <abs path> --token-file <abs path> [--driver-node <path> --driver-entry <path>]
@@ -72,6 +79,11 @@ struct HelperArguments: Equatable {
     var parsed = HelperArguments()
     // LaunchServices may add a process serial number argument on older systems; it is not ours to parse.
     var rest = raw.filter { !$0.hasPrefix("-psn_") }
+    // CU-837: nothing left is a bare launch, not a usage error; any argument at all parses as before.
+    if rest.isEmpty {
+      parsed.command = .bare
+      return parsed
+    }
     func value(_ name: String) throws -> String {
       guard !rest.isEmpty else { throw Problem(description: "\(name) needs a value") }
       return rest.removeFirst()

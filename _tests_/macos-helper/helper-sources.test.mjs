@@ -85,9 +85,22 @@ test('the boundary of D-029 is wired: peer check, one instance, indicator, the c
   assert.match(code['main.swift'], /let grantsAtStart = GrantRecheck\.atStart\(mayHoldGrants: options\.mayHoldGrants, read: \{ Grants\.preflight\(\) \}, sleep: \{ Thread\.sleep\(forTimeInterval: \$0\) \}\)\nlet boundary = options\.boundaryApplies\(grantsAtStart: grantsAtStart\)/)
   assert.match(code['Policy.swift'], /static func atStart\(mayHoldGrants: Bool, read: \(\) -> Grants, sleep: \(TimeInterval\) -> Void\) -> Grants \{\n    mayHoldGrants \? settled\(read: read, sleep: sleep\) : \.none\n  \}/, 'only a start that may hold grants reads them')
   assert.doesNotMatch(code['main.swift'], /^(?!.*GrantRecheck\.atStart\().*Grants\.preflight\(\)/m, 'main.swift reads TCC only through atStart')
-  assert.match(code['main.swift'], /if options\.lockPath != nil && grantsAtStart\.any \{\n  fail\(/, 'a granted helper always takes the shared lock')
+  assert.match(code['main.swift'], /if options\.lockPath != nil && grantsAtStart\.any \{\n  link\.shutdown\(\)\n  fail\(/, 'a granted helper always takes the shared lock')
   assert.match(code['main.swift'], /let forcedUngranted = options\.simulateUngranted \|\| \(options\.mayHoldGrants && !boundary\)/, 'no grant at the start, none for the run')
   assert.match(code['main.swift'], /if boundary && !SingleInstance\.acquire\(at: options\.lockPath \?\? SingleInstance\.lockPath\)/)
+  // CU-837: the options-only lock (--enforce-boundary), then the connect, then the grant read, then the lock for any
+  // other boundary run, then the peer check - a launch with no client asks TCC nothing, and a second enforced helper
+  // still exits 4 before it connects.
+  const main = code['main.swift']
+  const order = ['SingleInstance.acquire(', 'SocketLink.connect(path: path, timeout: 10)', 'GrantRecheck.atStart(',
+    'if boundary && !lockedBeforeConnect && !SingleInstance.acquire(', 'PeerCheck.peer(']
+  for (const text of order) assert.notEqual(main.indexOf(text), -1, text)
+  for (let i = 1; i < order.length; i += 1) assert.ok(main.indexOf(order[i - 1]) < main.indexOf(order[i]), `${order[i - 1]} comes before ${order[i]}`)
+  assert.match(main, /let boundary = options\.boundaryCertain\n  if boundary && !SingleInstance\.acquire\(/, 'the lock before the connect is decided from the options alone')
+  assert.match(code['Arguments.swift'], /var boundaryCertain: Bool \{ mayHoldGrants && enforceBoundary \}/, 'only --enforce-boundary settles the boundary before the grant read')
+  assert.match(main, /if boundary && !lockedBeforeConnect && !SingleInstance\.acquire\(at: options\.lockPath \?\? SingleInstance\.lockPath\) \{\n  link\.shutdown\(\)\n  fail\("another helper is running/, 'a granted run takes the lock after its grant read and shuts its link down when refused')
+  assert.match(main, /case \.bare:\n\s*note\("bare launch: no command and no client - exiting"\)\n  exit\(0\)/, 'a bare launch exits 0')
+  assert.ok(main.indexOf('case .bare:') < main.indexOf('SystemCapabilities()'), 'a bare launch exits before anything live is made or read')
   assert.match(code['main.swift'], /if boundary \{ Indicator\.show\(\) \}\n\nlink\.send\(dispatcher\.hello/, 'the indicator is up before the hello')
   assert.match(code['main.swift'], /DispatchSource\.makeSignalSource/, 'a quit releases held input')
   assert.match(code['main.swift'], /PeerCheck\.refusal\(peer/)
