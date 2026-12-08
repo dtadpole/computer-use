@@ -11180,7 +11180,14 @@ function zoneClosedClause(noun) {
   const act = String.raw`(?:archiving\s+(?:${ZONE_DEFINITE})\s+${nouns}(?:\s+(?:with|together\s+with)\s+(?:its|their)\s+${nouns})?\s+is\s+done(?:\s+later)?\s*,?\s+and\s+)?`
   return {
     subject: new RegExp(String.raw`^${act}${phrase}(?:\s+and\s+${phrase})*$`, 'iu'),
-    negHead: new RegExp(String.raw`^${act}(?:nothing|nobody|no[\s-]one|none(?:\s+of\s+${phrase})?|no\s+${nouns}${link})$`, 'iu'),
+    // CU-1007 (table r1a, TABLE OK 1317Z, policy-owner concur C1 - C5): the negative head is one class by role - a subject whose
+    // determiner states zero of the set. (F1) nothing / nobody / no one / none take the same optional post-head link as 'no
+    // <nouns>' ('Nothing in the folder will be deleted.'); (F2) the zero-quantity determiners by form - not (even) a single,
+    // not (even) one, no single, neither + <nouns> + the same link, and not (even) one of / not a single one of / neither of +
+    // <phrase> ('Not a single note in the workspace gets erased.'). The head is the whole span before the verb chain (anchored),
+    // so a fronted zero-quantity adverbial ('Not one minute later, ...') keeps main's answer; the one-negator, universal,
+    // still-act, tail and destroy / transfer checks stay as they were. Nouns and prepositions are main's slot - none added.
+    negHead: new RegExp(String.raw`^${act}(?:(?:nothing|nobody|no[\s-]one|none)${link}|none\s+of\s+${phrase}|no\s+${nouns}${link}|(?:not\s+(?:even\s+)?(?:a\s+single|one)|no\s+single|neither)\s+${nouns}${link}|(?:not\s+(?:even\s+)?one|not\s+a\s+single\s+one|neither)\s+of\s+${phrase})$`, 'iu'),
     tail: new RegExp(String.raw`^(?:\s+(?:(?:at\s+all|ever|by\s+this\s+step|and|in|of|from|inside|within|itself|themselves|${ZONE_DEFINITE})(?![\p{L}\p{N}])|${one}))*\s*$`, 'iu'),
   }
 }
