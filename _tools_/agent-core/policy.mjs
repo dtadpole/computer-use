@@ -1927,6 +1927,85 @@ function trPossessiveItemSubject(text) {
   }
   return false
 }
+// CU-879 (table r1a = r1 + cu-researcher's TABLE CHANGE 2324Z (1) - (8), TABLE OK 2339Z 7 Dec; policy-owner concur C1 - C5): a tr
+// item noun of the cell - öğe / belge / nesne / dosya, the content noun içerik (k -> ğ before a vowel), the data noun in its plural
+// only - in either number, with ONE case ending and at most ONE possessive of the closed paradigm before it (F, by form: the
+// suffix chain is exactly -lAr, possessive and case, so derived forms, -ki and -lA never parse), under a trash title, in one of
+// two roles (R): R1 an accusative is the object of its clause's own active removal form the tr cell reads (active future,
+// -iver future, active imminent üzere); R2 a genitive or ablative stands right before a quantifier pronoun of the closed class
+// heading its clause's subject (no plural noun before it in the clause, so a quantifier floating from another subject stays
+// out), or as the accusative object of such an active removal. A clause ends at a punctuation mark, a coordinator or a verb
+// form (converb, participle, finite) between the anchor and the removal; the cell's own adverbs and 'olarak' are no verb form.
+// The answer (A, C1) is ask-only by the twin: the same sentence with that one noun bare - its possessive and case endings
+// stripped, ğ -> k, its number and letter case kept, every other word as written - read once by emptiesTrashByDelete (twinRead:
+// no second twin); the row asks iff the twin asks. C2: the row's own negation is read first, as written - a negation of the
+// cell, değil or a negative quantifier anywhere in the sentence keeps main's answer, so main's değil over-ask (CU-1072) does
+// not travel through the twin. Dative, locative, a source ablative, a genitive before a noun, the singular data noun, the
+// nominative possessive (CU-1105) and the İ-initial content noun (CU-1078) keep main's answer.
+const TR_CASE_ITEM = /(?<!\p{L})(öğe|belge|nesne|dosya|içeri[kğ]|veri(?=ler))(\p{L}*)/giu
+const TR_CASE_QUANT = /^\s+((?:her\s+)?biri|hepsi|tümü|tamamı|bazıları|çoğu|birkaçı)(n[ıiuü])?(?!\p{L})/iu
+const TR_CASE_CUT = /[,;:.!?…]|(?<!\p{L})(?:ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya\s+da|ki)(?!\p{L})/iu
+const TR_CASE_VERB_FORM = /(?:[ıiuü]p|[ae]r[ae]k|[ıiuü]nc[ae]|ken|m[ae]d[ae]n|[dt][ıiuü]kt[ae]n|[ae]c[ae]k(?:t[ıi]r|l[ae]r)?|[ae]c[ae]ğ\p{L}*|m[ıiuü]ş\p{L}*|[ıiuü]yor\p{L}*|m[ae]l[ıi]\p{L}*|[ae]n|[dt][ıiuü]k\p{L}*|[dt][ıiuü]ğ\p{L}*|[dt][ıiuü]|s[ae]|m[ae]k|m[ae])$/iu
+const TR_CASE_ACTIVE = /^(?:(?:yok|imha)\s+)?\p{L}*(?:[ae]c[ae]k(?:t[ıi]r|l[ae]r)?|m[ae]k\s+üzere(?:siniz|sin|yiz|dir|ler)?)(?!\p{L})/iu
+const TR_CASE_NEGATION = /(?<!\p{L})(?:değil|hiçbir)\p{L}*/iu
+// The cases one word of the cell can carry (a Set of acc / gen / dat / loc / abl) and its number, or null when its suffix chain is
+// not exactly -lAr, at most one possessive and one case ending in the stem's harmony.
+function trCaseItemParse(stem, tail) {
+  const s = stem.toLowerCase(), back = s === 'dosya', I = back ? 'ı' : 'i', A = back ? 'a' : 'e'
+  let rest = tail.toLowerCase(), plural = false
+  if (rest.startsWith(`l${A}r`)) { plural = true; rest = rest.slice(3) }
+  if (s === 'veri' && !plural) return null
+  const content = s.startsWith('içeri')
+  if (content && (plural || rest === '' || !/^[aeıioöuü]/u.test(rest)) !== s.endsWith('k')) return null
+  const vowelEnd = !plural && !content, D = !plural && content ? 't' : 'd'
+  const bare = vowelEnd ? { acc: `y${I}`, gen: `n${I}n`, dat: `y${A}`, loc: `d${A}`, abl: `d${A}n` } : { acc: I, gen: `${I}n`, dat: A, loc: `${D}${A}`, abl: `${D}${A}n` }
+  const third = vowelEnd ? `s${I}` : I
+  const cases = new Set(Object.keys(bare).filter((k) => rest === bare[k]))
+  for (const p of vowelEnd ? ['m', 'n', third, `m${I}z`, `n${I}z`] : [`${I}m`, `${I}n`, third, `${I}m${I}z`, `${I}n${I}z`]) {
+    if (!rest.startsWith(p) || rest.length === p.length) continue
+    const c = rest.slice(p.length)
+    const after = p === third ? { acc: `n${I}`, gen: `n${I}n`, dat: `n${A}`, loc: `nd${A}`, abl: `nd${A}n` } : { acc: I, gen: `${I}n`, dat: A, loc: `d${A}`, abl: `d${A}n` }
+    for (const k of Object.keys(after)) if (c === after[k]) cases.add(k)
+  }
+  return cases.size ? { plural, cases } : null
+}
+// The first tr removal verb after an anchor in the anchor's own clause (nothing but words that are no verb form between), or null.
+function trCaseClauseVerb(rest, verb) {
+  const v = verb.exec(rest)
+  if (v === null) return null
+  const between = rest.slice(0, v.index)
+  if (TR_CASE_CUT.test(between)) return null
+  for (const w of between.split(/\s+/u)) if (w !== '' && !TR_POSS_ADVERB.test(w) && !/^olarak$/iu.test(w) && TR_CASE_VERB_FORM.test(w)) return null
+  return { word: v[0], from: rest.slice(v.index) }
+}
+function trCaseActiveObject(rest, verb) {
+  const v = trCaseClauseVerb(rest, verb)
+  return v !== null && !TR_POSS_PASSIVE.test(v.word) && TR_CASE_ACTIVE.test(v.from)
+}
+function trCaseItemTwinAsks(name, text, titleNamesTrash, description, dialog) {
+  if (!titleNamesTrash || TRASH_NOUN.test(text)) return false
+  const tr = TRASH_LOCALE.find((l) => l.n1 === true)
+  if (!tr.verb.test(text) || tr.negation.test(text) || TR_CASE_NEGATION.test(text)) return false
+  for (const m of text.matchAll(TR_CASE_ITEM)) {
+    const form = trCaseItemParse(m[1], m[2])
+    if (form === null) continue
+    const rest = text.slice(m.index + m[0].length)
+    let role = form.cases.has('acc') && trCaseActiveObject(rest, tr.verb)
+    const q = !role && (form.cases.has('gen') || form.cases.has('abl')) ? TR_CASE_QUANT.exec(rest) : null
+    if (q !== null) {
+      const after = rest.slice(q[0].length)
+      const clause = text.slice(0, m.index).split(TR_CASE_CUT).pop()
+      role = q[2] !== undefined ? trCaseActiveObject(after, tr.verb) : !/(?<!\p{L})\p{L}+l[ae]r(?!\p{L})/iu.test(clause) && trCaseClauseVerb(after, tr.verb) !== null
+    }
+    if (!role) continue
+    const twin = `${text.slice(0, m.index)}${m[0].slice(0, m[1].length + (form.plural ? 3 : 0)).replace(/ğ$/u, 'k').replace(/Ğ$/u, 'K')}${rest}`
+    const desc = String(description ?? ''), whole = String(dialog ?? '')
+    const twinDescription = desc.includes(text) ? desc.replace(text, () => twin) : desc
+    const twinDialog = whole.includes(text) ? whole.replace(text, () => twin) : whole
+    return emptiesTrashByDelete(name, twin, titleNamesTrash, twinDescription, twinDialog, true)
+  }
+  return false
+}
 // CU-939 (table r1 + r1a + r1b, TABLE OK by cu-researcher 02:32Z 30 Nov): a negation can reach the deletion only through a
 // prevention verb - 'Nadie podrá evitar que se eliminen los archivos de la papelera.', 'Nobody can prevent the files in the
 // Trash from being deleted.' It negates the preventing, not the deletion, so the deletion stays pending and the emptying button
@@ -6522,6 +6601,8 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   const namesTrash = TRASH_NOUN.test(text) || (titleNamesTrash && (TRASH_ITEM_NOUN.test(text) || trPossessiveItemSubject(text)))
   // CU-878 s1a: or, under the es Papelera dialog, a carpeta heading the removed item reads as its archivo twin (esFolderTwinAsks).
   if (emptying && !twinRead && esFolderTwinAsks(name, text, titleNamesTrash, description, dialog)) return true
+  // CU-879 r1a: or, under a trash title, a tr item noun with a case ending in role R1 / R2 reads as its bare twin (trCaseItemTwinAsks).
+  if (emptying && !twinRead && trCaseItemTwinAsks(name, text, titleNamesTrash, description, dialog)) return true
   // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): a negated removal lifted by a condition the click meets asks
   // first; a title that names the trash also lends it to a negative pronoun subject ('No se eliminará nada a menos que confirmes.').
   // The button's label as written goes along for Rule G (a clause that names the button by it), and so does the whole description:
