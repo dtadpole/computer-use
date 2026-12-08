@@ -857,8 +857,8 @@ const IT_NON_APPENA = /(?<!\p{L})non(?=\s+appena(?!\p{L}))/giu
 // CU-924 (table r1a = r1 + cu-researcher's TABLE CHANGE 1220Z (1) - (5), TABLE OK 1235Z, TABLE ANSWER 1312Z): a clause opened by the
 // nor-class coordinator is negated as a whole (free-only; trashNegated reads it after its window). en 'nor', and 'neither' before a later
 // 'nor' or an inverted finite verb; it 'né' / 'nè'; pt 'nem', not before a partial or additive focus word or the concessive 'que'; nl
-// 'noch' in every position (an nl sentence, by its closed function words); de 'noch' only in a correlative ('weder ... noch', 'noch ...
-// noch'; table r1b cut the arm after a negated clause alone - main's answer, as de 'Noch werden ...' alone is 'still'); 'weder' opens
+// 'noch' in every position (an nl sentence, by its closed function words); de 'noch' only as the second member of a 'weder ... noch' pair (r1c, the
+// #2117 fold; table r1b cut the arm after a negated clause alone - main's answer, as de 'Noch werden ...' alone is 'still'); 'weder' opens
 // the first member. Only the clause's own predicate reads as negated (by role), as closed positive forms: from the coordinator to the
 // verb there is no clause mark, no coordinator but a disjunctive one (or / o / ou / oder / of: both members are denied), no subordinator,
 // relative or question word, no prevention / cessation / failure head and no infinitive marker before a verb (en 'to' but 'about / going /
@@ -886,6 +886,26 @@ const NOR_EN_BE_END = /(?<!\p{L})(?:is|are|am|was|were|be|been|being)$/iu
 const NOR_EN_BE_PRONOUN = /^(?:is|are|was|were)\s+(?:it|they|he|she|this|that|we|you|anyone|someone|anything|something)$/iu
 const NOR_CLUSTER_LEAD = /^(?:\s+(?:werden|worden|wird|wordt|sein|zijn|haben|hebben|hat|heeft|können|kunnen|kann|kan|sollen|soll|zullen|zal|dürfen|darf|mogen|mag|müssen|muss|moeten|moet|wollen|willen|wil))+/iu
 const NOR_TAIL_FINITE = /(?<!\p{L})(?:will|would|shall|should|can|could|may|might|must|is|are|am|was|were|be|been|has|have|had|does|do|did|wird|werden|ist|sind|war|waren|hat|haben|kann|können|soll|sollen|darf|dürfen|muss|müssen|wurde|wurden|zal|zullen|wordt|worden|kan|kunnen|moet|moeten|zijn|heeft|hebben|è|sono|sarà|saranno|era|erano|é|são|será|serão|foi|foram|vai|vão)(?!\p{L})/iu
+// CU-924 fold (RULING D-137 (97), fold table r1c): in en the removal is the nor-clause's own predicate only when the words between the
+// coordinator and the verb are, as closed positive forms, the clause's own lead: an inverted auxiliary, then at most one subject noun
+// phrase (a pronoun, or an optional determiner and one or two words, each further phrase opened by a preposition; no quantifier), then only
+// non-finite auxiliaries ('be', 'been', 'have', 'get', 'about / going / able to'); or, not inverted, one subject noun phrase and a
+// finite auxiliary chain (a bare noun phrase only before an auxiliary-led match). A verb of a that-less complement, a contact relative
+// or any subordinate clause needs a second noun phrase or a second finite auxiliary before the removal, so it keeps main's answer.
+const NOR_EN_DET = String.raw`(?:the|a|an|this|these|those|my|your|his|her|its|our|their|any|either|such)`
+// A universal, partial, numeral or negative quantifier in the subject leaves part of the content to the removal (or doubles the
+// negation): never part of the own-lead noun phrase, so such a row keeps main's answer.
+const NOR_EN_QUANT = String.raw`(?:all|every|each|both|half|many|most|more|several|few|some|no|none|nobody|nothing|everything|everyone|everybody|someone|somebody|something|one|\p{N}+)`
+const NOR_EN_PRON = String.raw`(?:i|you|he|she|it|we|they|anyone|anybody|anything|these|those|this|either|any)`
+const NOR_EN_PREP = String.raw`(?:of|in|on|from|at|inside|within|under|across|throughout|for|with|into|onto|off|near|over|outside|by|behind|beneath|among|along|around|between|beyond)`
+const NOR_EN_FIN = String.raw`(?:will|would|shall|should|can|could|may|might|must|do|does|did|is|are|am|was|were|has|have|had|gets|got|get)`
+const NOR_EN_NONFIN = String.raw`(?:be|been|being|have|get|gotten|(?:about|going|able)\s+to)`
+const NOR_EN_NP_WORD = String.raw`(?!(?:${NOR_EN_DET}|${NOR_EN_PRON}|${NOR_EN_QUANT}|${NOR_EN_PREP}|${NOR_EN_FIN}|${NOR_EN_NONFIN})(?![\p{L}\p{N}'’-]))[\p{L}\p{N}][\p{L}\p{N}'’-]*`
+const NOR_EN_NP_CHUNK = String.raw`(?:${NOR_EN_PRON}|(?:${NOR_EN_DET}\s+)?${NOR_EN_NP_WORD}(?:\s+${NOR_EN_NP_WORD})?)`
+const NOR_EN_NP = String.raw`${NOR_EN_NP_CHUNK}(?:\s+${NOR_EN_PREP}\s+${NOR_EN_NP_CHUNK})*`
+const NOR_EN_INV_LEAD = new RegExp(String.raw`^(?:will|would|shall|can|could|may|might|must|should|is|are|was|were|does|do|did|has|have|had)(?:\s+${NOR_EN_NP})?(?:\s+${NOR_EN_NONFIN})*$`, 'iu')
+const NOR_EN_PLAIN_LEAD = new RegExp(String.raw`^(?:${NOR_EN_NP}\s+)?${NOR_EN_FIN}(?:\s+${NOR_EN_NONFIN})*$`, 'iu')
+const NOR_EN_NP_ONLY = new RegExp(String.raw`^${NOR_EN_NP}$`, 'iu')
 function norClauseNegated(text, match) {
   const sentence = text.slice(0, match.index).split(/[.!?…](?=\s|$)/u).pop()
   const rest = text.slice(match.index + String(match[0]).length).split(/[.!?…](?=\s|$)/u)[0]
@@ -898,9 +918,16 @@ function norClauseNegated(text, match) {
   const span = sentence.slice(coord.index + coord[0].length)
   const lang = word === 'nor' || word === 'neither' ? 'en' : word === 'né' || word === 'nè' ? 'it' : word === 'nem' ? 'pt' : 'dn'
   const dutch = lang === 'dn' && NOR_NL_FORM.test(whole)
-  // r1b: de 'noch' counts only in a correlative ('weder ... noch', 'noch ... noch'); after a negated clause alone it keeps main's answer.
+  // r1c (fold, RULING D-137 (97)): de 'noch' is a correlative only as the second member of a 'weder ... noch' pair - the first 'noch'
+  // after the nearest 'weder' before it in the sentence, no ';' or ':' between; every other 'noch' (adverbial, temporal, after a
+  // negated clause alone, 'noch ... noch') keeps main's answer.
   if (word === 'noch' && !dutch) {
-    if ((whole.match(/(?<!\p{L})(?:noch|weder)(?!\p{L})/giu) ?? []).length < 2) return false
+    const before = sentence.slice(0, coord.index)
+    let weder = null
+    for (const found of before.matchAll(/(?<!\p{L})weder(?!\p{L})/giu)) weder = found
+    if (weder === null) return false
+    const between = before.slice(weder.index + weder[0].length)
+    if (/[;:]/u.test(between) || /(?<!\p{L})noch(?!\p{L})/iu.test(between)) return false
   } else if (word === 'neither') {
     if (!/(?<!\p{L})nor(?!\p{L})/iu.test(whole.slice(coord.index + coord[0].length)) && !NOR_EN_INVERTED.test(span + String(match[0]))) return false
   }
@@ -913,6 +940,11 @@ function norClauseNegated(text, match) {
     if (NOR_EN_PAST.test(verb) && !NOR_EN_AUX.test(span)) return false
     if (/ing$/iu.test(verb) && !NOR_EN_BE_END.test(lead) && !NOR_EN_BE_PRONOUN.test(lead)) return false
     if (!NOR_EN_INVERTED.test(span) && lead !== '' && !NOR_EN_CHAIN_END.test(lead) && !NOR_EN_AUX_LED.test(verb)) return false
+    // r1c (fold): the lead is the clause's own - an inverted auxiliary, one subject noun phrase and non-finite auxiliaries, or one
+    // subject noun phrase and a finite chain (a noun phrase alone before an auxiliary-led match).
+    const ownLead = NOR_EN_INVERTED.test(span) ? NOR_EN_INV_LEAD.test(lead)
+      : NOR_EN_PLAIN_LEAD.test(lead) || (NOR_EN_AUX_LED.test(verb) && NOR_EN_NP_ONLY.test(lead))
+    if (lead !== '' && !ownLead) return false
   }
   let tail = lang === 'dn' ? rest.replace(NOR_CLUSTER_LEAD, '') : rest
   const ends = [tail.search(NOR_SPAN_STOP), tail.search(NOR_COORD), dutch ? tail.search(NOR_NL_STOP) : -1].filter((i) => i >= 0)

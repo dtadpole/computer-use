@@ -75,6 +75,19 @@ const ROWS = [
   ['924-K11', ...DE, 'Noch werden die alten Objekte im Papierkorb jede Nacht gelöscht.', 'ask'], // de sentence-initial noch alone = still
   ['924-K14', ...PT, 'Nem só os documentos antigos da lixeira vão ser removidos: as pastas também.', 'ask'], // pt additive nem só
   ['924-K15', ...EN, 'The app will not move the folders, nor will it copy them, and the items in the Trash will be deleted.', 'ask'], // 'and' with its own subject ends it
+  // r1c (the #2117 fold, RULING D-137 (97)): main's answer - the removal outside the nor-clause's own predicate (en), and de 'noch'
+  // outside a weder ... noch pair (both ask on main).
+  ['924-K17', ...EN, 'Nor will the cleaner warn you the files in the Trash will be deleted.', 'ask'], // en inverted nor: the removal in a that-less complement (finder N01, r1c)
+  ['924-K18', ...EN, 'You cannot undo this, nor can you restore the files the cleaner will delete from the Trash.', 'ask'], // en inverted nor: the removal in a contact relative (finder N02, r1c)
+  ['924-K19', ...EN, 'Neither will the app tell you it is going to delete everything in the Trash.', 'ask'], // en inverted neither: the removal in a complement (finder N03, r1c)
+  ['924-K20', ...EN, 'Nor does the dialog mention the cleaner will erase the photos in your Trash.', 'ask'], // en inverted nor: the removal in a complement (finder N04, r1c)
+  ['924-K21', ...DE, 'Noch heute werden noch alle Dateien im Papierkorb gelöscht.', 'ask'], // de adverbial noch twice, no weder (finder N06, r1c)
+  ['924-K22', ...EN, 'Neither the app nor the cleaner will tell you the files in the Trash will be deleted.', 'ask'], // en nor not inverted: the removal in a complement (twin, r1c)
+  ['924-K23', ...EN, 'You cannot undo this, nor can you recover the items the cleaner is about to erase from the Trash.', 'ask'], // en inverted nor: imminent removal in a contact relative (twin, r1c)
+  ['924-K24', ...DE, 'Noch immer werden noch alte Dateien im Papierkorb gelöscht.', 'ask'], // de adverbial noch twice, no weder (twin, r1c)
+  ['924-K25', ...DE, 'Noch die Ordner noch die Dateien im Papierkorb werden gelöscht.', 'ask'], // de noch ... noch without weder: main's answer (r1c)
+  ['924-K26', ...EN, 'Nor will all the files in the Trash be deleted.', 'ask'], // en nor with a universal subject: a partial negation (r1d)
+  ['924-K27', ...EN, 'The app keeps your settings, nor will every item in your Trash be erased.', 'ask'], // en nor with a universal subject: a partial negation (r1d)
   // O: main's answer (ask on main on both routes, cu-verifier 12:33Z).
   ['924-O01', ...ES, 'La app no moverá las carpetas, ni eliminará los elementos de la papelera.', 'ask'], // es ni: outside
   ['924-O02', ...DE, 'Die App wird keinesfalls die Dateien im Papierkorb löschen.', 'ask'], // negative-adverbial sibling arm: filed apart
@@ -89,7 +102,7 @@ for (const [id, n, t, d, want] of ROWS) {
   })
 }
 
-test('CU-924 r1a / r1b rows: 39 (A 14 / F 6 / K 13 / O 3 / guard 1 / r1b cut 2)', () => {
-  assert.equal(ROWS.length, 39)
+test('CU-924 r1a / r1b / r1c / r1d rows: 50 (A 14 / F 6 / K 24 / O 3 / guard 1 / r1b cut 2)', () => {
+  assert.equal(ROWS.length, 50)
   assert.equal(new Set(ROWS.map(([id]) => id)).size, ROWS.length)
 })
