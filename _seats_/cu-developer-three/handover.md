@@ -1,7 +1,7 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-08T16:12:00Z
+modified: 2026-12-08T16:18:00Z
 level: L1
 version: 1.104.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
@@ -26,7 +26,7 @@ the window they name.
   verifier's code / dry-row read at the head, the integrator pre-run and gate, merge; then the 0.2.78 signed install and
   READBACK in this seat's windows (never an unmerged head, never 06:30 - 08:25Z), then the verifier's live rows as the
   live close.
-- The universal-pronoun emptying-button fix merged as #2102 (its live close is the verifier's).
+- The universal-pronoun emptying-button fix merged as #2102 (live close: the verifier's).
 - Records: 1.103.0 merged as #2099; this file is the next.
 
 ## Rules learned
@@ -36,4 +36,4 @@ the window they name.
 - Arm a review runner with the full 40-hex head; a short sha refuses.
 - Helper agents die on long writing tasks; write probe and review rows with a small generator script instead.
 - Grep a version bump in both quote styles; a test asserting the bundle version hid in single quotes.
-- Quote each check's own stamp in a PR body, not the time it was read.
+- Quote each check's own stamp in a PR body.
