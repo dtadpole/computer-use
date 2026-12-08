@@ -7,12 +7,14 @@ import os
 /// helper-boundary.md). See `HelperArguments.usage` for the command line.
 ///
 /// The driver launches the bundle through LaunchServices (`open -g -n -a`), never as its own child, so these grants
-/// are the helper's and not the terminal's. The helper serves one run (D-029): it connects back within 10 s, checks
-/// the process at the other end, takes the one-helper lock, shows the indicator, says hello with the run's token,
-/// serves the line protocol, and exits on `bye`, on socket loss or at the run's wall-time cap - releasing anything it
-/// holds first. Without a live run it posts nothing. A dry run, `--simulate-ungranted` and a run that starts with no
-/// grant can use none (the last serves with every grant forced off), so they skip the peer check, the lock and the
-/// indicator; only the first two may serve over stdio.
+/// are the helper's and not the terminal's. The helper serves one run (D-029): it connects back within 10 s, reads its
+/// grants (CU-837: never before a client is connected), takes the one-helper lock (before the connect when
+/// --enforce-boundary settles the boundary), checks the process at the other end, shows the indicator, says hello with
+/// the run's token, serves the line protocol, and exits on `bye`, on socket loss or at the run's wall-time cap -
+/// releasing anything it holds first. Without a live run it posts nothing. A dry run, `--simulate-ungranted` and a run
+/// that starts with no grant can use none (the last serves with every grant forced off), so they skip the peer check,
+/// the lock and the indicator; only the first two may serve over stdio. A launch with no argument exits 0 at once
+/// (CU-837).
 
 signal(SIGPIPE, SIG_IGN)
 
@@ -45,6 +47,10 @@ case .requestGrants:
 case .version:
   print("\(HelperIdentity.bundleId) \(HelperIdentity.version) protocol \(HelperProtocol.version)")
   exit(0)
+case .bare:
+  // CU-837: no command and no client - nothing to serve, so no TCC read; a bare launch is not an error.
+  note("bare launch: no command and no client - exiting")
+  exit(0)
 case .serve:
   break
 }
@@ -71,26 +77,22 @@ do {
 // start, each inside the home and not world-writable; the effective list goes to the unified log.
 let configuredRead = PeerCheck.configuredCheckouts(home: PeerCheck.home())
 let admittedCheckouts = PeerCheck.admit(configuredRead.checkouts, home: PeerCheck.home(), resolve: PeerCheck.realPath, worldWritable: PeerCheck.isWorldWritable)
-// CU-240: a transient TCC false at launch is re-read (only when some grant reads true, so the boundary is unchanged).
-// CU-303: a dry or simulated run asks TCC nothing.
-let grantsAtStart = GrantRecheck.atStart(mayHoldGrants: options.mayHoldGrants, read: { Grants.preflight() }, sleep: { Thread.sleep(forTimeInterval: $0) })
-let boundary = options.boundaryApplies(grantsAtStart: grantsAtStart)
-let forcedUngranted = options.simulateUngranted || (options.mayHoldGrants && !boundary)
-if options.lockPath != nil && grantsAtStart.any {
-  fail("--lock-path is only for runs without a grant; a granted helper always takes the shared lock", code: 64)
-}
 
-note("start \(HelperIdentity.version): \(options.dryRun ? "dry run" : forcedUngranted ? "every grant off" : "live"), boundary \(boundary ? "on" : "off")")
-// CU-295 (b): one line with the effective admitted checkouts, read by the post-install check; refusals and a malformed
-// config are logged too (c). CU-299: they are the only checkouts, so none means every live peer is refused.
-note("checkouts: configured \(admittedCheckouts.admitted.isEmpty ? "none - every peer is refused" : admittedCheckouts.admitted.map { $0.realBase + ($0.parent ? "/*" : "") }.joined(separator: ", "))")
-for reason in admittedCheckouts.refused { note("checkout refused: \(reason)") }
-if let problem = configuredRead.note { note(problem) }
+// D-029 (b): one helper at a time. A run whose options alone settle the boundary (--enforce-boundary) takes the lock
+// before it connects, with no TCC call, so a second such helper exits 4 at once; any other run takes it below, once its
+// grants are read after the connect (CU-837). `boundary` in here is that options-only answer.
+let lockedBeforeConnect: Bool = {
+  let boundary = options.boundaryCertain
+  if boundary && !SingleInstance.acquire(at: options.lockPath ?? SingleInstance.lockPath) {
+    fail("another helper is running; one helper serves one run at a time", code: 4)
+  }
+  return boundary
+}()
 
-if boundary && !SingleInstance.acquire(at: options.lockPath ?? SingleInstance.lockPath) {
-  fail("another helper is running; one helper serves one run at a time", code: 4)
-}
-
+// D-029 one run: then the link - stdio, or a connection back to the driver within 10 s.
+// CU-837: a launch with no client must make no TCC call, so the connect precedes the grant read: with no driver
+// listening the helper exits 2 at the connect timeout having asked TCC nothing. The driver fails a launch at once
+// (no_hello) when an accepted connection closes before a hello, so every exit below shuts the link down first.
 let link: SocketLink
 switch options.transport! {
 case .stdio:
@@ -101,6 +103,35 @@ case .socket(let path):
   } catch {
     fail(String(describing: error))
   }
+}
+
+// CU-240: a transient TCC false at launch is re-read (only when some grant reads true, so the boundary is unchanged).
+// CU-303: a dry or simulated run asks TCC nothing; a live run reads its grants only once the link exists (CU-837).
+let grantsAtStart = GrantRecheck.atStart(mayHoldGrants: options.mayHoldGrants, read: { Grants.preflight() }, sleep: { Thread.sleep(forTimeInterval: $0) })
+let boundary = options.boundaryApplies(grantsAtStart: grantsAtStart)
+let forcedUngranted = options.simulateUngranted || (options.mayHoldGrants && !boundary)
+if options.lockPath != nil && grantsAtStart.any {
+  link.shutdown()
+  fail("--lock-path is only for runs without a grant; a granted helper always takes the shared lock", code: 64)
+}
+
+note("start \(HelperIdentity.version): \(options.dryRun ? "dry run" : forcedUngranted ? "every grant off" : "live"), boundary \(boundary ? "on" : "off")")
+// CU-295 (b): one line with the effective admitted checkouts, read by the post-install check; refusals and a malformed
+// config are logged too (c). CU-299: they are the only checkouts, so none means every live peer is refused.
+note("checkouts: configured \(admittedCheckouts.admitted.isEmpty ? "none - every peer is refused" : admittedCheckouts.admitted.map { $0.realBase + ($0.parent ? "/*" : "") }.joined(separator: ", "))")
+for reason in admittedCheckouts.refused { note("checkout refused: \(reason)") }
+if let problem = configuredRead.note { note(problem) }
+
+// CU-837: the grants are known now. A granted run without --enforce-boundary takes the lock here, after the connect; a
+// second such helper shuts its link down and exits 4, which the driver reads at once (no hello). A run that starts with
+// no grant serves with every grant forced off and takes no lock, as before.
+if boundary && !lockedBeforeConnect && !SingleInstance.acquire(at: options.lockPath ?? SingleInstance.lockPath) {
+  link.shutdown()
+  fail("another helper is running; one helper serves one run at a time", code: 4)
+}
+
+// D-029: when the boundary applies, the process at the other end of the socket is checked before anything is said.
+if case .socket = options.transport! {
   if boundary {
     guard let peer = PeerCheck.peer(of: link.readFD) else {
       link.shutdown()
@@ -115,8 +146,8 @@ case .socket(let path):
   }
 }
 
-// Red team B3: the token is read only now - after the connection and, when the boundary applies, the peer check - and
-// a token file beside the driver's socket is unlinked once read (B4).
+// Red team B3: the token is read only now - after the lock, the connection, the grant read and, when the boundary
+// applies, the peer check - and a token file beside the driver's socket is unlinked once read (B4).
 let token: String
 do {
   var consume = false

@@ -737,7 +737,7 @@ func button(_ kind: String, _ x: Int, _ y: Int) -> JSON { ["kind": .string(kind)
 func testDispatcherBasics() {
   let h = Harness(fixtureWorld)
   let hello = h.dispatcher.hello(token: "t0k")
-  check(hello["type"] == "hello" && hello["token"] == "t0k" && hello["protocol"] == 1 && hello["helperVersion"] == "0.2.78", "the hello opens the run")
+  check(hello["type"] == "hello" && hello["token"] == "t0k" && hello["protocol"] == 1 && hello["helperVersion"] == "0.2.79", "the hello opens the run")
   check(hello["mode"] == "dry-run" && hello["grants"] == ["screen": true, "accessibility": true, "postEvents": true, "listenEvents": false], "a dry-run hello says so, with all four grants")
   check(h.ask("capture", ["maxSize": size800])["code"] == "no_scope", "capture needs a scope")
   check(h.ask("input", ["events": [key("keyDown", 1)], "mode": "global"])["code"] == "no_scope", "input needs a scope")
@@ -1878,6 +1878,23 @@ func testArguments() {
   check((try? HelperArguments.parse(["--selftest", "--socket", "/tmp/s"])) == nil, "selftest serves nothing")
   check((try? HelperArguments.parse(["--socket", "/tmp/s", "--token-file", "/tmp/t", "--lock-path", "/tmp/l"])) == nil, "a private lock only with --enforce-boundary")
   check((try? HelperArguments.parse(["--socket", "/tmp/s", "--token-file", "/tmp/t", "--enforce-boundary", "--lock-path", "/tmp/l"]))?.lockPath == "/tmp/l", "--lock-path with --enforce-boundary")
+  // CU-837: no argument left after the -psn filter is a bare launch (exit 0, no TCC call); any argument parses as before.
+  check((try? HelperArguments.parse([]))?.command == .bare, "no argument is a bare launch")
+  check((try? HelperArguments.parse(["-psn_0_1"]))?.command == .bare, "LaunchServices' -psn alone is a bare launch")
+  check(live?.command == .serve && live?.transport == .socket("/tmp/x.sock") && live?.tokenFile == "/tmp/t", "a serve argument list parses as before")
+  check((try? HelperArguments.parse(["--socket", "/tmp/s"])) == nil && (try? HelperArguments.parse(["--token-file", "/tmp/t"])) == nil, "incomplete serve arguments are still a usage error")
+  // CU-837: the one-helper lock is taken before the connect only when the options alone settle the boundary
+  // (--enforce-boundary), whose boundary then applies whatever the grants; a live run without the flag decides after its
+  // grant read. A dry or simulated run never takes it.
+  check(live?.boundaryCertain == false, "a live run without --enforce-boundary takes the lock only after its grant read")
+  check((try? HelperArguments.parse(["--socket", "/tmp/s", "--token-file", "/tmp/t", "--enforce-boundary"]))?.boundaryCertain == true, "--enforce-boundary takes the lock before the connect")
+  check((try? HelperArguments.parse(["--stdio", "--token-file", "/tmp/t", "--simulate-ungranted"]))?.boundaryCertain == false, "a simulated run takes no lock")
+  for flags in [[], ["--enforce-boundary"], ["--dry-run"], ["--simulate-ungranted"], ["--simulate-ungranted", "--enforce-boundary"]] {
+    let parsed = try? HelperArguments.parse(["--socket", "/tmp/s", "--token-file", "/tmp/t"] + flags)
+    for grants in [Grants.none, granted] where parsed?.boundaryCertain == true {
+      check(parsed?.boundaryApplies(grantsAtStart: grants) == true, "a boundary settled before the connect for \(flags) still applies after the grant read")
+    }
+  }
 }
 
 func testPeerCheck() {
