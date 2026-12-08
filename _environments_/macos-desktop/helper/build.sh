@@ -23,7 +23,7 @@ fi
 
 BUNDLE_ID="com.reflection.cu-helper"   # keep equal to HelperIdentity.bundleId and launch.mjs BUNDLE_ID
 BUNDLE_NAME="CUHelper"
-VERSION="0.2.78"
+VERSION="0.2.79"
 MIN_MACOS="14.0"                        # SCScreenshotManager
 
 if [ "$#" -ne 1 ] || [ -z "$1" ]; then

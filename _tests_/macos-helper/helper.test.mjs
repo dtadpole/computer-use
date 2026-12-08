@@ -154,7 +154,7 @@ describe('build', () => {
     assert.equal(plist.CFBundleIdentifier, 'com.reflection.cu-helper')
     assert.equal(plist.CFBundleExecutable, 'CUHelper')
     assert.equal(plist.LSUIElement, true)
-    assert.equal(plist.CFBundleShortVersionString, '0.2.78')
+    assert.equal(plist.CFBundleShortVersionString, '0.2.79')
     const details = execFileSync('/bin/sh', ['-c', `codesign -dv "${built.app}" 2>&1`]).toString()
     assert.match(details, /Identifier=com\.reflection\.cu-helper/)
     assert.match(details, /Signature=adhoc/)
@@ -365,9 +365,13 @@ describe('socket transport, grants forced off', () => {
     assert.match(stderr, /no driver connected within 10 s/)
   })
 
-  it('refuses unknown arguments, a missing token and stdio for a run that could hold grants', () => {
-    for (const args of [['--stdio'], ['--socket', '/tmp/x', '--token-file', '/tmp/t', '--grant-everything'], ['--stdio', '--token-file', '/tmp/t']]) {
+  it('refuses unknown arguments, a missing token and stdio for a run that could hold grants; a bare launch exits 0', () => {
+    for (const args of [['--stdio'], ['--socket', '/tmp/x', '--token-file', '/tmp/t', '--grant-everything'], ['--stdio', '--token-file', '/tmp/t'], ['--socket', '/tmp/x']]) {
       assert.throws(() => execFileSync(built.executable, args, { stdio: 'ignore' }), (error) => error.status === 64, args.join(' '))
+    }
+    // CU-837: no arguments, or LaunchServices' -psn alone, is a bare launch - no command, no client, no TCC call.
+    for (const args of [[], ['-psn_0_1']]) {
+      assert.doesNotThrow(() => execFileSync(built.executable, args, { stdio: 'ignore', timeout: 10000 * FACTOR }), args.join(' ') || 'no arguments')
     }
   })
 })
