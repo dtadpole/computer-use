@@ -1,24 +1,24 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-08T11:48:00Z
+modified: 2026-12-08T15:13:00Z
 level: L2
-version: 5.50.0
+version: 5.51.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 11:48Z 8 Dec (the seat's current holder, a new holder since 11:22Z 8 Dec; the verdict entries since 0.9.396)
-  - source: 'handover 5.49.0 (computer-use #2090), followed here'
+  - source: the seat's own state at 15:13Z 8 Dec (the seat's current holder, a new holder since 11:22Z 8 Dec; the verdict entries since 0.9.397)
+  - source: 'handover 5.50.0 (computer-use #2098), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.50.0 follows 5.49.0 (#2090).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.51.0 follows 5.50.0 (#2098).
 
-- **State:** held at 11:48Z 8 Dec by the seat's current holder; holder changed 11:22Z 8 Dec (era #5516). Records #2090 merged; archives wait. Rows: seven of nine live; human control, consent-and-safety open.
-- **Done since 5.49.0:** the ko pending-trash r1a repro on main, premise confirmed; #2091 short read OK at 269004a0c0ba3d39247c1035053679256f521bea; #2094 first-push live OK at 1b7c166a18afe6b26606b652b237c13318baefe8; #2076 and #2084 closed live, every mutant killed.
-- **Owed:** the #2094 live close on its merge, its mutant dry first.
-- **Records:** this PR (0.9.397, 5.50.0), none after it.
+- **State:** held at 15:13Z 8 Dec by the seat's current holder; holder changed 11:22Z 8 Dec (era #5516). Records #2098 merged; archives wait. Rows: seven of nine live; human control, consent-and-safety open.
+- **Done since 5.50.0:** three premise repros on main (two confirmed, one five of eight); #2097 first-push live OK at cb3b4d9c0b1576e0b5087e3d55be1b2cfaf3de81; #2094 and #2097 closed live, every mutant killed.
+- **Owed:** none booked; the next merged fix's live close.
+- **Records:** this PR (0.9.398, 5.51.0), none after it.
 - **Where:** a git-ignored tools folder, kit logs too, in the session worktree; never `/tmp`.
 - **Inbox:** guarded wrapper only (the reflection HEAD's roster must name this session); fast-forward that worktree before every send.
 - **Kits:** static, from review log or issue table; farm-armed once the author names the head; a pinned kit checks the named head's policy and test equal the built fold.
