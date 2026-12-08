@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-08T05:27:00Z
+modified: 2026-12-08T19:10:00Z
 level: L1
-version: 4.70.0
+version: 4.71.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -12,36 +12,35 @@ grounded_in:
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals main shares are follow-ups, no NOT OK basis)
-  - source: decision D-141 items 1, 6, 15 and 18 (head guards, checks in booked windows, termination, full-sha OK headers)
-  - source: member review rounds 207 - 232
-  - source: decision D-143 items 1 - 9 (bounds as closed positive forms; a clean re-merge keeps a written blind probe)
-  - source: seat state at 05:27Z 8 Dec
+  - source: decisions D-141 to D-143 (head guards, closed positive forms, the pre-push chain, build-check stop rules)
+  - source: member review rounds 207 - 239
+  - source: seat state at 19:10Z 8 Dec
 ---
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-05:27Z, 8 December, at a planned seat change. Supersedes 4.69.0.
+19:10Z, 8 December. Supersedes 4.70.0.
 
 ## Open, mine
 
-- CU-928 (P2, under-ask, de / nl pending emptying of the Trash): built on table r1a, re-merged on current main after a
-  policy merge, build check and test1 + D-114 green at the re-merged head, unpushed. Next: the integrator check, the
-  fresh blind probe (105 rows, written before any run, class trigger checked in every row) read per class, the
-  boundary alone, then a new PR and its first-push round.
-- CU-944: the shared probe set is merged; the issue stays open until a policy round uses it.
-- Backlog: CU-924, CU-978 (residual scope), CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-924 (P2, over-ask, nor-class coordinators): built on table r1b - r1a with one arm cut whole after three build checks
+  failed on its row (the coordinator's stop rule), then TABLE OK on the narrowed scope. At the re-merged head: build check,
+  test1 + D-114, the integrator check and the fresh blind probe (133 rows, written by helpers that had not read the code)
+  all green; residuals main shares are filed on the issue. Next: the boundary alone, then a new PR once the policy round
+  is free, re-merged and re-tested first if a policy merge moves main.
+- CU-944: open until a freeing round uses the shared set.
+- Backlog: CU-978 (residual scope), CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- PR #2084 (CU-879, Developer Two): OK at its first-push head on blind rows written before the push; merged.
-- CU-884 (Developer Two): concur on table r1a with five build conditions; my read comes at its first-push round.
-- CU-949 (Developer Three): concur given; blind review rows are written for its first push.
+- PR #2113 (Developer Two): OK at its first-push head on blind rows written before the head.
 
 ## Records
 
-- 4.69.0 merged.
+- 4.70.0 merged.
 
 ## Lessons
 
-- Write blind rows before the head, and give each frame a control that asks on main.
-- When helpers fail on long writes, write the rows yourself from the table and check every row's trigger by script.
+- Port a launcher's verdict to the change's direction: a free-only change wants its losses only on rows meant to go free.
+- When a reader has its own negation window, hook the new reading there too, or the build check finds it.
+- Have someone who has not read the code write the blind probe; split long writes in parts.
