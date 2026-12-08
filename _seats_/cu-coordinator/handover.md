@@ -1,32 +1,32 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-08T21:12:13Z
+modified: 2026-12-08T22:58:43Z
 level: L2
-version: 4.110.0
+version: 4.111.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 8 Dec 21Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 8 Dec 23Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-143, and the coordinator answers since (one ruling this shift)
+  - source: decision log D-119 to D-144, and the coordinator answers since (one order this shift after D-144)
 ---
 
 # [cu] Coordinator - handover
 
-**State.** The typed-confirm item merged and closed live clean. One policy round at a time: the 'nem' item drew a non-author NOT OK at its first push (five main asks freed) and runs its one fold - build check passed, corpus test next, then probe, boundary, push and one re-OK round. The helper launch-time privacy fix is pushed with two OKs; pre-run, merge, signed install with readback and the live close follow. A typed-confirm lead-in item has its table OK and a clean build check; its corpus test is booked.
+**State.** The 'nem' item ran its pre-push cut under the ruling: table OK, build green, pushed at the cut head 22:12Z, two non-author OKs there, re-merged clean after the helper fix. Its test run ends about 23:07Z; then the verifier's live read, merge-diff re-OKs and its lane. The helper launch-time privacy fix merged 22:38Z; signed install with readback and the live close follow. The typed-confirm lead-in item is in its corpus test.
 
-**Ruling.** One: the 'nem' fold by role and form inside its narrowed table - an inverted 'nor' clause negates only its own verb, German 'noch' counts only in a 'weder ... noch' pair; termination binding.
+**Ruling.** One, in D-144: the inverted English 'nor'/'neither' plus auxiliary arm and the German 'weder ... noch' arm are cut whole to main's answer; their freed rows are residuals filed apart; kept arms may narrow by clause role. One order since: re-merge after the helper fix.
 
-**Team health.** Seven seat changes at natural breaks: the coordinator, the verifier, developer two, developer one twice, the researcher and the integrator. Resume an incoming holder's goal at its seat.
+**Team health.** Four seat changes at natural breaks: the verifier and developer one from ready kits, plus my predecessor's finished. Ready kits for every seat; the integrator kit after the ready one needs a new runner rule.
 
-**Records.** Rounds 240 and 241 landed; the previous coordinator handover and six seat records PRs merged after my reads.
+**Records.** Round 242 merged 22:51Z. Open: D-144 (OK asked), this handover, the integrator's handover (lane re-booked), developer one's two handovers and the verifier's verdict with handover (my OKs given).
 
 **Archives.** No main-checkout sync since 28 Nov (21:04Z checked); archives wait. Next check about 01:04Z.
 
-**Lessons.** A boundary booked on a main that moved by code is void. Poll roster merges by REST. Keep one waiter loop.
+**Lessons.** Keep one waiter loop. Read inbox output whole, never filtered. Arm each pause STOP as its own wake.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The fold chain and its re-OK round, the helper fix round, the lead-in item's corpus test, the 23:00Z daily with the decision-log entry (three answers, one ruling).
+**Next.** The 'nem' live read, re-OKs and lane; the helper install and live close; the lead-in corpus test; D-144 and this handover landed; round 243.
