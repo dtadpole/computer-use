@@ -351,6 +351,25 @@ func testEndWatchdog() {
   check(routed.map { $0.0 } == drag && routed.map { $0.1 } == [501, 501, nil, nil], "with a target: Escape to its pid, the ups at the HID tap")
   let blind = SystemCapabilities.routedRelease(drag, cancelSteps: 2, cancelPid: 0)
   check(blind.map { $0.0 } == Array(drag.dropFirst(2)) && blind.allSatisfy { $0.1 == nil }, "without one (the marker's case): no Escape at all, the ups only")
+  // CU-794: with another app in front a global button up would reach it (row F, 8 Dec) - the pointer steps go to the
+  // target's pid, key ups stay at the HID tap (no keystroke without a down; only there is a modifier flag cleared); with
+  // the target in front, or the front unknown, everything as before; without a target nothing goes by pid.
+  let away = SystemCapabilities.routedRelease(drag, cancelSteps: 2, cancelPid: 501, frontPid: 777)
+  check(away.map { $0.0 } == drag && away.map { $0.1 } == drag.enumerated().map { (pair) -> pid_t? in pair.offset < 2 || pair.element.point != nil ? 501 : nil },
+        "another app in front: the Escape and the pointer steps to the target's pid, key ups at the HID tap")
+  check(away.contains { $0.0.point != nil && $0.1 == 501 }, "the button up is among the pid-routed steps")
+  let home = SystemCapabilities.routedRelease(drag, cancelSteps: 2, cancelPid: 501, frontPid: 501)
+  check(home.map { $0.1 } == [501, 501, nil, nil], "the target in front: the ups at the HID tap as before")
+  let blindAway = SystemCapabilities.routedRelease(drag, cancelSteps: 2, cancelPid: 0, frontPid: 777)
+  check(blindAway.map { $0.0 } == Array(drag.dropFirst(2)) && blindAway.allSatisfy { $0.1 == nil }, "no target pid: nothing by pid, the ups only")
+  check(Dispatcher.releaseAway(target: 501, frontPid: 777) && !Dispatcher.releaseAway(target: 501, frontPid: 501)
+    && !Dispatcher.releaseAway(target: 501, frontPid: nil) && !Dispatcher.releaseAway(target: nil, frontPid: 777)
+    && Dispatcher.releaseAway(target: 501, frontPid: 0), "away only with a known target and a front app that is not it")
+  let pidRun = (0..<4).compactMap { Dispatcher.releaseRoute(index: $0, cancelSteps: 2, mode: "pid", target: 501, frontPid: 501, pointer: true) }
+  check(pidRun.map { $0.mode } == ["pid", "pid", "pid", "pid"] && pidRun.allSatisfy { $0.pid == 501 }, "a pid-mode run keeps its mode for the ups")
+  let upAway = Dispatcher.releaseRoute(index: 0, cancelSteps: 0, mode: "global", target: 501, frontPid: 777, pointer: true)
+  let keyAway = Dispatcher.releaseRoute(index: 0, cancelSteps: 0, mode: "global", target: 501, frontPid: 777, pointer: false)
+  check(upAway?.mode == "pid" && upAway?.pid == 501 && keyAway?.mode == "global", "no drag to cancel, another app in front: a button up by pid, a key up global")
   let markerFolder = NSTemporaryDirectory() + "cu-held-\(getpid())"
   try? FileManager.default.createDirectory(atPath: markerFolder, withIntermediateDirectories: true)
   HeldMarker.write(.object(["pid": .int(1), "keys": .array([.int(55)]), "buttons": .array([.string("left")])]), to: markerFolder + "/held-keys.json")
@@ -718,7 +737,7 @@ func button(_ kind: String, _ x: Int, _ y: Int) -> JSON { ["kind": .string(kind)
 func testDispatcherBasics() {
   let h = Harness(fixtureWorld)
   let hello = h.dispatcher.hello(token: "t0k")
-  check(hello["type"] == "hello" && hello["token"] == "t0k" && hello["protocol"] == 1 && hello["helperVersion"] == "0.2.77", "the hello opens the run")
+  check(hello["type"] == "hello" && hello["token"] == "t0k" && hello["protocol"] == 1 && hello["helperVersion"] == "0.2.78", "the hello opens the run")
   check(hello["mode"] == "dry-run" && hello["grants"] == ["screen": true, "accessibility": true, "postEvents": true, "listenEvents": false], "a dry-run hello says so, with all four grants")
   check(h.ask("capture", ["maxSize": size800])["code"] == "no_scope", "capture needs a scope")
   check(h.ask("input", ["events": [key("keyDown", 1)], "mode": "global"])["code"] == "no_scope", "input needs a scope")
@@ -1169,8 +1188,10 @@ func testCancelEscapeStaysInScope() {
   let keys = lines.filter { keyTypes.contains($0["event"]?["type"]?.integer ?? -1) }
   check(keys.count == 2 && keys.allSatisfy { $0["mode"] == "pid" && $0["pid"] == 501 } && keys.first?["event"]?["keyCode"] == 53,
         "the cancel Escape goes to the fixture's pid only, never to the key app")
-  check(lines.last?["event"]?["type"]?.integer == Int(CGEventType.leftMouseUp.rawValue) && lines.last?["mode"] == "global",
-        "the button still comes up on its own path")
+  // CU-794: with the other app in front, a global up would reach it (row F) - the button comes up by the fixture's pid.
+  check(lines.last?["event"]?["type"]?.integer == Int(CGEventType.leftMouseUp.rawValue) && lines.last?["mode"] == "pid" && lines.last?["pid"] == 501,
+        "the button comes up by the fixture's pid, never at the HID tap while another app is in front")
+  check(stopped["releasedByPid"] == true, "the reply says the release went to the driven app only")
   check(h.dispatcher.heldMirror.tryTarget(timeout: 0.05) == 501, "the end watchdog's copy holds the driven app's pid, so its Escape goes there too (path B)")
   try? FileManager.default.removeItem(atPath: path)
   // The person's takeover (they may be switching apps as it happens): the Escape still goes to the driven app's pid.
@@ -1201,6 +1222,7 @@ func testCancelEscapeStaysInScope() {
   check(tapStopped["code"] == "out_of_scope" && tapStopped["cancelledDrag"] != true, "a tap interrupted by an out-of-scope app: stopped, nothing to cancel")
   check(!tapLines.contains { keyTypes.contains($0["event"]?["type"]?.integer ?? -1) }, "a tap's release sends no key at all - no Escape")
   check(tapLines.last?["event"]?["type"]?.integer == Int(CGEventType.leftMouseUp.rawValue), "only the held button comes up")
+  check(tapLines.last?["mode"] == "pid" && tapLines.last?["pid"] == 501 && tapStopped["releasedByPid"] == true, "by the fixture's pid (CU-794), and the reply says so")
   try? FileManager.default.removeItem(atPath: path3)
 }
 

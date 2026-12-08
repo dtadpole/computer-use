@@ -1,8 +1,8 @@
 ---
 title: macos-desktop environment
 created: 2026-11-02T09:00:00Z
-modified: 2026-11-09T13:47:48Z
-version: 0.9.1
+modified: 2026-12-08T16:10:00Z
+version: 0.9.2
 description: The macOS desktop environment driver of M7 - a Swift helper app that alone holds the grants, a line protocol to it over a peer-checked socket, the team-wide desktop-run lock, and a Node driver that launches with an empty scope, grows it by addApp, records each pointer action's mapping and settles the first input after a human resume, tested only against a fake helper.
 grounded_in:
   - source: _designs_/desktop-extension/INDEX.md@0.4.0
@@ -44,7 +44,8 @@ originPt, display}`. Run as plain `node <entry>.mjs` (no `NODE_OPTIONS`, `DYLD_*
 
 **Targets and stops.** Targets carry `hostedBy`, `panel` (`save`, `open`, `unknown`; other values read as `unknown`)
 and `elementOwner`, refused unless approved (CU-39, D-045). Refusal text never names an app; `details.bundleId` does
-(CU-47). A stopped drag reports `cancelledDrag`, `releasedAt`, `releasedAtPress` (CU-45). `panelSelection()` gives
+(CU-47). A stopped drag reports `cancelledDrag`, `releasedAt`, `releasedAtPress` (CU-45); with another app in front its release goes to
+the driven app's pid only and also reports `releasedByPid`, and `hidButtonDown` when the button still reads as held (CU-794). `panelSelection()` gives
 `{path, directory, name}`.
 
 **Settle (helper 0.2.8).** The first `input` after a person's resume carries `settleMs` (1500, cap 60 s); local input

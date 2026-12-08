@@ -123,9 +123,12 @@ protocol Capabilities: AnyObject {
   /// CU-76: a system prompt that can take keys (the capture reply's flag and the key rule).
   func systemPromptPresent(scope: [String]) -> Bool
   func screenText(pid: pid_t, maxChars: Int) -> (text: String, truncated: Bool)
+  /// CU-794: whether a mouse button still reads as down at the HID level (after a release posted by pid).
+  func hidButtonDown() -> Bool
 }
 
 extension Capabilities {
+  func hidButtonDown() -> Bool { false }
   /// CU-76: whether the target at a point, or the focused element, is part of a system prompt - from the same hit test
   /// and focus the protocol reports, so the refusal and the target agree.
   func systemPrompt(at point: CGPoint, scope: [String]) -> Bool { hitTest(point, scope: scope).object?["systemPrompt"]?.bool == true }
@@ -615,6 +618,25 @@ final class Dispatcher {
 
   // MARK: Input
 
+  /// CU-794: whether a release must avoid the HID tap - the app we drove is known and another app is in front (a front
+  /// app whose pid reads as 0 is another app too; an unknown front, nil, is not).
+  static func releaseAway(target: pid_t?, frontPid: pid_t?) -> Bool {
+    guard let target, target > 0, let frontPid else { return false }
+    return frontPid != target
+  }
+
+  /// CU-744 / CU-794: where release step `index` goes - nil skips it. The drag's cancel steps go to the target's pid
+  /// only (none without one); the rest keep the run's mode, unless another app is in front, when the pointer steps (the
+  /// held move back, the button ups) go to the target's pid too. Key ups stay in the run's mode: a key up with no down
+  /// is no keystroke for the app that gets it, and only an up at the HID level clears a held modifier's flag.
+  static func releaseRoute(index: Int, cancelSteps: Int, mode: String, target: pid_t?, frontPid: pid_t?, pointer: Bool) -> (mode: String, pid: pid_t)? {
+    if index < cancelSteps || (pointer && releaseAway(target: target, frontPid: frontPid)) {
+      guard let only = target, only > 0 else { return nil }
+      return ("pid", only)
+    }
+    return (mode, target ?? 0)
+  }
+
   /// Post what is held back up, tagged: where the pointer is now (the person's takeover - their pointer is never
   /// moved), or, for our own stop, back at the press point (CU-45).
   func releaseHeld(returnToPress: Bool = false) {
@@ -646,14 +668,17 @@ final class Dispatcher {
     // one. The ups keep the run's mode: the window server keeps the button and the modifier flags at the HID level,
     // and only an up posted there clears them; while the button is held, macOS routes the drag and the up to the
     // window that took the down, and a key up with no down is not a keystroke for the app that receives it.
+    // CU-794: that ground fails across an activation - the window server hands a kept-global button up to the app that
+    // has just come to the front (row F, 8 Dec). So while another app is in front, the pointer steps go to the pid of
+    // the app we drove; with the target still in front they keep the run's mode and clear the HID state as before.
+    let frontPid = capabilities.frontmost()?.pid
+    let away = Self.releaseAway(target: target, frontPid: frontPid)
+    var postedAway = false
     for (index, step) in steps.enumerated() {
-      var postMode = mode
-      var postPid = target ?? 0
-      if index < cancelSteps {
-        guard let only = target, only > 0 else { continue }
-        postMode = "pid"
-        postPid = only
-      }
+      let pointer = step.point != nil
+      guard let route = Self.releaseRoute(index: index, cancelSteps: cancelSteps, mode: mode, target: target, frontPid: frontPid, pointer: pointer) else { continue }
+      let postMode = route.mode
+      let postPid = route.pid
       // Only what was posted counts as released; a failed post stays held for the next release. A release is our own
       // event too, so the guard notes it first (Q-D1) - it does not count as a posted step for a settle.
       guard let events = Events.make(step, source: source) else { continue }
@@ -663,10 +688,16 @@ final class Dispatcher {
       if capabilities.post(events, mode: postMode, pid: postPid) {
         released.note(step)
         heldMirror.didPost(step)
+        if away && pointer && index >= cancelSteps { postedAway = true }
       }
     }
+    // A pid-posted up may leave the button logically down at the HID level (Q-D3); a global up would reach the app in
+    // front, so none is posted - the reply says so and the person's next click clears it.
+    let hidDown = postedAway && capabilities.hidButtonDown()
     lock.lock()
     held = released
+    if postedAway { releasedByPid = true }
+    if hidDown { releaseHidDown = true }
     lock.unlock()
     clearHeldMarkerIfReleased()
   }
@@ -680,6 +711,10 @@ final class Dispatcher {
   /// its press point (our own stop of a drag).
   private var releasedAt: CGPoint?
   private var releasedAtPress = false
+  /// CU-794: whether the current request's release went by pid because another app was in front, and whether a mouse
+  /// button still read as down at the HID level after it.
+  private var releasedByPid = false
+  private var releaseHidDown = false
   private var lastInputPid: pid_t?
   /// When an input step was last posted - not a release, which follows a report and must not hide it from a settle.
   private var lastPostedAt: Double?
@@ -840,6 +875,8 @@ final class Dispatcher {
     let cancelsDrag = cancelledDrag
     let released = releasedAt
     let atPress = releasedAtPress
+    let byPid = releasedByPid
+    let hidDown = releaseHidDown
     lock.unlock()
     // A release after a stop is a real event for the app: say so, so a 'stopped' reply is never read as 'nothing
     // happened' and retried into a duplicate (CU-45).
@@ -849,7 +886,11 @@ final class Dispatcher {
       let at = code == "local_input" ? "at the person's pointer (\(Int(point.x)), \(Int(point.y)))" : "at (\(Int(point.x)), \(Int(point.y)))"
       return message + "; a held button was released \(at) after the stop, so the app may have acted on it - check before retrying"
     } ?? message
-    var fields: [String: JSON] = ["done": .bool(false), "failedAt": .int(index), "code": .string(code), "message": .string(told),
+    // CU-794: with another app in front the release went to the app we drove only; say so, and when the button may
+    // still read as held at the system level, that the person's next click clears it.
+    let toldAll = !byPid ? told : told + "; the release went to the app being driven only, not to the app in front" +
+      (hidDown ? " (the button may still read as held at the system level until the next click)" : "")
+    var fields: [String: JSON] = ["done": .bool(false), "failedAt": .int(index), "code": .string(code), "message": .string(toldAll),
                                   "frontmostBundleId": .optionalString(capabilities.frontmost()?.bundleId)]
     if let bundleId { fields["bundleId"] = .string(bundleId) }
     if let point { fields["point"] = .point(point) }
@@ -857,6 +898,8 @@ final class Dispatcher {
     if cancelsDrag { fields["cancelledDrag"] = .bool(true) }
     // Where a held button came up: the effect of a release is the app's, so the reply says where it happened (CU-45).
     if let released { fields["releasedAt"] = .point(released) }
+    if byPid { fields["releasedByPid"] = .bool(true) }
+    if hidDown { fields["hidButtonDown"] = .bool(true) }
     if code == "local_input" && !heldKeys.isEmpty { fields["heldKeys"] = .array(heldKeys.map { .int(Int($0)) }) }
     if let skipped = skippedOverlays() { fields["overlaySkipped"] = skipped }
     fields.merge(extra) { current, _ in current }
@@ -916,6 +959,8 @@ final class Dispatcher {
     cancelledDrag = false
     releasedAt = nil
     releasedAtPress = false
+    releasedByPid = false
+    releaseHidDown = false
     lock.unlock()
     // CU-744: the end watchdog cancels a held drag with Escape to this pid only.
     heldMirror.setTarget(targetPid)
