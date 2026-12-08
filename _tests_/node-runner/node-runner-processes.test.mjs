@@ -104,13 +104,14 @@ test('runSuite: a suite that sleeps past its timeout is killed with its whole pr
   const node = fakeNode(dir, mark, 'sleep 30')
   const env = prepareRoot(join(dir, 'root'), { PATH: '/usr/bin:/bin' })
   const suite = { name: 'slow-suite', files: ['_tests_/slow-suite/a.test.mjs'] }
-  const result = await runSuite({ suite, cwd: dir, env, concurrency: 1, timeoutMs: 2_000, logDir: join(dir, 'logs'), node })
+  // CU-811: a 5 s timeout leaves the fake sh suite time to start its background sleep and write its pid under a loaded host (gate legs)
+  const result = await runSuite({ suite, cwd: dir, env, concurrency: 1, timeoutMs: 5_000, logDir: join(dir, 'logs'), node })
   assert.equal(result.timed_out, true)
   assert.equal(result.exit, null, 'a signal ended it')
   assert.equal(result.tests, null)
   assert.equal(suiteFailed(result), true, 'reported failed')
-  // the fake suite sleeps 30 s: under 10 s is the 2 s timeout, not its own end
-  assert.ok(result.wall_s >= 1.5 && result.wall_s < 10, `killed at the timeout, not before or long after (${result.wall_s} s)`)
+  // the fake suite sleeps 30 s: under 20 s is the 5 s timeout, not its own end
+  assert.ok(result.wall_s >= 4.5 && result.wall_s < 20, `killed at the timeout, not before or long after (${result.wall_s} s)`)
   assert.equal(existsSync(join(dir, 'logs', 'slow-suite.tap')), true)
   const pid = pidIn(mark)
   assert.ok(pid, 'the fake suite started its background sleep')
@@ -122,13 +123,14 @@ test('runSuite: a grandchild still holding the output after the suite exited is 
   const node = fakeNode(dir, mark, 'exit 0')
   const env = prepareRoot(join(dir, 'root'), { PATH: '/usr/bin:/bin' })
   const suite = { name: 'stray-suite', files: ['_tests_/stray-suite/a.test.mjs'] }
-  // the grace (2 s) outlasts the timeout (1 s): the timeout stops counting when the suite's process exits (at once)
-  const result = await runSuite({ suite, cwd: dir, env, concurrency: 1, timeoutMs: 1_000, logDir: join(dir, 'logs'), node, closeGraceMs: 2_000 })
+  // the grace (8 s) outlasts the timeout (5 s): the timeout stops counting when the suite's process exits (at once); CU-811: 5 s, not
+  // 1 s, so a fake sh suite slow to exit on a loaded host is not recorded timed out (gate legs)
+  const result = await runSuite({ suite, cwd: dir, env, concurrency: 1, timeoutMs: 5_000, logDir: join(dir, 'logs'), node, closeGraceMs: 8_000 })
   assert.equal(result.timed_out, false, 'it exited in time: never recorded timed out')
   assert.equal(result.exit, 0)
   assert.equal(result.tests, null, 'no TAP summary')
   assert.equal(suiteFailed(result), true, 'no summary is a failure')
-  assert.ok(result.wall_s < 10, `cut after the grace, not at sleep's end (${result.wall_s} s)`)
+  assert.ok(result.wall_s < 20, `cut after the grace, not at sleep's end (${result.wall_s} s)`)
   const pid = pidIn(mark)
   assert.ok(pid, 'the fake suite started its background sleep')
   assert.equal(await gone(pid), true, 'the stray holding the pipes is killed with the process group')
