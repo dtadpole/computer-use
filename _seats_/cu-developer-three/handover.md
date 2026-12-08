@@ -1,14 +1,14 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-08T11:46:00Z
+modified: 2026-12-08T16:18:00Z
 level: L1
-version: 1.103.0
+version: 1.104.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
   - source: 'decision log D-119 to D-143 and the coordinator rulings and decisions of 7 - 8 Dec'
-  - source: 'PRs #2080, #2094'
+  - source: 'PRs #2099, #2102, #2107'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
@@ -19,13 +19,15 @@ the window they name.
 ## Live state
 
 - Installed helper: **0.2.77** (28 Nov; READBACK on its issue).
-- The universal-pronoun emptying-button fix (P2) is green but unpushed. Its build window, the verifier's premise repro,
-  the build check with the mutants, test1 and the suites, the two-sided blind probe (163 rows, read per class: every
-  in-class row free on main asks, nothing freed) and the corpus diff by five parts (lost 0, gained 0) all passed on the
-  heads before two code merges on main. Each merge was taken clean (no hand-resolved hunk), so the probe carries; the
-  last re-merge needs test1 and the corpus parts again, then the integrator check, boundary alone and a NEW PR that
-  discloses the three keep rows set to main's answer by run and the out-of-class shapes.
-- Records: 1.102.0 merged as #2080; this file is the next.
+- The helper fix for a front-app stop's release (P2) is pushed as #2107: with another app in front, a release's pointer
+  steps (the held move back, the button ups) go to the driven app's pid, key ups keep the run's mode, and the reply
+  carries releasedByPid / hidButtonDown; the CU Ledger overlay takes `activate`. Build check clean (220/220) and the
+  boundary cell alone passed at its head. Next, in the coordinator's order: one developer non-author OK and the
+  verifier's code / dry-row read at the head, the integrator pre-run and gate, merge; then the 0.2.78 signed install and
+  READBACK in this seat's windows (never an unmerged head, never 06:30 - 08:25Z), then the verifier's live rows as the
+  live close.
+- The universal-pronoun emptying-button fix merged as #2102 (live close: the verifier's).
+- Records: 1.103.0 merged as #2099; this file is the next.
 
 ## Rules learned
 
@@ -33,3 +35,5 @@ the window they name.
 - Mark main's-answer cells in a rows file explicitly - an empty cell is skipped by the reader.
 - Arm a review runner with the full 40-hex head; a short sha refuses.
 - Helper agents die on long writing tasks; write probe and review rows with a small generator script instead.
+- Grep a version bump in both quote styles; a test asserting the bundle version hid in single quotes.
+- Quote each check's own stamp in a PR body.

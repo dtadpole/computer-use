@@ -15,6 +15,12 @@ final class SolidView: NSView {
   override func draw(_ dirtyRect: NSRect) { color.setFill(); bounds.fill() }
 }
 
+/// CU-794: a borderless overlay that can become the key window, so CU Ledger, once activated, has a key window that any
+/// key event sent to the front app reaches (and is logged).
+final class KeyOverlayWindow: NSWindow {
+  override var canBecomeKey: Bool { true }
+}
+
 enum Evidence {
   static var input: [[String: Any]] = []
   static var monitor: Any?
@@ -129,7 +135,15 @@ enum Evidence {
       let screenHeight = NSScreen.screens.first?.frame.height ?? 0
       let size = NSSize(width: max(number("width"), 1), height: max(number("height"), 1))
       let origin = fixture.offscreen ? NSPoint(x: -30000, y: -30000) : NSPoint(x: number("x"), y: screenHeight - number("y") - size.height)
-      let window = NSWindow(contentRect: NSRect(origin: origin, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+      // `activate` (CU-794, default false): when shown, CU Ledger takes the front and the window becomes its key window -
+      // an app outside the run's scope coming forward during a held drag, away from the drag's path, so the helper's
+      // front-app stop (not its target-scope check) ends the drag; every key and mouse event CU Ledger then receives is
+      // logged like any other input here.
+      let activate = (Screens.params["activate"] as? Bool) == true
+      let rect = NSRect(origin: origin, size: size)
+      let window = activate
+        ? KeyOverlayWindow(contentRect: rect, styleMask: [.borderless], backing: .buffered, defer: false)
+        : NSWindow(contentRect: rect, styleMask: [.borderless], backing: .buffered, defer: false)
       window.isOpaque = false
       let alpha = (Screens.params["alpha"] as? NSNumber).map { CGFloat($0.doubleValue) } ?? 0.02
       window.backgroundColor = NSColor(white: 1, alpha: alpha)
@@ -141,8 +155,20 @@ enum Evidence {
       window.identifier = NSUserInterfaceItemIdentifier("main")
       fixture.windows["main"] = window
       let show = {
-        if !fixture.offscreen { window.orderFrontRegardless() }
-        fixture.record("overlay-shown", ["at": Date().timeIntervalSince1970])
+        if !fixture.offscreen {
+          if activate {
+            NSApp.activate(ignoringOtherApps: true)
+            window.makeKeyAndOrderFront(nil)
+          }
+          window.orderFrontRegardless()
+        }
+        fixture.record("overlay-shown", activate ? ["at": Date().timeIntervalSince1970, "activated": true] : ["at": Date().timeIntervalSince1970])
+        if activate {
+          // Activation settles asynchronously: the front app as the system reports it a moment later.
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            fixture.record("overlay-front", ["front": NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? ""])
+          }
+        }
       }
       if (Screens.params["afterTrigger"] as? Bool) == true {
         let delay = Double(number("delayMs")) / 1000
