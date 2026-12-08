@@ -11122,6 +11122,24 @@ function zoneClosedClause(noun) {
     tail: new RegExp(String.raw`^(?:\s+(?:(?:at\s+all|ever|by\s+this\s+step|and|in|of|from|inside|within|itself|themselves|${ZONE_DEFINITE})(?![\p{L}\p{N}])|${one}))*\s*$`, 'iu'),
   }
 }
+// CU-1011 (table r1, TABLE OK 2010Z, policy-owner concur C1 - C5): ONE comment lead-in - a speaker's comment on the telling or a
+// reassurance to the reader, bounding nothing about the removal - may stand beside a sentence R2 frees. Closed positive forms:
+// (L1) (please) rest / be assured; (L2) to be clear / honest / frank / plain / precise / fair, to tell (you) the truth, to put it
+// simply / plainly; (L3) honestly, frankly, candidly, truthfully, fortunately, luckily, happily, thankfully; (L4) (the) good /
+// great / happy / welcome news; (L5) as (you / we) asked / requested / wanted / instructed / agreed / promised; (L6) please note,
+// for your information, for the record. C1 (strip, then main): at most one span is stripped with its punctuation per sentence,
+// in this order - initial (at the sentence start, before everything including the archiving act clause, then ',' or ':'), else
+// medial (at the end of the head, between the subject or negative head and the verb group: ', L,'), else final (at the end of
+// the after-removal segment: ', L', then only the sentence end); the rest goes through main's anchors, negator count,
+// universal, still-act, tail and destroy / transfer checks unchanged, and no R2 regex is widened. C2 / C3: the punctuation is
+// part of the form and the form ends at it - no object, infinitive, clause or adverb after its last word ('As you asked to keep
+// them, ...', 'Rest assured that ...'); a lead-in without its comma or colon, in any other slot (between the auxiliary and the
+// participle), or a second lead-in keeps main's answer, as does every outside form ('let me assure you', a dash-closed label,
+// 'as discussed', 'as far as I know', 'just so you know', 'to be safe').
+const ZONE_LEAD = String.raw`(?:please\s+)?(?:rest|be)\s+assured|to\s+be\s+(?:clear|honest|frank|plain|precise|fair)|to\s+tell\s+(?:you\s+)?the\s+truth|to\s+put\s+it\s+(?:simply|plainly)|honestly|frankly|candidly|truthfully|fortunately|luckily|happily|thankfully|(?:the\s+)?(?:good|great|happy|welcome)\s+news|as\s+(?:(?:you|we)\s+)?(?:asked|requested|wanted|instructed|agreed|promised)|please\s+note|for\s+your\s+information|for\s+the\s+record`
+const ZONE_LEAD_INITIAL = new RegExp(String.raw`^\s*(?:${ZONE_LEAD})[,:]\s+`, 'iu')
+const ZONE_LEAD_MEDIAL = new RegExp(String.raw`,\s+(?:${ZONE_LEAD}),\s*$`, 'iu')
+const ZONE_LEAD_FINAL = new RegExp(String.raw`,\s+(?:${ZONE_LEAD})$`, 'iu')
 function zoneNegatedRemovalsMasked(zone, entries = []) {
   if (zone.some((text) => ZONE_STILL_ACTS.test(text))) return zone
   // fold (r1f): the zone's object noun - the instruction's, in the entry or the zone - sets the closed clause
@@ -11132,19 +11150,29 @@ function zoneNegatedRemovalsMasked(zone, entries = []) {
     let at = 0
     for (const m of text.matchAll(ZONE_REMOVAL_WORD)) {
       const before = text.slice(0, m.index)
-      const sentence = before.slice(before.search(/[^.!?;]*$/u))
+      let sentence = before.slice(before.search(/[^.!?;]*$/u))
+      // CU-1011 initial: one lead-in at the sentence start, with its ',' or ':', is stripped first
+      const initial = ZONE_LEAD_INITIAL.exec(sentence)
+      let stripped = initial !== null
+      if (stripped) sentence = sentence.slice(initial[0].length)
       // exactly one negation, and no universal (partial) ahead of the removal in its sentence
       if ([...sentence.matchAll(ZONE_NEGATOR_ALL)].length !== 1 || ZONE_UNIVERSAL.test(sentence)) continue
+      // CU-1011 medial: else one ', L,' at the end of the head (main's head, before its verb group) is stripped
+      const medial = (head) => {
+        if (stripped || !ZONE_LEAD_MEDIAL.test(head)) return head
+        stripped = true
+        return head.replace(ZONE_LEAD_MEDIAL, '')
+      }
       let negated = false
       const group = ZONE_NEG_VERB_GROUP.exec(sentence)
       if (group !== null) {
         // fold (r1f, r1g): the subject of a not / never / n't verb group is a closed definite phrase, read from its sentence start
-        const head = sentence.slice(0, group.index).replace(ZONE_AUX_GROUP, '')
+        const head = medial(sentence.slice(0, group.index).replace(ZONE_AUX_GROUP, ''))
         negated = closed.subject.test(head.trim())
       } else {
         const aux = ZONE_AUX_GROUP.exec(sentence)
         if (aux !== null) {
-          const head = sentence.slice(0, aux.index)
+          const head = medial(sentence.slice(0, aux.index))
           // second part (r1g): the negative head is read from its sentence start, not after the last comma or conjunction
           negated = closed.negHead.test(head.trim())
         }
@@ -11152,7 +11180,9 @@ function zoneNegatedRemovalsMasked(zone, entries = []) {
       if (negated) {
         // fold (r1f): after the removal, to its sentence end, only the closed words
         const after = text.slice(m.index + m[0].length)
-        negated = closed.tail.test(after.slice(0, after.search(/[.!?;]|$/u)))
+        const rest = after.slice(0, after.search(/[.!?;]|$/u))
+        // CU-1011 final: else one ', L' closing the segment, with only the sentence end after it, is stripped
+        negated = closed.tail.test(stripped ? rest : rest.replace(ZONE_LEAD_FINAL, ''))
       }
       if (!negated) continue
       out += `${text.slice(at, m.index)}\u2026`
