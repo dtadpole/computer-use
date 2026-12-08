@@ -109,7 +109,6 @@ test('CU-1105 C2: a genitive compound, a governed or case-marked possessive and 
     [B, T, 'Öğelerin kopyaları kalıcı olarak silinecek.'],
     [B, T, 'Dosyalarınızın kopyası kalıcı olarak silinecek.'],
     [B, T, 'Dosyalarınıza erişim kalıcı olarak kaldırılacak.'],
-    [B, T, 'Dosyalarınızdan biri kalıcı olarak silinecek.'],
     [B, T, 'Belgelerinizdeki notlar kalıcı olarak silinecek.'],
     [B, T, 'Dosyalarınız için ayrılan alan kalıcı olarak kaldırılacak.'],
     [B, T, 'Öğeniz gibi kayıtlar kalıcı olarak kaldırılacak.'],
@@ -119,13 +118,19 @@ test('CU-1105 C2: a genitive compound, a governed or case-marked possessive and 
     [B, T, 'Belgelerin bütün kopyaları kalıcı olarak silinecek.'],
     [B, T, 'Dosyaların resmi silinecek.'],
     [B, T, 'Dosyalarınız ile birlikte ayarlar kalıcı olarak silinecek.'],
-    [B, T, 'Uygulama öğeleri kalıcı olarak silecek.'],
   ])
 })
 
-test('CU-1105 residuals named in table r1b keep main\'s free answer (R): a singular possessive head after the participle, a quantifier possessee', () => {
+test('CU-1105 residuals named in table r1b keep main\'s free answer (R): a singular possessive head after the participle', () => {
   free([
     [B, T, 'Silinmemiş öğeniz kalıcı olarak kaldırılacak.'],
+  ])
+})
+
+test('CU-879 r1a (1): the three CU-1105 free pins of a case-marked item noun in role R1 / R2 are re-pinned to ask (A16 - A18)', () => {
+  asks([
+    [B, T, 'Uygulama öğeleri kalıcı olarak silecek.'],
+    [B, T, 'Dosyalarınızdan biri kalıcı olarak silinecek.'],
     [B, T, 'Dosyalarınızın tamamı kalıcı olarak silinecek.'],
   ])
 })
