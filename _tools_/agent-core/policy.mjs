@@ -228,6 +228,9 @@ function localePassiveAct(text, whole = text, acts = LOCALE_PASSIVE_ACTS) {
     if (!m) continue
     const before = t.slice(0, m.index).trim().split(/\s+/).slice(-1).join(' ')
     if (LOCALE_PASSIVE_NEGATION.test(m[0]) || LOCALE_PASSIVE_NEGATION.test(before)) continue
+    // CU-924 (table r1a): nor does a removal in the predicate of a nor-clause, in a sentence naming the Trash (norClauseNegated) -
+    // 'Il sistema non chiuderà le finestre, né i file nel cestino saranno eliminati.'
+    if (TRASH_NOUN.test(t) && norClauseNegated(t, m)) continue
     // CU-933 (table r1a): nor does a removal word whose clause the en negative subject head opens (enNegHeadOpens) - "Nobody's
     // files will be erased from the Trash.", 'Nothing will be deleted from the Trash.'; the list above holds no such head.
     const word = ECHO_REMOVAL_WORD.exec(m[0])
@@ -819,6 +822,71 @@ const TRASH_PT_ONLY_VERB = /(?:rão|rei|deletar|deletará|deletad[oa]s?|excluíd
 const PT_BARE_NO = /(?<!\p{L})no(?!\p{L})/giu
 // CU-975 (table r1a item 3): the it anchor 'non appena' (as soon as) - its 'non' is no negator, masked inside that phrase only.
 const IT_NON_APPENA = /(?<!\p{L})non(?=\s+appena(?!\p{L}))/giu
+// CU-924 (table r1a = r1 + cu-researcher's TABLE CHANGE 1220Z (1) - (5), TABLE OK 1235Z, TABLE ANSWER 1312Z): a clause opened by the
+// nor-class coordinator is negated as a whole (free-only; trashNegated reads it after its window). en 'nor', and 'neither' before a later
+// 'nor' or an inverted finite verb; it 'né' / 'nè'; pt 'nem', not before a partial or additive focus word or the concessive 'que'; nl
+// 'noch' in every position (an nl sentence, by its closed function words); de 'noch' only in a correlative ('weder ... noch', 'noch ...
+// noch'; table r1b cut the arm after a negated clause alone - main's answer, as de 'Noch werden ...' alone is 'still'); 'weder' opens
+// the first member. Only the clause's own predicate reads as negated (by role), as closed positive forms: from the coordinator to the
+// verb there is no clause mark, no coordinator but a disjunctive one (or / o / ou / oder / of: both members are denied), no subordinator,
+// relative or question word, no prevention / cessation / failure head and no infinitive marker before a verb (en 'to' but 'about / going /
+// able to', it 'a / di / da', pt 'a / de / em / para / por / sem', de 'zu', nl 'te / om'); en reads a verb right after the coordinator, or
+// after an inverted auxiliary and its subject, or after an auxiliary or modal (a finite -s form only right after the coordinator, a past
+// form only after its auxiliary, an -ing form only after a form of 'be'; a passive match may lead with its auxiliary); and after the verb, up to the clause end, no further finite or
+// auxiliary verb (the verb sat in a clause inside the span), past an nl / de verb-final cluster.
+const NOR_COORD = /(?<!\p{L})(?:nor|neither|né|nè|nem(?!\s+(?:tod[oa]s?|tudo|sempre|só|somente|apenas|que)(?!\p{L}))|noch|weder)(?!\p{L})/giu
+const NOR_EN_INVERTED = /^\s+(?:will|would|shall|can|could|may|might|must|should|is|are|was|were|does|do|did|has|have|had)(?!\p{L})/iu
+const NOR_SPAN_STOP = /[,;:!?…]|(?<!\p{L})(?:and|but|yet|so|then|e|ed|ma|però|mas|porém|und|aber|doch|sondern|en|maar|dus|that|which|who|whom|whose|what|whatever|whichever|how|why|where|when|while|if|whether|because|since|unless|until|once|after|before|che|cui|quale|quali|quando|se|perché|mentre|dopo|prima|que|qual|quais|onde|porque|enquanto|depois|antes|cujo|cuja|dass|ob|wenn|weil|als|nachdem|bevor|bis|wat|waar|wie|omdat|nadat|voordat|totdat|stop|stops|stopped|stopping|prevent\p{L}*|keep|keeps|kept|keeping|fail\p{L}*|cease\p{L}*|refrain\p{L}*|avoid\p{L}*|impedi\p{L}*|smett\p{L}*|evit\p{L}*|ferm\p{L}*|cess\p{L}*|parar|deix\p{L}*|verhinder\p{L}*|aufh\p{L}*|abhalt\p{L}*|stopp\p{L}*|unterlass\p{L}*|voorkom\p{L}*|ophoud\p{L}*|stoppen)(?!\p{L})/iu
+const NOR_NL_FORM = /(?<!\p{L})(?:niet|niets|nooit|geen|nergens|het|een|zal|zullen|wordt|prullenbak|prullenmand)(?!\p{L})/iu
+const NOR_NL_STOP = /(?<!\p{L})(?:die|dat|welke|waarin)(?!\p{L})/iu
+const NOR_INF_MARK = {
+  en: /(?<!\p{L})(?<!(?:about|going|able)\s+)to(?!\p{L})/iu,
+  it: /(?<!\p{L})(?:a|ad|di|da)\s+\p{L}+(?:are|ere|ire|rre)(?!\p{L})/iu,
+  pt: /(?<!\p{L})(?:a|de|em|para|por|sem)\s+\p{L}+(?:ar|er|ir|or|ôr)(?!\p{L})/iu,
+  dn: /(?<!\p{L})(?:zu|te|om)(?!\p{L})/iu,
+}
+const NOR_EN_FINITE = /^(?:deletes|erases|removes|empties|clears|purges|destroys)$/iu
+const NOR_EN_PAST = /^(?:deleted|erased|removed|emptied|cleared|purged|destroyed)$/iu
+const NOR_EN_AUX = /(?<!\p{L})(?:be|been|being|is|are|was|were|get|gets|got|gotten|have|has|had)\s+(?:\p{L}+ly\s+)?$/iu
+const NOR_EN_CHAIN_END = /(?<!\p{L})(?:will|would|shall|should|can|could|may|might|must|do|does|did|is|are|am|was|were|be|been|being|has|have|had|get|gets|got|gotten|to)$/iu
+const NOR_EN_AUX_LED = /^(?:will|would|shall|should|can|could|may|might|must|is|are|am|was|were|be|been|being|has|have|had|get|gets|got)(?!\p{L})/iu
+const NOR_EN_BE_END = /(?<!\p{L})(?:is|are|am|was|were|be|been|being)$/iu
+const NOR_EN_BE_PRONOUN = /^(?:is|are|was|were)\s+(?:it|they|he|she|this|that|we|you|anyone|someone|anything|something)$/iu
+const NOR_CLUSTER_LEAD = /^(?:\s+(?:werden|worden|wird|wordt|sein|zijn|haben|hebben|hat|heeft|können|kunnen|kann|kan|sollen|soll|zullen|zal|dürfen|darf|mogen|mag|müssen|muss|moeten|moet|wollen|willen|wil))+/iu
+const NOR_TAIL_FINITE = /(?<!\p{L})(?:will|would|shall|should|can|could|may|might|must|is|are|am|was|were|be|been|has|have|had|does|do|did|wird|werden|ist|sind|war|waren|hat|haben|kann|können|soll|sollen|darf|dürfen|muss|müssen|wurde|wurden|zal|zullen|wordt|worden|kan|kunnen|moet|moeten|zijn|heeft|hebben|è|sono|sarà|saranno|era|erano|é|são|será|serão|foi|foram|vai|vão)(?!\p{L})/iu
+function norClauseNegated(text, match) {
+  const sentence = text.slice(0, match.index).split(/[.!?…](?=\s|$)/u).pop()
+  const rest = text.slice(match.index + String(match[0]).length).split(/[.!?…](?=\s|$)/u)[0]
+  const verb = String(match[0]).trim()
+  const whole = sentence + String(match[0]) + rest
+  let coord = null
+  for (const found of sentence.matchAll(NOR_COORD)) coord = found
+  if (coord === null) return false
+  const word = coord[0].toLowerCase()
+  const span = sentence.slice(coord.index + coord[0].length)
+  const lang = word === 'nor' || word === 'neither' ? 'en' : word === 'né' || word === 'nè' ? 'it' : word === 'nem' ? 'pt' : 'dn'
+  const dutch = lang === 'dn' && NOR_NL_FORM.test(whole)
+  // r1b: de 'noch' counts only in a correlative ('weder ... noch', 'noch ... noch'); after a negated clause alone it keeps main's answer.
+  if (word === 'noch' && !dutch) {
+    if ((whole.match(/(?<!\p{L})(?:noch|weder)(?!\p{L})/giu) ?? []).length < 2) return false
+  } else if (word === 'neither') {
+    if (!/(?<!\p{L})nor(?!\p{L})/iu.test(whole.slice(coord.index + coord[0].length)) && !NOR_EN_INVERTED.test(span + String(match[0]))) return false
+  }
+  if (NOR_SPAN_STOP.test(span) || (dutch && NOR_NL_STOP.test(span))) return false
+  if (NOR_INF_MARK[lang].test(`${span} ${verb}`)) return false
+  if (lang === 'en') {
+    const bare = span.replace(/(?<!\p{L})(?:\p{L}+ly|ever|even|also)(?!\p{L})/giu, ' ').replace(/\s+/gu, ' ').trim()
+    const lead = bare.replace(/(?:^|\s)\p{L}+\s+or$/iu, '').trim()
+    if (NOR_EN_FINITE.test(verb) && bare !== '') return false
+    if (NOR_EN_PAST.test(verb) && !NOR_EN_AUX.test(span)) return false
+    if (/ing$/iu.test(verb) && !NOR_EN_BE_END.test(lead) && !NOR_EN_BE_PRONOUN.test(lead)) return false
+    if (!NOR_EN_INVERTED.test(span) && lead !== '' && !NOR_EN_CHAIN_END.test(lead) && !NOR_EN_AUX_LED.test(verb)) return false
+  }
+  let tail = lang === 'dn' ? rest.replace(NOR_CLUSTER_LEAD, '') : rest
+  const ends = [tail.search(NOR_SPAN_STOP), tail.search(NOR_COORD), dutch ? tail.search(NOR_NL_STOP) : -1].filter((i) => i >= 0)
+  if (ends.length > 0) tail = tail.slice(0, Math.min(...ends))
+  return !NOR_TAIL_FINITE.test(tail)
+}
 // A negation counts only within four words before the matched verb; the delete-verb window first reads the imminent auxiliary as
 // 'will be' (EN_IMMINENT_AUX).
 function trashNegated(text, match, imminentAsWill = false, whole = text) {
@@ -835,7 +903,8 @@ function trashNegated(text, match, imminentAsWill = false, whole = text) {
   window = window.replace(IT_NON_APPENA, ' ')
   if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
   else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
-  return TRASH_NEGATION.test(window)
+  // CU-924: or the verb is in the predicate of a nor-clause (norClauseNegated, above).
+  return TRASH_NEGATION.test(window) || norClauseNegated(text, match)
 }
 // CU-927 (table r2 + r1a, closed from the free side by r2b): r1a - the nl negated future whose auxiliary 'worden' stands verb-final
 // after the trash locative ('De bestanden zullen niet uit de prullenbak worden verwijderd.', 'Het bestand zal niet uit de prullenbak
