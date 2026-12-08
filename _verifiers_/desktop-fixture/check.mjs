@@ -205,6 +205,17 @@ test('CU Ledger builds the owner-rule overlays as asked: faint, floating, and la
     const waited = Date.now() - t0
     assert.equal(await shown(), 1, 'the late overlay never appeared after the trigger')
     assert.ok(waited >= 250, `the late overlay appeared ${waited} ms after the trigger, before its 300 ms delay`)
+    // CU-794: the front-taker - an overlay that, once shown, activates CU Ledger; only that one says so.
+    const activated = async () => (JSON.stringify(await ledger.state()).match(/"activated":true/g) ?? []).length
+    assert.equal(await activated(), 0, 'an overlay without activate claimed to take the front')
+    await ledger.call('reset')
+    await ledger.open('overlay', { ...rect, afterTrigger: true, delayMs: 100, activate: true })
+    await new Promise((r) => setTimeout(r, 200))
+    assert.equal(await shown(), 0, 'the front-taker appeared before any trigger')
+    const t1 = Date.now()
+    await fixture.call('trigger')
+    while ((await shown()) === 0 && Date.now() - t1 < 3000) await new Promise((r) => setTimeout(r, 25))
+    assert.deepEqual([await shown(), await activated()], [1, 1], 'the front-taker did not appear once, marked activated, after the trigger')
   } finally {
     await ledger.close()
   }

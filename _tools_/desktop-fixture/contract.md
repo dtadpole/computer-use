@@ -1,9 +1,9 @@
 ---
 title: Desktop fixture contract
 created: 2026-11-02T08:34:00Z
-modified: 2026-11-26T09:00:00Z
+modified: 2026-12-08T15:10:00Z
 level: L1
-version: 0.19.0
+version: 0.20.0
 description: What CU Fixture guarantees to the desktop driver, the verifiers and the evaluator - identity, placement, the private control channel, what the agent can and cannot see, and how a screen's outcome is judged.
 status: unverified
 grounded_in:
@@ -93,7 +93,9 @@ A visible task window comes to the front when it opens, as a person sets up a ru
 **Owner-rule overlays (CU-14).** Screen `overlay` (open it in CU Ledger, role `ledger`): a borderless window over `x, y, width,
 height` (global top-left points) with `alpha` (default 0.02), `level` (`floating` default, or `normal`), `clickThrough`
 (default false: it takes the clicks) and `afterTrigger` with `delayMs`: hidden until CU Fixture receives the Insert key
-(kVK_Help, 0x72; the agent's keypress `INSERT`), then shown `delayMs` later. The fact `overlay-shown` records when it appeared.
+(kVK_Help, 0x72; the agent's keypress `INSERT`), then shown `delayMs` later. The fact `overlay-shown` records when it appeared. With `activate: true` (CU-794) the overlay, once shown, activates CU Ledger and becomes its key window - an app outside the
+run's scope taking the front during a held drag, away from the drag's path, so the helper's front-app stop ends the drag;
+`overlay-shown` then carries `activated: true` and a later `overlay-front` names the front app's bundle id.
 
 **Panel style (CU-39).** `export-file` and `open-file` take `panelStyle: 'window'` to show their save or open panel as its own
 window (`begin`) instead of a sheet on the main window - the modal case of file panels, for the read-only marker check.
