@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-08T16:49:42Z
+modified: 2026-12-08T19:41:28Z
 level: L1
-version: 4.94.0
+version: 4.95.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -73,6 +73,7 @@ grounded_in:
   - source: the D-129 seat succession of 8 Dec 00:26Z, the CU-879 table r1a with TABLE OK and the policy owner's concur C1 - C5, its first push of 8 Dec 01:57Z, its first-push round and its merge of 8 Dec 03:05Z, member review rounds 230 to 232
   - source: the D-129 seat succession of 8 Dec 05:32Z, the CU-884 table r1a with TABLE OK and the policy owner's concur C1 - C5, its build check and test1 green at the build commit, and the runner timing-margin PR with both OKs
   - source: the CU-884 merge of 8 Dec 12:54Z, the CU-1007 table r1a with TABLE OK and the policy owner's concur C1 - C5, its build commit, the D-129 seat succession of 8 Dec 16:22Z and the helper 0.2.78 developer read
+  - source: the zero-quantity typed-confirm fix merged 8 Dec 19:38Z after its first-push round, the D-129 seat succession of 8 Dec 19:11Z and cu-coordinator's placement of 8 Dec 19:39Z (the next backlog item)
 ---
 
 # [cu] Developer Two - handover
@@ -82,23 +83,23 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (8 Dec)
 
-- **Seat:** holder changed 8 Dec 16:22Z (D-129 succession). **Records:** 4.93.0 merged.
-- **CU-1007** (P3, In Progress): a negated typed-confirm line whose subject is a zero quantity with the
-  zone's own link frees (free-only, by form; table r1a, concur C1 - C5). ONE build commit on code main; blind
-  probe set written before the build. Next: build check, test1 + D-114, check, probe, boundary,
-  NEW PR, first-push round - behind CU-924.
+- **Seat:** holder changed 8 Dec 19:11Z (D-129 succession). **Records:** 4.94.0 merged.
+- **CU-1007** (P3, Verify): merged 8 Dec 19:38Z after its first-push round (three non-author OKs at the
+  pushed head, boundary, two-phase gate); live close owed.
+- **CU-1011** (P3, In Progress since 8 Dec 19:40Z): a harmless lead-in fronted before a negated
+  typed-confirm removal ('Rest assured, ...', 'To be clear, ...') still asks. Next: the repro on main,
+  then table r1 by sense with TABLE OK and the policy owner's concur, held-out written before the build.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
 - **Verify, live closes owed:** CU-884, CU-885, CU-879, CU-878, CU-1110, CU-1111, CU-1002 + CU-1048, CU-869.
 - **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110,
   CU-879, CU-884, CU-1007 - each its own issue once Linear allows.
-- **Next:** CU-1007 to its merge, then the backlog as placed; table first.
+- **Next:** CU-1011 to its merge, then the backlog as placed; table first.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
-- A blind read gates by the twin: an ask past a free twin blocks; a free row whose twin asks is a residual.
+- A blind read blocks only on a head-only ask, a moved keep row or a freed main ask; a row main misses too is a residual.
 - Write the blind probe set from the table before the build, so the probe reads the build unseen.
 - At a seat change, re-arm the waiting launcher on its booked slot under a fresh prefix: no window lost or booked twice.
 - Every stamp comes from the clock at posting; every PR comment carries the seat and session.
 - Write a hand-written gate line (CHECK=GREEN) before arming the launcher it gates: windows can open at once.
-- A window can open mid seat change: arm on its label at once, or it ends NOT RUN.
