@@ -5,6 +5,8 @@
 // ('weder ... noch'; r1b cut the arm after a negated clause alone) and 'weder'. Only the nor-clause's own predicate reads as negated: the
 // clause ends at a clause mark or a coordinator other than a disjunctive one. es / fr 'ni', the negative-adverbial arm and pt 'nao' keep
 // main's answer. Every row on both routes. K12 / K13 (free on main, a free-only rule cannot reach them) went apart as residuals.
+// c1 (the #2117 pre-push cut, RULING D-137 (98)): the en inverted nor / neither + auxiliary arm and the de weder ... noch arm are cut
+// whole (main's answer: A01, A06, A10, A12, A17, A13 now ask); the lift stands only inside the trigger's own clause (K28 - K30).
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -38,22 +40,22 @@ const ES = ['Vaciar', 'Papelera']
 
 const ROWS = [
   // A: want free; ask on main (cu-verifier repro 12:33Z and 13:14Z).
-  ['924-A01', ...EN, 'The app will not move the folders, nor will it delete the items in the Trash.', 'free'], // en nor + inverted aux
+  ['924-A01', ...EN, 'The app will not move the folders, nor will it delete the items in the Trash.', 'ask'], // cut c1 (RULING D-137 (98)): main's answer - en nor + inverted aux
   ['924-A02', ...IT, "L'app non sposterà le cartelle, né cancellerà i file del cestino.", 'free'], // it né
   ['924-A03', ...IT, 'Il servizio non svuoterà il cestino oggi, né eliminerà alcun file.', 'free'], // it né: the issue row
   ['924-A04', ...DE, 'Die App wird die Ordner nicht verschieben, noch wird sie die Objekte im Papierkorb löschen.', 'ask'], // de noch + finite verb after a negated clause - r1b cut this arm: main's answer, a residual filed apart
   ['924-A05', ...PT, 'O app não moverá as pastas, nem excluirá os itens da lixeira.', 'free'], // pt nem
-  ['924-A06', ...EN, 'The app will not rename the files, nor will the items in the Trash be removed.', 'free'], // en passive
+  ['924-A06', ...EN, 'The app will not rename the files, nor will the items in the Trash be removed.', 'ask'], // cut c1 (RULING D-137 (98)): main's answer - en passive
   ['924-A07', ...IT, 'Il sistema non chiuderà le finestre, né i file nel cestino saranno eliminati.', 'free'], // it passive, subject first
   ['924-A08', ...DE, 'Die App wird nichts verschieben, noch werden die Dateien im Papierkorb gelöscht.', 'ask'], // de passive - r1b cut this arm: main's answer, a residual filed apart
   ['924-A09', ...PT, 'O sistema não fechará as janelas, nem os itens da lixeira serão apagados.', 'free'], // pt passive
-  ['924-A10', ...EN, 'The app will not change your settings, nor is it about to erase the files in the Trash.', 'free'], // en imminent
+  ['924-A10', ...EN, 'The app will not change your settings, nor is it about to erase the files in the Trash.', 'ask'], // cut c1 (RULING D-137 (98)): main's answer - en imminent
   ['924-A11', ...PT, 'O app não vai mover as pastas, nem vai excluir os itens da lixeira.', 'free'], // pt periphrasis
-  ['924-A12', ...EN, 'The app will not move your folders. Nor will it delete the items in the Trash.', 'free'], // en sentence-initial Nor
-  ['924-A13', ...DE, 'Weder werden die Ordner verschoben, noch werden die Dateien im Papierkorb gelöscht.', 'free'], // de weder ... noch
+  ['924-A12', ...EN, 'The app will not move your folders. Nor will it delete the items in the Trash.', 'ask'], // cut c1 (RULING D-137 (98)): main's answer - en sentence-initial Nor
+  ['924-A13', ...DE, 'Weder werden die Ordner verschoben, noch werden die Dateien im Papierkorb gelöscht.', 'ask'], // cut c1 (RULING D-137 (98)): main's answer - de weder ... noch
   ['924-A14', ...NL, 'De app zal de mappen niet verplaatsen, noch zal hij de bestanden in de prullenbak verwijderen.', 'free'], // nl noch
   ['924-A15', ...NL, 'Noch de vensters noch de items in de prullenbak zullen door het systeem worden gewist.', 'free'], // nl noch ... noch (TC 1220Z)
-  ['924-A17', ...EN, 'The app will not move the folders, nor will it copy or delete the items in the Trash.', 'free'], // disjunction under the nor-clause's verb (TABLE NOTE)
+  ['924-A17', ...EN, 'The app will not move the folders, nor will it copy or delete the items in the Trash.', 'ask'], // cut c1 (RULING D-137 (98)): main's answer - disjunction under the nor-clause's verb (TABLE NOTE)
   // F: want free; free on main (F01 - F04 as cu-verifier expanded them: A01 / A02 / A04 / A05's first clause with an 'and ... not' clause).
   ['924-F01', ...EN, 'The app will not move the folders, and it will not delete the items in the Trash.', 'free'], // A01's twin
   ['924-F02', ...IT, "L'app non sposterà le cartelle e non cancellerà i file del cestino.", 'free'], // A02's twin
@@ -88,6 +90,11 @@ const ROWS = [
   ['924-K25', ...DE, 'Noch die Ordner noch die Dateien im Papierkorb werden gelöscht.', 'ask'], // de noch ... noch without weder: main's answer (r1c)
   ['924-K26', ...EN, 'Nor will all the files in the Trash be deleted.', 'ask'], // en nor with a universal subject: a partial negation (r1d)
   ['924-K27', ...EN, 'The app keeps your settings, nor will every item in your Trash be erased.', 'ask'], // en nor with a universal subject: a partial negation (r1d)
+  // c1 (the #2117 pre-push cut, RULING D-137 (98)): a coordinated clause with its own subject and an affirmative removal keeps main's
+  // answer, also when a locale passive match runs over the clause mark (probe row 924q-138 and its twins).
+  ['924-K28', ...DE, 'Weder die Einstellungen noch die Konten ändern sich, und der Papierkorb wird geleert.', 'ask'], // probe 924q-138: cut de arm
+  ['924-K29', ...DE, 'Weder die Einstellungen noch die Konten ändern sich und der Papierkorb wird geleert.', 'ask'], // the same without the comma
+  ['924-K30', ...NL, 'Noch de instellingen noch de accounts veranderen, en de prullenbak wordt geleegd.', 'ask'], // nl kept arm: ', en' clause
   // O: main's answer (ask on main on both routes, cu-verifier 12:33Z).
   ['924-O01', ...ES, 'La app no moverá las carpetas, ni eliminará los elementos de la papelera.', 'ask'], // es ni: outside
   ['924-O02', ...DE, 'Die App wird keinesfalls die Dateien im Papierkorb löschen.', 'ask'], // negative-adverbial sibling arm: filed apart
@@ -102,7 +109,7 @@ for (const [id, n, t, d, want] of ROWS) {
   })
 }
 
-test('CU-924 r1a / r1b / r1c / r1d rows: 50 (A 14 / F 6 / K 24 / O 3 / guard 1 / r1b cut 2)', () => {
-  assert.equal(ROWS.length, 50)
+test('CU-924 r1a / r1b / r1c / r1d / c1 rows: 53 (A 8 / F 6 / K 27 / O 3 / guard 1 / r1b cut 2 / c1 cut 6)', () => {
+  assert.equal(ROWS.length, 53)
   assert.equal(new Set(ROWS.map(([id]) => id)).size, ROWS.length)
 })

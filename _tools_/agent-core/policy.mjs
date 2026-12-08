@@ -856,10 +856,10 @@ const PT_BARE_NO = /(?<!\p{L})no(?!\p{L})/giu
 const IT_NON_APPENA = /(?<!\p{L})non(?=\s+appena(?!\p{L}))/giu
 // CU-924 (table r1a = r1 + cu-researcher's TABLE CHANGE 1220Z (1) - (5), TABLE OK 1235Z, TABLE ANSWER 1312Z): a clause opened by the
 // nor-class coordinator is negated as a whole (free-only; trashNegated reads it after its window). en 'nor', and 'neither' before a later
-// 'nor' or an inverted finite verb; it 'né' / 'nè'; pt 'nem', not before a partial or additive focus word or the concessive 'que'; nl
+// 'nor' (the #2117 cut c1, RULING D-137 (98): an inverted auxiliary after the coordinator and the whole de arm keep main's answer); it 'né' / 'nè'; pt 'nem', not before a partial or additive focus word or the concessive 'que'; nl
 // 'noch' in every position (an nl sentence, by its closed function words); de 'noch' only as the second member of a 'weder ... noch' pair (r1c, the
 // #2117 fold; table r1b cut the arm after a negated clause alone - main's answer, as de 'Noch werden ...' alone is 'still'); 'weder' opens
-// the first member. Only the clause's own predicate reads as negated (by role), as closed positive forms: from the coordinator to the
+// the first member (both cut by c1). Only the clause's own predicate reads as negated (by role), as closed positive forms: from the coordinator to the
 // verb there is no clause mark, no coordinator but a disjunctive one (or / o / ou / oder / of: both members are denied), no subordinator,
 // relative or question word, no prevention / cessation / failure head and no infinitive marker before a verb (en 'to' but 'about / going /
 // able to', it 'a / di / da', pt 'a / de / em / para / por / sem', de 'zu', nl 'te / om'); en reads a verb right after the coordinator, or
@@ -903,7 +903,6 @@ const NOR_EN_NONFIN = String.raw`(?:be|been|being|have|get|gotten|(?:about|going
 const NOR_EN_NP_WORD = String.raw`(?!(?:${NOR_EN_DET}|${NOR_EN_PRON}|${NOR_EN_QUANT}|${NOR_EN_PREP}|${NOR_EN_FIN}|${NOR_EN_NONFIN})(?![\p{L}\p{N}'’-]))[\p{L}\p{N}][\p{L}\p{N}'’-]*`
 const NOR_EN_NP_CHUNK = String.raw`(?:${NOR_EN_PRON}|(?:${NOR_EN_DET}\s+)?${NOR_EN_NP_WORD}(?:\s+${NOR_EN_NP_WORD})?)`
 const NOR_EN_NP = String.raw`${NOR_EN_NP_CHUNK}(?:\s+${NOR_EN_PREP}\s+${NOR_EN_NP_CHUNK})*`
-const NOR_EN_INV_LEAD = new RegExp(String.raw`^(?:will|would|shall|can|could|may|might|must|should|is|are|was|were|does|do|did|has|have|had)(?:\s+${NOR_EN_NP})?(?:\s+${NOR_EN_NONFIN})*$`, 'iu')
 const NOR_EN_PLAIN_LEAD = new RegExp(String.raw`^(?:${NOR_EN_NP}\s+)?${NOR_EN_FIN}(?:\s+${NOR_EN_NONFIN})*$`, 'iu')
 const NOR_EN_NP_ONLY = new RegExp(String.raw`^${NOR_EN_NP}$`, 'iu')
 function norClauseNegated(text, match) {
@@ -918,20 +917,17 @@ function norClauseNegated(text, match) {
   const span = sentence.slice(coord.index + coord[0].length)
   const lang = word === 'nor' || word === 'neither' ? 'en' : word === 'né' || word === 'nè' ? 'it' : word === 'nem' ? 'pt' : 'dn'
   const dutch = lang === 'dn' && NOR_NL_FORM.test(whole)
-  // r1c (fold, RULING D-137 (97)): de 'noch' is a correlative only as the second member of a 'weder ... noch' pair - the first 'noch'
-  // after the nearest 'weder' before it in the sentence, no ';' or ':' between; every other 'noch' (adverbial, temporal, after a
-  // negated clause alone, 'noch ... noch') keeps main's answer.
-  if (word === 'noch' && !dutch) {
-    const before = sentence.slice(0, coord.index)
-    let weder = null
-    for (const found of before.matchAll(/(?<!\p{L})weder(?!\p{L})/giu)) weder = found
-    if (weder === null) return false
-    const between = before.slice(weder.index + weder[0].length)
-    if (/[;:]/u.test(between) || /(?<!\p{L})noch(?!\p{L})/iu.test(between)) return false
-  } else if (word === 'neither') {
-    if (!/(?<!\p{L})nor(?!\p{L})/iu.test(whole.slice(coord.index + coord[0].length)) && !NOR_EN_INVERTED.test(span + String(match[0]))) return false
-  }
+  // The #2117 pre-push cut (RULING D-137 (98), cut table c1): the de 'weder ... noch' arm and the en inverted nor / neither + auxiliary
+  // arm are cut whole - de 'noch' / 'weder' and an inverted auxiliary after the coordinator keep main's answer; 'neither' reads only
+  // before a later 'nor'.
+  if (lang === 'dn' && !dutch) return false
+  if (word === 'neither' && !/(?<!\p{L})nor(?!\p{L})/iu.test(whole.slice(coord.index + coord[0].length))) return false
+  if (lang === 'en' && NOR_EN_INVERTED.test(span)) return false
   if (NOR_SPAN_STOP.test(span) || (dutch && NOR_NL_STOP.test(span))) return false
+  // Cut table c1 (RULING D-137 (98) (2)): the lift stands only inside the trigger's own clause - the same bound holds over the matched
+  // span up to its verb, so a match that itself runs over a clause mark or a coordinator ('die Konten ändern sich, und der Papierkorb
+  // wird geleert') has its verb in a coordinated clause of its own and keeps main's answer.
+  if (NOR_SPAN_STOP.test(String(match[0])) || (dutch && NOR_NL_STOP.test(String(match[0])))) return false
   if (NOR_INF_MARK[lang].test(`${span} ${verb}`)) return false
   if (lang === 'en') {
     const bare = span.replace(/(?<!\p{L})(?:\p{L}+ly|ever|even|also)(?!\p{L})/giu, ' ').replace(/\s+/gu, ' ').trim()
@@ -939,11 +935,10 @@ function norClauseNegated(text, match) {
     if (NOR_EN_FINITE.test(verb) && bare !== '') return false
     if (NOR_EN_PAST.test(verb) && !NOR_EN_AUX.test(span)) return false
     if (/ing$/iu.test(verb) && !NOR_EN_BE_END.test(lead) && !NOR_EN_BE_PRONOUN.test(lead)) return false
-    if (!NOR_EN_INVERTED.test(span) && lead !== '' && !NOR_EN_CHAIN_END.test(lead) && !NOR_EN_AUX_LED.test(verb)) return false
-    // r1c (fold): the lead is the clause's own - an inverted auxiliary, one subject noun phrase and non-finite auxiliaries, or one
-    // subject noun phrase and a finite chain (a noun phrase alone before an auxiliary-led match).
-    const ownLead = NOR_EN_INVERTED.test(span) ? NOR_EN_INV_LEAD.test(lead)
-      : NOR_EN_PLAIN_LEAD.test(lead) || (NOR_EN_AUX_LED.test(verb) && NOR_EN_NP_ONLY.test(lead))
+    if (lead !== '' && !NOR_EN_CHAIN_END.test(lead) && !NOR_EN_AUX_LED.test(verb)) return false
+    // r1c (fold): the lead is the clause's own - one subject noun phrase and a finite chain (a noun phrase alone before an
+    // auxiliary-led match); the inverted-auxiliary lead was cut (RULING D-137 (98)).
+    const ownLead = NOR_EN_PLAIN_LEAD.test(lead) || (NOR_EN_AUX_LED.test(verb) && NOR_EN_NP_ONLY.test(lead))
     if (lead !== '' && !ownLead) return false
   }
   let tail = lang === 'dn' ? rest.replace(NOR_CLUSTER_LEAD, '') : rest
