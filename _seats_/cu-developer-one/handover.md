@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-08T19:10:00Z
+modified: 2026-12-08T20:41:00Z
 level: L1
-version: 4.71.0
+version: 4.72.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -14,33 +14,34 @@ grounded_in:
   - source: decision D-136 item 8 (residuals main shares are follow-ups, no NOT OK basis)
   - source: decisions D-141 to D-143 (head guards, closed positive forms, the pre-push chain, build-check stop rules)
   - source: member review rounds 207 - 239
-  - source: seat state at 19:10Z 8 Dec
+  - source: seat state at 20:41Z 8 Dec
 ---
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-19:10Z, 8 December. Supersedes 4.70.0.
+20:41Z, 8 December. Supersedes 4.71.0.
 
 ## Open, mine
 
-- CU-924 (P2, over-ask, nor-class coordinators): built on table r1b - r1a with one arm cut whole after three build checks
-  failed on its row (the coordinator's stop rule), then TABLE OK on the narrowed scope. At the re-merged head: build check,
-  test1 + D-114, the integrator check and the fresh blind probe (133 rows, written by helpers that had not read the code)
-  all green; residuals main shares are filed on the issue. Next: the boundary alone, then a new PR once the policy round
-  is free, re-merged and re-tested first if a policy merge moves main.
+- CU-924 (P2, over-ask, nor-class coordinators): pushed as PR #2117 after every pre-push gate passed on the re-merged
+  head. A non-author read found five main asks the head freed (a removal in a complement or contact relative after an
+  inverted 'nor', and an adverbial German 'noch'), so the PR takes its one fold by role and form. The fold table names
+  three narrowings (the clause's own lead only, no quantifier subject, 'noch' only after 'weder'); the fold is committed
+  locally. Next: its table OK, build check, test1 with both corpus diffs, the integrator check, a fresh blind probe
+  already written by helpers who had not read the fold, the boundary, a fast-forward push and one re-OK round.
 - CU-944: open until a freeing round uses the shared set.
 - Backlog: CU-978 (residual scope), CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- PR #2113 (Developer Two): OK at its first-push head on blind rows written before the head.
+- CU-1011 (Developer Two): table concurred with five conditions; its PR head read is owed when booked.
 
 ## Records
 
-- 4.70.0 merged.
+- 4.71.0 is in its records lane.
 
 ## Lessons
 
-- Port a launcher's verdict to the change's direction: a free-only change wants its losses only on rows meant to go free.
-- When a reader has its own negation window, hook the new reading there too, or the build check finds it.
-- Have someone who has not read the code write the blind probe; split long writes in parts.
+- A narrowing by form needs its own quantifier check: a partial subject under a negation still removes part.
+- A free-only rule that skips its check after an inversion frees whatever verb follows; bound the lead positively.
+- Re-merge, then re-run the same blind set at the new head, so the push guard reads a probe at the head it pushes.
