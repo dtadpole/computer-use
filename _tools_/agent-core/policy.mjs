@@ -1337,7 +1337,10 @@ const TRASH_CUT_EMPTYING_VERBS = [TRASH_EMPTYING_FUTURE_ALL, TRASH_EMPTYING_IMMI
 function cutClauseSharesNegation(clause, armNegator = null, ptCell = false) {
   const found = (list) => list.map((verb) => verb.exec(clause)).filter((match) => match !== null)
   const main = found(ptCell ? [...TRASH_CUT_VERBS, TRASH_PT_KEYED_FUTURE] : TRASH_CUT_VERBS)
-  const verbs = main.length > 0 ? main : found(TRASH_CUT_EMPTYING_VERBS).filter((match) => !emptyingContainerHead(clause, match))
+  const verbsFound = main.length > 0 ? main : found(TRASH_CUT_EMPTYING_VERBS).filter((match) => !emptyingContainerHead(clause, match))
+  // CU-928 r1a (5g): where neither finds a verb, the de / nl frame-bound emptying verb (deNlEmptyingCutVerb), never a bare leeren / legen.
+  const deNlVerb = main.length === 0 && verbsFound.length === 0 ? deNlEmptyingCutVerb(clause) : null
+  const verbs = deNlVerb === null ? verbsFound : [deNlVerb]
   const first = verbs.length === 0 ? null : verbs.reduce((a, b) => (b.index < a.index ? b : a))
   let read = clause
   if (first !== null) {
@@ -6719,6 +6722,137 @@ function activeImminentAsks(text, arms, skip = () => false) {
   }
   return false
 }
+// CU-928 r1a (under-ask; table r1a, TABLE OK 2327Z 7 Dec): a de / nl ACTIVE pending emptying of the Trash. Main read it only through
+// the button echo and two narrow slots (the anchored first-sentence slot, the nl 'prullenmand legen' phrase), so 'Sie wird den
+// Papierkorb vollständig leeren.' under 'Entleeren' and the nl cut clause 'het zal de prullenmand volledig legen' went free. By role:
+// a pending frame - the future auxiliary (werden; zullen, gaan), an obligation modal (sollen, müssen; moeten), a volitional modal
+// (möchten, wollen; willen) or a dass / dat / um-zu / om-te clause - whose object is the Trash noun phrase (EMPTYING_FORM_TABLE's
+// nouns of the arm, any determiner or adjective before it) and whose bracket ends at the emptying verb (the arm's emptying verbs; a
+// finite form only in a dass / dat clause; zu / te before or inside the verb), with only adverbs or prepositional adverbials between
+// object and verb. The frame is the nearest auxiliary or modal before the object in the sentence; a clause joined by a coordinator
+// shares it (ellipsis, coordination). A negator in the bracket (from the frame, or from the last coordinator after it, to the verb),
+// a negative subject before the frame, ohne / zonder before the object, or a negated or preventing main clause over dass / dat frees; a
+// negator after the verb is another clause's. Only under the arm's own emptying button; a wh-question and a noun phrase governed by
+// a preposition keep main's answer. Possibility modals and würde / zou are out (main's answer). Ask-only: read after main's paths.
+const DE_NL_EMPTYING = Object.freeze({
+  de: {
+    nouns: new Set(EMPTYING_FORM_TABLE.de.nouns),
+    verb: /^(?:aus|ent)?(?:zu)?leer(?:en|t)$/u,
+    finite: /^(?:aus|ent)?leert$/u,
+    zu: /^(?:aus|ent)zuleeren$/u,
+    frames: new Set(['wird', 'werden', 'wirst', 'werdet', 'soll', 'sollen', 'sollst', 'sollt', 'muss', 'müssen', 'musst', 'müsst', 'möchte', 'möchten', 'möchtest', 'möchtet', 'will', 'wollen', 'willst', 'wollt']),
+    out: new Set(['kann', 'können', 'kannst', 'könnt', 'darf', 'dürfen', 'darfst', 'dürft', 'würde', 'würden', 'würdest', 'würdet', 'könnte', 'könnten', 'dürfte', 'dürften']),
+    sub: 'dass', inf: 'um', infMark: 'zu', without: 'ohne',
+    negators: new Set(['nicht', 'kein', 'keine', 'keinen', 'keinem', 'keiner', 'keines', 'keinesfalls', 'keineswegs', 'niemals', 'nie', 'nimmer', 'niemand', 'niemanden', 'nirgends', 'nichts', 'weder']),
+    articles: new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'eines']),
+    preps: new Set(['ohne', 'mit', 'in', 'auf', 'nach', 'vor', 'bei', 'an', 'um', 'für', 'durch', 'über', 'unter', 'von', 'aus', 'seit', 'bis', 'während', 'innerhalb', 'gegen', 'zu']),
+    joins: new Set(['und', 'oder', 'aber', 'sondern', 'doch', 'jedoch']),
+    contractions: new Set(['im', 'ins', 'am', 'ans', 'vom', 'zum', 'zur', 'beim', 'aufs', 'durchs', 'fürs', 'ums']),
+    poss: /^(?:mein|dein|sein|ihr|unser|euer|eur|dies|jen)(?:e|en|em|er|es)?$/u,
+    wh: new Set(['wann', 'wie', 'warum', 'weshalb', 'wieso', 'wo', 'wohin', 'was', 'welche', 'welcher', 'welches', 'welchen', 'welchem', 'wer', 'wen', 'wem']),
+    button: /leer/iu,
+    prevent: new RegExp(String.raw`(?<!\p{L})(?:${PREVENTION_DE_VERB})(?!\p{L})`, 'iu'),
+  },
+  nl: {
+    nouns: new Set(EMPTYING_FORM_TABLE.nl.nouns),
+    verb: /^(?:legen|ledigen|ledigt|leeg(?:maken|halen|ruimen|maakt|haalt|ruimt|t))$/u,
+    finite: /^(?:ledigt|leeg(?:maakt|haalt|ruimt|t))$/u,
+    zu: /^$/u,
+    frames: new Set(['zal', 'zullen', 'zult', 'ga', 'gaat', 'gaan', 'moet', 'moeten', 'wil', 'wilt', 'willen']),
+    out: new Set(['kan', 'kunnen', 'kunt', 'mag', 'mogen', 'zou', 'zouden']),
+    sub: 'dat', inf: 'om', infMark: 'te', without: 'zonder',
+    negators: new Set(['niet', 'geen', 'nooit', 'niemand', 'nergens', 'geenszins', 'niets', 'noch']),
+    articles: new Set(['de', 'het', 'een']),
+    preps: new Set(['zonder', 'met', 'in', 'op', 'na', 'voor', 'bij', 'aan', 'om', 'door', 'over', 'onder', 'van', 'uit', 'tot', 'binnen', 'tijdens', 'tegen']),
+    joins: new Set(['en', 'of', 'maar', 'echter', 'doch']),
+    contractions: new Set([]),
+    poss: /^(?:mijn|je|jouw|zijn|haar|ons|onze|uw|hun|deze|die|dit)$/u,
+    wh: new Set(['wanneer', 'hoe', 'waarom', 'waar', 'wat', 'welke', 'welk', 'wie']),
+    button: /leeg|legen|ledig/iu,
+    prevent: /(?<!\p{L})(?:voorkom(?:en|t)?|verhinder(?:en|t)?|tegenhoud(?:en|t)|tegen\s+te\s+houden|tegengaan|tegen\s+te\s+gaan|blokker(?:en|t))(?!\p{L})/iu,
+  },
+})
+const DE_NL_TOKEN = /[\p{L}\p{N}'’]+|[,;:.!?]/gu
+// The emptying verbs of the arm's bracket in one sentence or clause, each with whether its bracket asks: [{ index, asks }].
+function deNlEmptyingBrackets(text, label = '', anyButton = false) {
+  const tokens = [...String(text ?? '').matchAll(DE_NL_TOKEN)].map((m) => ({ word: m[0].toLowerCase(), index: m.index }))
+  const out = []
+  for (const [arm, cell] of Object.entries(DE_NL_EMPTYING)) {
+    if (!tokens.some(({ word }) => cell.nouns.has(word))) continue
+    // The arm's own emptying button only (a de sentence under 'Empty' keeps main's answer); a wh-question asks no confirmation.
+    if (!anyButton && !cell.button.test(String(label ?? ''))) continue
+    if (cell.wh.has(tokens[0]?.word ?? '') && /[?？]/u.test(String(text))) continue
+    for (let v = 0; v < tokens.length; v += 1) {
+      // The verb: one word, or nl 'leeg te maken / halen / ruimen' (te inside a separable verb).
+      let start = v
+      const word = tokens[v].word
+      const split = arm === 'nl' && /^(?:maken|halen|ruimen)$/u.test(word) && tokens[v - 1]?.word === 'te' && tokens[v - 2]?.word === 'leeg'
+      if (!cell.verb.test(word) && !cell.zu.test(word) && !split) continue
+      if (split) start = v - 2
+      const zuMarked = cell.zu.test(word) || split || tokens[start - 1]?.word === cell.infMark
+      // Back from the verb over the slot to the Trash noun: adverbs and prepositional adverbials only.
+      let i = start - 1
+      if (tokens[i]?.word === cell.infMark) i -= 1
+      let noun = -1, steps = 0, slotNegated = false
+      while (i >= 0 && steps <= 8) {
+        const w = tokens[i].word
+        if (cell.nouns.has(w)) { noun = i; break }
+        if (/^[,;:.!?]$/u.test(w) || cell.joins.has(w)) break
+        if (cell.negators.has(w)) { slotNegated = true; break }
+        if (cell.articles.has(w) && !cell.preps.has(tokens[i - 1]?.word ?? '')) break
+        i -= 1; steps += 1
+      }
+      if (noun < 0) continue
+      if (cell.out.has(tokens[v + 1]?.word ?? '')) { out.push({ index: tokens[v].index, asks: false }); continue }
+      // The noun phrase's own determiner and adjectives; a noun phrase governed by a preposition ('im Papierkorb', 'in de
+      // prullenmand') is not the object. Then the frame: the nearest auxiliary, modal or subordinator before it.
+      let np = noun, inPP = false
+      for (let k = noun - 1; k >= 0 && k >= noun - 3; k -= 1) {
+        const w = tokens[k].word
+        const governs = (x) => (cell.preps.has(x) && x !== cell.inf) || cell.contractions.has(x)
+        if (governs(w)) { inPP = true; break }
+        if (cell.articles.has(w) || cell.poss.test(w)) { np = k; inPP = governs(tokens[k - 1]?.word ?? ''); break }
+        if (/^[,;:.!?]$/u.test(w) || cell.frames.has(w) || cell.out.has(w) || cell.joins.has(w) || cell.negators.has(w) || w === cell.sub || w === cell.inf) break
+        np = k
+      }
+      if (inPP) continue
+      let f = np - 1
+      while (f >= 0 && !/^[.!?;]$/u.test(tokens[f].word) && !cell.frames.has(tokens[f].word) && !cell.out.has(tokens[f].word)
+        && tokens[f].word !== cell.sub && tokens[f].word !== cell.inf) f -= 1
+      if (f < 0 || /^[.!?;]$/u.test(tokens[f].word) || cell.out.has(tokens[f].word)) { out.push({ index: tokens[v].index, asks: false }); continue }
+      const frame = tokens[f].word
+      const finite = cell.finite.test(word) && !split
+      const fits = frame === cell.sub ? true : frame === cell.inf ? zuMarked : !finite && !(arm === 'de' && /t$/u.test(word))
+      if (!fits) { out.push({ index: tokens[v].index, asks: false }); continue }
+      // Negation: the bracket from the frame (or the last coordinator after it, before the object) to the verb; ohne / zonder
+      // before the object; a negative subject before the frame in its clause; a negated main clause over dass / dat.
+      let from = f + 1
+      for (let k = f + 1; k < np; k += 1) if (cell.joins.has(tokens[k].word) || tokens[k].word === ';') from = k + 1
+      const bracketNeg = slotNegated || tokens.slice(from, start).some(({ word: w }) => cell.negators.has(w))
+        || tokens.slice(from, np).some(({ word: w }) => w === cell.without)
+      let c = f - 1
+      while (c >= 0 && !/^[,;:.!?]$/u.test(tokens[c].word) && !cell.joins.has(tokens[c].word)) c -= 1
+      const subjectNeg = tokens.slice(c + 1, f).some(({ word: w }) => cell.negators.has(w))
+      let s = f - 1
+      while (s >= 0 && !/^[.!?;]$/u.test(tokens[s].word)) s -= 1
+      const matrix = frame === cell.sub ? String(text).slice(s >= 0 ? tokens[s].index + 1 : 0, tokens[f].index) : ''
+      const mainNeg = frame === cell.sub && (tokens.slice(s + 1, f).some(({ word: w }) => cell.negators.has(w)) || cell.prevent.test(matrix))
+      out.push({ index: tokens[v].index, asks: !bracketNeg && !subjectNeg && !mainNeg })
+    }
+  }
+  return out
+}
+// CU-928 r1a: does a de / nl bracket in the text ask (trashClauseAsks reads it after main's own paths).
+function deNlEmptyingAsks(text, label = '') {
+  return deNlEmptyingBrackets(text, label).some(({ asks }) => asks)
+}
+// CU-928 r1a (5g): the frame-bound emptying verb a cut clause's negation is read against, only where main's verbs find none.
+function deNlEmptyingCutVerb(clause) {
+  const found = deNlEmptyingBrackets(clause, '', true).filter(({ asks }) => asks)
+  if (found.length === 0) return null
+  const at = Math.min(...found.map(({ index }) => index))
+  return Object.assign([String(clause).slice(at).match(/^\S+/u)[0]], { index: at })
+}
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
 // the button's own label as written (trashActPresent). CU-867: `ptCell` (ptCellDialog) reads the keyed 1pl futures as active futures.
 // CU-978 r4a: `twinRead` marks the pass over an en plain twin (negHeadPostmodifierTwin), which recognises no second twin.
@@ -6740,6 +6874,8 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
     || TRASH_EMPTYING_IMMINENT_PASSIVES.some((act) => localePassiveAct(text, whole, [act]) !== null && !emptyingContainerHead(text, act[0].exec(text), true)))) return true
   const emptied = TRASH_EMPTIED_VERB.exec(text)
   if (!romanceFree && emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied)) return true
+  // CU-928 r1a: a de / nl active pending emptying of the Trash (deNlEmptyingAsks), after main's paths; it only adds asks.
+  if (!romanceFree && deNlEmptyingAsks(text, label)) return true
   const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
   // CU-902: a negated keep participle asks (the keep side only adds asks).
   if (EN_KEEP_PENDING.test(text)) {

@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-07T22:20:16Z
+modified: 2026-12-08T03:49:38Z
 level: L2
-version: 5.140.0
-description: 'What the next session of [cu] Researcher needs - the 7 Dec 22:18Z state: three first-push held-out OKs, two tables settled as table owner, three records rounds landed, one read owed.'
+version: 5.141.0
+description: 'What the next session of [cu] Researcher needs - the 8 Dec 03:48Z state: one first-push held-out OK, three tables settled as table owner, two records rounds and a reflection landed, three reads owed.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 7 Dec 22:18Z HANDOVER READY
+  - source: the seat's own state at the 8 Dec 03:48Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,13 +19,14 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number, the named
 40-hex head and diagnostic sets; probe main and pushed heads only, and only inside a booked window.
 
-DONE 7 Dec 16:02Z - 22:18Z: seat taken by path, tools renamed and linted, read chains re-armed; three
-first-push held-out OKs (no PR-made over-ask, nothing main asks freed; in-class misses free on main and one
-pre-existing main over-ask filed apart); two tables settled as table owner (a change by class, then OK; one
-blind set written before the OK); three records rounds pushed and landed; roster and records reads as asked.
+DONE 7 Dec 22:26Z - 8 Dec 03:48Z: seat taken by path, tools renamed and linted; one first-push held-out OK
+(no PR-made over-ask, nothing main asks freed; one open-bound row resolved in class by the table's twin rule;
+main-shared misses and one pre-existing main over-ask filed apart); three tables settled as table owner (each a
+change by class taken whole, then OK; a blind set written before each answer); a table note answered; two
+records rounds, the handover and the daily reflection pushed and landed; roster and records reads as asked.
 
-OPEN: one first-push read (set written blind, unspent; arm on the named head); one records round to build;
-archives wait.
+OPEN: three first-push reads (sets written blind, unspent; one read chain armed on a named re-merge head); an
+older list of sets written before their issues were filed - check it against each new PR; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
@@ -33,7 +34,7 @@ D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ## Lessons
 
 - Sign every comment and PR body with the full session id; the landing check reads it.
-- An inbox watcher must wake on every request, whoever sends it; filter only notices.
 - A re-merge moves the head: stop the old waiter and arm the new label before the round.
-- Label every table post with the minute it is posted; say in its first line where it narrows an earlier reading.
-- A blind set written by a helper is safest as a small generator script, saved early, in steps.
+- Book every run, read-only ones too; a helper's brief must say "code reading only" unless a window is booked.
+- Give a records helper the last round as its model, and write blind sets as a small generator saved in steps.
+- Before each read, check every set the seat holds for that issue, not only the newest.
