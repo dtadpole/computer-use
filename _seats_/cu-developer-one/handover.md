@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-08T20:41:00Z
+modified: 2026-12-08T21:43:00Z
 level: L1
-version: 4.72.0
+version: 4.73.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -14,21 +14,22 @@ grounded_in:
   - source: decision D-136 item 8 (residuals main shares are follow-ups, no NOT OK basis)
   - source: decisions D-141 to D-143 (head guards, closed positive forms, the pre-push chain, build-check stop rules)
   - source: member review rounds 207 - 239
-  - source: seat state at 20:41Z 8 Dec
+  - source: rulings D-137 (97) and (98) (the fold probe block and the pre-push cut)
+  - source: seat state at 21:43Z 8 Dec
 ---
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-20:41Z, 8 December. Supersedes 4.71.0.
+21:43Z, 8 December. Supersedes 4.72.0.
 
 ## Open, mine
 
-- CU-924 (P2, over-ask, nor-class coordinators): pushed as PR #2117 after every pre-push gate passed on the re-merged
-  head. A non-author read found five main asks the head freed (a removal in a complement or contact relative after an
-  inverted 'nor', and an adverbial German 'noch'), so the PR takes its one fold by role and form. The fold table names
-  three narrowings (the clause's own lead only, no quantifier subject, 'noch' only after 'weder'); the fold is committed
-  locally. Next: its table OK, build check, test1 with both corpus diffs, the integrator check, a fresh blind probe
-  already written by helpers who had not read the fold, the boundary, a fast-forward push and one re-OK round.
+- CU-924 (P2, over-ask, nor-class coordinators), PR #2117: the fold's blind probe found one main ask the fold freed (a
+  German correlative whose matched passive ran over ', und' into a clause of its own), so the PR takes its pre-push cut.
+  The cut table returns the English inverted-auxiliary arm and the German correlative arm to main's answer and holds the
+  own-clause bound over the matched span in the kept arms; it has its table OK and is committed locally. Next: build
+  check, test1 with both corpus diffs, the integrator check, a fresh blind probe written by helpers who had not read the
+  cut (a block closes the PR), the boundary, a fast-forward push and the cut round. The cut arms' rows are filed apart.
 - CU-944: open until a freeing round uses the shared set.
 - Backlog: CU-978 (residual scope), CU-1091, CU-1065, CU-1086, CU-1089.
 
@@ -38,10 +39,10 @@ Seat `cu-developer-one`: agent core, consent policy and design ([responsibilitie
 
 ## Records
 
-- 4.71.0 is in its records lane.
+- 4.72.0 waits for its records-only push window.
 
 ## Lessons
 
-- A narrowing by form needs its own quantifier check: a partial subject under a negation still removes part.
-- A free-only rule that skips its check after an inversion frees whatever verb follows; bound the lead positively.
-- Re-merge, then re-run the same blind set at the new head, so the push guard reads a probe at the head it pushes.
+- Bound a clause rule over the matched span too: a long locale match can carry the verb past a clause mark.
+- When a probe blocks, diagnose the mechanism in a short window before drafting the cut table.
+- Stamp every relay or header from the clock at posting, never from an estimate.
