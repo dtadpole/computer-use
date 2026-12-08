@@ -573,10 +573,12 @@ final class SystemCapabilities: Capabilities {
   /// CU-227: the end watchdog's release - tagged steps posted at once on the calling thread, touching no instance state
   /// and none of the dispatcher's locks; preflight only (nothing can prompt). Each posted step is noted in `progress`.
   /// CU-744: the first `cancelSteps` steps (a drag's cancel Escape) go to `cancelPid` only, and are skipped when it is 0.
+  /// CU-794: while another app is in front, the pointer steps go to `cancelPid` too (the front app read without a prompt).
   static func postReleaseNow(_ steps: [InputEvent], progress: ReleaseProgress, cancelSteps: Int = 0, cancelPid: pid_t = 0) {
     guard Grants.preflight("postEvents") else { return }
     let source = Events.source()
-    for (step, pid) in routedRelease(steps, cancelSteps: cancelSteps, cancelPid: cancelPid) {
+    let frontPid = (AXIsProcessTrusted() ? Accessibility.frontmostPid() : nil) ?? NSWorkspace.shared.frontmostApplication?.processIdentifier
+    for (step, pid) in routedRelease(steps, cancelSteps: cancelSteps, cancelPid: cancelPid, frontPid: frontPid) {
       guard let events = Events.make(step, source: source) else { continue }
       for event in events { if let pid { event.postToPid(pid) } else { event.post(tap: .cghidEventTap) } }
       progress.note()
@@ -584,12 +586,18 @@ final class SystemCapabilities: Capabilities {
   }
 
   /// CU-744: where each release step goes - a pid for the cancel steps (dropped without one), nil (the HID tap) for the
-  /// ups, which clear the button and modifier state the window server keeps at the HID level.
-  static func routedRelease(_ steps: [InputEvent], cancelSteps: Int, cancelPid: pid_t) -> [(InputEvent, pid_t?)] {
+  /// ups, which clear the button and modifier state the window server keeps at the HID level. CU-794: when another app
+  /// is in front (`frontPid` known and not `cancelPid`), the pointer steps go to `cancelPid` - a global up would reach it.
+  static func routedRelease(_ steps: [InputEvent], cancelSteps: Int, cancelPid: pid_t, frontPid: pid_t? = nil) -> [(InputEvent, pid_t?)] {
     steps.enumerated().compactMap { index, step in
-      guard index < cancelSteps else { return (step, nil) }
-      return cancelPid > 0 ? (step, cancelPid) : nil
+      guard let route = Dispatcher.releaseRoute(index: index, cancelSteps: cancelSteps, mode: "global", target: cancelPid, frontPid: frontPid, pointer: step.point != nil) else { return nil }
+      return (step, route.mode == "pid" ? route.pid : nil)
     }
+  }
+
+  /// CU-794: a mouse button still down at the HID level.
+  func hidButtonDown() -> Bool {
+    [CGMouseButton.left, .right, .center].contains { CGEventSource.buttonState(.hidSystemState, button: $0) }
   }
 
   static func pointerNow() -> CGPoint { CGEvent(source: nil)?.location ?? .zero }

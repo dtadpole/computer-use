@@ -1849,7 +1849,10 @@ class DesktopEnvironment {
         ?? new EnvironmentError('helper_lost', 'the helper could not finish the input')
       // Helper 0.2.19 (CU-44): a stop during a held move sent Escape before the release, so nothing dropped - say so;
       // helper 0.2.20 (CU-45) also names where the button came up (global points, as a target refusal's point).
-      error.details = { ...(error.details ?? {}), failedAt: reply.failedAt ?? null, partial: (reply.failedAt ?? 0) > 0, ...(reply.cancelledDrag === true ? { cancelledDrag: true } : {}), ...releasedAt(reply, plan.input) }
+      error.details = { ...(error.details ?? {}), failedAt: reply.failedAt ?? null, partial: (reply.failedAt ?? 0) > 0, ...(reply.cancelledDrag === true ? { cancelledDrag: true } : {}), ...releasedAt(reply, plan.input),
+        // Helper 0.2.78 (CU-794): with another app in front the release went to the driven app only, and the button may
+        // still read as held at the system level until the person's next click.
+        ...(reply.releasedByPid === true ? { releasedByPid: true } : {}), ...(reply.hidButtonDown === true ? { hidButtonDown: true } : {}) }
       // The person's, secure-input and covered-point stops carry this driver's own texts, which would drop the helper's
       // warning that a held button came up after the stop (CU-45); the model reads the message, so it keeps that truth.
       if (error.details.releasedAt !== undefined && ['taken_over', 'secure_input', 'system_prompt', 'out_of_scope'].includes(error.code) && !/released at/.test(error.message)) {
