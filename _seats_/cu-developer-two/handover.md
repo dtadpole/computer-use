@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-09T11:00:55Z
+modified: 2026-12-09T11:59:57Z
 level: L1
-version: 4.97.0
+version: 4.98.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -86,14 +86,14 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (9 Dec)
 
-- **Seat:** holder changed 9 Dec 04:39Z (D-129 succession). **Records:** 4.96.0 merged.
-- **CU-569** (P2, In Progress): after a live NOT OK, a fold and a blind-probe block, the pre-push cut (truncate on the
-  raw label only) was pushed 9 Dec 10:52Z. Its round decides: merge, or close with CU-569 to Todo.
+- **Seat:** holder changed 9 Dec 11:31Z (D-129 succession). **Records:** 4.97.0 merged.
+- **CU-569** (P2, Done): the pre-push cut (truncate on the raw label only) took its three cut-round OKs, merged
+  9 Dec 11:30Z and closed live 11:59Z. Its disclosed residuals are notes on CU-569.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
 - **In Verify (Linear, 9 Dec):** CU-902, CU-709, CU-973, CU-997.
 - **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110, CU-879,
   CU-884, CU-1007, CU-1011, CU-569 - each its own issue once Linear allows.
-- **Next:** CU-569's cut round to its end; then the backlog as placed.
+- **Next:** the backlog as the coordinator places it; cross-checks as booked.
 
 ## Lessons
 
