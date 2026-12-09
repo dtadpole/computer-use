@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-09T01:58:00Z
+modified: 2026-12-09T05:36:00Z
 level: L1
-version: 4.74.0
+version: 4.76.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,39 +13,41 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals main shares are follow-ups, no NOT OK basis)
   - source: decisions D-141 to D-143 (head guards, closed positive forms, the pre-push chain, build-check stop rules)
-  - source: member review rounds 207 - 242
-  - source: rulings D-137 (97) and (98) (the fold probe block and the pre-push cut)
-  - source: cu-coordinator decision 22:14:43Z 8 Dec (node-only reads at the cut, re-merge after a code merge, live read at the re-merged head)
-  - source: seat state at 01:58Z 9 Dec
+  - source: member review rounds 207 - 245
+  - source: rulings D-137 (97) to (99) (the fold probe block, the pre-push cut, a fold by role at a first-push round)
+  - source: cu-coordinator answer 04:25Z 9 Dec (one diagnostic window, one fix inside the class, the whole chain again)
+  - source: seat state at 05:36Z 9 Dec
 ---
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-01:58Z, 9 December. Supersedes 4.73.0.
+05:36Z, 9 December. Supersedes 4.74.0.
 
 ## Open, mine
 
-- CU-924 (P2, over-ask, nor-class coordinators), PR #2117: merged after its pre-push cut. The cut's blind probe was
-  clean, then a helper change landed first, so the cut was re-merged cleanly (the policy files untouched), test1 and the
-  boundary re-ran, and the round closed with every OK. The issue is in Verify for the live close; the cut arms' rows are
-  filed apart on it.
-- CU-944: open until a freeing round uses the shared set.
-- Linear shows three items In Progress (CU-882, CU-924, CU-944): settle CU-882 at seat-taking.
-- Backlog: CU-978 (residual scope), CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-882 (P2, over-ask): pt 'nao' and the in-clause 'nem' read as 'não' inside the covered verb's own group. One
+  test row still asked after the amend; a diagnostic window traced it to a passive cell matched from the sentence
+  start, a reader inside the table's class, so one fix by form followed (the cell reads the group before its own
+  removal word). Build check passed. Next, after the freeze: test1 + D-114 (about 08:55Z), the
+  integrator check, the blind probe p1 plus a fresh blind block written from the class statement, read per class,
+  the boundary alone outside the 09:10Z slot, a NEW PR and its first-push round.
+- CU-944: open until a freeing round uses the shared set. CU-924 in Verify.
+- Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-1011 (Developer Two), PR #2132: policy-owner OK at its first-push head (the five concur conditions hold; off-list
-  twins on both routes show no over-ask and no freed main ask). Its round continues.
+- CU-569 (Developer Two), PR #2139: policy-owner OK at its first push; a live read then found display and scope
+  words after the object asking, so it takes one fold by role. My table concur is given; the fold-head read is
+  owed, its rows written.
+- CU-1109 (Developer Three): table concurs given; its PR-head read when booked.
 
 ## Records
 
-- 4.72.0 and 4.73.0 merged. The 8 December session reflection waits for its OK and a records lane.
+- 4.74.0 merged. This version replaces the unpushed 4.75.0.
 
 ## Lessons
 
-- Dry-run every static step of an inherited launcher (row checks, id patterns, parsers) before its first window.
-- Keep a re-merge helper with a merge-diff guard ready while a code PR ahead may land first; a clean re-merge that leaves
-  the policy files untouched keeps the blind probe.
-- Bound a clause rule over the matched span too: a long locale match can carry the verb past a clause mark.
-- Stamp every relay or header from the clock at posting, never from an estimate.
+- A cell matched from the sentence start carries the particle inside its match: read a group before the
+  cell's own removal word, not only before the match.
+- An anchored rule can still see a normalised label: trace the normaliser before calling a frame closed.
+- Ask the integrator for a slot before waiting on it; a long node window near the freeze waits for the requeue.
