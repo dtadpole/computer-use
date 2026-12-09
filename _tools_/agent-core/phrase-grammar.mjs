@@ -974,6 +974,35 @@ export function canonicalForms(name) {
   if (inst !== '') return [...new Set([inst, ...canonicalForms(inst), ...canonicalFormsOf(name)])].filter((form) => form !== '' && form !== String(name ?? '').trim())
   return canonicalFormsOf(name)
 }
+// CU-578 (table r1, concur C1 - C2): an aspectual lead-in - an inchoative, continuative or completive verb in the imperative that takes
+// the act as a gerund: start, begin, commence, set about, get started (with / on), continue, resume, keep (on), go on (with), carry on
+// (with), proceed with, go ahead with, finish, complete - at the start of the name after the lead-in strips, and the gerund right after
+// it read as the act: 'Start deleting account' is judged as 'Delete account', the rest of the name untouched. The gerund is lowered by
+// English morphology, never by a verb list; policy.mjs classifies each candidate act form once more and unions its classes (adds only -
+// a candidate no row reads asks nothing). Stop / pause / quit / end / skip are not leads (not the act); a negated lead never matches.
+const ASPECT_LEAD = /^\s*(start|begin|commence|set\s+about|get\s+started(?:\s+(?:with|on))?|continue|resume|keep(?:\s+on)?|go\s+on(?:\s+with)?|carry\s+on(?:\s+with)?|proceed\s+with|go\s+ahead\s+with|finish|complete)\s+(\p{L}+?)ing\b(.*)$/iu
+/** Every base verb English morphology admits for a gerund stem (the word less its '-ing'), unioned (concur C2): 'delet' -> delet,
+ * delete; 'add' -> ad, add; 'stopp' -> stop, stopp; 'dy' -> dy, die; 'wip' -> wipe only (a one-syllable consonant-vowel-consonant
+ * verb doubles its consonant before -ing, so 'wiping' is never wip - nor 'scraping' scrap). */
+export function gerundBases(stem) {
+  const s = String(stem ?? '').toLowerCase()
+  if (s === '') return []
+  if (/([bdgklmnprstvz])\1$/.test(s)) return [s.slice(0, -1), s]
+  if (/[^aeiou]y$/.test(s)) return [s, `${s.slice(0, -1)}ie`]
+  if (/u$/.test(s)) return [`${s}e`, s]
+  if (/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(s)) return [`${s}e`]
+  if (/[^aeiouwxy]$/.test(s)) return [s, `${s}e`]
+  return [s]
+}
+/** CU-578: the act forms of an aspectual lead-in name - 'Begin turning off 2SV' -> ['Turn off 2SV', 'Turne off 2SV']. */
+export function aspectualLowered(name) {
+  const m = ASPECT_LEAD.exec(leadingStripped(name))
+  if (!m) return []
+  // r1a A4 / N6: 'keep (on)' is the lead only with a gerund that takes its own object, and never with 'using' (keeping the thing
+  // used) - 'Keep logging', 'Keep deleting' and 'Keep using two-factor authentication' keep main's answer.
+  if (/^keep/i.test(m[1]) && (m[3].trim() === '' || /^us$/i.test(m[2]))) return []
+  return gerundBases(m[2]).map((base) => `${base.charAt(0).toUpperCase()}${base.slice(1)}${m[3]}`.trim())
+}
 function canonicalFormsOf(name) {
   const unwrapped = canonicalConfirm(name)
   const cut = firstSentence(unwrapped)
