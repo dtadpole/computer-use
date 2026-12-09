@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-09T02:24:49Z
+modified: 2026-12-09T06:53:00Z
 level: L2
-version: 5.144.0
-description: 'What the next session of [cu] Researcher needs - the 9 Dec 02:25Z state: three held-out OKs (a cut round, its merge-diff re-OK, a first push), three table answers as table owner, three records rounds and a reflection, no read owed.'
+version: 5.145.0
+description: 'What the next session of [cu] Researcher needs - the 9 Dec 06:50Z state: a blind set before every table, table answers that bounded three fixes by role, one first-push held-out OK folded by a live read, one records round, three reads owed.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 9 Dec 02:25Z HANDOVER READY
+  - source: the seat's own state at the 9 Dec 06:50Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,13 +19,14 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number, the named
 40-hex head and diagnostic sets; probe main and pushed heads only, and only inside a booked window.
 
-DONE 8 Dec 20:40Z - 9 Dec 02:25Z: seat taken by path, tools renamed and linted; two fold / cut table answers
-checked as subsets against blind sets written first; a fresh blind set written from a cut ruling before its table;
-a cut-round held-out OK (no PR-made over-ask, nothing main asks freed), its merge-diff re-OK (no row moved), a
-first-push held-out OK on a new rule (rows outside the rule read at main's answer as disclosed); main-shared misses
-filed apart; three records rounds and the day's reflection pushed; records and roster reads given.
+DONE 9 Dec 02:47Z - 06:50Z: seat taken by path, tools renamed and linted; a blind held-out before each of four
+tables, disclosed by name, count and digest; table changes bounding a negation form to the deletion's own verb
+group, a sentence rule to the whole dialog, a display sense to the object's role; one first-push held-out OK,
+later folded by a live read on normaliser-reached forms; a twin probe on main before a table answer; fresh sets
+for the fold and the cut; one records round landed; roster reads given.
 
-OPEN: one records round awaiting its review and lane; one unspent set kept for a later residual PR; archives wait.
+OPEN: a cut table answer and the cut-head read (fresh set, unspent); two first-push reads (sets written,
+unspent); one set kept for a later residual PR; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
@@ -33,8 +34,7 @@ D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ## Lessons
 
 - Sign every comment and PR body with the full session id; the landing check reads it.
-- A re-merge moves the head: stop the old waiter and arm the new label before the round.
-- Write blind sets with both sides of every clause boundary the rule names, and more rows of shapes known to ask
-  on main - rows main already frees test nothing.
-- Prearm a read at an unpushed head the author names; it fires itself once the push matches.
-- Ask for a goal pause when every open item waits on another seat.
+- Write blind sets across every form shared normalisers let the rule reach (quantifiers, badges, parentheticals).
+- A twin rule copies main's mistakes: test the rows where the old reading is wrong.
+- Answer a question about main's frame from a probe window on main, not from reading.
+- Keep OK comments under 300 words; ask for a goal pause when every open item waits on another seat.
