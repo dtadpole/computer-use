@@ -195,9 +195,12 @@ test('CU-913 condition 4: the imminent passives ask only under the emptying butt
   ])
 })
 
-test('CU-913 condition 5: ja reads 空に + JA_STEM\'s imminent forms only - the plain -しようとしている and 空にします stay as on main', () => {
+test('CU-913 condition 5: ja reads 空に + JA_STEM\'s imminent forms - the plain -しようとしている stays as on main; CU-1103 supersedes the 空にします half', () => {
   free([
     ['空にする', 'ゴミ箱', 'システムはゴミ箱を空にしようとしている。'],
+  ])
+  // CU-1103 (table r1a, Q3 / C6): the polite non-past 空にします now reads as its 削除します twin and asks.
+  asks([
     ['空にする', 'ゴミ箱', 'ゴミ箱を空にします。'],
   ])
 })
