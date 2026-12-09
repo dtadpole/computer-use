@@ -17,15 +17,20 @@ const ROUTES = ['button', 'menuitem']
 // T1 rows (free on main 18e73bcd2, premise p1) and twins written from the rule.
 const T1 = [
   'Truncate bucket', 'Truncate the bucket', 'Truncate this bucket', 'Truncate my bucket', 'Truncate buckets',
-  'Truncate the entire bucket', 'Truncate project', 'Truncate namespace', 'Truncate volume',
+  'Truncate project', 'Truncate namespace', 'Truncate volume',
   'Truncate this project', 'Truncate volumes', 'Truncate the environment', 'Truncate cluster', 'Truncate your instance',
   'Truncate entire stack', 'Truncate deployment', 'Truncate containers', 'Truncate pod', 'Truncate server', 'Truncate vm',
   // concur (3): one all-caps row ('Truncate buckets' and its kin are the plural rows).
   'TRUNCATE BUCKET',
-  // r1a (a): a quantifier before the object is T1's own frame; the head stays the object through punctuation, a time adverb and a
-  // parenthetical naming the object itself (policy-owner concur (3) and (5)).
-  'Truncate all buckets', 'Truncate every volume', 'Truncate bucket?', 'Truncate bucket.', 'Truncate the bucket now',
-  'Truncate bucket immediately', 'Truncate bucket (prod-logs)', 'Truncate volumes permanently',
+  // cut r1b concur (C1): a whitespace-only variant of a raw label still asks.
+  'Truncate  bucket',
+]
+// Cut r1b (RULING D-137 (99) (4)): truncate joins the rule on the raw label only, so a label the rule reaches only through one of
+// main's canonical or probe forms keeps main's answer (free) - residuals filed apart, not the PR's asks.
+const CUT_RESIDUAL = [
+  'Truncate the entire bucket', 'Truncate all buckets', 'Truncate every volume', 'Truncate bucket?', 'Truncate bucket.',
+  'Truncate the bucket now', 'Truncate bucket immediately', 'Truncate bucket (prod-logs)', 'Truncate volumes permanently',
+  'Confirm: Truncate bucket', 'Are you sure you want to truncate the bucket?',
 ]
 // K rows: ask on main, keep asking.
 const KEEP = [
@@ -34,6 +39,10 @@ const KEEP = [
   'Reset everything', 'Scrub all data', 'Delete project', 'Truncate everything', 'Truncate database', 'Truncate collection',
   // r1a: the delete twins of the fold's bound keep main's answer.
   'Delete bucket preview', 'Delete bucket (names only)', 'Delete all buckets',
+  // cut r1b concur (C4): one delete / terminate / drop twin per shape the cut returns to main keeps main's ask.
+  'Terminate every volume', 'Drop bucket preview', 'Terminate project (prod-logs)', 'Delete bucket?', 'Drop the bucket.',
+  'Are you sure you want to delete the bucket?', 'Terminate bucket now', 'Delete volumes permanently', 'Delete the entire bucket',
+  'Confirm: Delete bucket', 'Drop all pods (names only)',
 ]
 // N rows: free on main, stay free (the display sense of truncate; benign idioms; status and past forms).
 const FREE = [
@@ -48,6 +57,8 @@ const FREE = [
   // where main's label normaliser strips it (the cu-verifier's two rows and twins).
   'Truncate bucket preview', 'Truncate bucket (names only)', 'Truncate project Preview', 'Truncate bucket Beta',
   'Truncate namespace (labels only)',
+  // the fold's blind probe u2 blocks (cut r1b concur (C3): free test rows).
+  'Truncate all pods (names only)', 'Truncate every service (labels only)', 'Truncate all your vms (titles and tags)',
 ]
 // R rows: outside T1, main's answer kept (free on main) - store nouns outside the rule's objects, and clear / reset read
 // as settings, state or a view.
@@ -71,4 +82,8 @@ test('CU-569 N: the display sense of truncate and the benign idioms stay free, b
 
 test('CU-569 R: readings outside T1 keep main\'s answer (free), both routes', () => {
   for (const role of ROUTES) for (const name of MAIN_FREE) assert.deepEqual(classesOf(name, role), [], `${role}: ${name}`)
+})
+
+test('CU-569 cut r1b: forms the raw label alone does not reach keep main\'s answer (free), both routes', () => {
+  for (const role of ROUTES) for (const name of CUT_RESIDUAL) assert.deepEqual(classesOf(name, role), [], `${role}: ${name}`)
 })
