@@ -12510,6 +12510,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     const { action, context: normalised } = normaliseForPolicy(rawAction, rawContext)
     let context = normalised
     context = withCaptionNames(context)
+    // CU-569 cut (r1b): the label the policy was asked about, kept as written through every probe that re-classifies a form of it.
+    if (typeof context.rawLabel !== 'string') context = { ...context, rawLabel: typeof context.target?.name === 'string' ? context.target.name : '' }
     const url = context.url ?? ''
     const verdict = sitePolicy(url)
     if (verdict !== 'allow' && verdict.block !== 'not_allowed') {
@@ -13871,7 +13873,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     }
     // CU-481 (cu-coordinator 04:51Z): the verb-synonym forms go LAST - only when nothing above asked and the grammar on the name and its
     // own canonical forms has no row, so a synonym never outranks a row the name already matches.
-    if (grammarEligible && classes.length === 0 && !nativeOn && context.confirmProbe !== true && target?.quickActions !== true && grammarClassesBase(name, target?.role).length === 0) {
+    if (grammarEligible && classes.length === 0 && !nativeOn && context.confirmProbe !== true && target?.quickActions !== true && grammarClassesBase(name, target?.role, context.rawLabel).length === 0) {
       for (const synonymForm of synonymForms(name)) {
         if (classes.length > 0) break
         const probe = classify({ type: 'click', x: 0, y: 0, button: 'left' }, { ...context, target: { ...target, name: synonymForm }, confirmProbe: true })
@@ -13898,7 +13900,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       if (probe.decision === 'block' || probe.decision === 'handoff') return probe
       if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
     }
-    if (grammarEligible && classes.length === 0 && !nativeOn) for (const cls of grammarClasses(name, target?.role)) classes.push(cls)
+    if (grammarEligible && classes.length === 0 && !nativeOn) for (const cls of grammarClasses(name, target?.role, context.rawLabel)) classes.push(cls)
     // #841 r3 (cu-developer-three 01:35Z; the older class leads): the people-list row returns permission first, which dropped the older
     // submit 'Upload user list' asked on main - keep it beside permission (a union, like 'Upgrade to options level 2').
     if (grammarEligible && classes.includes('permission') && !classes.includes('submit') && /^\s*upload\s+(?:all\s+|my\s+|your\s+|the\s+|a\s+)?users?\s+lists?\s*$/i.test(String(name ?? ''))) classes.push('submit')
