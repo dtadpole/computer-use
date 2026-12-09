@@ -3,7 +3,7 @@ import { normaliseForPolicy, normaliseText } from './normalise.mjs'
 import { BIP39_ENGLISH } from './bip39-english.mjs'
 import { normalizeKey } from './keys.mjs'
 import { originPattern } from './sites.mjs'
-import { amountClass, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, inertLinkAmountClass, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, toggleExpansion, egressesData } from './phrase-grammar.mjs'
+import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, inertLinkAmountClass, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, toggleExpansion, egressesData } from './phrase-grammar.mjs'
 
 // CU-709: web wallets and DeFi services by their own registered domains (a page on the domain or a subdomain of it). A bare
 // label is never enough: 'spark', 'curve' or 'orca' name unrelated hosts too.
@@ -12636,8 +12636,13 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
           const risky = /^(?:turn\s+off|switch\s+off|disable|remove|delete|deactivate|revoke|reset|cancel|unlink|disconnect|erase|close|sign\s+out|log\s+out|turn\s+on|enable|share|send|pay|buy|purchase|install|allow|grant|transfer|unsubscribe|leave|stop)\b/i
           const suppressor = /^(?:ask|show|warn|notify|confirm|remind|prompt)\b/i
           const asks = (probeName) => classify(action, { ...context, target: { ...target, name: probeName }, confirmProbe: true }).decision === 'confirm'
+          // CU-578 (table r1a): 'keep (on)' with a gerund that takes its own object is the continuative lead - the act ('Keep deleting
+          // old backups', 'Keep disabling two-factor authentication'), read by the aspectual probe below - never a protection kept on;
+          // a bare gerund or a noun after 'keep' ('Keep logging', 'Keep two-factor authentication on') stays the refusal, and so does
+          // 'keep using <it>' (the use of the thing kept is keeping it; table r1a N6).
+          const keepsAct = keep !== null && aspectualLowered(plain).length > 0
           if (neg && !suppressor.test(neg[1]) && risky.test(neg[1]) && asks(neg[1])) refusal = true
-          else if (keep && !/^(?:sharing|me\b|my\s+location|location)/i.test(keep[1]) && asks(`Turn off ${keep[1]}`)) refusal = true
+          else if (keep && !keepsAct && !/^(?:sharing|me\b|my\s+location|location)/i.test(keep[1]) && asks(`Turn off ${keep[1]}`)) refusal = true
         }
         if (exact || refusal) return { decision: 'allow', class: null, rule: 'cu429:lowered', reason: '' }
       }
@@ -14314,6 +14319,18 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       const mdm = String(name ?? '').trim()
       if (/^(?:clear|bypass|remove|disable|turn\s+off|reset|skip)\s+(?:the\s+)?activation\s+lock(?:\s+bypass\s+code)?$|^(?:clear|reset|bypass)\s+(?:the\s+|device\s+)?passcode$|^(?:disable|turn\s+off|remove|drop)\s+(?:the\s+)?passcode\s+(?:requirement|policy)$|^(?:don'?t|do\s+not)\s+require\s+(?:a\s+)?passcode$/i.test(mdm)) classes.push('credential')
       else if (/^(?:turn\s+off|disable|exit|end|stop|leave)\s+lost\s+mode$|^(?:unenroll|un-enroll|retire|deregister|unmanage|release)\s+(?:the\s+|this\s+|selected\s+)?devices?$|^remove\s+(?:the\s+|this\s+)?devices?\s+from\s+management$|^(?:push|install|deploy|send|assign)\s+(?:the\s+|a\s+|this\s+)?(?:configuration\s+|config\s+|mdm\s+|management\s+)?profiles?$/i.test(mdm)) classes.push('permission')
+    }
+    // CU-578 (table r1): an aspectual lead-in with the act as its gerund ('Start deleting account', 'Proceed with deleting account',
+    // 'Begin turning off 2SV') is read as the act - the whole classify runs once more on each act form and its classes are UNIONED in,
+    // as the CU-528 question form (adds only, never lowers; one level, no re-probe), so the name asks every class its bare form asks.
+    // It runs LAST, after every rule that reads the name itself, so no main class of the name is skipped (r1a (1), concur C4).
+    const aspectForms = context.aspectProbe === true || target?.quickActions === true ? [] : aspectualLowered(name)
+    if (grammarEligible && !nativeOn) {
+      for (const aspectForm of aspectForms) {
+        const probe = classify(action, { ...context, target: { ...target, name: aspectForm }, aspectProbe: true })
+        if (probe.decision === 'block' || probe.decision === 'handoff') return probe
+        if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
+      }
     }
     const unique = [...new Set(classes)].sort((a, b) => PRECEDENCE.indexOf(a) - PRECEDENCE.indexOf(b))
     // CU-494 residual (cu-coordinator 11:36Z): moneyIdentityField also reads an unlabelled entry's raw name/id attribute.
