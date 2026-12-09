@@ -1,7 +1,7 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-09T02:28:24Z
+modified: 2026-12-09T03:11:17Z
 level: L1
 version: 4.96.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
@@ -86,16 +86,15 @@ Records: [artifacts.md](artifacts.md).
 ## State (9 Dec)
 
 - **Seat:** holder changed 9 Dec 02:25Z (D-129 succession). **Records:** 4.95.0 merged.
-- **CU-1011** (P3, Verify): merged 9 Dec 02:23Z after its first-push round (three non-author OKs at the
-  pushed head, blind probe, boundary, desktop-fixture cell, two-phase gate); live close owed. Its residuals
-  (rows beside an archiving base that main also asks on, three forms outside the table) are disclosed in the
-  PR and filed apart.
-- **CU-1007** (P3, Verify): live close owed.
-- **CU-811** (P2, In Progress): open for the owner's first real node run; no seat work pending.
-- **Verify, live closes owed:** CU-884, CU-885, CU-879, CU-878, CU-1110, CU-1111, CU-1002 + CU-1048, CU-869.
+- **CU-1011** (P3, Verify): merged 9 Dec 02:23Z after its first-push round (three non-author OKs, blind probe,
+  boundary, desktop-fixture cell, gate); residuals disclosed and filed apart.
+- **CU-569** (P2, In Progress since 9 Dec 02:32Z): 'Truncate bucket' acts unasked. Premise read on main; table r1
+  posted, TABLE OK and concur asked.
+- **CU-811** (P2, In Progress): open for the owner's first real node run.
+- **Verify, live closes owed:** CU-1011, CU-1007, CU-884, CU-885, CU-879, CU-878, CU-1110, CU-1111, CU-1002 + CU-1048, CU-869.
 - **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110,
   CU-879, CU-884, CU-1007, CU-1011 - each its own issue once Linear allows.
-- **Next:** the next item as cu-coordinator places it; table first.
+- **Next:** CU-569 to its push; table first.
 
 ## Lessons
 
