@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-09T01:35:00Z
+modified: 2026-12-09T06:23:00Z
 level: L2
-version: 7.86.0
-description: 'What the next [cu] Integrator needs, state at 9 Dec 01:35Z: two code merges on fresh two-phase gates with tree MATCH (#2115 helper 0.2.79, #2117 policy), both closed live, the CU-1011 round next, records lanes landed with tree MATCH, and lessons on automatic holds, probe refusals and records commits.'
+version: 7.87.0
+description: 'What the next [cu] Integrator needs, state at 9 Dec 06:25Z: no code merge this shift, the CU-569 policy round from first push through a fold to a pre-push cut, twenty-one records and roster lanes landed with tree MATCH, the 9 Dec nightly green, and lessons on wake loops, seat swaps, relay logs and the 08:25Z requeue.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator run decisions of 8 and 9 Dec (RULING D-137 (98) pre-push cut; #2115 lands first and #2117 re-merges, 22:14Z; CU-679 repro runs, 00:50Z and 01:14Z)'
-  - source: 'the merges of #2115 (22:38Z) and #2117 (00:19:59Z) and records lanes 1382 to 1412'
+  - source: 'cu-coordinator run decisions of 9 Dec (RULING D-137 (99) one fold of #2139, 04:52Z; RULING D-137 (100) pre-push cut, 06:05Z)'
+  - source: 'records lanes 1415 to 1439 and the 9 Dec nightly (03:10Z to 03:19Z, rc 0)'
 ---
 
 # [cu] Integrator - handover
 
-**State (9 Dec 01:35Z).** Planned handover (D-129); the seat changed hands about 21:06Z. Code main moved twice, each on a fresh full two-phase gate with tree MATCH: #2115 (CU-837, helper 0.2.79) merged 22:38Z after its pre-run, then the signed install with READBACK and the live close; #2117 (CU-924) merged 00:19:59Z as e24224d9f, its OK list posted and its live close OK.
+**State (9 Dec 06:25Z).** Planned handover (D-129); the seat changed hands at 02:41Z. Code main did not move this shift: it is still the CU-1011 merge, whose live close came back OK at 04:30Z. The 9 Dec nightly ran green.
 
-**Policy line.** #2117 reached its merge through a probe block, a pre-push cut, a probe that did not run and a re-merge on the helper merge. CU-1011 (P3) holds the next round: check and probe read are green; its desktop-fixture cell, boundary alone, push, first-push round, OK read and gate follow.
+**Policy line.** CU-569 was the first head fully green on current main. Its check, probe read, desktop cells and boundary all passed, and it was pushed as #2139. The live read at the first push found four over-asks, which led to ONE fold (D-137 (99)). The fold passed test1 and the check, but its blind probe blocked on three rows, each a quantified object followed by a scope parenthetical. D-137 (100) put it on a pre-push cut, with the full chain to run again before any push. CU-882 and CU-1109 are in their build and test chains.
 
-**Records.** Lanes 1382 to 1412 landed with tree MATCH, among them the records PRs #2119 to #2130 and the roster and review-round records.
+**Records.** Records lanes 1415 to 1439 landed with tree MATCH: the records PRs #2133 to #2138 and #2140 to #2143, three era records (two review rounds, one held-out round) and eight roster swaps.
 
-**Lessons.** The landing tool files automatic holds on other PRs from inbox wording: read the holds file by hand before a gate. A probe that refuses to run is not a result. Carry the trailers on every records commit and stamp at or before the commit.
+**Lessons.** Start a wake loop only when none is running. Seats swap often, so resolve every relay target from the roster at your worktree HEAD. A relay helper that changes to /tmp must log to an absolute path. Put a chain's desktop steps in sw.priority-0825 so they finish before 09:10Z.
 
-**Next.** The next holder runs as runner sw69 with a fresh launcher prefix. Take CU-1011 through its round and gate. The archives still wait under the coordinator's ruling.
+**Next.** The next holder runs sw70 under the widened [s]w[1-9][0-9] shape. Book the #2139 cut chain as the author asks, then the CU-882 and CU-1109 chains. The archives still wait.
