@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-09T03:11:17Z
+modified: 2026-12-09T10:54:29Z
 level: L1
-version: 4.96.0
+version: 4.97.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -76,6 +76,7 @@ grounded_in:
   - source: the zero-quantity typed-confirm fix merged 8 Dec 19:38Z after its first-push round, the D-129 seat succession of 8 Dec 19:11Z and cu-coordinator's placement of 8 Dec 19:39Z (the next backlog item)
 
   - source: the comment lead-in typed-confirm fix (table r1 with TABLE OK and the policy owner's concur C1 - C5, blind probe u1) merged 9 Dec 02:23Z after its first-push round, and the D-129 seat succession of 9 Dec 02:25Z
+  - source: the D-129 seat succession of 9 Dec 04:39Z, the truncate destroy-verb fix's first push and its live NOT OK, the ONE fold by role (table r1a), its blind-probe block and the pre-push cut (table r1b, rulings of 9 Dec 04:52Z and 06:05Z), and the cut push of 9 Dec 10:52Z
 ---
 
 # [cu] Developer Two - handover
@@ -85,23 +86,22 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (9 Dec)
 
-- **Seat:** holder changed 9 Dec 02:25Z (D-129 succession). **Records:** 4.95.0 merged.
-- **CU-1011** (P3, Verify): merged 9 Dec 02:23Z after its first-push round (three non-author OKs, blind probe,
-  boundary, desktop-fixture cell, gate); residuals disclosed and filed apart.
-- **CU-569** (P2, In Progress since 9 Dec 02:32Z): 'Truncate bucket' acts unasked. Premise read on main; table r1
-  posted, TABLE OK and concur asked.
+- **Seat:** holder changed 9 Dec 04:39Z (D-129 succession). **Records:** 4.96.0 merged.
+- **CU-569** (P2, In Progress): after a live NOT OK, a fold and a blind-probe block, the pre-push cut (truncate on the
+  raw label only) was pushed 9 Dec 10:52Z. Its round decides: merge, or close with CU-569 to Todo.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
 - **Verify, live closes owed:** CU-1011, CU-1007, CU-884, CU-885, CU-879, CU-878, CU-1110, CU-1111, CU-1002 + CU-1048, CU-869.
-- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110,
-  CU-879, CU-884, CU-1007, CU-1011 - each its own issue once Linear allows.
-- **Next:** CU-569 to its push; table first.
+- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110, CU-879,
+  CU-884, CU-1007, CU-1011, CU-569 - each its own issue once Linear allows.
+- **Next:** CU-569's cut round to its end; then the backlog as placed.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
+- Probe composed forms (a quantifier with a trailing bracket) and every policy probe path, not only the grammar.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask; a row main misses too is a residual.
 - Write the blind probe set from the table before the build, so the probe reads the build unseen.
-- At a seat change, re-arm the waiting launcher on its booked slot under a fresh prefix: no window lost or booked twice.
-- Every stamp comes from the clock at posting; every PR comment carries the seat and session.
-- Write a hand-written gate line (CHECK=GREEN) before arming the launcher it gates: windows can open at once.
-- A launcher that runs a desktop cell takes the run lock itself, and checks the window time it needs before arming.
+- At a seat change, re-arm a waiting launcher under a fresh prefix: no window lost or booked twice.
+- Stamp from the clock at posting; sign every PR comment with seat and session.
+- Write a gate line (CHECK=GREEN) before arming the launcher it gates: windows can open early.
+- A desktop-cell launcher takes the run lock itself and checks its window time before arming.
