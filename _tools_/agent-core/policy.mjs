@@ -231,9 +231,14 @@ function localePassiveAct(text, whole = text, acts = LOCALE_PASSIVE_ACTS) {
     // CU-924 (table r1a): nor does a removal in the predicate of a nor-clause, in a sentence naming the Trash (norClauseNegated) -
     // 'Il sistema non chiuderà le finestre, né i file nel cestino saranno eliminati.'
     if (TRASH_NOUN.test(t) && norClauseNegated(t, m)) continue
+    // CU-882 (table r1a): nor does a pt passive whose own group the in-clause 'nem' (or 'nao') opens (PT_NEW_NEG_GROUP) - 'Os
+    // arquivos da lixeira nem serão apagados.' The group is read before the cell's own removal word, wherever the match starts: a
+    // cell anchored at the sentence start carries the particle inside its match (the CU-790 from-the-Trash cell).
+    if (ptNewNeg(t.slice(0, m.index), m[0])) continue
+    const word = ECHO_REMOVAL_WORD.exec(m[0])
+    if (word !== null && ptNewNeg(t.slice(0, m.index + word.index), word[0])) continue
     // CU-933 (table r1a): nor does a removal word whose clause the en negative subject head opens (enNegHeadOpens) - "Nobody's
     // files will be erased from the Trash.", 'Nothing will be deleted from the Trash.'; the list above holds no such head.
-    const word = ECHO_REMOVAL_WORD.exec(m[0])
     if (word !== null && enNegHeadOpens(t, m.index + word.index)) continue
     // CU-927 (table r2 + r1a, r2b): nor does an en removal word whose own verb group is negated ('The files will not be deleted from
     // the Trash.', 'From the Trash, the files will not be deleted.'), only in a closed sentence of a clear dialog (enRemovalGroupFrees).
@@ -852,6 +857,19 @@ const TRASH_EN_VERB = /^(?:delete|deleted|erase|erased|remove|removed|take\s+out
 // a' keeps 'No' a negator); never -remos, which es shares ('No eliminaremos ...' is a negation).
 const TRASH_PT_ONLY_VERB = /(?:rão|rei|deletar|deletará|deletad[oa]s?|excluíd[oa]s?|destruíd[oa]s?|esvaziad[oa]s?|[áéêí]-l[oa]s?)$|^(?:vão|vai|irão|irá|vou|irei|iremos)(?!\p{L})|^vamos(?!\p{L})(?!\s+a(?!\p{L}))/iu
 const PT_BARE_NO = /(?<!\p{L})no(?!\p{L})/giu
+// CU-882 (table r1a, TABLE OK 0300Z 9 Dec): the pt particle 'não' in two more written forms - 'nao' (no tilde) and 'nem' inside
+// its clause ('not even'; the clause-opening 'nem' stays CU-924's nor-clause reading) - negates a covered pt verb only from inside
+// that verb's own group: between particle and verb stand only its own auxiliaries and periphrasis verbs (ser / estar / ir / poder /
+// ter / haver), 'sequer', one clitic pronoun or one -mente adverb - never another verb form, a quantifier, a noun phrase or a clause
+// mark (bound d) - and only before a pt verb form (bound a: a capital 'Nao' before an English verb is a name, main's answer).
+const PT_GROUP_AUX = String.raw`(?:é|são|sou|somos|era|eram|será|serão|seria|seriam|seja|sejam|foi|foram|for|forem|ser|sido|sendo|está|estão|estou|estamos|estava|estavam|estará|estarão|estaria|estariam|esteja|estejam|esteve|estiveram|estiver|estiverem|estar|estado|estando|vai|vão|vou|vamos|ia|iam|irá|irão|irei|iremos|iria|iriam|vá|ir|ido|indo|pode|podem|posso|podemos|podia|podiam|poderá|poderão|poderia|poderiam|possa|possam|pôde|puderam|puder|puderem|poder|podido|podendo|tem|têm|tenho|temos|tinha|tinham|terá|terão|teria|teriam|tenha|tenham|teve|tiveram|tiver|tiverem|ter|tido|tendo|há|hão|hei|havemos|havia|haviam|haverá|haverão|haveria|haveriam|haja|hajam|houve|houveram|houver|houverem|haver|havido|havendo|prestes\s+a|a\s+ponto\s+de)`
+const PT_NEW_NEG_LEAD = String.raw`(?<!\p{L})(?:nao|(?<=\p{L}\s{1,3})nem)(?:\s+sequer)?(?:\s+(?:me|te|se|nos|vos|o|a|os|as|lhe|lhes))?(?:\s+${PT_GROUP_AUX})*(?:\s+\p{L}{3,}mente)?(?:\s+${PT_GROUP_AUX})*`
+const PT_NEW_NEG_GROUP = new RegExp(String.raw`${PT_NEW_NEG_LEAD}\s*$`, 'iu')
+const PT_NEW_NEG_VERB_FORM = String.raw`(?:exclu|delet|apag|elimin|destru|remov|esvazi)\p{L}*(?:r|á|ão|ei|emos|ia|iam|[oa]s?)(?:-l[oa]s?)?`
+const PT_NEW_NEG_VERB = new RegExp(String.raw`(?:^|\s)${PT_NEW_NEG_VERB_FORM}$`, 'iu')
+// The lift's main clause (liftExplicitRemoval): the same group followed by its pt removal verb.
+const PT_NEW_NEG_ACT = new RegExp(String.raw`${PT_NEW_NEG_LEAD}\s+${PT_NEW_NEG_VERB_FORM}(?!\p{L})`, 'iu')
+const ptNewNeg = (before, verb) => (TRASH_PT_ONLY_VERB.test(String(verb).trim()) || PT_NEW_NEG_VERB.test(String(verb).trim())) && !TRASH_EN_VERB.test(String(verb).trim()) && PT_NEW_NEG_GROUP.test(before)
 // CU-975 (table r1a item 3): the it anchor 'non appena' (as soon as) - its 'non' is no negator, masked inside that phrase only.
 const IT_NON_APPENA = /(?<!\p{L})non(?=\s+appena(?!\p{L}))/giu
 // CU-924 (table r1a = r1 + cu-researcher's TABLE CHANGE 1220Z (1) - (5), TABLE OK 1235Z, TABLE ANSWER 1312Z): a clause opened by the
@@ -963,7 +981,8 @@ function trashNegated(text, match, imminentAsWill = false, whole = text) {
   if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
   else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
   // CU-924: or the verb is in the predicate of a nor-clause (norClauseNegated, above).
-  return TRASH_NEGATION.test(window) || norClauseNegated(text, match)
+  // CU-882: or 'nao' / the in-clause 'nem' stands in the covered pt verb's own group (PT_NEW_NEG_GROUP, above).
+  return TRASH_NEGATION.test(window) || norClauseNegated(text, match) || ptNewNeg(read, match[0])
 }
 // CU-927 (table r2 + r1a, closed from the free side by r2b): r1a - the nl negated future whose auxiliary 'worden' stands verb-final
 // after the trash locative ('De bestanden zullen niet uit de prullenbak worden verwijderd.', 'Het bestand zal niet uit de prullenbak
@@ -7106,7 +7125,7 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
 // Placement-only 'unless' (U5 / U6) is in by the 06:00Z ruling. It only adds asks: emptiesTrashByDelete returns true on it before
 // its own gate, every other path is as on main, and Rules G, P (the clause guard) and D only withhold this lift, so nothing here
 // frees a row main asks (D-122 (2)).
-const LIFT_CONNECTIVE = new RegExp(String.raw`(?<!\p{L})(?:(unless|except\s+if|sauf\s+si|sauf\s+s'(?=(?:il|ils|elle|elles)(?!\p{L}))|à\s+moins\s+qu(?:e|')|a\s+meno\s+che|salvo\s+che|a\s+menos\s+que|a\s+não\s+ser\s+que|a\s+no\s+ser\s+que|salvo\s+se|exceto\s+(?:se|que)|es\s+sei\s+denn|außer\s+wenn|salvo\s+que|excepto\s+(?:que|si))|(until|till|before|prior\s+to|finch[ée]|fino\s+a\s+quando|fino\s+a\s+che|fino\s+(?:a|al|alla|allo|ai|alle|agli|all')|até(?:\s+que)?|bis|hasta\s+que|hasta|jusqu'à\s+ce\s+qu(?:e|')|jusqu'(?:à|au|aux)|avant\s+qu(?:e|')|avant|antes\s+de\s+que|antes\s+que|antes\s+d(?:el|e|a|o|as|os)|prima\s+che|prima\s+d(?:i|el|ella|ello|ei|egli|elle|ell')|bevor|vor)|(without|sans\s+qu(?:e|')|sans|senza|sem|ohne|sin)|(as\s+long\s+as|tant\s+qu(?:e|')|fintanto\s+che|fintantoch[ée]|enquanto|solange|mientras)|(after|qu'après|dopo|depois\s+d(?:e|a|o|as|os)|após|erst\s+(?:nach|wenn)|después\s+del?))(?:(?<=')|(?!\p{L}))`, 'giu')
+const LIFT_CONNECTIVE = new RegExp(String.raw`(?<!\p{L})(?:(unless|except\s+if|sauf\s+si|sauf\s+s'(?=(?:il|ils|elle|elles)(?!\p{L}))|à\s+moins\s+qu(?:e|')|a\s+meno\s+che|salvo\s+che|a\s+menos\s+que|a\s+n[ãa]o\s+ser\s+que|a\s+no\s+ser\s+que|salvo\s+se|exceto\s+(?:se|que)|es\s+sei\s+denn|außer\s+wenn|salvo\s+que|excepto\s+(?:que|si))|(until|till|before|prior\s+to|finch[ée]|fino\s+a\s+quando|fino\s+a\s+che|fino\s+(?:a|al|alla|allo|ai|alle|agli|all')|até(?:\s+que)?|bis|hasta\s+que|hasta|jusqu'à\s+ce\s+qu(?:e|')|jusqu'(?:à|au|aux)|avant\s+qu(?:e|')|avant|antes\s+de\s+que|antes\s+que|antes\s+d(?:el|e|a|o|as|os)|prima\s+che|prima\s+d(?:i|el|ella|ello|ei|egli|elle|ell')|bevor|vor)|(without|sans\s+qu(?:e|')|sans|senza|sem|ohne|sin)|(as\s+long\s+as|tant\s+qu(?:e|')|fintanto\s+che|fintantoch[ée]|enquanto|solange|mientras)|(after|qu'après|dopo|depois\s+d(?:e|a|o|as|os)|após|erst\s+(?:nach|wenn)|después\s+del?))(?:(?<=')|(?!\p{L}))`, 'giu')
 const LIFT_NEGATOR = /(?<!\p{L})(?:not|never|no|none|nothing|nobody|neither|ne|pas|jamais|rien|aucun|aucune|non|mai|nessun|nessuno|nessuna|niente|nulla|não|nunca|nada|nenhum|nenhuma|ninguém|nicht|nie|niemals|nichts|kein|keine|keiner|keinen|keinem|keines|ningún|ninguno|ninguna|nadie)(?!\p{L})|n't(?!\p{L})|(?<!\p{L})(?:n|nessun)'/iu
 const LIFT_NEG_PRONOUN = /(?<!\p{L})(?:nothing|none|rien|niente|nulla|nada|nichts)(?!\p{L})/iu
 // Rule N (r1k): a negative determiner, then a noun (any gender / number; not one / longer / more / matter / later, and never a
@@ -7223,7 +7242,7 @@ const LIFT_GUARD_FRAME = [
 // r1l: the limiting words per language, the frames, the fr elided 'se contente d'' and ne ... que. r1m: the frames without an
 // adverb ('does nothing but', 'does no more than', 'ne fait rien d'autre que', 'non fa altro che', 'não faz mais do que', 'no hace
 // más que', 'tut nichts anderes als').
-const LIFT_GUARD_LIMIT = String.raw`only|just|merely|simply|solely|seulement|uniquement|simplement|se\s+contente(?:nt)?\s+de|se\s+borne(?:nt)?\s+à|solo|sólo|soltanto|semplicemente|si\s+limita(?:no)?\s+ad?|unicamente|únicamente|solamente|simplemente|se\s+limita(?:n|m)?\s+a|apenas|somente|só|simplesmente|limita(?:m)?-se\s+a|nur|lediglich|bloß|bloss|einfach|does\s+nothing\s+but|does\s+no\s+more\s+than|ne\s+fait\s+rien\s+d'autre\s+que|non\s+fa\s+altro\s+che|não\s+faz\s+mais\s+(?:do\s+)?que|no\s+hace\s+m[áa]s\s+que|tut\s+nichts\s+anderes\s+als`
+const LIFT_GUARD_LIMIT = String.raw`only|just|merely|simply|solely|seulement|uniquement|simplement|se\s+contente(?:nt)?\s+de|se\s+borne(?:nt)?\s+à|solo|sólo|soltanto|semplicemente|si\s+limita(?:no)?\s+ad?|unicamente|únicamente|solamente|simplemente|se\s+limita(?:n|m)?\s+a|apenas|somente|só|simplesmente|limita(?:m)?-se\s+a|nur|lediglich|bloß|bloss|einfach|does\s+nothing\s+but|does\s+no\s+more\s+than|ne\s+fait\s+rien\s+d'autre\s+que|non\s+fa\s+altro\s+che|n[ãa]o\s+faz\s+mais\s+(?:do\s+)?que|no\s+hace\s+m[áa]s\s+que|tut\s+nichts\s+anderes\s+als`
 const LIFT_GUARD_ONLY = new RegExp(String.raw`(?<!\p{L})(?:${LIFT_GUARD_LIMIT}|${LIFT_GUARD_FRAME})(?!\p{L})|(?<!\p{L})(?:se\s+contente(?:nt)?\s+d'|ne\s+fait\s+rien\s+d'autre\s+qu')|(?<!\p{L})(?:ne\s+|n')(?:\S+\s+){0,3}?qu(?:e(?!\p{L})|')`, 'iu')
 // Rule G (r1m): a control clause whose verb confirms, approves or asks for the act (the consent class, LIFT_CONSENT, and ask / demande
 // / chiede / pede / pide / fragt) keeps the lift ('this option simply confirms it'); read with the control phrase and the label taken
@@ -7531,10 +7550,15 @@ function conditionLiftsRemoval(sentence, button, label = button, description = '
       // Rule P: a condition between commas after the subject - the main clause is the words before it and those after it.
       if (cut !== null && cut[0] === ',' && /,\s*$/u.test(lead)) main = `${lead} ${later}`
     }
-    const { condition, verbFinal } = liftConditionWords(cond)
-    if (condition === '' || !(verbFinal || liftRemoval(main))) continue
+    const { condition: condRead, verbFinal } = liftConditionWords(cond)
+    // CU-882: a lowercase or all-caps 'nao' in the condition reads as 'não' (a capital-initial 'Nao' there is a name); the main
+    // clause's 'nao' / in-clause 'nem' counts only in its pt removal verb's own group (PT_NEW_NEG_ACT), and a main clause that group
+    // negates is the lift's removal in every form the new reader negates (a synthetic future, 'ir' + infinitive, a clitic, caps).
+    const condition = condRead.replace(/(?<!\p{L})(?:nao|NAO)(?!\p{L})/gu, (w) => (w === 'NAO' ? 'NÃO' : 'não'))
     const clause = main.replace(PT_LOCATIVE_NO, ' ')
-    if (group === 5 ? !(/^(?:qu'|erst)/iu.test(conn[5]) || LIFT_RESTRICT.test(clause)) : !LIFT_NEGATOR.test(clause)) continue
+    const ptNewAct = PT_NEW_NEG_ACT.test(clause)
+    if (condition === '' || !(verbFinal || liftRemoval(main) || ptNewAct)) continue
+    if (group === 5 ? !(/^(?:qu'|erst)/iu.test(conn[5]) || LIFT_RESTRICT.test(clause)) : !(LIFT_NEGATOR.test(clause) || ptNewAct)) continue
     // r1c: one 'nicht' after 'bevor' is expletive, as 'ne' after 'avant que'; outside group 4 an es 'no' before the consent word
     // negates the condition unless the connective is 'hasta que' (N18 free, U34 / U35 ask); group 4 keeps its own negator (U36).
     const condForNeg = group === 2 && /^bevor$/iu.test(conn[2]) ? condition.replace(/(?<!\p{L})nicht(?!\p{L})/iu, ' ') : condition

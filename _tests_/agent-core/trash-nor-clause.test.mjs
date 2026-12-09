@@ -98,7 +98,7 @@ const ROWS = [
   // O: main's answer (ask on main on both routes, cu-verifier 12:33Z).
   ['924-O01', ...ES, 'La app no moverá las carpetas, ni eliminará los elementos de la papelera.', 'ask'], // es ni: outside
   ['924-O02', ...DE, 'Die App wird keinesfalls die Dateien im Papierkorb löschen.', 'ask'], // negative-adverbial sibling arm: filed apart
-  ['924-O03', ...PT, 'O app não moverá as pastas, nao excluirá os itens da lixeira.', 'ask'], // pt nao: CU-882
+  ['924-O03', ...PT, 'O app não moverá as pastas, nao excluirá os itens da lixeira.', 'free'], // pt nao: CU-882 r1a reads it ('nao' in its verb's own group)
   ['924-K16', ...PT, 'O assistente vai continuar a limpeza, nem que tenha de excluir cada item da lixeira.', 'free'], // pt concessive nem que + subjunctive (TABLE NOTE 1235Z guard): outside N1, main's answer (free on main at the build check)
 ]
 
