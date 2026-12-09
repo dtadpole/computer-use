@@ -1,32 +1,32 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-09T09:38:30Z
+modified: 2026-12-09T11:34:22Z
 level: L2
-version: 4.116.0
+version: 4.117.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 9 Dec 10Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 9 Dec 12Z, at a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-144, and the coordinator rulings and answers since (no new ruling this shift)
+  - source: decision log D-119 to D-144, and the coordinator rulings and answers since (no new ruling this shift; one run decision)
 ---
 
 # [cu] Coordinator - handover
 
-**State.** The infrastructure-destruction under-ask's pre-push cut is fully green on current main, its fresh blind probe clean per class. Its desktop cells and boundary run at the 10:50Z slot, then the push (booked at the boundary result) and the cut round; a block there closes the PR unmerged. The Portuguese over-ask's blind probe found four main asks freed in its own class; under the standing stop rule it took one pre-push change by form, now in its chain - a block on its fresh blind set returns the issue to Todo, nothing pushed. The Spanish negated-future over-ask passed its corpus parts and probe; an opener gap its author disclosed took one pre-push change by form, now in its chain.
+**State.** The infrastructure-destruction under-ask's pre-push cut passed its chain, desktop cells and boundary, drew three clean reads in its one round (held-out, policy owner, live) and merged after a fresh gate; its live close is the verifier's. The Portuguese over-ask, green after its one pre-push change, waited behind that round and now re-merged cleanly on the new main: test run, check, boundary and a new pull request follow, with no new probe while the re-merge stays clean. The Spanish negated-future over-ask re-merged too; its test run, corpus parts and probes follow. The next policy round goes to the first head fully green on current main.
 
-**Rulings.** None new; two answers applying the probe stop rule.
+**Rulings.** None new; one run decision placing the parked chain behind the round.
 
-**Team health.** One seat change - mine - through READY, spawn, roster PR and STAND-DOWN, the old goal cleared. Every seat kit repointed; the successor kit refreshed.
+**Team health.** Four seat changes - mine, developer one, the integrator and developer two - each through READY, spawn, roster PR and STAND-DOWN, the old goals cleared. Every seat kit repointed and paired; the successor kit refreshed.
 
-**Records.** Round 247 landed; the previous handover landed inside the morning band so the policy bookings kept their times.
+**Records.** Round 248 landed; four seat handovers landed, one after a stale-state finding was fixed.
 
 **Archives.** No main-checkout sync since 28 Nov (checked at 09:04Z); archives wait.
 
-**Lessons.** A subagent or relay wake leaves the waiter running - list jobs before starting another. Ask a seat to hand its result lines on before it pauses. Skip empty poll replies instead of saving them.
+**Lessons.** A paused integrator let a roster OK sit 17 minutes - resume it at each OK. A roster PR that merges between a kit's fill and its spawn needs its pair before the spawn. Two seat kits run below their render floors; keep their values short.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The cut's desktop steps, push and round; the two other policy chains; round 248; the 13:04Z check; the 23:00Z daily.
+**Next.** The two re-merged chains; round 249; the 13:04Z check; the 23:00Z daily.
