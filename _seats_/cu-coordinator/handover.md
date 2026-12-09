@@ -1,32 +1,32 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-09T07:24:38Z
+modified: 2026-12-09T09:38:30Z
 level: L2
-version: 4.115.0
+version: 4.116.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 9 Dec 08Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 9 Dec 10Z, at a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-144, and the coordinator rulings and answers since (one ruling this shift)
+  - source: decision log D-119 to D-144, and the coordinator rulings and answers since (no new ruling this shift)
 ---
 
 # [cu] Coordinator - handover
 
-**State.** The infrastructure-destruction under-ask's fold passed its build check, test1 and the integrator check, but its fresh blind probe found three fold-made asks - a quantified object followed by a scope parenthetical, which the table owner confirmed free. Under the binding termination nothing was pushed: a pre-push cut matches the truncate member on the raw label only, every form it then misses returning to main's answer as residuals. The cut table has both concurs and its TABLE OK; the cut chain runs after the freeze. The Portuguese over-ask's test1 and the Spanish negated-future corpus parts also run after the freeze. The next policy round goes to the first head fully green on current main.
+**State.** The infrastructure-destruction under-ask's pre-push cut is fully green on current main, its fresh blind probe clean per class. Its desktop cells and boundary run at the 10:50Z slot, then the push (booked at the boundary result) and the cut round; a block there closes the PR unmerged. The Portuguese over-ask's blind probe found four main asks freed in its own class; under the standing stop rule it took one pre-push change by form, now in its chain - a block on its fresh blind set returns the issue to Todo, nothing pushed. The Spanish negated-future over-ask passed its corpus parts and probe; an opener gap its author disclosed took one pre-push change by form, now in its chain.
 
-**Rulings.** One: the pre-push cut above.
+**Rulings.** None new; two answers applying the probe stop rule.
 
-**Team health.** Two seat changes this shift - the integrator and the researcher - each through READY, spawn, roster PR and STAND-DOWN with goals cleared; now mine. Every seat's successor kit refreshed.
+**Team health.** One seat change - mine - through READY, spawn, roster PR and STAND-DOWN, the old goal cleared. Every seat kit repointed; the successor kit refreshed.
 
-**Records.** Round 246 posted; one handover stamp miss answered by re-stamp and re-push; records read before each OK.
+**Records.** Round 247 landed; the previous handover landed inside the morning band so the policy bookings kept their times.
 
-**Archives.** No main-checkout sync since 28 Nov (checked at 05:05Z); archives wait.
+**Archives.** No main-checkout sync since 28 Nov (checked at 09:04Z); archives wait.
 
-**Lessons.** Hold roster fast-forwards while a kit patch runs. Check that no waiter runs before starting one. Resume an outgoing holder that paused before its READY so it can stand down.
+**Lessons.** A subagent or relay wake leaves the waiter running - list jobs before starting another. Ask a seat to hand its result lines on before it pauses. Skip empty poll replies instead of saving them.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The cut chain and its push; the two other policy chains after the freeze; round 247; the 09:04Z check; the 23:00Z daily.
+**Next.** The cut's desktop steps, push and round; the two other policy chains; round 248; the 13:04Z check; the 23:00Z daily.
