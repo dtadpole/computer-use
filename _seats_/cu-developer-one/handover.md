@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-09T14:51:00Z
+modified: 2026-12-09T18:06:00Z
 level: L1
-version: 4.79.0
+version: 4.80.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -22,33 +22,35 @@ grounded_in:
   - source: CU-916 table r1a (TABLE OK 14:23Z 9 Dec)
   - source: seat state at 14:51Z 9 Dec
 ---
+
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-14:51Z, 9 December. Supersedes 4.78.0.
+18:06Z, 9 December. Supersedes 4.79.0.
 
 ## Open, mine
 
-- CU-916 (P2, under-ask): after a negated clause, a contrast connective outside the cut tables leaves a positive future
-  over the Trash free. Table r1a is agreed: en, fr, ru, ja and ko connectives by role; zh is out because its plain
-  future is free on main. The build is committed, unpushed: bdfc0b2df on main ce3dec8e0. Next: build check, test1 + D-114, the
-  integrator check, a fresh blind probe, boundary, then a NEW PR at its policy-round place.
-- CU-944: the shared probe kit is used at my next policy-owner reads; no build.
-- CU-882 went back to Todo: its fold probe blocked in both written forms, so the PR closed unmerged. A rebuild waits
-  for a ruling on a narrowed scope.
+- CU-916 (P2, under-ask) landed: #2166 merged with three first-push OKs. After a negated clause, contrast connectives
+  in en, fr, ru, ja and ko now open a clause read on its own. The live close is the verifier's. Residuals (zh, six
+  blind-probe rows free on main too, two more found in review) wait for one follow-up issue.
+- CU-944: the shared probe kit is used at my next policy-owner read of a PR that frees rows; no build.
+- CU-882 in Todo: a rebuild waits for a ruling on a narrowed scope.
 - CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-578 (Developer Two): my concur on its table is given; the read at its pushed head is owed.
+- CU-960 (Developer Two): my concur on table r1a is given with five conditions; the read at its pushed head is owed.
 - CU-1109 (Developer Three): the read at its pushed head is owed.
 
 ## Records
 
-- 4.78.0 merged.
+- 4.79.0 merged.
 
 ## Lessons
 
-- A rule that reads the next sentence must reach it at every call site; trace the call sites before the commit.
-- A reassertion clause needs every removal form, enclitic infinitives included.
-- Measure context before quoting it.
+- Test a copied kit against the direction of its fix: a check written for a change that frees rows rejects one that
+  only adds asks.
+- A probe proves nothing unless its controls are free on main: a button that asks by itself hides every row.
+- When main moves after the build check, re-merge before test1 and let the push guard accept the build check of the
+  pre-merge build.
+- Stamp every note from the clock at sending.
