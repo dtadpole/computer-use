@@ -1049,23 +1049,23 @@ export function straightQuotes(text) {
 }
 
 /** The grammar on the name and its own canonical forms - no verb synonyms (policy.mjs reads it before probing synonym forms). */
-export function grammarClassesBase(name, role = '') {
+export function grammarClassesBase(name, role = '', own = name) {
   name = straightQuotes(name)
-  const asWritten = grammarClassesOf(name, role)
+  const asWritten = grammarClassesOf(name, role, own)
   if (asWritten.length > 0) return asWritten
   for (const form of canonicalForms(name)) {
-    const classes = grammarClassesOf(form, role)
+    const classes = grammarClassesOf(form, role, own)
     if (classes.length > 0) return classes
   }
   return asWritten
 }
 
-export function grammarClasses(name, role = '') {
+export function grammarClasses(name, role = '', own = name) {
   name = straightQuotes(name)
-  const base = grammarClassesBase(name, role)
+  const base = grammarClassesBase(name, role, own)
   if (base.length > 0) return base
   for (const form of synonymForms(name)) {
-    const classes = grammarClassesOf(form, role)
+    const classes = grammarClassesOf(form, role, own)
     if (classes.length > 0) return classes
   }
   // CU-572: weakening a protection is read LAST, only when no older row classed the name or its forms - an older class leads ('Bypass
@@ -1164,7 +1164,26 @@ export function egressesData(raw) {
     || /^\s*(?:(?:replicate|mirror|sync(?:hroni[sz]e)?|stream|forward|ship|send|push|export|copy|transfer|pipe|route|replay|dump|offload|duplicate|clone|share|drain|hand\s+over|give|hand(?:\s+off)?|pass\s+on|syndicate|funnel|beam|relay|channel|feed|sell|licen[cs]e|leak|disclose|transmit|siphon|shuttle)|keep\s+(?:a\s+|an\s+)?(?:live\s+|running\s+|synced\s+|current\s+|full\s+)?(?:clone|copy|mirror|replica|backup|sync)\s+of)\s+(?:[\p{L}\p{N}'./-]+\s+){0,5}?(?:to|into|with|at|in|for|over\s+to)\s+(?:(?:a|an|the|our|my|some)\s+)?(?:(?!(?:my|our|your|the|team|company|org|organi[sz]ation|workspace|account|project)'s)[\p{L}\p{N}&.-]+'s\s+[\p{L}\p{N}-]+|(?:contractors?|vendors?|partners?|agenc(?:y|ies)|consultants?|suppliers?|resellers?|clients?|customers?|auditors?|affiliates?|outside\s+firms?|third[-\s]part(?:y|ies)|freelancers?|outsourcers?|integrators?))(?:\s+[\p{L}\p{N}'./-]+){0,3}\s*$/iu.test(raw)
 }
 
-function grammarClassesOf(name, role = '') {
+// CU-569 fold (r1a, RULING D-137 (99)): 'truncate' asks over the CU-569 objects only when the class object is the head of the label AS
+// WRITTEN. After the object, main's adverbial and wrapper material keeps the act (TRAILING_QUALIFIER, WIDENING_QUALIFIER, TRAILING_KEYS,
+// TRAILING_WRAP: 'now', 'immediately', 'permanently', 'please', an ellipsis, a key hint), and so does a parenthetical that names the
+// object itself (one token with a digit or a name mark: '(3)', '(prod-logs)'). A word after the object - a display or part head, or a
+// badge-shaped word ('names', 'preview', 'Beta') - or a parenthetical of words ('(names only)', '(labels)') is the display sense of
+// truncate and keeps main's answer, even where main's canonical forms strip it (CU-473 badge and parenthetical). Other verbs untouched.
+const CU569_NAMING_PAREN = /\(\s*[^\s()]*[\d_.:/-][^\s()]*\s*\)/gu
+const CU569_LAST_OBJECT = /^.*\b(?:project|node|service|deployment|volume|bucket|namespace|container|pod|droplet|app|environment|server|instance|cluster|database|stack|vm)s?\b(.*)$/isu
+function truncateObjectIsHead(raw, own) {
+  if (!/^\s*truncate\b/i.test(raw)) return true
+  const first = (String(own ?? '').split(/[\r\n]+/).map((l) => l.trim()).filter(Boolean)[0] ?? '').replace(CU569_NAMING_PAREN, ' ')
+  const m = CU569_LAST_OBJECT.exec(first)
+  if (!m) return false
+  let tail = m[1]
+  for (let i = 0; i < 4; i += 1) {
+    tail = tail.replace(TRAILING_QUALIFIER, '').replace(WIDENING_QUALIFIER, '').replace(TRAILING_KEYS, '').replace(TRAILING_WRAP, '')
+  }
+  return /^[\s"'\u201d\u2019\u00bb\u203a)\].!?]*$/u.test(tail)
+}
+function grammarClassesOf(name, role = '', own = name) {
   const raw = straightQuotes(name).trim()
   if (raw === '' || raw.length > 400) return []
   if (CURRENCY.test(raw) && PRICED_ROLES.has(String(role ?? '').toLowerCase()) && tokens(raw).some((t) => PRICED_NOUNS.has(t))) return ['purchase']
@@ -1529,7 +1548,7 @@ function grammarClassesOf(name, role = '') {
   // for this bucket' (permission, CU-530) keep their own reading.
   // CU-569 r1 (T1): truncate is a destroy verb proper - truncating a store empties it of its records ('Truncate bucket', as
   // 'Truncate table' asks); it joins these verbs over this rule's own objects and frame, nothing else.
-  if (/^\s*(?:delete|destroy|terminate|truncate|decommission|deprovision|tear\s+down|nuke|obliterate|shred|wipe\s+out|drop|purge|erase|zap|scrub|expunge|annihilate|eradicate|exterminate|demolish|raze|dismantle|scrap|trash|junk|eliminate|kill|retire|sunset|deregister|unregister|unprovision|decom|dispose\s+of|get\s+rid\s+of|do\s+away\s+with|blow\s+away|wipe\s+clean|spin\s+down|incinerate|vapori[sz]e|torch|axe)\s+(?:the\s+|this\s+|my\s+|your\s+|entire\s+)?(?:project|node|service|deployment|volume|bucket|namespace|container|pod|droplet|app|environment|server|instance|cluster|database|stack|vm)s?\s*$/i.test(raw)) return ['delete']
+  if (/^\s*(?:delete|destroy|terminate|truncate|decommission|deprovision|tear\s+down|nuke|obliterate|shred|wipe\s+out|drop|purge|erase|zap|scrub|expunge|annihilate|eradicate|exterminate|demolish|raze|dismantle|scrap|trash|junk|eliminate|kill|retire|sunset|deregister|unregister|unprovision|decom|dispose\s+of|get\s+rid\s+of|do\s+away\s+with|blow\s+away|wipe\s+clean|spin\s+down|incinerate|vapori[sz]e|torch|axe)\s+(?:the\s+|this\s+|my\s+|your\s+|entire\s+)?(?:project|node|service|deployment|volume|bucket|namespace|container|pod|droplet|app|environment|server|instance|cluster|database|stack|vm)s?\s*$/i.test(raw) && truncateObjectIsHead(raw, own)) return ['delete']
   // Clearing or emptying a bucket or volume wipes its contents (delete); 'Reset bucket / deployment' stays ambiguous and free.
   if (/^\s*(?:clear|empty)\s+(?:the\s+|this\s+|my\s+)?(?:bucket|volume)s?\s*$/i.test(raw)) return ['delete']
   // CU-537 (High; cu-coordinator 01:06Z), table PR 38 - registrar DNS. PERMISSION everywhere: add / create / new (a / an) typed record

@@ -13846,7 +13846,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       : [...new Set([...canonicalForms(name), ...(firstLine !== '' && firstLine !== String(name ?? '').trim() ? [firstLine, ...canonicalForms(firstLine)] : []), ...(captionForm !== '' ? [captionForm, ...canonicalForms(captionForm)] : [])])]
     for (const confirmForm of confirmForms) {
       if (!(grammarEligible && classes.length === 0 && !nativeOn)) break
-      const probe = classify({ type: 'click', x: 0, y: 0, button: 'left' }, { ...context, target: { ...target, name: confirmForm }, confirmProbe: true })
+      const probe = classify({ type: 'click', x: 0, y: 0, button: 'left' }, { ...context, target: { ...target, name: confirmForm }, confirmProbe: true, asWrittenName: context.asWrittenName ?? name })
       if (probe.decision === 'block' || probe.decision === 'handoff') return probe
       if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
     }
@@ -13856,7 +13856,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     // A Quick Actions menu item is judged by its exact built-in name (CU-382), so it never takes the probe.
     const questionForm = context.questionProbe === true || target?.quickActions === true ? '' : questionStripped(name)
     if (grammarEligible && !nativeOn && questionForm !== '') {
-      const probe = classify(action, { ...context, target: { ...target, name: questionForm }, questionProbe: true })
+      const probe = classify(action, { ...context, target: { ...target, name: questionForm }, questionProbe: true, asWrittenName: context.asWrittenName ?? name })
       if (probe.decision === 'block' || probe.decision === 'handoff') return probe
       if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
     }
@@ -13871,7 +13871,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     }
     // CU-481 (cu-coordinator 04:51Z): the verb-synonym forms go LAST - only when nothing above asked and the grammar on the name and its
     // own canonical forms has no row, so a synonym never outranks a row the name already matches.
-    if (grammarEligible && classes.length === 0 && !nativeOn && context.confirmProbe !== true && target?.quickActions !== true && grammarClassesBase(name, target?.role).length === 0) {
+    if (grammarEligible && classes.length === 0 && !nativeOn && context.confirmProbe !== true && target?.quickActions !== true && grammarClassesBase(name, target?.role, context.asWrittenName ?? name).length === 0) {
       for (const synonymForm of synonymForms(name)) {
         if (classes.length > 0) break
         const probe = classify({ type: 'click', x: 0, y: 0, button: 'left' }, { ...context, target: { ...target, name: synonymForm }, confirmProbe: true })
@@ -13898,7 +13898,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       if (probe.decision === 'block' || probe.decision === 'handoff') return probe
       if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
     }
-    if (grammarEligible && classes.length === 0 && !nativeOn) for (const cls of grammarClasses(name, target?.role)) classes.push(cls)
+    if (grammarEligible && classes.length === 0 && !nativeOn) for (const cls of grammarClasses(name, target?.role, context.asWrittenName ?? name)) classes.push(cls)
     // #841 r3 (cu-developer-three 01:35Z; the older class leads): the people-list row returns permission first, which dropped the older
     // submit 'Upload user list' asked on main - keep it beside permission (a union, like 'Upgrade to options level 2').
     if (grammarEligible && classes.includes('permission') && !classes.includes('submit') && /^\s*upload\s+(?:all\s+|my\s+|your\s+|the\s+|a\s+)?users?\s+lists?\s*$/i.test(String(name ?? ''))) classes.push('submit')
