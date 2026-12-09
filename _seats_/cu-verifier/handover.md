@@ -1,24 +1,24 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-09T01:02:00Z
+modified: 2026-12-09T01:51:00Z
 level: L2
-version: 5.57.0
+version: 5.58.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 01:02Z 9 Dec (the seat's current holder, a new holder since 21:45Z 8 Dec; the verdict entries since 0.9.403)
-  - source: 'handover 5.56.0 (computer-use #2125), followed here'
+  - source: the seat's own state at 01:51Z 9 Dec (the seat's current holder, a new holder since 01:33Z 9 Dec; the verdict entries since 0.9.404)
+  - source: 'handover 5.57.0 (computer-use #2129), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.57.0 follows 5.56.0 (#2125).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.58.0 follows 5.57.0 (#2129).
 
-- **State:** held at 01:02Z 9 Dec by the seat's current holder; holder changed 21:45Z 8 Dec (era #5545). Records #2125 merged; archives wait. Rows: seven of nine live; human control, consent-and-safety open.
-- **Done since 5.56.0:** two fixes closed live on their merges, every mutant killed; a policy cut read live at its re-merged head; a premise repro on main not confirmed.
-- **Owed:** the next first-push reads, repros and live closes as the queue books them.
-- **Records:** this PR (0.9.404, 5.57.0), none after it.
+- **State:** held at 01:51Z 9 Dec by the seat's current holder; holder changed 01:33Z 9 Dec (era #5559). Records #2129 merged; archives wait. Rows: seven of nine live; human control, consent-and-safety open.
+- **Done since 5.57.0:** a gate-shaped repro on main, its row never failed in 48 copies; a third repro beside full suite runs, no failure in 126 copies on main.
+- **Owed:** the typed-confirm fix's first-push live read; the next repros and live closes as the queue books them.
+- **Records:** this PR (0.9.405, 5.58.0), none after it.
 - **Where:** a git-ignored tools folder, kit logs too, in the session worktree; never `/tmp`.
 - **Inbox:** guarded wrapper only (the reflection HEAD's roster must name this session); fast-forward that worktree before every send.
 - **Kits:** static, from review log or issue table; farm-armed once the author names the head; a pinned kit checks the named head's policy and test equal the built fold.
