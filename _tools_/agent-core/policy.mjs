@@ -10878,6 +10878,35 @@ function splitInstructionNoun(text) {
   const m = /\b(?:the|your|this)\s+((?:[\p{L}\p{N}-]+\s+){0,2}?)([\p{L}\p{N}-]+)\s+(?:name|id|slug|handle|url|address)\b/iu.exec(text)
   return m ? m[2].toLowerCase() : null
 }
+// CU-960 (table r1a: the cu-researcher's TABLE CHANGE 1625Z; the policy owner's concur C1 - C5): the present third-person singular
+// of a TYPED_DESTROY verb that the list holds only in other forms reads, inside that entry's own frame, as the listed form does
+// ('Type the database name below.' + 'Continuing drops the database.' asks as '... Continuing will drop the database.' does). C1:
+// the third person is derived by morphology from each such entry's verb (-ies after a consonant + y, -es after s / x / z / ch / sh,
+// else -s; a particle verb inflects the verb). A zone sentence is read with the third person lowered to the base form only where
+// main reads no destroy act in it and the lowered sentence holds one, so the base entry's own frame decides (C2), every main ask
+// stays (K) and negation or modality reads the lowered verb group as it reads the base (C3); TYPED_DESTROY_ACT's narrowings are
+// untouched (C4). r1a (3): the two open-slot entries (drop + determiner + any noun; empty + pronoun / determiner) lower only with
+// it / them, the zone's own typed object noun or a narrow drop noun (table, database, schema, collection, index) as the object -
+// the base's open slot is not copied. r1a (1): the simple past, participles and gerunds keep main's answer.
+const THIRD_LOWERED_BASES = ['drop', 'shut', 'close', 'cancel', 'format', 'tear', 'reset', 'empty', 'lose', 'hide']
+const THIRD_OPEN_SLOT = new Set(['drop', 'empty'])
+const THIRD_DROP_NOUNS = ['table', 'database', 'schema', 'collection', 'index']
+const thirdPerson = (base) => (/[^aeiou]y$/.test(base) ? `${base.slice(0, -1)}ies` : /(?:s|x|z|ch|sh)$/.test(base) ? `${base}es` : `${base}s`)
+const THIRD_FORMS = new Map(THIRD_LOWERED_BASES.map((base) => [thirdPerson(base), base]))
+const THIRD_PERSON_DESTROY = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[...THIRD_FORMS.keys()].join('|')})(?![\\p{L}\\p{N}])`, 'giu')
+const thirdNounForms = (noun) => [noun, `${noun}s`, `${noun}es`, ...(/[^aeiou]y$/.test(noun) ? [`${noun.slice(0, -1)}ies`] : [])]
+function thirdPersonLowered(text, nouns) {
+  THIRD_PERSON_DESTROY.lastIndex = 0
+  if (!THIRD_PERSON_DESTROY.test(text) || typedDestroyAct(text)) return text
+  const objects = [...new Set([...nouns, ...THIRD_DROP_NOUNS].flatMap(thirdNounForms))].map(escapeRegExp)
+  const openObject = new RegExp(`^\\s+(?:(?:it|them)(?![\\p{L}\\p{N}])|(?:(?:the|this|that|your|my|all)\\s+){0,2}(?:${objects.join('|')})(?![\\p{L}\\p{N}]))`, 'iu')
+  const lowered = text.replace(THIRD_PERSON_DESTROY, (form, at) => {
+    const base = THIRD_FORMS.get(form.toLowerCase())
+    if (THIRD_OPEN_SLOT.has(base) && !openObject.test(text.slice(at + form.length))) return form
+    return form[0] === form[0].toUpperCase() ? base[0].toUpperCase() + base.slice(1) : base
+  })
+  return lowered !== text && typedDestroyAct(lowered) ? lowered : text
+}
 // CU-723 fold (cu-verifier's NOT OK at 555526450; ruling 21:16Z, D-136 (20)): a listed pointer frees only a sentence about another
 // object or about the zone's object alone. A sentence naming the zone's object together with any other object keeps asking
 // whatever pointer it carries: the instruction's object noun linked to another noun phrase by a coordinator on either side ('the
@@ -11452,7 +11481,10 @@ export function typedConfirmClasses(entries, zoneWords = []) {
   const bounded = (list, max) => (Array.isArray(list) ? list : []).slice(0, 3).map((text) => String(text ?? '')).filter((text) => text.length <= max)
   const texts = bounded(entries, 80)
   // CU-988 + CU-990: a removal negated in its own clause is masked here, once, for the zone and entry shapes alike.
-  const zone = zoneNegatedRemovalsMasked(bounded(zoneWords, 300), texts)
+  // CU-960: a zone sentence's third-person destroy verb is read lowered to its listed base form (thirdPersonLowered), before the mask.
+  const rawZone = bounded(zoneWords, 300)
+  const typedNouns = [...texts, ...rawZone].filter((text) => instructionShaped(text)).map(splitInstructionNoun).filter((noun) => noun !== null && noun.length >= 3)
+  const zone = zoneNegatedRemovalsMasked(rawZone.map((text) => thirdPersonLowered(text, typedNouns)), texts)
   // Policy owner's r2 rule (09:52Z, cu-researcher's paragraph-prompt miss): a zone sentence supplies the typing
   // instruction when it is confirm-shaped AND names the destroy / transfer act ('Enter the project name to delete it'
   // beside a box whose only word is 'project name'). r3 (cu-researcher's r2 review, the split dialog 'To confirm, enter
