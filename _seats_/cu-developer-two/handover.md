@@ -1,7 +1,7 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-09T10:54:29Z
+modified: 2026-12-09T11:00:55Z
 level: L1
 version: 4.97.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
@@ -90,7 +90,7 @@ Records: [artifacts.md](artifacts.md).
 - **CU-569** (P2, In Progress): after a live NOT OK, a fold and a blind-probe block, the pre-push cut (truncate on the
   raw label only) was pushed 9 Dec 10:52Z. Its round decides: merge, or close with CU-569 to Todo.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
-- **Verify, live closes owed:** CU-1011, CU-1007, CU-884, CU-885, CU-879, CU-878, CU-1110, CU-1111, CU-1002 + CU-1048, CU-869.
+- **In Verify (Linear, 9 Dec):** CU-902, CU-709, CU-973, CU-997.
 - **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110, CU-879,
   CU-884, CU-1007, CU-1011, CU-569 - each its own issue once Linear allows.
 - **Next:** CU-569's cut round to its end; then the backlog as placed.
