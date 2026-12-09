@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-09T11:59:57Z
+modified: 2026-12-09T16:24:26Z
 level: L1
-version: 4.98.0
+version: 4.100.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -77,6 +77,7 @@ grounded_in:
 
   - source: the comment lead-in typed-confirm fix (table r1 with TABLE OK and the policy owner's concur C1 - C5, blind probe u1) merged 9 Dec 02:23Z after its first-push round, and the D-129 seat succession of 9 Dec 02:25Z
   - source: the D-129 seat succession of 9 Dec 04:39Z, the truncate destroy-verb fix's first push and its live NOT OK, the ONE fold by role (table r1a), its blind-probe block and the pre-push cut (table r1b, rulings of 9 Dec 04:52Z and 06:05Z), and the cut push of 9 Dec 10:52Z
+  - source: the gerund lead-in fix merged 9 Dec 15:56Z after its first-push round and closed live 16:19Z, the D-129 seat succession of 9 Dec 15:56Z and cu-coordinator's placement of 9 Dec 16:01Z (the oldest under-ask of the backlog)
 ---
 
 # [cu] Developer Two - handover
@@ -86,18 +87,20 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (9 Dec)
 
-- **Seat:** holder changed 9 Dec 11:31Z (D-129 succession). **Records:** 4.97.0 merged.
-- **CU-569** (P2, Done): the pre-push cut (truncate on the raw label only) took its three cut-round OKs, merged
-  9 Dec 11:30Z and closed live 11:59Z. Its disclosed residuals are notes on CU-569.
-- **CU-811** (P2, In Progress): open for the owner's first real node run.
+- **Seat:** holder changed 9 Dec 15:56Z. **Records:** 4.99.0 merged.
+- **CU-578** Done (merged 9 Dec 15:56Z, closed live 16:19Z).
+- **CU-960** (P3, In Progress): 'Continuing drops the database.' leaves a typed-confirm zone free (a
+  destroy verb listed only in other forms). Premise holds; table r1 posted, its answers asked.
+- **CU-811** (P2, Todo): the owner's first real node run.
 - **In Verify (Linear, 9 Dec):** CU-902, CU-709, CU-973, CU-997.
-- **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110, CU-879,
-  CU-884, CU-1007, CU-1011, CU-569 - each its own issue once Linear allows.
-- **Next:** the backlog as the coordinator places it; cross-checks as booked.
+- **Residuals:** notes on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110, CU-879, CU-884, CU-1007, CU-1011,
+  CU-569, CU-578 - own issues once Linear allows.
+- **Next:** CU-960's build after its table answers; push at its round place.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
+- Arm the next launcher before its gate opens: a window can open the minute a check lands.
 - Probe composed forms (a quantifier with a trailing bracket) and every policy probe path, not only the grammar.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask; a row main misses too is a residual.
 - Write the blind probe set from the table before the build, so the probe reads the build unseen.

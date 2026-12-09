@@ -1412,7 +1412,7 @@ function negHeadPostmodifierTwin(text, arms, whole = text) {
 // modo', pt 'de modo algum', nl 'nimmer') asked; those languages read as main again (CU-890, CU-920).
 // Coordinators (and / und / et / y / e / en / ve), nor / nem / né / ni and yet stay out: they share their clause's negation.
 // CU-920 + CU-890 bring the cut arms back below (TRASH_CUT_ARMS), each with its own language's negators.
-const TRASH_CONTRAST_CUT = new RegExp(String.raw`(?<!\p{L})(?<!(?<!\p{L})(?:not|never|nicht|nie|niemals|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|nao|niet|nooit|geen)\s+)(?:pero|sino|ama|fakat|ancak)(?!\p{L})|[,;]\s*(?:sin\s+embargo|no\s+obstante|cependant|toutefois)(?!\p{L})|,(?=[^,;.!?]*(?<!\p{L})ise(?!\p{L}))`, 'iu')
+const TRASH_CONTRAST_CUT = new RegExp(String.raw`(?<!\p{L})(?<!(?<!\p{L})(?:not|never|nicht|nie|niemals|kein|keine|ne|pas|jamais|no|nunca|non|mai|não|nao|niet|nooit|geen)\s+)(?:pero|sino|ama|fakat|ancak)(?!\p{L})|[,;]\s*(?:sin\s+embargo|no\s+obstante|cependant|toutefois)(?!\p{L})|,(?=[^,;.!?]*(?<!\p{L})ise(?!\p{L}))|(?<=(?:ません|ない))(?:けれども|けれど|けど|が)[、,]?|(?<=(?:ません|ない)[^。！？]*)[、,]\s*(?:しかし|でも|けれども|ですが)[、,]?|(?<=(?:않|없))지만|(?<=(?:않|없|못)[^.!?。]*)(?<!\p{L})(?:하지만|그러나|그렇지만)(?!\p{L})[,，]?`, 'iu')
 // #1615 round 2 (cu-researcher's NOT OK at e6fd72ea0; table r1b + its position change, r1c): a cut clause whose negation is carried
 // by a negative additive the plain negation list lacks ('..., ma nemmeno eliminerà ...', '..., pero tampoco eliminará ...', '..., but
 // neither will it delete ...') shares the sentence's negation and does not ask on its own - the additive counts only when it heads the
@@ -1691,15 +1691,28 @@ const TRASH_ES_OPENER_PREDICATE = new RegExp(TRASH_ES_PREDICATE_WORD, 'iu')
 const TRASH_ES_CONCESSIVE_ARM = { ...withRemnant(trashCutArm(String.raw`mientras\s+que|aunque|si\s+bien|a\s+pesar\s+de\s+que|pese\s+a\s+que|y\s+eso\s+que|aun\s+cuando`, '', TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL_ES_CONCESSIVE, TRASH_REMNANT_AUX_ES_CONCESSIVE), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_NOT_PAST, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER, opener: TRASH_ES_OPENER, removalChain: trashEsRemovalOwnPredicate }
 // The de negators of the de cut arm; CU-977's de prevention arm reads the same list as its complement negator.
 const TRASH_DE_NEGATOR_WORDS = String.raw`nicht|nie|niemals|kein|keine|keinen|keinem|keiner|keines|keins|nichts|niemand|niemanden|niemandem|nirgends|nirgendwo|keineswegs|keinesfalls|mitnichten|nimmer|weder|ebenso\s*wenig|genauso\s*wenig`
+// CU-916 (table r1 + r1a): the C1 en and C2 fr connectives by role - a contrast or concession connective opening the clause it
+// introduces, as closed forms; each cuts only as the whole connective before its clause, never as the head of a prepositional
+// phrase (r1a (2)).
+const TRASH_EN_CONTRAST_ADVERBS = String.raw`however|nevertheless|nonetheless|even\s+so|all\s+the\s+same|that\s+said|on\s+the\s+other\s+hand|(?:by|in)\s+contrast(?!\s+(?:to|with)(?!\p{L}))|conversely|instead(?!\s+of(?!\p{L}))|still(?=\s*,)`
+const TRASH_FR_CONTRAST_ADVERBS = String.raw`néanmoins|pourtant|en\s+revanche|par\s+contre|malgré\s+tout|tout\s+de\s+même|cela\s+dit|au\s+contraire(?!\s+(?:du|des|de(?!\p{L}))|\s*d['’])`
+// CU-916 C3: the ru arm - a clause-opening contrast conjunction after ',' or ';' (но, однако, зато, and 'тем не менее' consumed
+// whole), behind a ru negator before it; its clauses reach the ru locale cell (localeTrashPending) through trashClauseAsks.
+const TRASH_RU_ARM_NEGATOR = trashWords(String.raw`не|ни|нет|никогда|ничего|ничто|никто|нигде|никак`)
 const TRASH_CUT_ARMS = [
-  withRemnant(trashCutArm('but', 'however', trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en, TRASH_REMNANT_AUX.en),
+  // CU-916 (table r1 + r1a, TABLE OK cu-researcher) C1: the en concessive / contrastive sentence adverbs in the 'however' slot -
+  // after ',' or ';', behind an en negator before them; 'still' only as 'still,' (r1a (1)); a member heading a prepositional phrase
+  // ('instead of', 'in / by contrast to / with') is no connective and does not cut (r1a (2)); 'yet' and a mid-clause 'still' stay out.
+  withRemnant(trashCutArm('but', TRASH_EN_CONTRAST_ADVERBS, trashWords(String.raw`not|never|no|nothing|none|nobody|no[\s-]?one|nowhere|neither|nor`, String.raw`|n['’]t(?!\p{L})`)), TRASH_REMNANT_TAIL.en, TRASH_REMNANT_AUX.en),
   trashCutArm('sondern', 'aber|doch|jedoch', trashWords(TRASH_DE_NEGATOR_WORDS)),
   withRemnant(trashCutArm('ma|però|bensì', 'tuttavia', trashWords(String.raw`non|mai|né|nemmeno|neanche|neppure|nessun|nessuno|nessuna|niente|nulla|mica|giammai|in\s+alcun\s+(?:modo|caso)`)), TRASH_REMNANT_TAIL.it, TRASH_REMNANT_AUX.it),
   withRemnant(trashCutArm('mas|porém', String.raw`contudo|todavia|no\s+entanto|entretanto`, TRASH_PT_ARM_NEGATOR, TRASH_PT_ARM_NEGATOR, ptClauseFixed), TRASH_REMNANT_TAIL.pt, TRASH_REMNANT_AUX.pt),
   trashCutArm('maar', 'echter', trashWords(String.raw`niet|nooit|geen|niets|niks|niemand|nergens|nimmer|geenszins|allerminst|generlei|evenmin|noch`)),
-  withRemnant(trashCutArm('mais', '', trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)), TRASH_REMNANT_TAIL.fr, TRASH_REMNANT_AUX.fr),
+  // CU-916 C2: the fr arm's after-comma slot takes the same role (cependant / toutefois read in TRASH_CONTRAST_CUT as before).
+  withRemnant(trashCutArm('mais', TRASH_FR_CONTRAST_ADVERBS, trashWords(String.raw`ne|pas|jamais|rien|aucun|aucune|nul|nulle|nullement|aucunement|guère|ni`, String.raw`|(?<!\p{L})n['’](?=\p{L})`), trashWords('ne', String.raw`|(?<!\p{L})n['’](?=\p{L})`)), TRASH_REMNANT_TAIL.fr, TRASH_REMNANT_AUX.fr),
   // CU-962: the es arm - its own negators as trigger and negator, the remnant reading only, its own removal set
   // CU-962 fold: and the particle-first head (f) and the relative class of its subject mask (g), es only
+  trashCutArm('(?!)', String.raw`но|однако|зато|тем\s+не\s+менее`, TRASH_RU_ARM_NEGATOR),
   { ...withRemnant(trashCutArm('pero|sino', String.raw`sin\s+embargo|no\s+obstante|en\s+cambio`, TRASH_ES_ARM_NEGATOR), TRASH_REMNANT_TAIL.es, TRASH_REMNANT_AUX.es), remnantOnly: true, removal: TRASH_ES_REMOVAL_VERB_ALL, remnantHead: TRASH_REMNANT_HEAD.es, relative: TRASH_ES_RELATIVE, nounOpener: TRASH_ES_NOUN_OPENER },
 ]
 // CU-947: the clause's first sentence ends in its arm's remnant, the words before the remnant hold a Trash noun, and a removal verb
@@ -2001,6 +2014,7 @@ function trN1CutOpens(before, marker) {
 // mask and the clause keeps main's answer: main's tr cells have no arm for those predicates, so the masked clause would carry main's
 // own over-ask on the participle-less twin into a sentence main answers free. This only narrows the mask.
 const TR_N1_FINITE = new RegExp(String.raw`(?:${TRASH_LOCALE.find((l) => l.n1 === true).verb.source})${TR_FINITE}`, 'iu')
+const LOCALE_CONTRAST_NEG_MARKER = /(?<!\p{L})тем\s+не\s+менее(?!\p{L})/giu
 // null when no ru / ja / zh / ko / tr verb of the family stands in the sentence.
 function localeTrashPending(text, n1 = true) {
   for (const lang of TRASH_LOCALE) {
@@ -2012,7 +2026,8 @@ function localeTrashPending(text, n1 = true) {
       const masked = trN1Masked(text)
       if (masked !== text && TR_N1_FINITE.test(masked)) read = masked
     }
-    if (lang.negation.test(read) || lang.past.test(read)) return false
+    // CU-916 C3: the ru contrast marker 'тем не менее' is consumed whole - its 'не' negates no removal.
+    if (lang.negation.test(read.replace(LOCALE_CONTRAST_NEG_MARKER, ' ')) || lang.past.test(read)) return false
     return lang.pending.test(read) || /[?？]\s*$/u.test(read)
   }
   return null
