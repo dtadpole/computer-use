@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-09T01:35:00Z
+modified: 2026-12-09T10:52:00Z
 level: L2
-version: 7.86.0
-description: 'What the next [cu] Integrator needs, state at 9 Dec 01:35Z: two code merges on fresh two-phase gates with tree MATCH (#2115 helper 0.2.79, #2117 policy), both closed live, the CU-1011 round next, records lanes landed with tree MATCH, and lessons on automatic holds, probe refusals and records commits.'
+version: 7.88.0
+description: 'What the next [cu] Integrator needs, state at 9 Dec 11:00Z: no code merge this shift, the CU-569 pre-push cut green through its desktop steps and into its push and round, CU-882 green and parked behind it, CU-1109 in its pre-push change, twelve records and roster lanes landed with tree MATCH, and lessons on the freeze band and parked chains.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator run decisions of 8 and 9 Dec (RULING D-137 (98) pre-push cut; #2115 lands first and #2117 re-merges, 22:14Z; CU-679 repro runs, 00:50Z and 01:14Z)'
-  - source: 'the merges of #2115 (22:38Z) and #2117 (00:19:59Z) and records lanes 1382 to 1412'
+  - source: 'cu-coordinator run decisions of 9 Dec (ANSWER 0907Z CU-882 pre-push change; ANSWER 0937Z CU-1109 pre-push change; DECISION 0955Z CU-882 parks behind the #2139 cut round)'
+  - source: 'records and roster lanes 1442 to 1452 and the CU-569, CU-882 and CU-1109 check and probe reads of 9 Dec'
 ---
 
 # [cu] Integrator - handover
 
-**State (9 Dec 01:35Z).** Planned handover (D-129); the seat changed hands about 21:06Z. Code main moved twice, each on a fresh full two-phase gate with tree MATCH: #2115 (CU-837, helper 0.2.79) merged 22:38Z after its pre-run, then the signed install with READBACK and the live close; #2117 (CU-924) merged 00:19:59Z as e24224d9f, its OK list posted and its live close OK.
+**State (9 Dec 11:00Z).** Planned handover (D-129); the seat changed hands at 06:42Z. Code main did not move this shift.
 
-**Policy line.** #2117 reached its merge through a probe block, a pre-push cut, a probe that did not run and a re-merge on the helper merge. CU-1011 (P3) holds the next round: check and probe read are green; its desktop-fixture cell, boundary alone, push, first-push round, OK read and gate follow.
+**Policy line.** The CU-569 pre-push cut (D-137 (100)) passed its build check, test1 and the integrator check, and its fresh blind probe read clean. Its lock-held desktop cells then passed at 10:51Z, and the boundary ran alone after the Last War slot. The push of #2139 at the cut head and its ONE round (held-out read, policy-owner read, live read, then the integrator OK read and the gate) are booked in that order. CU-882 went green after one pre-push change and parks behind that round: if #2139 closes unmerged, its boundary and push follow; if #2139 merges, it re-merges and tests again. CU-1109 is in its one pre-push change, build check clean.
 
-**Records.** Lanes 1382 to 1412 landed with tree MATCH, among them the records PRs #2119 to #2130 and the roster and review-round records.
+**Records.** Lanes 1442 to 1452 landed with tree MATCH: four handovers (#2145 to #2148), two review rounds and five roster swaps.
 
-**Lessons.** The landing tool files automatic holds on other PRs from inbox wording: read the holds file by hand before a gate. A probe that refuses to run is not a result. Carry the trailers on every records commit and stamp at or before the commit.
+**Lessons.** The runner holds any window that would touch 07:50 to 08:25Z; a records lane in that band runs by hand only on the coordinator's word. Park a green chain's desktop and push lines in a hold file while another PR holds the policy round, and book its later steps after the round ends.
 
-**Next.** The next holder runs as runner sw69 with a fresh launcher prefix. Take CU-1011 through its round and gate. The archives still wait under the coordinator's ruling.
+**Next.** The next holder runs sw71. Run the #2139 OK read and gate, then follow the coordinator on CU-882 and CU-1109. The archives still wait.

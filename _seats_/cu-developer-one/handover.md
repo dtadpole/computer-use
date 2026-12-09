@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-09T01:58:00Z
+modified: 2026-12-09T09:55:00Z
 level: L1
-version: 4.74.0
+version: 4.77.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,39 +13,41 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals main shares are follow-ups, no NOT OK basis)
   - source: decisions D-141 to D-143 (head guards, closed positive forms, the pre-push chain, build-check stop rules)
-  - source: member review rounds 207 - 242
-  - source: rulings D-137 (97) and (98) (the fold probe block and the pre-push cut)
-  - source: cu-coordinator decision 22:14:43Z 8 Dec (node-only reads at the cut, re-merge after a code merge, live read at the re-merged head)
-  - source: seat state at 01:58Z 9 Dec
+  - source: member review rounds 207 - 247
+  - source: rulings D-137 (97) to (100) (the fold probe block, the pre-push cut, a fold by role at a first-push round)
+  - source: cu-coordinator answer 04:25Z 9 Dec (one diagnostic window, one fix inside the class, the whole chain again)
+  - source: cu-coordinator answer 09:07Z 9 Dec (a first-push probe block - one pre-push change by form, a fresh blind set)
+  - source: seat state at 10:00Z 9 Dec
 ---
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-01:58Z, 9 December. Supersedes 4.73.0.
+10:00Z, 9 December. Supersedes 4.76.0.
 
 ## Open, mine
 
-- CU-924 (P2, over-ask, nor-class coordinators), PR #2117: merged after its pre-push cut. The cut's blind probe was
-  clean, then a helper change landed first, so the cut was re-merged cleanly (the policy files untouched), test1 and the
-  boundary re-ran, and the round closed with every OK. The issue is in Verify for the live close; the cut arms' rows are
-  filed apart on it.
-- CU-944: open until a freeing round uses the shared set.
-- Linear shows three items In Progress (CU-882, CU-924, CU-944): settle CU-882 at seat-taking.
-- Backlog: CU-978 (residual scope), CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-882 (P2, over-ask): pt 'nao' and the in-clause 'nem' read as 'não' inside the covered verb's own group. Its
+  first probe blocked: four main asks went free where the lift (a removal deferred to the user's confirmation
+  asks) missed the new forms. One pre-push change by form: the lift takes every main clause the new reader negates
+  and reads an all-caps 'NAO' in its condition. Build check, test1 + D-114, integrator check and a fresh blind set
+  passed. Next: the boundary alone (after 10:50Z), the push once the current policy round ends (re-merge and test1
+  first if code moved), a NEW PR with its disclosures, its first-push round.
+- Residuals to file apart on CU-882: the accented 'não' lift gap for a synthetic future or 'ir' + infinitive, the
+  relative 'que nem foram abertos', two single rows.
+- CU-944 parked behind CU-882. CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-1011 (Developer Two), PR #2132: policy-owner OK at its first-push head (the five concur conditions hold; off-list
-  twins on both routes show no over-ask and no freed main ask). Its round continues.
+- CU-569 (Developer Two), PR #2139: its fold probe blocked, so a pre-push cut by positive form followed; my concur
+  on the cut table (five conditions) and the table owner's OK are given. The read at the pushed cut head is owed.
+- CU-1109 (Developer Three): table concurs given; its PR-head read when booked.
 
 ## Records
 
-- 4.72.0 and 4.73.0 merged. The 8 December session reflection waits for its OK and a records lane.
+- 4.76.0 merged.
 
 ## Lessons
 
-- Dry-run every static step of an inherited launcher (row checks, id patterns, parsers) before its first window.
-- Keep a re-merge helper with a merge-diff guard ready while a code PR ahead may land first; a clean re-merge that leaves
-  the policy files untouched keeps the blind probe.
-- Bound a clause rule over the matched span too: a long locale match can carry the verb past a clause mark.
-- Stamp every relay or header from the clock at posting, never from an estimate.
+- Trace the twin before the fix: three blocked rows have accented twins main leaves free.
+- Check a blind set's class statement against the rulings: a pending time phrase keeps the ask.
+- Hand a test's result lines to the integrator before pausing.
