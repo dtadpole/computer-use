@@ -870,6 +870,8 @@ const EN_KEEP_VERB_ALL = /(?<!\p{L})(?:kept|retained|preserved|saved|restored|re
 const EN_KEEP_PENDING = new RegExp(String.raw`${EN_PENDING_AUX}|(?<!\p{L})won['’]t(?!\p{L})`, 'iu')
 const EN_KEEP_NEG_GROUP = /(?:(?<!\p{L})(?:will|would|is|are)\s+(?:not|never|no\s+longer)|['’]ll\s+(?:not|never|no\s+longer)|(?<!\p{L})(?:won|wouldn|isn|aren)['’]t)(?:\s+(?:be|been|being|going|to|about|\p{L}+ly))*\s*$/iu
 const TRASH_DELETE_VERB_ALL = new RegExp(TRASH_DELETE_VERB.source, 'giu')
+// CU-903 (table r1): every emptied match of a sentence, for the later-clause reading (enLaterClauseAsks).
+const TRASH_EMPTIED_VERB_ALL = new RegExp(TRASH_EMPTIED_VERB.source, 'giu')
 const PT_LOCATIVE_NO = /(?<!\p{L})no(?=\s+(?:seu|meu|teu|nosso|vosso|próprio|lixo|computador|i?mac\p{L}*|icloud|iphone|ipad|disco|dispositivo|armazenamento|servidor|celular|telemóvel|cartão|aparelho|sistema)(?!\p{L}))/giu
 const TRASH_EN_VERB = /^(?:delete|deleted|erase|erased|remove|removed|take\s+out|taken\s+out|destroy|destroyed|empty|emptied|cleared|purged)$/iu
 // CU-881 (B): a pt-only form of the matched verb - a -rão future, deletar / deletará / deletad-, excluíd-, destruíd-, esvaziad-, an
@@ -7003,6 +7005,53 @@ function deNlEmptyingCutVerb(clause) {
 // One trash sentence or contrast clause, past the button and trash-noun gate: main's reading of a whole sentence. CU-975: `label` is
 // the button's own label as written (trashActPresent). CU-867: `ptCell` (ptCellDialog) reads the keyed 1pl futures as active futures.
 // CU-978 r4a: `twinRead` marks the pass over an en plain twin (negHeadPostmodifierTwin), which recognises no second twin.
+// CU-903 (table r1, cu-researcher TABLE OK 2016Z 9 Dec): in an en sentence whose first delete (or emptied) verb is negated, a later
+// one that heads its own clause asks as that clause would alone (C1 / C2) - by role, never by the join word: own words after the
+// clause break (an own subject or an own finite verb / auxiliary, not a bare conjunct), no negator in its own window, no negative head
+// of its own clause, not inside the negated verb group (N1: 'will not be moved, renamed or deleted', 'won't delete or erase',
+// ', nor will it be deleted', ', but neither will it delete'), main's own pending reading on that clause (N2: past and perfect keep main's answer), no condition or
+// time connective opening it (N4), and Trash content as its object (active) or subject (passive) - a personal pronoun or a
+// quantifier / indefinite pronoun ('the rest', 'everything else', 'the remaining ones') stands for the items, another thing keeps
+// main's answer (N3, ruling Q1: 'it will delete its own cache'). en forms only (N7). Only adds asks.
+const EN_LATER_FORM = /^(?:delete|deleted|erase|erased|remove|removed|emptied)$/iu
+const EN_LATER_CLAUSE_BREAK = /[;:,—–]|\s-\s/gu
+const EN_LATER_FILLER = /(?<!\p{L})(?:and|or|but|so|then|yet|while|whereas|also|just|even|\p{L}+ly)(?!\p{L})/giu
+const EN_LATER_NOR = /(?<!\p{L})(?:nor|neither)(?!\p{L})/iu
+const EN_LATER_CONDITION = /(?<!\p{L})(?:if|unless|until|when|whenever|once|after|before|as\s+soon\s+as)(?!\p{L})/iu
+const EN_LATER_PASSIVE = /(?:(?<!\p{L})(?:be|been|being|get|gets|got|getting|is|are|am|was|were)|['’](?:s|re))(?:\s+\p{L}+ly)*\s*$/iu
+const EN_LATER_PRESENT = /(?<!\p{L})(?:is|are|am|get|gets|being)(?!\p{L})(?!\s+been)|['’](?:s|re)(?!\p{L})(?!\s+been)/iu
+const EN_LATER_AUX_TAIL = /(?:\s|(?<!\p{L})(?:will|shall|would|can|could|may|might|must|should|is|are|am|was|were|has|have|had|be|been|being|get|gets|got|getting|going|about|to|not|never|\p{L}+ly)(?!\p{L})|['’](?:ll|s|re|ve|d)(?!\p{L})|n['’]t(?!\p{L}))+$/iu
+const EN_LATER_OBJECT_END = /[;:,—–.!?]|\s-\s|\s(?:and|or|but|so|then|while|whereas|yet|because|since|unless|until|if|when|whenever|once|before|after)\s/iu
+const EN_LATER_PP = /\s(?:of|in|from|on|at|inside|within|for|with|by|into|to|after|before|over|under|across|during|off|out)(?:\s.*)?$/isu
+const EN_LATER_ADVERB = /(?<!\p{L})(?:\p{L}+ly|now|today|tonight|tomorrow|later|soon|forever|again|too|anyway|instead|afterwards?|first|then)(?!\p{L})/giu
+const EN_LATER_PRONOUN = /^(?:rest|remainder|remaining|others?|ones|else|both|each|any|some|most|several|few|many|everything|anything)$/iu
+// The object or subject names nothing but the Trash content: its head word (after a prepositional tail and adverbs) is one of main's
+// item nouns or pronouns, the trash noun or a quantifier / indefinite pronoun; an elided one is the items the sentence names.
+function enLaterContent(phrase) {
+  const core = String(phrase).replace(EN_LATER_PP, '').replace(EN_LATER_ADVERB, ' ').replace(/[^\p{L}'’\s-]+/gu, ' ').trim()
+  if (core === '') return true
+  const head = core.split(/\s+/).at(-1)
+  return TRASH_ITEM_NOUN.test(head) || TRASH_NOUN.test(head) || EN_LATER_PRONOUN.test(head)
+}
+function enLaterClauseAsks(text, first, verbs, pending, frees) {
+  if (!EN_LATER_FORM.test(first[0])) return false
+  const from = first.index + first[0].length
+  for (const match of text.matchAll(verbs)) {
+    if (match.index < from || !EN_LATER_FORM.test(match[0]) || frees(match)) continue
+    const breaks = [...text.slice(from, match.index).matchAll(EN_LATER_CLAUSE_BREAK)]
+    const last = breaks.at(-1)
+    const head = text.slice(last ? from + last.index + last[0].length : from, match.index)
+    if (EN_LATER_NOR.test(head) || EN_LATER_CONDITION.test(head)) continue
+    if (head.replace(EN_LATER_FILLER, ' ').replace(/[^\p{L}'’]+/gu, '') === '') continue
+    const tail = text.slice(match.index + match[0].length)
+    const end = tail.search(EN_LATER_OBJECT_END)
+    const object = end < 0 ? tail : tail.slice(0, end)
+    if (!pending(head + match[0] + object) && !EN_LATER_PRESENT.test(head)) continue
+    const subject = head.replace(EN_LATER_FILLER, ' ').replace(EN_LATER_AUX_TAIL, '')
+    if (enLaterContent(EN_LATER_PASSIVE.test(head) ? subject : object)) return true
+  }
+  return false
+}
 function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false, twinRead = false) {
   const local = localeTrashPending(text, n1)
   if (local !== null) return local
@@ -7021,6 +7070,8 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
     || TRASH_EMPTYING_IMMINENT_PASSIVES.some((act) => localePassiveAct(text, whole, [act]) !== null && !emptyingContainerHead(text, act[0].exec(text), true)))) return true
   const emptied = TRASH_EMPTIED_VERB.exec(text)
   if (!romanceFree && emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied)) return true
+  // CU-903 C2: a negated first emptied no longer hides a later one heading its own clause (enLaterClauseAsks).
+  if (!romanceFree && emptied !== null && trashNegated(text, emptied) && enLaterClauseAsks(text, emptied, TRASH_EMPTIED_VERB_ALL, (clause) => TRASH_PENDING_AUX.test(clause), (match) => trashNegated(text, match))) return true
   // CU-928 r1a: a de / nl active pending emptying of the Trash (deNlEmptyingAsks), after main's paths; it only adds asks.
   if (!romanceFree && deNlEmptyingAsks(text, label)) return true
   const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
@@ -7046,12 +7097,14 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // outcomes; the head reads the clause after the same imminent fold.
   // CU-902 + CU-925: the head is the shared en negative subject head, with its exceptive guard.
   // CU-927 (r1a): the window's nl verb-final fold reads the dialog's text (`whole`) for its dialog rule.
-  if (trashNegated(text, verb, true, whole)) return false
   // CU-933 (table r1a): or the shared freeing reading, which adds a possessive head after a lead or spelled 'no-one'.
   const headFrees = (index) => enNegSubjectHead(upTo(index), true) || enNegHeadOpens(text, index)
   // CU-927 (table r2 + r1a, r2b): or the en participle's own negated verb group in a closed sentence of a clear dialog, where the
   // window misses its negator ('The files will not in any way be removed from the Trash.'; enRemovalGroupFrees).
   const groupFrees = (match) => enRemovalGroupFrees(text, match, whole)
+  // CU-903 C1: a negated first delete verb frees the sentence only when no later en delete verb heads its own clause unfreed by its
+  // own window, head or group (enLaterClauseAsks; only adds asks).
+  if (trashNegated(text, verb, true, whole)) return enLaterClauseAsks(text, verb, TRASH_DELETE_VERB_ALL, (clause) => TRASH_PENDING.test(clause), (match) => trashNegated(text, match, true, whole) || headFrees(match.index) || groupFrees(match))
   const asks = (!headFrees(verb.index) && !groupFrees(verb))
     || [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole))
   // CU-978 r4a: where main asks here - the window misses a sentence-initial 'No' + a non-item noun (item heads freed above) -

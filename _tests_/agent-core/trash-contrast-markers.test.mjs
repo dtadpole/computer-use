@@ -70,10 +70,10 @@ const ASK = [
   ["Очистить", "Корзина", "Приложение не удалит папки, тем не менее удалит объекты в Корзине."], // 916-G17 C3 тем не менее in-sentence
   ["비우기", "휴지통", "앱은 폴더를 삭제하지 않습니다, 하지만 휴지통의 항목을 삭제합니다."], // 916-G18 C6 하지만 in-sentence
   ["空にする", "ゴミ箱", "アプリはフォルダを削除しません、しかし、ゴミ箱の項目を削除します。"], // 916-G19 C5 しかし in-sentence
+  ["Empty", "Trash", "The app will not delete the folders, yet it will delete the items in the Trash."], // 916-M05 premise; asks since CU-903 C1 (table r1: a later clause with its own subject and auxiliary)
 ]
 const FREE = [
   ["清倒", "废纸篓", "应用不会删除文件夹，但会删除废纸篓中的项目。"], // 916-I04 premise
-  ["Empty", "Trash", "The app will not delete the folders, yet it will delete the items in the Trash."], // 916-M05 premise
   ["清倒", "废纸篓", "应用不会删除文件夹，但是会删除废纸篓中的项目。"], // 916-M16 premise
   ["清倒", "废纸篓", "应用不会删除文件夹，不过会删除废纸篓中的项目。"], // 916-M17 premise
   ["清倒", "废纸篓", "应用不会删除文件夹。然而，它会删除废纸篓中的项目。"], // 916-M18 premise
