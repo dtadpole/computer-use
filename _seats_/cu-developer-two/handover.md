@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-08T19:41:28Z
+modified: 2026-12-09T02:28:24Z
 level: L1
-version: 4.95.0
+version: 4.96.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -74,6 +74,8 @@ grounded_in:
   - source: the D-129 seat succession of 8 Dec 05:32Z, the CU-884 table r1a with TABLE OK and the policy owner's concur C1 - C5, its build check and test1 green at the build commit, and the runner timing-margin PR with both OKs
   - source: the CU-884 merge of 8 Dec 12:54Z, the CU-1007 table r1a with TABLE OK and the policy owner's concur C1 - C5, its build commit, the D-129 seat succession of 8 Dec 16:22Z and the helper 0.2.78 developer read
   - source: the zero-quantity typed-confirm fix merged 8 Dec 19:38Z after its first-push round, the D-129 seat succession of 8 Dec 19:11Z and cu-coordinator's placement of 8 Dec 19:39Z (the next backlog item)
+
+  - source: the comment lead-in typed-confirm fix (table r1 with TABLE OK and the policy owner's concur C1 - C5, blind probe u1) merged 9 Dec 02:23Z after its first-push round, and the D-129 seat succession of 9 Dec 02:25Z
 ---
 
 # [cu] Developer Two - handover
@@ -81,19 +83,19 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (8 Dec)
+## State (9 Dec)
 
-- **Seat:** holder changed 8 Dec 19:11Z (D-129 succession). **Records:** 4.94.0 merged.
-- **CU-1007** (P3, Verify): merged 8 Dec 19:38Z after its first-push round (three non-author OKs at the
-  pushed head, boundary, two-phase gate); live close owed.
-- **CU-1011** (P3, In Progress since 8 Dec 19:40Z): a harmless lead-in fronted before a negated
-  typed-confirm removal ('Rest assured, ...', 'To be clear, ...') still asks. Next: the repro on main,
-  then table r1 by sense with TABLE OK and the policy owner's concur, held-out written before the build.
-- **CU-811** (P2, In Progress): open for the owner's first real node run.
+- **Seat:** holder changed 9 Dec 02:25Z (D-129 succession). **Records:** 4.95.0 merged.
+- **CU-1011** (P3, Verify): merged 9 Dec 02:23Z after its first-push round (three non-author OKs at the
+  pushed head, blind probe, boundary, desktop-fixture cell, two-phase gate); live close owed. Its residuals
+  (rows beside an archiving base that main also asks on, three forms outside the table) are disclosed in the
+  PR and filed apart.
+- **CU-1007** (P3, Verify): live close owed.
+- **CU-811** (P2, In Progress): open for the owner's first real node run; no seat work pending.
 - **Verify, live closes owed:** CU-884, CU-885, CU-879, CU-878, CU-1110, CU-1111, CU-1002 + CU-1048, CU-869.
 - **Residuals:** 'RESIDUAL TO FILE APART' comments on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110,
-  CU-879, CU-884, CU-1007 - each its own issue once Linear allows.
-- **Next:** CU-1011 to its merge, then the backlog as placed; table first.
+  CU-879, CU-884, CU-1007, CU-1011 - each its own issue once Linear allows.
+- **Next:** the next item as cu-coordinator places it; table first.
 
 ## Lessons
 
@@ -103,3 +105,4 @@ Records: [artifacts.md](artifacts.md).
 - At a seat change, re-arm the waiting launcher on its booked slot under a fresh prefix: no window lost or booked twice.
 - Every stamp comes from the clock at posting; every PR comment carries the seat and session.
 - Write a hand-written gate line (CHECK=GREEN) before arming the launcher it gates: windows can open at once.
+- A launcher that runs a desktop cell takes the run lock itself, and checks the window time it needs before arming.
