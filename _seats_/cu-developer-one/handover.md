@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-09T12:52:00Z
+modified: 2026-12-09T14:51:00Z
 level: L1
-version: 4.78.0
+version: 4.79.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -14,40 +14,41 @@ grounded_in:
   - source: decision D-136 item 8 (residuals main shares are follow-ups, no NOT OK basis)
   - source: decisions D-141 to D-143 (head guards, closed positive forms, the pre-push chain, build-check stop rules)
   - source: member review rounds 207 - 247
-  - source: rulings D-137 (97) to (101) (the fold probe block, the pre-push cut, a fold by role at a first-push round)
+  - source: rulings D-137 (97) to (102) (the fold probe block, the pre-push cut, a fold by role, an empty cut closes the PR)
+  - source: cu-coordinator answer 13:07Z 9 Dec (one amendment by the tabled bound after a build-check block)
   - source: cu-coordinator answer 04:25Z 9 Dec (one diagnostic window, one fix inside the class, the whole chain again)
   - source: cu-coordinator answer 09:07Z 9 Dec (a first-push probe block - one pre-push change by form, a fresh blind set)
   - source: cu-coordinator decision 09:55Z 9 Dec (a clean re-merge keeps the probe evidence)
-  - source: seat state at 12:52Z 9 Dec
+  - source: CU-916 table r1a (TABLE OK 14:23Z 9 Dec)
+  - source: seat state at 14:51Z 9 Dec
 ---
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-12:52Z, 9 December. Supersedes 4.77.0.
+14:51Z, 9 December. Supersedes 4.78.0.
 
 ## Open, mine
 
-- CU-882 (P2, over-ask), PR #2153: pt 'nao' and the in-clause 'nem' read as 'não'. Re-merged clean after #2139,
-  green, pushed. Its first-push round found three freed main asks of one pattern - an exceptive, a question and a
-  corrective second clause after 'nao' - so a ruling gave it ONE fold by role: the new forms keep main's answer in
-  those sentences. Fold table r1b - r1e has the table owner's OK; the fold is committed, unpushed. Next: build
-  check, test1 + D-114 (both corpus diffs), integrator check, a fresh blind probe per class, boundary, a
-  fast-forward push, ONE re-OK round. A probe block means a pre-push cut of that arm.
-- Residuals filed apart on CU-882 (main-shared): the accented-'não' readings the fold leaves as they are.
-- CU-944 parked. CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-916 (P2, under-ask): after a negated clause, a contrast connective outside the cut tables leaves a positive future
+  over the Trash free. Table r1a is agreed: en, fr, ru, ja and ko connectives by role; zh is out because its plain
+  future is free on main. The build is committed, unpushed: bdfc0b2df on main ce3dec8e0. Next: build check, test1 + D-114, the
+  integrator check, a fresh blind probe, boundary, then a NEW PR at its policy-round place.
+- CU-944: the shared probe kit is used at my next policy-owner reads; no build.
+- CU-882 went back to Todo: its fold probe blocked in both written forms, so the PR closed unmerged. A rebuild waits
+  for a ruling on a narrowed scope.
+- CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-569, PR #2139: OK at the cut head; merged.
-- CU-578 (Developer Two): table concur with six conditions, taken whole; the read at its PR head when booked.
-- CU-1109 (Developer Three): its PR-head read when booked.
+- CU-578 (Developer Two): my concur on its table is given; the read at its pushed head is owed.
+- CU-1109 (Developer Three): the read at its pushed head is owed.
 
 ## Records
 
-- 4.77.0 merged.
+- 4.78.0 merged.
 
 ## Lessons
 
-- A clean re-merge keeps the probe evidence; the push guard must accept it explicitly.
-- Arm the push launcher with the boundary: the window can open at once.
-- Stamp every message from the clock at sending.
+- A rule that reads the next sentence must reach it at every call site; trace the call sites before the commit.
+- A reassertion clause needs every removal form, enclitic infinitives included.
+- Measure context before quoting it.
