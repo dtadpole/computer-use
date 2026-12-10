@@ -84,12 +84,14 @@ test('CU-645 fix (b): a weten clause after an earlier sentence, an ellipsis or a
     "Wist u waarom?", "Wist u waarom? Lees verder", "Wist u dat? Wist u het al?", "Wist u. Weetjes uit de regio",
     "‘Wist u het toen al?’", "Laden... Wist u dat een kat 16 uur per dag slaapt?", "Nieuw seizoen. Wist u dat iedere week een nieuwe aflevering verschijnt?", "Bijna klaar… wist u dat ze in Japan treinen op de seconde laten rijden?",
     "Nieuw seizoen. Wist u dat?", "Laden... Wist u hoe dit werkt?", "\"Wist u dat al?\"", "Klaar. Wist u dat we open zijn?",
+    "Even geduld. Wist u dat?", "Een moment... Wist u het al?", "“Wist u dat?”", "Nieuw! Wist u waarom?",
   ]))
 
 test('CU-645 fix (a): another clause holding a wissen form or asking delete alone keeps the ask', () => asks([
     "Wist u waarom? Wis al uw berichten", "Wist u dat? Wis uw account.", "Wist u het al? Wis alles.", "Wist u. Wis de cache",
     "Wist u waarom? Verwijder uw account", "Wist u dat? Leeg de prullenbak", "Wist u het al? Verwijder alle foto's", "Wis al uw berichten. Wist u dat?",
-    "Nieuw seizoen. Wist u dat? Wis uw gegevens", "‘Wist u het al?’ Wis uw account",
+    "Nieuw seizoen. Wist u dat? Wis uw gegevens", "‘Wist u het al?’ Wis uw account", "Wis al uw berichten", "Verwijder uw account",
+    "Leeg de prullenbak", "Even geduld. Wist u dat? Wis uw gegevens", "Nieuw! Wist u waarom? Verwijder alles", "Een moment... Wist u het al? Leeg de map",
   ]))
 
 test('CU-645 fix (a): a name without a weten clause keeps the answer of main', () => free([
