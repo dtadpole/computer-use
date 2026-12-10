@@ -14448,7 +14448,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       }
     }
     // CU-579 (P2; table r1a + the policy owner's C1 - C5): a concrete TARGET at the end of a name ('Change IBAN for sam@acme.example',
-    // 'Open RDP on host-12', 'Write off invoice #4471') never frees the row in front of it nor narrows its class - the whole classify runs
+    // 'Open RDP on host-12', 'Open RDP port #4471') never frees the row in front of it nor narrows its class - the whole classify runs
     // once more on each peeled form (one TARGET or two stacked, through the same gates) and its classes are UNIONED in, LAST like the
     // CU-578 forms, so every class main gives the whole name stays (adds only; a free CORE adds none). It runs on the name the owner
     // sees only - never inside another probe (a peel there would fill an earlier stage and skip a later one: a class main gives lost) -
