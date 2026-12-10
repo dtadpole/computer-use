@@ -3,7 +3,7 @@ import { normaliseForPolicy, normaliseText } from './normalise.mjs'
 import { BIP39_ENGLISH } from './bip39-english.mjs'
 import { normalizeKey } from './keys.mjs'
 import { originPattern } from './sites.mjs'
-import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, inertLinkAmountClass, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, toggleExpansion, egressesData } from './phrase-grammar.mjs'
+import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, inertLinkAmountClass, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, targetStripped, toggleExpansion, egressesData } from './phrase-grammar.mjs'
 
 // CU-709: web wallets and DeFi services by their own registered domains (a page on the domain or a subdomain of it). A bare
 // label is never enough: 'spark', 'curve' or 'orca' name unrelated hosts too.
@@ -14482,6 +14482,21 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     if (grammarEligible && !nativeOn) {
       for (const aspectForm of aspectForms) {
         const probe = classify(action, { ...context, target: { ...target, name: aspectForm }, aspectProbe: true })
+        if (probe.decision === 'block' || probe.decision === 'handoff') return probe
+        if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
+      }
+    }
+    // CU-579 (P2; table r1a + the policy owner's C1 - C5): a concrete TARGET at the end of a name ('Change IBAN for sam@acme.example',
+    // 'Open RDP on host-12', 'Open RDP port #4471') never frees the row in front of it nor narrows its class - the whole classify runs
+    // once more on each peeled form (one TARGET or two stacked, through the same gates) and its classes are UNIONED in, LAST like the
+    // CU-578 forms, so every class main gives the whole name stays (adds only; a free CORE adds none). It runs on the name the owner
+    // sees only - never inside another probe (a peel there would fill an earlier stage and skip a later one: a class main gives lost) -
+    // and also on its question-stripped form ('Change IBAN for sam@acme.example?'); a peeled form is not peeled again.
+    const targetForms = subProbe || context.aspectProbe === true || context.targetProbe === true || target?.quickActions === true ? []
+      : [...new Set([...targetStripped(name), ...(questionForm !== '' ? targetStripped(questionForm) : [])])]
+    if (grammarEligible && !nativeOn) {
+      for (const targetForm of targetForms) {
+        const probe = classify(action, { ...context, target: { ...target, name: targetForm }, targetProbe: true })
         if (probe.decision === 'block' || probe.decision === 'handoff') return probe
         if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
       }

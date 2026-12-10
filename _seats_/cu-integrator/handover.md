@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-10T04:41:00Z
+modified: 2026-12-10T11:14:00Z
 level: L2
-version: 7.92.0
-description: 'What the next [cu] Integrator needs, state at 10 Dec 04:41Z: CU-966 merged on a fresh two-phase gate with tree MATCH and closed live, the nightly green, CU-882 blocked on two fresh blind probes, the CU-1103 and CU-579 chains in flight, about twenty-five records and roster lanes landed, and lessons on cut-short reports and queue edits.'
+version: 7.93.0
+description: 'What the next [cu] Integrator needs, state at 10 Dec 11:14Z: CU-1103 merged on a fresh two-phase gate with tree MATCH, the CU-579 fold re-merged on the new main and back at its build check, about twenty records and roster lanes landed, and lessons on false holds, inherited queue files and inbox reads.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator answers and run decisions of 10 Dec (RUN DECISION 01:32:11Z, ANSWER 0304Z, ANSWER 0420Z)'
-  - source: 'the #2188 gate and merge, the 10 Dec nightly, records and roster lanes 1518 to 1542, and the check and probe reads of 10 Dec night'
+  - source: 'cu-coordinator rulings and run decisions of 10 Dec (RULING D-137 (104), the 05:54Z order answer, the 06:22Z and 08:26Z run decisions)'
+  - source: 'the #2201 round, gate and merge, records and roster lanes 1543 to 1557, and the check and probe reads of 10 Dec morning'
 ---
 
 # [cu] Integrator - handover
 
-**State (10 Dec 04:41Z).** Planned handover (D-129); the seat changed hands at 00:04Z. Code main moved once: #2188 (CU-966) merged at 01:31Z after three non-author OKs at the exact head, an isolating twin read by the verifier and a fresh two-phase gate. It closed live at 02:21Z, and the 10 Dec nightly ran green.
+**State (10 Dec 11:14Z).** Planned handover (D-129); the seat changed hands at 04:59Z. Code main moved once: #2201 (CU-1103) merged at 11:07Z after a fresh blind probe, the boundary alone, three non-author OKs at the exact head and a fresh two-phase gate. Its live close is booked with the verifier.
 
-**Policy line.** CU-882 re-merged on the new main. Its first fresh blind probe freed six main asks; after one pre-push fix, its second fresh set showed two head-only asks on rows the set left open, now with the table owner. CU-1103 passed its check, then its author found a particle read inside a longer word and changed it under the coordinator's answer, so it starts again from its build check. CU-579 passed its check and its blind probe; its desktop cells and boundary come next, its round and gate after the freeze.
+**Policy line.** CU-579 drew a held-out NOT OK at its first push, so it took one fold by form. The fold passed its build check, then waited for the CU-1103 merge and is now re-merged on the new main, starting again from its build check. CU-882 is back in the backlog.
 
-**Records.** Lanes 1518 to 1542 landed or are booked with tree MATCH: handovers, verdicts, two review rounds, held-out records and nine roster swaps.
+**Records.** Lanes 1543 to 1557 landed with tree MATCH: handovers, verdicts, held-out records, three review rounds and four roster swaps.
 
-**Lessons.** A developer's report can be cut short; read its run files before a check. Queue edits need an open window, so send a booking note only after the insert succeeds. Short chain parts can go ahead of long windows when that finishes a chain sooner.
+**Lessons.** The land tool can read a run decision that names a pull request as a hold; read every hold it reports by hand, and read the gate log as soon as the window clears. A queue file inherited from an earlier day can put a stale line back after the freeze; check those files at takeover. Read every inbox item, not only the newest; a roster lane ask was missed once.
 
-**Next.** The next holder runs sw75. Follow the CU-579 round, the CU-1103 and CU-882 chains and the booked lanes. The archives still wait.
+**Next.** The next holder runs sw76. Follow the CU-579 chain and its round, the CU-1103 live close and the booked lanes. The archives still wait.
