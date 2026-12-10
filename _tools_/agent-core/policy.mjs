@@ -10301,7 +10301,9 @@ const NL_WETEN_END = String.raw`\s*(?:[.!?\u2026:;]|$)`
 const NL_WETEN_WIST_U = new RegExp(String.raw`(^|[.!?:;\u2026\u2013\u2014|\u2022\u00b7("'\u2018\u201c\u201e\u00ab]\s*|\s-\s+)((?:${NL_WETEN_FRONT}\s+)?)wist[\s-]+u(?=(?:[\s-]+${NL_WETEN_ADVERB})*(?:${NL_WETEN_END}|[\s-]+(?:het|dat|dit|iets|niets|niks)(?:[\s-]+${NL_WETEN_ADVERB})*${NL_WETEN_END}|[\s-]+${NL_CLAUSE_WORD}(?!\p{L})|[\s-]+dat[\s-]+${NL_CLAUSE_SUBJECT}(?!\p{L})))`, 'gu')
 /** CU-645 (RULING D-137 (110)): the clause breaks of a raw name (its punctuation as written, before normaliseName drops periods). */
 const NL_CLAUSE_BREAK = /[.!?\u2026:;]+\s*|\s[-\u2013\u2014]\s+/u
-const NL_WISSEN_FORM = /(?<!\p{L})(?:wis|wist[\s-]+u)(?!\p{L})/u
+/** CU-645 cut (RULING D-137 (111)): a clause the weten mask opens - its 'wist u' taken at the clause's own start - whose 'of' or
+ * question-word clause, like a 'dat' clause, has a listed clause subject of its own (or nothing) after the clause word. */
+const NL_WETEN_CLAUSE = new RegExp(String.raw`^(?:${NL_WETEN_FRONT}\s+)?\u2063(?!(?:[\s-]+${NL_WETEN_ADVERB})*[\s-]+(?:of|${NL_CLAUSE_WORD})(?!\p{L})(?![\s-]+${NL_CLAUSE_SUBJECT}(?!\p{L})|\s*$))`, 'u')
 /** A lower-cased name with each weten 'wist u' (CU-645) taken out, so no delete reading starts from it. */
 const maskNlWeten = (text) => text.includes('wist') ? text.replace(NL_WETEN_WIST_U, '$1$2\u2063') : text
 /** One compiled pattern per class over every entry's variants, built on first use (normaliseName is defined further down). */
@@ -13784,21 +13786,14 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       const wipe = maskNlWeten(String(name ?? '').trim().toLowerCase()).match(/^(?:wis|wist\s+u)\s+(?:(?:de|het|je|jouw|uw|mijn|onze|alle|al|deze|dit|die)\s+){0,2}(\p{L}[\p{L}'’-]*)(?:\s+\p{L}[\p{L}'’-]*)?\s*[.!]?$/u)
       if (wipe && !WIS_CLEAR_OBJECTS.has(wipe[1])) classes.push('delete')
     }
-    // CU-645 (RULING D-137 (110) (a)): on a name the weten mask changes - and only there, all asking delete on main - every
-    // other clause is read as a label of its own, so a clause holding a wissen form ('Wis de cache') or one that asks delete
-    // alone ('Wis al uw berichten', 'Verwijder uw account') keeps the ask; only the weten clauses go free.
-    if (!classes.includes('delete') && !context.wetenClauseProbe && typeof name === 'string' && /wist/i.test(name)) {
+    // CU-645 (RULING D-137 (111), the pre-push cut): on a name the weten mask changes - and only there, all asking delete on
+    // main - the weten free stands only when every clause of the name is a weten clause (the mask takes 'wist u' at that clause's
+    // own start); any other clause, before or after and of any shape, keeps main's delete ask for the whole name.
+    if (!classes.includes('delete') && typeof name === 'string' && /wist/i.test(name)) {
       const lowered = name.toLowerCase()
       if (maskNlWeten(lowered) !== lowered) {
         const clauses = name.split(NL_CLAUSE_BREAK).map((part) => part.replace(/^[\s"'(\u201c\u201e\u00ab]+|[\s"')\u201d\u00bb]+$/gu, '')).filter((part) => /\p{L}/u.test(part))
-        const keeps = clauses.some((clause) => {
-          const low = clause.toLowerCase()
-          if (maskNlWeten(low) !== low) return false
-          if (NL_WISSEN_FORM.test(low)) return true
-          const probe = classify(action, { ...context, target: { ...target, name: clause }, wetenClauseProbe: true })
-          return (probe.classes ?? [probe.class]).includes('delete')
-        })
-        if (keeps) classes.push('delete')
+        if (!clauses.every((clause) => NL_WETEN_CLAUSE.test(maskNlWeten(clause.toLowerCase())))) classes.push('delete')
       }
     }
     // CU-650 (cu-developer-one's go 04:21Z): Korean cancel / terminate (취소 / 해지) + subscription asks delete, + order / membership /

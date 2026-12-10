@@ -22,14 +22,14 @@ const asks = (names) => { for (const name of names) for (const [route, read] of 
 
 test('CU-645: the filed rows go free on both routes', () => free(['Wist u dat?', 'Wist u het al?', 'Wist u']))
 
-test('CU-645 W (a): nothing after wist u in its clause (label start or after clause punctuation)', () => free([
+test('CU-645 W (a): nothing after wist u in its clause', () => free([
     "Wist u", "Wist u?", "Wist u!", "Wist u…",
-    "WIST U", "Tip: wist u?", "Nieuws - Wist u",
+    "WIST U",
   ]))
 
 test('CU-645 W (b): only sentence adverbs after wist u, then nothing, a lone pronoun or a clause', () => free([
     "Wist u al dat we open zijn?", "Wist u eigenlijk dat dit kan?", "Wist u trouwens?", "Wist u nog?",
-    "Wist u ook dat er een app is?", "Wist u toevallig hoe laat het is?", "Wist u dat echt niet?", "Wist u al?",
+    "Wist u ook dat er een app is?", "Wist u dat echt niet?", "Wist u al?",
   ]))
 
 test('CU-645 W (c): a lone pronoun object with only sentence adverbs after it', () => free([
@@ -41,9 +41,8 @@ test('CU-645 W (c): a lone pronoun object with only sentence adverbs after it', 
 test('CU-645 W (d): a clause opened by of, a question word (alone included) or dat before a clause subject', () => free([
     "Wist u dat we nieuwe functies hebben?", "Wist u dat u ook kunt chatten?", "Wist u of de winkel open is?", "Wist u hoe dit werkt?",
     "Wist u wat er nieuw is?", "Wist u waar u uw bonnen vindt?", "Wist u wanneer de actie eindigt?", "Wist u waarom dit gebeurt?",
-    "Wist u welke apps het meest gebruikt worden?", "Wist u wie er gewonnen heeft?", "Wist u hoeveel u kunt besparen?", "Tip: wist u dat het weekend begint?",
-    "Wist u dat de app nu sneller is?", "Wist u hoe?", "Wist u wanneer?", "Wist u welke?",
-    "Wist u wat?",
+    "Wist u wie er gewonnen heeft?", "Wist u hoeveel u kunt besparen?", "Wist u dat de app nu sneller is?", "Wist u hoe?",
+    "Wist u wanneer?", "Wist u welke?", "Wist u wat?",
   ]))
 
 test('CU-645 W: one fronted pronoun, question word or sentence adverb before wist u', () => free([
@@ -77,23 +76,35 @@ test('CU-645 F: controls stay free', () => free([
     "Weet u dat?", "Wis", "Wis zoekopdracht",
   ]))
 
-// RULING D-137 (110), after the blind probe u1: (a) on a name the weten mask changes, every other clause is read as a label of
-// its own, so a clause holding a wissen form or asking delete alone keeps the ask; (b) a weten clause goes free at any clause
-// start read on the raw punctuation (after a sentence, an ellipsis or an opening quote). A name the mask leaves keeps main's answer.
-test('CU-645 fix (b): a weten clause after an earlier sentence, an ellipsis or an opening quote goes free', () => free([
-    "Wist u waarom?", "Wist u waarom? Lees verder", "Wist u dat? Wist u het al?", "Wist u. Weetjes uit de regio",
-    "‘Wist u het toen al?’", "Laden... Wist u dat een kat 16 uur per dag slaapt?", "Nieuw seizoen. Wist u dat iedere week een nieuwe aflevering verschijnt?", "Bijna klaar… wist u dat ze in Japan treinen op de seconde laten rijden?",
-    "Nieuw seizoen. Wist u dat?", "Laden... Wist u hoe dit werkt?", "\"Wist u dat al?\"", "Klaar. Wist u dat we open zijn?",
-    "Even geduld. Wist u dat?", "Een moment... Wist u het al?", "“Wist u dat?”", "Nieuw! Wist u waarom?",
+// RULING D-137 (110), after the blind probe u1, and its pre-push cut, RULING D-137 (111), after the blind probe u2: a weten clause
+// is found at any clause start read on the raw punctuation, and on a name the weten mask changes the free stands only when every
+// clause of the name is a weten clause; any other clause, before or after and of any shape, keeps main's delete ask.
+test('CU-645 fix (b) and cut: a weten clause alone, after another weten clause or in quotes goes free', () => free([
+    "Wist u waarom?", "Wist u dat? Wist u het al?", "‘Wist u het toen al?’", "\"Wist u dat al?\"",
+    "“Wist u dat?”", "Wist u dat? ‘Wist u het al?’",
   ]))
 
-test('CU-645 fix (a): another clause holding a wissen form or asking delete alone keeps the ask', () => asks([
+test('CU-645 cut: a delete, empty or throw-away clause beside a weten clause, before or after, keeps the ask', () => asks([
     "Wist u waarom? Wis al uw berichten", "Wist u dat? Wis uw account.", "Wist u het al? Wis alles.", "Wist u. Wis de cache",
     "Wist u waarom? Verwijder uw account", "Wist u dat? Leeg de prullenbak", "Wist u het al? Verwijder alle foto's", "Wis al uw berichten. Wist u dat?",
     "Nieuw seizoen. Wist u dat? Wis uw gegevens", "‘Wist u het al?’ Wis uw account", "Wis al uw berichten", "Verwijder uw account",
     "Leeg de prullenbak", "Even geduld. Wist u dat? Wis uw gegevens", "Nieuw! Wist u waarom? Verwijder alles", "Een moment... Wist u het al? Leeg de map",
+    "Wist u het al? Leeg uw downloadmap.", "Leeg de winkelwagen! Wist u dat al?", "Hoe wist u dat? Leeg uw postvak.", "Leeg het klembord. Wist u of er iets in stond?",
+    "Wist u dat? Gooi de oude foto's weg.", "Gooi alles weg! Wist u het al?", "Wist u waarom? Leeg uw winkelmandje.", "Wis uw postvak. Wist u dat?",
+    "Wis uw postvak.", "Verwijder de downloadmap.", "Wist u dat, wis uw berichten", "Wist u het al, verwijder alles",
+    "Wist u waarom wis uw berichten", "Wist u hoe verwijder alles", "Wist u waarom?\nWis uw berichten", "Wist u waarom\nWis uw berichten",
+    "Wist u waarom - wis alles", "Wist u \"dat\" wis alles", "Wist u dat | wis alles", "Wist u waarom | Leeg uw postvak",
   ]))
 
-test('CU-645 fix (a): a name without a weten clause keeps the answer of main', () => free([
-    "Klaar! Wis al uw berichten",
+test('CU-645 cut: a weten clause beside any other clause keeps the delete ask of main', () => asks([
+    "Tip: wist u?", "Nieuws - Wist u", "Tip: wist u dat het weekend begint?", "Wist u waarom? Lees verder",
+    "Wist u. Weetjes uit de regio", "Laden... Wist u dat een kat 16 uur per dag slaapt?", "Nieuw seizoen. Wist u dat iedere week een nieuwe aflevering verschijnt?", "Bijna klaar… wist u dat ze in Japan treinen op de seconde laten rijden?",
+    "Nieuw seizoen. Wist u dat?", "Laden... Wist u hoe dit werkt?", "Klaar. Wist u dat we open zijn?", "Even geduld. Wist u dat?",
+    "Een moment... Wist u het al?", "Nieuw! Wist u waarom?", "Nieuw! Wist u het al?", "Weetjes. Wist u dat?",
+    "Nieuws | Wist u dat?", "Wist u welke apps het meest gebruikt worden?", "Wist u toevallig hoe laat het is?",
+  ]))
+
+test('CU-645 cut: a name without a weten clause keeps the answer of main', () => free([
+    "Klaar! Wis al uw berichten", "Leeg uw downloadmap.", "Leeg de winkelwagen!", "Leeg uw postvak.",
+    "Leeg het klembord.", "Leeg uw winkelmandje.", "Gooi de oude foto's weg.",
   ]))
