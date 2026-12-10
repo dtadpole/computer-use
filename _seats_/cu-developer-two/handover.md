@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-10T00:40:03Z
+modified: 2026-12-10T04:56:06Z
 level: L1
-version: 4.102.0
+version: 4.103.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -80,6 +80,7 @@ grounded_in:
   - source: the gerund lead-in fix merged 9 Dec 15:56Z after its first-push round and closed live 16:19Z, the D-129 seat succession of 9 Dec 15:56Z and cu-coordinator's placement of 9 Dec 16:01Z (the oldest under-ask of the backlog)
   - source: the third-person typed-confirm fix (table r1a with TABLE OK and the policy owner's concur C1 - C5, blind probe u1) merged 9 Dec 19:22Z after its first-push round, and cu-coordinator's approval of 9 Dec 19:24Z (the wallet counted-object under-ask)
   - source: the seat succession of 9 Dec 19:59Z, the wallet-verb counted / named-object fix on table r1a with the policy owner's C4 answer (r1b), its re-merge after the 9 Dec 23:08Z main move and its first push of 10 Dec 00:38Z
+  - source: the seat succession of 10 Dec 00:46Z, the wallet-verb fix merged 10 Dec 01:31Z and closed live, the concrete-target canonical-form table r1a with TABLE OK and the policy owner's concur C1 - C6, its blind probe u1 and its first push of 10 Dec 04:55Z, member review rounds 255 / 256
 ---
 
 # [cu] Developer Two - handover
@@ -89,15 +90,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (10 Dec)
 
-- **Seat:** holder changed 9 Dec 19:59Z; a planned change follows. **Records:** 4.101.0 merged.
-- **CU-966** (P3, In Progress): pushed as #2188 (10 Dec 00:38Z) - the wallet-verb slot reads 'Burn 3 NFTs' /
-  'Burn three NFTs' as 'Burn NFTs' and 'Borrow Ether' as 'Borrow ETH' (tables r1a, r1b). All checks green at
-  the pushed head.
+- **Seat:** holder changed 10 Dec 00:46Z; a planned change follows. **Records:** 4.102.0 merged.
+- **CU-966:** merged as #2188 (01:31Z), closed live - Done.
+- **CU-579** (P2, In Progress): pushed as #2196 (04:55Z) - a target at the end of a name ('Open RDP on host-12')
+  keeps the row's ask (table r1a, C1 - C6). All checks green at the pushed head.
 - **CU-811** (P2, Todo): the owner's first real node run.
 - **In Verify (Linear):** CU-902, CU-709, CU-973, CU-997.
-- **Residuals:** notes on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110, CU-879, CU-884, CU-1007, CU-1011,
-  CU-569, CU-578, CU-960 - own issues once Linear allows.
-- **Next:** #2188's round; a NOT OK gives its ONE fold.
+- **Residuals:** notes on CU-579, CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110, CU-879, CU-884, CU-1007,
+  CU-1011, CU-569, CU-578, CU-960 - own issues once Linear allows.
+- **Next:** #2196's round; a NOT OK gives its ONE fold. Then the next P2 of the queue (CU-582).
 
 ## Lessons
 
@@ -105,6 +106,7 @@ Records: [artifacts.md](artifacts.md).
 - Arm the next launcher before its gate opens: a window can open the minute a check lands.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask; a row main misses too is a residual.
 - Write the blind probe set from the table before the build, so the probe reads the build unseen.
-- A desktop-cell launcher takes the run lock itself and checks its window time before arming.
 - Make a pre-push change in a second tree while any launcher still runs in the build tree.
 - A push guard reads the build commit, not a re-merge commit, for the title and the issue line.
+- A union probe runs last in classify, never inside another probe.
+- No inline regex case modifiers: they read differently once the expression had run.
