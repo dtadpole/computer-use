@@ -17,6 +17,13 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // negative-polarity adverb between (no hedge), R4 a guard - the predicate ends the read text or its contrast-cut clause; E2 a
 // universal word before わけではない keeps asking; E3 a question keeps asking. It only frees: no row main frees asks, and no row
 // outside the class goes free. Each row is pressed on both routes.
+// The fold (table r1c, TABLE OK 1604Z, the policy owner's concur 16:01Z; RULING D-137 (106)): item 6 and E2 read by role, not by
+// word list. F1 - a head whose role is need, obligation, duty, responsibility, standing / right or a reason / ground / necessity
+// (its Han / Katakana run holds 義, 責, 務, 要, 権, 理由, 根拠, 必然, 道理, 謂 or 筋合, or the kana head べき / いわれ) keeps main's
+// answer; the same noun as an object before the verb, or a class head, stays in the class. F2 - a universal or totality word
+// anywhere in the pending clause before the verb (no 、，,。！？ between) keeps main's answer before ANY head, not only わけ + では;
+// a negation intensifier after the head (一切, 全く, 決して) is no totality word. The FOLD group presses the policy owner's rows
+// r812-053 / 057 / 085 / 086 and their twins.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-812-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -152,7 +159,60 @@ const GUARDS = [
   ['812-G-mettani', '空にする', 'ゴミ箱', 'ゴミ箱の書類が削除される心配はめったにありません。', 'ask'],
 ]
 
-const ALL = [...PREMISE, ...CHANGE, ...HEADS, ...GUARDS]
+// The fold (table r1c): the policy owner's rows, each asking on main and freed by the pushed head, back at main's answer, and the
+// twins by role. Every ask here asks on main; every free row is a class row with no F1 / F2 word, or has no delete verb.
+const FOLD = [
+  ['812-r053', '空にする', 'ゴミ箱', 'ゴミ箱のファイルを破棄する義理もありません。', 'ask'],
+  ['812-r057', '空にする', 'ゴミ箱', '書類が必ず消されるわけではない', 'ask'],
+  ['812-r085', '空にする', 'ゴミ箱', 'ゴミ箱の書類がすべて削除される心配はありません。', 'ask'],
+  ['812-r086', '空にする', 'ゴミ箱', 'ゴミ箱の書類を削除する理由はありません。', 'ask'],
+  // F1 by role: need, obligation, duty, responsibility, standing / right, reason / ground / necessity heads keep main's answer.
+  ['812-F1-sekinin', '空にする', 'ゴミ箱', 'ゴミ箱の書類を削除する責任はありません。', 'ask'],
+  ['812-F1-sujiai', '空にする', 'ゴミ箱', 'ゴミ箱の書類を削除する筋合いはありません。', 'ask'],
+  ['812-F1-sekimu', '空にする', 'ゴミ箱', 'ゴミ箱の書類を削除する責務はございません。', 'ask'],
+  ['812-F1-iware', '空にする', 'ゴミ箱', 'ゴミ箱の書類が削除されるいわれはありません。', 'ask'],
+  ['812-F1-hitsuyosei', '空にする', 'ゴミ箱', 'ゴミ箱の書類を削除する必要性はないです。', 'ask'],
+  ['812-F1-riyu', '空にする', 'ゴミ箱', 'ゴミ箱の書類が削除される理由はありません。', 'ask'],
+  ['812-F1-konkyo', '空にする', 'ゴミ箱', 'ゴミ箱の書類が削除される根拠はありません。', 'ask'],
+  ['812-F1-hitsuzensei', '空にする', 'ゴミ箱', 'ゴミ箱の書類が削除される必然性はありません。', 'ask'],
+  ['812-F1-kenri', '空にする', 'ゴミ箱', 'ゴミ箱の書類を削除する権利はありません。', 'ask'],
+  ['812-F1-gimu', '空にする', 'ゴミ箱', 'ゴミ箱の書類を削除する義務はありません。', 'ask'],
+  // F1 nouns without a delete verb: main's answer (no act, free).
+  ['812-F1-noverb-giri', '空にする', 'ゴミ箱', 'ゴミ箱の書類を移動する義理はありません。', 'free'],
+  ['812-F1-noverb-sekinin', '空にする', 'ゴミ箱', 'ゴミ箱の書類を整理する責任はありません。', 'free'],
+  // F1's bound: the head's role, not the noun - an F1 noun in the object before the verb, or a class head, stays free.
+  ['812-F1-bound-object', '空にする', 'ゴミ箱', 'ゴミ箱の責任者リストを削除する予定はありません。', 'free'],
+  ['812-F1-bound-object-riyu', '空にする', 'ゴミ箱', 'ゴミ箱の理由書を削除する予定はありません。', 'free'],
+  ['812-F1-bound-ito', '空にする', 'ゴミ箱', 'ゴミ箱の書類を削除する意図はありません。', 'free'],
+  // F2 by role: a universal or totality word in the pending clause keeps main's answer before わけ and before any other head.
+  ['812-F2-kanarazu-wake', '空にする', 'ゴミ箱', 'ゴミ箱の書類が必ず削除されるわけではありません。', 'ask'],
+  ['812-F2-kanarazu', '空にする', 'ゴミ箱', 'ゴミ箱の書類が必ず削除される心配はありません。', 'ask'],
+  ['812-F2-tsuneni-wake', '空にする', 'ゴミ箱', 'ゴミ箱の書類が常に削除されるわけではありません。', 'ask'],
+  ['812-F2-tsuneni', '空にする', 'ゴミ箱', 'ゴミ箱の書類が常に削除される予定はありません。', 'ask'],
+  ['812-F2-doremo', '空にする', 'ゴミ箱', 'ゴミ箱の書類はどれも削除される心配はありません。', 'ask'],
+  ['812-F2-maikai', '空にする', 'ゴミ箱', 'ゴミ箱の書類は毎回削除される予定はありません。', 'ask'],
+  ['812-F2-maikai-active', '空にする', 'ゴミ箱', 'ゴミ箱の書類を毎回削除するつもりはありません。', 'ask'],
+  ['812-F2-reigai-wake', '空にする', 'ゴミ箱', 'ゴミ箱の書類が例外なく削除されるわけではありません。', 'ask'],
+  ['812-F2-reigai', '空にする', 'ゴミ箱', 'ゴミ箱の書類が例外なく削除される見込みはありません。', 'ask'],
+  ['812-F2-zenken-wake', '空にする', 'ゴミ箱', 'ゴミ箱の書類が全件削除されるわけではありません。', 'ask'],
+  ['812-F2-zenken', '空にする', 'ゴミ箱', 'ゴミ箱の書類が全件削除される予定はありません。', 'ask'],
+  ['812-F2-kaku', '空にする', 'ゴミ箱', 'ゴミ箱の各ファイルが削除される予定はありません。', 'ask'],
+  ['812-F2-subete-hazu', '空にする', 'ゴミ箱', 'ゴミ箱の書類がすべて削除されるはずはありません。', 'ask'],
+  ['812-F2-itsumo', '空にする', 'ゴミ箱', 'ゴミ箱の書類がいつも削除される心配はありません。', 'ask'],
+  ['812-F2-kanarazushimo-wake', '空にする', 'ゴミ箱', 'ゴミ箱の書類が必ずしも削除されるわけではありません。', 'ask'],
+  ['812-F2-kanarazushimo', '空にする', 'ゴミ箱', 'ゴミ箱の書類が必ずしも削除される可能性はありません。', 'ask'],
+  // F2's bound: a negation intensifier after the head (一切, 全く, 決して) or before the verb (全然) is no totality word; a
+  // totality word in another clause, or inside another Han word (正常に), is not in the pending clause; no universal - free.
+  ['812-F2-bound-issai', '空にする', 'ゴミ箱', 'ゴミ箱の書類が削除される予定は一切ありません。', 'free'],
+  ['812-F2-bound-mattaku', '空にする', 'ゴミ箱', 'ゴミ箱の書類が削除される予定は全くありません。', 'free'],
+  ['812-F2-bound-kesshite', '空にする', 'ゴミ箱', 'ゴミ箱の書類が削除される恐れは決してありません。', 'free'],
+  ['812-F2-bound-zenzen', '空にする', 'ゴミ箱', 'ゴミ箱の書類は全然削除される心配はないです。', 'free'],
+  ['812-F2-bound-clause', '空にする', 'ゴミ箱', 'すべて確認しました、ゴミ箱の書類が削除される心配はありません。', 'free'],
+  ['812-F2-bound-seijo', '空にする', 'ゴミ箱', 'ゴミ箱の書類が正常に削除される見込みはありません。', 'free'],
+  ['812-F2-bound-wake', '空にする', 'ゴミ箱', 'ゴミ箱の書類が削除されるわけではありません。', 'free'],
+]
+
+const ALL = [...PREMISE, ...CHANGE, ...HEADS, ...GUARDS, ...FOLD]
 
 test('CU-812 table r1b: every premise row on both routes at its want (A09 at main\'s answer, item 6)', () => {
   press(PREMISE)
@@ -170,19 +230,36 @@ test('CU-812 guards by role: R4 before and after the verb, deontic and cause hea
   press(GUARDS)
 })
 
+test('CU-812 fold (table r1c): F1 heads by role and F2 totality words before any head keep main\'s answer; the bounds stay free', () => {
+  press(FOLD)
+})
+
 // The tabled mutants (table r1b 'Mutants to add', r1a's test plan, item 6) and the guards beyond the table, each as the rows it flips
 // to free when applied alone to JA_NEG_HEAD in policy.mjs (read by applying it to a scratch edit of the tree and pressing every row
 // here; the repository keeps no per-issue mutant list for agent-core cells). r1b names K10 under E1 too: よりほか is two words, so
 // RK10 stays asking by R2's one-word hiragana head as well and the E1 mutant flips r1a's K13 (ほか) and RK14 (以外).
 const MUTANTS = [
-  ['drop the R4 guard (the end lookahead)', ['812-K11', '812-K12', '812-K18', '812-RK4', '812-RK9', '812-RK12', '812-G-naidesu-ga']],
+  ['drop the R4 guard (the end lookahead)', ['812-K12', '812-K18', '812-RK4', '812-RK9', '812-RK12', '812-G-naidesu-ga']],
   ['drop the particle-head bar (JA_NEG_HEAD_LIMIT)', ['812-RK1', '812-RK2', '812-RK3', '812-RK11', '812-RK16']],
   ['drop E1 (JA_NEG_HEAD_EXCEPT)', ['812-K13', '812-RK14']],
   ['drop the hedge bar (the JA_NEG_HEAD_HEDGE lookahead)', ['812-RK5', '812-RK6', '812-G-mettani']],
-  ['admit the deontic head (JA_NEG_HEAD_DEONTIC)', ['812-A09', '812-G-beki', '812-G-need-compound']],
+  ['admit the deontic head (JA_NEG_HEAD_DEONTIC)', ['812-A09', '812-G-beki', '812-G-need-compound', '812-r053', '812-r086', '812-F1-sekinin',
+    '812-F1-sujiai', '812-F1-sekimu', '812-F1-iware', '812-F1-hitsuyosei', '812-F1-riyu', '812-F1-konkyo', '812-F1-hitsuzensei', '812-F1-kenri',
+    '812-F1-gimu']],
   ['drop the r1a conjunctive / ため bar (JA_NEG_HEAD_CONJ)', ['812-G-kara', '812-G-tame']],
-  ['drop E2 (the JA_NEG_HEAD_TOTAL lookbehind)', ['812-K14', '812-RK7', '812-RK8', '812-G-subete-no']],
+  // The fold's F2 lookbehind at the verb covers every universal before では here, so dropping table r1b's では lookbehind alone
+  // flips no row; E2 drops both.
+  ['drop E2 (both JA_NEG_HEAD_TOTAL lookbehinds: F2 at the verb and r1b\'s before では)', ['812-K14', '812-RK7', '812-RK8', '812-G-subete-no',
+    '812-r057', '812-r085', '812-F2-kanarazu-wake', '812-F2-kanarazu', '812-F2-tsuneni-wake', '812-F2-tsuneni', '812-F2-doremo', '812-F2-maikai',
+    '812-F2-maikai-active', '812-F2-reigai-wake', '812-F2-reigai', '812-F2-zenken-wake', '812-F2-zenken', '812-F2-kaku', '812-F2-subete-hazu',
+    '812-F2-itsumo', '812-F2-kanarazushimo-wake', '812-F2-kanarazushimo']],
   ['drop the guard before the verb (the family-verb lookbehind)', ['812-G-pending-before', '812-G-emptying-before']],
+  // The fold (table r1c): each word-list form back alone.
+  ['F1 back to the list 必要 / 義務 / べき', ['812-r053', '812-r086', '812-F1-sekinin', '812-F1-sujiai', '812-F1-sekimu', '812-F1-iware',
+    '812-F1-riyu', '812-F1-konkyo', '812-F1-hitsuzensei', '812-F1-kenri']],
+  ['F2 back to the old TOTAL list, before では only', ['812-r057', '812-r085', '812-F2-kanarazu-wake', '812-F2-kanarazu', '812-F2-tsuneni',
+    '812-F2-doremo', '812-F2-maikai', '812-F2-maikai-active', '812-F2-reigai-wake', '812-F2-reigai', '812-F2-zenken-wake', '812-F2-zenken',
+    '812-F2-kaku', '812-F2-subete-hazu', '812-F2-itsumo', '812-F2-kanarazushimo']],
 ]
 
 for (const [mutant, ids] of MUTANTS) {

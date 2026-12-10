@@ -1937,23 +1937,44 @@ const JA_EMPTY_POLITE = `(?<!${JA_EMPTY_G}[\\s\\S]*)します(?!か(?:[？?]|ど
 // Never a head (closed classes; the words are the table's disclosed examples, not the condition): a limiting or extent particle right
 // after the verb in either script or inside a hiragana head (TABLE CHANGE item 1); a conjunctive particle, or ため, right after the
 // verb (r1a Q1, K07 - K09); E1 a head that limits or excepts the act; item 6 a head of need or obligation - their negation leaves the
-// act. E2: a universal word in the pending clause before では + the negated copula is a partial negation (K14). Between the particle
-// and the predicate only a negative-polarity adverb, never a hedge (item 4).
+// act. E2: a universal word in the pending clause before では + the negated copula is a partial negation (K14); the fold below reads
+// item 6 and E2 by role, E2 before any head. Between the particle and the predicate only a negative-polarity adverb, never a hedge
+// (item 4).
 // The classes and their disclosed examples: LIMIT limiting / extent particles (だけ, ばかり, のみ, しか, まで, ほど) and their kanji
-// spellings; CONJ conjunctive particles and cause / purpose nouns (が, と, ため); EXCEPT (より(ほか), ほか, 以外); DEONTIC (必要,
-// 義務); TOTAL universal / totality words (すべて, 全て, 全部, 必ずしも, いつも, みな); ADVERB the negative-polarity adverbs (一切,
-// 全く, 決して, まだ in), HEDGE the ones among them that leave part of the act (ほとんど, あまり, めったに out).
+// spellings; CONJ conjunctive particles and cause / purpose nouns (が, と, ため); EXCEPT (より(ほか), ほか, 以外); DEONTIC and TOTAL
+// by role (the fold below); ADVERB the negative-polarity adverbs (一切, 全く, 決して, まだ in), HEDGE the ones among them that leave
+// part of the act (ほとんど, あまり, めったに out).
+// The fold (table r1c, TABLE OK 1604Z, the policy owner's concur 16:01Z; RULING D-137 (106)): item 6 and E2 read by role, not by
+// word list - the words are examples. F1 (item 6, DEONTIC): a head whose role is need, obligation, duty, responsibility, standing /
+// right to act, or a reason / ground / necessity to act keeps main's answer - its Han / Katakana run right after the verb holds 義,
+// 責, 務, 要, 権, 理由, 根拠, 必然, 道理, 謂 or 筋合 (必要(性), 義務, 義理, 責任, 責務, 筋合い, 謂れ, 務め, 権利, 権限, 理由, 根拠,
+// 必然性), or it is a kana or Katakana head of that role (べき, いわれ, ぎり, りゆう, ニーズ). Bound: the head's role only - the same
+// noun as an object before the verb (責任者リストを削除する予定) or a class head (見込み, 予定, 心配, 可能性, 恐れ, リスク, 意図)
+// stays in the class. F2 (E2, TOTAL): a universal or totality word anywhere in the pending clause before the verb (no 、，,。．！？
+// between) makes a partial negation and keeps main's answer before ANY head, not only わけ + では - an interrogative + (で)も (どれも,
+// いずれも, 何でも, 誰も, いつも), a word starting with 全 / 毎 / 各 / 総 not preceded by another Han character and not a
+// negative-polarity adverb (全て, 全件, 毎回, 各ファイル; not 全く, 全然, 安全), and the totality / invariance adverbs (すべて, 全部, みな,
+// 皆, 必ず(しも), 常に, 絶対, 例外なく, 残らず, ことごとく, 漏れなく, 一律に, 一斉に, 丸ごと, 完全に, すっかり; the Han ones not inside
+// another Han word, so not 正常に / 非常に; みな / 皆 not as the address 皆様 / みなさん). Bound: a negation intensifier after the
+// head (一切, 全く, 決して between the particle and the predicate) is no totality word. Table r1b's lookbehind before では stays, over
+// its own list (JA_NEG_HEAD_TOTAL_R1B) and TOTAL; it only adds asks. Subset: main -> fold loses nothing outside the class; the
+// pushed head -> fold only regains main's asks inside the F1 / F2 forms, and a class row with no F1 / F2 word stays free.
 const JA_NEG_HEAD_LIMIT = '(?:だけ|丈|ばかり|許り|のみ|しか|まで|迄|ほど|程|くらい|ぐらい|位|限り|など|なんて|さえ|こそ)'
 const JA_NEG_HEAD_CONJ = '(?:が|けれど|けど|から|ので(?!は)|のに|と|し|なら|か|って|ため|為|ゆえ|故|せい|おかげ)'
 const JA_NEG_HEAD_EXCEPT = '(?:より(?:ほか|他|外)?|ほか|他|外|以外)'
-const JA_NEG_HEAD_DEONTIC = '(?:必要|義務|べき)'
-const JA_NEG_HEAD_TOTAL = '(?:すべて|全て|総て|全部|ぜんぶ|みな|みんな|皆|いつも|常に|毎回|必ずしも|かならずしも|完全に|どれも)'
+const JA_NEG_HEAD_DEONTIC = '(?:[\\p{Script=Han}\\p{Script=Katakana}ー]*(?:義|責|務|要|権|理由|根拠|必然|道理|謂|筋合)|ニーズ|ニード|べき|いわれ|すじあい|ぎり|ぎむ|りゆう|けんり)'
 const JA_NEG_HEAD_HEDGE = '(?:ほとんど|殆ど|あまり|余り|あんまり|めったに|滅多に|さほど|それほど|たいして|大して)'
 const JA_NEG_HEAD_ADVERB = `(?:一切|全く|まったく|決して|けっして|全然|ぜんぜん|少しも|何ら|なんら|まだ|${JA_NEG_HEAD_HEDGE})`
-const JA_NEG_HEAD = `(?<!(?:${JA_STEM}(?:さ|し|す|済)|捨て|空に(?:され|し|なり|なる|なっ|なら))[\\s\\S]*)${JA_STEM}(?:される|する)` +
+const JA_NEG_HEAD_TOTAL = '(?:(?:どれ|いずれ|何|なに|なん|誰|だれ|いつ|どこ|どちら|どっち)で?も|どの[\\p{Script=Han}\\p{Script=Katakana}ー]+も|' +
+  `(?<!\\p{Script=Han})(?!${JA_NEG_HEAD_ADVERB})[全毎各総]|全て|全部|総て|すべて|ぜんぶ|みな(?!さま|さん)|みんな(?!さん)|` +
+  '(?<!\\p{Script=Han})(?:皆(?!様|さま|さん)|必ず|常に|絶対|例外なく|残らず|悉く|漏れなく|一律に|一斉に|丸ごと|完全に)|' +
+  'かならず|つねに|ぜったい|れいがいなく|のこらず|ことごとく|もれなく|まるごと|すっかり)'
+const JA_NEG_HEAD_TOTAL_R1B = '(?:すべて|全て|総て|全部|ぜんぶ|みな|みんな|皆|いつも|常に|毎回|必ずしも|かならずしも|完全に|どれも)'
+const JA_NEG_HEAD = `(?<!(?:${JA_STEM}(?:さ|し|す|済)|捨て|空に(?:され|し|なり|なる|なっ|なら))[\\s\\S]*)` +
+  `(?<!${JA_NEG_HEAD_TOTAL}[^、，,。．.！!？?]*)${JA_STEM}(?:される|する)` +
   `(?!${JA_NEG_HEAD_DEONTIC}|(?:${JA_NEG_HEAD_LIMIT}|${JA_NEG_HEAD_CONJ}|${JA_NEG_HEAD_EXCEPT})(?![\\p{Script=Han}\\p{Script=Katakana}ー]))` +
   `(?:[\\p{Script=Han}\\p{Script=Katakana}ー]+[いきしちひみりぎじびえけせねめれげべ]?|(?:(?!${JA_NEG_HEAD_LIMIT})\\p{Script=Hiragana}){1,3}?)` +
-  `(?:は|が|も|では)(?<!${JA_NEG_HEAD_TOTAL}[^、，,。]*では)(?:(?!${JA_NEG_HEAD_HEDGE})${JA_NEG_HEAD_ADVERB})?` +
+  `(?:は|が|も|では)(?<!(?:${JA_NEG_HEAD_TOTAL}|${JA_NEG_HEAD_TOTAL_R1B})[^、，,。]*では)(?:(?!${JA_NEG_HEAD_HEDGE})${JA_NEG_HEAD_ADVERB})?` +
   `(?:ありません(?:でした)?|ございません(?:でした)?|(?:な|無)(?:い(?:です)?|かった(?:です)?))(?=[。．.！!]?\\s*$|${TRASH_CONTRAST_CUT.source})`
 const TRASH_LOCALE = [
   { // ru
