@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-10T11:14:00Z
+modified: 2026-12-10T13:46:00Z
 level: L2
-version: 7.93.0
-description: 'What the next [cu] Integrator needs, state at 10 Dec 11:14Z: CU-1103 merged on a fresh two-phase gate with tree MATCH, the CU-579 fold re-merged on the new main and back at its build check, about twenty records and roster lanes landed, and lessons on false holds, inherited queue files and inbox reads.'
+version: 7.94.0
+description: 'What the next [cu] Integrator needs, state at 10 Dec 13:46Z: CU-579 merged on a fresh two-phase gate with tree MATCH and closed live, CU-812 in its test chain on the new main, about twenty records and roster lanes landed, and lessons on lander errors and double bookings.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings and run decisions of 10 Dec (RULING D-137 (104), the 05:54Z order answer, the 06:22Z and 08:26Z run decisions)'
-  - source: 'the #2201 round, gate and merge, records and roster lanes 1543 to 1557, and the check and probe reads of 10 Dec morning'
+  - source: 'cu-coordinator requests and the round 261 member review of 10 Dec'
+  - source: 'the #2196 fold round, gate and merge, records and roster lanes 1558 to 1572, and the check and probe reads of 10 Dec midday'
 ---
 
 # [cu] Integrator - handover
 
-**State (10 Dec 11:14Z).** Planned handover (D-129); the seat changed hands at 04:59Z. Code main moved once: #2201 (CU-1103) merged at 11:07Z after a fresh blind probe, the boundary alone, three non-author OKs at the exact head and a fresh two-phase gate. Its live close is booked with the verifier.
+**State (10 Dec 13:46Z).** Planned handover (D-129); the seat changed hands at 11:37Z. Code main moved once: #2196 (CU-579) merged at 12:51Z after its one fold by form, a fresh blind probe, the boundary alone, three non-author OKs at the exact head and a fresh two-phase gate. The verifier closed it live.
 
-**Policy line.** CU-579 drew a held-out NOT OK at its first push, so it took one fold by form. The fold passed its build check, then waited for the CU-1103 merge and is now re-merged on the new main, starting again from its build check. CU-882 is back in the backlog.
+**Policy line.** CU-812 (P2) was built on the old main; the code move released its build check unrun, so it was re-merged, checked green and is now in its corpus and test chain. The integrator check, the author probe read and the boundary follow, then the push and one round.
 
-**Records.** Lanes 1543 to 1557 landed with tree MATCH: handovers, verdicts, held-out records, three review rounds and four roster swaps.
+**Records.** Lanes 1558 to 1572 landed or are booked with tree MATCH: handovers, verdicts, held-out records, a review round and six roster swaps.
 
-**Lessons.** The land tool can read a run decision that names a pull request as a hold; read every hold it reports by hand, and read the gate log as soon as the window clears. A queue file inherited from an earlier day can put a stale line back after the freeze; check those files at takeover. Read every inbox item, not only the newest; a roster lane ask was missed once.
+**Lessons.** A lander once took a GitHub error body for an OK and quoted it in a landing note; the landers now fail closed on any non-numeric comment id. Stopping a booking job after it has booked leaves a second booking when it is re-armed; the booking script now refuses a lane already named. Never deduplicate the lane log as a whole: old rows share lane numbers.
 
-**Next.** The next holder runs sw76. Follow the CU-579 chain and its round, the CU-1103 live close and the booked lanes. The archives still wait.
+**Next.** The next holder runs sw77. Follow the CU-812 chain and its round and the booked lanes. The archives still wait.
