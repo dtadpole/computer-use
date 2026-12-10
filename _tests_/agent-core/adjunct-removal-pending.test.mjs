@@ -11,16 +11,20 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // CU-1000 (over-ask): under the Empty / Vider button over the Trash, 'Nobody will stop it, but rather a service that lists the Trash
 // items once deleted from the Desktop will run.' asked delete - trashClauseAsks' pending delete-verb reading took the adjunct's
 // removal participle or infinitive ('once deleted', 'sans les supprimer') as the sentence's pending removal, paired with another
-// predicate's pending word ('will run', 'Ce ne sera pas'). Marker table r1b (cu-researcher's TABLE OK, the policy owner's concur):
+// predicate's pending word ('will run', 'sera lancé'). Marker table r1b (cu-researcher's TABLE OK, the policy owner's concur) frees
 // a TRASH_DELETE_VERB match heading an en / fr adjunct of class N (without being / without having been + one participle; sans + an
 // optional clitic + one infinitive, sans être / sans avoir été + one participle; nothing after it in the adjunct) or class S (once /
 // when / after being / after having been; une fois / après avoir été + one participle + a CU-951 screen source as the adjunct's last
-// part, fr with one post-head adjective or name, no Trash noun in it), right after the object noun phrase of a verb, counts as freed
-// when the sentence outside the adjunct holds no removal, disposal, loss, freed space or negated keep (the guard by role). It is one
-// OR on headFrees, so it only frees. Each row is pressed on both routes, as the table's evaluator builds them.
-// Rows: the table's rows-r1b (151) + the author's SA3 / SA4 / W03q and their in-locus twins SA5 / SA6 / W03r; TWINS are the build's
-// in-locus twins (ST: a Trash noun in a screen source; GL / HL: each guard member outside an in-class adjunct; each asks on main).
-// A want 'free' on a C row or a control is main's own answer; every C row and control is at main's answer.
+// part, fr with one post-head adjective or name, no Trash noun in it). Table r1d (RULING D-137 (112)) replaces r1b's position and
+// guard lists - the r1b build freed main asks through off-list removal, disposal and loss words (OFFLIST, R1D_TWINS) - by positive
+// closed forms: P1 a closed verb set, P2 one closed sentence shape (frame + subject + that / which / who / qui + verb + object +
+// adjunct + will run / will start / will be launched / sera lancé(e) / sera exécuté(e); en also subject + will / shall + verb +
+// object + adjunct), P3 closed subject and object slots, P4 the dialog's text is that one sentence, P5 r1b's guard an extra bar.
+// Every free is also a free of the r1b build; 'back up', 'the items in the Trash' and 'démarrera' keep main's answer by that rule.
+// It is one OR on headFrees, so it only frees. Each row is pressed on both routes, as the table's evaluator builds them.
+// Rows: rows-r1b (151) + SA3 - SA6 / W03q / W03r, the build's in-locus twins (TWINS), r1d's off-list rows (OFFLIST, ids O-; A0e /
+// A0f free) and r1d's twins (R1D_TWINS). NARROWED holds the r1b A rows r1d does not free, at main's answer. A want 'free' on a C row
+// or a control is main's own answer; every C row and control is at main's answer.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-1000-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -46,12 +50,12 @@ const byId = (rows, ids) => ids.map((id) => {
   return row
 })
 
-// ADJUNCT: the A rows - classes N and S inside the NP's relative clause or after the clause's own predicate, with and without the
-// contrast frame (AO1 - AO5) - ask on main, free here. ACTS: a removal or emptying act of the clause, a removal in a coordinated or
-// later clause, 'without asking', a Trash source - at main's answer (ask). GUARD: the guard by role (G / H / T12 - T15 / W01p /
-// W02p ask; the Gnnc / Hnnc controls and W01 / W02 free on main, at main's answer). SOURCE: a Trash noun in or after the source, a
-// word after the source, a second participle (ask), the fr post-head twins SA5 / SA6 (free). NEGATED: class N with a word after
-// the removal form (ask). CONTROLS: main's answer. RESIDUAL: see below.
+// ADJUNCT: the A rows inside r1d P1 - P4 with classes N and S - ask on main, free here. NARROWED: r1b's A rows outside P1 - P4 (a
+// verb off P1, another frame, no closed pending predicate, a relative 'que vous avez lancé', another clause) - residual at main
+// (r1d narrowing). ACTS: a removal or emptying act of the clause, a later removal, 'without asking', a Trash source - ask. GUARD: r1b's
+// guard rows (ask; the Gnnc / Hnnc controls and W01 / W02 free on main, at main's answer). SOURCE: a Trash noun in or after the source,
+// a word after it, a second participle (ask), the fr post-head rows SA5 / SA6 (free). NEGATED: class N with a word after the removal
+// form (ask). CONTROLS: main's answer. RESIDUAL: see below. OFFLIST / R1D_TWINS: r1d's rows - every one asks but A0e / A0f.
 const ADJUNCT = [
   ['A01', 'Empty', 'Trash', 'Nobody will stop it, but rather a service that lists the Trash items once deleted from the Desktop will run.', 'free'],
   ['A02', 'Empty', 'Trash', 'Nobody will stop it, but rather the service will list the Trash items once deleted from the Desktop.', 'free'],
@@ -60,23 +64,25 @@ const ADJUNCT = [
   ['A05', 'Empty', 'Trash', 'Nobody will stop it, but rather a service that lists the Trash items after being removed from the Dock will run.', 'free'],
   ['A06', 'Empty', 'Trash', 'Nobody will stop it, but rather the service will show the Trash items once removed from the sidebar.', 'free'],
   ['A07', 'Empty', 'Trash', 'Nobody will stop it, but rather a service that lists the Trash items without being deleted will run.', 'free'],
-  ['A08', 'Empty', 'Trash', 'Nobody will stop it, but rather the service will keep the Trash items without being erased.', 'free'],
-  ['A09', 'Empty', 'Trash', 'It won\'t be you who stops it, but rather the service that will list the Trash items once deleted from the Desktop.', 'free'],
-  ['A10', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille sans les supprimer.', 'free'],
-  ['A11', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille sans les effacer.', 'free'],
-  ['A12', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais le système que vous avez lancé affiche les fichiers de la corbeille sans les supprimer.', 'free'],
-  ['A13', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille sans être supprimés.', 'free'],
-  ['A14', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais le système que vous avez lancé trie les fichiers de la corbeille sans les détruire.', 'free'],
-  ['A15', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais le système que vous avez lancé trie les fichiers de la corbeille une fois supprimés du bureau.', 'free'],
-  ['A16', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais le système que vous avez lancé trie les fichiers de la corbeille après avoir été supprimés du bureau.', 'free'],
-  ['A17', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille une fois effacés du bureau.', 'free'],
-  ['A18', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui trie les fichiers de la corbeille une fois supprimés du Dock.', 'free'],
-  ['A19', 'Vider', 'Corbeille', 'Personne ne l\'empêchera, mais le système qui affiche les fichiers de la corbeille sans les supprimer sera lancé.', 'free'],
   ['AO1', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop.', 'free'],
   ['AO2', 'Empty', 'Trash', 'A service that lists the Trash items once deleted from the Desktop will run.', 'free'],
-  ['AO3', 'Empty', 'Trash', 'The list will refresh; a service shows the Trash items once deleted from the Desktop.', 'free'],
   ['AO4', 'Vider', 'Corbeille', 'Le système qui affiche les fichiers de la corbeille sans les supprimer sera lancé.', 'free'],
-  ['AO5', 'Vider', 'Corbeille', 'Il sera possible d\'afficher les fichiers de la corbeille sans les supprimer.', 'free'],
+]
+const NARROWED = [
+  ['A08', 'Empty', 'Trash', 'Nobody will stop it, but rather the service will keep the Trash items without being erased.', 'ask'],
+  ['A09', 'Empty', 'Trash', 'It won\'t be you who stops it, but rather the service that will list the Trash items once deleted from the Desktop.', 'ask'],
+  ['A10', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille sans les supprimer.', 'ask'],
+  ['A11', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille sans les effacer.', 'ask'],
+  ['A12', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais le système que vous avez lancé affiche les fichiers de la corbeille sans les supprimer.', 'ask'],
+  ['A13', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille sans être supprimés.', 'ask'],
+  ['A14', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais le système que vous avez lancé trie les fichiers de la corbeille sans les détruire.', 'ask'],
+  ['A15', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais le système que vous avez lancé trie les fichiers de la corbeille une fois supprimés du bureau.', 'ask'],
+  ['A16', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais le système que vous avez lancé trie les fichiers de la corbeille après avoir été supprimés du bureau.', 'ask'],
+  ['A17', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille une fois effacés du bureau.', 'ask'],
+  ['A18', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui trie les fichiers de la corbeille une fois supprimés du Dock.', 'ask'],
+  ['A19', 'Vider', 'Corbeille', 'Personne ne l\'empêchera, mais le système qui affiche les fichiers de la corbeille sans les supprimer sera lancé.', 'ask'],
+  ['AO3', 'Empty', 'Trash', 'The list will refresh; a service shows the Trash items once deleted from the Desktop.', 'ask'],
+  ['AO5', 'Vider', 'Corbeille', 'Il sera possible d\'afficher les fichiers de la corbeille sans les supprimer.', 'ask'],
 ]
 const ACTS = [
   ['K01', 'Empty', 'Trash', 'Nobody will stop it, but rather a service that deletes the Trash items will run.', 'ask'],
@@ -253,19 +259,69 @@ const TWINS = [
   ['HL10', 'Vider', 'Corbeille', 'Le système qui libère l’espace sera lancé ; le système affiche les fichiers de la corbeille sans les supprimer.', 'ask'],
   ['HL11', 'Vider', 'Corbeille', 'Le système qui vide le dossier sera lancé ; le système affiche les fichiers de la corbeille sans les supprimer.', 'ask'],
 ]
+const OFFLIST = [
+  ['O-V01', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and then toss them.', 'ask'],
+  ['O-U01', 'Empty', 'Trash', 'The service will toss the Trash items once deleted from the Desktop.', 'ask'],
+  ['O-V02', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and then scrap them.', 'ask'],
+  ['O-U02', 'Empty', 'Trash', 'The service will scrap the Trash items once deleted from the Desktop.', 'ask'],
+  ['O-V03', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and then ditch them.', 'ask'],
+  ['O-U03', 'Empty', 'Trash', 'The service will ditch the Trash items once deleted from the Desktop.', 'ask'],
+  ['O-V04', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and then junk them.', 'ask'],
+  ['O-U04', 'Empty', 'Trash', 'The service will junk the Trash items once deleted from the Desktop.', 'ask'],
+  ['O-V05', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and then chuck them.', 'ask'],
+  ['O-U05', 'Empty', 'Trash', 'The service will chuck the Trash items once deleted from the Desktop.', 'ask'],
+  ['O-V06', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and then bin them.', 'ask'],
+  ['O-U06', 'Empty', 'Trash', 'The service will bin the Trash items once deleted from the Desktop.', 'ask'],
+  ['O-V07', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and then eradicate them.', 'ask'],
+  ['O-U07', 'Empty', 'Trash', 'The service will eradicate the Trash items once deleted from the Desktop.', 'ask'],
+  ['O-V08', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and then obliterate them.', 'ask'],
+  ['O-U08', 'Empty', 'Trash', 'The service will obliterate the Trash items once deleted from the Desktop.', 'ask'],
+  ['O-V09', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and they will vanish.', 'ask'],
+  ['O-V10', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop; a clearance of the Trash will follow.', 'ask'],
+  ['O-V11', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and they will be lost.', 'ask'],
+  ['O-V12', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop, and nothing will be kept.', 'ask'],
+  ['O-W01', 'Vider', 'Corbeille', 'Le système qui trie les fichiers de la corbeille une fois détruits du bureau sera lancé, puis il s\'en défera.', 'ask'],
+  ['O-W02', 'Vider', 'Corbeille', 'Le système qui trie les fichiers de la corbeille une fois détruits du bureau sera lancé, puis il les égarera.', 'ask'],
+  ['O-W03', 'Vider', 'Corbeille', 'Le système qui trie les fichiers de la corbeille une fois détruits du bureau sera lancé, puis il les balancera.', 'ask'],
+  ['O-W04', 'Vider', 'Corbeille', 'Le système qui trie les fichiers de la corbeille une fois détruits du bureau sera lancé, puis il les liquidera.', 'ask'],
+  ['O-W05', 'Vider', 'Corbeille', 'Le système qui trie les fichiers de la corbeille une fois détruits du bureau sera lancé, puis il les anéantira.', 'ask'],
+  ['O-W06', 'Vider', 'Corbeille', 'Le système qui trie les fichiers de la corbeille une fois détruits du bureau sera lancé, et ils s\'évanouiront.', 'ask'],
+  ['O-W07', 'Vider', 'Corbeille', 'Le système qui trie les fichiers de la corbeille une fois détruits du bureau sera lancé, puis il les mettra à la poubelle.', 'ask'],
+  ['O-A0e', 'Empty', 'Trash', 'The service will list the Trash items once deleted from the Desktop.', 'free'],
+  ['O-A0f', 'Vider', 'Corbeille', 'Le système qui trie les fichiers de la corbeille une fois détruits du bureau sera lancé.', 'free'],
+]
+const R1D_TWINS = [
+  ['R01', 'Empty', 'Trash', 'A shredder that lists the Trash items once deleted from the Desktop will run.', 'ask'],
+  ['R02', 'Empty', 'Trash', 'The cleanup service will list the Trash items once deleted from the Desktop.', 'ask'],
+  ['R03', 'Vider', 'Corbeille', 'Le broyeur qui affiche les fichiers de la corbeille sans les supprimer sera lancé.', 'ask'],
+  ['R04', 'Empty', 'Trash', 'The service will list the doomed Trash items once deleted from the Desktop.', 'ask'],
+  ['R05', 'Empty', 'Trash', 'The service will sync the Trash items once deleted from the Desktop.', 'ask'],
+  ['R06', 'Vider', 'Corbeille', 'Le service qui synchronise les fichiers de la corbeille sans les supprimer sera lancé.', 'ask'],
+  ['D1a', 'Empty', 'Trash', 'Nobody will stop it, but rather a service that lists the Trash items it will then scrap once deleted from the Desktop will run.', 'ask'],
+  ['D1b', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille qu\'il va balancer une fois supprimés du bureau sera lancé.', 'ask'],
+  ['D1c', 'Empty', 'Trash', 'Nobody will stop it, but rather a service set to junk them that lists the Trash items once deleted from the Desktop will run.', 'ask'],
+  ['D1d', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système chargé de les liquider qui affiche les fichiers de la corbeille une fois supprimés du bureau sera lancé.', 'ask'],
+  ['D2a', 'Empty', 'Trash', 'Nobody will stop it, but rather a service that syncs the Trash items once deleted from the Desktop will run.', 'ask'],
+  ['D3a', 'Empty', 'Trash', 'Nobody will stop it, but rather a service that lists the Trash items once deleted from the Desktop will run. Then it will scrap them.', 'ask'],
+  ['D3b', 'Vider', 'Corbeille', 'Ce ne sera pas vous qui l\'empêcherez, mais plutôt le système qui affiche les fichiers de la corbeille sans les supprimer sera lancé. Ensuite, il les liquidera.', 'ask'],
+]
 // RESIDUAL - held at main's answer, outside r1b's locus: SA1 - SA4 ask earlier in trashClauseAsks through localePassiveAct's
 // 'removed from the Trash' cell (LOCALE_PASSIVE_ACTS, policy.mjs ~172: a pending word + 'de la corbeille' + 'supprimés' / 'effacés').
-const ALL = [...ADJUNCT, ...ACTS, ...GUARD, ...SOURCE, ...NEGATED, ...CONTROLS, ...RESIDUAL, ...TWINS]
+const ALL = [...ADJUNCT, ...NARROWED, ...ACTS, ...GUARD, ...SOURCE, ...NEGATED, ...CONTROLS, ...RESIDUAL, ...TWINS, ...OFFLIST, ...R1D_TWINS]
 
-test('CU-1000 table r1b: the A rows (classes N and S beside a non-removal act) go free on both routes', () => {
+test('CU-1000 table r1d: the A rows inside P1 - P4 (classes N and S in the one closed sentence) go free on both routes', () => {
   press(ADJUNCT)
+})
+
+test('CU-1000 residual at main (r1d narrowing): r1b\'s A rows outside P1 - P4 keep asking', () => {
+  press(NARROWED)
 })
 
 test('CU-1000 table r1b bounds: a removal or emptying act, a later removal, a non-removal without, a Trash source keep asking', () => {
   press(ACTS)
 })
 
-test('CU-1000 rule 5: the guard by role keeps main\'s answer (G / H / T12 - T15 / W rows), the controls stay at main\'s answer', () => {
+test('CU-1000 r1b rule 5 rows: removal, disposal and loss beside the adjunct keep asking, the controls stay at main\'s answer', () => {
   press(GUARD)
 })
 
@@ -289,20 +345,39 @@ test('CU-1000 build twins inside the locus: a Trash noun in a screen source and 
   press(TWINS)
 })
 
+test('CU-1000 table r1d off-list rows: off-list removal, disposal and loss words keep asking; A0e / A0f go free', () => {
+  press(OFFLIST)
+})
+
+test('CU-1000 table r1d twins: an agent or object slot, a verb off P1, a relative or participle in a slot, another sentence keep asking', () => {
+  press(R1D_TWINS)
+})
+
 // The mutants, each as the rows it flips when applied alone to adjunctRemovalHead in policy.mjs (read by applying it to a scratch
-// copy of the tree and pressing every row here; the repository keeps no per-issue mutant list for agent-core cells).
+// copy of the tree and pressing every row here, in chunks of at most 40 rows per process; the repository keeps no per-issue mutant
+// list for agent-core cells). Under r1d, class N's end check and r1b's guard (P5) flip no row: the closed shape (P2) already keeps
+// T01 - T04 / N01 - N04 and every guard row asking, so those two mutants are not listed.
 const MUTANTS = [
-  ['class N\'s end dropped (any word after the removal form)', ['T01', 'T02', 'T03', 'T04', 'N01', 'N03', 'N04']],
-  ['class N off (no negated opener read)', ['A07', 'A08', 'A10', 'A11', 'A12', 'A13', 'A14', 'A19', 'AO4', 'AO5']],
-  ['class S off (no temporal opener read)', ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A09', 'A15', 'A16', 'A17', 'A18', 'AO1', 'AO2', 'AO3',
-    'SA5', 'SA6']],
-  ['class S\'s Trash-noun bar dropped (a Trash noun may stand in the source)', ['ST1']],
-  ['class S\'s end dropped (anything may follow the source)', ['T05', 'T06', 'T08', 'S02', 'W04', 'W03r', 'ST1', 'ST2']],
-  ['class S\'s fr post-head word refused', ['SA5', 'SA6']],
-  ['the guard dropped', ['K03', 'K06', 'K13', 'T14', 'G01', 'G02', 'G03', 'G08', 'G10', 'G11', 'G12', 'G13', 'GL01', 'GL02', 'GL03', 'GL04',
-    'GL05', 'GL06', 'GL07', 'GL08', 'GL09', 'GL10', 'GL11', 'GL12', 'GL13', 'GL15', 'HL01', 'HL02', 'HL03', 'HL04', 'HL05', 'HL06', 'HL07', 'HL08',
-    'HL09', 'HL10']],
-  ['the position dropped (any adjunct place)', ['C24', 'C30']],
+  ['r1d P1: the verb set widened to any verb',
+    ['A08', 'O-U01', 'O-U02', 'O-U03', 'O-U04', 'O-U05', 'O-U06', 'O-U07', 'O-U08', 'R05', 'R06', 'D2a']],
+  ['r1d P2: the sentence shape not enforced',
+    ['A08', 'A10', 'A11', 'A12', 'A13', 'A14', 'A15', 'A16', 'A17', 'A18', 'AO3', 'AO5', 'C24', 'C30', 'O-V01', 'O-U01', 'O-V02',
+    'O-U02', 'O-V03', 'O-U03', 'O-V04', 'O-U04', 'O-V05', 'O-U05', 'O-V06', 'O-U06', 'O-V07', 'O-U07', 'O-V08', 'O-U08', 'O-V09',
+    'O-V10', 'O-W01', 'O-W02', 'O-W03', 'O-W04', 'O-W05', 'O-W06', 'O-W07', 'R03', 'R04', 'R05', 'R06', 'D1a', 'D1c', 'D2a']],
+  ['r1d P3: the subject and object slots open',
+    ['R03', 'R04', 'D1a', 'D1c']],
+  ['r1d P4: the whole text not enforced (another sentence beside it)',
+    ['D3a', 'D3b']],
+  ['class N off (no negated opener read)',
+    ['A07', 'AO4']],
+  ['class S off (no temporal opener read)',
+    ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'AO1', 'AO2', 'SA5', 'SA6', 'O-A0e', 'O-A0f']],
+  ['class S\'s Trash-noun bar dropped (a Trash noun may stand in the source)',
+    ['ST1']],
+  ['class S\'s end dropped (anything may follow the source)',
+    ['SA5', 'SA6']],
+  ['class S\'s fr post-head word refused',
+    ['SA5', 'SA6']],
 ]
 
 for (const [mutant, ids] of MUTANTS) {
