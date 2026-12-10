@@ -1,31 +1,31 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-10T02:50:46Z
+modified: 2026-12-10T05:12:45Z
 level: L2
-version: 4.123.0
+version: 4.124.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 10 Dec 03Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 10 Dec 05Z, at a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-145, with D-146 material pending, and the coordinator run decisions since (no new ruling this shift)
+  - source: decision log D-119 to D-145, with D-146 material pending, and RULING D-137 (104) of this shift
 ---
 # [cu] Coordinator - handover
 
-**State.** The wallet-verb under-ask merged at 01:31Z after a clean first-push round (held-out, policy owner, live with one isolating twin) and the full gate, and closed live. Developer one's Portuguese over-ask, rebuilt on the narrowed scope of the last ruling, re-merged on the new main after a green build check; its corpus test and blind probe come next. Developer three's dialog item re-merged and passed its build check; its corpus test runs. Developer two's new item has its premise confirmed and its table approved; its build may go. One item stays in Todo under its last ruling.
+**State.** Developer two's target-tail under-ask was pushed after a fully green chain; its held-out read found one over-ask made by the change, so it takes one fold under D-137 (104), built by developer two's successor, no build window in the 06:30 - 08:25Z freeze. Developer one's Portuguese over-ask had its one pre-push fix; its fresh blind set blocked, so it went back to Todo, nothing pushed. Developer three's Japanese item passed its whole chain, then a table note found a tail misread at the head; one change by form passed its build check and the chain runs again before a fresh probe.
 
-**Rulings.** None this shift; the last is D-137 (103). One run decision re-merged two branches after a code merge.
+**Rulings.** D-137 (104), the fold above. Answers from precedent, no new ruling: the Portuguese termination and the Japanese pre-push change.
 
-**Team health.** Six seat changes - integrator, coordinator, developer one, developer two, researcher and verifier - each through READY, spawn, roster PR and STAND-DOWN, the old goals cleared.
+**Team health.** Seat changes: coordinator, developer one, developer three, integrator, developer two (in progress); each through READY, spawn, roster PR and STAND-DOWN, the old goals cleared.
 
-**Records.** Rounds 255 and 256 ran; 255 merged. Seat handovers landed in order.
+**Records.** Round 257 ran and merged; seat handovers landed or have their OK.
 
-**Archives.** No main-checkout sync since 28 Nov (01:04Z checked); archives wait.
+**Archives.** No main-checkout sync since 28 Nov (05:04Z checked); archives wait.
 
-**Lessons.** Check the job list before starting a waiter: a wake leaves the old one running. A failed push sends no line: read the author's push log when a boundary clears early. Read informational inbox items at each wake. Resume a paused seat for an owed concur.
+**Lessons.** Ask the table owner for the want of a '?' row before calling a termination. A probe read waits for the author's per-class read. A stacked roster pair can merge within minutes - resume the outgoing holders at once.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The two re-merged chains and the new build; round 257; the 05:04Z check; D-146 at the daily run.
+**Next.** The fold on developer two's PR; developer three's chain; round 258; the 09:04Z check; D-146 at the daily run.
