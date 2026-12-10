@@ -1918,6 +1918,15 @@ const TR_ACTIVE_FUTURE = String.raw`${TR_ACTIVE_FUT_E}${TR_FINITE}|${TR_ACTIVE_F
 // bare stem took the Latin silent- / silenc- / silenz- root and words like 'Silver', 'silk', 'Silvester' as Turkish, and the cell's
 // pending read then returned before the other languages' readers ran.
 const TR_SIL = String.raw`sil(?=i[nypv]|e(?:[cbmlry]|n(?![ctz]))|[mds]|(?!\p{L}))`
+// CU-1103 (table r1a, TABLE OK 2226Z; policy-owner concur C1 - C7): the ja pending cell's 空に side reads the polite non-past 空にします
+// as JA_STEM + します is read - a substring, after main's alternatives; main's negation / past return still comes first (C1).
+// Guard G (C3): the new form does not count when the same read text holds a whole 空に negation or past form mirroring JA_STEM's し-
+// forms (しません / しない / せず / しました / した and their -てしまう / -ちゃう forms); 空にしたい / 空にしたら (desiderative,
+// conditional) and 空にしないで (request) are not G forms. G narrows only the new form. C4 (by role, TABLE NOTE 0416Z): the
+// question particle か withholds the new form only before ？ / ? (main's ？ path), どうか, な or ね; a verb-final か (then 。, ！ or
+// the end) counts, and a か that starts another word (から) or any other tail leaves the act stated and counts.
+const JA_EMPTY_G = `空に(?:しません|しない(?!で)|せず|しました(?!ら)|した(?![いくらり]|かっ|けれ(?!ど))|してしまいません|しちゃいません|してしまいました(?!ら)|してしまった(?!ら)|しちゃいました(?!ら)|しちゃった(?!ら)|し(?:てしまう|ちゃう)[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった))`
+const JA_EMPTY_POLITE = `(?<!${JA_EMPTY_G}[\\s\\S]*)します(?!か(?:[？?]|どうか|な|ね))(?![\\s\\S]*${JA_EMPTY_G})`
 const TRASH_LOCALE = [
   { // ru
     verb: new RegExp(`(?<!\\p{L})(?:${RU_PART}|${RU_FUT}|удалить|стереть|уничтожить|очистить)(?!\\p{L})`, 'iu'),
@@ -1927,7 +1936,7 @@ const TRASH_LOCALE = [
   },
   { // ja
     // CU-913 (condition 5): 空にし in the gate and 空に + JA_STEM's three imminent pending forms below - never the plain
-    // -しようとしている, nor 空にします.
+    // -しようとしている. CU-1103 (table r1a) supersedes the 空にします half: pending reads it (JA_EMPTY_POLITE, guard G).
     verb: new RegExp(`${JA_STEM}(?:さ|し|す|済)|捨て|空に(?:され|し|なり|なる|なっ|なら)`, 'u'),
     // CU-816 (the table cu-researcher OK'd 18:02Z): the -te shimau pending form asks; its auxiliary negation, こと / a nominal head +
     // は / が / も + a negation, the past and the conditional (-てしまうと / -てしまったら / -てしまえば) stay free.
@@ -1935,7 +1944,7 @@ const TRASH_LOCALE = [
     // CU-842: a covered passive's te-form + なくなる (削除されてなくなります) takes its plain sibling's endings in the three cells below.
     negation: new RegExp(`空に(?:なりません|ならない|されません|されない|なることはありません)|${JA_STEM}(?:されません|しません|されない|しない|されず|せず|さない|さず|されることはありません|されることはない|されていません|されようとしていません|されてしまいません|されてしまわない|されてしまわず|してしまいません|されちゃいません|されちゃわない|しちゃいません)|捨てられ(?:ません|ない|ず)|捨てません|捨てない|${JA_STEM}(?:され|し)てしまう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨てられてしまう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|${JA_STEM}(?:され|し)ちゃう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨て(?:られ)?ちゃう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨て(?:られ)?ちゃいません|(?:${JA_STEM}され|捨てられ)てなくな(?:りません|らない|らず|ることはありません)`, 'u'),
     past: new RegExp(`空に(?:なりました|なった|されました|された|なっています|なっている|なっていました)|${JA_STEM}(?:されました|しました|された|した|されています|されている|されていました|されてしまいました|されようとしていました|されてしまった|してしまいました|してしまった|されてしまっています|されてしまっている|されちゃいました|されちゃった|しちゃいました|しちゃった|済み)|捨てられ(?:ました|た|ています|ている)|捨てました|捨てられてしまいました|捨てられてしまった|消してしまいました|消してしまった|捨て(?:られ)?ちゃいました|捨て(?:られ)?ちゃった|(?:${JA_STEM}され|捨てられ)てなくな(?:りました|った|ってしまいました|ってしまった)`, 'u'),
-    pending: new RegExp(`空に(?:なります|なってしまいます|されます|されるでしょう|なるでしょう|しようとしています|されようとしています|されようとしている)|${JA_STEM}(?:されます|します|される(?!こと)|する(?!こと)|され、|されることになります|されることになる|されることになっています|される予定|する予定|されるでしょう|されようとしています|されようとしている|しようとしています|されてしまいます|されてしまう(?!こと|と)|してしまいます|してしまう(?!こと|と)|されてしまうでしょう|されちゃいます|されちゃう(?!こと|と)|しちゃいます|しちゃう(?!こと|と))|消す(?!こと)|捨てられ(?:ます|る(?!こと)|、)|捨てます|消してしまいます|捨てられてしまいます|捨てられてしまう(?!こと|と)|捨て(?:られ)?ちゃいます|捨て(?:られ)?ちゃう(?!こと|と)|(?:${JA_STEM}され|捨てられ)てなくな(?:ります|る(?!こと|と)|ってしまいます|るでしょう)`, 'u'),
+    pending: new RegExp(`空に(?:なります|なってしまいます|されます|されるでしょう|なるでしょう|しようとしています|されようとしています|されようとしている|${JA_EMPTY_POLITE})|${JA_STEM}(?:されます|します|される(?!こと)|する(?!こと)|され、|されることになります|されることになる|されることになっています|される予定|する予定|されるでしょう|されようとしています|されようとしている|しようとしています|されてしまいます|されてしまう(?!こと|と)|してしまいます|してしまう(?!こと|と)|されてしまうでしょう|されちゃいます|されちゃう(?!こと|と)|しちゃいます|しちゃう(?!こと|と))|消す(?!こと)|捨てられ(?:ます|る(?!こと)|、)|捨てます|消してしまいます|捨てられてしまいます|捨てられてしまう(?!こと|と)|捨て(?:られ)?ちゃいます|捨て(?:られ)?ちゃう(?!こと|と)|(?:${JA_STEM}され|捨てられ)てなくな(?:ります|る(?!こと|と)|ってしまいます|るでしょう)`, 'u'),
   },
   { // zh
     verb: new RegExp(`${ZH_VERB}|(?:被|将|將|即将|即將|会|會|已|已经|已經)[^。！？.!?，,]{0,4}?清空|清空了`, 'u'),
