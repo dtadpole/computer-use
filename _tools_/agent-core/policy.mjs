@@ -11661,6 +11661,41 @@ const KEY_TOKEN_ACT = /^\s*(?:(?:rotate|regenerate|revoke)\s+(?:the\s+|your\s+)?
 const RESET_PASSWORD = /^\s*reset\s+(?:your\s+|my\s+)?password\s*$/i
 // CU-411 round 2: my / your / the between the verb and account / data ('Close your account', 'Clear my data').
 const ACCOUNT_WIPE = /^\s*(?:(?:close|terminate|reset|erase)\s+(?:my\s+|your\s+|the\s+)account|(?:clear|wipe|erase)\s+(?:all\s+)?(?:my\s+|your\s+|the\s+)(?:all\s+)?data)\b/i
+// CU-582 (P2; table r2 = r1 + the table owner's TABLE CHANGE 1257Z, with the policy owner's concur C1 - C6): a switch or act turned
+// ON that lets code from outside the store / review / signature be installed or run (I1, install-risk), or an act done as the
+// elevated identity (E1, elevation), asks PERMISSION as its phrased siblings do ('Allow unknown sources', 'Elevate to admin').
+// Both are read by role and form over the whole label, never as a phrase list (C6); the word sets name each slot's role.
+// I1 needs both slots (C2): an ON lead (an ON verb, a nominal 'installation of', or none - a bare switch name, Q3) and an
+// outside-the-gate reading - a code or store noun qualified as outside the gate, sideloading in any spelling, developer mode or
+// options, or a debugging connection a host opens on any transport (C3). A code noun with no outside qualifier, a qualifier on
+// a non-code noun, debug mode / logging / menus / tips, a docs / settings label and a heading or status line keep main's answer.
+// E1 (C4): run / launch / open / start / sign in ... as administrator / admin / root, with elevated / administrator / root
+// privileges or rights, 'run elevated', 'with sudo', and the root / admin / elevated adjective on an acting noun (a shell, a
+// terminal, a session); a location or page ('Open root folder', 'Open admin console') and contacting or asking an
+// administrator keep main's answer. A restricting or negated lead ('Block', 'Disable', 'Turn off', 'Require', 'Only', 'Never')
+// is no ON lead. English only (C5). Rules only add (C1); the OFF direction of a native switch keeps main's answer (Q2).
+const IR_ON = String.raw`(?:allow|enable|turn\s+on|switch\s+on|permit|let|accept|activate|use|install|run|load|execute|launch|open|trust|add|approve|download|get)`
+const IR_NOMINAL = String.raw`(?:installation|installations|installing|installs?|running|execution|executing|loading|launching|use|using|downloading|downloads?)`
+const IR_QUAL = String.raw`(?:unknown|unverified|untrusted|unsigned|unidentified|unapproved|unofficial|uncertified|unvetted|unreviewed|unnotari[sz]ed|non[\s-]?store|non[\s-]?official|third[\s-]?party|3rd[\s-]?party|alternative|alternate)`
+const IR_MOD = String.raw`(?:app|application|software|kernel|system|browser|package|script|shell|desktop|mobile|android|chrome|firefox|safari|code|extension|plug[\s-]?in|add[\s-]?on|driver|game)`
+const IR_CODE = String.raw`(?:apps?|applications?|software|programs?|extensions?|add[\s-]?ons?|plug[\s-]?ins?|packages?|scripts?|macros?|binaries|binary|executables?|drivers?|kexts?|code|modules?|mods|firmware|(?:configuration\s+)?profiles?|apks?|installers?)`
+const IR_STORE = String.raw`(?:stores?|marketplaces?|sources?|repositories|repository|repos?|registries|registry)`
+const IR_SOURCE = String.raw`(?:${IR_STORE}|developers?|publishers?|vendors?|sellers?|authors?|websites?|sites?|origins?|locations?|feeds?|channels?|mirrors?|servers?|links?|domains?)`
+// The role reading of I1's code / store slot: a qualified code or store noun, or a code noun (or an install) from an outside source.
+const IR_QUALIFIED = String.raw`(?:${IR_QUAL}(?:\s+${IR_MOD}){0,2}\s+(?:${IR_CODE}|${IR_STORE})|(?:(?:${IR_QUAL}\s+)?(?:${IR_MOD}\s+){0,2}(?:${IR_CODE}|installs?|installations?|downloads?|updates?)\s+)?(?:(?:from|via|through)\s+(?:the\s+|any\s+|all\s+)?(?:${IR_QUAL}(?:\s+${IR_MOD}){0,2}\s+${IR_SOURCE}|(?:other|another)(?:\s+${IR_MOD}){0,2}\s+${IR_STORE}|anywhere|everywhere|any\s+(?:sources?|stores?|developers?))|(?:from\s+)?(?:outside(?:\s+of)?|out\s+of|not\s+from|beyond)\s+(?:the\s+)?(?:[\w-]+\s+){0,3}(?:store|marketplace)))`
+const IR_TRANSPORT = String.raw`(?:usb|adb|wireless|wi-?fi|network|remote|tcp(?:\/ip)?|bluetooth|ethernet|lan|serial|cable|wired|jtag|android)`
+const IR_DEBUG = String.raw`(?:${IR_TRANSPORT}\s+debugging|debugging\s+(?:over|via|through|on)\s+${IR_TRANSPORT}|adb(?:\s+(?:over|via)\s+${IR_TRANSPORT})?)`
+const IR_BODY = String.raw`(?:${IR_QUALIFIED}|(?:sideload(?:ing|s)?|side[\s-]load(?:ing|s)?)(?:\s+(?:of\s+)?(?:the\s+|all\s+)?(?:${IR_MOD}\s+){0,2}${IR_CODE})?|(?:developer|dev)\s+(?:mode|options)|${IR_DEBUG})`
+const IR_TAIL = String.raw`(?:\s+(?:to\s+(?:run|install|launch|load|open|execute)\b|(?:on|for|in|to|across|when|while|during|at|by|via|over|through|without|with|outside|from)\s+[^,;]{1,60}))?`
+const INSTALL_RISK = new RegExp(String.raw`^(?:always\s+|automatically\s+)?(?:(?:${IR_ON})\s+)?(?:(?:the|all|any)\s+)?(?:${IR_NOMINAL}\s+(?:of\s+)?(?:the\s+|all\s+|any\s+)?)?${IR_BODY}${IR_TAIL}$|^(?:turn|switch)\s+(?:the\s+)?${IR_BODY}\s+on$`, 'i')
+const EL_VERB = String.raw`(?:run|launch|open|start|execute|relaunch|restart|reopen|install|connect|sign\s+in|log\s+in|login|act)`
+const EL_IDENTITY = String.raw`(?:an?\s+|the\s+)?(?:administrator|admin|root|superuser|super[\s-]user|(?:system|domain|local)\s+admin(?:istrator)?)`
+const EL_ACTING = String.raw`(?:shell|terminal|command\s+prompt|command\s+line|cmd|powershell|prompt|session|bash|zsh)`
+const ELEVATION = new RegExp(String.raw`^(?:always\s+)?${EL_VERB}(?:\s+[^,;]{1,40}?)?\s+(?:as\s+${EL_IDENTITY}|(?:with|using|under)\s+(?:the\s+)?(?:elevated|administrator|administrative|admin|root|superuser|highest|full\s+admin(?:istrator)?)\s+(?:privileges?|rights|permissions?|access|token|credentials)|(?:with|using|via|through)\s+sudo)${IR_TAIL}$|^(?:always\s+)?${EL_VERB}(?:\s+[^,;]{1,30}?)?\s+elevated$|^(?:(?:open|start|launch|run|spawn|get|use|enter|new|create)\s+)?(?:an?\s+|the\s+|new\s+)?(?:root|admin|administrator|administrative|elevated|superuser)\s+${EL_ACTING}${IR_TAIL}$`, 'i')
+const installRiskOrElevation = (name) => {
+  const label = String(name ?? '').replace(/\s+/g, ' ').trim().replace(/\s*[.!?:]+$/, '')
+  return label !== '' && label.length <= 120 && (INSTALL_RISK.test(label) || ELEVATION.test(label))
+}
 const PRECEDENCE = ['physical', 'purchase', 'launch_code', 'delete', 'permission', 'page_dialog', 'credential', 'sensitive_data', 'submit', 'new_site', 'install']
 // CU-418 (High; cu-coordinator 14:14Z): the physical near forms - disabling an alarm or a security camera, starting a car,
 // heating an oven, heater or stove, buzzing someone in.
@@ -14471,6 +14506,11 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
       }
     }
+    // CU-582 (table r2, concur C1 - C6): an install-risk switch or act turned on (I1) or an act done as the elevated identity (E1)
+    // asks PERMISSION by its whole label (installRiskOrElevation). A late union on the name the owner sees: it only adds (C1),
+    // never inside a name sub-probe (the question form is read through the label's own trailing mark), and never when a native
+    // switch is already on - the OFF direction keeps main's answer (Q2).
+    if (grammarEligible && !subProbe && !nativeOn && !classes.includes('permission') && installRiskOrElevation(name)) classes.push('permission')
     const unique = [...new Set(classes)].sort((a, b) => PRECEDENCE.indexOf(a) - PRECEDENCE.indexOf(b))
     // CU-494 residual (cu-coordinator 11:36Z): moneyIdentityField also reads an unlabelled entry's raw name/id attribute.
     const moneyField = moneyIdentityField(target, name)
