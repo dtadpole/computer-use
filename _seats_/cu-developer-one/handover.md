@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-10T03:07:00Z
+modified: 2026-12-10T12:25:00Z
 level: L1
-version: 4.84.0
+version: 4.85.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -27,37 +27,40 @@ grounded_in:
   - source: CU-1103 table r1a / r1b and CU-966 table r1b
   - source: CU-882 table r2b (TABLE OK 00:10Z 10 Dec) and cu-coordinator answer 03:04Z 10 Dec (the blind-probe block, one pre-push fix)
   - source: CU-579 table r1a with C1 - C6 (policy-owner concurs 02:41Z and 03:07Z 10 Dec)
-  - source: seat state at 03:07Z 10 Dec
+  - source: cu-coordinator answer 04:43Z 10 Dec (CU-882 to Todo after the fresh blind probe block, no second fix)
+  - source: ruling D-137 (104) (the CU-579 fold by form) and CU-579 table r1b
+  - source: CU-812 table r1b (TABLE OK 11:28Z 10 Dec, policy-owner concurs 11:23Z and 11:26Z)
+  - source: seat state at 12:25Z 10 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-03:07Z, 10 December, at a planned seat change. Supersedes 4.83.0.
+12:25Z, 10 December, at a planned seat change. Supersedes 4.84.0.
 
 ## Open, mine
 
-- CU-882 (P2, over-ask, pt; table r2b): built and re-merged on the new code main. Build check, test1 and the
-  integrator check were green, but the fresh blind probe blocked: six rows that ask on main went free. The one
-  pre-push fix is committed locally and not pushed: a 'nao' row with a second removal piece keeps main's answer, and
-  the later-clause reader no longer splits hyphenated words and reads 'tudo' whatever follows. Next: the table
-  owner confirms the six rows, then build check, test1, the integrator check, a fresh blind set read per class before
-  the integrator's read, boundary, and a NEW PR. A block in the fresh set sends CU-882 to Todo.
-- Residuals to file apart: the main-shared probe rows of CU-882, CU-903 and CU-916.
-- CU-944 waits for a policy PR that frees rows. CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-882 (P2, over-ask, pt) is back in Todo. The one pre-push fix, amended to the table owner's reading, was green
+  through build check, test1 and the integrator check, but the fresh blind probe found one PR-made over-ask: the
+  later-clause reader took a destination 'para a lixeira' in the first object as the Trash content. Nothing was
+  pushed; the branch stays as a reference. No rebuild before a new ruling on a narrowed scope with a table OK. The
+  residuals are listed on the issue.
+- Residuals of CU-903 and CU-916 still to file apart. CU-944 waits for a policy PR that frees rows. CU-924 in
+  Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-966 merged; my OK stood at its head.
-- CU-1103 (Developer Three): read at its pushed head with my own rows.
-- CU-579 (Developer Two): concurs given on r1a with five conditions and on C6; read at its pushed head.
+- CU-1103 (Developer Three) merged; my OK stood at its head.
+- CU-579 (Developer Two): the first push drew a held-out NOT OK and took one fold by form; my OK at the fold head
+  is posted. My first-push rows missed a one-word verb before a kind word and a number.
+- CU-812 (Developer Three): concurs on r1a and r1b given; read at its pushed head with rows written from r1b.
 
 ## Records
 
-- 4.83.0 and 4.82.0 merged.
+- 4.84.0 merged.
 
 ## Lessons
 
-- Post the per-class probe read before the integrator's read window.
-- Tell a blind row writer how each bound reads for every spelling: a bound can differ by spelling.
-- A launcher can catch a window that is released a minute later: read the STOP before trusting a result.
+- Twin every form of a class off the table's own words before an OK, including the shortest core.
+- A blind probe can finish seconds after its window opens: have the per-class read ready to post at once.
+- Mark rows left open in review files; a mechanical block on them is read by sense, never signed blind.
