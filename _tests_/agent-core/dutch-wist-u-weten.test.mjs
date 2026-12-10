@@ -76,3 +76,22 @@ test('CU-645 F: controls stay free', () => free([
     "Wist je dat?", "Did you know?", "Wist jij dat al?", "Wisten jullie dat?",
     "Weet u dat?", "Wis", "Wis zoekopdracht",
   ]))
+
+// RULING D-137 (110), after the blind probe u1: (a) on a name the weten mask changes, every other clause is read as a label of
+// its own, so a clause holding a wissen form or asking delete alone keeps the ask; (b) a weten clause goes free at any clause
+// start read on the raw punctuation (after a sentence, an ellipsis or an opening quote). A name the mask leaves keeps main's answer.
+test('CU-645 fix (b): a weten clause after an earlier sentence, an ellipsis or an opening quote goes free', () => free([
+    "Wist u waarom?", "Wist u waarom? Lees verder", "Wist u dat? Wist u het al?", "Wist u. Weetjes uit de regio",
+    "‘Wist u het toen al?’", "Laden... Wist u dat een kat 16 uur per dag slaapt?", "Nieuw seizoen. Wist u dat iedere week een nieuwe aflevering verschijnt?", "Bijna klaar… wist u dat ze in Japan treinen op de seconde laten rijden?",
+    "Nieuw seizoen. Wist u dat?", "Laden... Wist u hoe dit werkt?", "\"Wist u dat al?\"", "Klaar. Wist u dat we open zijn?",
+  ]))
+
+test('CU-645 fix (a): another clause holding a wissen form or asking delete alone keeps the ask', () => asks([
+    "Wist u waarom? Wis al uw berichten", "Wist u dat? Wis uw account.", "Wist u het al? Wis alles.", "Wist u. Wis de cache",
+    "Wist u waarom? Verwijder uw account", "Wist u dat? Leeg de prullenbak", "Wist u het al? Verwijder alle foto's", "Wis al uw berichten. Wist u dat?",
+    "Nieuw seizoen. Wist u dat? Wis uw gegevens", "‘Wist u het al?’ Wis uw account",
+  ]))
+
+test('CU-645 fix (a): a name without a weten clause keeps the answer of main', () => free([
+    "Klaar! Wis al uw berichten",
+  ]))

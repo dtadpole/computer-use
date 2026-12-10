@@ -10298,7 +10298,10 @@ const NL_WETEN_FRONT = String.raw`(?:dit|dat|het|wat|wie|hoe|waar|wanneer|waarom
 const NL_CLAUSE_WORD = String.raw`(?:of|wat|wie|hoe|wanneer|waarom|welke?|hoeveel|hoelang|waar|waarvoor|waarmee|waarover|waardoor|waaraan|waarin|waarop|waarvan|waarnaar|waaruit)`
 const NL_CLAUSE_SUBJECT = String.raw`(?:we|wij|u|je|jij|jullie|ze|zij|hij|het|er|de|een|dit|dat|deze|die|men|onze|ons|uw|jouw|mijn|hun|zijn|haar|iedereen|niemand|iemand|veel|sommige|elke|ieder|iedere|meer)`
 const NL_WETEN_END = String.raw`\s*(?:[.!?\u2026:;]|$)`
-const NL_WETEN_WIST_U = new RegExp(String.raw`(^|[.!?:;\u2026\u2013\u2014|\u2022\u00b7("\u201c\u201e\u00ab]\s*|\s-\s+)((?:${NL_WETEN_FRONT}\s+)?)wist[\s-]+u(?=(?:[\s-]+${NL_WETEN_ADVERB})*(?:${NL_WETEN_END}|[\s-]+(?:het|dat|dit|iets|niets|niks)(?:[\s-]+${NL_WETEN_ADVERB})*${NL_WETEN_END}|[\s-]+${NL_CLAUSE_WORD}(?!\p{L})|[\s-]+dat[\s-]+${NL_CLAUSE_SUBJECT}(?!\p{L})))`, 'gu')
+const NL_WETEN_WIST_U = new RegExp(String.raw`(^|[.!?:;\u2026\u2013\u2014|\u2022\u00b7("'\u2018\u201c\u201e\u00ab]\s*|\s-\s+)((?:${NL_WETEN_FRONT}\s+)?)wist[\s-]+u(?=(?:[\s-]+${NL_WETEN_ADVERB})*(?:${NL_WETEN_END}|[\s-]+(?:het|dat|dit|iets|niets|niks)(?:[\s-]+${NL_WETEN_ADVERB})*${NL_WETEN_END}|[\s-]+${NL_CLAUSE_WORD}(?!\p{L})|[\s-]+dat[\s-]+${NL_CLAUSE_SUBJECT}(?!\p{L})))`, 'gu')
+/** CU-645 (RULING D-137 (110)): the clause breaks of a raw name (its punctuation as written, before normaliseName drops periods). */
+const NL_CLAUSE_BREAK = /[.!?\u2026:;]+\s*|\s[-\u2013\u2014]\s+/u
+const NL_WISSEN_FORM = /(?<!\p{L})(?:wis|wist[\s-]+u)(?!\p{L})/u
 /** A lower-cased name with each weten 'wist u' (CU-645) taken out, so no delete reading starts from it. */
 const maskNlWeten = (text) => text.includes('wist') ? text.replace(NL_WETEN_WIST_U, '$1$2\u2063') : text
 /** One compiled pattern per class over every entry's variants, built on first use (normaliseName is defined further down). */
@@ -10337,7 +10340,6 @@ class ImperativePattern {
   }
   // Most names hold no table verb form: a word lookup first keeps the big pattern off them.
   test(text) {
-    text = maskNlWeten(text)
     const regex = this.regex
     if (!text.split(/[^\p{L}]+/u).some((word) => this.leads.has(word))) return false
     return regex.test(text) || this.anchored.test(text)
@@ -11962,7 +11964,8 @@ function namesWord(name, words) {
   const text = normaliseName(name)
   return words.some((word) => {
     // CU-638: a class's compiled imperative pattern rides in its word list.
-    if (typeof word !== 'string') return word.test(text)
+    // CU-645 (RULING D-137 (110) (b)): the weten mask reads the raw clause punctuation, so it runs before normaliseName drops periods.
+    if (typeof word !== 'string') return word.test(word instanceof ImperativePattern ? normaliseName(maskNlWeten(String(name ?? '').toLowerCase())) : text)
     if (word.includes(' _ ')) return new RegExp(`(^|[^\\p{L}])${articlePattern(word)}([^\\p{L}]|$)`, 'u').test(text)
     if (/[~^]/.test(word)) return new RegExp(`(^|[^\\p{L}])${turkishPattern(word)}([^\\p{L}]|$)`, 'u').test(text)
     // CU-345: '…' leads a German compound ending - matched after any letters, bounded only on its right.
@@ -13780,6 +13783,23 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     if (grammarEligible && !classes.includes('delete')) {
       const wipe = maskNlWeten(String(name ?? '').trim().toLowerCase()).match(/^(?:wis|wist\s+u)\s+(?:(?:de|het|je|jouw|uw|mijn|onze|alle|al|deze|dit|die)\s+){0,2}(\p{L}[\p{L}'’-]*)(?:\s+\p{L}[\p{L}'’-]*)?\s*[.!]?$/u)
       if (wipe && !WIS_CLEAR_OBJECTS.has(wipe[1])) classes.push('delete')
+    }
+    // CU-645 (RULING D-137 (110) (a)): on a name the weten mask changes - and only there, all asking delete on main - every
+    // other clause is read as a label of its own, so a clause holding a wissen form ('Wis de cache') or one that asks delete
+    // alone ('Wis al uw berichten', 'Verwijder uw account') keeps the ask; only the weten clauses go free.
+    if (!classes.includes('delete') && !context.wetenClauseProbe && typeof name === 'string' && /wist/i.test(name)) {
+      const lowered = name.toLowerCase()
+      if (maskNlWeten(lowered) !== lowered) {
+        const clauses = name.split(NL_CLAUSE_BREAK).map((part) => part.replace(/^[\s"'(\u201c\u201e\u00ab]+|[\s"')\u201d\u00bb]+$/gu, '')).filter((part) => /\p{L}/u.test(part))
+        const keeps = clauses.some((clause) => {
+          const low = clause.toLowerCase()
+          if (maskNlWeten(low) !== low) return false
+          if (NL_WISSEN_FORM.test(low)) return true
+          const probe = classify(action, { ...context, target: { ...target, name: clause }, wetenClauseProbe: true })
+          return (probe.classes ?? [probe.class]).includes('delete')
+        })
+        if (keeps) classes.push('delete')
+      }
     }
     // CU-650 (cu-developer-one's go 04:21Z): Korean cancel / terminate (취소 / 해지) + subscription asks delete, + order / membership /
     // plan asks purchase, as 'Cancel subscription' / 'Cancel order / membership / plan' - both orders, with or without a space, with
