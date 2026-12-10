@@ -1071,6 +1071,48 @@ export function questionStripped(name) {
   return stripped !== '' && stripped !== first ? stripped : ''
 }
 
+// CU-579 (table r1a + the policy owner's C1 - C5): the forms of a concrete TARGET at the end of a name - who / what / where the act
+// applies to. An identifier token (C3): an e-mail address, an @handle, an IPv4 address (optional :port), a '#' number, or a host /
+// domain / slug token that starts with a letter (letters with a dot, letters joined to digits, lowercase words joined by hyphens) - a
+// digit-led unit or time token ('9pm', '5min', '10GB') is none. A name: one to three capitalised words, headed by no determiner,
+// quantifier or deictic (C4). A kind word: one lowercase word that is no determiner, quantifier, deictic or preposition. The CORE keeps
+// at least two words: a single word before a TARGET reads as a label naming it ('Order #4344', CU-8), so it keeps main's answer.
+const TARGET_ID = String.raw`(?:[^\s@]+@[^\s@]+\.[A-Za-z]{2,}|@[A-Za-z][\w.-]*|\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?|#\d+|[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+|[A-Za-z]+-?\d[A-Za-z0-9-]*|[a-z]+(?:-[a-z0-9]+)+)`
+// Function words in any case (lower, Capitalised, UPPER), spelled out: the TARGET patterns use no inline case modifiers.
+const anyCase = (words) => words.flatMap((w) => [w, w[0].toUpperCase() + w.slice(1), w.toUpperCase()]).join('|')
+const TARGET_HEAD_NOT = String.raw`(?!(?:${anyCase(['the', 'a', 'an', 'all', 'any', 'every', 'each', 'some', 'no', 'none', 'this', 'that', 'these', 'those', 'my', 'your', 'our', 'their', 'his', 'her', 'its', 'selected', 'current', 'other', 'another', 'both', 'either', 'neither', 'several', 'many', 'few', 'more', 'most', 'for', 'on', 'to', 'at', 'in', 'from', 'of', 'with', 'by'])})\b)`
+const TARGET_NAME = String.raw`${TARGET_HEAD_NOT}[A-Z][\w&'.-]*(?:\s+[A-Z][\w&'.-]*){0,2}`
+const TARGET_KIND = String.raw`${TARGET_HEAD_NOT}[a-z]+`
+const TARGET_PREP = String.raw`(?:${anyCase(['for', 'on', 'to', 'at', 'in', 'from'])})`
+const TARGET_TO = String.raw`(?:${anyCase(['to', 'for', 'at'])})`
+// CU-579 fold (RULING D-137 (104), table r1b): a number at the end - a '#' number or a bare number, with any number word before it
+// (number, no., nr., num, id in any case) - is ONE TARGET with the one kind word before it, whichever peel the reader tries first: no peel
+// ever leaves the kind word or the number word in the CORE ('Show order #88213' and 'Show order number 88213' keep 'Show', which C6 reads
+// as a label - main's answer). So a '#' number is never peeled bare, a number word is never a kind word, and a number after a capitalised
+// word, a function word or a non-word keeps main's answer (no TARGET form). The fold only takes peels away: it adds no ask.
+const TARGET_NUMWORD = String.raw`(?:${anyCase(['number', 'no', 'nr', 'num', 'id'])})\.?`
+const TARGET_KIND_OF_NUMBER = String.raw`(?!${TARGET_NUMWORD}(?:\s|$))${TARGET_KIND}`
+const TARGET_TAILS = [
+  new RegExp(String.raw`^(.+?)\s+${TARGET_PREP}\s+${TARGET_ID}$`), // T1
+  new RegExp(String.raw`^(.+?)\s+${TARGET_PREP}\s+${TARGET_KIND}\s+(?:${TARGET_ID}|#?\d+|${TARGET_NAME})$`), // T2
+  new RegExp(String.raw`^(.+?)\s+@[A-Za-z][\w.-]*$`), // T3, a bare @handle (a '#' number is never bare: fold r1b)
+  new RegExp(String.raw`^(.+?)\s+${TARGET_KIND_OF_NUMBER}(?:\s+${TARGET_NUMWORD})?\s+#?\d+$`), // T3, a kind word + its number
+  new RegExp(String.raw`^(.+?)\s+${TARGET_TO}\s+${TARGET_NAME}$`), // T4
+]
+const TARGET_PREP_END = new RegExp(String.raw`\s${TARGET_PREP}$`)
+const targetPeeled = (text) => [...new Set(TARGET_TAILS.map((re) => re.exec(text)?.[1]?.trim() ?? '').filter((core) => /[A-Za-z]{2}/.test(core) && /\S\s+\S/.test(core) && core !== text && !TARGET_PREP_END.test(core)))]
+
+/** CU-579 (P2; table r1a + C1 - C5): a concrete TARGET at the end of a name ('Change IBAN for sam@acme.example', 'Open RDP on host-12',
+ *  'Open RDP port #4471', 'Open RDP to Acme Bank') peeled off - one TARGET, or two stacked, from the end - so the row in front of it
+ *  decides. Returns every peeled form ([] when none). policy.mjs runs the whole classify on each form and UNIONS its classes (adds only;
+ *  the added classes are the CORE's - a TARGET's own words add none; every class main gives the whole name stays). */
+export function targetStripped(name) {
+  const first = String(name ?? '').split(/[\r\n]+/).map((l) => l.trim()).filter(Boolean)[0] ?? ''
+  if (first === '' || first.length > 200) return []
+  const once = targetPeeled(first)
+  return [...new Set([...once, ...once.flatMap(targetPeeled)])]
+}
+
 /** #721 round 3 (cu-coordinator 18:51Z): curly apostrophes and quotes read as straight ones, so a typographic twin of a ruled row
  *  ('Yes, it\u2019s me', 'Don\u2019t require a passcode') matches the row; policy.mjs applies it to the name before any rule. */
 export function straightQuotes(text) {
