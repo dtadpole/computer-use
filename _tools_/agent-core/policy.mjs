@@ -20,12 +20,38 @@ const WALLET_DEFI_DOMAINS = [
 // other noun phrase after the verb names a metric, a page or another thing ('Borrow limit', 'Supply balance', 'Burn address',
 // 'Supply chain', 'Lend / Borrow') and keeps today's judgement. Cut-only: it frees a subset of what the verb rule asked.
 const WALLET_METRIC_ACRONYM = /^(?:APY|APR|TVL|LTV|FAQ|ROI|KYC)$/
+// CU-966 (table r1a: r1 + the table owner's TABLE CHANGE 1947Z, the policy owner's concur C1 - C6; a follow-up of CU-709): the
+// slot reads two more forms of the objects it already takes, and only adds asks.
+// (Q1) An asset named in words that the policy already reads as an asset (TRADE_ASSET's names: bitcoin, ethereum, crypto) or
+// 'Ether', the ETH coin's own name - each with an optional 'Wrapped' - reads exactly as its ticker twin with the same trailing
+// words ('Borrow Ether at 3% APR' as 'Borrow ETH at 3% APR'). Other names in words ('Tether', 'Solana') keep main's answer.
+// (A1) A counted object: a cardinal - digits, or an English cardinal in words by form (one ... nineteen, the tens and their
+// compounds, 'a' or a number before hundred / thousand / million / dozen) - after at most the slot's own determiner and
+// directly before a noun the slot's determiner branch takes (collectibles with NFTs) or a capital-led code it takes, whose
+// counted plural reads as its singular ('3 NFTs' as '1 NFT'). Ordinals, fractions, rates and a cardinal before any other word
+// ('Burn the third NFT', 'Burn half my NFTs', 'Supply 3% APY', 'Burn three times', 'Burn 3 pages') keep main's answer.
+const WALLET_SLOT_DETERMINER = '(?:the|my|your|this|that|all(?:\\s+(?:my|your|the))?)'
+const WALLET_SLOT_NOUN = /^(?:loans?|debts?|collateral|tokens?|coins?|nfts?|collectibles?|funds)$/i
+const WALLET_CARDINAL_UNIT = '(?:one|two|three|four|five|six|seven|eight|nine)'
+const WALLET_CARDINAL_SMALL = `(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[-\\s]${WALLET_CARDINAL_UNIT})?|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|${WALLET_CARDINAL_UNIT})`
+const WALLET_CARDINAL_SCALED = `(?:a|${WALLET_CARDINAL_SMALL})\\s+(?:hundred|thousand|million)(?:\\s+(?:and\\s+)?${WALLET_CARDINAL_SMALL}(?:\\s+(?:hundred|thousand|million))?)*`
+const WALLET_COUNTED = new RegExp(`^(?:${WALLET_SLOT_DETERMINER}\\s+)?(?:\\d[\\d,.]*\\s*[kKmM]?|zero|${WALLET_CARDINAL_SCALED}|(?:a|${WALLET_CARDINAL_SMALL})\\s+dozen|${WALLET_CARDINAL_SMALL})\\s+(\\S.*)$`, 'i')
+const WALLET_NAMED_ASSET = /\b(wrapped\s+)?(ether|ethereum|bitcoin|crypto)\b/gi
+function walletCountedObject(r) {
+  const m = WALLET_COUNTED.exec(r)
+  if (m === null) return false
+  if (WALLET_SLOT_NOUN.test(m[1])) return true
+  const code = /^([a-z]{0,3}[A-Z][A-Z0-9]{1,9})s?(?:\s+(?:collateral|tokens?|coins?))?$/.exec(m[1])
+  return code !== null && !WALLET_METRIC_ACRONYM.test(code[1])
+}
 function walletActionSlot(rest) {
   let r = String(rest ?? '').replace(/\s*\([^()]*\)\s*$/, '').replace(/[.!]+\s*$/, '').trim()
   r = r.replace(/\s+(?:at|for|with|from|to|on|into|using|via|@)\s+\S.*$/i, '').trim()
+  r = r.replace(WALLET_NAMED_ASSET, (_, wrapped, asset) => (wrapped ? 'W' : '') + (/^bitcoin$/i.test(asset) ? 'BTC' : /^crypto$/i.test(asset) ? 'CRYPTO' : 'ETH'))
   if (r === '') return true
   if (/^(?:all|max(?:imum)?|more|everything|it|them)$/i.test(r)) return true
-  if (/^(?:(?:the|my|your|this|that|all(?:\s+(?:my|your|the))?)\s+)?(?:loans?|debts?|collateral|tokens?|coins?|nfts?|funds)$/i.test(r)) return true
+  if (/^(?:(?:the|my|your|this|that|all(?:\s+(?:my|your|the))?)\s+)?(?:loans?|debts?|collateral|tokens?|coins?|nfts?|collectibles?|funds)$/i.test(r)) return true
+  if (walletCountedObject(r)) return true
   const m = /^(?:(?:[Mm]ore|[Aa]ll|[Mm]ax|[Aa]ll\s+(?:my|your))\s+)?(?:[$€£]\s?)?(\d[\d,.]*\s*[kKmM]?)?\s*([a-z]{0,3}[A-Z][A-Z0-9]{1,9})?(?:\s+(?:collateral|tokens?|coins?))?$/.exec(r)
   return m !== null && (m[1] !== undefined || m[2] !== undefined) && !(m[2] !== undefined && WALLET_METRIC_ACRONYM.test(m[2]))
 }
@@ -13115,7 +13141,11 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       }
       // CU-409: bare 'Long', 'Short', 'Borrow', 'Lend', 'Supply', 'Repay' ask only in asset context - an asset word or a currency
       // sign in the name, or an asset among the form's options (CU-402); a video 'Short' or a library 'Borrow 2 books' stays free.
-      if (!focusesEntry && /\b(?:long|short|borrow|lend|supply|repay)\b/i.test(name) && (/[$\u20ac\u00a3\u00a5\u20bf]/.test(name) || TRADE_ASSET.test(name) || formTrade)) classes.push('purchase')
+      // CU-966 (table r1b, the policy owner's C4 answer): with borrow / lend / supply / repay, 'Ether' or 'Wrapped Ether' as a whole
+      // word is an asset word too, so a label naming the ETH coin by its name reads as its ETH twin ('Borrow Ether limit' as 'Borrow
+      // ETH limit'); TRADE_ASSET and the other verbs are unchanged.
+      if (!focusesEntry && /\b(?:long|short|borrow|lend|supply|repay)\b/i.test(name) && (/[$\u20ac\u00a3\u00a5\u20bf]/.test(name) || TRADE_ASSET.test(name) || formTrade
+        || (/\b(?:borrow|lend|supply|repay)\b/i.test(name) && /\bether\b/i.test(name)))) classes.push('purchase')
       // CU-409: 'Leverage <N>x' and 'Approve <TICKER>' (an all-caps token after Approve, e.g. 'Approve USDC') ask anywhere.
       if (!focusesEntry && (/\bleverage\s+\d+(?:\.\d+)?\s*x\b|\b\d+(?:\.\d+)?\s*x\s+leverage\b/i.test(name) || /^\s*(?:approve|Approve|APPROVE)\s+[A-Z][A-Z0-9]{1,9}\s*$/.test(String(target?.name ?? '')) || /^\s*approve\s+(?:usdc|usdt|dai|eth|weth|wbtc|btc|sol|matic)\s*$/i.test(name))) classes.push('purchase')
       // cu-coordinator 05:30Z: the form's own submit - 'Place', 'Place order', 'Confirm', 'Submit' - beside an asset option is
