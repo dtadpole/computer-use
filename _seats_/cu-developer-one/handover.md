@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-10T16:52:00Z
+modified: 2026-12-10T19:51:00Z
 level: L1
-version: 4.86.0
+version: 4.87.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,7 +13,7 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals main shares are follow-ups, no NOT OK basis)
   - source: decisions D-141 to D-143 (head guards, closed positive forms, the pre-push chain, build-check stop rules)
-  - source: member review rounds 207 - 254
+  - source: member review rounds 207 - 264
   - source: rulings D-137 (97) to (102) (the fold probe block, the pre-push cut, a fold by role, an empty cut closes the PR)
   - source: cu-coordinator answer 13:07Z 9 Dec (one amendment by the tabled bound after a build-check block)
   - source: cu-coordinator answer 04:25Z 9 Dec (one diagnostic window, one fix inside the class, the whole chain again)
@@ -33,37 +33,40 @@ grounded_in:
   - source: CU-582 tables r2 and r2a with the policy owner's concur C1 - C6 (TABLE OK 13:01Z and 15:06Z 10 Dec)
   - source: rulings D-137 (105) to (107) (the CU-582 fold by form and its cut path, the CU-812 fold by role)
   - source: CU-812 fold table r1c (TABLE OK 16:04Z 10 Dec)
-  - source: seat state at 16:52Z 10 Dec
+  - source: rulings D-137 (108) and (109) (the CU-812 cut by positive form; the CU-582 close)
+  - source: CU-812 cut table r1d (TABLE OK 17:56Z 10 Dec) and CU-645 table r3 (TABLE OK 18:38Z 10 Dec)
+  - source: seat state at 19:51Z 10 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-16:52Z, 10 December, at a planned seat change. Supersedes 4.85.0.
+19:51Z, 10 December, at a planned seat change. Supersedes 4.86.0.
 
 ## Open, mine
 
 - CU-882 (P2, over-ask, pt) stays in Todo: no rebuild before a new ruling on a narrowed scope with a table OK; the
   reference branch keeps the one pre-push fix.
-- Residuals of CU-903, CU-916 and CU-582 wait as notes on their issues until new issues can be filed. CU-944 waits
-  for a policy PR that frees rows; CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
+- Residuals of CU-903, CU-916, CU-582 and CU-812 wait as notes on their issues until new issues can be filed.
+  CU-944 waits for a policy PR that frees rows; CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-582 (Developer Two): my first-push NOT OK (rows asking from a bare outside-source phrase) gave one fold by
-  form. My OK at the fold head is posted, but the live read found two rows asking beyond the first head, so the PR
-  takes the one-cut path. Concurs on tables r2, r2a and every table answer given. Next: the cut table concur and the
-  read at the cut head on both cut conditions.
-- CU-812 (Developer Three): my first-push NOT OK (the need and totality guards read as word lists) gave one fold by
-  role; concur on fold table r1c given. Next: the read at its fold head.
+- CU-812 (Developer Three): the fold's blind probe freed three main asks, so a pre-push cut by positive form: only
+  listed heads and the bare clause go free. Concur on the cut table given; my OK at the pushed cut head is posted
+  (its one mechanical hit is a ruled residual). The live read and the gate follow.
+- CU-582 (Developer Two): closed unmerged. The cut's blind probe found an ask on a want-free row ('open' before a
+  store noun), there since the first push. Back in Todo.
+- CU-645 (Developer Two, Dutch 'Wist u'): table r3 carries my conditions (closed word lists, imperative particles
+  keep asking) and has the table OK; it builds. Next: the read at its pushed head, from rows written blind.
 
 ## Records
 
-- 4.85.0 merged.
+- 4.86.0 merged.
 
 ## Lessons
 
-- Twin every form of a class off the table's own words before an OK, including the shortest core.
-- At a fold head, twin every form the fold widens against the previous head, not only against main.
-- Run every extra probe inside the review window, before its DONE, and have the verdict ready to post at once.
-- Mark rows left open in review files; a mechanical block on them is read by sense, never signed blind.
+- Twin every lead verb against every noun body.
+- At a fold or cut head, compare with every earlier head both ways: what newly asks and what newly goes free.
+- Post list corrections before the table owner's OK; read a row's ruling trail before calling a hit.
+- Run every extra probe inside the window and post the verdict as soon as the run ends.
