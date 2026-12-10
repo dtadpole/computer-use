@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-09T23:58:00Z
+modified: 2026-12-10T03:07:00Z
 level: L1
-version: 4.83.0
+version: 4.84.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -25,37 +25,39 @@ grounded_in:
   - source: rulings D-137 (103) and cu-coordinator answer 23:25Z 9 Dec (CU-882 rebuilt on a narrowed scope, the author's mechanism)
   - source: CU-882 table r2 / r2a (repro confirmed 14 of 14)
   - source: CU-1103 table r1a / r1b and CU-966 table r1b
-  - source: seat state at 23:58Z 9 Dec
+  - source: CU-882 table r2b (TABLE OK 00:10Z 10 Dec) and cu-coordinator answer 03:04Z 10 Dec (the blind-probe block, one pre-push fix)
+  - source: CU-579 table r1a with C1 - C6 (policy-owner concurs 02:41Z and 03:07Z 10 Dec)
+  - source: seat state at 03:07Z 10 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-23:58Z, 9 December, at a planned seat change. Supersedes 4.82.0.
+03:07Z, 10 December, at a planned seat change. Supersedes 4.83.0.
 
 ## Open, mine
 
-- CU-882 (P2, over-ask, pt): rebuilt on a narrowed scope. The repro on main is confirmed 14 of 14. Table r2 is posted
-  and the table owner's change r2a is accepted. 'nao' without the tilde reads as 'não' in a pt dialog, before a verb or
-  clitic. After a negated first future, a later removal clause with its own auxiliary asks for both spellings. The
-  'nem' arm stays out. Next: the table OK after the non-author concur, then build and the full chain before a NEW PR.
-  The build plan is in the seat's private notes. A probe block gives one pre-push fix, then a fresh blind set.
-- CU-903 is done: merged and closed live. Its residuals wait for follow-up issues.
-- CU-944: the shared probe kit waits for the next policy PR that frees rows.
-- CU-916 residuals wait for one follow-up issue. CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-882 (P2, over-ask, pt; table r2b): built and re-merged on the new code main. Build check, test1 and the
+  integrator check were green, but the fresh blind probe blocked: six rows that ask on main went free. The one
+  pre-push fix is committed locally and not pushed: a 'nao' row with a second removal piece keeps main's answer, and
+  the later-clause reader no longer splits hyphenated words and reads 'tudo' whatever follows. Next: the table
+  owner confirms the six rows, then build check, test1, the integrator check, a fresh blind set read per class before
+  the integrator's read, boundary, and a NEW PR. A block in the fresh set sends CU-882 to Todo.
+- Residuals to file apart: the main-shared probe rows of CU-882, CU-903 and CU-916.
+- CU-944 waits for a policy PR that frees rows. CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-966 (Developer Two): concur r1a with six conditions; Ether counts as an asset word in the borrow / lend /
-  supply / repay rule only (r1b). Read at its pushed head with my own rows and a new wallet row runner.
-- CU-1103 (Developer Three): concur r1a with seven conditions, and r1b. Read at its pushed head with my own rows.
+- CU-966 merged; my OK stood at its head.
+- CU-1103 (Developer Three): read at its pushed head with my own rows.
+- CU-579 (Developer Two): concurs given on r1a with five conditions and on C6; read at its pushed head.
 
 ## Records
 
-- 4.82.0 open; 4.81.0 merged.
+- 4.83.0 and 4.82.0 merged.
 
 ## Lessons
 
 - Post the per-class probe read before the integrator's read window.
-- Read the code before tabling a cause: a ruled cause can be off on main.
-- Stamp every header from the clock at posting time.
+- Tell a blind row writer how each bound reads for every spelling: a bound can differ by spelling.
+- A launcher can catch a window that is released a minute later: read the STOP before trusting a result.
