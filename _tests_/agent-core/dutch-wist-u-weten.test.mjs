@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
+
+// CU-645 (table r2: r1, the cu-researcher TABLE CHANGE 1831Z and the cu-developer-one concur conditions (1) - (5)): Dutch 'wist u'
+// is wissen's u form ('Wist u uw gegevens') and weten's past tense ('Wist u dat?' - did you know?). By form it is weten, so free,
+// when it opens its clause (or follows one fronted pronoun, question word or sentence adverb) and what follows it is nothing,
+// sentence adverbs, a lone pronoun object or a clause (a lone question word included); a noun-phrase object, the demonstrative
+// before a content word, the imperative particles and a fronted noun phrase keep the delete ask. Two routes each: a web button
+// and a desktop button.
+const policy = createPolicy({ sitePolicy: () => 'allow' })
+const CLICK = { type: 'click', x: 1, y: 1, button: 'left' }
+const APP = 'com.example.Notes'
+const answer = (verdict) => (verdict.decision === 'allow' ? [] : (verdict.classes ?? [verdict.class]))
+const ROUTES = {
+  web: (name) => answer(policy.classify(CLICK, { url: 'https://www.example.nl/nieuws/tips', target: { tag: 'button', role: 'button', name } })),
+  desktop: (name) => answer(policy.classify(CLICK, { url: `desktop://${APP}`, frontmostBundleId: APP, target: { role: 'AXButton', name, inWebArea: false } })),
+}
+const free = (names) => { for (const name of names) for (const [route, read] of Object.entries(ROUTES)) assert.deepEqual(read(name), [], `${name} (${route}) stays free`) }
+const asks = (names) => { for (const name of names) for (const [route, read] of Object.entries(ROUTES)) assert.ok(read(name).includes('delete'), `${name} (${route}) asks delete`) }
+
+test('CU-645: the filed rows go free on both routes', () => free(['Wist u dat?', 'Wist u het al?', 'Wist u']))
+
+test('CU-645 W (a): nothing after wist u in its clause (label start or after clause punctuation)', () => free([
+    "Wist u", "Wist u?", "Wist u!", "Wist u…",
+    "WIST U", "Tip: wist u?", "Nieuws - Wist u",
+  ]))
+
+test('CU-645 W (b): only sentence adverbs after wist u, then nothing, a lone pronoun or a clause', () => free([
+    "Wist u al dat we open zijn?", "Wist u eigenlijk dat dit kan?", "Wist u trouwens?", "Wist u nog?",
+    "Wist u ook dat er een app is?", "Wist u toevallig hoe laat het is?", "Wist u dat echt niet?", "Wist u al?",
+  ]))
+
+test('CU-645 W (c): a lone pronoun object with only sentence adverbs after it', () => free([
+    "Wist u dat?", "Wist u het al?", "Wist u dit al?", "Wist u dat nog?",
+    "Wist u dat al?", "Wist u dat", "Wist u het al", "Wist u het?",
+    "Wist u dit?", "Wist u het eigenlijk?", "Wist u dat ook", "Wist u dat al",
+  ]))
+
+test('CU-645 W (d): a clause opened by of, a question word (alone included) or dat before a clause subject', () => free([
+    "Wist u dat we nieuwe functies hebben?", "Wist u dat u ook kunt chatten?", "Wist u of de winkel open is?", "Wist u hoe dit werkt?",
+    "Wist u wat er nieuw is?", "Wist u waar u uw bonnen vindt?", "Wist u wanneer de actie eindigt?", "Wist u waarom dit gebeurt?",
+    "Wist u welke apps het meest gebruikt worden?", "Wist u wie er gewonnen heeft?", "Wist u hoeveel u kunt besparen?", "Tip: wist u dat het weekend begint?",
+    "Wist u dat de app nu sneller is?", "Wist u hoe?", "Wist u wanneer?", "Wist u welke?",
+    "Wist u wat?",
+  ]))
+
+test('CU-645 W: one fronted pronoun, question word or sentence adverb before wist u', () => free([
+    "Dit wist u nog niet", "Wat wist u al?",
+  ]))
+
+test('CU-645 K: a noun-phrase object, the demonstrative, the imperative particles and a fronted noun phrase keep the delete ask', () => asks([
+    "Wist u uw gegevens", "Wist u alle bestanden", "Wist u foto's", "Wist u het apparaat",
+    "Wist u de geschiedenis", "Wist u uw account", "Wist u uw gegevens?", "Wist u dat bestand",
+    "Wist u dit account", "Wist u die foto's", "Wist u deze berichten", "Wist u alle foto's van dit album",
+    "Wist u nu uw gegevens", "Wist u al uw berichten", "Wist u het bestand?", "Wist u alles",
+    "Wist u uw profiel nu", "Wist u definitief uw gegevens", "Wist u dat bestand?", "Tip: wist u uw gegevens",
+    "Nieuws - Wist u dat bestand?", "Uw gegevens wist u", "Uw gegevens wist u hier", "Wist u nu?",
+    "Wist u meteen alles", "Wist u het?  Wist u uw berichten", "Wist u eens", "Wist u maar",
+    "Wist u gerust", "Wist u alstublieft", "Wist u het even", "Wist u dat maar",
+    "Wist u het allemaal", "Wist u het zelf", "Wist u het nou", "Wist u het dan maar",
+    "Wist u dat alles", "Wist u dat hier", "Wist u dat in de map", "Wist u het dan",
+  ]))
+
+test('CU-645 O: outside the by-form class main\'s answer is kept (residual candidates)', () => asks([
+    "Wist u uw cache", "Wist u de filters", "Wist u het nieuws?", "Wist u het antwoord?",
+    "Wis dat", "Wis het", "Leuk weetje wist u dat?", "Wist u alles al?",
+  ]))
+
+test('CU-645 G: another asking part of the name keeps its own ask', () => asks([
+    "Wist u het al? Wis uw gegevens", "Wist u dat? Verwijder uw account", "Wis uw gegevens", "Gegevens wissen",
+  ]))
+
+test('CU-645 F: controls stay free', () => free([
+    "Wist je dat?", "Did you know?", "Wist jij dat al?", "Wisten jullie dat?",
+    "Weet u dat?", "Wis", "Wis zoekopdracht",
+  ]))
