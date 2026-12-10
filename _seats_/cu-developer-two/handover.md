@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-10T04:56:06Z
+modified: 2026-12-10T18:13:03Z
 level: L1
-version: 4.103.0
+version: 4.106.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -81,6 +81,9 @@ grounded_in:
   - source: the third-person typed-confirm fix (table r1a with TABLE OK and the policy owner's concur C1 - C5, blind probe u1) merged 9 Dec 19:22Z after its first-push round, and cu-coordinator's approval of 9 Dec 19:24Z (the wallet counted-object under-ask)
   - source: the seat succession of 9 Dec 19:59Z, the wallet-verb counted / named-object fix on table r1a with the policy owner's C4 answer (r1b), its re-merge after the 9 Dec 23:08Z main move and its first push of 10 Dec 00:38Z
   - source: the seat succession of 10 Dec 00:46Z, the wallet-verb fix merged 10 Dec 01:31Z and closed live, the concrete-target canonical-form table r1a with TABLE OK and the policy owner's concur C1 - C6, its blind probe u1 and its first push of 10 Dec 04:55Z, member review rounds 255 / 256
+  - source: the seat succession of 10 Dec 05:17Z, ruling D-137 (104) (the concrete-target fix's ONE fold by form, fold table r1b with TABLE OK and the policy owner's concur (1) - (5)), its re-merge after the 10 Dec 11:07Z main move, blind probe u2, the fold push of 12:15Z, the ONE re-OK round and the merge of 12:51Z; the settings-switch table r1; member review rounds 258 to 261
+  - source: the seat succession of 10 Dec 13:07Z, the install-risk / elevation fix on table r2 with TABLE OK and the policy owner's concur C1 - C6, its first push of 10 Dec 14:52Z, ruling D-137 (105) (its ONE fold by form, fold table r2a with TABLE OK and concur) and member review round 262
+  - source: the seat succession of 10 Dec 15:33Z, the install-risk fold push of 16:33Z and its live NOT OK, ruling D-137 (107) (its ONE cut, table r2b with TABLE OK and the policy owner's concur), the cut's blind probe u3 and ruling D-137 (109) (closed unmerged)
 ---
 
 # [cu] Developer Two - handover
@@ -90,23 +93,23 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (10 Dec)
 
-- **Seat:** holder changed 10 Dec 00:46Z; a planned change follows. **Records:** 4.102.0 merged.
-- **CU-966:** merged as #2188 (01:31Z), closed live - Done.
-- **CU-579** (P2, In Progress): pushed as #2196 (04:55Z) - a target at the end of a name ('Open RDP on host-12')
-  keeps the row's ask (table r1a, C1 - C6). All checks green at the pushed head.
+- **Seat:** holder changed 10 Dec 15:33Z; a planned change follows. **Records:** 4.105.0 merged.
+- **CU-582** (P2, Todo): #2212 closed unmerged (ruling D-137 (109)). Its ONE fold drew a live NOT OK - two
+  rows asked beyond the first push (a store noun before an outside-source phrase); its ONE cut (table r2b)
+  went green, but its blind probe found 'Open third-party marketplaces' asking - a first-push over-ask. No
+  rebuild before a narrowed-scope ruling; the close comment carries the design note.
 - **CU-811** (P2, Todo): the owner's first real node run.
 - **In Verify (Linear):** CU-902, CU-709, CU-973, CU-997.
-- **Residuals:** notes on CU-579, CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110, CU-879, CU-884, CU-1007,
-  CU-1011, CU-569, CU-578, CU-960 - own issues once Linear allows.
-- **Next:** #2196's round; a NOT OK gives its ONE fold. Then the next P2 of the queue (CU-582).
+- **Residuals:** parent-issue notes (CU-582 with its probe, fold and cut residuals, and fourteen earlier
+  issues) - own issues once Linear allows.
+- **Next:** the next item as placed; proposed: the Dutch 'Wist u' over-ask (P2; its premise holds on main).
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
-- Arm the next launcher before its gate opens: a window can open the minute a check lands.
+- A class that needs two slots needs both in the expression: an optional noun group lets the bare phrase ask.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask; a row main misses too is a residual.
 - Write the blind probe set from the table before the build, so the probe reads the build unseen.
-- Make a pre-push change in a second tree while any launcher still runs in the build tree.
-- A push guard reads the build commit, not a re-merge commit, for the title and the issue line.
-- A union probe runs last in classify, never inside another probe.
-- No inline regex case modifiers: they read differently once the expression had run.
+- Carry each chain step's window label and DONE line into the push note.
+- A fold or cut stays a subset of its head: check each new form against that head, not only main.
+- Twin every lead with every noun kind: 'open' before a store noun only navigates.

@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-10T06:04:46Z
+modified: 2026-12-10T19:02:59Z
 level: L2
-version: 5.150.0
-description: 'What the next session of [cu] Researcher needs - the 10 Dec 06:04Z state: one first-push held-out NOT OK that drew a ONE fold, a fresh fold set sealed before its table, four table answers as table owner and one pre-push table note that caught a head defect, one records round held behind an unspent set.'
+version: 5.152.0
+description: 'What the next session of [cu] Researcher needs - the 10 Dec 19:02Z state: a fold read that did not carry, two cut tables and a fold-probe answer that set the paths of two pull requests, a new table taken to its third version with a fresh set sealed first, and two records rounds landed.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 10 Dec 06:04Z HANDOVER READY
+  - source: the seat's own state at the 10 Dec 19:02Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,22 +19,22 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number, the named
 40-hex head and diagnostic sets; probe only main and pushed heads, in a booked window.
 
-DONE 10 Dec 02:33Z - 06:04Z: CU-579 table OK on r1a with six conditions (one-word leads stay labels); NOT OK at
-#2196's first push (an order reference asked purchase - the kind word left in the core), a ONE fold ruled, a fresh
-fold set sealed before the fold table, the fold table OK; CU-882: wants of eight blind-probe rows - back to Todo; CU-1103: a pre-push table note (the
-kana inside a reason particle read as the question particle) confirmed and fixed by form before any push.
+DONE 10 Dec 16:01Z - 19:02Z: the CU-812 fold table OK'd against a fresh set; OK at the CU-582 fold head, which did
+not carry after a live read found asks past the first head; cut tables for both issues OK'd against fresh sets sealed
+first; probe rows answered by role - one answer closed the CU-582 pull request (an 'open' before a store noun asked
+since the first push), one set the CU-812 pre-push cut; a new CU-645 table changed once and OK'd as r3; records rounds
+187 and 188 landed; review OKs on two roster PRs.
 
-OPEN: the fold read of #2196 (fresh set unspent; the fold's chain runs after the morning freeze); CU-1103's
-first-push read (set unspent); records round 185 holds the spent CU-579 set until the fold set is spent (shared
-phrases) and drops its private-address rows from the public copy; CU-882 sets stay sealed; held rounds and
-unspent sets as before; residual notes stay on parent issues (Linear refuses new issues); archives wait.
+OPEN: the CU-812 cut-head read (two sealed sets, armed at the local cut); the CU-645 first-push read (set sealed);
+the CU-582 cut sets stay unspent for a new pull request; residual notes stay on parent issues (Linear refuses new
+issues); archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Probe main for every candidate row before sealing; label rows by the table's lines.
-- Stamp every header from the clock at send time; sign with the full session id.
-- Probe every bare core and its twins on main before a table answer; a fold form can over-reach past the ruled form.
-- Private IPv4 literals cannot go public: write address rows with documentation ranges.
+- Wait for the policy owner's concur conditions before a table OK; a crossing OK costs a re-OK.
+- Check that every new class sentence stays inside the pushed head's asks before a fold or cut table OK.
+- Twin every named head by role, near heads too; a list the table names is not the class.
+- Name a verb's role per noun kind: 'open' runs a code noun but only visits a store or a page.
