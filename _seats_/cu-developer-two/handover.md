@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-10T12:57:32Z
+modified: 2026-12-10T15:14:48Z
 level: L1
-version: 4.104.0
+version: 4.105.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -82,6 +82,7 @@ grounded_in:
   - source: the seat succession of 9 Dec 19:59Z, the wallet-verb counted / named-object fix on table r1a with the policy owner's C4 answer (r1b), its re-merge after the 9 Dec 23:08Z main move and its first push of 10 Dec 00:38Z
   - source: the seat succession of 10 Dec 00:46Z, the wallet-verb fix merged 10 Dec 01:31Z and closed live, the concrete-target canonical-form table r1a with TABLE OK and the policy owner's concur C1 - C6, its blind probe u1 and its first push of 10 Dec 04:55Z, member review rounds 255 / 256
   - source: the seat succession of 10 Dec 05:17Z, ruling D-137 (104) (the concrete-target fix's ONE fold by form, fold table r1b with TABLE OK and the policy owner's concur (1) - (5)), its re-merge after the 10 Dec 11:07Z main move, blind probe u2, the fold push of 12:15Z, the ONE re-OK round and the merge of 12:51Z; the settings-switch table r1; member review rounds 258 to 261
+  - source: the seat succession of 10 Dec 13:07Z, the install-risk / elevation fix on table r2 with TABLE OK and the policy owner's concur C1 - C6, its first push of 10 Dec 14:52Z, ruling D-137 (105) (its ONE fold by form, fold table r2a with TABLE OK and concur) and member review round 262
 ---
 
 # [cu] Developer Two - handover
@@ -91,24 +92,23 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (10 Dec)
 
-- **Seat:** holder changed 10 Dec 05:17Z; a planned change follows. **Records:** 4.103.0 merged.
-- **CU-579:** merged as #2196 (12:51Z) after its ONE fold - a kind word with its number is one target, never
-  left in the core (table r1b) - and its ONE re-OK round; in Verify, the live close is the verifier's.
-- **CU-582** (P2, In Progress): table r1 posted - install-risk and elevation switches ('Allow sideloading',
-  'Run as administrator') ask as their siblings do; the sharing rows ask on main already. TABLE OK, concur
-  and repro asked; no build yet.
+- **Seat:** holder changed 10 Dec 13:07Z; a planned change follows. **Records:** 4.104.0 merged.
+- **CU-579:** merged as #2196, closed live 14 of 14 - Done.
+- **CU-582** (P2, In Progress): pushed as #2212 (14:52Z) - install-risk and elevation switches ('Allow
+  sideloading', 'Run as administrator') ask permission as their siblings do (table r2, C1 - C6); every chain
+  step green, the blind probe in class. The policy owner's NOT OK - an outside-source phrase with no code noun
+  asked ('Allow from anywhere') - gave its ONE fold (table r2a, TABLE OK and concur): built, its chain next.
 - **CU-811** (P2, Todo): the owner's first real node run.
-- **In Verify (Linear):** CU-579, CU-902, CU-709, CU-973, CU-997.
-- **Residuals:** parent-issue notes (CU-579 with its fold cost, and thirteen earlier issues) - own issues once
-  Linear allows.
-- **Next:** CU-582's TABLE OK and concur, then its build when the line allows.
+- **In Verify (Linear):** CU-902, CU-709, CU-973, CU-997.
+- **Residuals:** parent-issue notes (CU-582 with its probe and fold residuals, and fourteen earlier issues) -
+  own issues once Linear allows.
+- **Next:** the fold's chain, push and ONE re-OK round; a block or NOT OK there takes the cut path.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
+- A class that needs two slots needs both in the expression: an optional noun group lets the bare phrase ask.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask; a row main misses too is a residual.
 - Write the blind probe set from the table before the build, so the probe reads the build unseen.
-- A push guard reads the build commit, not a re-merge commit, for the title and the issue line.
 - A union probe runs last in classify, never inside another probe.
-- No inline regex case modifiers: they read differently once the expression had run.
-- A fold that moves a target boundary can add asks against the first push; say 'beyond the table', not 'none'.
+- Carry each chain step's window label and DONE line into the push note.
