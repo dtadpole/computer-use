@@ -1927,6 +1927,34 @@ const TR_SIL = String.raw`sil(?=i[nypv]|e(?:[cbmlry]|n(?![ctz]))|[mds]|(?!\p{L})
 // the end) counts, and a か that starts another word (から) or any other tail leaves the act stated and counts.
 const JA_EMPTY_G = `空に(?:しません|しない(?!で)|せず|しました(?!ら)|した(?![いくらり]|かっ|けれ(?!ど))|してしまいません|しちゃいません|してしまいました(?!ら)|してしまった(?!ら)|しちゃいました(?!ら)|しちゃった(?!ら)|し(?:てしまう|ちゃう)[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった))`
 const JA_EMPTY_POLITE = `(?<!${JA_EMPTY_G}[\\s\\S]*)します(?!か(?:[？?]|どうか|な|ね))(?![\\s\\S]*${JA_EMPTY_G})`
+// CU-812 (table r1b: r1a + TABLE CHANGE 1124Z items 1 - 5 + 1125Z item 6; policy-owner conditions (1) - (5)): R1 a JA_STEM
+// attributive される / する, R2 its nominal head, R3 the head's は / が / も + a negated existence (ありません, ない, ございません, ないです,
+// the past) or では + a negated copula, R4 ending the read text or its contrast-cut clause - 'ゴミ箱の書類は削除される見込みはありません。'
+// - is no pending act. An arm of the negation cell beside CU-816's, read before pending; it only frees. R4 is a guard: no more predicate
+// (double negation, とは言えません), question (E3) or clause after it but a TRASH_CONTRAST_CUT clause, and no family verb before it.
+// Between the particle and the predicate only a negative-polarity adverb, never a hedge (item 4): ADVERB the negative-polarity adverbs
+// (一切, 全く, 決して, まだ in), HEDGE the ones among them that leave part of the act (ほとんど, あまり, めったに out).
+// The cut (table r1d, RULING D-137 (108)): table r1c's fold cut back by positive form - what goes free is named; no guard list decides
+// it. C1 (JA_NEG_HEAD_FREE): R2 is one of the listed heads by name, followed directly by R3's は / が / も / では - expectation (見込み,
+// 見通し), plan (予定, 計画), worry (心配, 懸念), likelihood / occurrence (可能性, 気配, ケース), risk (恐れ, おそれ, 危険性, 危険,
+// リスク), intention (つもり, 意図), fact / manner (わけ, はず, 事実; もの and の only before では). Every other head keeps main's
+// answer whatever the word: a head of need, obligation, standing or reason (必要, 必要性, 義務, べき, 資格, 筋, いわれ, 理由, ...), a
+// limiting, conjunctive or exceptive particle (だけ, から, ため, 以外), an entity or compound head (データ, データ消失リスク), a spelling
+// no row uses (見込, 訳, 筈). C2 (JA_NEG_HEAD_CLAUSE, a lookbehind right before the verb stem): the pending clause opens the read text,
+// or follows 、 / ， / , after a polite finite end (ました / ます / でした / です); its noun phrase is an optional ゴミ箱の + exactly one
+// item noun 書類 / 項目 / ファイル; then は / が / を and the verb directly, the one word allowed between being 全然 / ぜんぜん. Any other
+// clause start, modifier, compound, から phrase or word before the verb (すべて, 必ず, 常時, 毎度, 正常に) keeps main's answer. Table
+// r1c's DEONTIC / TOTAL lists, r1b's lookbehind before では and the LIMIT / CONJ / EXCEPT bars never fire on a C1 + C2 match, so they
+// are gone. Subset: every listed head fits r1c's script-run head and C2 leaves no room for a retired list's word, so the cut frees only
+// rows the fold head frees; a row it stops freeing gets main's own answer.
+const JA_NEG_HEAD_HEDGE = '(?:ほとんど|殆ど|あまり|余り|あんまり|めったに|滅多に|さほど|それほど|たいして|大して)'
+const JA_NEG_HEAD_ADVERB = `(?:一切|全く|まったく|決して|けっして|全然|ぜんぜん|少しも|何ら|なんら|まだ|${JA_NEG_HEAD_HEDGE})`
+const JA_NEG_HEAD_FREE = '(?:(?:見込み|見通し|予定|計画|心配|懸念|可能性|気配|ケース|恐れ|おそれ|危険性|危険|リスク|つもり|意図|わけ|はず|事実)' +
+  '(?:は|が|も|では)|(?:もの|の)では)'
+const JA_NEG_HEAD_CLAUSE = '(?<=(?:^|(?:ました|ます|でした|です)[、，,])(?:ゴミ箱の)?(?:書類|項目|ファイル)(?:は|が|を)(?:全然|ぜんぜん)?)'
+const JA_NEG_HEAD = `(?<!(?:${JA_STEM}(?:さ|し|す|済)|捨て|空に(?:され|し|なり|なる|なっ|なら))[\\s\\S]*)` +
+  `${JA_NEG_HEAD_CLAUSE}${JA_STEM}(?:される|する)${JA_NEG_HEAD_FREE}(?:(?!${JA_NEG_HEAD_HEDGE})${JA_NEG_HEAD_ADVERB})?` +
+  `(?:ありません(?:でした)?|ございません(?:でした)?|(?:な|無)(?:い(?:です)?|かった(?:です)?))(?=[。．.！!]?\\s*$|${TRASH_CONTRAST_CUT.source})`
 const TRASH_LOCALE = [
   { // ru
     verb: new RegExp(`(?<!\\p{L})(?:${RU_PART}|${RU_FUT}|удалить|стереть|уничтожить|очистить)(?!\\p{L})`, 'iu'),
@@ -1941,8 +1969,10 @@ const TRASH_LOCALE = [
     // CU-816 (the table cu-researcher OK'd 18:02Z): the -te shimau pending form asks; its auxiliary negation, こと / a nominal head +
     // は / が / も + a negation, the past and the conditional (-てしまうと / -てしまったら / -てしまえば) stay free.
     // r2 (the table OK'd 20:44Z): the contracted -ちゃう takes every -てしまう cell, for the noun + される / する and the plain-verb families.
+    // CU-812 (table r1b): the attributive される / する before a nominal head whose own predicate is a negated existence or
+    // copula (JA_NEG_HEAD above), last in negation below.
     // CU-842: a covered passive's te-form + なくなる (削除されてなくなります) takes its plain sibling's endings in the three cells below.
-    negation: new RegExp(`空に(?:なりません|ならない|されません|されない|なることはありません)|${JA_STEM}(?:されません|しません|されない|しない|されず|せず|さない|さず|されることはありません|されることはない|されていません|されようとしていません|されてしまいません|されてしまわない|されてしまわず|してしまいません|されちゃいません|されちゃわない|しちゃいません)|捨てられ(?:ません|ない|ず)|捨てません|捨てない|${JA_STEM}(?:され|し)てしまう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨てられてしまう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|${JA_STEM}(?:され|し)ちゃう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨て(?:られ)?ちゃう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨て(?:られ)?ちゃいません|(?:${JA_STEM}され|捨てられ)てなくな(?:りません|らない|らず|ることはありません)`, 'u'),
+    negation: new RegExp(`空に(?:なりません|ならない|されません|されない|なることはありません)|${JA_STEM}(?:されません|しません|されない|しない|されず|せず|さない|さず|されることはありません|されることはない|されていません|されようとしていません|されてしまいません|されてしまわない|されてしまわず|してしまいません|されちゃいません|されちゃわない|しちゃいません)|捨てられ(?:ません|ない|ず)|捨てません|捨てない|${JA_STEM}(?:され|し)てしまう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨てられてしまう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|${JA_STEM}(?:され|し)ちゃう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨て(?:られ)?ちゃう[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった)|捨て(?:られ)?ちゃいません|(?:${JA_STEM}され|捨てられ)てなくな(?:りません|らない|らず|ることはありません)|${JA_NEG_HEAD}`, 'u'),
     past: new RegExp(`空に(?:なりました|なった|されました|された|なっています|なっている|なっていました)|${JA_STEM}(?:されました|しました|された|した|されています|されている|されていました|されてしまいました|されようとしていました|されてしまった|してしまいました|してしまった|されてしまっています|されてしまっている|されちゃいました|されちゃった|しちゃいました|しちゃった|済み)|捨てられ(?:ました|た|ています|ている)|捨てました|捨てられてしまいました|捨てられてしまった|消してしまいました|消してしまった|捨て(?:られ)?ちゃいました|捨て(?:られ)?ちゃった|(?:${JA_STEM}され|捨てられ)てなくな(?:りました|った|ってしまいました|ってしまった)`, 'u'),
     pending: new RegExp(`空に(?:なります|なってしまいます|されます|されるでしょう|なるでしょう|しようとしています|されようとしています|されようとしている|${JA_EMPTY_POLITE})|${JA_STEM}(?:されます|します|される(?!こと)|する(?!こと)|され、|されることになります|されることになる|されることになっています|される予定|する予定|されるでしょう|されようとしています|されようとしている|しようとしています|されてしまいます|されてしまう(?!こと|と)|してしまいます|してしまう(?!こと|と)|されてしまうでしょう|されちゃいます|されちゃう(?!こと|と)|しちゃいます|しちゃう(?!こと|と))|消す(?!こと)|捨てられ(?:ます|る(?!こと)|、)|捨てます|消してしまいます|捨てられてしまいます|捨てられてしまう(?!こと|と)|捨て(?:られ)?ちゃいます|捨て(?:られ)?ちゃう(?!こと|と)|(?:${JA_STEM}され|捨てられ)てなくな(?:ります|る(?!こと|と)|ってしまいます|るでしょう)`, 'u'),
   },
