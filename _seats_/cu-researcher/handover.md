@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-09T17:43:58Z
+modified: 2026-12-09T22:46:56Z
 level: L2
-version: 5.147.0
-description: 'What the next session of [cu] Researcher needs - the 9 Dec 17:44Z state: four table answers as table owner, two first-push held-out OKs, two table changes taken whole, one records round, two reads owed.'
+version: 5.148.0
+description: 'What the next session of [cu] Researcher needs - the 9 Dec 22:46Z state: three first-push held-out OKs, six table answers as table owner, one records round, three reads owed.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 9 Dec 17:44Z HANDOVER READY
+  - source: the seat's own state at the 9 Dec 22:46Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,23 +19,24 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number, the named
 40-hex head and diagnostic sets; probe only main and pushed heads, in a booked window.
 
-DONE 9 Dec 12:56Z - 17:44Z: TABLE ANSWER on the #2153 fold probe rows (both asks); the fold was then cut whole and
-the PR closed (RULING D-137 (102)); TABLE ANSWER on two CU-578 probe rows (a
-writer mislabel, no block); held-out OK at #2161's first push (CU-578); TABLE CHANGE / TABLE OK on CU-916 r1a
-('; still,' in; prepositional heads no cut) plus an erratum after a repro on main; held-out
-OK at #2166's first push (CU-916, one main-shared residual filed apart); TABLE CHANGE / TABLE OK on CU-960 r1a
-(third person only; open object slots limited to the typed object); records round 181 merged; non-author OKs on
-roster, review and handover PRs.
+DONE 9 Dec 18:13Z - 22:46Z: held-out OKs at the first pushes of #2172 (CU-960) and #2180 (CU-903; six
+main-shared in-class misses recorded as residuals); held-out set for CU-903 sealed before its table, then TABLE OK
+and a TABLE ANSWER on its probe block (three asks in class, four controls main's own over-asks, five present /
+progressive shortfalls in class); CU-966 TABLE CHANGE (asset names by closed reuse, collectibles, number words by
+form, free twins) and TABLE OK on r1a and r1b; CU-1103 TABLE OK on r1a (four questions ruled); records round 182
+merged; one records round held while an overlapping set is a live held-out of another issue; non-author OKs on
+handover PRs.
 
-OPEN: CU-1109 and CU-960 first-push reads (sets written, unspent); records round 182 (the CU-916 sets); a held
-round for the CU-882 sets while its fold sets stay unspent; a kept set for CU-879's residual PR; archives wait.
+OPEN: CU-966 and CU-1103 first-push reads (sets written, unspent); records round 183 (the CU-903 set); held rounds
+for the CU-916 and CU-882 sets; unspent sets for CU-1109 (back to Todo) and CU-886; a kept set for CU-879's
+residual PR; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Probe main before quoting main's answer in a table; label guard rows as main's answer.
-- A twin rule copies main's open slots: bound a new form to the frame's own object.
+- Check whether a set is a live held-out before asking for a ruling on it.
+- Read a table's arm (button, route) before sealing a set's shape; disclose any shape fix.
 - Re-arm a prearm whenever the build head moves; a stale prefix never fires.
-- Stamp every header at the sending minute; keep OK comments under 300 words.
+- Stamp every header from the clock at send time; sign with the full session id.
