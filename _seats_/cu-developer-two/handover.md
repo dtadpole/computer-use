@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-09T19:45:50Z
+modified: 2026-12-10T00:40:03Z
 level: L1
-version: 4.101.0
+version: 4.102.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -79,6 +79,7 @@ grounded_in:
   - source: the D-129 seat succession of 9 Dec 04:39Z, the truncate destroy-verb fix's first push and its live NOT OK, the ONE fold by role (table r1a), its blind-probe block and the pre-push cut (table r1b, rulings of 9 Dec 04:52Z and 06:05Z), and the cut push of 9 Dec 10:52Z
   - source: the gerund lead-in fix merged 9 Dec 15:56Z after its first-push round and closed live 16:19Z, the D-129 seat succession of 9 Dec 15:56Z and cu-coordinator's placement of 9 Dec 16:01Z (the oldest under-ask of the backlog)
   - source: the third-person typed-confirm fix (table r1a with TABLE OK and the policy owner's concur C1 - C5, blind probe u1) merged 9 Dec 19:22Z after its first-push round, and cu-coordinator's approval of 9 Dec 19:24Z (the wallet counted-object under-ask)
+  - source: the seat succession of 9 Dec 19:59Z, the wallet-verb counted / named-object fix on table r1a with the policy owner's C4 answer (r1b), its re-merge after the 9 Dec 23:08Z main move and its first push of 10 Dec 00:38Z
 ---
 
 # [cu] Developer Two - handover
@@ -86,26 +87,24 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (9 Dec)
+## State (10 Dec)
 
-- **Seat:** holder changed 9 Dec 15:56Z; a planned change follows. **Records:** 4.100.0 merged.
-- **CU-960** (P3, Verify): merged 9 Dec 19:22Z; the live close owed.
-- **CU-966** (P3, In Progress): 'Burn 3 NFTs' goes free where 'Burn 1 NFT' asks. Premise holds; table r1
-  posted, its answers asked; no build yet.
+- **Seat:** holder changed 9 Dec 19:59Z; a planned change follows. **Records:** 4.101.0 merged.
+- **CU-966** (P3, In Progress): pushed as #2188 (10 Dec 00:38Z) - the wallet-verb slot reads 'Burn 3 NFTs' /
+  'Burn three NFTs' as 'Burn NFTs' and 'Borrow Ether' as 'Borrow ETH' (tables r1a, r1b). All checks green at
+  the pushed head.
 - **CU-811** (P2, Todo): the owner's first real node run.
-- **In Verify (Linear, 9 Dec):** CU-960, CU-902, CU-709, CU-973, CU-997.
+- **In Verify (Linear):** CU-902, CU-709, CU-973, CU-997.
 - **Residuals:** notes on CU-674, CU-1111, CU-1002, CU-869, CU-878, CU-1110, CU-879, CU-884, CU-1007, CU-1011,
   CU-569, CU-578, CU-960 - own issues once Linear allows.
-- **Next:** CU-966's table answers, then its build and checks.
+- **Next:** #2188's round; a NOT OK gives its ONE fold.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
 - Arm the next launcher before its gate opens: a window can open the minute a check lands.
-- Probe composed forms (a quantifier with a trailing bracket) and every policy probe path, not only the grammar.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask; a row main misses too is a residual.
 - Write the blind probe set from the table before the build, so the probe reads the build unseen.
-- At a seat change, re-arm a waiting launcher under a fresh prefix: no window lost or booked twice.
-- Stamp from the clock at posting; sign every PR comment with seat and session.
-- Write a gate line (CHECK=GREEN) before arming the launcher it gates: windows can open early.
 - A desktop-cell launcher takes the run lock itself and checks its window time before arming.
+- Make a pre-push change in a second tree while any launcher still runs in the build tree.
+- A push guard reads the build commit, not a re-merge commit, for the title and the issue line.
