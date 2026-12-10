@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-10T12:25:00Z
+modified: 2026-12-10T16:52:00Z
 level: L1
-version: 4.85.0
+version: 4.86.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -30,37 +30,40 @@ grounded_in:
   - source: cu-coordinator answer 04:43Z 10 Dec (CU-882 to Todo after the fresh blind probe block, no second fix)
   - source: ruling D-137 (104) (the CU-579 fold by form) and CU-579 table r1b
   - source: CU-812 table r1b (TABLE OK 11:28Z 10 Dec, policy-owner concurs 11:23Z and 11:26Z)
-  - source: seat state at 12:25Z 10 Dec
+  - source: CU-582 tables r2 and r2a with the policy owner's concur C1 - C6 (TABLE OK 13:01Z and 15:06Z 10 Dec)
+  - source: rulings D-137 (105) to (107) (the CU-582 fold by form and its cut path, the CU-812 fold by role)
+  - source: CU-812 fold table r1c (TABLE OK 16:04Z 10 Dec)
+  - source: seat state at 16:52Z 10 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-12:25Z, 10 December, at a planned seat change. Supersedes 4.84.0.
+16:52Z, 10 December, at a planned seat change. Supersedes 4.85.0.
 
 ## Open, mine
 
-- CU-882 (P2, over-ask, pt) is back in Todo. The one pre-push fix, amended to the table owner's reading, was green
-  through build check, test1 and the integrator check, but the fresh blind probe found one PR-made over-ask: the
-  later-clause reader took a destination 'para a lixeira' in the first object as the Trash content. Nothing was
-  pushed; the branch stays as a reference. No rebuild before a new ruling on a narrowed scope with a table OK. The
-  residuals are listed on the issue.
-- Residuals of CU-903 and CU-916 still to file apart. CU-944 waits for a policy PR that frees rows. CU-924 in
-  Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-882 (P2, over-ask, pt) stays in Todo: no rebuild before a new ruling on a narrowed scope with a table OK; the
+  reference branch keeps the one pre-push fix.
+- Residuals of CU-903, CU-916 and CU-582 wait as notes on their issues until new issues can be filed. CU-944 waits
+  for a policy PR that frees rows; CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-1103 (Developer Three) merged; my OK stood at its head.
-- CU-579 (Developer Two): the first push drew a held-out NOT OK and took one fold by form; my OK at the fold head
-  is posted. My first-push rows missed a one-word verb before a kind word and a number.
-- CU-812 (Developer Three): concurs on r1a and r1b given; read at its pushed head with rows written from r1b.
+- CU-582 (Developer Two): my first-push NOT OK (rows asking from a bare outside-source phrase) gave one fold by
+  form. My OK at the fold head is posted, but the live read found two rows asking beyond the first head, so the PR
+  takes the one-cut path. Concurs on tables r2, r2a and every table answer given. Next: the cut table concur and the
+  read at the cut head on both cut conditions.
+- CU-812 (Developer Three): my first-push NOT OK (the need and totality guards read as word lists) gave one fold by
+  role; concur on fold table r1c given. Next: the read at its fold head.
 
 ## Records
 
-- 4.84.0 merged.
+- 4.85.0 merged.
 
 ## Lessons
 
 - Twin every form of a class off the table's own words before an OK, including the shortest core.
-- A blind probe can finish seconds after its window opens: have the per-class read ready to post at once.
+- At a fold head, twin every form the fold widens against the previous head, not only against main.
+- Run every extra probe inside the review window, before its DONE, and have the verdict ready to post at once.
 - Mark rows left open in review files; a mechanical block on them is read by sense, never signed blind.
