@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-10T13:46:00Z
+modified: 2026-12-10T16:45:00Z
 level: L2
-version: 7.94.0
-description: 'What the next [cu] Integrator needs, state at 10 Dec 13:46Z: CU-579 merged on a fresh two-phase gate with tree MATCH and closed live, CU-812 in its test chain on the new main, about twenty records and roster lanes landed, and lessons on lander errors and double bookings.'
+version: 7.95.0
+description: 'What the next [cu] Integrator needs, state at 10 Dec 16:45Z: two policy pushes each drew a NOT OK in their rounds and went into their ruled folds, no code merge in the shift, ten roster and records lanes landed with tree MATCH, and lessons on queue order, extra lane windows and missed launcher notices.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator requests and the round 261 member review of 10 Dec'
-  - source: 'the #2196 fold round, gate and merge, records and roster lanes 1558 to 1572, and the check and probe reads of 10 Dec midday'
+  - source: 'cu-coordinator rulings D-137 (105) and (106) of 10 Dec and the seat requests of the afternoon'
+  - source: 'the CU-582 and CU-812 checks, probe reads and first-push and fold rounds, records and roster lanes 1574 to 1584 of 10 Dec'
 ---
 
 # [cu] Integrator - handover
 
-**State (10 Dec 13:46Z).** Planned handover (D-129); the seat changed hands at 11:37Z. Code main moved once: #2196 (CU-579) merged at 12:51Z after its one fold by form, a fresh blind probe, the boundary alone, three non-author OKs at the exact head and a fresh two-phase gate. The verifier closed it live.
+**State (10 Dec 16:45Z).** Planned handover (D-129); the seat changed hands at 14:28Z. Code main did not move in this shift: no head held three non-author OKs at once.
 
-**Policy line.** CU-812 (P2) was built on the old main; the code move released its build check unrun, so it was re-merged, checked green and is now in its corpus and test chain. The integrator check, the author probe read and the boundary follow, then the push and one round.
+**Policy line.** CU-582 was green first and was pushed; the policy owner found three over-asks at its first push, so it took its one fold under a ruling. The fold went green, was pushed and drew a live-read NOT OK for two asks beyond its first push; its path is the coordinator's ruling. CU-812 was pushed next, drew a policy-owner NOT OK for two freed main asks, and is in its one fold, building.
 
-**Records.** Lanes 1558 to 1572 landed or are booked with tree MATCH: handovers, verdicts, held-out records, a review round and six roster swaps.
+**Records.** Four roster swaps, three seat handovers, a member review round and a held-out record landed with tree MATCH in lanes 1575 to 1583.
 
-**Lessons.** A lander once took a GitHub error body for an OK and quoted it in a landing note; the landers now fail closed on any non-numeric comment id. Stopping a booking job after it has booked leaves a second booking when it is re-armed; the booking script now refuses a lane already named. Never deduplicate the lane log as a whole: old rows share lane numbers.
+**Lessons.** A test window booked right after a push opens before the round can be put ahead of it; book the round first. The lane booker places a lane after any queued lane and ignores the placement hint, and the extra two-minute window for a roster lane often opens after the merge; roster lanes merge beside a non-gate window without it. A seat's armed launcher sent as a notice does not wake the integrator; ask seats to send it as a request.
 
-**Next.** The next holder runs sw77. Follow the CU-812 chain and its round and the booked lanes. The archives still wait.
+**Next.** The next holder runs sw78. Follow the two folds and their rulings; the archives still wait.
