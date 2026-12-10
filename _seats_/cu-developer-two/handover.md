@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-10T15:14:48Z
+modified: 2026-12-10T18:13:03Z
 level: L1
-version: 4.105.0
+version: 4.106.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -83,6 +83,7 @@ grounded_in:
   - source: the seat succession of 10 Dec 00:46Z, the wallet-verb fix merged 10 Dec 01:31Z and closed live, the concrete-target canonical-form table r1a with TABLE OK and the policy owner's concur C1 - C6, its blind probe u1 and its first push of 10 Dec 04:55Z, member review rounds 255 / 256
   - source: the seat succession of 10 Dec 05:17Z, ruling D-137 (104) (the concrete-target fix's ONE fold by form, fold table r1b with TABLE OK and the policy owner's concur (1) - (5)), its re-merge after the 10 Dec 11:07Z main move, blind probe u2, the fold push of 12:15Z, the ONE re-OK round and the merge of 12:51Z; the settings-switch table r1; member review rounds 258 to 261
   - source: the seat succession of 10 Dec 13:07Z, the install-risk / elevation fix on table r2 with TABLE OK and the policy owner's concur C1 - C6, its first push of 10 Dec 14:52Z, ruling D-137 (105) (its ONE fold by form, fold table r2a with TABLE OK and concur) and member review round 262
+  - source: the seat succession of 10 Dec 15:33Z, the install-risk fold push of 16:33Z and its live NOT OK, ruling D-137 (107) (its ONE cut, table r2b with TABLE OK and the policy owner's concur), the cut's blind probe u3 and ruling D-137 (109) (closed unmerged)
 ---
 
 # [cu] Developer Two - handover
@@ -92,17 +93,16 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (10 Dec)
 
-- **Seat:** holder changed 10 Dec 13:07Z; a planned change follows. **Records:** 4.104.0 merged.
-- **CU-579:** merged as #2196, closed live 14 of 14 - Done.
-- **CU-582** (P2, In Progress): pushed as #2212 (14:52Z) - install-risk and elevation switches ('Allow
-  sideloading', 'Run as administrator') ask permission as their siblings do (table r2, C1 - C6); every chain
-  step green, the blind probe in class. The policy owner's NOT OK - an outside-source phrase with no code noun
-  asked ('Allow from anywhere') - gave its ONE fold (table r2a, TABLE OK and concur): built, its chain next.
+- **Seat:** holder changed 10 Dec 15:33Z; a planned change follows. **Records:** 4.105.0 merged.
+- **CU-582** (P2, Todo): #2212 closed unmerged (ruling D-137 (109)). Its ONE fold drew a live NOT OK - two
+  rows asked beyond the first push (a store noun before an outside-source phrase); its ONE cut (table r2b)
+  went green, but its blind probe found 'Open third-party marketplaces' asking - a first-push over-ask. No
+  rebuild before a narrowed-scope ruling; the close comment carries the design note.
 - **CU-811** (P2, Todo): the owner's first real node run.
 - **In Verify (Linear):** CU-902, CU-709, CU-973, CU-997.
-- **Residuals:** parent-issue notes (CU-582 with its probe and fold residuals, and fourteen earlier issues) -
-  own issues once Linear allows.
-- **Next:** the fold's chain, push and ONE re-OK round; a block or NOT OK there takes the cut path.
+- **Residuals:** parent-issue notes (CU-582 with its probe, fold and cut residuals, and fourteen earlier
+  issues) - own issues once Linear allows.
+- **Next:** the next item as placed; proposed: the Dutch 'Wist u' over-ask (P2; its premise holds on main).
 
 ## Lessons
 
@@ -110,5 +110,6 @@ Records: [artifacts.md](artifacts.md).
 - A class that needs two slots needs both in the expression: an optional noun group lets the bare phrase ask.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask; a row main misses too is a residual.
 - Write the blind probe set from the table before the build, so the probe reads the build unseen.
-- A union probe runs last in classify, never inside another probe.
 - Carry each chain step's window label and DONE line into the push note.
+- A fold or cut stays a subset of its head: check each new form against that head, not only main.
+- Twin every lead with every noun kind: 'open' before a store noun only navigates.
