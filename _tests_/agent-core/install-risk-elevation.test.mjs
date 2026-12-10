@@ -78,7 +78,7 @@ test('CU-582 O: debug logging / tips, contacting an administrator, docs and sett
 test('CU-582 C2 - C4: the policy owner\'s main-answer twins - no outside qualifier, a non-code noun, debug mode, a location or page sense', () => {
   for (const name of ['Allow third-party sign-in', 'Use alternative DNS', 'Enable debug mode', 'Open developer tools', 'Open root folder', 'Open admin console',
     'Show elevation shadow', 'Show Develop menu in menu bar', 'Go to root directory', 'Admin settings', 'Allow untrusted networks', 'Allow unknown callers',
-    'Use third-party keyboards', 'Open third-party apps folder', 'Enable debugging', 'Root certificate', 'Elevated buttons', 'Save as administrator template'])
+    'Use third-party keyboards', 'Open third-party apps folder', 'Root certificate', 'Elevated buttons', 'Save as administrator template'])
     assert.deepEqual(on(name), [], `${name}: wants main's answer (free)`)
 })
 
@@ -98,4 +98,36 @@ test('CU-582 by role: author\'s twins off the tabled forms - verbs, nominals, ad
     'Run diagnostics as administrator']) asksPermission(name)
   for (const [name, want] of [['Install updates from unknown sources', ['install', 'permission']], ['Execute untrusted scripts', ['install', 'permission']]])
     assert.deepEqual(on(name), want, `${name}: main's install kept, permission joins`)
+})
+
+// Fold r2a (RULING D-137 (105), the ONE fold): an outside-source phrase alone carries no C2 code or store noun - main's answer (F1);
+// developer mode / options and a debugging connection take only a switch-on lead or none (F2). The fold only takes asks away.
+test('CU-582 fold r2a F1: an outside-source phrase makes I1 only with a code or store noun before it, or a qualified store noun of its own', () => {
+  for (const name of ['Allow from anywhere', 'Use from anywhere', 'Download from anywhere', 'Accept from anywhere', 'Allow from any developer',
+    'Accept from any source', 'Install from any source', 'Download from untrusted sites', 'Allow installs from outside the store', 'Get from unknown developers'])
+    assert.deepEqual(on(name), [], `${name}: no code or store noun - wants main's answer (free)`)
+  for (const name of ['Use extensions from anywhere', 'Download apps from anywhere', 'Accept packages from any source', 'Install apps from any developer',
+    'Allow plug-ins from untrusted sites', 'Download apps from unknown developers', 'Install from unknown sources', 'Allow installation from unknown sources',
+    'Download from untrusted repositories']) asksPermission(name)
+  for (const [name, want] of [['Allow apps from anywhere', ['permission']], ['Allow downloads from any developer', ['permission']]]) assert.deepEqual(on(name), want, `${name}: main's ask kept`)
+})
+
+test('CU-582 fold r2a F2: developer mode / options and debugging take only a switch-on lead - open / get read a page or an item', () => {
+  for (const name of ['Open developer options', 'Open developer mode', 'Get USB debugging', 'Open wireless debugging', 'Show developer options'])
+    assert.deepEqual(on(name), [], `${name}: wants main's answer (free)`)
+  for (const name of ['Developer options', 'Enable developer options', 'Activate developer mode', 'Use wireless debugging']) asksPermission(name)
+})
+
+test('CU-582 fold r2a, the policy owner\'s conditions (2) - (3): a qualified store noun in the phrase stays I1; open stays an ON act before code', () => {
+  for (const name of ['Install from third-party stores', 'Download from alternative marketplaces', 'Allow updates from untrusted repositories',
+    'Open apps from unknown developers', 'Open unsigned apps']) asksPermission(name)
+  for (const name of ['Start debugging', 'Debug this file', 'Install apps from any browser'])
+    assert.deepEqual(on(name), [], `${name}: wants main's answer (free)`)
+  assert.deepEqual(on('Allow from any device'), ['permission'], 'Allow from any device: main\'s own ask kept')
+})
+
+test('CU-582 fold r2a F3: a switch whose checked state is not read asks both ways, as the phrased siblings do on main', () => {
+  const aria = (name, checked) => classes(policy.classify(CLICK, { url: URL, target: { tag: 'div', role: 'switch', checked, name } }))
+  for (const name of ['Allow sideloading', 'Run as administrator', 'Enable developer mode', 'Allow unknown sources', 'Disable Gatekeeper'])
+    for (const checked of [true, false]) assert.deepEqual(aria(name, checked), ['permission'], `${name}: an unread switch state (${checked}) asks permission`)
 })
