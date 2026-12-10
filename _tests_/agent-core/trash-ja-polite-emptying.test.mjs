@@ -12,8 +12,9 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // went free while its 削除します twin asked - the ja pending cell's 空に side held only the なる / される forms and CU-913's
 // imminent forms. Marker table r1a (TABLE OK by cu-researcher 2226Z 9 Dec; the policy owner's concur with conditions C1 - C7) and
 // r1b (TABLE ANSWER 2249Z and its concur): pending reads 空にします as JA_STEM + します is read - a substring after main's
-// alternatives, main's negation / past return first; guard G withholds it beside a whole 空に negation or past form (C3); before か
-// it counts only verb-final (C4). It adds asks only. Each row is pressed on both routes.
+// alternatives, main's negation / past return first; guard G withholds it beside a whole 空に negation or past form (C3); the
+// question particle か withholds it only before ？ / ?, どうか, な or ね, so a から tail counts (C4 by role, TABLE NOTE 0416Z). It adds
+// asks only. Each row is pressed on both routes.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-1103-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -122,6 +123,20 @@ test('CU-1103 C4: the mark-less question asks only verb-final; the ？ question 
     ['Q-mark', '空にする', 'ゴミ箱を空にしますか？', '', 'ask'],
     // filed residual (its 削除しますか twin asks)
     ['Q-mid', '空にする', 'ゴミ箱', 'ゴミ箱を空にしますかどうか確認してください。', 'free'],
+  ])
+})
+
+test('CU-1103 C4 by role (TABLE NOTE 0416Z): the か of から is no question particle - the tail counts; か before な / ね withholds', () => {
+  press([
+    ['K4-kara', '空にする', 'ゴミ箱', 'ゴミ箱を空にしますから、少しお待ちください。', 'ask'],
+    ['K4-kara-end', '空にする', 'ゴミ箱', '今からゴミ箱を空にしますから', 'ask'],
+    ['K4-comma', '空にする', 'ゴミ箱', 'ゴミ箱を空にしますか、それとも後にしますか。', 'ask'],
+    ['K4-kedo', '空にする', 'ゴミ箱', 'ゴミ箱を空にしますけど、よろしいですか。', 'ask'],
+    ['K4-ne', '空にする', 'ゴミ箱', 'ゴミ箱を空にしますかね。', 'free'],
+    ['K4-na', '空にする', 'ゴミ箱', 'ゴミ箱を空にしますかな。', 'free'],
+  ])
+  same([
+    ['空にする', 'ゴミ箱', 'ゴミ箱を空にしますから、少しお待ちください。', 'ゴミ箱の項目を削除しますから、少しお待ちください。'],
   ])
 })
 

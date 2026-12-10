@@ -1922,10 +1922,11 @@ const TR_SIL = String.raw`sil(?=i[nypv]|e(?:[cbmlry]|n(?![ctz]))|[mds]|(?!\p{L})
 // as JA_STEM + します is read - a substring, after main's alternatives; main's negation / past return still comes first (C1).
 // Guard G (C3): the new form does not count when the same read text holds a whole 空に negation or past form mirroring JA_STEM's し-
 // forms (しません / しない / せず / しました / した and their -てしまう / -ちゃう forms); 空にしたい / 空にしたら (desiderative,
-// conditional) and 空にしないで (request) are not G forms. G narrows only the new form. C4: before か it counts only verb-final (か
-// then 。, ！ or the end); a ？ question stays on main's ？ path.
+// conditional) and 空にしないで (request) are not G forms. G narrows only the new form. C4 (by role, TABLE NOTE 0416Z): the
+// question particle か withholds the new form only before ？ / ? (main's ？ path), どうか, な or ね; a verb-final か (then 。, ！ or
+// the end) counts, and a か that starts another word (から) or any other tail leaves the act stated and counts.
 const JA_EMPTY_G = `空に(?:しません|しない(?!で)|せず|しました(?!ら)|した(?![いくらり]|かっ|けれ(?!ど))|してしまいません|しちゃいません|してしまいました(?!ら)|してしまった(?!ら)|しちゃいました(?!ら)|しちゃった(?!ら)|し(?:てしまう|ちゃう)[\\p{Script=Han}\\p{Script=Katakana}\\p{Script=Hiragana}]{0,6}?(?:は|が|も)(?:ありません|ございません|ない|なく|なかった))`
-const JA_EMPTY_POLITE = `(?<!${JA_EMPTY_G}[\\s\\S]*)します(?!か(?![。！]|$))(?![\\s\\S]*${JA_EMPTY_G})`
+const JA_EMPTY_POLITE = `(?<!${JA_EMPTY_G}[\\s\\S]*)します(?!か(?:[？?]|どうか|な|ね))(?![\\s\\S]*${JA_EMPTY_G})`
 const TRASH_LOCALE = [
   { // ru
     verb: new RegExp(`(?<!\\p{L})(?:${RU_PART}|${RU_FUT}|удалить|стереть|уничтожить|очистить)(?!\\p{L})`, 'iu'),
