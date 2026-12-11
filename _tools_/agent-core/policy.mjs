@@ -1914,6 +1914,25 @@ const TR_FINITE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|faka
 // mail) stays free. The gate, negation and past arms are unchanged, as for boşalt-.
 const TR_IMM_PASSIVE = String.raw`(?:silinmek|kaldırılmak|yok\s+edilmek|imha\s+edilmek|boşaltılmak|temizlenmek|atılmak)`
 const TR_IMM_ACTIVE = String.raw`(?:silmek|kaldırmak|yok\s+etmek|imha\s+etmek|boşaltmak|temizlemek)`
+// CU-914 (table r2 = r1 + the table owner's TABLE CHANGE 1940Z taken whole as its TABLE OK; the policy owner's concur (1) - (6)):
+// the passive 'V-ilmek üzere' of the pending arm had no finiteness bound, so a passive imminent that is not its clause's predicate
+// asked. The free side is read by positive form; every other continuation keeps main's ask:
+//  F1 the subordinator 'iken' after it (the fused 'üzereyken' never matched);
+//  F2 a further predicate verb of the same clause, by verb morphology, not a stem list (TR_UZERE_VERB): a progressive (-Iyor), an
+//     ability form (-(y)AbIl-), or a passive / reflexive stem (-Il- / -In- / -lAn-) with a past, evidential, future or aorist ending
+//     ('bekliyor', 'ayarlanabilir', 'kuyruğa eklendi', 'Çöp Sepeti'ne taşındı'), up to four words after 'üzere';
+//  F3 an attributive participle right after it, before its head ('üzere olan 12 öğe', 'üzere seçilen öğeler'): ol- or a passive /
+//     reflexive / vowel stem + -(y)An, or -DIk;
+//  N 'değil' (as before); P the fused past 'üzereydi' never matched.
+// The clause ends (TR_UZERE_CLOSE) at TR_FINITE's marks and coordinators, a dash, a closing bracket ], a line break and a clause-opening
+// connective, so a verb after any of them is another clause's and frees nothing; the inverted / headline order ('Silinmek üzere 12
+// öğe', 'öğeler silinmek üzere şimdi.') and a comma (Q1, read as a close) keep the ask. The -dir / -ler endings ask in any position.
+const TR_UZERE_CLOSE_WORD = String.raw`(?:ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya\s+da|m[ıiuü]|zira|oysa|halbuki|yalnız|üstelik|hatta|ayrıca|yani|dolayısıyla|bu\s+(?:yüzden|nedenle))(?!\p{L})`
+const TR_UZERE_TOKEN = String.raw`(?!${TR_UZERE_CLOSE_WORD})(?!-(?!\p{L}))[^\s.!?;:,…"”’»)\]—–]+`
+const TR_UZERE_VERB = String.raw`(?:\p{L}{2,}yor\p{L}*|\p{L}{3,}[ae]bil\p{L}*|\p{L}{2,}[ıiuüae][ln](?:d[ıiuü]|t[ıiuü]|m[ıiuü]ş|[ae]c[ae]k|[ıiuü]r)\p{L}*)(?!\p{L})`
+const TR_UZERE_PARTICIPLE = String.raw`(?:(?:ol|\p{L}{2,}(?:[ıiuüae][ln]|y))[ae]n|\p{L}{2,}[dt][ıiuü]ğ\p{L}*)[ \t]+[\p{L}\d]`
+const TR_UZERE_FREE = String.raw`\s+değil|[ \t]+iken(?!\p{L})|[ \t]+${TR_UZERE_PARTICIPLE}|(?:[ \t]+${TR_UZERE_TOKEN}){0,4}?[ \t]+${TR_UZERE_VERB}`
+const TR_IMM_PASSIVE_PENDING = String.raw`${TR_IMM_PASSIVE}\s+üzere(?:(?:dir|ler)(?!\p{L})|(?!\p{L})(?!${TR_UZERE_FREE}))`
 const TR_ACC_OBJECT = String.raw`(?:öğe(?:yi|sini|leri(?:ni)?)|dosya(?:yı|sını|ları(?:nı)?)|belge(?:yi|sini|leri(?:ni)?)|nesne(?:yi|sini|leri(?:ni)?)|verileri(?:ni)?|içeri(?:ği(?:ni)?|kleri(?:ni)?)|tümünü|hepsini|çöp\s+sepeti['’]?ni|çöp\s+kutusu['’]?nu)`
 const TR_IMM_AT_ACTIVE = String.raw`${TR_ACC_OBJECT}(?:\s+(?:birazdan|şimdi|hemen|tamamen|kalıcı\s+olarak|otomatik(?:\s+olarak)?))?\s+atmak`
 const TR_ACTIVE_FUT_E = String.raw`(?:sil|yok\s+ed|imha\s+ed|temizley)(?:ecek(?:ler)?(?:dir)?|ecektir)`
@@ -2044,7 +2063,7 @@ const TRASH_LOCALE = [
     // CU-858 (table r1 OK'd by cu-researcher 03:14Z): the future perfect covers all seven passives, with olacak in both numbers and
     // -tIr. The active future of the seven stems (sil / kaldır / yok et / imha et / at / temizle / boşalt) asks too.
     // CU-858 fold: that active future is TR_ACTIVE_FUTURE above (a finite predicate; at- only after its accusative object).
-    pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_IMM_PASSIVE}\s+üzere(?:dir|ler)?(?!\s+değil)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere(?:siniz|sin|yiz|dir|ler)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere${TR_FINITE}|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
+    pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_IMM_PASSIVE_PENDING}|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere(?:siniz|sin|yiz|dir|ler)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere${TR_FINITE}|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
   },
 ]
 // CU-897 (narrowed scope s1 with cu-researcher's TABLE CHANGE (1) - (4), 5 Dec; class N1, by form and role): a negated -mIş
