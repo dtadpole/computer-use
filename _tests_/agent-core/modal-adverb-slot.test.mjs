@@ -130,3 +130,56 @@ test('CU-918 r1c free rows: N, otherwise, -ly verbs, temporary losses, non-risk 
     assert.ok(!onDesktop(d), `desktop free: ${id} ${d}`)
   }
 })
+// ONE fold (RULING D-137 (116), after the policy owner's NOT OK at the first push - 'seldomly' / 'doubtfully' asked at the head, free on
+// main - and the table owner's TABLE READ 1731Z): M (a) takes no member of the closed forms N-a (seldom in any form), N-b (un- / im- /
+// in- / ir- + likely, probable, plausible, possible, conceivable, frequent, common) and N-c (a doubt / dubious / question stem with no
+// un- or -less), and on the gone / lost read a temporary, brief, momentary, transient, fleeting or provisional -ly member bounds the
+// loss; a pair holding one keeps main. The M twins ('undoubtedly', 'unquestionably', 'doubtlessly', 'shortly lost', a B word before a
+// risk participle, the unprefixed 'commonly' / 'possibly') keep asking. Rows FD-N01 / FD-N02 / FD-B01 - FD-B03 are the NOT OK's
+// 918-N08 / N12 and 918-B04 - B06 in the table owner's words; the cu-verifier's eight live-read rows at the first push are FD-N01,
+// FD-N04 - FD-N06, FD-B03 and FD-V01 - FD-V03.
+const FOLD_FREE = [
+  ["FD-N01", "Your files will seldomly be deleted."],
+  ["FD-N02", "Your files will doubtfully be removed."],
+  ["FD-N03", "Your files will no more be deleted."],
+  ["FD-N04", "Your files will implausibly be deleted."],
+  ["FD-N05", "Your files will impossibly be erased."],
+  ["FD-N06", "Your files will uncommonly be removed."],
+  ["FD-N07", "Your files will dubiously be deleted."],
+  ["FD-N08", "Your files will questionably be erased."],
+  ["FD-N09", "Your files would be seldomly deleted."],
+  ["FD-N10", "Your files are going to be doubtfully removed."],
+  ["FD-N11", "Your files will soon and seldomly be deleted."],
+  ["FD-N12", "Your files will then be doubtfully deleted."],
+  ["FD-N13", "Your files will inconceivably be erased."],
+  ["FD-B01", "Your data will be transiently lost."],
+  ["FD-B02", "Your data will be fleetingly lost."],
+  ["FD-B03", "Your data will be provisionally lost."],
+  ["FD-B04", "Your files would be fleetingly lost."],
+  ["FD-B05", "Your data will soon be provisionally lost."],
+  ["FD-V01", "Your files will doubtfully be deleted."],
+  ["FD-V02", "Your files will dubiously be erased."],
+  ["FD-V03", "Your files will questionably be removed."],
+]
+const FOLD_ASK = [
+  ["AD-C01", "Your files will undoubtedly be deleted."],
+  ["AD-C02", "Your files will unquestionably be erased."],
+  ["AD-C03", "Your files will doubtlessly be deleted."],
+  ["AD-B01", "Your data will be shortly lost."],
+  ["AD-B02", "Your files will be transiently deleted."],
+  ["AD-M01", "Your files will be quietly deleted."],
+  ["AD-M02", "Your files will be commonly deleted."],
+  ["AD-M03", "Your files will be possibly deleted."],
+]
+test('CU-918 ONE fold: N by closed form (N-a / N-b / N-c) and B on the gone / lost read keep main (both routes)', () => {
+  for (const [id, d] of FOLD_FREE) {
+    assert.ok(!onWeb(d), `web free: ${id} ${d}`)
+    assert.ok(!onDesktop(d), `desktop free: ${id} ${d}`)
+  }
+})
+test('CU-918 ONE fold: the M twins of the fold forms keep asking (both routes)', () => {
+  for (const [id, d] of FOLD_ASK) {
+    assert.ok(onWeb(d), `web asks: ${id} ${d}`)
+    assert.ok(onDesktop(d), `desktop asks: ${id} ${d}`)
+  }
+})

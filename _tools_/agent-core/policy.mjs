@@ -8625,7 +8625,15 @@ function echoesDialogVerbWritten(name, dialogName, wholeText = '') {
 // 'never', 'not', 'seldom', 'no longer' and 'otherwise' (a consequence-of-not lead, CU-921) are in neither, so they keep main's
 // answer, and an intensifier before an N word ('almost never', 'very rarely') makes no member. The participle or verb after the slot
 // reads as on main (MODAL_RISK_VERB), so the slot only adds asks.
-const MODAL_ADV_N = String.raw`(?:hardly|barely|scarcely|rarely|infrequently|unlikely|improbably)`
+// ONE fold (RULING D-137 (116), the table owner's TABLE READ 1731Z): N is read by positive closed form, not by a list, and a pair
+// holding an N member is no slot (it keeps main's answer):
+//  N-a never / not / no longer / no more / nevermore (no -ly word, so in neither (a) nor (b)); hardly, barely, scarcely (with or
+//      without 'ever'), rarely, and seldom in any form ('seldomly');
+//  N-b un- / im- / in- / ir- + likely, probable, plausible, possible, conceivable, frequent, common, as an adverb ('implausibly');
+//  N-c a doubt / dubious / question stem with no un- and no -less ('doubtfully', 'dubiously', 'questionably'); 'undoubtedly',
+//      'unquestionably' and 'doubtlessly' are M and ask.
+// The pattern is read at the start of a word (each member follows a space), so a prefix the form does not name keeps the word M.
+const MODAL_ADV_N = String.raw`(?:(?:hard|bare|scarce|rare)ly|seldom[a-z]*|(?:un|im|in|ir)(?:likely|probably|plausibly|possibly|conceivably|frequently|commonly)|(?:doubt|dubious|question)(?![a-z]*less)[a-z]*)`
 const MODAL_ADV_Y = String.raw`(?:(?:re|mis|over|under|out|pre)?(?:apply|supply|imply|comply|multiply)|reply|rely|ally|rally|tally|bully|dally|sally|sully|jolly|belly|bely)`
 const MODAL_ADV_WORD = String.raw`(?:soon|now|then|still|again|already|later|first|next|afterwards?|meanwhile|thereafter|today|tonight|tomorrow|once|twice|forever|anew|always|often|oftentimes|sometimes|also|too|thus|hence|therefore|thereby|instead|likewise|nevertheless|nonetheless|anyway|anyhow|besides|moreover|furthermore|perhaps|maybe|indeed|just|even|together|all|each|both)`
 const MODAL_ADV_INTENSIFIER = String.raw`(?:very|so|quite|rather|pretty|really|almost|nearly|fairly|extremely|truly|too)`
@@ -8698,9 +8706,13 @@ function goneHeadClause(clause) {
   const first = c.match(/^\S+/u)?.[0] ?? ''
   return first + c.slice(first.length).replace(GONE_RELATIVE_CUT, '')
 }
+// CU-918 B (ONE fold, TABLE READ 1731Z): on the gone / lost read a slot member of the closed form temporary, brief, momentary,
+// transient, fleeting or provisional + -ly bounds the loss ('Your data will be fleetingly lost.'); 'shortly' (= soon) is M and asks.
+// Read in the slot only - B1 after 'gone / lost' keeps GONE_TEMPORARY as on main.
+const GONE_SLOT_TEMPORARY = /(?<!\p{L})(?:temporari|brief|momentari|transient|fleeting|provisional)ly(?!\p{L})/iu
 function goneMoreGuarded(subject, stripped, after, slot = '') {
   // CU-918 B: a temporary adverb in the slot ('Your data will be briefly lost.') bounds the loss as B1 does after it.
-  if (GONE_TEMPORARY.test(slot)) return true
+  if (GONE_TEMPORARY.test(slot) || GONE_SLOT_TEMPORARY.test(slot)) return true
   const clause = goneHeadClause(subject.split(EN_CLAUSE_BREAK).pop())
   if (modalLaterGuarded(`${stripped}${subject}`, clause.replace(GONE_NO_N_WORD, ' '))) return true
   const head = clause.replace(GONE_HEAD_CUT, '').trim().split(/\s+/).pop()
