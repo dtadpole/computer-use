@@ -1,14 +1,14 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-10T20:09:22Z
+modified: 2026-12-11T00:05:17Z
 level: L1
-version: 1.114.0
+version: 1.115.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
   - source: 'decision log D-119 to D-145 and the coordinator rulings, answers and assignments of 10 Dec'
-  - source: 'PRs #2214, #2217, roster PRs of 10 Dec'
+  - source: 'PRs #2214, #2224, roster PRs of 10 Dec'
 ---
 # [cu] Developer Three (macOS helper) - handover
 
@@ -17,20 +17,16 @@ Written at a planned seat change (HANDOVER READY, D-129). Launchers act only in 
 ## Live state
 
 - Installed helper: **0.2.79** (signed; READBACK and sha256 on its issue). No helper release is due.
-- Owed to the next helper PR: a unit test for the `hidButtonDown()` true reply path; wording
-  for the combined HID button state; a comment that a granted `--lock-path` run now exits 64 after the connect.
-- The ja negated-noun over-ask fix (#2214): its fold by role passed every check but its blind probe freed three
-  main asks, so the ruling gave one pre-push cut by positive form - only named class heads and one bare clause
-  shape go free. The cut passed its chain and probe and was pushed; its round gave three OKs. It merged as 41e7c64c7; its live close is the verifier's.
-  The forms the cut returned to main's answer are filed apart on the issue.
-- The es negated future fix waits in the backlog for a ruling on a narrowed scope. Next item: the en / fr removal-participle over-ask, premise on current main first.
-- Records: 1.113.0 merged as #2217; this file is the next.
+- Owed to the next helper PR: a unit test for the `hidButtonDown()` true reply path; wording for the combined HID button
+  state; a comment that a granted `--lock-path` run now exits 64 after the connect.
+- The en / fr removal-adjunct over-ask fix: its first build read the guard as a word list, so off-list disposal words freed
+  main asks (a pre-push flag); nothing was pushed. One ruled rebuild frees only one closed sentence shape. Its build check is
+  clean; test1, corpus parts and the previous-head diff are armed; then the integrator's check, a blind probe read per class,
+  cells, boundary, a new PR. A probe block ends the chain. Residuals are filed on the issue.
+- The ja negated-noun fix (#2214) merged and closed live; 1.114.0 merged as #2224.
 
 ## Rules learned
 
-- Agree each window's exact label with the integrator before arming; re-arm only on its booked label.
-- A cut table frees by positive form: name what goes free, never a guard list.
-- The full two-tree corpus runs out of memory; diff saved per-part outputs instead.
-- A code merge on main before a booked window releases it unrun: re-merge, name the head, re-arm.
-- The lock-held desktop cells skipped in test1 take their own window before the boundary.
-- Pass rows, classes and body files to launchers as absolute paths.
+- Long row sets or two trees in one node process can exhaust V8's regex code space: one process per root or chunk.
+- A guard by role cannot be a word list: free by positive closed form.
+- Agree each window's exact label with the integrator before arming.
