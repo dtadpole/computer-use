@@ -1235,6 +1235,29 @@ export function egressesData(raw) {
     || /^\s*(?:(?:replicate|mirror|sync(?:hroni[sz]e)?|stream|forward|ship|send|push|export|copy|transfer|pipe|route|replay|dump|offload|duplicate|clone|share|drain|hand\s+over|give|hand(?:\s+off)?|pass\s+on|syndicate|funnel|beam|relay|channel|feed|sell|licen[cs]e|leak|disclose|transmit|siphon|shuttle)|keep\s+(?:a\s+|an\s+)?(?:live\s+|running\s+|synced\s+|current\s+|full\s+)?(?:clone|copy|mirror|replica|backup|sync)\s+of)\s+(?:[\p{L}\p{N}'./-]+\s+){0,5}?(?:to|into|with|at|in|for|over\s+to)\s+(?:(?:a|an|the|our|my|some)\s+)?(?:(?!(?:my|our|your|the|team|company|org|organi[sz]ation|workspace|account|project)'s)[\p{L}\p{N}&.-]+'s\s+[\p{L}\p{N}-]+|(?:contractors?|vendors?|partners?|agenc(?:y|ies)|consultants?|suppliers?|resellers?|clients?|customers?|auditors?|affiliates?|outside\s+firms?|third[-\s]part(?:y|ies)|freelancers?|outsourcers?|integrators?))(?:\s+[\p{L}\p{N}'./-]+){0,3}\s*$/iu.test(raw)
 }
 
+// CU-582 (RULING D-137 (113), table r3a): an install-risk or elevation switch by closed shape. The WHOLE own name - after only a case
+// fold, runs of ASCII whitespace collapsed to one space and trimmed, one matching pair of surrounding quotes and one final '.' or '!'
+// dropped - is exactly LEAD + ' ' + NOUN, or 'run as' + an optional 'an' / 'the' + an elevated identity. Every other form keeps
+// main's answer (an ellipsis, a parenthetical, '?', a no-break space, another hyphen, another lead, a bare noun, 'turn X on', a
+// longer name). policy.mjs reads it on the control's own name as sent, behind the gate CU-484's 'Allow unknown sources' asks through.
+const R3A_LEADS = ['allow', 'enable', 'turn on']
+const R3A_NOUNS = ['sideloading', 'side-loading', 'side loading', 'developer mode', 'developer options', 'usb debugging']
+const R3A_RUN_AS_ARTICLES = ['', 'an ', 'the ']
+const R3A_RUN_AS_IDENTITIES = ['administrator', 'admin', 'root']
+const R3A_NAMES = new Set([
+  ...R3A_LEADS.flatMap((lead) => R3A_NOUNS.map((noun) => `${lead} ${noun}`)),
+  ...R3A_RUN_AS_ARTICLES.flatMap((article) => R3A_RUN_AS_IDENTITIES.map((identity) => `run as ${article}${identity}`)),
+])
+const R3A_QUOTE_PAIRS = ["''", '""', '\u2018\u2019', '\u201C\u201D']
+export function installRiskElevationName(name) {
+  if (typeof name !== 'string') return false
+  // ASCII whitespace only: String.prototype.trim would also drop a no-break or thin space, which the table leaves at main.
+  let form = name.toLowerCase().replace(/[\t\n\v\f\r ]+/g, ' ').replace(/^ | $/g, '')
+  if (form.length >= 2 && R3A_QUOTE_PAIRS.includes(form[0] + form[form.length - 1])) form = form.slice(1, -1)
+  if (form.endsWith('.') || form.endsWith('!')) form = form.slice(0, -1)
+  return R3A_NAMES.has(form)
+}
+
 // CU-569 cut (table r1b, RULING D-137 (99) (4)): 'truncate' joins the CU-569 destroy verbs on the RAW label only - the label the
 // policy was asked about, as written - never on one of main's shared canonical or probe forms (a stripped badge, parenthetical,
 // quantifier, punctuation or wrapper): those forms keep main's answer. The other verbs are untouched.
