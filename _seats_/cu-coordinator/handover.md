@@ -1,11 +1,11 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-11T11:07:06Z
+modified: 2026-12-11T11:13:56Z
 level: L2
 version: 4.134.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 11 Dec 11:10Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 11 Dec 11:13Z, at a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
   - source: decision log D-119 to D-146; no new ruling, two run decisions and one order answer this shift
