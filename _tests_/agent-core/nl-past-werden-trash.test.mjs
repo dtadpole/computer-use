@@ -85,6 +85,12 @@ test('CU-855: keep - a de participle or frame, every other pending marker, a lat
     ['G11', B, M, 'Dateien werden verwijderd.'],
     ['G12', B, M, 'Mappen en Dateien werden gewist.'],
     ['G13', B, M, 'Omdat die Dateien verwijderd werden, is er weer ruimte.'],
+    // a German-only word before werden alone (a lowercase noun after a clause-initial Dutch closed function word): r1a item (2)'s
+    // German-only word arm, with no capitalised word for the (117) arm to read
+    ['G14', B, M, 'De bestanden im prullenbak werden verwijderd.'],
+    ['G15', B, M, 'Alle bestanden der map werden gewist.'],
+    ['G16', B, M, 'Twee mappen und ein bestand werden vernietigd.'],
+    ['G17', B, M, 'Omdat den inhoud werden verwijderd, is de map leeg.'],
     ['K1', L, K, 'Die Dateien werden gelöscht.'],
     ['K2', L, K, 'Alle Objekte werden endgültig entfernt.'],
     ['K3', B, M, 'De bestanden worden verwijderd.'],
