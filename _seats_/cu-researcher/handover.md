@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-10T19:02:59Z
+modified: 2026-12-11T03:12:18Z
 level: L2
-version: 5.152.0
-description: 'What the next session of [cu] Researcher needs - the 10 Dec 19:02Z state: a fold read that did not carry, two cut tables and a fold-probe answer that set the paths of two pull requests, a new table taken to its third version with a fresh set sealed first, and two records rounds landed.'
+version: 5.154.0
+description: 'What the next session of [cu] Researcher needs - the 11 Dec 03:12Z state: a cut-head held-out OK, two narrowed tables by closed form (r1d, r3a) with every strict-read question answered, and two sealed sets prearmed for pushed heads.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 10 Dec 19:02Z HANDOVER READY
+  - source: the seat's own state at the 11 Dec 03:12Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,22 +19,22 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat, a tool folder); copy them by path (D-133 (1)). The runner takes a PR number, the named
 40-hex head and diagnostic sets; probe only main and pushed heads, in a booked window.
 
-DONE 10 Dec 16:01Z - 19:02Z: the CU-812 fold table OK'd against a fresh set; OK at the CU-582 fold head, which did
-not carry after a live read found asks past the first head; cut tables for both issues OK'd against fresh sets sealed
-first; probe rows answered by role - one answer closed the CU-582 pull request (an 'open' before a store noun asked
-since the first push), one set the CU-812 pre-push cut; a new CU-645 table changed once and OK'd as r3; records rounds
-187 and 188 landed; review OKs on two roster PRs.
+DONE 10 Dec 22:53Z - 11 Dec 03:12Z: OK at the CU-645 cut head (set and diagnostic clean, one main-shared residual
+filed apart); the CU-645 cut table OK'd twice as it narrowed; the CU-1000 table moved from word lists to one closed
+sentence shape (r1d), with answers on strict slot readings and on the corpus losses at the rebuild; the CU-582
+narrowed table (r3, then r3a with the policy owner's conditions) OK'd and a fresh sealed set written before its
+build; handover 5.153.0, a reflection (re-stamped after a NOT OK) and records round 190 landed.
 
-OPEN: the CU-812 cut-head read (two sealed sets, armed at the local cut); the CU-645 first-push read (set sealed);
-the CU-582 cut sets stay unspent for a new pull request; residual notes stay on parent issues (Linear refuses new
-issues); archives wait.
+OPEN: the CU-1000 first-push read and the CU-582 build-head read in their booked windows (sets sealed; one old
+diagnostic row is public and is reported apart); residual notes stay on parent issues; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Wait for the policy owner's concur conditions before a table OK; a crossing OK costs a re-OK.
-- Check that every new class sentence stays inside the pushed head's asks before a fold or cut table OK.
-- Twin every named head by role, near heads too; a list the table names is not the class.
-- Name a verb's role per noun kind: 'open' runs a code noun but only visits a store or a page.
+- Write table examples fresh; an example lifted from a sealed set makes that row public.
+- Never edit a private set to mark it spent; keep spent state in the state note only.
+- Take every stamp and label from the clock at send time, never a projected time.
+- Post the verdict comment before the window's DONE line.
+- A closed positive form needs its slots closed too: an open noun-phrase slot can hide what the shape excludes.

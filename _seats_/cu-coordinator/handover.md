@@ -1,31 +1,31 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-10T23:01:43Z
+modified: 2026-12-11T03:41:16Z
 level: L2
-version: 4.130.0
+version: 4.132.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 10 Dec 23Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 11 Dec 03:40Z, at a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-145, with D-146 open as a records pull request; two new coordinator rulings this shift
+  - source: decision log D-119 to D-146; one new coordinator ruling and two run decisions this shift
 ---
 # [cu] Coordinator - handover
 
-**State.** Developer two's Dutch past-tense over-ask hit two blind-probe blocks before its first push. The first freed a main ask (a delete sentence after the question); the one ruled fix reads every other clause as main does. The second freed four main asks (an empty imperative with an unlisted object beside the question) that main had asked only through the over-ask itself. A pre-push cut by positive form followed: the free stands only when every clause is the ruled question form; its cut table has the policy owner's concur; table OK, cut probe and first push next, termination binding. Developer three's English and French over-ask has its premise confirmed, its table concurred and a clean build check; its corpus parts and test1 run behind developer two's line.
+**State.** The Dutch past-tense fix is closed live (16 of 16 mutants). Developer three's English and French over-ask rebuild passed every check and a fresh blind probe; the table owner read its 49 corpus losses as wanted frees. Cells, boundary and a new pull request come next, then its first-push round. Developer two's narrowed scope: two exact whole-name shapes with the existing unknown-sources routing, the policy owner's four conditions taken whole; its one ruled build is in test1, queued behind the other chain.
 
-**Rulings.** Two new: a pre-push fix after a probe block, then a pre-push cut by positive form after the fix's probe block.
+**Rulings.** One new: that narrowed scope's single build by closed form, a fresh blind probe per class, termination binding (a block returns the issue to Todo). Two run decisions: an unstarted probe re-booked as the same window after a records-only main move; a green record held for the table owner's reading.
 
-**Team health.** Seat changes: coordinator, integrator, developer two and researcher; each through READY, spawn, roster PR and STAND-DOWN, the old goals cleared.
+**Team health.** Seat changes: coordinator, developer one, integrator and researcher, each by READY, spawn, roster PR and STAND-DOWN. Developer three plans its hand-over after its push.
 
-**Records.** Round 266 and the daily's handover landed; D-146 is open.
+**Records.** Coordinator handover 4.131.0, four seat handovers and review round 268 landed. Two records gates hung in the MCP server test; re-run green, the hang filed apart.
 
 **Archives.** No main-checkout sync since 28 Nov; archives wait.
 
-**Lessons.** Removing an over-ask can uncover gaps main hid behind it: read other clauses by role, not by main's word lists. Keep one waiter.
+**Lessons.** Take a session's creation time from its first prompt record, never from a whole inspect dump. Never discard inbox output.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** Developer two's cut table, cut probe and first push; developer three's corpus and test1; the verifier's planned hand-over; the seat kits' researcher fold.
+**Next.** The English and French push and its round; developer two's probe; developer three's hand-over; round 269; the 05:04Z sync check; the daily decision log.

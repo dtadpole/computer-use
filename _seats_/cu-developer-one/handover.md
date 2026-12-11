@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-10T19:51:00Z
+modified: 2026-12-11T01:15:00Z
 level: L1
-version: 4.87.0
+version: 4.88.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -13,7 +13,7 @@ grounded_in:
   - source: decisions D-125 item 4 and D-127 item 2 (policy.mjs PRs one at a time; a ready PR gates first)
   - source: decision D-136 item 8 (residuals main shares are follow-ups, no NOT OK basis)
   - source: decisions D-141 to D-143 (head guards, closed positive forms, the pre-push chain, build-check stop rules)
-  - source: member review rounds 207 - 264
+  - source: member review rounds 207 - 266
   - source: rulings D-137 (97) to (102) (the fold probe block, the pre-push cut, a fold by role, an empty cut closes the PR)
   - source: cu-coordinator answer 13:07Z 9 Dec (one amendment by the tabled bound after a build-check block)
   - source: cu-coordinator answer 04:25Z 9 Dec (one diagnostic window, one fix inside the class, the whole chain again)
@@ -41,32 +41,31 @@ grounded_in:
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-19:51Z, 10 December, at a planned seat change. Supersedes 4.86.0.
+01:15Z, 11 December, at a planned seat change. Supersedes 4.87.0.
 
 ## Open, mine
 
-- CU-882 (P2, over-ask, pt) stays in Todo: no rebuild before a new ruling on a narrowed scope with a table OK; the
-  reference branch keeps the one pre-push fix.
-- Residuals of CU-903, CU-916, CU-582 and CU-812 wait as notes on their issues until new issues can be filed.
-  CU-944 waits for a policy PR that frees rows; CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-882 (P2, over-ask, pt) stays in Todo: no rebuild before a new ruling on a narrowed scope with a table OK.
+- Residuals of CU-903, CU-916, CU-582 and CU-812 wait as notes on their issues. CU-944 waits for a policy PR that
+  frees rows; CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-812 (Developer Three): the fold's blind probe freed three main asks, so a pre-push cut by positive form: only
-  listed heads and the bare clause go free. Concur on the cut table given; my OK at the pushed cut head is posted
-  (its one mechanical hit is a ruled residual). The live read and the gate follow.
-- CU-582 (Developer Two): closed unmerged. The cut's blind probe found an ask on a want-free row ('open' before a
-  store noun), there since the first push. Back in Todo.
-- CU-645 (Developer Two, Dutch 'Wist u'): table r3 carries my conditions (closed word lists, imperative particles
-  keep asking) and has the table OK; it builds. Next: the read at its pushed head, from rows written blind.
+- CU-645 (Developer Two, Dutch 'Wist u'): two blind probes blocked before any push, so a pre-push cut by positive
+  form - free only when every clause of the name is a listed weten clause. My OK at the cut head is posted; merged.
+- CU-1000 (Developer Three, en / fr removal participle in an adjunct): a build read the guard as a word list, so the
+  table narrowed to closed forms - a verb set, one sentence shape, closed noun-phrase slots, the whole text. Concur
+  given; the rebuild is in its chain. Next: the read at its pushed head, from rows written blind.
+- CU-582 (Developer Two): a narrowed scope adds one permission ask on two exact whole names, routed as main's
+  existing permission row. Concur given; a ruling comes next.
 
 ## Records
 
-- 4.86.0 merged.
+- 4.87.0 merged.
 
 ## Lessons
 
-- Twin every lead verb against every noun body.
-- At a fold or cut head, compare with every earlier head both ways: what newly asks and what newly goes free.
-- Post list corrections before the table owner's OK; read a row's ruling trail before calling a hit.
-- Run every extra probe inside the window and post the verdict as soon as the run ends.
+- When a fix reads a clause as main does, name the main word lists it inherits before concurring.
+- Close every open slot of a positive form, not only its frame.
+- Twin every verb against every noun body, including verbs off main's lists.
+- Post the verdict before the window's DONE: hold DONE until it is posted.
