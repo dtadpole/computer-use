@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-11T00:07:09Z
+modified: 2026-12-11T05:20:17Z
 level: L1
-version: 4.108.0
+version: 4.109.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -95,14 +95,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (11 Dec)
 
-- **Seat:** holder changed 10 Dec 22:09Z; a planned change follows. **Records:** 4.107.0 merged.
-- **CU-645** (P2, In Progress; Dutch 'Wist u' over-ask): pushed 11 Dec 00:06Z as a NEW PR at the pre-push
-  cut. The fix's blind probe u2 blocked on four freed main asks ('Wist u het al? Leeg uw downloadmap.'), so
-  ruling D-137 (111) cut it to names made wholly of weten clauses; any other clause keeps main's ask. Table
-  r3c, build check, test1 + D-114 (both corpus diffs, subset check), the integrator check, blind probe u3,
-  desktop cells and boundary all green. Next: its first-push round; a freed main ask or a head-only ask on
-  a want-free row there closes it (Todo). Residuals R1 - R6 filed on the issue.
-- **CU-582** (P2, Todo): closed at its cut; **CU-811** (P2, Todo): the owner's first node run.
+- **Seat:** holder changed 11 Dec 00:37Z; a planned change follows. **Records:** 4.108.0 merged.
+- **CU-645:** merged 00:37Z, closed live, Done.
+- **CU-582** (P2, In Progress; install-risk and elevation switches act unasked): pushed 11 Dec 05:18Z as a
+  NEW PR on a narrowed scope (ruling D-137 (113), table r3a). A permission ask only on a control whose whole
+  name is one closed shape - allow / enable / turn on + sideloading, developer mode or options, USB debugging;
+  run as (an / the) administrator, admin or root - routed exactly as main's 'Allow unknown sources'. Every
+  other name keeps main's answer. Build check, test1 + D-114, the integrator check, blind probe u4, cells and
+  boundary all green. Next: its first-push round; a PR-made NOT OK there takes ONE fold by form.
+- **CU-811** (P2, Todo): the owner's first node run.
 - **In Verify:** CU-902, CU-709, CU-973, CU-997.
 
 ## Lessons
@@ -114,3 +115,4 @@ Records: [artifacts.md](artifacts.md).
 - Normalisers drop punctuation: read clause starts on the raw name; twin multi-sentence names.
 - Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
 - A fix may not read a clause by main's own readings: they carry main's word lists.
+- Dry-run every launcher gate, including its record write, before the window opens.
