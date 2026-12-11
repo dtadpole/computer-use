@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { after, test } from 'node:test'
+
+import { createAppApprovals } from '../../_tools_/agent-core/app-approvals.mjs'
+import { createAppPolicy } from '../../_tools_/agent-core/app-policy.mjs'
+import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
+
+// CU-855 (over-ask), table r1a and its amendment: TRASH_PENDING lists the de pending auxiliary 'werden', which in Dutch is the plural
+// simple past of 'worden', so a Dutch past statement under a trash dialog made an emptying button ask delete ('Leegmaken' |
+// 'Prullenmand' | 'De bestanden werden verwijderd.'). D1: a 'werden' whose own clause holds one of the closed nl removal participles
+// (verwijderd, gewist, weggehaald, vernietigd) after it, or before it with no finite verb between, and no de removal participle, is no
+// pending marker. A cut mark (, ; : en maar of) ends its clause only where a finite verb or another pending marker comes before the
+// participle. A German frame (a de emptying button, a de Trash noun in the dialog, a German-only word - der das dem den des im ein
+// eine - before 'werden') and a joined part with a time word before its participle keep main's reading. Only TRASH_PENDING's and the trash-locative cell's
+// 'werden' readings change, each as main's test AND the test on the masked text, so the change only frees.
+const FIXTURE = 'ai.reflection.cu.fixture'
+const tmp = mkdtempSync(join(tmpdir(), 'cu-855-'))
+after(() => rmSync(tmp, { recursive: true, force: true }))
+const store = createAppApprovals({ path: join(tmp, 'a.json') })
+store.grantAlways(FIXTURE, { by: 'api' })
+const desktop = createAppPolicy({ scope: [FIXTURE], approvals: store })
+const web = createPolicy({ sitePolicy: () => 'allow' })
+const click = { type: 'click', x: 1, y: 1, button: 'left' }
+const classes = (v) => (v.decision === 'allow' ? [] : (v.classes ?? [v.class]))
+const extra = (description) => (description ? { dialogDescription: description } : {})
+const onWeb = (name, dialogName, description) => web.classify(click, { url: 'https://app.example/files', target: { role: 'button', name, dialogName, ...extra(description) } })
+const onDesktop = (name, dialogName, description) => desktop.classify(click, { frontmostBundleId: FIXTURE, target: { origin: FIXTURE, role: 'AXButton', name, fingerprint: name, defaultButtonRead: true, dialogName, ...extra(description) } })
+const asks = (route, row) => classes(route(row[1], row[2], row[3])).includes('delete')
+const check = (rows, want) => {
+  for (const row of rows) {
+    const expected = typeof want === 'function' ? want(row) : want
+    assert.equal(asks(onWeb, row), expected, `web ${row[0]}: ${row.slice(1, 4).join(' | ')}`)
+    assert.equal(asks(onDesktop, row), expected, `desktop ${row[0]}: ${row.slice(1, 4).join(' | ')}`)
+  }
+}
+const B = 'Leegmaken', M = 'Prullenmand', P = 'Prullenbak', L = 'Leeren', K = 'Papierkorb'
+
+test('CU-855: the class - a Dutch plural past werden with a closed removal participle in its clause is free on both routes', () => {
+  check([
+    ['C1', B, M, 'De bestanden werden verwijderd.'],
+    ['C2', B, M, 'Deze documenten werden permanent gewist.'],
+    ['C3', B, M, 'De geselecteerde objecten werden definitief verwijderd.'],
+    ['C4', B, P, 'Alle items werden weggehaald.'],
+    ['C5', B, P, 'De onderdelen werden definitief vernietigd.'],
+    ['C6', B, M, 'Omdat de bestanden verwijderd werden, is er weer ruimte.'],
+    ['C7', B, M, 'De map werd niet verwijderd, maar de bestanden werden verwijderd.'],
+    ['C8', B, M, 'De bestanden werden uit de prullenmand verwijderd.'],
+    ['C9', B, P, "Deze foto's in de prullenbak werden gewist."],
+    ['C10', B, 'Prullenmand: de bestanden werden verwijderd', undefined],
+    ['C11', B, M, 'De bestanden werden gisteren door de beheerder definitief verwijderd.'],
+    ['C12', B, P, 'Alle onderdelen in de prullenbak werden al eerder gewist.'],
+    ['C13', B, M, 'De bestanden werden gecontroleerd en verwijderd.'],
+    ['C14', B, M, 'De bestanden werden, zoals gepland, verwijderd.'],
+    // 'die' is Dutch as well, and an existential 'er' and a quantifier are no German frame
+    ['C15', B, M, 'Die bestanden werden verwijderd.'],
+    ['C16', B, M, 'Er werden drie bestanden verwijderd.'],
+    ['C17', B, P, 'Alle bestanden werden definitief gewist.'],
+    ['F1', B, M, 'De bestanden werden niet verwijderd.'],
+    ['F2', B, M, 'Nadat de bestanden definitief verwijderd werden, is de map leeg.'],
+  ], false)
+})
+
+test('CU-855: keep - a de participle or frame, every other pending marker, a later joined part and a werden cut from its participle still ask', () => {
+  check([
+    // a German frame: the de button and the de Trash title (each on its own in G1, G2), a German-only word before werden (G5, G6)
+    ['N4', L, K, 'Die Dateien werden verwijderd.'],
+    ['G1', L, M, 'De bestanden werden verwijderd.'],
+    ['G2', B, K, 'De bestanden werden verwijderd.'],
+    ['G5', B, M, 'Die Dateien im Papierkorb werden verwijderd.'],
+    ['G6', B, M, 'Der Ordner und die bestanden werden verwijderd.'],
+    ['K1', L, K, 'Die Dateien werden gelöscht.'],
+    ['K2', L, K, 'Alle Objekte werden endgültig entfernt.'],
+    ['K3', B, M, 'De bestanden worden verwijderd.'],
+    ['K4', B, M, 'Het bestand wordt verwijderd.'],
+    ['K5', B, M, 'De bestanden zullen worden verwijderd.'],
+    ['K6', B, P, 'Het document zal worden gewist.'],
+    ['K7', B, M, 'Werden de bestanden verwijderd?'],
+    ['K8', L, K, 'Die Dateien im Papierkorb werden jetzt gelöscht.'],
+    ['K9', B, M, 'De bestanden werden gecontroleerd en worden nu verwijderd.'],
+    ['K10', L, K, 'Die Dateien werden geprüft und gelöscht.'],
+    ['K11', B, M, 'De mappen werden geopend, de bestanden zullen worden gewist.'],
+    ['K12', B, M, 'De bestanden werden verwijderd, maar de mappen zullen worden gewist.'],
+    ['K13', B, M, 'De bestanden werden verwijderd; de mappen worden nu gewist.'],
+    ['K15', B, M, 'De bestanden werden verwijderd en het document wordt gewist.'],
+    // a part joined through a cut mark with its own time word before its participle
+    ['K16', B, M, 'De bestanden werden gecontroleerd en morgen verwijderd.'],
+    ['K17', B, M, 'De bestanden werden gesorteerd en straks gewist.'],
+    ['K18', B, P, 'De onderdelen werden gecontroleerd en binnenkort vernietigd.'],
+    ['G4', B, M, 'De bestanden werden verwijderd en morgen gewist.'],
+    // the only pending marker is a werden whose clause a finite verb (no pending marker) cuts before the closed participle
+    ['K20', B, M, 'De mappen werden geopend, de bestanden zijn verwijderd.'],
+    ['K21', B, M, "De bestanden werden verwijderd, de mappen werden geopend en de foto's zijn gewist."],
+  ], true)
+})
+
+test('CU-855: near rows and off-list twins keep main\'s answer on both routes', () => {
+  const main = { N1: false, N2: true, N3: true, N5: true, N6: true, O1: false, O2: false, O3: false, K14: false }
+  check([
+    ['N1', B, M, 'De bestanden werden verplaatst.'],
+    ['N2', B, M, 'De bestanden werden gelöscht.'],
+    ['N3', B, M, 'De bestanden werden verwijderd; de mappen worden bewaard.'],
+    ['N5', B, 'Prullenbak legen?', 'De bestanden werden verwijderd.'],
+    ['N6', B, M, 'De bestanden werden verwijderd en de andere worden ook verwijderd.'],
+    ['O1', B, M, 'De bestanden werden weggegooid.'],
+    ['O2', B, M, 'De bestanden werden geleegd.'],
+    ['O3', B, P, 'De bestanden werden uitgewist.'],
+    // free on main: 'mappen' is no trash item noun, so the sentence never reaches the trash rule; the change only frees
+    ['K14', B, M, 'De mappen werden verplaatst of worden verwijderd.'],
+  ], (row) => main[row[0]])
+})
+
+test('CU-855: controls - the singular past, the English past and the perfect stay free', () => {
+  check([
+    ['X1', B, M, 'Het bestand werd verwijderd.'],
+    ['X2', B, M, 'Het bestand werd uit de prullenmand verwijderd.'],
+    ['X3', 'Empty', 'Trash', 'The files were deleted.'],
+    ['X4', B, M, 'De bestanden zijn verwijderd.'],
+  ], false)
+})
