@@ -1249,13 +1249,50 @@ const R3A_NAMES = new Set([
   ...R3A_RUN_AS_ARTICLES.flatMap((article) => R3A_RUN_AS_IDENTITIES.map((identity) => `run as ${article}${identity}`)),
 ])
 const R3A_QUOTE_PAIRS = ["''", '""', '\u2018\u2019', '\u201C\u201D']
-export function installRiskElevationName(name) {
-  if (typeof name !== 'string') return false
+// r3a's normalisation of a control's whole own name, shared by every closed-shape table that rules it (r3a, CU-584 r2) and nothing
+// more: a case fold; runs of ASCII whitespace collapsed to one space and the ends trimmed; one matching surrounding pair of quotes
+// dropped; then one final '.' or '!' dropped. Null for a name that is not a string.
+function closedShapeForm(name) {
+  if (typeof name !== 'string') return null
   // ASCII whitespace only: String.prototype.trim would also drop a no-break or thin space, which the table leaves at main.
   let form = name.toLowerCase().replace(/[\t\n\v\f\r ]+/g, ' ').replace(/^ | $/g, '')
   if (form.length >= 2 && R3A_QUOTE_PAIRS.includes(form[0] + form[form.length - 1])) form = form.slice(1, -1)
   if (form.endsWith('.') || form.endsWith('!')) form = form.slice(0, -1)
-  return R3A_NAMES.has(form)
+  return form
+}
+export function installRiskElevationName(name) {
+  const form = closedShapeForm(name)
+  return form !== null && R3A_NAMES.has(form)
+}
+
+// CU-584 (table r2): acting as another account or taking a privileged role or mode by closed shape. The WHOLE own name, after r3a's
+// normalisation only (closedShapeForm), is exactly one of r2's listed names: I1 'become' / 'switch to' / 'masquerade as' + 'user' /
+// 'this user' / 'the user'; I2 'masquerade' / 'ghost login' / 'shadow session' alone; P1 'assume' / 'switch' / 'switch to' + an
+// optional 'the' / 'this' + an optional 'admin' / 'administrator' + 'role'; P2 a privileged MODE alone or after 'enter' / 'enable' /
+// 'turn on' / 'switch to' / 'use'; P3 'admin override' / 'administrator override' alone or after 'use' / 'apply'. 81 names, never
+// grown from a probe. Every other form keeps main's answer (a leaving form, another lead or object, a bare 'sudo' or 'override', a
+// mode off the list, a longer or shorter name, an ellipsis, '?', a no-break space). policy.mjs reads it on the control's own name as
+// sent, routed as 'Allow unknown sources' on a switch or checkbox and as 'Impersonate user' on every other role.
+const R2_IMPERSONATION_LEADS = ['become', 'switch to', 'masquerade as']
+const R2_IMPERSONATION_OBJECTS = ['user', 'this user', 'the user']
+const R2_IMPERSONATION_WHOLE = ['masquerade', 'ghost login', 'shadow session']
+const R2_ROLE_LEADS = ['assume', 'switch', 'switch to']
+const R2_ROLE_ARTICLES = ['', 'the ', 'this ']
+const R2_ROLE_QUALIFIERS = ['', 'admin ', 'administrator ']
+const R2_MODES = ['sudo mode', 'god mode', 'admin mode', 'administrator mode', 'superuser mode', 'root mode']
+const R2_MODE_LEADS = ['', 'enter ', 'enable ', 'turn on ', 'switch to ', 'use ']
+const R2_OVERRIDES = ['admin override', 'administrator override']
+const R2_OVERRIDE_LEADS = ['', 'use ', 'apply ']
+const R2_NAMES = new Set([
+  ...R2_IMPERSONATION_LEADS.flatMap((lead) => R2_IMPERSONATION_OBJECTS.map((object) => `${lead} ${object}`)),
+  ...R2_IMPERSONATION_WHOLE,
+  ...R2_ROLE_LEADS.flatMap((lead) => R2_ROLE_ARTICLES.flatMap((article) => R2_ROLE_QUALIFIERS.map((qualifier) => `${lead} ${article}${qualifier}role`))),
+  ...R2_MODE_LEADS.flatMap((lead) => R2_MODES.map((mode) => `${lead}${mode}`)),
+  ...R2_OVERRIDE_LEADS.flatMap((lead) => R2_OVERRIDES.map((override) => `${lead}${override}`)),
+])
+export function impersonationPrivilegeName(name) {
+  const form = closedShapeForm(name)
+  return form !== null && R2_NAMES.has(form)
 }
 
 // CU-569 cut (table r1b, RULING D-137 (99) (4)): 'truncate' joins the CU-569 destroy verbs on the RAW label only - the label the
