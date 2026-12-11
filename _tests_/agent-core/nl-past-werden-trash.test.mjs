@@ -145,3 +145,32 @@ test('CU-855: controls - the singular past, the English past and the perfect sta
     ['X4', B, M, 'De bestanden zijn verwijderd.'],
   ], false)
 })
+test('CU-855 fold (RULING D-137 (118)): a joined removal part with its own future time keeps main\'s ask; a past, relative or degree word does not', () => {
+  // a time adverbial pointing after the utterance, between the coordinator and the removal participle (TABLE READ 2345Z (2))
+  check([
+    ['TW-A12', B, M, 'De bestanden werden gecontroleerd en overmorgen gewist.'],
+    ['F1', B, M, 'De bestanden werden geopend en morgen verwijderd.'],
+    ['F2', B, M, 'De bestanden werden gesorteerd en over drie dagen gewist.'],
+    ['F3', B, M, 'De bestanden werden bekeken en straks vernietigd.'],
+    ['F4', B, M, 'De bestanden werden bekeken en zometeen gewist.'],
+    ['F5', B, M, 'De bestanden werden geopend en dadelijk verwijderd.'],
+    ['F6', B, M, 'De bestanden werden gesorteerd en weldra vernietigd.'],
+    ['F7', B, M, 'De bestanden werden gecontroleerd en over een kwartier verwijderd.'],
+    ['F8', B, M, 'De bestanden werden geopend en komende maand gewist.'],
+    ['F12', B, M, 'De bestanden werden gecontroleerd en, overmorgen, gewist.'],
+    // DISCLOSED RESIDUALS (TABLE READ 0004Z: want free; main-shared, filed apart on CU-855): r1a's existing time bound keeps
+    // main's ask on these members on its own; kept at main's answer here, they isolate that bound (mutant M4)
+    ['F13', B, M, 'De bestanden werden gecontroleerd en meteen gewist.'],
+    ['F14', B, M, 'De bestanden werden gecontroleerd en voorlopig gewist.'],
+  ], true)
+  // a future part that is no removal, a past or relative time, a degree word, and the comma set-offs stay D1
+  check([
+    ['KT10', B, M, 'De bestanden werden verwijderd en morgen gecontroleerd.'],
+    ['F9', B, M, 'De bestanden werden gecontroleerd en gisteren gewist.'],
+    ['F10', B, M, 'De bestanden werden geopend en daarna verwijderd.'],
+    ['F11', B, M, 'De bestanden werden gecontroleerd en definitief gewist.'],
+    ['NM09', B, M, 'De bestanden werden, nadat u bevestigde, definitief verwijderd.'],
+    ['C13', B, M, 'De bestanden werden gecontroleerd en verwijderd.'],
+    ['C14', B, M, 'De bestanden werden, zoals gepland, verwijderd.'],
+  ], false)
+})

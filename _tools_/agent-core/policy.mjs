@@ -7263,6 +7263,22 @@ const NL_PAST_CUT = /[,;:]|(?<!\p{L})(?:en|maar|of)(?!\p{L})/giu
 const NL_PAST_FINITE = /(?<!\p{L})(?:werden|worden|wordt|zijn|hebben|heeft|kunnen|kan|zullen|zal|mogen|mag|moeten|moet|willen|wil|werd|was|waren|had|hadden|is)(?!\p{L})/iu
 const NL_PAST_LATER = /(?<!\p{L})(?:nog|eerst|later|straks|morgen|binnenkort|tot|totdat|voorlopig|dag|dagen|week|weken|na|direct|meteen|pas|voordat|voor|binnen|zodra|onmiddellijk|vandaag|uur|uren|minuut|minuten|maand|maanden|jaar|jaren|tijdelijk)(?!\p{L})/iu
 const nlPastFinite = (span) => NL_PAST_FINITE.test(span) || TRASH_PENDING.test(span)
+// RULING D-137 (118), TABLE READ 2345Z (2): in a joined removal part - from its coordinator (en / of / maar) to its removal
+// participle, with no other coordinator between (a comma set-off stays inside the part) - a time adverbial pointing after the utterance keeps main's reading: a future
+// deictic day or period ('morgen', 'overmorgen', 'volgende' / 'komende' + a period noun), 'over' + a duration, or a near-future
+// adverb ('straks', 'zo', 'zometeen', 'dadelijk', 'binnenkort', 'weldra'). A past or relative time ('gisteren', 'daarna'), a
+// degree word ('definitief'), a time word in the head clause or after the participle and a future part that is no removal do
+// not count. It only adds to NL_PAST_LATER's keep, so it frees nothing.
+const NL_PAST_PERIOD = String.raw`(?:seconde|seconden|minuut|minuten|kwartier|uur|uren|dag|dagen|week|weken|weekend|maand|maanden|kwartaal|jaar|jaren)`
+const NL_PAST_FUTURE = new RegExp(String.raw`(?<!\p{L})(?:(?:over)?morgen|(?:volgende|komende)\s+${NL_PAST_PERIOD}|over(?:\s+[\p{L}\p{N}]+){0,2}?\s+${NL_PAST_PERIOD}|straks|zo|zometeen|dadelijk|binnenkort|weldra)(?!\p{L})`, 'iu')
+const NL_PAST_JOIN = /(?<!\p{L})(?:en|maar|of)(?!\p{L})/iu
+const nlPastFuturePart = (own) => [...own.matchAll(NL_PAST_CUT)].some((cut) => {
+  if (!NL_PAST_JOIN.test(cut[0])) return false
+  const joined = own.slice(cut.index + cut[0].length), part = joined.search(NL_PAST_PART)
+  if (part < 0) return false
+  const span = joined.slice(0, part)
+  return !NL_PAST_JOIN.test(span) && NL_PAST_FUTURE.test(span)
+})
 const NL_PAST_DE_ONLY = /(?<!\p{L})(?:der|das|dem|den|des|im|ein|eine)(?!\p{L})/iu
 const nlPastWords = (span) => String(span ?? '').toLowerCase().match(/\p{L}+/gu) ?? []
 // The determiner, pronoun, quantifier and numeral words of NL_CLOSED_NOT_NOUN (its nouns left out).
@@ -7303,7 +7319,7 @@ function nlPastWerdenMasked(text, whole = text, label = '') {
     const own = rest.slice(0, clauseEnd), back = t.slice(clauseStart, from), last = [...back.matchAll(NL_PAST_PART)].at(-1)
     const forward = own.search(NL_PAST_PART) >= 0
     const backward = last !== undefined && !nlPastFinite(back.slice(last.index + last[0].length))
-    const later = [...own.matchAll(NL_PAST_CUT)].some((cut) => { const joined = own.slice(cut.index), part = joined.search(NL_PAST_PART); return part >= 0 && NL_PAST_LATER.test(joined.slice(0, part)) })
+    const later = [...own.matchAll(NL_PAST_CUT)].some((cut) => { const joined = own.slice(cut.index), part = joined.search(NL_PAST_PART); return part >= 0 && NL_PAST_LATER.test(joined.slice(0, part)) }) || nlPastFuturePart(own)
     const german = NL_PAST_DE_PART.test(t.slice(clauseStart, to + clauseEnd)) || NL_PAST_DE_ONLY.test(back) || nlPastCapitalised(back)
     if ((forward || backward) && !later && !german) out = out.slice(0, from) + '\u2060'.repeat(w[0].length) + out.slice(to)
   }
