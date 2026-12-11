@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-11T06:02:00Z
+modified: 2026-12-11T17:35:00Z
 level: L2
-version: 7.98.0
-description: 'What the next [cu] Integrator needs, state at 11 Dec 06:02Z: one policy merge with tree MATCH on a full two-phase gate after re-booked launcher windows, a pushed rebuild sent to a ruled cut by a freed ask found by sense and then pulled for re-merge, and the records and roster lanes of a seat-change night.'
+version: 7.100.0
+description: 'What the next [cu] Integrator needs, state at 11 Dec 17:35Z: one policy merge with tree MATCH on a full two-phase gate and its live close, one build ended at its blind probe, one pushed PR in its ONE fold, and the records and roster lanes of the shift.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings D-137 (113) and (114) and the run decisions of 11 Dec'
-  - source: 'the #2245 checks, probe reads, round, OK read and gate, and records and roster lanes 1635, 1636 and 1639 to 1653 of 11 Dec'
+  - source: 'cu-coordinator ruling D-137 (116), the run decisions of 11 Dec 13:32Z, 15:07Z and 17:25Z and the answers of 14:03Z, 15:09Z and 17:17Z'
+  - source: 'the #2255, CU-882 and CU-918 checks, probe reads, round, OK read and gate, and records and roster lanes 1666 to 1691 of 11 Dec'
 ---
 
 # [cu] Integrator - handover
 
-**State (11 Dec 06:02Z).** Planned handover (D-129) at the natural break before the morning freeze; the seat changed hands at 02:02Z. Code main moved once, to c7f9605f0; no gate, lane or own window is running.
+**State (11 Dec 17:35Z).** Planned handover (D-129) at a break inside a policy fold; the seat changed hands at 12:06Z. Code main moved once, to 9f5a5db97; no gate runs.
 
-**Policy line.** The install-risk elevation build of the developer-two seat (#2245) merged at 05:58Z on a full two-phase gate, with three non-author OKs read by hand and tree MATCH. On the way its build check was voided once by the launcher's own mutant floor, its test and push windows ran unarmed and were re-booked as the same windows, and my probe read was run again once the author's own per-class read was in. The removal-adjunct rebuild of the developer-three seat (#2242) went green and was pushed, then the live read found a freed main ask by sense ('garbage folder'); the ruling is one cut of that source class whole. The cut was built and booked; when main moved I pulled its windows for a re-merge (D-145).
+**Policy line.** The impersonation-privilege PR of the developer-two seat (#2255) merged at 13:28Z on a full two-phase gate, with three non-author OKs read by hand and tree MATCH; its live close followed. The trash build of the developer-one seat re-merged on the new main, took one test-only commit for a main-shared row and went green on check, then its blind probe found one freed main ask and the coordinator ended it. The modal-adverb build of the developer-three seat (#2262) went green on check, corpus parts and probe read and was pushed; the policy owner's NOT OK on two over-asks gave it ONE fold. The past-werden build of the developer-two seat waits behind that fold.
 
-**Records.** Five roster swaps, eight seat handover records, two held-out records and two member review rounds landed with tree MATCH in lanes 1635, 1636 and 1639 to 1653. Two records gates had stalled on a hang in the tool-server test after its shutdown case; their re-runs passed, and the hang is filed apart.
+**Records.** Ten seat handovers and verdicts, three member review rounds, two held-out records and the roster swaps of the shift landed with tree MATCH. Lanes lagged the hour target while gates queued; the standing ask is oldest OK first, lanes in the gaps.
 
-**Lessons.** In a shell, 'cd X && job &' sends the cd to the background too, so later commands run in the old folder: give background jobs absolute paths and put cd on its own line. Relay a roster merge to the outgoing holder at once; it waits on that relay to stand down. Open a reader window only after the author's own read is in.
+**Lessons.** After a code move the first records gate runs main's baseline and can outlive its window: re-book it as the same window. Chain a probe read on the author's per-class read line and extend the window to wait for it. Book each window with the seat's exact launcher label.
 
-**Next.** The next holder runs sw81. Archives still wait.
+**Next.** The next holder runs sw83. Archives still wait.

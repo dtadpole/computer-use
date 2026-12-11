@@ -8676,7 +8676,35 @@ function echoesDialogVerbWritten(name, dialogName, wholeText = '') {
 // ('Account deletion') is read as the act it states, and an access statement ('It will be able to read ...', '... requests access',
 // 'gives the app full disk access') as 'Grant access'. Future / conditional forms only ('has been deleted' is a notice), and only
 // risky verbs ('Doing so opens the volume' stays free). Each name is then judged like the title (additions only).
-const MODAL_ADVERB = String.raw`(?:(?:permanently|immediately|automatically|also|forever|irreversibly|completely|instantly|then|all)\s+)?`
+// CU-918 (table r1c - the table owner's TABLE CHANGE 1307Z taken whole as its TABLE OK; the policy owner's concur (1) - (4)): the
+// slot held one adverb from a closed list of ten, so any other adverb hid the pending act ('Your account will be quietly deleted.').
+// It now takes one or two members (two in a plain sequence or joined by 'and'; a comma pair or three or more stay as main), each an
+// optional intensifier / degree word (MODAL_ADV_INTENSIFIER, one member with the adverb after it) and then
+//  (a) one word ending in -ly that is no N word (MODAL_ADV_N, by sense: the act does not, almost never or probably will not happen)
+//      and no en verb ending in -ly (MODAL_ADV_Y: apply / supply / reply ... with their compounds), or
+//  (b) one non -ly adverb of time / order, frequency, linking / consequence or stance, or a floating quantifier (MODAL_ADV_WORD).
+// 'never', 'not', 'seldom', 'no longer' and 'otherwise' (a consequence-of-not lead, CU-921) are in neither, so they keep main's
+// answer, and an intensifier before an N word ('almost never', 'very rarely') makes no member. The participle or verb after the slot
+// reads as on main (MODAL_RISK_VERB), so the slot only adds asks.
+// ONE fold (RULING D-137 (116), the table owner's TABLE READ 1731Z): N is read by positive closed form, not by a list, and a pair
+// holding an N member is no slot (it keeps main's answer):
+//  N-a never / not / no longer / no more / nevermore (no -ly word, so in neither (a) nor (b)); hardly, barely, scarcely (with or
+//      without 'ever'), rarely, and seldom in any form ('seldomly');
+//  N-b un- / im- / in- / ir- + likely, probable, plausible, possible, conceivable, frequent, common, as an adverb ('implausibly');
+//  N-c a doubt / dubious / question stem with no un- and no -less ('doubtfully', 'dubiously', 'questionably'); 'undoubtedly',
+//      'unquestionably' and 'doubtlessly' are M and ask.
+// The pattern is read at the start of a word (each member follows a space), so a prefix the form does not name keeps the word M.
+const MODAL_ADV_N = String.raw`(?:(?:hard|bare|scarce|rare)ly|seldom[a-z]*|(?:un|im|in|ir)(?:likely|probably|plausibly|possibly|conceivably|frequently|commonly)|(?:doubt|dubious|question)(?![a-z]*less)[a-z]*)`
+const MODAL_ADV_Y = String.raw`(?:(?:re|mis|over|under|out|pre)?(?:apply|supply|imply|comply|multiply)|reply|rely|ally|rally|tally|bully|dally|sally|sully|jolly|belly|bely)`
+const MODAL_ADV_WORD = String.raw`(?:soon|now|then|still|again|already|later|first|next|afterwards?|meanwhile|thereafter|today|tonight|tomorrow|once|twice|forever|anew|always|often|oftentimes|sometimes|also|too|thus|hence|therefore|thereby|instead|likewise|nevertheless|nonetheless|anyway|anyhow|besides|moreover|furthermore|perhaps|maybe|indeed|just|even|together|all|each|both)`
+const MODAL_ADV_INTENSIFIER = String.raw`(?:very|so|quite|rather|pretty|really|almost|nearly|fairly|extremely|truly|too)`
+const MODAL_ADV_MEMBER = String.raw`(?:${MODAL_ADV_INTENSIFIER}\s+)?(?:(?!(?:${MODAL_ADV_N}|${MODAL_ADV_Y})(?![a-z]))[a-z]{2,}ly|${MODAL_ADV_WORD})(?![a-z])`
+const MODAL_ADV_ONE = String.raw`${MODAL_ADV_MEMBER}\s+`
+const MODAL_ADV_TWO = String.raw`${MODAL_ADV_MEMBER}\s+(?:and\s+)?${MODAL_ADV_MEMBER}\s+`
+const MODAL_ADVERB = String.raw`(?:${MODAL_ADV_TWO}|${MODAL_ADV_ONE})?`
+// CU-918: in the will / would / going-to slot the members stand before 'be', after it or one on each side ('will soon be deleted',
+// 'will then be permanently deleted'), two at most in all; the imminent passive takes them after 'about to be' / 'of being'.
+const MODAL_AUX_BE = String.raw`(?:${MODAL_ADV_TWO}be\s+|${MODAL_ADV_ONE}be\s+(?:${MODAL_ADV_ONE})?|be\s+${MODAL_ADVERB})`
 const MODAL_CONDITION = String.raw`(?:once|when|after|if|as\s+soon\s+as)\s+you\s+(?:confirm|continue|proceed)\w*,?\s+`
 // CU-859: the auxiliaries are the shared English fragments (EN_WILL, EN_WOULD, EN_GOING_TO), so a contraction attached to the
 // subject reads as its full word ("Your account'll be deleted", "This'll erase the volume", "Your data'll be gone"): the space
@@ -8689,7 +8717,7 @@ const MODAL_CONDITION = String.raw`(?:once|when|after|if|as\s+soon\s+as)\s+you\s
 // below (modalLaterGuarded) - so '... will be backed up and the old copies will be deleted' names 'Delete ...'.
 // The auxiliary slot is one fragment, shared with MODAL_GONE_MORE below (CU-910 fold), so the two cannot drift; the source built
 // from it is unchanged.
-const MODAL_FUTURE_SLOT = String.raw`(?:(?<old>(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO})\s+be)|${EN_ABOUT_TO_BE})\s+${MODAL_ADVERB}`
+const MODAL_FUTURE_SLOT = String.raw`(?:(?<old>${EN_WILL}|${EN_WOULD}|${EN_GOING_TO})\s+${MODAL_AUX_BE}|${EN_ABOUT_TO_BE}\s+${MODAL_ADVERB})`
 const MODAL_FUTURE_AUX = new RegExp(String.raw`\s*${MODAL_FUTURE_SLOT}(?<part>[a-z]+(?:ed|en|t))\b`, 'giu')
 // CU-921 + CU-923 (table r2 + r2a, cu-researcher's TABLE OK, policy owner's concur): a consequence-of-not lead - 'if you don't / do
 // not / choose not to / cancel / leave / close', 'unless you', or 'otherwise' leading a clause. A determiner-led 'otherwise'
@@ -8739,7 +8767,13 @@ function goneHeadClause(clause) {
   const first = c.match(/^\S+/u)?.[0] ?? ''
   return first + c.slice(first.length).replace(GONE_RELATIVE_CUT, '')
 }
-function goneMoreGuarded(subject, stripped, after) {
+// CU-918 B (ONE fold, TABLE READ 1731Z): on the gone / lost read a slot member of the closed form temporary, brief, momentary,
+// transient, fleeting or provisional + -ly bounds the loss ('Your data will be fleetingly lost.'); 'shortly' (= soon) is M and asks.
+// Read in the slot only - B1 after 'gone / lost' keeps GONE_TEMPORARY as on main.
+const GONE_SLOT_TEMPORARY = /(?<!\p{L})(?:temporari|brief|momentari|transient|fleeting|provisional)ly(?!\p{L})/iu
+function goneMoreGuarded(subject, stripped, after, slot = '') {
+  // CU-918 B: a temporary adverb in the slot ('Your data will be briefly lost.') bounds the loss as B1 does after it.
+  if (GONE_TEMPORARY.test(slot) || GONE_SLOT_TEMPORARY.test(slot)) return true
   const clause = goneHeadClause(subject.split(EN_CLAUSE_BREAK).pop())
   if (modalLaterGuarded(`${stripped}${subject}`, clause.replace(GONE_NO_N_WORD, ' '))) return true
   const head = clause.replace(GONE_HEAD_CUT, '').trim().split(/\s+/).pop()
@@ -8961,7 +8995,7 @@ export function modalStatementNames(text, stripped = '') {
   else {
     // CU-910: the other auxiliaries and the adverb, guarded (L / N / P / B1), only where main's will match reads nothing
     const more = MODAL_GONE_MORE.exec(t)
-    if (more && !goneMoreGuarded(more[1], before, t.slice(more[0].length))) out.push(modalName('delete', more[1]))
+    if (more && !goneMoreGuarded(more[1], before, t.slice(more[0].length), more[0].slice(more[0].indexOf(more[1]) + more[1].length))) out.push(modalName('delete', more[1]))
   }
   const lead = MODAL_LEAD.exec(t)
   if (lead) for (const verb of modalVerbForms(lead[1], false)) out.push(modalName(verb, lead[2]))

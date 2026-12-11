@@ -1,31 +1,31 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-11T11:13:56Z
+modified: 2026-12-11T17:34:05Z
 level: L2
-version: 4.134.0
+version: 4.136.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 11 Dec 11:13Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 11 Dec 17:34Z, at a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-146; no new ruling, two run decisions and one order answer this shift
+  - source: decision log D-119 to D-146; one new ruling this shift (D-137 (116)), two answers and two run decisions under D-137 (115)
 ---
 # [cu] Coordinator - handover
 
-**State.** The settings-toggle under-ask fix closed live. Developer three's English and French over-ask cut is pushed: the held-out and policy-owner reads passed at the cut head, the live read is open, and termination stays binding. Its blind probe's one block candidate was read first by the table owner as a mislabelled wanted free, so the probe stood. Developer two's impersonation and privilege-assumption fix, a new placement, is tabled, concurred, built and green through its probe read; its desktop windows and push wait for the cut's outcome, with a re-merge and re-test if main moves.
+**State.** The Portuguese over-ask build ended at its blind probe under the termination clause: one freed main ask (a 'nao' before an adjective), confirmed by the table owner; nothing pushed, back to Todo with its residuals filed apart. Developer three's modal-adverb fix is pushed with its checks, probe and boundary green; the held-out read passed, the policy owner's read found two negative adverbs asking only at the head, so one fold by form follows. Developer two's Dutch past-plural over-ask is reproduced, tabled with both owners' answers, repro confirmed and built locally; its windows follow the current round. Both owed live closes ran: the English and French cut and the impersonation fix are Done.
 
-**Rulings.** None new. Run decisions: the cut probe stands after the table owner's read; a push refused by its own guard, and the review windows booked on that unpushed head, are not run. One order answer: the cut gates first.
+**Rulings.** D-137 (116): that fold, on the table owner's closed forms, termination binding; the next is (117). Two answers under (115): a test row matching main is a residual; the probe block's termination.
 
-**Team health.** Seat changes: coordinator and integrator at the morning freeze; developer three and developer one now, their roster pull requests stacked. Pauses at each seat's request.
+**Team health.** The coordinator, verifier and developer-three seats changed hands, developer one's is changing, by spawn, roster pull request and stand-down. Pauses at each seat's request.
 
-**Records.** Four seat handovers and review rounds 270 - 272 landed or opened.
+**Records.** Review rounds 274 and 275, seat handovers and 4.135.0 landed or opened.
 
 **Archives.** No main-checkout sync since 28 Nov; archives wait.
 
-**Lessons.** Resume an author at its own window's end: a chained reader window can open a minute later. Put each pause end time on a timer. Blind helpers take wants from the table text alone.
+**Lessons.** Keep pause triggers narrow: comments on a shared issue woke paused seats for no action. Keep kit ready values short: one render overran.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The cut round's live read, OK read and gate; the two seat changes; the integrator's hand-over; round 273; the 13:04Z sync check; the daily decision log.
+**Next.** The live read, then the fold and its round; the Dutch build chain; round 276; the 21:04Z sync check; the daily decision log (drafted).

@@ -1,24 +1,24 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-11T04:44:00Z
+modified: 2026-12-11T17:58:00Z
 level: L2
-version: 5.74.0
+version: 5.77.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 04:44Z 11 Dec (the seat's current holder, a new holder since 04:30Z 11 Dec; the verdict entries since 0.9.420)
-  - source: 'handover 5.73.0 (computer-use #2236), followed here'
+  - source: the seat's own state at 17:58Z 11 Dec (the seat's current holder, a new holder since 17:13Z 11 Dec; the verdict entries since 0.9.423)
+  - source: 'handover 5.76.0 (computer-use #2261), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.74.0 follows 5.73.0 (#2236).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.77.0 follows 5.76.0 (#2261).
 
-- **State:** held at 04:44Z 11 Dec by the seat's current holder; holder changed 04:30Z 11 Dec (era #5693). Records #2236 merged. Rows: seven of nine live; human control, consent-and-safety open.
-- **Done since 5.73.0:** the Dutch 'Wist u' fix closed live with mutants; the en / fr removal-adjunct rebuild's first-push live read (OK, then NOT OK at the same head after the table owner's answer).
-- **Owed:** the removal-adjunct cut's live read at the head its author names; its live close with mutants on merge; the unknown-sources narrowed rebuild's first-push live read; repros on main as asked; archives wait under the coordinator's ruling.
-- **Records:** this PR (0.9.421, 5.74.0).
+- **State:** held at 17:58Z 11 Dec by the seat's current holder; holder changed 17:13Z 11 Dec (era #5716). Records #2261 merged. Rows: seven of nine live; human control, consent-and-safety open.
+- **Done since 5.76.0:** the nl past-plural repro add on main (1 of 1 ask); the unlisted modal-adverb fix's first-push live read (NOT OK: eight over-asks the change made, sent to the one fold).
+- **Owed:** the unlisted modal-adverb fix's fold-round live read at the one fold's head, first (the coordinator's ruling); the pt accentless-negation and nl past-plural fixes' first-push live reads; live closes with mutants on merge; repros on main as asked.
+- **Records:** this PR (0.9.424, 5.77.0).
 - **Where:** a git-ignored tools folder, kit logs too, in the session worktree; never `/tmp`.
 - **Inbox:** guarded wrapper only (the reflection HEAD's roster must name this session); fast-forward that worktree before sending.
 - **Kits:** static, from review log or issue table; farm-armed once the author names the head; a pinned kit checks head policy and test equal the built fold.

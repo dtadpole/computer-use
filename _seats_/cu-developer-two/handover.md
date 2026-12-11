@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-11T06:56:10Z
+modified: 2026-12-11T14:56:59Z
 level: L1
-version: 4.110.0
+version: 4.112.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -88,6 +88,8 @@ grounded_in:
   - source: the seat succession of 10 Dec 22:09Z, the CU-645 test-only twin commit, blind probe u2 and ruling D-137 (111) (its pre-push cut by positive form, table r3c with TABLE OK and the policy owner's concur (1) - (4)), the cut's blind probe u3 and the first push of 11 Dec 00:06Z, member review round 266
   - source: the seat succession of 11 Dec 00:37Z, ruling D-137 (113) (the install-risk / elevation fix on table r3a), its first push of 11 Dec 05:18Z, the table owner's answer of 05:37Z on its normalisation, and its merge of 05:58Z
   - source: the seat succession of 11 Dec 05:26Z and cu-coordinator's placement of 11 Dec 06:51Z (the impersonation and privilege-assumption under-ask)
+  - source: the impersonation fix's table r2 with TABLE OK and the policy owner's concur (1) - (5), its build, the re-merge after the 11 Dec 11:35Z main move and its first push of 11 Dec 12:45Z
+  - source: the seat succession of 11 Dec 12:50Z, the impersonation fix's merge of 13:28Z on three OKs, cu-coordinator's placement of 11 Dec 13:32Z (the Dutch past-plural over-ask) and its repro of 14:19Z
 ---
 
 # [cu] Developer Two - handover
@@ -97,15 +99,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (11 Dec)
 
-- **Seat:** holder changed 11 Dec 05:26Z. **Records:** 4.109.0 merged.
-- **CU-582:** merged 05:58Z on table r3a; in Verify for its live close. Residuals noted on the issue.
-- **CU-584** (P2, In Progress; impersonation and privilege-assumption names act unasked): placed 06:51Z;
-  all nine filed forms are still free on main. Table r1 posted: closed whole-name shapes (become / switch to /
-  masquerade as + user; three fixed names; assume + role; six privileged modes; admin override), routed as
-  'Impersonate user' by role. Measured: 60 of 63 names gain an ask, none freed. Next: TABLE OK and the
-  policy owner's concur, then a ruling and one build behind the current policy round.
+- **Seat:** holder changed 11 Dec 12:52Z. **Records:** 4.111.0 merged.
+- **CU-584:** merged 13:28Z on three OKs; live close owed.
+- **CU-855** (P2, In Progress; a Dutch past plural 'werden' under a trash title asks delete): reproduced
+  on code main 14:19Z (three rows ask delete on both routes). Table r1 drafted: a finite 'werden' whose
+  clause holds one of the four Dutch removal participles and no German one is the past, not a pending
+  marker - it only frees. Next: main's column read in a booked window, then r1 for TABLE OK, the policy
+  owner's concur and cu-verifier's repro before one build; its round follows two others.
 - **CU-811** (P2, Todo): the owner's first node run.
-- **In Verify:** CU-582, CU-902, CU-709, CU-973, CU-997.
+- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
 
 ## Lessons
 
@@ -117,3 +119,4 @@ Records: [artifacts.md](artifacts.md).
 - Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
 - A fix may not read a clause by main's own readings: they carry main's word lists.
 - Dry-run every launcher gate, including its record write, before the window opens.
+- A chain-armed launcher takes the window already set; check it caught its STOP line.
