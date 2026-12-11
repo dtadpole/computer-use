@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-11T01:15:00Z
+modified: 2026-12-11T11:03:00Z
 level: L1
-version: 4.88.0
+version: 4.89.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -35,13 +35,17 @@ grounded_in:
   - source: CU-812 fold table r1c (TABLE OK 16:04Z 10 Dec)
   - source: rulings D-137 (108) and (109) (the CU-812 cut by positive form; the CU-582 close)
   - source: CU-812 cut table r1d (TABLE OK 17:56Z 10 Dec) and CU-645 table r3 (TABLE OK 18:38Z 10 Dec)
-  - source: seat state at 19:51Z 10 Dec
+  - source: CU-582 table r3a (TABLE OK 01:22Z 11 Dec) and ruling D-137 (113)
+  - source: CU-1000 tables r1d and r1e (TABLE OK 04:43Z 11 Dec) and rulings D-137 (112) and (114)
+  - source: CU-584 tables r1 and r2 (TABLE OK 06:59Z 11 Dec)
+  - source: member review rounds 267 - 270
+  - source: seat state at 11:03Z 11 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-01:15Z, 11 December, at a planned seat change. Supersedes 4.87.0.
+11:03Z, 11 December, at a planned seat change. Supersedes 4.88.0.
 
 ## Open, mine
 
@@ -51,21 +55,23 @@ Seat `cu-developer-one`: agent core, consent policy and design ([responsibilitie
 
 ## Policy-owner reads
 
-- CU-645 (Developer Two, Dutch 'Wist u'): two blind probes blocked before any push, so a pre-push cut by positive
-  form - free only when every clause of the name is a listed weten clause. My OK at the cut head is posted; merged.
-- CU-1000 (Developer Three, en / fr removal participle in an adjunct): a build read the guard as a word list, so the
-  table narrowed to closed forms - a verb set, one sentence shape, closed noun-phrase slots, the whole text. Concur
-  given; the rebuild is in its chain. Next: the read at its pushed head, from rows written blind.
-- CU-582 (Developer Two): a narrowed scope adds one permission ask on two exact whole names, routed as main's
-  existing permission row. Concur given; a ruling comes next.
+- CU-1000 (Developer Three, en / fr removal participle in an adjunct): the first push freed a main ask - a name for
+  the Trash by sense in the source slot - so one cut removed that class whole. My OK at the cut head is posted; the
+  live read and the gate follow.
+- CU-582 (Developer Two, install-risk and elevation switch names): one permission ask on closed whole names, routed
+  as main's 'Allow unknown sources'. My OK is posted; a note on main's routing of a switch turned off is on the issue.
+- CU-584 (Developer Two, impersonation and privilege names): table r2 has my concur with five conditions - routing
+  pinned to two reference rows by role and shape, closed sets only, the normalisation only, kept answers and kinds,
+  build bounds. Next: the read at its pushed head, from rows written blind.
 
 ## Records
 
-- 4.87.0 merged.
+- 4.88.0 merged.
 
 ## Lessons
 
-- When a fix reads a clause as main does, name the main word lists it inherits before concurring.
-- Close every open slot of a positive form, not only its frame.
-- Twin every verb against every noun body, including verbs off main's lists.
-- Post the verdict before the window's DONE: hold DONE until it is posted.
+- Twin each closed slot's bar by sense, not only its listed members.
+- Take each route's want from the reference row on that exact shape: a state main cannot read is not the OFF
+  direction.
+- One launcher at a time: check for your own running jobs before arming.
+- Post the verdict before the window's DONE.
