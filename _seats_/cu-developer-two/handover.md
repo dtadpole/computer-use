@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-11T06:56:10Z
+modified: 2026-12-11T12:45:49Z
 level: L1
-version: 4.110.0
+version: 4.111.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -88,6 +88,7 @@ grounded_in:
   - source: the seat succession of 10 Dec 22:09Z, the CU-645 test-only twin commit, blind probe u2 and ruling D-137 (111) (its pre-push cut by positive form, table r3c with TABLE OK and the policy owner's concur (1) - (4)), the cut's blind probe u3 and the first push of 11 Dec 00:06Z, member review round 266
   - source: the seat succession of 11 Dec 00:37Z, ruling D-137 (113) (the install-risk / elevation fix on table r3a), its first push of 11 Dec 05:18Z, the table owner's answer of 05:37Z on its normalisation, and its merge of 05:58Z
   - source: the seat succession of 11 Dec 05:26Z and cu-coordinator's placement of 11 Dec 06:51Z (the impersonation and privilege-assumption under-ask)
+  - source: the impersonation fix's table r2 with TABLE OK and the policy owner's concur (1) - (5), its build, the re-merge after the 11 Dec 11:35Z main move and its first push of 11 Dec 12:45Z
 ---
 
 # [cu] Developer Two - handover
@@ -97,15 +98,17 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (11 Dec)
 
-- **Seat:** holder changed 11 Dec 05:26Z. **Records:** 4.109.0 merged.
-- **CU-582:** merged 05:58Z on table r3a; in Verify for its live close. Residuals noted on the issue.
-- **CU-584** (P2, In Progress; impersonation and privilege-assumption names act unasked): placed 06:51Z;
-  all nine filed forms are still free on main. Table r1 posted: closed whole-name shapes (become / switch to /
-  masquerade as + user; three fixed names; assume + role; six privileged modes; admin override), routed as
-  'Impersonate user' by role. Measured: 60 of 63 names gain an ask, none freed. Next: TABLE OK and the
-  policy owner's concur, then a ruling and one build behind the current policy round.
+- **Seat:** holder changed 11 Dec 05:26Z; a planned change follows. **Records:** 4.110.0 merged.
+- **CU-582:** merged 05:58Z, closed live, Done.
+- **CU-584** (P2, In Progress; impersonation and privilege-assumption names act unasked): table r2 with
+  TABLE OK and the policy owner's concur; one build, re-merged once after the 11:35Z main move; pushed
+  12:45Z as a NEW PR. A permission ask only on a control whose whole name is one closed shape (become /
+  switch to / masquerade as + user; three fixed names; assume / switch (to) + role; six privileged modes;
+  admin override), routed as 'Impersonate user' by role. Build check, test1 + D-114, the integrator check,
+  blind probe u1, cells and boundary all green. Next: its first-push round; a PR-made NOT OK takes ONE
+  fold by form.
 - **CU-811** (P2, Todo): the owner's first node run.
-- **In Verify:** CU-582, CU-902, CU-709, CU-973, CU-997.
+- **In Verify:** CU-902, CU-709, CU-973, CU-997.
 
 ## Lessons
 
@@ -117,3 +120,4 @@ Records: [artifacts.md](artifacts.md).
 - Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
 - A fix may not read a clause by main's own readings: they carry main's word lists.
 - Dry-run every launcher gate, including its record write, before the window opens.
+- A chain-armed launcher takes the window already set; check it caught its STOP line.
