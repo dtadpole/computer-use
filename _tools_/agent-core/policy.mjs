@@ -3,7 +3,7 @@ import { normaliseForPolicy, normaliseText } from './normalise.mjs'
 import { BIP39_ENGLISH } from './bip39-english.mjs'
 import { normalizeKey } from './keys.mjs'
 import { originPattern } from './sites.mjs'
-import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, inertLinkAmountClass, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, targetStripped, toggleExpansion, egressesData } from './phrase-grammar.mjs'
+import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, inertLinkAmountClass, installRiskElevationName, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, targetStripped, toggleExpansion, egressesData } from './phrase-grammar.mjs'
 
 // CU-709: web wallets and DeFi services by their own registered domains (a page on the domain or a subdomain of it). A bare
 // label is never enough: 'spark', 'curve' or 'orca' name unrelated hosts too.
@@ -12700,6 +12700,9 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     context = withCaptionNames(context)
     // CU-569 cut (r1b): the label the policy was asked about, kept as written through every probe that re-classifies a form of it.
     if (typeof context.rawLabel !== 'string') context = { ...context, rawLabel: typeof context.target?.name === 'string' ? context.target.name : '' }
+    // CU-582 (RULING D-137 (113), table r3a): the same label as SENT, before the NFKC fold turns a no-break space into a space - taken
+    // by the outermost call (the desktop route hands it in, as it normalises first) and kept through every probe.
+    if (typeof context.sentLabel !== 'string') context = { ...context, sentLabel: typeof rawContext.target?.name === 'string' ? rawContext.target.name : '' }
     const url = context.url ?? ''
     const verdict = sitePolicy(url)
     if (verdict !== 'allow' && verdict.block !== 'not_allowed') {
@@ -14534,6 +14537,12 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
       }
     }
+    // CU-582 (RULING D-137 (113), table r3a): r3a's closed install-risk / elevation names ask permission behind the gate the grammar
+    // fallback asks 'Allow unknown sources' through (grammar-eligible - so never a link - and not a native switch or checkbox already
+    // on), so each role answers as that row does. LAST, at the union: only when nothing at all classed the name, so a name main asks
+    // keeps main's answer and kind; and only when the name judged here is the control's own whole label - never a probe form, a
+    // clause, a dialog text, a default button or a candidate a probe carries.
+    if (grammarEligible && classes.length === 0 && !nativeOn && name === straightQuotes(context.rawLabel) && installRiskElevationName(context.sentLabel)) classes.push('permission')
     const unique = [...new Set(classes)].sort((a, b) => PRECEDENCE.indexOf(a) - PRECEDENCE.indexOf(b))
     // CU-494 residual (cu-coordinator 11:36Z): moneyIdentityField also reads an unlabelled entry's raw name/id attribute.
     const moneyField = moneyIdentityField(target, name)

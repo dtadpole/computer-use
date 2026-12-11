@@ -441,7 +441,9 @@ export function createAppPolicy({ scope = [], approvals = null, exclusions = cre
 
   function classify(rawHeld, rawContext = {}) {
     // CU-266: names, labels and typed text are judged normalised (zero-width and format characters, look-alikes).
-    const { action: held, context } = normaliseForPolicy(rawHeld, rawContext)
+    // CU-582 (RULING D-137 (113), table r3a): the class policy reads r3a's names on the label as sent, so it travels un-normalised.
+    const sent = typeof rawContext.sentLabel === 'string' || typeof rawContext.target?.name !== 'string' ? rawContext : { ...rawContext, sentLabel: rawContext.target.name }
+    const { action: held, context } = normaliseForPolicy(rawHeld, sent)
     // CU-244: a key hold is judged exactly as the same chord pressed (CU-64 H3), here as in the loop - so the system
     // shortcuts, the file-panel refusals and every keypress rule below see a held chord too, whoever calls.
     const action = held?.type === 'hold_key' ? { type: 'keypress', keys: held.keys } : held
