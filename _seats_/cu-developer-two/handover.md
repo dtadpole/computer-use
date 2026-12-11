@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-10T18:13:03Z
+modified: 2026-12-10T21:42:01Z
 level: L1
-version: 4.106.0
+version: 4.107.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -84,6 +84,7 @@ grounded_in:
   - source: the seat succession of 10 Dec 05:17Z, ruling D-137 (104) (the concrete-target fix's ONE fold by form, fold table r1b with TABLE OK and the policy owner's concur (1) - (5)), its re-merge after the 10 Dec 11:07Z main move, blind probe u2, the fold push of 12:15Z, the ONE re-OK round and the merge of 12:51Z; the settings-switch table r1; member review rounds 258 to 261
   - source: the seat succession of 10 Dec 13:07Z, the install-risk / elevation fix on table r2 with TABLE OK and the policy owner's concur C1 - C6, its first push of 10 Dec 14:52Z, ruling D-137 (105) (its ONE fold by form, fold table r2a with TABLE OK and concur) and member review round 262
   - source: the seat succession of 10 Dec 15:33Z, the install-risk fold push of 16:33Z and its live NOT OK, ruling D-137 (107) (its ONE cut, table r2b with TABLE OK and the policy owner's concur), the cut's blind probe u3 and ruling D-137 (109) (closed unmerged)
+  - source: the seat succession of 10 Dec 18:19Z, the Dutch 'Wist u' table r2 with TABLE OK and the policy owner's concur C1 - C5 and list corrections, its re-merge after the 10 Dec 20:07Z main move, blind probe u1 and ruling D-137 (110) (its ONE pre-push fix by role and form), member review rounds 264 / 265
 ---
 
 # [cu] Developer Two - handover
@@ -93,23 +94,20 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (10 Dec)
 
-- **Seat:** holder changed 10 Dec 15:33Z; a planned change follows. **Records:** 4.105.0 merged.
-- **CU-582** (P2, Todo): #2212 closed unmerged (ruling D-137 (109)). Its ONE fold drew a live NOT OK - two
-  rows asked beyond the first push (a store noun before an outside-source phrase); its ONE cut (table r2b)
-  went green, but its blind probe found 'Open third-party marketplaces' asking - a first-push over-ask. No
-  rebuild before a narrowed-scope ruling; the close comment carries the design note.
-- **CU-811** (P2, Todo): the owner's first real node run.
-- **In Verify (Linear):** CU-902, CU-709, CU-973, CU-997.
-- **Residuals:** parent-issue notes (CU-582 with its probe, fold and cut residuals, and fourteen earlier
-  issues) - own issues once Linear allows.
-- **Next:** the next item as placed; proposed: the Dutch 'Wist u' over-ask (P2; its premise holds on main).
+- **Seat:** holder changed 10 Dec 18:19Z; a planned change follows. **Records:** 4.106.0 merged.
+- **CU-645** (P2, In Progress; Dutch 'Wist u' over-ask): build on table r2, re-merged on the new main, all
+  checks green, but blind probe u1 blocked: a delete sentence after a weten 'Wist u ...?' went free (main
+  reached it only through the bare 'wist u'). Ruling D-137 (110): ONE pre-push fix - other clauses of a
+  masked name read alone; weten clauses free at any clause start. Committed locally; its chain and a fresh
+  probe u2 follow, then the first push. A u2 block ends it: a pre-push cut or Todo.
+- **CU-582** (P2, Todo): closed at its cut; **CU-811** (P2, Todo): the owner's first node run.
+- **In Verify:** CU-902, CU-709, CU-973, CU-997.
 
 ## Lessons
 
 - A free line is a class by role, not a phrase list.
-- A class that needs two slots needs both in the expression: an optional noun group lets the bare phrase ask.
-- A blind read blocks only on a head-only ask, a moved keep row or a freed main ask; a row main misses too is a residual.
-- Write the blind probe set from the table before the build, so the probe reads the build unseen.
-- Carry each chain step's window label and DONE line into the push note.
-- A fold or cut stays a subset of its head: check each new form against that head, not only main.
-- Twin every lead with every noun kind: 'open' before a store noun only navigates.
+- A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
+- A fold or cut stays a subset of its head.
+- Twin every lead with every noun kind.
+- Normalisers drop punctuation: read clause starts on the raw name; twin multi-sentence names.
+- Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
