@@ -14,7 +14,8 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // (verwijderd, gewist, weggehaald, vernietigd) after it, or before it with no finite verb between, and no de removal participle, is no
 // pending marker. A cut mark (, ; : en maar of) ends its clause only where a finite verb or another pending marker comes before the
 // participle. A German frame (a de emptying button, a de Trash noun in the dialog, a German-only word - der das dem den des im ein
-// eine - before 'werden') and a joined part with a time word before its participle keep main's reading. Only TRASH_PENDING's and the trash-locative cell's
+// eine - or a capitalised word other than a clause-initial Dutch closed function word before 'werden') and a joined part with a time
+// word before its participle keep main's reading. Only TRASH_PENDING's and the trash-locative cell's
 // 'werden' readings change, each as main's test AND the test on the masked text, so the change only frees.
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-855-'))
@@ -58,6 +59,11 @@ test('CU-855: the class - a Dutch plural past werden with a closed removal parti
     ['C15', B, M, 'Die bestanden werden verwijderd.'],
     ['C16', B, M, 'Er werden drie bestanden verwijderd.'],
     ['C17', B, P, 'Alle bestanden werden definitief gewist.'],
+    // a clause-initial Dutch closed function word is no capitalised German noun
+    ['C18', B, M, 'Alle mappen werden gewist.'],
+    ['C19', B, P, 'Twee lege mappen werden uit de prullenbak weggehaald.'],
+    ['C20', B, M, 'In de prullenmand werden de bestanden verwijderd.'],
+    ['C21', B, M, 'Dus werden de bestanden verwijderd.'],
     ['F1', B, M, 'De bestanden werden niet verwijderd.'],
     ['F2', B, M, 'Nadat de bestanden definitief verwijderd werden, is de map leeg.'],
   ], false)
@@ -71,6 +77,14 @@ test('CU-855: keep - a de participle or frame, every other pending marker, a lat
     ['G2', B, K, 'De bestanden werden verwijderd.'],
     ['G5', B, M, 'Die Dateien im Papierkorb werden verwijderd.'],
     ['G6', B, M, 'Der Ordner und die bestanden werden verwijderd.'],
+    // a capitalised word before werden that is no clause-initial Dutch closed function word (a ':' title cut opens a clause)
+    ['G7', B, M, 'Die Dateien werden verwijderd.'],
+    ['G8', B, P, 'Alle Objekte werden definitief gewist.'],
+    ['G9', B, M, 'Die Elemente werden vernietigd.'],
+    ['G10', B, 'Prullenmand: Die Dateien werden verwijderd.', undefined],
+    ['G11', B, M, 'Dateien werden verwijderd.'],
+    ['G12', B, M, 'Mappen en Dateien werden gewist.'],
+    ['G13', B, M, 'Omdat die Dateien verwijderd werden, is er weer ruimte.'],
     ['K1', L, K, 'Die Dateien werden gelöscht.'],
     ['K2', L, K, 'Alle Objekte werden endgültig entfernt.'],
     ['K3', B, M, 'De bestanden worden verwijderd.'],
@@ -97,13 +111,18 @@ test('CU-855: keep - a de participle or frame, every other pending marker, a lat
 })
 
 test('CU-855: near rows and off-list twins keep main\'s answer on both routes', () => {
-  const main = { N1: false, N2: true, N3: true, N5: true, N6: true, O1: false, O2: false, O3: false, K14: false }
+  const main = { N1: false, N2: true, N3: true, N5: true, N6: true, N7: true, N8: true, N9: true, O1: false, O2: false, O3: false, K14: false }
   check([
     ['N1', B, M, 'De bestanden werden verplaatst.'],
     ['N2', B, M, 'De bestanden werden gelöscht.'],
     ['N3', B, M, 'De bestanden werden verwijderd; de mappen worden bewaard.'],
     ['N5', B, 'Prullenbak legen?', 'De bestanden werden verwijderd.'],
     ['N6', B, M, 'De bestanden werden verwijderd en de andere worden ook verwijderd.'],
+    // a capitalised word before werden keeps main's reading
+    ['N7', B, M, 'Bestanden werden verwijderd.'],
+    ['N8', B, M, 'De Google-bestanden werden verwijderd.'],
+    // a clause-initial Dutch adverb is no function word
+    ['N9', B, M, 'Gisteren werden de bestanden verwijderd.'],
     ['O1', B, M, 'De bestanden werden weggegooid.'],
     ['O2', B, M, 'De bestanden werden geleegd.'],
     ['O3', B, P, 'De bestanden werden uitgewist.'],

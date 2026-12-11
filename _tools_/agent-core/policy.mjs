@@ -7227,9 +7227,14 @@ function adjunctRemovalHead(text, index, whole = text) {
 // nouns of EMPTYING_FORM_TABLE, main's one German-only noun set), or the clause before 'werden' holds a German-only word
 // (NL_PAST_DE_ONLY: der, das, dem, den, des, im, ein, eine - 'Der Ordner und die bestanden werden verwijderd.'); 'die' is Dutch
 // as well, so 'Die bestanden werden verwijderd.', 'Alle items werden weggehaald.' and 'Er werden drie bestanden verwijderd.'
-// stay D1; (2) a part joined through a cut mark whose words before its closed participle hold a time or deferral word
-// (NL_PAST_LATER: the time members of NL_DIALOG_KEEP; 'werden gecontroleerd en morgen verwijderd'). The masked text has every D1 'werden' replaced by as
-// many word joiners (U+2060), a run no regex reads as a letter word; each reading that changes (TRASH_PENDING in trashClauseAsks,
+// stay D1; or (RULING D-137 (117), TABLE ANSWER 2041Z: the German-noun arm by form) a capitalised word stands before 'werden' in
+// its clause - except a clause-initial Dutch closed function word (nlPastOpener: determiners, pronouns, numerals, subordinators,
+// coordinators, prepositions); a ':' title cut opens a clause ('Die Dateien werden verwijderd.', 'Bestanden werden verwijderd.',
+// 'Omdat die Dateien verwijderd werden, ...', 'Gisteren werden ...' and 'Prullenmand: Die Dateien werden verwijderd.' keep main's
+// reading; 'De bestanden ...', 'Alle mappen ...', 'Twee lege mappen ...', 'Omdat de bestanden ...' stay D1); (2) a part joined
+// through a cut mark whose words before its closed participle hold a time or deferral word (NL_PAST_LATER: the time members of
+// NL_DIALOG_KEEP; 'werden gecontroleerd en morgen verwijderd'). The masked text has every D1 'werden' replaced by as many word
+// joiners (U+2060), a run no regex reads as a letter word; each reading that changes (TRASH_PENDING in trashClauseAsks,
 // TRASH_LOCATIVE_PENDING in localePassiveAct) takes main's test AND the test on the masked text, so it only frees, and only where a
 // D1 'werden' was the reading's pending marker.
 const NL_PAST_WERDEN = /(?<!\p{L})werden(?!\p{L})/giu
@@ -7241,6 +7246,27 @@ const NL_PAST_LATER = /(?<!\p{L})(?:nog|eerst|later|straks|morgen|binnenkort|tot
 const nlPastFinite = (span) => NL_PAST_FINITE.test(span) || TRASH_PENDING.test(span)
 const NL_PAST_DE_ONLY = /(?<!\p{L})(?:der|das|dem|den|des|im|ein|eine)(?!\p{L})/iu
 const nlPastWords = (span) => String(span ?? '').toLowerCase().match(/\p{L}+/gu) ?? []
+// The determiner, pronoun, quantifier and numeral words of NL_CLOSED_NOT_NOUN (its nouns left out).
+const NL_PAST_CLOSED_WORDS = String.raw`(?:de|het|een|één|deze|die|dit|dat|uw|je|jouw|hun|ons|onze|mijn|zijn|haar|mijne|jouwe|hunne|er|geen|niets|niemand|iets|iemand|alles|wat|welke|sommige|sommigen|enkele|alle|allemaal|beide|elk|elke|ieder|iedere|veel|vele|weinig|weinige|meeste|meer|minder|andere|overige|twee|drie|vier|vijf|zes|zeven|acht|negen|tien)`
+// The clause-initial exception of the capitalised-word arm, the Dutch closed function words (TABLE ANSWER 2041Z); NL_CLAUSE_SUBJECT
+// is declared further down, so the class is built at its first use.
+let nlPastOpenerClass = null
+function nlPastOpener(word) {
+  nlPastOpenerClass ??= new RegExp(String.raw`^(?:${[
+    // determiners and pronouns: main's NL_CLAUSE_SUBJECT and NL_PAST_CLOSED_WORDS; numerals as digits
+    NL_CLAUSE_SUBJECT,
+    NL_PAST_CLOSED_WORDS,
+    String.raw`\p{Nd}+`,
+    // subordinators: the table's list and the subordinators of NL_VERB_FINAL_KEEP
+    String.raw`omdat|nadat|toen|zodat|terwijl|doordat|aangezien|dat|als|wanneer|voordat|zodra|hoewel|sinds|totdat|indien|tenzij|zolang|mits|ingeval`,
+    // coordinators and prepositions: DE_NL_EMPTYING.nl.joins and .preps, with the table's want / dus and naar
+    [...DE_NL_EMPTYING.nl.joins, 'want', 'dus'].join('|'),
+    [...DE_NL_EMPTYING.nl.preps, 'naar'].join('|'),
+  ].join('|')})$`, 'iu')
+  return nlPastOpenerClass.test(word)
+}
+// A capitalised word before 'werden' in its clause, other than a clause-initial Dutch closed opener.
+const nlPastCapitalised = (back) => (back.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).some((word, i) => /^\p{Lu}/u.test(word) && !(i === 0 && nlPastOpener(word)))
 function nlPastWerdenMasked(text, whole = text, label = '') {
   const t = String(text ?? '')
   if (emptyingButtonForm(label)?.arm === 'de' || nlPastWords(whole).some((word) => DE_NL_EMPTYING.de.nouns.has(word))) return t
@@ -7259,7 +7285,7 @@ function nlPastWerdenMasked(text, whole = text, label = '') {
     const forward = own.search(NL_PAST_PART) >= 0
     const backward = last !== undefined && !nlPastFinite(back.slice(last.index + last[0].length))
     const later = [...own.matchAll(NL_PAST_CUT)].some((cut) => { const joined = own.slice(cut.index), part = joined.search(NL_PAST_PART); return part >= 0 && NL_PAST_LATER.test(joined.slice(0, part)) })
-    const german = NL_PAST_DE_PART.test(t.slice(clauseStart, to + clauseEnd)) || NL_PAST_DE_ONLY.test(back)
+    const german = NL_PAST_DE_PART.test(t.slice(clauseStart, to + clauseEnd)) || NL_PAST_DE_ONLY.test(back) || nlPastCapitalised(back)
     if ((forward || backward) && !later && !german) out = out.slice(0, from) + '\u2060'.repeat(w[0].length) + out.slice(to)
   }
   return out
