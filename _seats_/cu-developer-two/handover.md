@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-11T14:56:59Z
+modified: 2026-12-11T20:53:08Z
 level: L1
-version: 4.112.0
+version: 4.113.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -90,6 +90,7 @@ grounded_in:
   - source: the seat succession of 11 Dec 05:26Z and cu-coordinator's placement of 11 Dec 06:51Z (the impersonation and privilege-assumption under-ask)
   - source: the impersonation fix's table r2 with TABLE OK and the policy owner's concur (1) - (5), its build, the re-merge after the 11 Dec 11:35Z main move and its first push of 11 Dec 12:45Z
   - source: the seat succession of 11 Dec 12:50Z, the impersonation fix's merge of 13:28Z on three OKs, cu-coordinator's placement of 11 Dec 13:32Z (the Dutch past-plural over-ask) and its repro of 14:19Z
+  - source: the Dutch past-plural fix's table r1a with the table owner's changes and the policy owner's concur, its build, its re-merge after the 11 Dec 19:23Z main move, blind probe u1 and ruling D-137 (117) (its ONE pre-push fix by form) with the table answers of 20:26Z and 20:41Z
 ---
 
 # [cu] Developer Two - handover
@@ -99,13 +100,12 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (11 Dec)
 
-- **Seat:** holder changed 11 Dec 12:52Z. **Records:** 4.111.0 merged.
-- **CU-584:** merged 13:28Z on three OKs; live close owed.
-- **CU-855** (P2, In Progress; a Dutch past plural 'werden' under a trash title asks delete): reproduced
-  on code main 14:19Z (three rows ask delete on both routes). Table r1 drafted: a finite 'werden' whose
-  clause holds one of the four Dutch removal participles and no German one is the past, not a pending
-  marker - it only frees. Next: main's column read in a booked window, then r1 for TABLE OK, the policy
-  owner's concur and cu-verifier's repro before one build; its round follows two others.
+- **Seat:** holder changed 11 Dec 12:52Z; a planned change follows. **Records:** 4.112.0 merged.
+- **CU-855** (P2, In Progress; Dutch past plural 'werden' under a trash title asks delete): table r1a
+  agreed (D1: 'werden' with one of four Dutch removal participles is the past; a German frame keeps
+  main's ask). Re-merged once; blind probe u1 blocked on four German-noun rows, so ruling D-137 (117)
+  gave ONE pre-push fix by form, committed locally. Next: build check, test1, integrator check, fresh
+  blind u2, cells, boundary, push as a NEW PR, first-push round. A u2 block means a cut or Todo.
 - **CU-811** (P2, Todo): the owner's first node run.
 - **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
 
@@ -113,10 +113,9 @@ Records: [artifacts.md](artifacts.md).
 
 - A free line is a class by role, not a phrase list.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
-- A fold or cut stays a subset of its head.
-- Twin every lead with every noun kind.
 - Normalisers drop punctuation: read clause starts on the raw name; twin multi-sentence names.
 - Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
 - A fix may not read a clause by main's own readings: they carry main's word lists.
 - Dry-run every launcher gate, including its record write, before the window opens.
 - A chain-armed launcher takes the window already set; check it caught its STOP line.
+- Read every answer and amendment before building on a ruling.
