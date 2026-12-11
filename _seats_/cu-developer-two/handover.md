@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-11T20:53:08Z
+modified: 2026-12-11T23:25:21Z
 level: L1
-version: 4.113.0
+version: 4.114.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -91,6 +91,7 @@ grounded_in:
   - source: the impersonation fix's table r2 with TABLE OK and the policy owner's concur (1) - (5), its build, the re-merge after the 11 Dec 11:35Z main move and its first push of 11 Dec 12:45Z
   - source: the seat succession of 11 Dec 12:50Z, the impersonation fix's merge of 13:28Z on three OKs, cu-coordinator's placement of 11 Dec 13:32Z (the Dutch past-plural over-ask) and its repro of 14:19Z
   - source: the Dutch past-plural fix's table r1a with the table owner's changes and the policy owner's concur, its build, its re-merge after the 11 Dec 19:23Z main move, blind probe u1 and ruling D-137 (117) (its ONE pre-push fix by form) with the table answers of 20:26Z and 20:41Z
+  - source: the D-129 seat succession of 11 Dec 20:56Z, RUN DECISION 2201Z (one re-merge), ANSWER 2215Z (one test-only commit) and member review rounds 277 / 278
 ---
 
 # [cu] Developer Two - handover
@@ -100,12 +101,13 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (11 Dec)
 
-- **Seat:** holder changed 11 Dec 12:52Z; a planned change follows. **Records:** 4.112.0 merged.
+- **Seat:** holder changed 11 Dec 20:59Z. **Records:** 4.113.0 merged.
 - **CU-855** (P2, In Progress; Dutch past plural 'werden' under a trash title asks delete): table r1a
   agreed (D1: 'werden' with one of four Dutch removal participles is the past; a German frame keeps
-  main's ask). Re-merged once; blind probe u1 blocked on four German-noun rows, so ruling D-137 (117)
-  gave ONE pre-push fix by form, committed locally. Next: build check, test1, integrator check, fresh
-  blind u2, cells, boundary, push as a NEW PR, first-push round. A u2 block means a cut or Todo.
+  main's ask). Ruling D-137 (117) gave ONE pre-push fix by form; after a re-merge, a build check found
+  the German-only word arm without an isolating row, so ONE test-only commit added four (ANSWER 2215Z).
+  Every gate green, blind u2 clean; pushed as #2277 (Fixes CU-855). Next: its
+  first-push round (held-out, policy owner, live), OK read, gate.
 - **CU-811** (P2, Todo): the owner's first node run.
 - **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
 
@@ -119,3 +121,4 @@ Records: [artifacts.md](artifacts.md).
 - Dry-run every launcher gate, including its record write, before the window opens.
 - A chain-armed launcher takes the window already set; check it caught its STOP line.
 - Read every answer and amendment before building on a ruling.
+- Before a build check: an isolating row per table arm, and every launcher's shape gate on the new head.
