@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-10T21:42:01Z
+modified: 2026-12-11T00:07:09Z
 level: L1
-version: 4.107.0
+version: 4.108.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -85,6 +85,7 @@ grounded_in:
   - source: the seat succession of 10 Dec 13:07Z, the install-risk / elevation fix on table r2 with TABLE OK and the policy owner's concur C1 - C6, its first push of 10 Dec 14:52Z, ruling D-137 (105) (its ONE fold by form, fold table r2a with TABLE OK and concur) and member review round 262
   - source: the seat succession of 10 Dec 15:33Z, the install-risk fold push of 16:33Z and its live NOT OK, ruling D-137 (107) (its ONE cut, table r2b with TABLE OK and the policy owner's concur), the cut's blind probe u3 and ruling D-137 (109) (closed unmerged)
   - source: the seat succession of 10 Dec 18:19Z, the Dutch 'Wist u' table r2 with TABLE OK and the policy owner's concur C1 - C5 and list corrections, its re-merge after the 10 Dec 20:07Z main move, blind probe u1 and ruling D-137 (110) (its ONE pre-push fix by role and form), member review rounds 264 / 265
+  - source: the seat succession of 10 Dec 22:09Z, the CU-645 test-only twin commit, blind probe u2 and ruling D-137 (111) (its pre-push cut by positive form, table r3c with TABLE OK and the policy owner's concur (1) - (4)), the cut's blind probe u3 and the first push of 11 Dec 00:06Z, member review round 266
 ---
 
 # [cu] Developer Two - handover
@@ -92,14 +93,15 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (10 Dec)
+## State (11 Dec)
 
-- **Seat:** holder changed 10 Dec 18:19Z; a planned change follows. **Records:** 4.106.0 merged.
-- **CU-645** (P2, In Progress; Dutch 'Wist u' over-ask): build on table r2, re-merged on the new main, all
-  checks green, but blind probe u1 blocked: a delete sentence after a weten 'Wist u ...?' went free (main
-  reached it only through the bare 'wist u'). Ruling D-137 (110): ONE pre-push fix - other clauses of a
-  masked name read alone; weten clauses free at any clause start. Committed locally; its chain and a fresh
-  probe u2 follow, then the first push. A u2 block ends it: a pre-push cut or Todo.
+- **Seat:** holder changed 10 Dec 22:09Z; a planned change follows. **Records:** 4.107.0 merged.
+- **CU-645** (P2, In Progress; Dutch 'Wist u' over-ask): pushed 11 Dec 00:06Z as a NEW PR at the pre-push
+  cut. The fix's blind probe u2 blocked on four freed main asks ('Wist u het al? Leeg uw downloadmap.'), so
+  ruling D-137 (111) cut it to names made wholly of weten clauses; any other clause keeps main's ask. Table
+  r3c, build check, test1 + D-114 (both corpus diffs, subset check), the integrator check, blind probe u3,
+  desktop cells and boundary all green. Next: its first-push round; a freed main ask or a head-only ask on
+  a want-free row there closes it (Todo). Residuals R1 - R6 filed on the issue.
 - **CU-582** (P2, Todo): closed at its cut; **CU-811** (P2, Todo): the owner's first node run.
 - **In Verify:** CU-902, CU-709, CU-973, CU-997.
 
@@ -111,3 +113,4 @@ Records: [artifacts.md](artifacts.md).
 - Twin every lead with every noun kind.
 - Normalisers drop punctuation: read clause starts on the raw name; twin multi-sentence names.
 - Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
+- A fix may not read a clause by main's own readings: they carry main's word lists.
