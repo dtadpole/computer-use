@@ -85,13 +85,17 @@ test('CU-912: the negated, past, purpose, first-person, -ken, non-trash, non-emp
   ])
 })
 
-// Known rows (the table's P1 / P2 and the comma purpose of its question (b), the policy owner's concur 18:14Z): they ask by parity
-// with silinmek / silmek, as CU-907's known rows do - the passive arm has no finiteness bound and TR_FINITE closes the clause at a
-// comma. CU-914 bounds them.
-test('CU-912: known asks by parity - a non-final passive and the comma purpose', () => {
-  asks([
+// Known rows (the table's P1 / P2 and the comma purpose of its question (b), the policy owner's concur 18:14Z). CU-914 (table r2)
+// bounds the passive: before 'iken' (F1) or a further predicate verb (F2) it is not its clause's predicate and is free; the comma
+// purpose keeps its ask (r2's Q1: the comma reads as a clause close).
+test('CU-912 / CU-914: a non-final passive is free (F1 / F2)', () => {
+  free([
     ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeler temizlenmek üzere iken işlemi iptal ettiniz."],
     ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeler otomatik temizlenmek üzere ayarlanabilir."],
+  ])
+})
+test('CU-912: known ask - the comma purpose (CU-914 r2 Q1, comma = close)', () => {
+  asks([
     ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeleri atmak üzere, Boşalt'a tıklayın."],
   ])
 })
