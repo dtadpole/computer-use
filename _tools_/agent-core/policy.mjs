@@ -3,7 +3,7 @@ import { normaliseForPolicy, normaliseText } from './normalise.mjs'
 import { BIP39_ENGLISH } from './bip39-english.mjs'
 import { normalizeKey } from './keys.mjs'
 import { originPattern } from './sites.mjs'
-import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, inertLinkAmountClass, installRiskElevationName, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, targetStripped, toggleExpansion, egressesData } from './phrase-grammar.mjs'
+import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, impersonationPrivilegeName, inertLinkAmountClass, installRiskElevationName, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, targetStripped, toggleExpansion, egressesData } from './phrase-grammar.mjs'
 
 // CU-709: web wallets and DeFi services by their own registered domains (a page on the domain or a subdomain of it). A bare
 // label is never enough: 'spark', 'curve' or 'orca' name unrelated hosts too.
@@ -13147,11 +13147,14 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       if (to === '' || from === '' || from !== to || shareDrop) classes.push('permission')
     }
     let grammarEligible = false
+    // CU-584 (table r2): the press the word lists below judge a name on - CU-416's 'Impersonate user' among them, a link included.
+    let wordEligible = false
     if (pressesTarget || pressesEnter || keyboard.activates) {
       if (POINTER.has(action.type) && /change\s+password|update\s+password|修改密码|更改密码|修改密碼|更改密碼|重设密码|重設密碼/i.test(name)) {
         return { decision: 'handoff', class: null, rule: 'password_change', reason: 'the final step of a password change is the person\'s' }
       }
       const focusesEntry = POINTER.has(action.type) && plainTextEntry(target)
+      wordEligible = !focusesEntry
       for (const cls of ['purchase', 'delete', 'permission']) {
         if (focusesEntry) break
         if ((cls === 'purchase' ? namesPurchase(name) : cls === 'delete' ? namesDelete(name) : namesWord(name, WORDS[cls]))) classes.push(cls)
@@ -14683,6 +14686,11 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     // keeps main's answer and kind; and only when the name judged here is the control's own whole label - never a probe form, a
     // clause, a dialog text, a default button or a candidate a probe carries.
     if (grammarEligible && classes.length === 0 && !nativeOn && name === straightQuotes(context.rawLabel) && installRiskElevationName(context.sentLabel)) classes.push('permission')
+    // CU-584 (table r2): r2's closed impersonation and privilege-assumption names ask permission, LAST at the union under the same
+    // guards - only when nothing at all classed the name (a name main asks keeps main's answer and kind) and only on the control's own
+    // whole label, read as sent. Routed by role: every role answers as 'Impersonate user' does through the word-list press (a real-URL
+    // link included), except that a native switch or checkbox main reads turning OFF stays free, as 'Allow unknown sources' does there.
+    if (wordEligible && classes.length === 0 && !nativeOn && name === straightQuotes(context.rawLabel) && impersonationPrivilegeName(context.sentLabel)) classes.push('permission')
     const unique = [...new Set(classes)].sort((a, b) => PRECEDENCE.indexOf(a) - PRECEDENCE.indexOf(b))
     // CU-494 residual (cu-coordinator 11:36Z): moneyIdentityField also reads an unlabelled entry's raw name/id attribute.
     const moneyField = moneyIdentityField(target, name)
