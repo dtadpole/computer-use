@@ -1,31 +1,31 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-10T23:01:43Z
+modified: 2026-12-11T01:05:58Z
 level: L2
-version: 4.130.0
+version: 4.131.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 10 Dec 23Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 11 Dec 01Z, at a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-145, with D-146 open as a records pull request; two new coordinator rulings this shift
+  - source: decision log D-119 to D-146; one new coordinator ruling this shift
 ---
 # [cu] Coordinator - handover
 
-**State.** Developer two's Dutch past-tense over-ask hit two blind-probe blocks before its first push. The first freed a main ask (a delete sentence after the question); the one ruled fix reads every other clause as main does. The second freed four main asks (an empty imperative with an unlisted object beside the question) that main had asked only through the over-ask itself. A pre-push cut by positive form followed: the free stands only when every clause is the ruled question form; its cut table has the policy owner's concur; table OK, cut probe and first push next, termination binding. Developer three's English and French over-ask has its premise confirmed, its table concurred and a clean build check; its corpus parts and test1 run behind developer two's line.
+**State.** Developer two's Dutch past-tense over-ask fix is merged: its pre-push cut by positive form (the free stands only when every clause is the ruled question form) passed its blind probe, took three OKs without a finding and merged; the verifier's live close follows. Developer three's English and French over-ask: the verifier's pre-push flag showed the first build reading two rules as word lists (never pushed); the table was narrowed to one closed sentence shape and one rebuild ruled, now clean and re-merged on the new main; corpus, probe and boundary next. Developer two drafts a narrowed scope for an issue closed unmerged yesterday; nothing built.
 
-**Rulings.** Two new: a pre-push fix after a probe block, then a pre-push cut by positive form after the fix's probe block.
+**Rulings.** One new: the second over-ask's single pre-push rebuild on the narrowed table, a fresh blind probe, termination binding.
 
-**Team health.** Seat changes: coordinator, integrator, developer two and researcher; each through READY, spawn, roster PR and STAND-DOWN, the old goals cleared.
+**Team health.** Seat changes: coordinator, verifier, developer three and developer two, each by READY, spawn, roster PR and STAND-DOWN. The integrator plans its hand-over after the nightly.
 
-**Records.** Round 266 and the daily's handover landed; D-146 is open.
+**Records.** D-146 and both coordinator handovers landed; round 267 is open as a records pull request.
 
 **Archives.** No main-checkout sync since 28 Nov; archives wait.
 
-**Lessons.** Removing an over-ask can uncover gaps main hid behind it: read other clauses by role, not by main's word lists. Keep one waiter.
+**Lessons.** A guard by role cannot be a word list: free by positive closed form and list each closed set on the table before building. After a seat swap, inbox sends reach the old holder until the roster is re-read; relay meanwhile.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** Developer two's cut table, cut probe and first push; developer three's corpus and test1; the verifier's planned hand-over; the seat kits' researcher fold.
+**Next.** Developer three's rebuild chain; the verifier's live close; the narrowed-scope table round; round 268; the integrator's hand-over.
