@@ -5901,6 +5901,19 @@ const AGENT_CONTAINER = {
   it: String.raw`icon[ae]|finestr[ae]|cartell[ae]|men[ùu]|riquadr[oi]`,
   fr: String.raw`ic[ôo]nes?|fenêtres?|dossiers?|menus?|tuiles?`,
 }
+// CU-1000 (table r1b): the CU-951 en / fr source prepositions and screen-element nouns (and the fr determiners) by name; the
+// arms below read these same strings, and the removal-adjunct reading (adjunctRemovalHead) reads the fr determiners (table r1e).
+const AGENT_SOURCE_PLACE = {
+  en: {
+    source: String.raw`from|off|out\s+of`,
+    screen: String.raw`\p{L}*(?:bar|dock|screen|window|menu|panel|pane|tray|tab|board|desk(?:top)?|view|strip|area|zone|launcher|pad|cent(?:er|re)|corner|header|footer|ribbon|palette|drawer|overlay|popover|pop-?up|widget|icon|folder|tile|button|list|grid|column|frame|workspace|switcher|finder|spotlight|control|interface)s?|\p{L}*shel(?:f|ves)`,
+  },
+  fr: {
+    source: String.raw`de|d['’]|du|des|depuis`,
+    screen: String.raw`barres?|docks?|bureaux?|écrans?|panneaux?|volets?|fenêtres?|menus?|plateaux?|lanceurs?|launchpad|finder|spotlight|rubans?|palettes?|tiroirs?|bandeaux?|en-têtes?|onglets?|zones?|centres?|coins?|vues?|listes?|grilles?|colonnes?|cadres?|ic[ôo]nes?|dossiers?|tuiles?|boutons?|widgets?|interface`,
+    det: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|nos|votre|vos|tous|toutes|tout|toute|\d+`,
+  },
+}
 const CONTRAST_AGENT_ARMS = [
   contrastAgentArm({ // en
     prevention: PREVENTION_EN,
@@ -5929,11 +5942,11 @@ const CONTRAST_AGENT_ARMS = [
     proForm: { verb: 'does|do', infinitive: 'do', enclitic: null, clitic: null, object: String.raw`so|it|that|this|the\s+same(?:\s+thing)?|likewise` },
     participle: String.raw`(?:delet|eras|remov|purg|wip|eliminat|expung)ed|(?:clean|clear|discard|destroy|flush)ed|emptied`,
     emptying: 'empt',
-    source: String.raw`from|off|out\s+of`,
+    source: AGENT_SOURCE_PLACE.en.source,
     // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
     // (head or modifier), the negative adverbs no gap counts, the catenative verb shapes no periphrasis gap counts, the post-verbal
     // negators that close a relative's own negation, and the negation-scope words that keep a negator the predicate's.
-    screen: String.raw`\p{L}*(?:bar|dock|screen|window|menu|panel|pane|tray|tab|board|desk(?:top)?|view|strip|area|zone|launcher|pad|cent(?:er|re)|corner|header|footer|ribbon|palette|drawer|overlay|popover|pop-?up|widget|icon|folder|tile|button|list|grid|column|frame|workspace|switcher|finder|spotlight|control|interface)s?|\p{L}*shel(?:f|ves)`,
+    screen: AGENT_SOURCE_PLACE.en.screen,
     negAdverb: 'hardly|barely|scarcely|seldom|rarely',
     catenative: String.raw`\p{L}+ing`,
     negScope: 'ever|longer|more|even|just|only|still|always|yet|quite|really|actually|truly|then|again|once|all|at',
@@ -6371,11 +6384,11 @@ const CONTRAST_AGENT_ARMS = [
     proForm: { verb: 'fait|font|fais|faisons|faites|fasse|fassent|fera|feront|ferai|feras|ferons|ferez', infinitive: 'faire', enclitic: null, clitic: String.raw`le|l['’]`, object: String.raw`cela|ça|ceci|la\s+même\s+chose|de\s+même|pareil` },
     participle: String.raw`(?:supprim|effac|élimin|enlev|retir|ôt|vid|purg|vidang|nettoy)é(?:e|s|es)?|détruite?s?`,
     emptying: 'vid',
-    source: String.raw`de|d['’]|du|des|depuis`,
+    source: AGENT_SOURCE_PLACE.fr.source,
     // CU-951 second part, the policy owner's build conditions (a) / (b): the screen-element noun class of the source complement
     // (head or modifier), the negative adverbs no gap counts, the catenative verb shapes no periphrasis gap counts, the post-verbal
     // negators that close a relative's own negation, and the negation-scope words that keep a negator the predicate's.
-    screen: String.raw`barres?|docks?|bureaux?|écrans?|panneaux?|volets?|fenêtres?|menus?|plateaux?|lanceurs?|launchpad|finder|spotlight|rubans?|palettes?|tiroirs?|bandeaux?|en-têtes?|onglets?|zones?|centres?|coins?|vues?|listes?|grilles?|colonnes?|cadres?|ic[ôo]nes?|dossiers?|tuiles?|boutons?|widgets?|interface`,
+    screen: AGENT_SOURCE_PLACE.fr.screen,
     negAdverb: 'rarement|difficilement|peine|guère',
     catenative: String.raw`\p{L}+(?:er|ir|re|oir)`,
     postNeg: 'pas|plus|jamais|rien|guère|point|personne|aucun|aucune',
@@ -6418,7 +6431,7 @@ const CONTRAST_AGENT_ARMS = [
       not: 'comment|quand|pourquoi|peut|peuvent|doit|doivent|pour|de|à',
       wh: 'comment|quand|pourquoi|combien',
     },
-    det: String.raw`le|la|les|l['’]|un|une|des|du|ce|cet|cette|ces|son|sa|ses|leur|leurs|mon|ma|mes|ton|ta|tes|notre|nos|votre|vos|tous|toutes|tout|toute|\d+`,
+    det: AGENT_SOURCE_PLACE.fr.det,
     quant: 'tout|toute|tous|toutes|chaque',
     container: AGENT_CONTAINER.fr,
     // CU-1010: the participle shape (S3, sourceParticiple - `participle` is CU-1009's removal participles) and ownVerb - the shape that makes run[n] the NP's own main predicate, not a modifier
@@ -7091,6 +7104,109 @@ function enLaterClauseAsks(text, first, verbs, pending, frees) {
   }
   return false
 }
+// CU-1000 (table r1b; cu-researcher's TABLE OK, the policy owner's concur), narrowed by table r1d (RULING D-137 (112)) and cut to
+// table r1e (RULING D-137 (114)): in trashClauseAsks' pending delete-verb reading, an en / fr removal participle or infinitive
+// heading an adjunct beside a non-removal act is not the sentence's pending removal ('Nobody will stop it, but rather a service
+// that lists the Trash items without being deleted will run.', 'Le système qui affiche les fichiers de la corbeille sans les
+// supprimer sera lancé.'); it counts as freed, like a negated match, only when every closed part below holds:
+// - class N: the adjunct's own negator (without being / without having been; sans + an optional clitic, sans être / sans avoir été)
+//   + ONE removal form, then the adjunct's end at once (a comma, the clause's end or the next predicate's finite auxiliary);
+// - r1e: r1d's class S (a temporal opener + a removal participle + a screen-place source complement) is cut whole by RULING
+//   D-137 (114): such an adjunct keeps main's answer, whatever its source;
+// - r1d P1 - P3, positive closed forms in place of r1b's position and guard lists: the sentence is exactly [frame] + subject NP +
+//   that / which / who (qui) + a verb of the closed P1 set + object NP + adjunct + will run / will start / will be launched (sera
+//   lancé(e) / sera exécuté(e)) + end, or (en only) [frame] + subject NP + will / shall + P1 verb + object NP + adjunct + end; the
+//   frame is nothing, 'Nobody will stop it, but rather' or "Ce ne sera pas vous qui l'empêcherez, mais" (+ 'plutôt'); the subject is
+//   one determiner + one neutral agent noun, the object one determiner + one item noun + the Trash ('the Trash items', 'the items
+//   of the Trash', 'les fichiers de la corbeille'), nothing else;
+// - r1d P4: the dialog text read is that one sentence (its description holds nothing else);
+// - r1d P5: r1b's guard by role stays an extra bar outside the adjunct and decides no free.
+// Every free is also a free of the r1b build (the subset rule): the forms r1d names that the r1b build never freed - the two-word
+// verb 'back up' / 'backs up', the object 'the items in the Trash' and fr 'démarrera' - keep main's answer (narrowing residuals).
+// It is read only as an OR on trashClauseAsks' headFrees, so it only frees; es and every other arm keep main's answer.
+// the adjunct's end: a comma, the clause's end, or the next predicate's finite auxiliary
+const ADJUNCT_EN_END = String.raw`\s*(?:[,.;:!?…]|$)|\s+(?:will|shall|would|should|can|could|may|might|must|is|are|was|were|has|have|had|does|do|did|\p{L}+n['’]t)(?!\p{L})`
+const ADJUNCT_FR_END = String.raw`\s*(?:[,.;:!?…]|$)|\s+(?:(?:sera|seront|serait|seraient|est|sont|était|étaient|fut|furent|a|ont|avait|avaient|aura|auront|va|vont|peut|peuvent|pourra|pourront|doit|doivent|devra|devront|reste|restent|ne)(?!\p{L})|n['’])`
+// r1d P1: the closed verb set, any inflection (never sync / synchroniser; 'back up' left out by the subset rule)
+const ADJUNCT_FR_ER = String.raw`e|es|ent|ons|ez|er|é|ée|és|ées|ais|ait|aient|ions|iez|ai|as|a|âmes|âtes|èrent|erai|eras|era|erons|erez|eront|erais|erait|erions|eriez|eraient|ant|asse|asses|ât|assions|assiez|assent`
+const ADJUNCT_EN_VERB = String.raw`list(?:s|ed|ing)?|show(?:s|ed|n|ing)?|display(?:s|ed|ing)?|sort(?:s|ed|ing)?|index(?:es|ed|ing)?|scan(?:s|ned|ning)?|count(?:s|ed|ing)?|preview(?:s|ed|ing)?|tag(?:s|ged|ging)?|label(?:s|ed|led|ing|ling)?|group(?:s|ed|ing)?|open(?:s|ed|ing)?|read(?:s|ing)?|check(?:s|ed|ing)?|print(?:s|ed|ing)?|catalogu(?:e|es|ed|ing)`
+const ADJUNCT_FR_VERB = String.raw`(?:list|affich|tri|index|analys|compt|sauvegard|étiquet|regroup|vérifi|imprim|catalogu)(?:${ADJUNCT_FR_ER})|étiquett(?:e|es|ent|erai|eras|era|erons|erez|eront|erais|erait|erions|eriez|eraient)|ouvr(?:e|es|ent|ons|ez|ir|ais|ait|aient|ions|iez|is|it|îmes|îtes|irent|irai|iras|ira|irons|irez|iront|irais|irait|irions|iriez|iraient|ant|isse|isses|ît|issions|issiez|issent)|ouvert(?:e|s|es)?|lis|lit|lisons|lisez|lisent|lire|lu|lue|lus|lues|lisais|lisait|lisaient|lisions|lisiez|lisant|lut|lûmes|lûtes|lurent|lirai|liras|lira|lirons|lirez|liront|lirais|lirait|lirions|liriez|liraient|lise|lises|lusse|lût`
+// r1d P3: the subject (one determiner + one neutral agent noun) and the object (one determiner + one r1b item noun + the Trash; the
+// PP 'in the Trash' left out by the subset rule)
+const ADJUNCT_EN_SUBJECT = String.raw`(?:${EN_DET})\s+(?:service|system|app|application|process|task|tool|program)`
+const ADJUNCT_FR_SUBJECT = String.raw`(?:${AGENT_SOURCE_PLACE.fr.det})(?:(?<=['’])\s*|\s+)(?:service|système|application|processus|tâche|outil|programme)`
+const ADJUNCT_EN_OBJECT = String.raw`(?:${EN_DET})\s+(?:trash\s+(?:items?|files?|documents?|contents?|objects?)|(?:items?|files?|documents?|contents?|objects?)\s+of\s+the\s+trash)`
+const ADJUNCT_FR_OBJECT = String.raw`(?:${AGENT_SOURCE_PLACE.fr.det})(?:(?<=['’])\s*|\s+)(?:éléments?|fichiers?|objets?|documents?)\s+de\s+la\s+corbeille`
+// r1d P2: the closed frame and the closed pending predicate ('démarrera' left out by the subset rule)
+const ADJUNCT_EN_FRAME = String.raw`nobody\s+will\s+stop\s+it,\s+but\s+rather`
+const ADJUNCT_FR_FRAME = String.raw`ce\s+ne\s+sera\s+pas\s+vous\s+qui\s+l['’]empêcherez,\s+mais(?:\s+plutôt)?`
+// guard by role (rule 5): the removal class in every form and its nominalizations, disposal, loss, freed space, a negated keep
+const ADJUNCT_REMOVAL_GUARD = [
+  TRASH_DELETE_VERB,
+  new RegExp(String.raw`(?<!\p{L})(?:(?:delet|eras|remov|purg|eliminat|expung|discard|destr(?:oy|uct)|shred|dump|dispos|disappear|reclaim)\p{L}*|wip(?:e|es|ed|ing)|clean(?:s|ed|ing|up|ups)?|clear(?:s|ed|ing)?|flush(?:es|ed|ing)?|empt(?:y|ies|ied|ying)|(?:take|takes|took|taken|taking)\s+out|(?:throw|throws|threw|thrown|throwing)\s+(?:\p{L}+\s+){0,3}?(?:away|out)|(?:get|gets|got|gotten|getting)\s+rid|los(?:e|es|ing|t|s|ses)|gone|(?:free|frees|freed|freeing)\s+(?:up|(?:\p{L}+\s+){0,2}?(?:space|storage|room)))(?!\p{L})`, 'iu'),
+  new RegExp(String.raw`(?:(?<!\p{L})(?:will|would|shall|should|can|could|may|might|must|to|do|does|did|not|never|that|who|which)|['’]ll|n['’]t)\s+trash(?!\p{L})|(?<!\p{L})trash(?:es|ed|ing)(?!\p{L})`, 'iu'),
+  new RegExp(String.raw`(?:(?<!\p{L})(?:not|never|no\s+longer|nobody|no\s+one|no-one|nothing|none)|n['’]t)\s+(?:\p{L}+\s+){0,2}?(?:keep|keeps|kept|keeping)(?!\p{L})|(?<!\p{L})without\s+(?:keeping|being\s+kept)(?!\p{L})`, 'iu'),
+  new RegExp(String.raw`(?<!\p{L})(?:(?:supprim|suppress|effa[cç]|détrui|destruct|élimin|enl[eè]v|retir|retrait|purg|vidang|nettoy|nettoi|débarrass|rebut|perd|perte|dispar|lib[éè]r)\p{L}*|ôt(?:e|es|ent|er|é|ée|és|ées|ons|ez)|vid(?:e|es|ent|er|é|ée|és|ées|ons|ez|era|eront|ait|aient|ant|age)|jet(?:er|ons|ez|ais|ait|aient|ant|é|ée|és|ées)|jett\p{L}*)(?!\p{L})`, 'iu'),
+  new RegExp(String.raw`(?<!\p{L})(?:ne|n['’])\s*(?:\p{L}+['’]?\s*){0,2}?(?:conserv|gard)\p{L}*\s+(?:pas|plus|jamais|point|rien)(?!\p{L})|(?<!\p{L})(?:ne|n['’])\s*(?:pas|plus|jamais|point)\s+(?:(?:le|la|les|en)\s+|l['’]\s*)?(?:conserv|gard)\p{L}*|(?<!\p{L})(?:personne|rien|aucun|aucune)\s+(?:ne|n['’])\s*(?:\p{L}+['’]?\s*){0,2}?(?:conserv|gard)\p{L}*|(?<!\p{L})sans\s+(?:(?:le|la|les|en)\s+|l['’]\s*)?(?:conserver|garder)(?!\p{L})`, 'iu'),
+]
+const ADJUNCT_REMOVAL_ARMS = [
+  { // en
+    participle: /^(?:deleted|erased|removed|destroyed|taken\s+out)$/iu,
+    infinitive: null,
+    negated: /(?<!\p{L})without\s+(?:being|having\s+been)\s+$/iu,
+    negatedInfinitive: null,
+    end: new RegExp(String.raw`^(?:${ADJUNCT_EN_END})`, 'iu'),
+    shapes: [
+      { head: new RegExp(String.raw`^\s*(?:${ADJUNCT_EN_FRAME}\s+)?${ADJUNCT_EN_SUBJECT}\s+(?:that|which|who)\s+(?:${ADJUNCT_EN_VERB})\s+${ADJUNCT_EN_OBJECT}\s+$`, 'iu'), rest: /^\s+will\s+(?:run|start|be\s+launched)\s*\.?\s*$/iu },
+      { head: new RegExp(String.raw`^\s*(?:${ADJUNCT_EN_FRAME}\s+)?${ADJUNCT_EN_SUBJECT}\s+(?:will|shall)\s+(?:${ADJUNCT_EN_VERB})\s+${ADJUNCT_EN_OBJECT}\s+$`, 'iu'), rest: /^\s*\.?\s*$/u },
+    ],
+  },
+  { // fr
+    participle: /^(?:supprimée?s?|effacée?s?|détruite?s?)$/iu,
+    infinitive: /^(?:supprimer|effacer|détruire)$/iu,
+    negated: /(?<!\p{L})sans\s+(?:être|avoir\s+été)\s+$/iu,
+    negatedInfinitive: /(?<!\p{L})sans\s+(?:(?:le|la|les|en)\s+|l['’]\s*)?$/iu,
+    end: new RegExp(String.raw`^(?:${ADJUNCT_FR_END})`, 'iu'),
+    shapes: [
+      { head: new RegExp(String.raw`^\s*(?:${ADJUNCT_FR_FRAME}\s+)?${ADJUNCT_FR_SUBJECT}\s+qui\s+(?:${ADJUNCT_FR_VERB})\s+${ADJUNCT_FR_OBJECT}\s+$`, 'iu'), rest: /^\s+sera\s+(?:lancée?|exécutée?)\s*\.?\s*$/iu },
+    ],
+  },
+]
+const ADJUNCT_REMOVAL_AT = new RegExp(TRASH_DELETE_VERB.source, 'iuy')
+// r1d P4: the dialog's text is one sentence - the trash rule's `whole` is the sentence read, the description, the title and the
+// description again, a line each, so the description must be that sentence (the title is no sentence of the text). The text read is
+// that sentence, or the part of it a contrast arm reads after its cut inside the frame (trashArmAsks: 'rather a service that ...');
+// the reading below takes the whole sentence, its frame included. Returns the sentence and the text's offset in it, or null.
+const ADJUNCT_FRAME_START = new RegExp(String.raw`^\s*(?:${ADJUNCT_EN_FRAME}|${ADJUNCT_FR_FRAME})\s+`, 'iu')
+function adjunctWholeSentence(text, whole) {
+  const lines = String(whole ?? '').split('\n'), sentence = lines[0].trim(), read = String(text ?? '')
+  if (lines.length !== 4 || sentence === '' || lines[1].trim() !== sentence || lines[3].trim() !== sentence || !sentence.endsWith(read)) return null
+  const offset = sentence.length - read.length, frame = ADJUNCT_FRAME_START.exec(sentence)
+  return offset === 0 || (frame !== null && offset <= frame[0].length) ? { sentence, offset } : null
+}
+function adjunctRemovalHead(text, index, whole = text) {
+  const read = adjunctWholeSentence(text, whole)
+  if (read === null) return false
+  const sentence = read.sentence, at = read.offset + index
+  ADJUNCT_REMOVAL_AT.lastIndex = at
+  const match = ADJUNCT_REMOVAL_AT.exec(sentence)
+  if (match === null) return false
+  const before = sentence.slice(0, at), after = sentence.slice(at + match[0].length)
+  return ADJUNCT_REMOVAL_ARMS.some((arm) => {
+    let opener = null, rest = null
+    if (arm.participle.test(match[0]) && (opener = arm.negated.exec(before)) !== null) {
+      // class N, a participle: nothing between it and the adjunct's end
+      if (arm.end.test(after)) rest = after
+    } else if (arm.infinitive !== null && arm.infinitive.test(match[0]) && (opener = arm.negatedInfinitive.exec(before)) !== null) {
+      // class N, an fr infinitive (an optional clitic after sans): nothing between it and the adjunct's end
+      if (arm.end.test(after)) rest = after
+    }
+    if (rest === null) return false
+    const head = before.slice(0, opener.index)
+    // r1d P1 - P3: the sentence is one closed shape around the adjunct; P5: r1b's guard stays an extra bar
+    return arm.shapes.some((shape) => shape.head.test(head) && shape.rest.test(rest)) && !ADJUNCT_REMOVAL_GUARD.some((re) => re.test(head) || re.test(rest))
+  })
+}
 function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false, twinRead = false) {
   const local = localeTrashPending(text, n1)
   if (local !== null) return local
@@ -7137,7 +7253,9 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-902 + CU-925: the head is the shared en negative subject head, with its exceptive guard.
   // CU-927 (r1a): the window's nl verb-final fold reads the dialog's text (`whole`) for its dialog rule.
   // CU-933 (table r1a): or the shared freeing reading, which adds a possessive head after a lead or spelled 'no-one'.
-  const headFrees = (index) => enNegSubjectHead(upTo(index), true) || enNegHeadOpens(text, index)
+  // CU-1000 (tables r1b / r1d / r1e): or the delete verb heads an en / fr removal adjunct of class N in the one closed sentence
+  // of r1d P1 - P4 (adjunctRemovalHead, above; read here only, so it only frees).
+  const headFrees = (index) => enNegSubjectHead(upTo(index), true) || enNegHeadOpens(text, index) || adjunctRemovalHead(text, index, whole)
   // CU-927 (table r2 + r1a, r2b): or the en participle's own negated verb group in a closed sentence of a clear dialog, where the
   // window misses its negator ('The files will not in any way be removed from the Trash.'; enRemovalGroupFrees).
   const groupFrees = (match) => enRemovalGroupFrees(text, match, whole)

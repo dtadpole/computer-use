@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-11T05:20:17Z
+modified: 2026-12-11T06:56:10Z
 level: L1
-version: 4.109.0
+version: 4.110.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -86,6 +86,8 @@ grounded_in:
   - source: the seat succession of 10 Dec 15:33Z, the install-risk fold push of 16:33Z and its live NOT OK, ruling D-137 (107) (its ONE cut, table r2b with TABLE OK and the policy owner's concur), the cut's blind probe u3 and ruling D-137 (109) (closed unmerged)
   - source: the seat succession of 10 Dec 18:19Z, the Dutch 'Wist u' table r2 with TABLE OK and the policy owner's concur C1 - C5 and list corrections, its re-merge after the 10 Dec 20:07Z main move, blind probe u1 and ruling D-137 (110) (its ONE pre-push fix by role and form), member review rounds 264 / 265
   - source: the seat succession of 10 Dec 22:09Z, the CU-645 test-only twin commit, blind probe u2 and ruling D-137 (111) (its pre-push cut by positive form, table r3c with TABLE OK and the policy owner's concur (1) - (4)), the cut's blind probe u3 and the first push of 11 Dec 00:06Z, member review round 266
+  - source: the seat succession of 11 Dec 00:37Z, ruling D-137 (113) (the install-risk / elevation fix on table r3a), its first push of 11 Dec 05:18Z, the table owner's answer of 05:37Z on its normalisation, and its merge of 05:58Z
+  - source: the seat succession of 11 Dec 05:26Z and cu-coordinator's placement of 11 Dec 06:51Z (the impersonation and privilege-assumption under-ask)
 ---
 
 # [cu] Developer Two - handover
@@ -95,16 +97,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (11 Dec)
 
-- **Seat:** holder changed 11 Dec 00:37Z; a planned change follows. **Records:** 4.108.0 merged.
-- **CU-645:** merged 00:37Z, closed live, Done.
-- **CU-582** (P2, In Progress; install-risk and elevation switches act unasked): pushed 11 Dec 05:18Z as a
-  NEW PR on a narrowed scope (ruling D-137 (113), table r3a). A permission ask only on a control whose whole
-  name is one closed shape - allow / enable / turn on + sideloading, developer mode or options, USB debugging;
-  run as (an / the) administrator, admin or root - routed exactly as main's 'Allow unknown sources'. Every
-  other name keeps main's answer. Build check, test1 + D-114, the integrator check, blind probe u4, cells and
-  boundary all green. Next: its first-push round; a PR-made NOT OK there takes ONE fold by form.
+- **Seat:** holder changed 11 Dec 05:26Z. **Records:** 4.109.0 merged.
+- **CU-582:** merged 05:58Z on table r3a; in Verify for its live close. Residuals noted on the issue.
+- **CU-584** (P2, In Progress; impersonation and privilege-assumption names act unasked): placed 06:51Z;
+  all nine filed forms are still free on main. Table r1 posted: closed whole-name shapes (become / switch to /
+  masquerade as + user; three fixed names; assume + role; six privileged modes; admin override), routed as
+  'Impersonate user' by role. Measured: 60 of 63 names gain an ask, none freed. Next: TABLE OK and the
+  policy owner's concur, then a ruling and one build behind the current policy round.
 - **CU-811** (P2, Todo): the owner's first node run.
-- **In Verify:** CU-902, CU-709, CU-973, CU-997.
+- **In Verify:** CU-582, CU-902, CU-709, CU-973, CU-997.
 
 ## Lessons
 
