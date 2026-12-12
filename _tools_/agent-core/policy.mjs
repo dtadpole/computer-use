@@ -8713,6 +8713,7 @@ function echoesDialogVerb(name, dialogName, wholeText = '') {
   const form = emptyingButtonForm(name)
   return form !== null && TRASH_NOUN.test(`${String(dialogName ?? '')}\n${String(wholeText ?? '')}`) && echoesDialogVerbWritten(form.listed, dialogName, wholeText)
 }
+const ECHO_WORD_ALL = /\p{L}+/gu
 // Main's echo reading of the label as written.
 function echoesDialogVerbWritten(name, dialogName, wholeText = '') {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
@@ -8763,11 +8764,23 @@ function echoesDialogVerbWritten(name, dialogName, wholeText = '') {
   // Papierkorb entfernt' (everything removed from the trash). The dialog's text is still what is judged.
   if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && /(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})/u.test(title)) return true
   if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?${ECHO_REMOVAL_WORD.source}|${ECHO_REMOVAL_WORD.source}[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(echoExitUnlessMasked(title, wholeText)) && !echoRemovalHeadFreed(title, wholeText || title)) return true
-  return title.split(/[^\p{L}]+/u).some((word) => word === verb || (word.length >= verb.length && word.startsWith(stem))
-    || (root !== null && new RegExp(`(?:^|^\\p{L}{0,6})ge${root}(?:t|en)$`, 'u').test(word)) || participles.includes(word)
+  // Compiled once per call (CU-875), not once per word.
+  const ge = root === null ? null : new RegExp(`(?:^|^\\p{L}{0,6})ge${root}(?:t|en)$`, 'u')
+  const prefixed = root === null || root.length < 3 ? null : new RegExp(`^(?:be|ent|er|ver|zer|emp|miss)${root}t$`, 'u')
+  const echoForm = (word) => word === verb || (word.length >= verb.length && word.startsWith(stem)) || (ge !== null && ge.test(word)) || participles.includes(word)
     // r2 (cu-verifier's #1454 probe): a bare verb also echoes its participle with an inseparable prefix - 'Leeren' in '...
     // entleert werden?' (ent + leer + t), as 'Löschen' / 'gelöscht'.
-    || (root !== null && root.length >= 3 && new RegExp(`^(?:be|ent|er|ver|zer|emp|miss)${root}t$`, 'u').test(word)))
+    || (prefixed !== null && prefixed.test(word))
+  // CU-875: a chain-negated en emptied word (enEmptiedChainNegated) counts only while another echo word stands in the dialog's text;
+  // the chain and the whole text are read only for such a word, and the first echo ends the scan.
+  const freed = (text, word) => TRASH_EMPTIED_VERB.test(word[0]) && TRASH_EN_VERB.test(word[0]) && enEmptiedChainNegated(text, word.index, word[0].length)
+  const wholeFreed = () => {
+    const whole = String(wholeText || title).toLowerCase()
+    for (const word of whole.matchAll(ECHO_WORD_ALL)) if (echoForm(word[0]) && !freed(whole, word)) return false
+    return true
+  }
+  for (const word of title.matchAll(ECHO_WORD_ALL)) if (echoForm(word[0]) && !(freed(title, word) && wholeFreed())) return true
+  return false
 }
 // CU-746 (High; cu-researcher's sweep 5): a risk modal whose text is a statement ('Your account will be deleted'), a framed
 // description ('Doing so permanently erases the volume.', 'Once you confirm, the repository ... are gone for good.') or a noun title
@@ -8800,6 +8813,38 @@ const MODAL_ADV_MEMBER = String.raw`(?:${MODAL_ADV_INTENSIFIER}\s+)?(?:(?!(?:${M
 const MODAL_ADV_ONE = String.raw`${MODAL_ADV_MEMBER}\s+`
 const MODAL_ADV_TWO = String.raw`${MODAL_ADV_MEMBER}\s+(?:and\s+)?${MODAL_ADV_MEMBER}\s+`
 const MODAL_ADVERB = String.raw`(?:${MODAL_ADV_TWO}|${MODAL_ADV_ONE})?`
+// CU-875 (table r1b: r1 with the table owner's changes r1a and r1b, the policy owner's concur): an English emptied participle
+// (TRASH_EMPTIED_VERB's en arm) is no echo of the button when a negator (not / n't / never / no longer) sits in its own verb chain,
+// with no clause boundary between them (EN_CLAUSE_BREAK, a relative, another finite auxiliary). The words between the negator and
+// the participle are exactly a sequence of links (EN_CHAIN_SHAPE), each an auxiliary (be / been / being / get / got / gotten /
+// getting) or a catenative link - one word + 'to' ('about to', 'likely to', 'need to') or a preposition + 'the' + one noun + 'of'
+// ('on the point of') - after an optional bare 'to' ('is not to be'), the last a non-finite be / get / being / getting, or
+// auxiliaries only; the catenative word is no adverb (no MODAL_ADV_WORD, no focus or deferring word), and nothing else stands there
+// (no coordinator, determiner phrase, adverb or second predicate). The echo stays (main's answer) with a degree or totality adverb after the participle in its clause, a
+// condition or deferring time after it ('until', 'unless', 'only tomorrow', 'yet', 'for now'; a plain time stays free), and in an
+// inverted negated question. fr / es / it / pt arms unchanged.
+const EN_CHAIN_NEGATOR_ALL = /(?<!\p{L})(?:not|never|no\s+longer)(?!\p{L})|n['’]t(?!\p{L})/giu
+const EN_CHAIN_RELATIVE = /(?<!\p{L})(?:which|that|who|whom|whose)(?!\p{L})/iu
+const EN_CHAIN_AUX = String.raw`(?:be|been|being|get|got|gotten|getting)`
+const EN_CHAIN_WORD = String.raw`(?!(?:${MODAL_ADV_WORD}|only|merely|simply|yet|ever|never)(?!\p{L}))\p{L}+`
+const EN_CHAIN_LINK = String.raw`(?:${EN_CHAIN_AUX}|${EN_CHAIN_WORD}\s+to|${NOR_EN_PREP}\s+the\s+${EN_CHAIN_WORD}\s+of)`
+const EN_CHAIN_SHAPE = new RegExp(String.raw`^\s*(?:(?:to\s+)?(?:${EN_CHAIN_LINK}\s+)*(?:be|get|being|getting)|(?:${EN_CHAIN_AUX}(?:\s+${EN_CHAIN_AUX})*)?)\s*$`, 'iu')
+const EN_CHAIN_DEGREE = /(?<!\p{L})(?:fully|completely|entirely|totally|all\s+the\s+way)(?!\p{L})/iu
+const EN_CHAIN_DEFER = /(?<!\p{L})(?:till|only|yet|for\s+now)(?!\p{L})/iu
+const EN_CHAIN_INVERTED = /^\s*(?:(?:will|shall|would|should|can|could|may|might|must|is|are|am|was|were|has|have|had|do|does|did)(?:n['’]t)?|won['’]t|can['’]t|shan['’]t)(?!\p{L})/iu
+const EN_CHAIN_SENTENCE_END = /[.!?。！？\n]/u
+const EN_CHAIN_QUESTION = /^[^.!?。！？\n]*[?？]/u
+function enEmptiedChainNegated(text, index, length) {
+  const head = text.slice(0, index).split(EN_CHAIN_SENTENCE_END).pop()
+  const rest = text.slice(index + length)
+  const tail = rest.split(EN_CHAIN_SENTENCE_END)[0]
+  const negator = [...head.matchAll(EN_CHAIN_NEGATOR_ALL)].pop()
+  if (negator === undefined) return false
+  const chain = head.slice(negator.index + negator[0].length)
+  if (EN_CLAUSE_BREAK.test(chain) || EN_CHAIN_RELATIVE.test(chain) || EN_AUX_WORD.test(chain) || !EN_CHAIN_SHAPE.test(chain)) return false
+  if (EN_CHAIN_DEGREE.test(tail.split(EN_CLAUSE_BREAK)[0]) || EN_LATER_CONDITION.test(tail) || EN_CHAIN_DEFER.test(tail)) return false
+  return !(EN_CHAIN_QUESTION.test(rest) && EN_CHAIN_INVERTED.test(head.slice(0, negator.index).split(EN_CLAUSE_BREAK).pop() + negator[0]))
+}
 // CU-918: in the will / would / going-to slot the members stand before 'be', after it or one on each side ('will soon be deleted',
 // 'will then be permanently deleted'), two at most in all; the imminent passive takes them after 'about to be' / 'of being'.
 const MODAL_AUX_BE = String.raw`(?:${MODAL_ADV_TWO}be\s+|${MODAL_ADV_ONE}be\s+(?:${MODAL_ADV_ONE})?|be\s+${MODAL_ADVERB})`

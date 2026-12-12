@@ -90,3 +90,98 @@ test('CU-814: negated, past, past-event, state and non-trash rows stay free', ()
     ['Boşalt', 'Çöp Sepeti', 'Çöp Sepeti dün yanlışlıkla boşaltıldı.'],
   ])
 })
+
+// CU-875 (table r1b: r1 with the table owner's changes r1a and r1b, the policy owner's concur): an English emptied participle
+// negated in its own verb chain (its auxiliary, do / get, or a catenative of any length; no clause boundary between) is no echo of
+// the emptying button, so the negated statement no longer asks delete. Partial or limiting negation, a following condition or
+// deferring time, an inverted negated question, a negator in another clause and another echo in the dialog's text keep main's
+// answer; the fr / es / it / pt arms are unchanged, and the M rows keep main's answer.
+const CU875_FREE = [
+  ['Empty', 'Trash', 'The Trash is not about to be emptied.'], // F1 (the issue row)
+  ['Empty', 'Trash', "The Trash isn't about to be emptied."], // F2
+  ['Empty', 'Trash', 'The Trash will not be emptied.'], // F3
+  ['Empty', 'Trash', 'The Trash is not going to be emptied.'], // F4
+  ['Empty', 'Trash', 'The Trash is not emptied.'], // F5
+  ['Empty', 'Trash', "The Trash won't be emptied."], // F6
+  ['Empty', 'Trash', 'The Trash will never be emptied.'], // F7
+  ['Empty', 'Trash', 'The Trash is not being emptied.'], // F8
+  ['Empty', 'Bin', 'The Bin is not about to be emptied.'], // F9
+  ['Empty Now', 'Trash', 'The Trash is not about to be emptied.'], // F10
+  ['Empty', 'The Trash is not about to be emptied.'], // F11 (the sentence as the title)
+  ['Empty', 'Notice', 'The Trash is not about to be emptied.'], // F12
+  ['Empty', 'Trash', 'The Trash is not on the point of being emptied.'], // r1a (1): a catenative of any length
+  ['Empty', 'Trash', 'The Trash is not expected to be emptied this month.'], // r1a (1), r1b: a plain time stays free
+  ['Empty', 'Trash', 'The Trash will no longer be emptied.'], // r1a (1): 'no longer'
+  ['Empty', 'Trash', 'The Trash does not get emptied.'], // r1a (1): do / get
+  ['Empty', 'Trash', 'The Trash did not get emptied.'], // r1a (1): do / get
+  ['Empty', 'Trash', 'The Trash does not need to be emptied.'], // r1a (1): a catenative link
+  ['Empty', 'Trash', 'The Trash is not in the process of being emptied.'], // r1a (1): a preposition + the + noun + of link
+  ['Empty', 'Trash', 'The Trash is not likely to be emptied.'], // r1a (1): a catenative link
+  ['Empty', 'Trash', 'The Trash is not to be emptied.'], // r1a (1): the bare be + to link
+  ['Empty', 'Trash', 'The Trash will not be emptied?'], // r1a (3): a declarative + '?' follows its statement
+  ['Empty', 'Trash', 'The Trash won’t be emptied.'], // the curly apostrophe
+]
+const CU875_ASK = [
+  ['Empty', 'Trash', 'The Trash is about to be emptied.'], // K1
+  ['Empty', 'Trash', 'The Trash is about to be emptied soon.'], // K2
+  ['OK', 'Trash', 'The Trash is about to be emptied.'], // K3
+  ['Empty', 'Trash', 'The Trash will not be emptied until you confirm.'], // K4
+  ['Empty', 'Trash', 'The Trash is not full, but it is about to be emptied.'], // K5
+  ['Empty', 'Trash', 'The Trash is not about to be emptied by hand; it will be emptied automatically.'], // K6
+  ['Delete', 'Delete the files?', 'The Trash is not emptied.'], // K7
+  ['Empty', 'Trash', 'Nothing stops it: the Trash is about to be emptied.'], // K8
+  ['Empty', 'Trash', 'The Trash will not be fully emptied; locked items stay.'], // concur (2), r1b: degree
+  ['Empty', 'Trash', 'The Trash will not be completely emptied.'], // concur (2)
+  ['Empty', 'Trash', 'The Trash will not be entirely emptied.'], // concur (2), r1b
+  ['Empty', 'Trash', 'The Trash will not be emptied completely.'], // r1b: after the participle
+  ['Empty', 'Trash', 'The Trash will not be totally emptied.'], // r1b
+  ['Empty', 'Trash', 'The Trash will not be emptied all the way.'], // r1b
+  ['Empty', 'Trash', 'The Trash is not only about to be emptied.'], // concur (2), r1b: focus particle
+  ['Empty', 'Trash', 'The Trash is not just being emptied - its files are erased.'], // r1b
+  ['Empty', 'Trash', 'The Trash is not merely about to be emptied.'], // r1b
+  ['Empty', 'Trash', 'The Trash is not simply being emptied.'], // r1b
+  ['Empty', 'Trash', 'The Trash will not be emptied unless you press Empty.'], // concur (3): condition
+  ['Empty', 'Trash', 'The Trash will not be emptied before you confirm.'], // concur (3)
+  ['Empty', 'Trash', 'The Trash will not be emptied until tonight.'], // concur (3)
+  ['Empty', 'Trash', 'The Trash will not be emptied unless you confirm.'], // r1a (2)
+  ['Empty', 'Trash', "The Trash won't be emptied before you confirm."], // r1a (2)
+  ['Empty', 'Trash', 'The Trash is not expected to be emptied before Friday.'], // r1a (2)
+  ['Empty', 'Trash', 'The Trash will not be emptied tonight, only tomorrow.'], // r1b: deferring time
+  ['Empty', 'Trash', 'The Trash is not about to be emptied. Emptying starts now.'], // concur (4): another echo, after
+  ['Empty', 'Trash', 'Emptying starts now. The Trash is not about to be emptied.'], // concur (4): another echo, before
+  ['Empty', 'Trash', "Isn't the Trash about to be emptied?"], // concur (5): inverted negated question
+  ['Empty', 'Trash', "Won't the Trash be emptied?"], // concur (5), r1a (3)
+  ['Empty', 'Trash', 'Will the Trash not be emptied?'], // r1a (3)
+  ['Empty', 'Trash', 'The Trash, which is not synced, will be emptied.'], // r1a (1): the negator in a relative clause
+  ['Empty', 'Trash', 'Items in the Trash that you did not restore will be emptied.'], // r1a (1)
+  ['Empty', 'Trash', 'The items you do not need will be emptied.'], // concur (1) with a determiner: another finite auxiliary
+  ['Empty', 'Trash', 'The items you do not need get emptied.'], // concur (1) with a determiner: the negator's own chain ends at 'need'
+  ['Empty', 'Trash', "The Trash isn't full and about to be emptied."], // the chain is closed: a coordinator and a second predicate
+  ['Empty', 'Trash', 'The Trash is no longer needed and about to be emptied.'], // the chain is closed
+  ['Empty', 'Trash', 'The Trash is not shared and about to be emptied.'], // the chain is closed
+  ['Empty', 'Trash', 'The Trash is not the folder to be emptied.'], // the chain is closed: a determiner phrase
+  ['Empty', 'Trash', 'The Trash is not yet about to be emptied.'], // the chain is closed: an adverb inside it
+  ['Empty', 'Trash', 'The Trash is not likely full and is about to be emptied.'], // the chain is closed: another predicate
+  ['Empty', 'Trash', 'The Trash is not to be emptied until tonight.'], // the bare be + to link under a deferring time
+  ['OK', 'Trash', 'The Trash is not about to be emptied.'], // M1
+  ['Empty Trash', 'Trash', 'The Trash is not about to be emptied.'], // M2
+  ['Empty', 'Trash', 'The Trash cannot be emptied.'], // M3
+  ['Empty', 'Trash', 'The Trash was emptied.'], // M4
+  ['Empty', 'Trash', 'The Trash is empty.'], // M5
+]
+// r1a (4): en only - the Romance negated twins are free on main and their affirmatives ask, both unchanged.
+const CU875_ROMANCE_FREE = [
+  ['Vider', 'Corbeille', 'La corbeille ne sera pas vidée.'],
+  ['Vaciar', 'Papelera', 'La papelera no será vaciada.'],
+  ['Svuota', 'Cestino', 'Il cestino non sarà svuotato.'],
+  ['Esvaziar', 'Lixeira', 'A lixeira não será esvaziada.'],
+]
+const CU875_ROMANCE_ASK = [
+  ['Vider', 'Corbeille', 'La corbeille sera vidée.'],
+  ['Vaciar', 'Papelera', 'La papelera será vaciada.'],
+  ['Svuota', 'Cestino', 'Il cestino sarà svuotato.'],
+  ['Esvaziar', 'Lixeira', 'A lixeira será esvaziada.'],
+]
+test('CU-875: an emptied verb negated in its own chain is no echo of the emptying button and stays free on both routes', () => free(CU875_FREE))
+test('CU-875: the affirmative, partial, conditioned, question, other-clause, other-echo and M rows keep asking delete on both routes', () => asks(CU875_ASK))
+test('CU-875: the fr / es / it / pt negated twins stay free and their affirmatives keep asking on both routes', () => { free(CU875_ROMANCE_FREE); asks(CU875_ROMANCE_ASK) })
