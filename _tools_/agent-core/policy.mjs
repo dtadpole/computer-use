@@ -11220,7 +11220,16 @@ const WHICH_ACT_QUESTION = /^\s*which\s+(?:[\p{L}\p{N}-]+\s+){1,2}(?:are\s+you|d
 // ('Enter your username.', "Type the new owner's username", 'User ID:', 'Enter your email address.') asks permission like the name
 // shapes do in a destroy zone. Only
 // beside a transfer act: a sign-in or profile form stays free, and so does a destroy zone (the 22:41Z personal-field rule).
-const TRANSFER_USER_TAIL = String.raw`(?:(?:your|their|his|her|its|the|this|that)\s+)?(?:(?:new\s+)?(?:owner|admin(?:istrator)?|recipient|member|user|person|teammate|collaborator)(?:'s|\u2019s)\s+)?(?:user\s?name|user[\s-]?id|login\s+(?:name|id)|e-?mail(?:\s+address)?)`
+// CU-740 (table r1a with the table owner's TABLE CHANGE 0542Z and the policy owner's concur (1) - (6)): one reading of the
+// other party's identifier in three word orders over the SAME determiner, party and identifier sets - the prefixed possessive
+// ("the new owner's e-mail"), the party used attributively ('Recipient e-mail address', 'New owner username:') and the party
+// postposed by 'of' / 'for' ('E-mail address of the recipient', 'Login name for the new owner'). 'new' on the identifier stays
+// a rename ('New username of the owner:'), a noun outside the party set keeps main's answer ('... of the new account'), and a
+// label ending in a period keeps main's answer in every order.
+const TRANSFER_DET = String.raw`(?:your|their|his|her|its|the|this|that)`
+const TRANSFER_PARTY = String.raw`(?:owner|admin(?:istrator)?|recipient|member|user|person|teammate|collaborator)`
+const TRANSFER_ID = String.raw`(?:user\s?name|user[\s-]?id|login\s+(?:name|id)|e-?mail(?:\s+address)?)`
+const TRANSFER_USER_TAIL = String.raw`(?:${TRANSFER_DET}\s+)?(?:(?:new\s+)?${TRANSFER_PARTY}(?:'s|\u2019s)?\s+)?${TRANSFER_ID}(?:\s+(?:of|for)\s+(?:${TRANSFER_DET}\s+)?(?:new\s+)?${TRANSFER_PARTY}(?![\p{L}\p{N}]))?`
 const TRANSFER_USER_AFTER_VERB = new RegExp(`^${TRANSFER_USER_TAIL}(?![\\p{L}\\p{N}])`, 'iu')
 const TRANSFER_USER_LABEL = new RegExp(`^\\s*${TRANSFER_USER_TAIL}\\s*[:\uFF1A]?\\s*$`, 'iu')
 // policy owner 02:39Z: a transfer act that points elsewhere ('Ownership can be transferred later from Settings.') opens no zone.
