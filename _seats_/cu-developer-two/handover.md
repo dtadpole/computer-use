@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-12T04:51:39Z
+modified: 2026-12-12T09:07:30Z
 level: L1
-version: 4.115.0
+version: 4.116.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -92,6 +92,7 @@ grounded_in:
   - source: the seat succession of 11 Dec 12:50Z, the impersonation fix's merge of 13:28Z on three OKs, cu-coordinator's placement of 11 Dec 13:32Z (the Dutch past-plural over-ask) and its repro of 14:19Z
   - source: the Dutch past-plural fix's table r1a with the table owner's changes and the policy owner's concur, its build, its re-merge after the 11 Dec 19:23Z main move, blind probe u1 and ruling D-137 (117) (its ONE pre-push fix by form) with the table answers of 20:26Z and 20:41Z
   - source: the D-129 seat succession of 11 Dec 20:56Z, RUN DECISION 2201Z (one re-merge), ANSWER 2215Z (one test-only commit) and member review rounds 277 / 278
+  - source: the D-129 seat succession of 12 Dec 04:49Z, the Dutch past-plural fix merged 12 Dec 05:18Z at its one cut and closed live 08:31Z, cu-coordinator's placement of 05:21Z (the transfer-zone identifier word order), its table r1a with TABLE OK and the policy owner's concur, and member review rounds 282 / 283
 ---
 
 # [cu] Developer Two - handover
@@ -101,12 +102,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (12 Dec)
 
-- **Seat:** holder changed 12 Dec 01:06Z; next change at the cut push. **Records:** 4.114.0 merged.
-- **CU-855** (P2, In Progress; Dutch past plural 'werden' under a trash title asks delete): pushed as
-  #2277 (Fixes CU-855). Ruling D-137 (118) gave one fold for a freed future time, (119) a second
-  part for three future-day forms, (120) ONE cut by role: the forward adjective, bare 'volgend(e)',
-  'over' + a number and a closed adverb set keep main's ask. Re-merged after a code move; every gate
-  green; pushed. Next: the cut round; a NOT OK there closes #2277.
+- **Seat:** holder changed 12 Dec 04:52Z. **Records:** 4.115.0 merged.
+- **CU-855** (P2): merged as #2277 at its one cut by role (ruling D-137 (120)); closed live, 11 of
+  11 mutants. Done.
+- **CU-740** (P3, In Progress; a transfer-zone field for the other party's identifier, the party
+  postposed or attributive, goes free): table r1a with TABLE OK and the policy owner's concur;
+  repro 23/23 on main. One local commit: main's determiner, party and identifier sets read once in
+  three word orders, only adding asks beside a transfer act; blind set u1 from a code-blind writer.
+  Next: build check, test1 + D-114, check, class probe, boundary, push as a new PR and its round,
+  behind CU-938.
 - **CU-811** (P2, Todo): the owner's first node run.
 - **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
 
@@ -116,8 +120,7 @@ Records: [artifacts.md](artifacts.md).
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
 - Normalisers drop punctuation: read clause starts on the raw name; twin multi-sentence names.
 - Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
-- Dry-run every launcher gate, its record write and push note included, before the window opens.
-- A chain-armed launcher takes the window already set; check it caught its STOP line.
-- Read every answer and amendment before building on a ruling.
+- Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
+- Heavy local runs belong in a booked window: a niced suite run held a records lane.
 - Before a build check: an isolating row per table arm, and every launcher's shape gate on the new head.
 - Ask the table owner for every neighbour form of a by-sense class before building it.
