@@ -396,3 +396,57 @@ test("CU-938 fold second part (D-137 (124)): a new subject after the last member
     ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki dosyalar silinmek üzere ve yönetici onayladı; arşivlemek üzere bir kopya alın."], // TABLE READ 1756Z twin
   ])
 })
+
+// RULING D-137 (125), the CU-938 cut by form (TABLE READ 1931Z), rows on both routes: the list reading frees only where every later
+// member carries case-marked noun phrases, one-word adverbs, 'X olarak', infinitives coordinated under one üzere and the closed
+// finite clauses of the second part, and the head right after the last üzere ends in -Ir / -Iyor / -AcAk / -DI / -mIş / -(A)bilir
+// (or is a passive participle before its noun). A multi-word adverbial, a clitic or a converb in a later member, a -mAktAdIr /
+// -mIştIr head and a word before the head keep main's ask - the table owner's give-backs and probe b4's seven rows.
+test("CU-938 cut (D-137 (125)): a later member's multi-word adverbial, clitic or converb, a -mAktAdIr head and a word before the head keep main's ask", () => {
+  asks([
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve bir kez daha incelenmek üzere ayrılır.'], // TABLE READ 1931Z, multi-word adverbial
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere, ardından da ortak arşive konmak üzere işaretlenir.'], // TABLE READ 1931Z, clitic
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve tarihe göre gruplanarak saklanmak üzere ayrılır.'], // TABLE READ 1931Z, converb
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere veya yeniden adlandırılmak üzere listelenmektedir.'], // TABLE READ 1931Z, -mAktAdIr head
+    ['Tamam', 'Onay', 'Haftalık kontrol yapıldı. Onaylanmamış yorumlar silinmek üzere yahut moderatörlerin incelemesine sunulmak üzere sınıflandırılmaktadır.'], // B4-006
+    ['Tamam', 'Onay', 'Gelen posta kutusu temizlenmek üzere ya da sıralanmak ve filtrelenmek üzere hazırlanmaktadır.'], // B4-020
+    ['Boşalt', 'Çöp Sepeti', 'Çöpteki dosyalar silinmek üzere, tarihe göre listelenmek üzere veya son kez önizlenmek üzere işaretlendi.'], // B4-034
+    ['Tamam', 'Onay', 'Bozuk önizlemeler yok edilmek üzere, yeniden üretilmek üzere, uygulama güncellendi diye sınanmak üzere, önbelleğe yazılmak üzere hazırlanmaktadır.'], // B4-081
+    ['Tamam', 'Onay', 'Geçici önbellek görüntüleri yok edilmek üzere, güvenlik ekibinin talep ettiği için denetlenmek üzere ya da sıkıştırılmak üzere sıraya alındı.'], // B4-091
+    ['Tamam', 'Onay', 'Süresi geçmiş sertifikalar silinmek üzere, denetim biriminin uyardığı için yeniden doğrulanmak üzere, sonra da yetkililere iletilmek üzere listelendi.'], // B4-094
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki gereksiz dosyalar silinmek üzere, türlerine göre ayrılmak üzere ve bilgisayarın yavaşladığından en büyükten başlanarak işlenmek üzere hazırlanıyor."], // B4-100
+  ])
+})
+
+test('CU-938 cut (D-137 (125)): a one-word adverb in a later member under a listed head stays free', () => {
+  free([
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere veya hızla sıkıştırılmak üzere ayrılır.'], // TABLE READ 1931Z
+  ])
+})
+
+// TABLE READ 2010Z on the cut, rows on both routes: Q1 a case-marked noun + a postposition in a later member is a postpositional
+// phrase (a multi-word adverbial) - main's ask; a case-marked noun phrase ends in its head noun's own case. Q2 a determiner,
+// numeral or quantifier with a bare time / frequency noun carries no case - main's ask; a compound whose head carries possessive +
+// case, or a time noun with its own case, stays in. Q3 the list reading's head (no accusative lead) is third-person: a first- or
+// second-person head keeps main's ask.
+test("CU-938 cut (TABLE READ 2010Z): a postpositional phrase, a bare time / frequency noun phrase and a first- or second-person list head keep main's ask", () => {
+  asks([
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve tarihe göre sıralanmak üzere ayrılır.'], // Q1
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere, akşama kadar arşive taşınmak üzere ayrılır.'], // Q1
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere, toplantıdan sonra arşivlenmek üzere ayrılır.'], // Q1
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve her hafta yedeklenmek üzere ayrılır.'], // Q2
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere, bu gece arşivlenmek üzere ayrılır.'], // Q2
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere veya birkaç dakika sonra paylaşılmak üzere ayrılır.'], // Q2
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve her hafta arşive taşınmak üzere ayrılır.'], // Q2
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve arşivlenmek üzere ayırdık.'], // Q3
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve arşivlenmek üzere ayırdınız.'], // Q3
+  ])
+})
+
+test('CU-938 cut (TABLE READ 2010Z): a case-marked noun phrase with a genitive and an adjective, a compound with a time noun and a third-person head stay free', () => {
+  free([
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve ekibin ortak klasörüne taşınmak üzere ayrılır.'], // Q1 twin
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve iki gün içinde arşivlenmek üzere ayrılır.'], // Q2 twin
+    ['Tamam', 'Onay', 'Eski ekran görüntüleri silinmek üzere ve arşivlenmek üzere ayrıldı.'], // Q3 twin
+  ])
+})
