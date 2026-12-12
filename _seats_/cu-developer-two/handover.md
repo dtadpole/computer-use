@@ -1,7 +1,7 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-12T02:20:02Z
+modified: 2026-12-12T04:44:11Z
 level: L1
 version: 4.115.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
@@ -101,13 +101,13 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (12 Dec)
 
-- **Seat:** holder changed 12 Dec 01:06Z. **Records:** 4.114.0 merged.
+- **Seat:** holder changed 12 Dec 01:06Z; next change at the cut push. **Records:** 4.114.0 merged.
 - **CU-855** (P2, In Progress; Dutch past plural 'werden' under a trash title asks delete): pushed as
-  #2277 (Fixes CU-855). The live read found a future time in a joined removal part freed, so ruling
-  D-137 (118) gave one fold by form. Its blind probe found three future-day forms still free inside the
-  fold's own class; ruling D-137 (119) gave its second part. The table owner read every neighbour form
-  first ('de volgende' stays relative and free). Every gate green, blind u4 clean (main-shared
-  residuals noted on CU-855); both commits pushed to #2277. Next: its fold round, OK read, gate. No third part.
+  #2277 (Fixes CU-855). A live read found a future time freed: ruling D-137 (118) gave one fold, its
+  blind probe three free future-day forms: (119) a second part. Its fold round found the noun after
+  'komende' read from a list: (120) ONE cut by role - the forward adjective, a bare 'volgend(e)',
+  'over' + a number and a closed adverb set keep main's ask. Re-merged after a code move; every gate
+  green, blind u5 clean; pushed. Next: the cut round; a NOT OK there closes #2277.
 - **CU-811** (P2, Todo): the owner's first node run.
 - **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
 
