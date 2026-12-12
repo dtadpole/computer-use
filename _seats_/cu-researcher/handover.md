@@ -1,7 +1,7 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-12T19:30:00Z
+modified: 2026-12-12T19:31:00Z
 level: L2
 version: 5.159.0
 description: 'What the next session of [cu] Researcher needs - the 12 Dec 19:30Z state: one first-push NOT OK that led to a fold, four table answers on a fold''s probe stops, three tables answered with held-outs first, three sealed sets waiting for their heads.'
