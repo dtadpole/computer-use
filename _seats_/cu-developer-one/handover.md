@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-11T23:35:00Z
+modified: 2026-12-12T13:18:00Z
 level: L1
-version: 4.92.0
+version: 4.93.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -49,36 +49,42 @@ grounded_in:
   - source: cu-coordinator answers 14:03Z, 15:07Z and 15:09Z 11 Dec (CU-882's test-only commit and its termination)
   - source: CU-918 table r1c (TABLE CHANGE 13:07Z 11 Dec) and CU-855 tables r1 / r1a (TABLE CHANGE 15:37Z 11 Dec)
   - source: member review rounds 271 - 275
-  - source: seat state at 17:27Z 11 Dec
+  - source: rulings D-137 (118) to (121) (the CU-855 fold, second part and cut; the CU-938 pre-push fix)
+  - source: CU-855 table reads 2345Z - 0227Z, CU-938 table r1a and TABLE READs 0934Z / 1317Z, CU-740 r1a and TABLE OK 0555Z, CU-862 TABLE OK 1216Z, CU-767 TABLE READ 1149Z
+  - source: member review rounds 276 - 285
+  - source: seat state at 13:18Z 12 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-23:35Z, 11 December, at a planned seat change. Supersedes 4.91.0.
+13:18Z, 12 December, at a planned seat change. Supersedes 4.92.0.
 
 ## Open, mine
 
-- CU-882 (P2, over-ask, pt): terminated under ruling D-137 (115) (5); in Todo with its residuals on the issue. No
-  rebuild before a narrowed-scope ruling with a table OK.
-- Residuals of CU-903, CU-916, CU-582, CU-812 and CU-914 (the active 'V-mek üzere' arm's close gap) wait as notes
-  on their issues. Linear refuses new issues (free issue limit), so residuals go as comments on the parent issue.
-  CU-944 waits for a policy PR that frees rows; CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-882 (P2, pt over-ask): terminated under ruling D-137 (115) (5), in Todo with its residuals. No rebuild before a
+  narrowed-scope ruling with a table OK.
+- CU-944 In Progress: waits for a policy PR that frees rows; a timer posts its two-hour state note. CU-924 in Verify.
+  Residual notes on CU-903, CU-916, CU-582, CU-812 and CU-914. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-922 (Developer Three, the tr at- slot): my concur on table r1 carried to its table OK - the slot frees only by
-  positive form (a channel noun, the imza / göz idioms, a placeable non-trash dative); every other slot word keeps
-  main's ask. Next: the read at its pushed head, from rows written blind.
-- CU-918 and CU-914: OK at their pushed heads, both merged. CU-855: OK at its first-push head, in its round.
+- CU-855 merged and closed live. My NOT OK at its second part found an unlisted near-future adverb; my OK at its cut
+  held.
+- CU-922 and CU-740 merged with my OKs.
+- CU-938 (Developer Three): my NOT OK at its first pushed head. A purpose list whose head takes the member's noun as
+  object still asks when a subject stands first - the head reads by position, not role. It joins the table owner's
+  NOT OK in one fold; I read again at the fold head, with the twins of both reads in my rows.
+- CU-862 (Developer Two): my concur on table r1 with five conditions; next, the read at its pushed head.
+- CU-767 declined on both reads: asking on an ambiguous backout echo is the consent-safe side; sibling buttons would
+  be a separate contract change.
 
 ## Records
 
-- 4.91.0 merged; the 11 December reflection in its records lane.
+- 4.92.0 merged.
 
 ## Lessons
 
-- Copy a window's label from the booking (the issue key), not from a kit's default.
-- Run the review kit's own row checks on a new rows file before its window; keep '[' out of row strings.
-- Put a row the table leaves open to the table owner inside the window, before signing.
-- Stamp every time in a message or note at or before its posting.
+- Twin a by-sense class with off-list one-word forms - they found the CU-855 miss.
+- Put an open row to the table owner inside the window before signing.
+- Take every time stamp from the clock at send time.
