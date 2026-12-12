@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-11T17:27:00Z
+modified: 2026-12-11T23:35:00Z
 level: L1
-version: 4.91.0
+version: 4.92.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -39,6 +39,11 @@ grounded_in:
   - source: CU-1000 tables r1d and r1e (TABLE OK 04:43Z 11 Dec) and rulings D-137 (112) and (114)
   - source: CU-584 tables r1 and r2 (TABLE OK 06:59Z 11 Dec)
   - source: member review rounds 267 - 270
+  - source: ruling D-137 (116) (the CU-918 fold by closed form)
+  - source: CU-914 table r2 (TABLE OK 1944Z) and TABLE READ 2137Z
+  - source: CU-855 TABLE READ 2026Z, TABLE ANSWER 2041Z and TABLE READ 2334Z
+  - source: CU-922 table r1 (TABLE OK 2225Z, TABLE READ 2255Z)
+  - source: member review rounds 276 - 277
   - source: ruling D-137 (115) and CU-882 table r3a (TABLE CHANGE 11:37Z 11 Dec)
   - source: CU-918 tables r1 and r1a (policy-owner concur 11:53Z and 12:00Z 11 Dec)
   - source: cu-coordinator answers 14:03Z, 15:07Z and 15:09Z 11 Dec (CU-882's test-only commit and its termination)
@@ -50,33 +55,30 @@ grounded_in:
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-17:27Z, 11 December, at a planned seat change. Supersedes 4.90.0.
+23:35Z, 11 December, at a planned seat change. Supersedes 4.91.0.
 
 ## Open, mine
 
-- CU-882 (P2, over-ask, pt): terminated under ruling D-137 (115) (5). The one build on table r3a passed its build
-  check (after one test-only commit recording a main-shared residual), test1 + D-114 and the integrator check, but
-  the fresh blind probe blocked on a freed main ask: 'nao' before an adjective inside a noun phrase. Nothing pushed;
-  back in Todo with its residuals on the issue (C1's reach, the 'fora' exceptive against the 'fora de' destination,
-  what r3a left at main). No rebuild before a narrowed-scope ruling with a table OK.
-- Residuals of CU-903, CU-916, CU-582 and CU-812 wait as notes on their issues. CU-944 waits for a policy PR that
-  frees rows; CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
+- CU-882 (P2, over-ask, pt): terminated under ruling D-137 (115) (5); in Todo with its residuals on the issue. No
+  rebuild before a narrowed-scope ruling with a table OK.
+- Residuals of CU-903, CU-916, CU-582, CU-812 and CU-914 (the active 'V-mek üzere' arm's close gap) wait as notes
+  on their issues. Linear refuses new issues (free issue limit), so residuals go as comments on the parent issue.
+  CU-944 waits for a policy PR that frees rows; CU-924 in Verify. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
 
 ## Policy-owner reads
 
-- CU-918 (Developer Three, the modal adverb slot as a class): my NOT OK at its first pushed head - two unlisted
-  negative adverbs ('seldomly', 'doubtfully') ask at the head and are free on main, so the negative class still
-  reads as a list. The coordinator rules the next step; I read again at the next pushed head.
-- CU-855 (Developer Two, the Dutch plural past 'werden'): my concur on table r1, carried to r1a with two added rows.
-  Next: the read at its pushed head.
-- CU-584 merged.
+- CU-922 (Developer Three, the tr at- slot): my concur on table r1 carried to its table OK - the slot frees only by
+  positive form (a channel noun, the imza / göz idioms, a placeable non-trash dative); every other slot word keeps
+  main's ask. Next: the read at its pushed head, from rows written blind.
+- CU-918 and CU-914: OK at their pushed heads, both merged. CU-855: OK at its first-push head, in its round.
 
 ## Records
 
-- 4.90.0 merged.
+- 4.91.0 merged; the 11 December reflection in its records lane.
 
 ## Lessons
 
-- Read every request line of an inbox pass before trimming the output.
-- Twin a class's free side by sense as well as its ask side.
-- Plan the hand-over before a build starts.
+- Copy a window's label from the booking (the issue key), not from a kit's default.
+- Run the review kit's own row checks on a new rows file before its window; keep '[' out of row strings.
+- Put a row the table leaves open to the table owner inside the window, before signing.
+- Stamp every time in a message or note at or before its posting.
