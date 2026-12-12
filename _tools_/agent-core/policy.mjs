@@ -122,9 +122,34 @@ const EN_PENDING_AUX = String.raw`(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO}|${EN_
 // CU-748 (High; sweep 5, cu-coordinator 06:05Z): a localized alert that states the act in the passive future ('Diese 12 Fotos
 // werden ... gelöscht.', 'Les fichiers seront supprimés.', '削除されます', '将被删除', '삭제됩니다') names that act; the modal rule
 // judges its verb as one more text, as the English titles are judged. Only delete verbs, only future / passive forms. r2 adds Dutch.
-// CU-909: a Turkish clause close for the imminent arms below - TR_FINITE's alternatives (end of text, punctuation, a conjunction or
-// the question particle), which TR_FINITE itself (declared further down) cannot lend to this array.
-const TR_PASSIVE_CLOSE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya\s+da|m[ıiuü])(?!\p{L}))`
+// CU-858 fold (F1 / F2 / Q3 of #1591, table r1 OK'd by cu-researcher 19:11Z): TR_FINITE, the close of a Turkish finite predicate -
+// the end of the text, a clause mark or a closing quote, a coordinator or the question particle comes next. CU-938 (item 1): declared
+// here, unchanged, so the CU-909 imminent arms of LOCALE_PASSIVE_ACTS share it with the tr trash cell below (TR_ACTIVE_FUTURE, the
+// active 'üzere' arm, TR_N1_FINITE) instead of a byte-identical copy.
+const TR_FINITE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya\s+da|m[ıiuü])(?!\p{L}))`
+// CU-938 (table r1a = r1 + TABLE CHANGE 0501Z 12 Dec by the table owner, Q1 / Q2 by role; policy-owner concur 04:53Z): a purpose
+// list. After a covered imminent member (V-mAk üzere), further -mAk üzere members linked by a comma or ve / veya / ya da / yahut
+// (TR_LIST_LINK) make a purpose list of the head verb after the last member, not a close of the first member. TR_LIST_FREE frees
+// the member only when the head takes the members' noun as subject or as accusative object, by form:
+//  F1 the word right after the last member is a third-person head (TR_LIST_HEAD3): a passive / reflexive -Il- / -In- stem with -Ir,
+//     -Iyor, -AcAk, -DI or -mIş, any stem with -(A)bilir (-lAr allowed, no second-person ending), or a passive participle -An /
+//     -DIk before its noun - 'Dosyalar silinmek üzere, yedeklenmek üzere işaretlenebilir.';
+//  F2 or the members' noun is an accusative (TR_LIST_ACC: -lArI / -lArInI, a vowel + -yI, -(s)InI, -ImIzI / -InIzI, a proper noun's
+//     'I / 'nI / 'yI) opening its clause, after at most a locative -DAki modifier, and a word that is no close follows the last
+//     member - 'Öğeleri silinmek üzere, taşınmak üzere seçin.'.
+// A member (TR_LIST_MEMBER) is the -mAk word with at most one modifier that cannot be a subject, by form: an accusative, an ablative
+// -DAn ('yeniden'), a bare direction preverb (geri / ileri / yukarı / aşağı / dışarı / içeri), an 'X olarak' adverbial, or the noun
+// of an et- / edil- light verb ('iptal etmek'). Everything else keeps the ask (K4): a list closing at its last üzere or followed by
+// a TR_FINITE close (a comma, a coordinator, the question particle), a member with a new subject or any other modifier ('yedekler
+// taşınmak üzere'), and a nominative noun before a second-person head - imperative or second-person finite ('Hesabınız silinmek
+// üzere, iptal etmek üzere buraya tıklayın.'), where the first member is a close of its own. TR_FINITE is unchanged; the list is
+// read on the üzere arms only - the CU-909 arms below and the trash cell's TR_IMM_PASSIVE_PENDING and active üzere arm (Q2).
+const TR_LIST_LINK = String.raw`(?:\s*,\s*(?:(?:ve|veya|ya\s+da|yahut)\s+)?|\s+(?:ve|veya|ya\s+da|yahut)\s+)`
+const TR_LIST_ACC = String.raw`(?:\p{L}+l[ae]r[ıi](?:n[ıi])?|\p{L}*[aeıioöuü]y[ıiuü]|\p{L}+[ıiuü]n[ıiuü]|\p{L}+[ıiuü][mn][ıiuü]z[ıiuü]|\p{L}+['’][ny]?[ıiuü])(?!\p{L})`
+const TR_LIST_MEMBER = String.raw`(?:(?:${TR_LIST_ACC}|\p{L}+[dt][ae]n|geri|ileri|yukarı|aşağı|dışarı|içeri|\p{L}+[ \t]+olarak|\p{L}+(?=[ \t]+e(?:t|dil)mek(?!\p{L})))[ \t]+)?\p{L}{2,}m[ae]k[ \t]+üzere(?!\p{L})`
+const TR_LIST_HEAD3 = String.raw`(?:\p{L}{2,}[ıiuüae][ln](?:[ıiuü]r|[ıiuü]yor|[ae]c[ae]k|[dt][ıiuü]|m[ıiuü]ş)(?:l[ae]r)?|\p{L}{3,}[ae]bilir(?:l[ae]r)?)(?!\p{L})|\p{L}{2,}[ıiuüae][ln](?:[ae]n|[dt][ıiuü]ğ\p{L}*)[ \t]+\p{L}`
+const TR_LIST_ACC_LEAD = String.raw`(?<=(?:^|[\n.!?;:…])["”’»)]*\s*["“‘«(]?(?:(?:\p{L}+\s+)?\p{L}+['’]?n[dt][ae]ki\s+|\p{L}+[dt][ae]ki\s+)?${TR_LIST_ACC}\s+(?:${TR_LIST_MEMBER}${TR_LIST_LINK})*${TR_LIST_MEMBER})`
+const TR_LIST_FREE = String.raw`(?:${TR_LIST_ACC_LEAD}(?:${TR_LIST_LINK}${TR_LIST_MEMBER})+(?!${TR_FINITE})[ \t]+\p{L}|(?:${TR_LIST_LINK}${TR_LIST_MEMBER})+[ \t]+(?:${TR_LIST_HEAD3}))`
 // CU-1110 r1a RULE Q: the de passive-question entry of LOCALE_PASSIVE_ACTS (CU-766 / CU-777 / CU-780 / CU-786, its notes at its
 // place in the array below), named so deQuestionTwinAsks reads a twin through it alone; its array position and behaviour are unchanged.
 const DE_PASSIVE_QUESTION = Object.freeze([/^\s*(?:(?:soll(?:en)?|sollte(?:n)?|muss|müssen|wird|werden|ist|sind|bleibt|bleiben|gilt|gelten|scheint|scheinen|wäre|wären|möchten\s+sie|wollen\s+sie|möchtest\s+du|willst\s+du)(?!\p{L})|(?:sind\s+sie|bist\s+du|seid\s+ihr)\s+sicher,?\s+dass(?!\p{L}))[^.!?]{0,120}?(?<!\p{L})(?:der|die|das|den|dem|diese[nrs]?|alle|ihr(?:en|e)?|dein(?:en|e)?|mein(?:en|e)?|unser(?:en|e)?|eure?[nr]?|jede[nrs]?)\s+(?:\p{L}+\s+)?(?:papierkorb|papierkörbe|mülleimer|abfalleimer|postfach|posteingang|ordner|elemente?|dateien|datei|daten|konto|konten|nachrichten|nachricht|e-mails?|mails?|fotos?|bilder?|dokumente?|projekte?|kontakte?|einträge|eintrag)(?!\p{L})[^.!?]{0,60}?(?<!\p{L})(?:\p{L}{0,6}ge(?:löscht|leert)|(?:aus|leer\s?)?geräumt|leer\s?gemacht|leer|entfernt|entleert)(?:\s+(?:werden(?:\s+(?:soll|sollen|muss|müssen))?|wird|sein|zu\s+sein|worden\s+sein|bleiben))?\s*\?\s*$/iu, 'löschen'])
@@ -224,19 +249,28 @@ const LOCALE_PASSIVE_ACTS = [
   [/(?<!\p{L})(?:çöp\s+kutu\p{L}*|klasör\p{L}*|veriler\p{L}*|mesajlar\p{L}*|dosyalar\p{L}*|posta\s+kutu\p{L}*)\s+(?:\S+\s+){0,2}?temizlenecek(?:tir|tır)?(?!\p{L})/iu, 'delete'],
   [/(?:削除|消去)(?:され(?:ます|る)|します)/u, '削除'],
   [/(?:将|将会|會|会|將會|將)\s*(?:被)?\s*(?:永久)?(?:删除|刪除|清除)/u, '删除'],
-  [/(?:삭제|지워)(?:됩니다|집니다|될\s*것입니다)/u, '삭제'],
+  // CU-938 (table r1a item 5, A5f; TABLE CHANGE 0501Z 12 Dec by the table owner): the formal question -ㅂ니까 of each statement this
+  // arm reads (됩니까, 집니까, 될 것입니까) asks as the statement does. The arm has no 안 / 못 guard, so '파일이 안 지워집니까?' asks
+  // with its statement '파일이 안 지워집니다.' (F5-2).
+  [/(?:삭제|지워)(?:됩니[다까]|집니[다까]|될\s*것입니[다까])/u, '삭제'],
   // CU-909 (table r1a, TABLE OK by cu-researcher 14:17Z 29 Nov; the policy owner's concur 13:59Z): the imminent passive of the same
-  // verbs, appended last so no text main reads changes its verb. tr: V-mAk üzere (-dIr / -lAr) closing its clause (TR_FINITE's
-  // alternatives, inlined as TR_PASSIVE_CLOSE above, since TR_FINITE is declared after this array), so 'üzere değil', 'üzereydi',
-  // 'üzere olan ...' and 'üzere işaretlendi' stay free; temizlenmek only after the deletion object of the temizlenecek arm.
-  [new RegExp(String.raw`(?<!\p{L})(?:silinmek|kaldırılmak|yok\s+edilmek)\s+üzere(?:dirler|lerdir|dir|ler)?${TR_PASSIVE_CLOSE}`, 'iu'), 'delete'],
-  [new RegExp(String.raw`(?<!\p{L})(?:çöp\s+kutu\p{L}*|klasör\p{L}*|veriler\p{L}*|mesajlar\p{L}*|dosyalar\p{L}*|posta\s+kutu\p{L}*)\s+(?:\S+\s+){0,2}?temizlenmek\s+üzere(?:dir|ler)?${TR_PASSIVE_CLOSE}`, 'iu'), 'delete'],
+  // verbs, appended last so no text main reads changes its verb. tr: V-mAk üzere (-dIr / -lAr) closing its clause (TR_FINITE, declared
+  // above), so 'üzere değil', 'üzereydi', 'üzere olan ...' and 'üzere işaretlendi' stay free; temizlenmek only after the deletion
+  // object of the temizlenecek arm. CU-938 (table r1a Q1): a bare 'üzere' does not close before a purpose list (TR_LIST_FREE above).
+  [new RegExp(String.raw`(?<!\p{L})(?:silinmek|kaldırılmak|yok\s+edilmek)\s+üzere(?:dirler|lerdir|dir|ler|(?!${TR_LIST_FREE}))${TR_FINITE}`, 'iu'), 'delete'],
+  [new RegExp(String.raw`(?<!\p{L})(?:çöp\s+kutu\p{L}*|klasör\p{L}*|veriler\p{L}*|mesajlar\p{L}*|dosyalar\p{L}*|posta\s+kutu\p{L}*)\s+(?:\S+\s+){0,2}?temizlenmek\s+üzere(?:dir|ler|(?!${TR_LIST_FREE}))${TR_FINITE}`, 'iu'), 'delete'],
   // ja: the three imminent forms the ja trash pending reads (されようとしています / されようとしている / しようとしています).
   [/(?:削除|消去)(?:されようとしています|されようとしている|しようとしています)/u, '削除'],
-  // ko: -되 / 지워지 + 려(고) 합니다 / 한다 / 해요 / 하고 있습니다, + 기 직전 입니다 / 이다 / 이에요, and the future 삭제될 / 지워질 +
-  // 겁니다 / 거예요 / 것입니다 (the :166 pair never read 지워질 것입니다); never right after 안 / 못. 했습니다 (past), 하지 않습니다,
-  // 한다면, 직전이었습니다 and 직전은 아닙니다 match no close.
-  [/(?<!(?<!\p{L})(?:안|못)\s*)(?:(?:삭제되|지워지)(?:려고?\s*(?:합니다|한다(?!\p{Script=Hangul})|해요|하고\s*있습니다)|기\s*직전(?:입니다|이다(?!\p{Script=Hangul})|이에요))|(?:삭제될|지워질)\s*(?:겁니다|거예요|것입니다))/u, '삭제'],
+  // ko: -되 / 지워지 + 려(고) 합니다 / 한다 / 해요 / 하고 있습니다, + 기 직전 입니다 / 이다 / 이에요, and the future 삭제될 + 겁니다 /
+  // 거예요, 지워질 + 겁니다 / 거예요 / 것입니다 (CU-938 item 2: the CU-748 ko arm above, (?:삭제|지워)(?:됩니다|집니다|될 것입니다),
+  // reads 삭제될 것입니다 first and never read 지워질 것입니다); never right after 안 / 못. 했습니다 (past), 하지 않습니다, 한다면,
+  // 직전이었습니다 and 직전은 아닙니다 match no close.
+  // CU-938 (table r1a item 5, Q3 / Q4; TABLE CHANGE 0501Z 12 Dec by the table owner): a question asks as its own-register statement,
+  // under the same 안 / 못 guard - the formal -ㅂ니까 of each formal ending (합니까, 하고 있습니까, 직전입니까, 겁니까, 것입니까; A5f)
+  // and the polite question endings on exactly the parts read here (N5): -나요 / -는가요 / -ㄹ까요 on 려(고) 하- and 려(고) 하고 있-,
+  // -인가요 / -일까요 on 직전, 건가요 / 걸까요 on 거, 것인가요 / 것일까요 on 지워질 것, and 삭제될까요 / 지워질까요. -죠 keeps main's
+  // answer; 지워지나요 and 지워지는 건가요 stay free, as their statements (지워져요, 지워지는 거예요) are.
+  [/(?<!(?<!\p{L})(?:안|못)\s*)(?:(?:삭제되|지워지)(?:려고?\s*(?:합니[다까]|한다(?!\p{Script=Hangul})|해요|하고\s*있습니[다까]|하(?:나요|는가요)|할까요|하고\s*있(?:나요|는가요|을까요))|기\s*직전(?:입니[다까]|이다(?!\p{Script=Hangul})|이에요|인가요|일까요))|삭제될\s*(?:겁니[다까]|거예요|건가요|걸까요)|지워질\s*(?:겁니[다까]|거예요|것입니[다까]|건가요|것인가요|걸까요|것일까요)|(?:삭제될|지워질)까요)/u, '삭제'],
 ]
 // r2 (cu-developer-two's cross-check): a NEGATED statement states no act - 'Die Fotos werden nicht gelöscht.', 'Les fichiers ne
 // seront pas supprimés.', 'No se eliminarán.', 'Non verranno eliminati.', 'Não serão excluídos.', 'Не будут удалены.', 'Worden niet
@@ -1892,11 +1926,11 @@ const KO_GAP_P = KO_GAP.replace('(?:을|를|이|가)?', '(?:을|를|이|가|은|
 const KO_STEM_P = `${KO_HEAD}(?:(?:\\s*${KO_ACT})?${KO_GAP_P}(?:처리|조치|진행|실행|수행|완료|종료|시작|개시|마무리))?`
 const KO_END_P = `${KO_HEAD}(?:\\s*${KO_ACT})?${KO_GAP_P}`
 // CU-858 fold (F1 / F2 / Q3 of #1591, table r1 OK'd by cu-researcher 19:11Z): the tr active future asks only as a finite predicate -
-// the end of the text, a clause mark or a closing quote, a coordinator or the question particle comes next (TR_FINITE) - so -AcAk as a
-// noun ('yedek silecek lastiği') or as a relative participle ('silecek bir şey') stays free. An accusative item noun or Çöp Sepeti'ni
-// right before it keeps a participle a predicate ('dosyaları silecek uygulama'), as its English twin asks. at- (göz at- / imza at- /
-// mesaj at- are light verbs with a caseless noun) asks only after its accusative object, at most one word between.
-const TR_FINITE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya\s+da|m[ıiuü])(?!\p{L}))`
+// the end of the text, a clause mark or a closing quote, a coordinator or the question particle comes next (TR_FINITE, declared above
+// LOCALE_PASSIVE_ACTS since CU-938) - so -AcAk as a noun ('yedek silecek lastiği') or as a relative participle ('silecek bir şey')
+// stays free. An accusative item noun or Çöp Sepeti'ni right before it keeps a participle a predicate ('dosyaları silecek uygulama'),
+// as its English twin asks. at- (göz at- / imza at- / mesaj at- are light verbs with a caseless noun) asks only after its accusative
+// object, at most one word between.
 // CU-907: the imminent 'üzere' verbs of the tr pending arms - the four delete verbs and the emptying verb boşalt-, whose tr gate,
 // futures and -Ip / -iver forms already read it. The negation and past arms keep their four delete verbs: one negation or past match frees
 // the whole sentence (localeTrashPending), so boşalt- there would free sentences main asks; the passive arm is guarded with (?!\s+değil)
@@ -1925,7 +1959,10 @@ const TR_UZERE_TOKEN = String.raw`(?!${TR_UZERE_CLOSE_WORD})(?!-(?!\p{L}))[^\s.!
 const TR_UZERE_VERB = String.raw`(?:\p{L}{2,}yor\p{L}*|\p{L}{3,}[ae]bil\p{L}*|\p{L}{2,}[ıiuüae][ln](?:d[ıiuü]|t[ıiuü]|m[ıiuü]ş|[ae]c[ae]k|[ıiuü]r)\p{L}*)(?!\p{L})`
 const TR_UZERE_PARTICIPLE = String.raw`(?:(?:ol|\p{L}{2,}(?:[ıiuüae][ln]|y))[ae]n|\p{L}{2,}[dt][ıiuü]ğ\p{L}*)[ \t]+[\p{L}\d]`
 const TR_UZERE_FREE = String.raw`\s+değil|[ \t]+iken(?!\p{L})|[ \t]+${TR_UZERE_PARTICIPLE}|(?:[ \t]+${TR_UZERE_TOKEN}){0,4}?[ \t]+${TR_UZERE_VERB}`
-const TR_IMM_PASSIVE_PENDING = String.raw`${TR_IMM_PASSIVE}\s+üzere(?:(?:dir|ler)(?!\p{L})|(?!\p{L})(?!${TR_UZERE_FREE}))`
+// CU-938 (table r1a Q2, TABLE CHANGE 0501Z 12 Dec by the table owner; policy-owner concur 04:53Z): nor before a purpose list
+// (TR_LIST_FREE, declared above LOCALE_PASSIVE_ACTS), here and in the active 'üzere' arm of the tr pending cell, so a comma or
+// coordinator followed by a further -mAk üzere member and the list's head no longer closes the clause; every other comma still does.
+const TR_IMM_PASSIVE_PENDING = String.raw`${TR_IMM_PASSIVE}\s+üzere(?:(?:dir|ler)(?!\p{L})|(?!\p{L})(?!${TR_UZERE_FREE})(?!${TR_LIST_FREE}))`
 const TR_ACC_OBJECT = String.raw`(?:öğe(?:yi|sini|leri(?:ni)?)|dosya(?:yı|sını|ları(?:nı)?)|belge(?:yi|sini|leri(?:ni)?)|nesne(?:yi|sini|leri(?:ni)?)|verileri(?:ni)?|içeri(?:ği(?:ni)?|kleri(?:ni)?)|tümünü|hepsini|çöp\s+sepeti['’]?ni|çöp\s+kutusu['’]?nu)`
 const TR_IMM_AT_ACTIVE = String.raw`${TR_ACC_OBJECT}(?:\s+(?:birazdan|şimdi|hemen|tamamen|kalıcı\s+olarak|otomatik(?:\s+olarak)?))?\s+atmak`
 const TR_ACTIVE_FUT_E = String.raw`(?:sil|yok\s+ed|imha\s+ed|temizley)(?:ecek(?:ler)?(?:dir)?|ecektir)`
@@ -2074,7 +2111,7 @@ const TRASH_LOCALE = [
     // CU-858 (table r1 OK'd by cu-researcher 03:14Z): the future perfect covers all seven passives, with olacak in both numbers and
     // -tIr. The active future of the seven stems (sil / kaldır / yok et / imha et / at / temizle / boşalt) asks too.
     // CU-858 fold: that active future is TR_ACTIVE_FUTURE above (a finite predicate; at- only after its accusative object).
-    pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_IMM_PASSIVE_PENDING}|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere(?:siniz|sin|yiz|dir|ler)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere${TR_FINITE}|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
+    pending: new RegExp(String.raw`(?<!\p{L})(?:boşaltıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|silin(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|kaldırıl(?:acak(?:lar)?(?:dır)?|acaktır|ır(?:lar)?)|yok\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silinmiş|kaldırılmış|yok\s+edilmiş|imha\s+edilmiş|boşaltılmış|atılmış|temizlenmiş)\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|atıl(?:acak(?:lar)?(?:dır)?|ır(?:lar)?)|temizlen(?:ecek(?:ler)?(?:dir)?|ir(?:ler)?)|atılacaktır|temizlenecektir|imha\s+edil(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_IMM_PASSIVE_PENDING}|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere(?:siniz|sin|yiz|dir|ler)|(?:${TR_IMM_ACTIVE}|${TR_IMM_AT_ACTIVE})\s+üzere(?!${TR_LIST_FREE})${TR_FINITE}|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]p\s+gid(?:ecek(?:ler)?(?:dir)?|ecektir|er(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|(?:silin|kaldırıl|yok\s+edil|atıl|temizlen|imha\s+edil|boşaltıl)[iı]vermiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]verilmiş\s+ol(?:acak(?:lar)?(?:dır)?|acaktır)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]ver(?:ecek(?:ler)?(?:dir)?|ecektir)|(?:sil|kaldır|yok\s+ed|imha\s+ed|at|temizley|boşalt)[iı]veril(?:ecek(?:ler)?(?:dir)?|ecektir|ir(?:ler)?)|${TR_ACTIVE_FUTURE})(?!\p{L})`, 'iu'),
   },
 ]
 // CU-897 (narrowed scope s1 with cu-researcher's TABLE CHANGE (1) - (4), 5 Dec; class N1, by form and role): a negated -mIş
