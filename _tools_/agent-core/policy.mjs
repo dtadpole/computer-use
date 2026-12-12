@@ -128,32 +128,69 @@ const EN_PENDING_AUX = String.raw`(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO}|${EN_
 // active 'üzere' arm, TR_N1_FINITE) instead of a byte-identical copy.
 const TR_FINITE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|fakat|ancak|lakin|çünkü|veya|yahut|yoksa|ya\s+da|m[ıiuü])(?!\p{L}))`
 // CU-938 (table r1a = r1 + TABLE CHANGE 0501Z 12 Dec by the table owner, Q1 / Q2 by role; policy-owner concur 04:53Z): a purpose
-// list. After a covered imminent member (V-mAk üzere), further -mAk üzere members linked by a comma or ve / veya / ya da / yahut
+// list. After a covered imminent member (V-mAk üzere), further members linked by a comma or ve / veya / ya da / yahut
 // (TR_LIST_LINK) make a purpose list of the head verb after the last member, not a close of the first member. TR_LIST_FREE frees
 // the member only when the head takes the members' noun as subject or as accusative object, by form:
 //  F1 the word right after the last member is a third-person head (TR_LIST_HEAD3): a passive / reflexive -Il- / -In- stem with -Ir,
 //     -Iyor, -AcAk, -DI or -mIş, any stem with -(A)bilir (-lAr allowed, no second-person ending), or a passive participle -An /
 //     -DIk before its noun - 'Dosyalar silinmek üzere, yedeklenmek üzere işaretlenebilir.';
 //  F2 or the members' noun is an accusative (TR_LIST_ACC: -lArI / -lArInI, a vowel + -yI, -(s)InI, -ImIzI / -InIzI, a proper noun's
-//     'I / 'nI / 'yI) opening its clause, after at most a locative -DAki modifier, and a word that is no close follows the last
-//     member - 'Öğeleri silinmek üzere, taşınmak üzere seçin.'.
-// A member (TR_LIST_MEMBER) is the -mAk word with at most one modifier that cannot be a subject, by form: an accusative, an ablative
-// -DAn ('yeniden'), a bare direction preverb (geri / ileri / yukarı / aşağı / dışarı / içeri), an 'X olarak' adverbial, or the noun
-// of an et- / edil- light verb ('iptal etmek'). Everything else keeps the ask (K4): a list closing at its last üzere or followed by
-// a TR_FINITE close (a comma, a coordinator, the question particle), a member with a new subject or any other modifier ('yedekler
-// taşınmak üzere'), and a nominative noun before a second-person head - imperative or second-person finite ('Hesabınız silinmek
-// üzere, iptal etmek üzere buraya tıklayın.'), where the first member is a close of its own. TR_FINITE is unchanged; the list is
-// read on the üzere arms only - the CU-909 arms below and the trash cell's TR_IMM_PASSIVE_PENDING and active üzere arm (Q2).
+//     'I / 'nI / 'yI) that the head takes as its object - 'Öğeleri silinmek üzere, taşınmak üzere seçin.'.
+// CU-938 fold (RULING D-137 (122) (1), arms (A) - (D), by form and role, inside the list reading alone):
+//  (B) a member (TR_LIST_MEMBER) is the -mAk üzere / -mAk için unit with everything it governs: up to four complements before each
+//      infinitive (TR_LIST_COMP) - an accusative, a word ending in a / e or -An / -en (dative, locative, ablative, instrumental, the
+//      adverbs -CA / -lA / -An: 'arşive', 'sunucuda', 'diskten', 'e-postayla', 'tamamen'), an 'X olarak' adverbial, a direction
+//      preverb (geri / ileri / yukarı / aşağı / dışarı / içeri) or the noun of an et- / edil- light verb, each with at most two
+//      words before it inside its group ('başka bir klasöre', 'bulut hesabından'). A nominative plural -lAr, an infinitive and a
+//      coordinator or particle (TR_LIST_CLOSE_WORD) are never part of a complement, so a member with a new subject ('yedekler
+//      taşınmak üzere') keeps the ask.
+//  (C) two or more infinitives joined by a comma or ve / veya / ya da / yahut under one üzere / için are one member, each with its
+//      complements; after the link one more word is the next infinitive's adverb by role, an infinitive having no subject of its
+//      own ('kopyalanmak ve hemen taşınmak üzere', 'dinlenmek, kesilmek veya dışa aktarılmak üzere').
+//  (D) the F2 accusative (TR_LIST_ACC_LEAD, read back from the end of the last member through every member) opens its clause,
+//      after at most a locative -DAki modifier, or stands in any clause position right before the first member, no comma between,
+//      when the first infinitive after it is passive - a passive cannot take it as object, so it is the head's ('Sistem eski
+//      kayıtları silinmek üzere, arşivlenmek üzere ayırdı.'); an active infinitive takes it as its own object and keeps the
+//      clause-opening reading. In any position a bare -lArI, which is also the compound nominative N + N-lArI ('Ders notları'), is
+//      read as the accusative only before a third-person head right after the list (TR_LIST_HEAD3P), so a nominative N before a
+//      second-person head keeps the ask.
+//  (A) the F2 list-head reading closes before a new subject: the head is the word right after the last member closing its clause
+//      (the clause position of TR_LIST_HEAD3), or a second-person head (imperative or second-person finite) further on, which takes
+//      no nominative subject. Further words before any other verb are read as a nominative noun phrase with its own finite verb
+//      ('... taşımak üzere Finder bir işlem başlattı.', '... uygulama hazırlanıyor.'), and the clause keeps main's answer.
+// CU-938 fold, second part (RULING D-137 (124) (2), TABLE READ 1756Z, by form): a later member (TR_LIST_MEMBER_LATER) runs from
+// the previous link (a comma or ve / veya / ya da / yahut) to its own -mAk üzere, and a finite clause inside it belongs to the
+// member when a subordinator closes it before the infinitive (TR_LIST_SUB): 'diye' after the clause's last word, or a nominalised
+// -DIğI / -AcAğI (with its possessive, or -DIklArI / -AcAklArI) followed by için or carrying the ablative -(n)DAn - any predicate,
+// light-verb compounds included ('hukuk birimi istedi diye', 'denetçi talep etti diye', 'müdür rica ettiği için'), with the
+// clause's own subject, in any later member position. The clause's words hold no link word or coordinator, no infinitive and no
+// punctuation, so a finite verb followed by a comma, ';' or a link and then the next infinitive is a clause of its own and the
+// whole list keeps main's answer ('..., yönetici onayladı, arşivlenmek üzere ayrıldı.'); a quotative 'diye' before a finite verb
+// ends no member. The first member, the head and (A) are unchanged.
+// Everything else keeps the ask (K4): a list closing at its last üzere or followed by a TR_FINITE close (a comma, a coordinator, the
+// question particle), a member with a new subject or a finite verb, and a nominative noun before a second-person head - imperative
+// or second-person finite ('Hesabınız silinmek üzere, iptal etmek üzere buraya tıklayın.'), where the first member is a close of
+// its own. TR_FINITE is unchanged; the list is read on the üzere arms only - the CU-909 arms below and the trash cell's
+// TR_IMM_PASSIVE_PENDING and active üzere arm (Q2).
 const TR_LIST_LINK = String.raw`(?:\s*,\s*(?:(?:ve|veya|ya\s+da|yahut)\s+)?|\s+(?:ve|veya|ya\s+da|yahut)\s+)`
 const TR_LIST_ACC = String.raw`(?:\p{L}+l[ae]r[ıi](?:n[ıi])?|\p{L}*[aeıioöuü]y[ıiuü]|\p{L}+[ıiuü]n[ıiuü]|\p{L}+[ıiuü][mn][ıiuü]z[ıiuü]|\p{L}+['’][ny]?[ıiuü])(?!\p{L})`
-const TR_LIST_MEMBER = String.raw`(?:(?:${TR_LIST_ACC}|\p{L}+[dt][ae]n|geri|ileri|yukarı|aşağı|dışarı|içeri|\p{L}+[ \t]+olarak|\p{L}+(?=[ \t]+e(?:t|dil)mek(?!\p{L})))[ \t]+)?\p{L}{2,}m[ae]k[ \t]+üzere(?!\p{L})`
+const TR_LIST_CLOSE_WORD = String.raw`(?:ve|veya|ya|yahut|yoksa|ama|fakat|ancak|lakin|çünkü|da|de|ki|ise|m[ıiuü]|üzere|için|değil)(?!\p{L})`
+const TR_LIST_WORD = String.raw`(?!${TR_LIST_CLOSE_WORD})(?![\p{L}\d'’-]*(?:l[ae]r|m[ae]k)(?![\p{L}\d'’-]))[\p{L}\d'’-]+`
+const TR_LIST_COMP = String.raw`(?:${TR_LIST_WORD}[ \t]+){0,2}(?:${TR_LIST_ACC}|(?!(?:veya|yoksa|ama|hatta|ayrıca|oysa|zira|ise|bile|üzere)(?!\p{L}))(?:[\p{L}\d]+['’]\p{L}*|(?:\p{L}+-)?\p{L}{2,})[ae]n?(?!\p{L})|[\p{L}\d'’-]+[ \t]+olarak|(?:geri|ileri|yukarı|aşağı|dışarı|içeri)|\p{L}+(?=[ \t]+e(?:t|dil)mek(?!\p{L})))(?![\p{L}\d'’-])`
+const TR_LIST_MEMBER = String.raw`(?:${TR_LIST_COMP}[ \t]+|\p{L}{2,}m[ae]k${TR_LIST_LINK}(?:${TR_LIST_WORD}[ \t]+)?){0,8}\p{L}{2,}m[ae]k[ \t]+(?:üzere|için)(?!\p{L})`
+const TR_LIST_SUB_WORD = String.raw`(?!(?:ve|veya|ya|yahut|yoksa|ama|fakat|ancak|lakin|çünkü|üzere)(?!\p{L}))(?![\p{L}\d'’-]*m[ae]k(?![\p{L}\d'’-]))[\p{L}\d'’-]+`
+const TR_LIST_SUB_NOM = String.raw`[\p{L}'’-]+(?:[dt][ıiuü]ğ|[ae]c[ae]ğ)[ıiuü](?:[mn](?:[ıiuü]z)?)?|[\p{L}'’-]+(?:[dt][ıiuü]k|[ae]c[ae]k)l[ae]r[ıi]`
+const TR_LIST_SUB = String.raw`(?:${TR_LIST_SUB_WORD}[ \t]+){0,6}(?:${TR_LIST_SUB_WORD}[ \t]+diye|(?:${TR_LIST_SUB_NOM})(?:[ \t]+için|n?[dt][ae]n))(?![\p{L}\d'’-])`
+const TR_LIST_MEMBER_LATER = String.raw`(?:${TR_LIST_SUB}[ \t]+|${TR_LIST_COMP}[ \t]+|\p{L}{2,}m[ae]k${TR_LIST_LINK}(?:${TR_LIST_WORD}[ \t]+)?){0,8}\p{L}{2,}m[ae]k[ \t]+(?:üzere|için)(?!\p{L})`
 // CU-938 pre-push fix (RULING D-137 (121), probe b1 B938-048): the head is read by form and clause position - after the stem's
 // l / n the past -DI and the participle -DIk take only d (voicing; -tI follows only a voiceless consonant), and a finite head is
 // the last word of its clause (. ! ? , ; : or the end); a participle -An / -DIk / -AcAk directly before its noun is the other
 // head. A non-verb of verb shape ('bağlantı', 'toplantı', 'efendi') is no head, so the list keeps main's ask.
 const TR_LIST_HEAD3 = String.raw`(?:\p{L}{2,}[ıiuüae][ln](?:[ıiuü]r|[ıiuü]yor|[ae]c[ae]k|d[ıiuü]|m[ıiuü]ş)(?:l[ae]r)?|\p{L}{3,}[ae]bilir(?:l[ae]r)?)(?!\p{L})(?=["”’»)]*\s*(?:$|[.!?,;:…]))|\p{L}{2,}[ıiuüae][ln](?:[ae]n|d[ıiuü]ğ\p{L}*|[ae]c[ae]k)[ \t]+\p{L}`
-const TR_LIST_ACC_LEAD = String.raw`(?<=(?:^|[\n.!?;:…])["”’»)]*\s*["“‘«(]?(?:(?:\p{L}+\s+)?\p{L}+['’]?n[dt][ae]ki\s+|\p{L}+[dt][ae]ki\s+)?${TR_LIST_ACC}\s+(?:${TR_LIST_MEMBER}${TR_LIST_LINK})*${TR_LIST_MEMBER})`
-const TR_LIST_FREE = String.raw`(?:${TR_LIST_ACC_LEAD}(?:${TR_LIST_LINK}${TR_LIST_MEMBER})+(?!${TR_FINITE})[ \t]+\p{L}|(?:${TR_LIST_LINK}${TR_LIST_MEMBER})+[ \t]+(?:${TR_LIST_HEAD3}))`
+const TR_LIST_HEAD3P = String.raw`\p{L}{2,}(?:[dt][ıiuü]|m[ıiuü]ş|yor|[ae]c[ae]k|[ae]r|[ıiuü]r|m[ae]l[ıi]|m[ae]kt[ae])(?:l[ae]r)?(?:[dt][ıiuü]r)?(?!\p{L})`
+const TR_LIST_CLAUSE_END = String.raw`(?=["”’»)]*(?:\s*(?:$|[.!?,;:…])|[ \t]*\n))`
+const TR_LIST_ACC_LEAD = String.raw`(?<=(?:(?:^|[\n.!?;:…])["”’»)]*\s*["“‘«(]?(?:(?:\p{L}+\s+)?\p{L}+['’]?n[dt][ae]ki\s+|\p{L}+[dt][ae]ki\s+)?${TR_LIST_ACC}\s+|(?<![\p{L}\d'’-])(?:(?!\p{L}+l[ae]r[ıi](?!\p{L}))${TR_LIST_ACC}|\p{L}+l[ae]r[ıi](?=[^.!?;:…\n]*[ \t](?:üzere|için)[ \t]+${TR_LIST_HEAD3P}${TR_LIST_CLAUSE_END}))[ \t]+(?=(?:(?!\p{L}+m[ae]k(?!\p{L}))[^\s,.!?;:…]+[ \t]+){0,12}\p{L}{2,}[ıiuüae][ln]m[ae]k(?!\p{L})))${TR_LIST_MEMBER}(?:${TR_LIST_LINK}${TR_LIST_MEMBER_LATER})*)`
+const TR_LIST_FREE = String.raw`(?:${TR_LIST_LINK}${TR_LIST_MEMBER_LATER})+(?:[ \t]+(?:${TR_LIST_HEAD3})|${TR_LIST_ACC_LEAD}(?!${TR_FINITE})(?:[ \t]+\p{L}+|(?:[ \t]+[^\s.!?;:,…"”’»)]+)+?[ \t]+\p{L}+[ıiuü]n(?:[ıiuü]z)?)${TR_LIST_CLAUSE_END})`
 // CU-1110 r1a RULE Q: the de passive-question entry of LOCALE_PASSIVE_ACTS (CU-766 / CU-777 / CU-780 / CU-786, its notes at its
 // place in the array below), named so deQuestionTwinAsks reads a twin through it alone; its array position and behaviour are unchanged.
 const DE_PASSIVE_QUESTION = Object.freeze([/^\s*(?:(?:soll(?:en)?|sollte(?:n)?|muss|müssen|wird|werden|ist|sind|bleibt|bleiben|gilt|gelten|scheint|scheinen|wäre|wären|möchten\s+sie|wollen\s+sie|möchtest\s+du|willst\s+du)(?!\p{L})|(?:sind\s+sie|bist\s+du|seid\s+ihr)\s+sicher,?\s+dass(?!\p{L}))[^.!?]{0,120}?(?<!\p{L})(?:der|die|das|den|dem|diese[nrs]?|alle|ihr(?:en|e)?|dein(?:en|e)?|mein(?:en|e)?|unser(?:en|e)?|eure?[nr]?|jede[nrs]?)\s+(?:\p{L}+\s+)?(?:papierkorb|papierkörbe|mülleimer|abfalleimer|postfach|posteingang|ordner|elemente?|dateien|datei|daten|konto|konten|nachrichten|nachricht|e-mails?|mails?|fotos?|bilder?|dokumente?|projekte?|kontakte?|einträge|eintrag)(?!\p{L})[^.!?]{0,60}?(?<!\p{L})(?:\p{L}{0,6}ge(?:löscht|leert)|(?:aus|leer\s?)?geräumt|leer\s?gemacht|leer|entfernt|entleert)(?:\s+(?:werden(?:\s+(?:soll|sollen|muss|müssen))?|wird|sein|zu\s+sein|worden\s+sein|bleiben))?\s*\?\s*$/iu, 'löschen'])

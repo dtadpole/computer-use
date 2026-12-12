@@ -214,13 +214,15 @@ test('CU-938 twins: ko guarded-negated, -지 않-, past, conditional, non-risk a
   ])
 })
 
-// Disclosed residuals (main's answer, ask): a member modifier outside the closed forms (a dative, a word group, a plain adverb such
-// as 'tamamen') or a word before the accusative noun other than a locative -DAki modifier leaves the comma or coordinator a close.
-test("CU-938 residuals: forms outside the closed list forms keep main's ask", () => {
+// Disclosed residual (main's answer, ask): a bare -lArI noun after another word before a second-person head - 'Tüm dosyaları'
+// has the form of the compound nominative N + N-lArI ('Ders notları', probe b2 C938-002 / C938-007, a nominative N before a
+// second-person head), so the fold's arm (D) reads it as the accusative only before a third-person head. TR-1 and TR-3 (a
+// member's dative group and adverb) are lifted by arm (B) and pressed free below.
+test("CU-938 residuals: a -lArI noun after another word before a second-person head keeps main's ask", () => {
   asks([
-    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere ya da başka bir klasöre taşınmak üzere ayrılabilir.'], // TR-1
     ['Tamam', 'Uyarı', 'Tüm dosyaları silinmek üzere ya da taşınmak üzere seçin.'], // TR-2
-    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere ya da tamamen kaldırılmak üzere ayrılabilir.'], // TR-3
+    ['Tamam', 'Onay', 'Ders notları silinmek üzere ve paylaşılmak üzere işaretlediniz.'], // C938-002 (probe b2, K4)
+    ['Tamam', 'Onay', 'Sunum slaytları kaldırılmak üzere, küçültülmek üzere, birleştirilmek üzere veya PDF olarak paylaşılmak üzere onaylıyorsunuz.'], // C938-007 (probe b2, K4)
   ])
 })
 
@@ -251,5 +253,146 @@ test('CU-938 fix (D-137 (121)): true heads after the list stay free - clause-fin
     ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere toplandı.'],
     ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere bulundu.'],
     ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere seçilir.'],
+  ])
+})
+
+// RULING D-137 (122) (1), the CU-938 fold by form and role, rows on both routes: (A) the list-head reading closes before a new
+// subject - a nominative noun phrase with its own finite verb after the last member keeps main's ask (the cu-verifier's TW-KT
+// rows); (B) a member is the -mAk üzere / -mAk için unit with everything it governs (complements in any case, adverbs, groups);
+// (C) infinitives joined by a comma or ve / veya / ya da / yahut under one üzere are one member; (D) the head takes the members'
+// accusative in any clause position when the first infinitive after it is passive - a bare -lArI (also a compound nominative)
+// only before a third-person head. The author's arm rows (FA / KA ... FD / KD) and the cu-researcher's fresh twins (RES-).
+test("CU-938 fold (D-137 (122)) arm (A): a new subject with its own verb after the list keeps main's ask (the cu-verifier's TW-KT rows and twins)", () => {
+  asks([
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki notlar silinmek üzere, kopyalanmak üzere ya da taşınmak üzere."], // TW-KT-01
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki belgeler silinmek üzere, korumak üzere Geri Yükle'ye basın."], // TW-KT-02
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeler kaldırılmak üzere ya da taşınmak üzere mi?"], // TW-KT-03
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki dosyaları silmek üzere, taşımak üzere ya da saklamak üzere, lütfen bekleyin."], // TW-KT-04
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki dosyaları silmek üzere ya da taşımak üzere Finder bir işlem başlattı."], // TW-KT-05
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeler silinmek üzere, saklamak üzere geri yükleyebilirsiniz."], // TW-KT-06
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki fotoğrafları silmek üzere ve arşivlemek üzere uygulama hazırlanıyor."], // TW-KT-07
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki belgeleri silmek üzere ya da taşımak üzere sistem bir görev oluşturdu."], // KA-1
+    ['Tamam', 'Uyarı', 'Kayıtları silinmek üzere, arşivlenmek üzere uygulama çalışıyor.'], // KA-2
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeleri silmek üzere veya taşımak üzere Finder hazırlanıyor."], // KA-3
+    ['Tamam', 'Uyarı', 'Eski kayıtları silinmek üzere ya da arşivlenmek üzere sunucu yeni bir iş başlattı.'], // KA-4
+    ['Tamam', 'Uyarı', 'Dosyaları silinmek üzere, taşınmak üzere Finder ve uygulama birlikte çalışır.'], // KA-5
+    ['Boşalt', 'Çöp Sepeti', "Çöp Kutusu'ndaki ses dosyaları kaldırılmak üzere, dinlemek veya kesmek üzere uygulama yeni bir pencere açtı."], // RES-TK2
+  ])
+})
+
+test('CU-938 fold arm (A): the head right after the list, or a second-person head after a clause-opening accusative, stays free', () => {
+  free([
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki dosyaları silmek üzere ya da taşımak üzere seçebilirsiniz."], // FA-1
+    ['Tamam', 'Uyarı', 'Öğeleri silinmek üzere ya da arşivlenmek üzere buraya sürükleyin.'], // FA-2
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki fotoğrafları silmek üzere ve arşivlemek üzere işaretleyin."], // FA-3
+    ['Tamam', 'Uyarı', "Kayıtları silinmek üzere, taşınmak üzere seçin ve Tamam'a basın."], // FA-4
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere ya da taşınmak üzere ayrıldı.'], // FA-5
+  ])
+})
+
+test('CU-938 fold arm (B): a member carries its own complements in any case, adverbs and groups - free under a list head', () => {
+  free([
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere veya arşive taşınmak üzere ayrılabilir.'], // FB-1
+    ['Tamam', 'Uyarı', 'Eski kayıtlar silinmek üzere ya da sunucuda saklanmak üzere işaretlenir.'], // FB-2
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeler kalıcı olarak silinmek üzere, harici diskten geri yüklenmek üzere seçilebilir."], // FB-3
+    ['Tamam', 'Uyarı', 'Fotoğraflar silinmek üzere ya da e-postayla paylaşılmak üzere ayrılır.'], // FB-4
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki belgeler silinmek üzere veya tamamen başka bir klasöre taşınmak üzere listelenir."], // FB-5
+    ['Tamam', 'Uyarı', 'Notlar silinmek üzere ya da PDF olarak dışa aktarılmak üzere seçilir.'], // FB-6
+    ['Tamam', 'Uyarı', 'Öğeleri silinmek üzere ya da buluta yedeklenmek üzere seçin.'], // FB-7
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere ya da arşive taşınmak için ayrılabilir.'], // FB-8
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki eski faturalar silinmek üzere ya da muhasebe klasörüne taşınmak üzere gruplanır."], // RES-TF1
+    ['Boşalt', 'Çöp Sepeti', "Çöp Kutusu'ndaki ekran görüntüleri kaldırılmak üzere, bulut hesabından indirilmek üzere seçilebilir."], // RES-TF2
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki sunum dosyaları silinmek üzere veya hızla yeniden adlandırılmak üzere listelenir."], // RES-TF3
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere ya da başka bir klasöre taşınmak üzere ayrılabilir.'], // TR-1 (r1a residual, lifted by (B))
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere ya da tamamen kaldırılmak üzere ayrılabilir.'], // TR-3 (r1a residual, lifted by (B))
+  ])
+})
+
+test('CU-938 fold arm (B): a member with a new subject or a finite verb, no head, a close or a nominative noun before a second-person head keeps the ask', () => {
+  asks([
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere, yedekler arşive taşınmak üzere ayrılacak.'], // KB-1
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere ya da arşive taşınmak üzere.'], // KB-2
+    ['Tamam', 'Uyarı', 'Hesabınız silinmek üzere, verilerinizi buluta yedeklemek üzere buraya tıklayın.'], // KB-3
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeler silinmek üzere, eski sürüme geri yüklenmek üzere mi işaretlendi?"], // KB-4
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere, yedekler taşındı ve arşive alınmak üzere ayrılabilir.'], // KB-5
+    ['Tamam', 'Uyarı', 'Hesabınız silinmek üzere, iptal etmek için buraya tıklayın.'], // KB-6
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki faturalar silinmek üzere, muhasebe klasörüne taşımak üzere Taşı düğmesine basın."], // RES-TK3
+  ])
+})
+
+test('CU-938 fold arm (C): two or more infinitives under one üzere are one member - free under a list head', () => {
+  free([
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere, kopyalanmak ve hemen taşınmak üzere işaretlenebilir.'], // FC-1
+    ['Tamam', 'Uyarı', 'Kayıtlar kaldırılmak üzere ya da arşivlenmek veya paylaşılmak üzere ayrılabilir.'], // FC-2
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeler silinmek üzere, kopyalanmak, taşınmak ya da yeniden adlandırılmak üzere seçilir."], // FC-3
+    ['Tamam', 'Uyarı', 'Mesajlar silinmek üzere, okunmak yahut sonra yanıtlanmak üzere işaretlenir.'], // FC-4
+    ['Tamam', 'Uyarı', 'Öğeleri silinmek üzere, kopyalamak ve taşımak üzere seçin.'], // FC-5
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki eski notlar silinmek üzere, düzeltilmek ya da birleştirilmek üzere işaretlenebilir."], // RES-TF4
+    ['Boşalt', 'Çöp Sepeti', "Çöp Kutusu'ndaki ses dosyaları kaldırılmak üzere, dinlenmek, kesilmek veya dışa aktarılmak üzere sıralanır."], // RES-TF5
+  ])
+})
+
+test('CU-938 fold arm (C): the same members without a head, after a nominative noun before a second-person head, or with a finite verb keep the ask', () => {
+  asks([
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere, kopyalanmak ve taşınmak üzere.'], // KC-1
+    ['Tamam', 'Uyarı', "Fotoğraflarınız silinmek üzere, kopyalamak ve saklamak üzere Kaydet'e dokunun."], // KC-2
+    ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere, kopyalandı ve taşınmak üzere ayrılabilir.'], // KC-3
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeler silinmek üzere, kopyalanmak ve taşınmak üzere mi?"], // KC-4
+    ['Tamam', 'Uyarı', 'Kayıtlar silinmek üzere, arşivlenmek ve paylaşılmak üzere, lütfen bekleyin.'], // KC-5
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki notlar silinmek üzere, düzeltmek ya da birleştirmek üzere Düzenle'ye tıklayın."], // RES-TK1
+  ])
+})
+
+test("CU-938 fold arm (D): the head takes the members' accusative in any clause position - free", () => {
+  free([
+    ['Tamam', 'Uyarı', 'Sistem eski kayıtları silinmek üzere, arşivlenmek üzere ayırdı.'], // FD-1
+    ['Tamam', 'Uyarı', 'Lütfen tüm belgelerinizi silinmek üzere ya da yedeklenmek üzere işaretleyin.'], // FD-2
+    ['Boşalt', 'Çöp Sepeti', "Finder Çöp Sepeti'ndeki öğeleri kaldırılmak üzere veya geri yüklenmek üzere sıraladı."], // FD-3
+    ['Tamam', 'Uyarı', 'Yönetici bu hesapları silinmek üzere, dondurulmak üzere işaretledi.'], // FD-4
+    ['Tamam', 'Uyarı', 'Uygulama seçili fotoğrafları silinmek üzere ya da paylaşılmak üzere ayırır.'], // FD-5
+    ['Tamam', 'Uyarı', 'Yönetici eski yedekleri silinmek üzere ya da taşınmak üzere seçti.'], // FD-6
+    ['Tamam', 'Uyarı', 'Lütfen ders notlarını silinmek üzere ve paylaşılmak üzere işaretleyin.'], // FD-7
+  ])
+})
+
+test("CU-938 fold arm (D): a comma after the accusative, an active infinitive's own object, a new subject, no head, a close, the question particle and a compound nominative -lArI before a second-person head keep the ask", () => {
+  asks([
+    ['Tamam', 'Uyarı', 'Sistem eski kayıtları, silinmek üzere, arşivlenmek üzere ayırdı.'], // KD-1
+    ['Boşalt', 'Çöp Sepeti', "Finder Çöp Sepeti'ndeki öğeleri silmek üzere, arşivlemek üzere ayırdı."], // KD-2
+    ['Tamam', 'Uyarı', 'Eski kayıtları silinmek üzere, arşivlenmek üzere sunucu ayırdı.'], // KD-3
+    ['Boşalt', 'Çöp Sepeti', "Finder Çöp Sepeti'ndeki öğeleri kaldırılmak üzere veya geri yüklenmek üzere."], // KD-4
+    ['Tamam', 'Uyarı', 'Sistem eski kayıtları silinmek üzere, arşivlenmek üzere, ardından bir uyarı gösterdi.'], // KD-5
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki notlar silinmek üzere, düzenlemek üzere Düzenle'ye tıklayın."], // KD-6
+    ['Tamam', 'Uyarı', 'Bu kayıtları silinmek üzere, arşivlenmek üzere mi ayırdınız?'], // KD-7
+    ['Tamam', 'Uyarı', 'Ders notları silinmek üzere ya da paylaşılmak üzere seçebilirsiniz.'], // KD-8
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki ses dosyaları silinmek üzere, dinlemek üzere seçin."], // KD-9
+  ])
+})
+
+// RULING D-137 (124) (2), the CU-938 fold's second part by form (TABLE READ 1756Z), rows on both routes: a later member runs from the
+// previous link (a comma or ve / veya / ya da / yahut) to its own -mAk üzere, and a finite clause inside it belongs to the member when
+// a subordinator closes it before the infinitive - 'diye', or a nominalised -DIğI / -AcAğI with için / -nDAn - for any predicate,
+// light-verb compounds included, in any later member position. A finite verb followed by a comma, ';' or a link and then the next
+// infinitive is a clause of its own, a quotative 'diye' before a finite verb ends no member, and (A) stands: the list keeps main's
+// ask. Probe b3 QB1-017 - QB1-019 and the table owner's 1752Z and 1756Z twins.
+test("CU-938 fold second part (D-137 (124)): a subordinate clause closed by diye or -DIğI / -AcAğI için / -nDAn before a later member's infinitive belongs to the member - free under a list head", () => {
+  free([
+    ['Tamam', 'Onay', 'Sözleşmeler silinmek üzere, hukuk birimi istedi diye mühürlenmek üzere ya da kasaya konulmak üzere etiketlendi.'], // QB1-017 (probe b3)
+    ['Tamam', 'Onay', 'Kurul kararıyla bordrolar yok edilmek üzere veya yönetmelik öngörüyor diye saklanmak üzere sınıflandırılıyor.'], // QB1-018 (probe b3)
+    ['Tamam', 'Onay', 'Kampanya dönemi bitti. Kuponlar silinmek üzere, raporlanmak üzere, pazarlama müdürü onayladı diye uzatılmak üzere, iade edilmek üzere gruplandı.'], // QB1-019 (probe b3)
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki faturalar silinmek üzere ya da müşteri istedi diye arşivlenmek üzere ayrılabilir."], // TABLE READ 1752Z twin
+    ['Tamam', 'Onay', 'Eski kayıtlar silinmek üzere, denetçi talep etti diye saklanmak üzere işaretlendi.'], // TABLE READ 1752Z twin
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki notlar silinmek üzere, müdür rica ettiği için saklanmak üzere işaretlendi."], // TABLE READ 1756Z twin
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki eski taslaklar silinmek üzere, ekip talep etti diye yedeklenmek üzere ya da paylaşılmak üzere ayrıldı."], // TABLE READ 1756Z twin
+  ])
+})
+
+test("CU-938 fold second part (D-137 (124)): a new subject after the last member, a quotative diye before a finite verb, a bare finite close and a finite verb before a comma, ';' or a link keep main's ask", () => {
+  asks([
+    ['Tamam', 'Onay', 'Kayıtlar silinmek üzere, müşteri istedi diye arşivlemek üzere ekip bir liste hazırladı.'], // TABLE READ 1752Z twin, (A)
+    ['Tamam', 'Onay', "Kayıtlar silinmek üzere, 'iptal edin' diye bir uyarı gösterildi."], // TABLE READ 1752Z twin
+    ['Tamam', 'Onay', 'Kayıtlar silinmek üzere, yönetici onayladı.'], // TABLE READ 1752Z twin
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki dosyalar silinmek üzere, yönetici onayladı, arşivlenmek üzere ayrıldı."], // TABLE READ 1756Z twin
+    ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki dosyalar silinmek üzere ve yönetici onayladı; arşivlemek üzere bir kopya alın."], // TABLE READ 1756Z twin
   ])
 })
