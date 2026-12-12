@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-12T09:07:30Z
+modified: 2026-12-12T11:32:46Z
 level: L1
-version: 4.116.0
+version: 4.117.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -93,6 +93,7 @@ grounded_in:
   - source: the Dutch past-plural fix's table r1a with the table owner's changes and the policy owner's concur, its build, its re-merge after the 11 Dec 19:23Z main move, blind probe u1 and ruling D-137 (117) (its ONE pre-push fix by form) with the table answers of 20:26Z and 20:41Z
   - source: the D-129 seat succession of 11 Dec 20:56Z, RUN DECISION 2201Z (one re-merge), ANSWER 2215Z (one test-only commit) and member review rounds 277 / 278
   - source: the D-129 seat succession of 12 Dec 04:49Z, the Dutch past-plural fix merged 12 Dec 05:18Z at its one cut and closed live 08:31Z, cu-coordinator's placement of 05:21Z (the transfer-zone identifier word order), its table r1a with TABLE OK and the policy owner's concur, and member review rounds 282 / 283
+  - source: the transfer-zone fix's build, its blind probe u1, its first push of 12 Dec 11:00Z and its merge of 11:29Z on three OKs and the full gate, and member review round 284
 ---
 
 # [cu] Developer Two - handover
@@ -102,17 +103,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (12 Dec)
 
-- **Seat:** holder changed 12 Dec 04:52Z. **Records:** 4.115.0 merged.
-- **CU-855** (P2): merged as #2277 at its one cut by role (ruling D-137 (120)); closed live, 11 of
-  11 mutants. Done.
-- **CU-740** (P3, In Progress; a transfer-zone field for the other party's identifier, the party
-  postposed or attributive, goes free): table r1a with TABLE OK and the policy owner's concur;
-  repro 23/23 on main. One local commit: main's determiner, party and identifier sets read once in
-  three word orders, only adding asks beside a transfer act; blind set u1 from a code-blind writer.
-  Next: build check, test1 + D-114, check, class probe, boundary, push as a new PR and its round,
-  behind CU-938.
+- **Seat:** holder changed 12 Dec 04:52Z; next change at the CU-740 merge. **Records:** 4.116.0 merged.
+- **CU-740** (P3, Verify; a transfer-zone field for the other party's identifier, the party postposed
+  or attributive, went free): merged as #2294 on three OKs and the full gate - table r1a with TABLE OK
+  and the policy owner's concur, every gate green, blind probe u1 clean. Next: the live close. The
+  table owner filed main's transfer-act reading (both word orders) apart.
+- **CU-855** (P2): Done (merged at its one cut, closed live).
 - **CU-811** (P2, Todo): the owner's first node run.
-- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
+- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997, CU-740.
+- **Next:** the backlog item cu-coordinator places, table first.
 
 ## Lessons
 
@@ -124,3 +123,4 @@ Records: [artifacts.md](artifacts.md).
 - Heavy local runs belong in a booked window: a niced suite run held a records lane.
 - Before a build check: an isolating row per table arm, and every launcher's shape gate on the new head.
 - Ask the table owner for every neighbour form of a by-sense class before building it.
+- A blind set from a code-blind writer, from the table alone, reads the class honestly.
