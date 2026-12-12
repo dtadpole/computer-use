@@ -1,7 +1,7 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-12T04:44:11Z
+modified: 2026-12-12T04:51:39Z
 level: L1
 version: 4.115.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
@@ -103,21 +103,19 @@ Records: [artifacts.md](artifacts.md).
 
 - **Seat:** holder changed 12 Dec 01:06Z; next change at the cut push. **Records:** 4.114.0 merged.
 - **CU-855** (P2, In Progress; Dutch past plural 'werden' under a trash title asks delete): pushed as
-  #2277 (Fixes CU-855). A live read found a future time freed: ruling D-137 (118) gave one fold, its
-  blind probe three free future-day forms: (119) a second part. Its fold round found the noun after
-  'komende' read from a list: (120) ONE cut by role - the forward adjective, a bare 'volgend(e)',
+  #2277 (Fixes CU-855). Ruling D-137 (118) gave one fold for a freed future time, (119) a second
+  part for three future-day forms, (120) ONE cut by role: the forward adjective, bare 'volgend(e)',
   'over' + a number and a closed adverb set keep main's ask. Re-merged after a code move; every gate
-  green, blind u5 clean; pushed. Next: the cut round; a NOT OK there closes #2277.
+  green; pushed. Next: the cut round; a NOT OK there closes #2277.
 - **CU-811** (P2, Todo): the owner's first node run.
 - **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
 
 ## Lessons
 
-- A free line is a class by role, not a phrase list.
+- A free line is a class by role, never main's own readings: they carry main's word lists.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
 - Normalisers drop punctuation: read clause starts on the raw name; twin multi-sentence names.
 - Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
-- A fix may not read a clause by main's own readings: they carry main's word lists.
 - Dry-run every launcher gate, its record write and push note included, before the window opens.
 - A chain-armed launcher takes the window already set; check it caught its STOP line.
 - Read every answer and amendment before building on a ruling.
