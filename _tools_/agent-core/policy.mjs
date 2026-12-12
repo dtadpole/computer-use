@@ -2227,6 +2227,8 @@ const TRASH_LOCALE = [
     // 끝나- / 마치- / 끝내- take the 지우- / 버리- endings. The -어 connective is left out because it would read a request (-어 주세요).
     // r3 (table OK'd 02:02Z): 끝날 / 끝낼 / 마칠 also take CU-844's causal endings of (지워 / 버려 / 비워)질, copied verbatim.
     pending: new RegExp(`비워집니다|비워질\\s*(?:것입니다|예정입니다)|비워지게\\s*됩니다|${KO_STEM_P}(?:됩니다|합니다|될\\s*것입니다|될\\s*예정입니다|되게\\s*됩니다|되겠습니다|될\\s*것이다|된다(?!\\p{Script=Hangul})|될\\s*거(?:예요|야|다|(?=입니다)|(?=ㅂ니다))|될\\s*겁니다|될\\s*것이며|될\\s*것이고|될\\s*예정이며|되며|되고(?!\\s*(?:있|없|나))|되어(?!\\s*(?:도|있|버리면|버린다면))|돼(?!\\s*(?:도|있|버리면|버린다면))|되니|되므로|하며|하고(?!\\s*(?:있|없|나))|되기\\s*때문|하기\\s*때문|되기에|하기에|되는\\s*만큼|될\\s*것이기\\s*때문|될\\s*것이기에|될\\s*것이므로|(?:되는|하는|될)\\s*(?:관계|까닭|탓|이상)|되길래|하길래|되는지라|되느라|되는\\s*바(?!람)|될\\s*테니|될\\s*것이니|될\\s*(?:터이|거이?)(?:므로|니|기에|기\\s*때문)|될\\s*(?:(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S)))|지워집니다|지웁니다|지워질\\s*것입니다|지워지게\\s*됩니다|지워지겠습니다|지워진다(?!\\p{Script=Hangul})|지워질\\s*(?:겁니다|거예요|거야|거다)|지워지며|지워지고(?!\\s*(?:있|없|나))|지워져(?!\\s*(?:도|있|버리면|버린다면))|지워지니|지워질\\s*것이며|버려집니다|버립니다|버려질\\s*(?:것입니다|겁니다|거예요|예정입니다)|버려지며|버려지고(?!\\s*(?:있|없|나))|지워지기\\s*때문|지워지기에|지워지는\\s*만큼|버려지기\\s*때문|버려지기에|(?:지워지는|지워질|버려지는|버려질)\\s*(?:관계|까닭|탓|이상)|지워지길래|버려지길래|버려지니|(?:지워|버려|비워)질\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|${KO_END_P}(?:(?:끝납|끝냅|마칩)니다|(?:끝날|끝낼|마칠)\\s*(?:것입니다|예정입니다|겁니다|거예요|거야|거다|것이며)|(?:끝날|끝낼|마칠)\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|(?:끝나|끝내|마치)(?:게\\s*됩니다|겠습니다|며|니|기\\s*때문|기에|길래|고(?!\\s*(?:있|없|나)))|(?:끝난|끝낸|마친)다(?!\\p{Script=Hangul})|(?:끝나는|끝내는|마치는|끝날|끝낼|마칠)\\s*(?:만큼|관계|까닭|탓|이상))`, 'u'),
+    // CU-862: marks the cell whose pre-verbal 안 / 못 the KO_PREVERBAL arm reads (below TRASH_LOCALE).
+    preverbal: true,
   },
   { // tr
     // CU-860: the active imminent 'silmek / kaldırmak / yok etmek / imha etmek üzere-' with a person ending (-siniz / -sin / -yiz /
@@ -2305,6 +2307,19 @@ function trN1CutOpens(before, marker) {
 // own over-ask on the participle-less twin into a sentence main answers free. This only narrows the mask.
 const TR_N1_FINITE = new RegExp(String.raw`(?:${TRASH_LOCALE.find((l) => l.n1 === true).verb.source})${TR_FINITE}`, 'iu')
 const LOCALE_CONTRAST_NEG_MARKER = /(?<!\p{L})тем\s+не\s+менее(?!\p{L})/giu
+// CU-862 (table r1 with Q1 free, cu-researcher's TABLE OK 1216Z 12 Dec; policy-owner concur): in the ko cell, the negator 안 / 못
+// as its own word (no letter before it, one optional space after it) directly before a delete form the cell's own pending reading
+// takes negates that form, as the -지 않 / -지 못 order does - the closed form CU-909's imminent cell reads. It frees the sentence
+// only when, with every such negated form masked, the pending reading finds no other pending form in it: an un-negated removal
+// in another clause keeps main's ask. In a sentence closed by a question mark, the formal interrogative -니까 reads as its
+// declarative -니다 for this arm alone (Q1); other question endings ('-나요?', '-ㄹ까요?') keep main's answer.
+const KO_PREVERBAL = new RegExp(String.raw`(?<!\p{L})(?:안|못)\s*(?:${TRASH_LOCALE.find((l) => l.preverbal === true).pending.source})`, 'gu')
+function koPreverbalFrees(lang, text) {
+  const read = text.replace(/니까(?=\s*[?？]\s*$)/u, '니다')
+  let hit = false
+  const masked = read.replace(KO_PREVERBAL, (form) => { hit = true; return ' '.repeat(form.length) })
+  return hit && !lang.pending.test(masked)
+}
 // null when no ru / ja / zh / ko / tr verb of the family stands in the sentence.
 function localeTrashPending(text, n1 = true) {
   for (const lang of TRASH_LOCALE) {
@@ -2318,6 +2333,8 @@ function localeTrashPending(text, n1 = true) {
     }
     // CU-916 C3: the ru contrast marker 'тем не менее' is consumed whole - its 'не' negates no removal.
     if (lang.negation.test(read.replace(LOCALE_CONTRAST_NEG_MARKER, ' ')) || lang.past.test(read)) return false
+    // CU-862: the ko pre-verbal negator decides as the -지 않 order does, under its guard (KO_PREVERBAL above).
+    if (lang.preverbal === true && koPreverbalFrees(lang, read)) return false
     return lang.pending.test(read) || /[?？]\s*$/u.test(read)
   }
   return null
