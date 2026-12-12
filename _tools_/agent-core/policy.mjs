@@ -7269,8 +7269,20 @@ const nlPastFinite = (span) => NL_PAST_FINITE.test(span) || TRASH_PENDING.test(s
 // adverb ('straks', 'zo', 'zometeen', 'dadelijk', 'binnenkort', 'weldra'). A past or relative time ('gisteren', 'daarna'), a
 // degree word ('definitief'), a time word in the head clause or after the participle and a future part that is no removal do
 // not count. It only adds to NL_PAST_LATER's keep, so it frees nothing.
+// RULING D-137 (119), TABLE READ 0059Z and 0114Z, ANSWER 0115Z (its second part): the future deictic day or period also as
+// (a) 'volgend(e)' / 'komend(e)' / 'aanstaand(e)' + a period noun of either gender ('volgend weekend', 'aanstaand weekend');
+// (b) a forward adjective - 'komende', 'aanstaande', or 'volgende' with no definite article before it - + a weekday name, alone or
+// with a part-of-day noun in one word ('volgende zaterdag', 'komende vrijdagavond'), and a weekday + 'aanstaande';
+// (c) one word of 'morgen' / 'overmorgen' with a part-of-day noun or 'vroeg' ('morgenochtend', 'morgenvroeg');
+// (e1) a forward adjective + a part-of-day noun, 'de' or not ('komende nacht', 'de komende nacht').
+// 'de' / 'het' + 'volgende' + a day or part-of-day noun reads relative ('de volgende avond'); a bare weekday, 'deze' + a weekday,
+// a 'van-' part of today ('vanavond'), a clock time and a calendar date stay D1 free.
 const NL_PAST_PERIOD = String.raw`(?:seconde|seconden|minuut|minuten|kwartier|uur|uren|dag|dagen|week|weken|weekend|maand|maanden|kwartaal|jaar|jaren)`
-const NL_PAST_FUTURE = new RegExp(String.raw`(?<!\p{L})(?:(?:over)?morgen|(?:volgende|komende)\s+${NL_PAST_PERIOD}|over(?:\s+[\p{L}\p{N}]+){0,2}?\s+${NL_PAST_PERIOD}|straks|zo|zometeen|dadelijk|binnenkort|weldra)(?!\p{L})`, 'iu')
+const NL_PAST_WEEKDAY = String.raw`(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)`
+const NL_PAST_DAYPART = String.raw`(?:ochtend|morgen|voormiddag|middag|namiddag|avond|nacht)`
+const NL_PAST_DAY = String.raw`${NL_PAST_WEEKDAY}${NL_PAST_DAYPART}?`
+const NL_PAST_AHEAD = String.raw`(?:komend|aanstaand)e?|(?<!(?<!\p{L})(?:de|het)\s+)volgende`
+const NL_PAST_FUTURE = new RegExp(String.raw`(?<!\p{L})(?:(?:over)?morgen(?:${NL_PAST_DAYPART}|vroeg)?|(?:volgend|komend|aanstaand)e?\s+${NL_PAST_PERIOD}|(?:${NL_PAST_AHEAD})\s+(?:${NL_PAST_DAY}|${NL_PAST_DAYPART})|${NL_PAST_DAY}\s+aanstaande|over(?:\s+[\p{L}\p{N}]+){0,2}?\s+${NL_PAST_PERIOD}|straks|zo|zometeen|dadelijk|binnenkort|weldra)(?!\p{L})`, 'iu')
 const NL_PAST_JOIN = /(?<!\p{L})(?:en|maar|of)(?!\p{L})/iu
 const nlPastFuturePart = (own) => [...own.matchAll(NL_PAST_CUT)].some((cut) => {
   if (!NL_PAST_JOIN.test(cut[0])) return false

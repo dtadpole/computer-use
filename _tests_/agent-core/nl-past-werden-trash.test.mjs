@@ -174,3 +174,56 @@ test('CU-855 fold (RULING D-137 (118)): a joined removal part with its own futur
     ['C14', B, M, 'De bestanden werden, zoals gepland, verwijderd.'],
   ], false)
 })
+test('CU-855 second part (RULING D-137 (119)): a future deictic day or period by form keeps main\'s ask; a relative or bare day does not', () => {
+  // TABLE READ 0059Z and 0114Z, ANSWER 0115Z: the u3 rows, their twins and one row per form, each arm reached alone - (a) the
+  // adjective + period noun of either gender (TA1 - TA4), (b) a forward adjective + a weekday (u3-n-03, SP1, TD1) or a weekday
+  // compound (TB1 - TB3), (c) the morgen- / overmorgen- compound (u3-n-06, u3-n-08, SP2, SP3, TC1 - TC3), (d) a weekday +
+  // 'aanstaande' (TD2), (e1) a forward adjective + a part-of-day noun (TE1 - TE5); no other time word in the part
+  const D = (x) => `De bestanden werden gecontroleerd en ${x} verwijderd.`
+  check([
+    ['u3-n-03', B, M, 'De onderdelen werden genoteerd en volgende zaterdag gewist.'],
+    ['u3-n-06', B, P, 'De items werden bekeken en morgenochtend verwijderd.'],
+    ['u3-n-08', B, P, 'De items werden bewaard of morgenavond weggehaald.'],
+    ['SP1', B, M, 'De bestanden werden gecontroleerd en komende vrijdag gewist.'],
+    ['SP2', B, M, 'De bestanden werden gecontroleerd en morgenmiddag verwijderd.'],
+    ['SP3', B, P, 'De bestanden werden gecontroleerd en overmorgenavond gewist.'],
+    ['TA1', B, M, D('volgend weekend')],
+    ['TA2', B, M, 'De bestanden werden gecontroleerd en komend weekend verwijderd.'],
+    ['TA3', B, P, D('komend kwartaal')],
+    ['TA4', B, M, D('volgend kwartier')],
+    ['TB1', B, M, D('volgende zaterdagochtend')],
+    ['TB2', B, P, D('komende vrijdagavond')],
+    ['TB3', B, M, D('volgende zondagmorgen')],
+    ['TC1', B, M, D('morgenvroeg')],
+    ['TC2', B, P, D('overmorgennamiddag')],
+    ['TC3', B, M, D('morgennamiddag')],
+    ['TD1', B, M, 'De bestanden werden gecontroleerd en aanstaande vrijdag gewist.'],
+    ['TD2', B, P, D('zaterdag aanstaande')],
+    ['TD3', B, M, D('aanstaand weekend')],
+    ['TE1', B, M, D('komende nacht')],
+    ['TE2', B, P, D('de komende nacht')],
+    ['TE3', B, M, D('aanstaande avond')],
+    ['TE4', B, M, D('volgende avond')],
+    ['TE5', B, P, D('komende voormiddag')],
+  ], true)
+  // a bare weekday, today's part of day, a clock time, a calendar date, 'de' + 'volgende' + a day or part of day (relative) and
+  // 'deze' + a weekday stay D1 free
+  check([
+    ['u3-n-01', B, M, 'De bestanden werden gecontroleerd en zaterdag verwijderd.'],
+    ['u3-n-04', B, P, 'De documenten werden gemarkeerd en vanavond weggehaald.'],
+    ['u3-n-05', B, M, 'Alle bestanden werden geopend of vannacht vernietigd.'],
+    ['u3-n-07', B, M, 'De gegevens werden bewaard maar de kopieën vanmiddag gewist.'],
+    ['u3-n-12', B, P, 'De bestanden werden bekeken en de rest om middernacht verwijderd.'],
+    ['u3-n-13', B, M, 'De items werden gekopieerd en op 5 januari verwijderd.'],
+    ['u3-n-14', B, P, 'De bestanden werden genoteerd maar de rest op 1 maart gewist.'],
+    ['u3-n-15', B, M, 'De gegevens werden geopend maar op 12 december vernietigd.'],
+    ['SP4', B, M, 'De bestanden werden gecontroleerd en vrijdag gewist.'],
+    ['SP5', B, M, 'De bestanden werden gecontroleerd en vanochtend verwijderd.'],
+    ['TF1', B, M, D('de volgende avond')],
+    ['TF2', B, P, D('de volgende zaterdag')],
+    ['TF3', B, M, D('de volgende ochtend')],
+    ['TG1', B, M, 'De bestanden werden gecontroleerd en deze vrijdag gewist.'],
+    ['TG2', B, P, D('deze zaterdagavond')],
+    ['TH1', B, M, D('zaterdagavond')],
+  ], false)
+})
