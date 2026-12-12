@@ -128,6 +128,10 @@ const TR_PASSIVE_CLOSE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|a
 // CU-1110 r1a RULE Q: the de passive-question entry of LOCALE_PASSIVE_ACTS (CU-766 / CU-777 / CU-780 / CU-786, its notes at its
 // place in the array below), named so deQuestionTwinAsks reads a twin through it alone; its array position and behaviour are unchanged.
 const DE_PASSIVE_QUESTION = Object.freeze([/^\s*(?:(?:soll(?:en)?|sollte(?:n)?|muss|müssen|wird|werden|ist|sind|bleibt|bleiben|gilt|gelten|scheint|scheinen|wäre|wären|möchten\s+sie|wollen\s+sie|möchtest\s+du|willst\s+du)(?!\p{L})|(?:sind\s+sie|bist\s+du|seid\s+ihr)\s+sicher,?\s+dass(?!\p{L}))[^.!?]{0,120}?(?<!\p{L})(?:der|die|das|den|dem|diese[nrs]?|alle|ihr(?:en|e)?|dein(?:en|e)?|mein(?:en|e)?|unser(?:en|e)?|eure?[nr]?|jede[nrs]?)\s+(?:\p{L}+\s+)?(?:papierkorb|papierkörbe|mülleimer|abfalleimer|postfach|posteingang|ordner|elemente?|dateien|datei|daten|konto|konten|nachrichten|nachricht|e-mails?|mails?|fotos?|bilder?|dokumente?|projekte?|kontakte?|einträge|eintrag)(?!\p{L})[^.!?]{0,60}?(?<!\p{L})(?:\p{L}{0,6}ge(?:löscht|leert)|(?:aus|leer\s?)?geräumt|leer\s?gemacht|leer|entfernt|entleert)(?:\s+(?:werden(?:\s+(?:soll|sollen|muss|müssen))?|wird|sein|zu\s+sein|worden\s+sein|bleiben))?\s*\?\s*$/iu, 'löschen'])
+// CU-855 (table r1a): the trash-locative pending entry of LOCALE_PASSIVE_ACTS (CU-790 / CU-823 / CU-846 / CU-852 / CU-859 / CU-873 /
+// CU-895, its notes at its place in the array below), named so localePassiveAct also reads it on the nl past-werden masked text
+// (nlPastWerdenMasked); its array position is unchanged.
+const TRASH_LOCATIVE_PENDING = Object.freeze([new RegExp(String.raw`^(?=[^.!?]*\?\s*$|[^.!?]*${EN_PENDING_AUX}|[^.!?]*(?<!\p{L})(?:wird|werden|sera|seront|será|serán|verrà|verranno|sarà|saranno|serão|wordt|worden|zal|zullen|se\s+(?:quitar|eliminar|borrar)[áa]n?|(?:vont|va)\s+être|van?\s+a\s+ser|(?:vão|vai|irão|irá)\s+ser|(?:sta|stanno)\s+per\s+(?:essere|venire)|(?:è|sono)\s+sul\s+punto\s+di\s+(?:essere|venire)|(?:est|sont)\s+sur\s+le\s+point\s+d['’]être|(?:está|están)\s+(?:a\s+punto\s+de|por)\s+ser|(?:está|estão)\s+(?:prestes\s+a|a\s+ponto\s+de|para)\s+ser(?:es|mos|des|em)?)(?!\p{L}))(?![^.!?]*(?<!\p{L})(?:wurde|wurden|was|were|has\s+been|have\s+been|a\s+été|ont\s+été|fue|fueron|ha\s+sido|han\s+sido|è\s+stat[oa]|sono\s+stat[ie]|foi|foram|werd|werden\s+verwijderd)(?!\p{L}))[^.!?]*?(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})|(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu'), 'delete'])
 const LOCALE_PASSIVE_ACTS = [
   [/\b(?:werden|wird)\b[^.!?]{0,120}?\b(?:endgültig\s+|dauerhaft\s+|unwiderruflich\s+)?(?:gelöscht|entfernt)\b/iu, 'löschen'],
   // CU-781 (cu-developer-two's #1454 r3 find): a German pending statement that empties a deletion object - 'Der Papierkorb wird
@@ -169,7 +173,7 @@ const LOCALE_PASSIVE_ACTS = [
   // the pt 'excluir' cell below; this cell is unchanged (para / prestes a / a ponto de + ser only, never ficar).
   // CU-895 (table r1): the personal infinitive (seres / sermos / serdes / serem) reads as the plain one after the imminent markers
   // ('Os itens estão para serem retirados da lixeira.'); guards unchanged (still never ficar, never por here).
-  [new RegExp(String.raw`^(?=[^.!?]*\?\s*$|[^.!?]*${EN_PENDING_AUX}|[^.!?]*(?<!\p{L})(?:wird|werden|sera|seront|será|serán|verrà|verranno|sarà|saranno|serão|wordt|worden|zal|zullen|se\s+(?:quitar|eliminar|borrar)[áa]n?|(?:vont|va)\s+être|van?\s+a\s+ser|(?:vão|vai|irão|irá)\s+ser|(?:sta|stanno)\s+per\s+(?:essere|venire)|(?:è|sono)\s+sul\s+punto\s+di\s+(?:essere|venire)|(?:est|sont)\s+sur\s+le\s+point\s+d['’]être|(?:está|están)\s+(?:a\s+punto\s+de|por)\s+ser|(?:está|estão)\s+(?:prestes\s+a|a\s+ponto\s+de|para)\s+ser(?:es|mos|des|em)?)(?!\p{L}))(?![^.!?]*(?<!\p{L})(?:wurde|wurden|was|were|has\s+been|have\s+been|a\s+été|ont\s+été|fue|fueron|ha\s+sido|han\s+sido|è\s+stat[oa]|sono\s+stat[ie]|foi|foram|werd|werden\s+verwijderd)(?!\p{L}))[^.!?]*?(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})|(?<!\p{L})(?:entfernt|gelöscht|beseitigt|weggenommen|herausgenommen|removed|deleted|erased|purged|cleared|taken\s+out|retiré(?:e)?s?|enlevé(?:e)?s?|ôté(?:e)?s?|supprimé(?:e)?s?|effacé(?:e)?s?|éliminé(?:e)?s?|quitad[oa]s?|retirad[oa]s?|eliminad[oa]s?|sacad[oa]s?|borrad[oa]s?|suprimid[oa]s?|(?:quitar|retirar|eliminar|sacar|borrar|suprimir)[áa]n?|tolt[oiae]|rimoss[oiae]|eliminat[oiae]|cancellat[oiae]|removid[oa]s?|tirad[oa]s?|apagad[oa]s?|excluíd[oa]s?|deletad[oa]s?|verwijderd|weggehaald|gewist)(?!\p{L})[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu'), 'delete'],
+  TRASH_LOCATIVE_PENDING,
   // CU-825: a final accented letter takes (?!\p{L}), never \b - under the u flag \b is ASCII-only, so 'supprimé' / 'se eliminará' never matched.
   // CU-823 (table OK'd by cu-researcher 15:45Z): the auxiliary slot of the fr / es / pt future passives also takes the periphrastic
   // and resultative futures (fr 'vont être supprimés'); participles, gap and negation are unchanged.
@@ -247,11 +251,14 @@ const LOCALE_PASSIVE_ACTS = [
 const LOCALE_PASSIVE_NEGATION = /(?<!\p{L})(?:nicht|nie|niemals|kein|keine|ne|n['’]|pas|jamais|no|nunca|non|mai|não|nao|не|никогда|niet|nooit|geen)(?!\p{L})/iu
 // CU-927 (table r2 + r1a, r2b): `whole` is the dialog text around the sentence, read only by the en negated-group dialog rule below.
 // CU-913: `acts` lets the trash cell read its emptied imminent passives the same way (the name route passes none).
-function localePassiveAct(text, whole = text, acts = LOCALE_PASSIVE_ACTS) {
+function localePassiveAct(text, whole = text, acts = LOCALE_PASSIVE_ACTS, label = '') {
   const t = String(text ?? '')
   for (const [shape, verb] of acts) {
     const m = shape.exec(t)
     if (!m) continue
+    // CU-855 (table r1a): the trash-locative cell also needs its match on the masked text, so a D1 'werden' is no pending marker
+    // there (main's match AND the masked one; it only frees).
+    if (shape === TRASH_LOCATIVE_PENDING[0] && !shape.test(nlPastWerdenMasked(t, whole, label))) continue
     const before = t.slice(0, m.index).trim().split(/\s+/).slice(-1).join(' ')
     if (LOCALE_PASSIVE_NEGATION.test(m[0]) || LOCALE_PASSIVE_NEGATION.test(before)) continue
     // CU-924 (table r1a): nor does a removal in the predicate of a nor-clause, in a sentence naming the Trash (norClauseNegated) -
@@ -7244,6 +7251,117 @@ function adjunctRemovalHead(text, index, whole = text) {
     return arm.shapes.some((shape) => shape.head.test(head) && shape.rest.test(rest)) && !ADJUNCT_REMOVAL_GUARD.some((re) => re.test(head) || re.test(rest))
   })
 }
+// CU-855 (table r1a + its 15:40Z amendment): in Dutch 'werden' is the plural simple past of 'worden' ('De bestanden werden
+// verwijderd.'), no pending marker. D1: a 'werden' whose own clause holds one of the closed nl removal participles (NL_CLOSED_PART:
+// verwijderd, gewist, weggehaald, vernietigd) after it, or before it with no finite verb between (verb-final: 'Omdat de bestanden
+// verwijderd werden, ...'), and no de removal participle of TRASH_DELETE_VERB (gelöscht, entfernt, beseitigt, weggenommen,
+// herausgenommen, vernichtet, zerstört). The clause runs back to the previous cut mark (, ; : en maar of) or the sentence start;
+// forward a cut mark ends it only where a finite verb comes after the mark before the next closed participle, so a participle or
+// adverbial joined to or set off after the same 'werden' stays in it ('werden gecontroleerd en verwijderd', 'werden, zoals gepland,
+// verwijderd'). Finite verb: the Dutch members of NOR_CLUSTER_LEAD, the past forms werd / was / waren / had / hadden and 'is'
+// (NL_PAST_FINITE), or any TRASH_PENDING marker. Two bounds keep main's reading: (1) a German frame - the button is a de emptying
+// form (emptyingButtonForm, arm de), the dialog's text (title, description) names a de Trash noun (DE_NL_EMPTYING.de.nouns, the de
+// nouns of EMPTYING_FORM_TABLE, main's one German-only noun set), or the clause before 'werden' holds a German-only word
+// (NL_PAST_DE_ONLY: der, das, dem, den, des, im, ein, eine - 'Der Ordner und die bestanden werden verwijderd.'); 'die' is Dutch
+// as well, so 'Die bestanden werden verwijderd.', 'Alle items werden weggehaald.' and 'Er werden drie bestanden verwijderd.'
+// stay D1; or (RULING D-137 (117), TABLE ANSWER 2041Z: the German-noun arm by form) a capitalised word stands before 'werden' in
+// its clause - except a clause-initial Dutch closed function word (nlPastOpener: determiners, pronouns, numerals, subordinators,
+// coordinators, prepositions); a ':' title cut opens a clause ('Die Dateien werden verwijderd.', 'Bestanden werden verwijderd.',
+// 'Omdat die Dateien verwijderd werden, ...', 'Gisteren werden ...' and 'Prullenmand: Die Dateien werden verwijderd.' keep main's
+// reading; 'De bestanden ...', 'Alle mappen ...', 'Twee lege mappen ...', 'Omdat de bestanden ...' stay D1); (2) a part joined
+// through a cut mark whose words before its closed participle hold a time or deferral word (NL_PAST_LATER: the time members of
+// NL_DIALOG_KEEP; 'werden gecontroleerd en morgen verwijderd'). The masked text has every D1 'werden' replaced by as many word
+// joiners (U+2060), a run no regex reads as a letter word; each reading that changes (TRASH_PENDING in trashClauseAsks,
+// TRASH_LOCATIVE_PENDING in localePassiveAct) takes main's test AND the test on the masked text, so it only frees, and only where a
+// D1 'werden' was the reading's pending marker.
+const NL_PAST_WERDEN = /(?<!\p{L})werden(?!\p{L})/giu
+const NL_PAST_PART = new RegExp(String.raw`(?<!\p{L})${NL_CLOSED_PART}(?!\p{L})`, 'giu')
+const NL_PAST_DE_PART = /(?<!\p{L})(?:gelöscht|entfernt|beseitigt|weggenommen|herausgenommen|vernichtet|zerstört)(?!\p{L})/iu
+const NL_PAST_CUT = /[,;:]|(?<!\p{L})(?:en|maar|of)(?!\p{L})/giu
+const NL_PAST_FINITE = /(?<!\p{L})(?:werden|worden|wordt|zijn|hebben|heeft|kunnen|kan|zullen|zal|mogen|mag|moeten|moet|willen|wil|werd|was|waren|had|hadden|is)(?!\p{L})/iu
+const NL_PAST_LATER = /(?<!\p{L})(?:nog|eerst|later|straks|morgen|binnenkort|tot|totdat|voorlopig|dag|dagen|week|weken|na|direct|meteen|pas|voordat|voor|binnen|zodra|onmiddellijk|vandaag|uur|uren|minuut|minuten|maand|maanden|jaar|jaren|tijdelijk)(?!\p{L})/iu
+const nlPastFinite = (span) => NL_PAST_FINITE.test(span) || TRASH_PENDING.test(span)
+// RULING D-137 (118), TABLE READ 2345Z (2): in a joined removal part - from its coordinator (en / of / maar) to its removal
+// participle, with no other coordinator between (a comma set-off stays inside the part) - a time adverbial pointing after the utterance keeps main's reading: a future
+// deictic day or period ('morgen', 'overmorgen', 'volgende' / 'komende' + a period noun), 'over' + a duration, or a near-future
+// adverb ('straks', 'zo', 'zometeen', 'dadelijk', 'binnenkort', 'weldra'). A past or relative time ('gisteren', 'daarna'), a
+// degree word ('definitief'), a time word in the head clause or after the participle and a future part that is no removal do
+// not count. It only adds to NL_PAST_LATER's keep, so it frees nothing.
+// RULING D-137 (119), TABLE READ 0059Z and 0114Z, ANSWER 0115Z (its second part): the future deictic day or period also as
+// (a) 'volgend(e)' / 'komend(e)' / 'aanstaand(e)' + a period noun of either gender ('volgend weekend', 'aanstaand weekend');
+// (b) a forward adjective - 'komende', 'aanstaande', or 'volgende' with no definite article before it - + a weekday name, alone or
+// with a part-of-day noun in one word ('volgende zaterdag', 'komende vrijdagavond'), and a weekday + 'aanstaande';
+// (c) one word of 'morgen' / 'overmorgen' with a part-of-day noun or 'vroeg' ('morgenochtend', 'morgenvroeg');
+// (e1) a forward adjective + a part-of-day noun, 'de' or not ('komende nacht', 'de komende nacht').
+// 'de' / 'het' + 'volgende' + a day or part-of-day noun reads relative ('de volgende avond'); a bare weekday, 'deze' + a weekday,
+// a 'van-' part of today ('vanavond'), a clock time and a calendar date stay D1 free.
+const NL_PAST_PERIOD = String.raw`(?:seconde|seconden|minuut|minuten|kwartier|uur|uren|dag|dagen|week|weken|weekend|maand|maanden|kwartaal|jaar|jaren)`
+const NL_PAST_WEEKDAY = String.raw`(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)`
+const NL_PAST_DAYPART = String.raw`(?:ochtend|morgen|voormiddag|middag|namiddag|avond|nacht)`
+const NL_PAST_DAY = String.raw`${NL_PAST_WEEKDAY}${NL_PAST_DAYPART}?`
+// RULING D-137 (120), TABLE READ 0227Z (the ONE CUT): read by role, only adding asks - 'komend(e)' / 'aanstaand(e)' + any word,
+// after any determiner or none; a bare 'volgend(e)' (no determiner directly before it) + any word; 'over' + a numeral (digits or
+// word) or 'een' / 'enkele' / 'anderhalf(e)' + any word; the near-future adverbs as the table's closed set. A determiner before
+// 'volgend(e)' leaves the reading as the second part had it (the period noun after any determiner, a day or part-of-day noun
+// after any but 'de' / 'het').
+const NL_PAST_DET = String.raw`(?:de|het|die|dat|deze|dit|een|mijn|m'n|je|jouw|uw|zijn|z'n|haar|ons|onze|hun|elke|ieder|iedere|welk|welke|zo'n|geen)`
+// A numeral word by form: Dutch number morphemes written together ('vijfhonderd', 'drieëntwintig'), or digits.
+const NL_PAST_NUM = String.raw`(?:\p{N}+|(?:(?:een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|der|veer|twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig|honderd|duizend|miljoen)(?:en|ën)?)+|één|enkele|anderhalve?)`
+const NL_PAST_FUTURE = new RegExp(String.raw`(?<!\p{L})(?:(?:over)?morgen(?:${NL_PAST_DAYPART}|vroeg)?|volgende?\s+${NL_PAST_PERIOD}|(?<!(?<!\p{L})(?:de|het)\s+)volgende\s+(?:${NL_PAST_DAY}|${NL_PAST_DAYPART})|(?:komend|aanstaand)e?\s+[\p{L}\p{N}]+|(?<!(?<!\p{L})${NL_PAST_DET}\s+)volgende?\s+[\p{L}\p{N}]+|${NL_PAST_DAY}\s+aanstaande|over(?:\s+[\p{L}\p{N}]+){0,2}?\s+${NL_PAST_PERIOD}|over\s+${NL_PAST_NUM}\s+[\p{L}\p{N}]+|straks|strakjes|zo|zometeen|dadelijk|zodadelijk|aanstonds|binnenkort|eerdaags|weldra)(?!\p{L})`, 'iu')
+const NL_PAST_JOIN = /(?<!\p{L})(?:en|maar|of)(?!\p{L})/iu
+const nlPastFuturePart = (own) => [...own.matchAll(NL_PAST_CUT)].some((cut) => {
+  if (!NL_PAST_JOIN.test(cut[0])) return false
+  const joined = own.slice(cut.index + cut[0].length), part = joined.search(NL_PAST_PART)
+  if (part < 0) return false
+  const span = joined.slice(0, part)
+  return !NL_PAST_JOIN.test(span) && NL_PAST_FUTURE.test(span)
+})
+const NL_PAST_DE_ONLY = /(?<!\p{L})(?:der|das|dem|den|des|im|ein|eine)(?!\p{L})/iu
+const nlPastWords = (span) => String(span ?? '').toLowerCase().match(/\p{L}+/gu) ?? []
+// The determiner, pronoun, quantifier and numeral words of NL_CLOSED_NOT_NOUN (its nouns left out).
+const NL_PAST_CLOSED_WORDS = String.raw`(?:de|het|een|één|deze|die|dit|dat|uw|je|jouw|hun|ons|onze|mijn|zijn|haar|mijne|jouwe|hunne|er|geen|niets|niemand|iets|iemand|alles|wat|welke|sommige|sommigen|enkele|alle|allemaal|beide|elk|elke|ieder|iedere|veel|vele|weinig|weinige|meeste|meer|minder|andere|overige|twee|drie|vier|vijf|zes|zeven|acht|negen|tien)`
+// The clause-initial exception of the capitalised-word arm, the Dutch closed function words (TABLE ANSWER 2041Z); NL_CLAUSE_SUBJECT
+// is declared further down, so the class is built at its first use.
+let nlPastOpenerClass = null
+function nlPastOpener(word) {
+  nlPastOpenerClass ??= new RegExp(String.raw`^(?:${[
+    // determiners and pronouns: main's NL_CLAUSE_SUBJECT and NL_PAST_CLOSED_WORDS; numerals as digits
+    NL_CLAUSE_SUBJECT,
+    NL_PAST_CLOSED_WORDS,
+    String.raw`\p{Nd}+`,
+    // subordinators: the table's list and the subordinators of NL_VERB_FINAL_KEEP
+    String.raw`omdat|nadat|toen|zodat|terwijl|doordat|aangezien|dat|als|wanneer|voordat|zodra|hoewel|sinds|totdat|indien|tenzij|zolang|mits|ingeval`,
+    // coordinators and prepositions: DE_NL_EMPTYING.nl.joins and .preps, with the table's want / dus and naar
+    [...DE_NL_EMPTYING.nl.joins, 'want', 'dus'].join('|'),
+    [...DE_NL_EMPTYING.nl.preps, 'naar'].join('|'),
+  ].join('|')})$`, 'iu')
+  return nlPastOpenerClass.test(word)
+}
+// A capitalised word before 'werden' in its clause, other than a clause-initial Dutch closed opener.
+const nlPastCapitalised = (back) => (back.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).some((word, i) => /^\p{Lu}/u.test(word) && !(i === 0 && nlPastOpener(word)))
+function nlPastWerdenMasked(text, whole = text, label = '') {
+  const t = String(text ?? '')
+  if (emptyingButtonForm(label)?.arm === 'de' || nlPastWords(whole).some((word) => DE_NL_EMPTYING.de.nouns.has(word))) return t
+  let out = t
+  for (const w of t.matchAll(NL_PAST_WERDEN)) {
+    const from = w.index, to = from + w[0].length
+    const sentenceStart = t.slice(0, from).search(/[^.!?…\n]*$/u)
+    const rest = t.slice(to, to + t.slice(to).search(/[.!?…\n]|$/u))
+    let clauseStart = sentenceStart, clauseEnd = rest.length
+    for (const cut of t.slice(sentenceStart, from).matchAll(NL_PAST_CUT)) clauseStart = sentenceStart + cut.index + cut[0].length
+    for (const cut of rest.matchAll(NL_PAST_CUT)) {
+      const after = rest.slice(cut.index + cut[0].length), part = after.search(NL_PAST_PART)
+      if (nlPastFinite(part < 0 ? after : after.slice(0, part))) { clauseEnd = cut.index; break }
+    }
+    const own = rest.slice(0, clauseEnd), back = t.slice(clauseStart, from), last = [...back.matchAll(NL_PAST_PART)].at(-1)
+    const forward = own.search(NL_PAST_PART) >= 0
+    const backward = last !== undefined && !nlPastFinite(back.slice(last.index + last[0].length))
+    const later = [...own.matchAll(NL_PAST_CUT)].some((cut) => { const joined = own.slice(cut.index), part = joined.search(NL_PAST_PART); return part >= 0 && NL_PAST_LATER.test(joined.slice(0, part)) }) || nlPastFuturePart(own)
+    const german = NL_PAST_DE_PART.test(t.slice(clauseStart, to + clauseEnd)) || NL_PAST_DE_ONLY.test(back) || nlPastCapitalised(back)
+    if ((forward || backward) && !later && !german) out = out.slice(0, from) + '\u2060'.repeat(w[0].length) + out.slice(to)
+  }
+  return out
+}
 function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false, twinRead = false) {
   const local = localeTrashPending(text, n1)
   if (local !== null) return local
@@ -7252,7 +7370,7 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-906: a Romance negative-quantifier head that frees the sentence (C1) skips every asking path below; the en keep side still reads.
   // CU-978 r4a: with the dialog text, which the Romance twin's K5 check reads.
   const romanceFree = romanceNegHeadFrees(text, whole)
-  if (!romanceFree && localePassiveAct(text, whole) !== null) return true
+  if (!romanceFree && localePassiveAct(text, whole, LOCALE_PASSIVE_ACTS, label) !== null) return true
   if (!romanceFree && activeFutureAsks(text, ptCell ? TRASH_ACTIVE_FUTURE_PT_ALL : TRASH_ACTIVE_FUTURE_ALL)) return true
   if (!romanceFree && activeImminentAsks(text, TRASH_ACTIVE_IMMINENT_ALL)) return true
   // CU-913 (conditions 2-4): then the emptying verb's own lists, after main's, so a negated new future never hides a main one and
@@ -7280,6 +7398,9 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // instead, read on its own participle - its own four-word window and its own en negative-subject head, never the sentence's first
   // removal verb ('Recently deleted items stay in the Trash; nothing is removed when you click.' stays free). Only adds asks.
   if (!TRASH_PENDING.test(text)) return trashActPresent(text, label).some((act) => !trashNegated(text, act, true) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
+  // CU-855 (table r1a): a D1 'werden' (nlPastWerdenMasked) is no pending marker - frees only where main's only pending reading was a
+  // D1 'werden'.
+  if (!TRASH_PENDING.test(nlPastWerdenMasked(text, whole, label))) return false
   if (verb === null) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
   // ('... will be permanently deleted and can't be restored').
@@ -7298,7 +7419,8 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   const groupFrees = (match) => enRemovalGroupFrees(text, match, whole)
   // CU-903 C1: a negated first delete verb frees the sentence only when no later en delete verb heads its own clause unfreed by its
   // own window, head or group (enLaterClauseAsks; only adds asks).
-  if (trashNegated(text, verb, true, whole)) return enLaterClauseAsks(text, verb, TRASH_DELETE_VERB_ALL, (clause) => TRASH_PENDING.test(clause), (match) => trashNegated(text, match, true, whole) || headFrees(match.index) || groupFrees(match))
+  // CU-855 (table r1a): a later clause is pending on main's reading AND on its masked text (a D1 'werden' marks nothing).
+  if (trashNegated(text, verb, true, whole)) return enLaterClauseAsks(text, verb, TRASH_DELETE_VERB_ALL, (clause) => TRASH_PENDING.test(clause) && TRASH_PENDING.test(nlPastWerdenMasked(clause, whole, label)), (match) => trashNegated(text, match, true, whole) || headFrees(match.index) || groupFrees(match))
   const asks = (!headFrees(verb.index) && !groupFrees(verb))
     || [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole))
   // CU-978 r4a: where main asks here - the window misses a sentence-initial 'No' + a non-item noun (item heads freed above) -
@@ -14449,7 +14571,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         for (const extra of [unframed(dialogName), unframed(firstSentence), unframed(firstWide)]) if (extra !== '' && !texts.includes(extra)) texts.push(extra)
         // CU-748: a localized passive-future statement in the title or a kept sentence adds its act's verb as one more text.
         // CU-927 (table r2 + r1a, r2b): with the dialog's text, which the en negated-group dialog rule reads.
-        for (const sentence of [dialogName, ...keptUnion]) { const verb = localePassiveAct(sentence, dialogText); if (verb !== null && !texts.includes(verb)) texts.push(verb) }
+        for (const sentence of [dialogName, ...keptUnion]) { const verb = localePassiveAct(sentence, dialogText, LOCALE_PASSIVE_ACTS, name); if (verb !== null && !texts.includes(verb)) texts.push(verb) }
         // CU-746: the title and each kept sentence read as the act they state (statement, framed lead-in, noun title, access).
         for (const base of [dialogName, ...keptUnion]) for (const extra of modalStatementNames(base)) if (!texts.includes(extra)) texts.push(extra)
         if (emptiesTrash && !texts.includes('Empty trash')) texts.push('Empty trash')
