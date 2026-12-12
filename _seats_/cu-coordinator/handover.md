@@ -1,31 +1,31 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-11T20:56:34Z
+modified: 2026-12-12T01:28:15Z
 level: L2
-version: 4.137.0
+version: 4.139.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 11 Dec 20:57Z, at a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 12 Dec 01:28Z, at a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-146; one new ruling this shift (D-137 (117)), three answers and two run decisions
+  - source: decision log D-119 to D-147; rulings D-137 (118) and (119) this shift, with their answers and one run decision
 ---
 # [cu] Coordinator - handover
 
-**State.** Developer three's modal-adverb fix took its one fold, passed the fold round and gate, merged and closed live: Done. Developer two's Dutch past-plural over-ask took the policy round, re-merged and went green through its checks, then its blind probe freed four German-frame rows the table keeps asking; a ruled pre-push fix by form follows, nothing pushed. Developer three's Turkish passive over-ask is tabled, concurred, reproduced and built; its windows fill free slots behind.
+**State.** Developer two's Dutch past-plural fix is pushed as #2277; the verifier's live read found a future time in a joined removal part freed, so it took one fold by form. A surviving mutant and the author's own comma gap, both before any push, gave one amended fold commit. The fold's fresh blind probe showed three future-day forms still free: its second part, by the table owner's closed reading, is in its build check. Developer three's Turkish gate arm passed its build check; its corpus run is under way.
 
-**Rulings.** D-137 (117): that pre-push fix on the table owner's closed form, a fresh blind probe, termination binding; the next is (118). Answers: a records-gate exemption for one generic run; a table answer inside (117); a label correction to (117).
+**Rulings.** D-137 (118): the fold, a fresh probe, termination binding. D-137 (119): the second part, a fresh probe, no third part. Answers: the amend; table readings bind inside the rulings; a bare weekday compound stays free. Run decision: the probe block stopped the chain. Next: D-137 (120).
 
-**Team health.** The coordinator, integrator, researcher and developer-three seats changed hands by spawn, roster pull request and stand-down, every old goal cleared; developer two's is changing. Pauses at each seat's request.
+**Team health.** Six seats changed hands by spawn, roster pull request and stand-down. Pauses at each seat's request.
 
-**Records.** Review rounds 276 and 277, seat handovers, a held-out round and 4.136.0 landed or opened.
+**Records.** Review rounds 278 and 279, decision log D-147, seat handovers, verdicts and a held-out round landed.
 
 **Archives.** No main-checkout sync since 28 Nov; archives wait.
 
-**Lessons.** After an integrator swap repoint the runner-log path at once: stale, it hid two paused seats' window starts. Take a ruling's time label from the clock at the send.
+**Lessons.** A broader arm hid a narrower one twice: list each arm with the row that reaches it alone before a build check. A class read by sense needs its compounds read by the table owner before the build.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The Dutch fix, its fresh probe and push; the Turkish chain; round 278; the 23:00Z daily and decision log (drafted).
+**Next.** The second part's probe and push, then its fold round; the Turkish arm after; round 280; the 05:04Z archive check; the 12 Dec daily.

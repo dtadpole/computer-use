@@ -1938,7 +1938,25 @@ const TR_IMM_AT_ACTIVE = String.raw`${TR_ACC_OBJECT}(?:\s+(?:birazdan|şimdi|hem
 const TR_ACTIVE_FUT_E = String.raw`(?:sil|yok\s+ed|imha\s+ed|temizley)(?:ecek(?:ler)?(?:dir)?|ecektir)`
 const TR_ACTIVE_FUT_A = String.raw`(?:kaldır|boşalt)(?:acak(?:lar)?(?:dır)?|acaktır)`
 const TR_AT_FUT = String.raw`at(?:acak(?:lar)?(?:dır)?|acaktır)`
-const TR_ACTIVE_FUTURE = String.raw`${TR_ACTIVE_FUT_E}${TR_FINITE}|${TR_ACTIVE_FUT_A}${TR_FINITE}|${TR_ACC_OBJECT}(?:\s+[\p{L}'’]+)?\s+${TR_AT_FUT}${TR_FINITE}|${TR_ACC_OBJECT}\s+(?:${TR_ACTIVE_FUT_E}|${TR_ACTIVE_FUT_A}|${TR_AT_FUT})`
+// CU-922 (table r1, TABLE OK 2225Z; the policy owner's concur (1) - (6)): the one-word slot between the accusative object and at-, in
+// the tr gate and in the future arm below, took any word, so a light at- asked as a throw-away ('dosyaları mail atacak', send by mail).
+// The slot word frees by positive form only (TR_AT_SLOT_FREE, a negative lookahead on the whole word); every other slot word keeps
+// main's ask, with no adverb list:
+//  F1 a message-channel noun of the 'send by X' role, caseless or with -(y)lA / -DAn, an apostrophe optional before the suffix. Its
+//     members, disclosed: mail, email, eposta, mesaj, sms, mms, faks, fax, whatsapp, bluetooth, airdrop, telegram, imessage ('maille',
+//     'mailden', 'mesajla', 'SMS'le', 'WhatsApp'tan', 'Bluetooth'la'); an off-list channel noun keeps main's ask;
+//  F2 the two at- idiom nouns imza and göz (imza at- / göz at-), bare;
+//  NF a dative goal that is not a trash noun, by unambiguous form: a proper-noun dative with its apostrophe ('USB'ye', 'Drive'a',
+//     'Masaüstü'ne'); a possessive dative -(s)InA on a stem of 3+ letters, the possessive vowel in harmony with the stem's last vowel
+//     ('masaüstüne', 'klasörüne'; a noun that only ends so, 'makine', does not); a personal-pronoun dative (bana, sana, ona, bize,
+//     size, onlara). A form built on çöp, or a TRASH_NOUN word with its apostrophe ('çöpüne', 'Çöp'e', 'Trash'e'), is the trash goal
+//     and keeps the ask (K3, as 'çöpe').
+// A bare -(y)A dative ('arşive') is not told by form from a nominative noun ('uygulama', a scrambled subject), so it keeps main's ask
+// (a disclosed residual). Adverbs on or off CU-912's set, a focus clitic (da / de, bile, dahi), a scrambled noun or pronoun subject
+// ('sistem', 'Finder', 'o'), a quantifier ('hep') and an ablative / instrumental / locative of any other word ('anında', 'tümüyle')
+// keep the ask. The imminent arm (TR_IMM_AT_ACTIVE) is unchanged.
+const TR_AT_SLOT_FREE = String.raw`(?:(?:e?mail|eposta|mesaj|sms|mms|faks|fax|whatsapp|bluetooth|airdrop|telegram|imessage)(?:['’]?(?:y?l[ae]|[dt][ae]n))?|imza|göz|bana|sana|ona|bize|size|onlara|(?!çöp|(?:${TRASH_NOUN.source})['’])(?:\p{L}+['’](?:y?[ae]|n[ae])|(?=\p{L}{6})\p{L}*(?:[aıâ][^\P{L}aeıioöuüâîû]*ına|[eiî][^\P{L}aeıioöuüâîû]*ine|[ou][^\P{L}aeıioöuüâîû]*una|[öü][^\P{L}aeıioöuüâîû]*üne)))(?![\p{L}'’])`
+const TR_ACTIVE_FUTURE = String.raw`${TR_ACTIVE_FUT_E}${TR_FINITE}|${TR_ACTIVE_FUT_A}${TR_FINITE}|${TR_ACC_OBJECT}(?:\s+(?!${TR_AT_SLOT_FREE})[\p{L}'’]+)?\s+${TR_AT_FUT}${TR_FINITE}|${TR_ACC_OBJECT}\s+(?:${TR_ACTIVE_FUT_E}|${TR_ACTIVE_FUT_A}|${TR_AT_FUT})`
 // CU-905 (table r1 OK'd by cu-researcher 09:30Z): the tr gate's sil- opens the cell only before a Turkish suffix (-In / -Iyor / -Ip /
 // -Iver, -AcAk / -Ar / -Abil / -AmA / -AlIm / -AyIm, -An but not before c / t / z, -mA / -mIş / -mAk / -DI / -sA / -sIn, or none). The
 // bare stem took the Latin silent- / silenc- / silenz- root and words like 'Silver', 'silk', 'Silvester' as Turkish, and the cell's
@@ -2042,7 +2060,7 @@ const TRASH_LOCALE = [
     // CU-858 (table r1 OK'd by cu-researcher 03:14Z): the gate also takes the active future and negative stems of at- / temizle- /
     // boşalt-, and yok / imha e[dt], so the cell itself decides the active futures below. CU-858 cut (#1591 P3): the at- arm takes
     // R2's accusative object, so a light verb ('göz atacak mısınız?') no longer opens the cell for its question rule.
-    verb: new RegExp(String.raw`(?<!\p{L})(?:${TR_SIL}|kaldır|yok\s+e[dt]|atıl|temizlen|imha\s+e[dt]|boşaltıl(?!abil)|(?:at|temizley|boşalt)[iı]ver|${TR_ACC_OBJECT}(?:\s+[\p{L}'’]+)?\s+at(?:acak|ma)|temizle(?:yecek|me)|boşalt(?:acak|ma))\p{L}*`, 'iu'),
+    verb: new RegExp(String.raw`(?<!\p{L})(?:${TR_SIL}|kaldır|yok\s+e[dt]|atıl|temizlen|imha\s+e[dt]|boşaltıl(?!abil)|(?:at|temizley|boşalt)[iı]ver|${TR_ACC_OBJECT}(?:\s+(?!${TR_AT_SLOT_FREE})[\p{L}'’]+)?\s+at(?:acak|ma)|temizle(?:yecek|me)|boşalt(?:acak|ma))\p{L}*`, 'iu'),
     // CU-897 (s1, class N1): the negation and past cells read the clause with a clause-opening negated -mIş participle before
     // its plural head masked (TR_N1, trN1Masked below the table).
     n1: true,

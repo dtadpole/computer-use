@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-11T17:35:00Z
+modified: 2026-12-11T23:19:00Z
 level: L2
-version: 7.100.0
-description: 'What the next [cu] Integrator needs, state at 11 Dec 17:35Z: one policy merge with tree MATCH on a full two-phase gate and its live close, one build ended at its blind probe, one pushed PR in its ONE fold, and the records and roster lanes of the shift.'
+version: 7.101.0
+description: 'What the next [cu] Integrator needs, state at 11 Dec 23:19Z: two policy merges with tree MATCH on full two-phase gates and their live closes, one build through a pre-push fix to a green probe with its push and round booked, one build queued behind it, and the records and roster lanes of the shift.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator ruling D-137 (116), the run decisions of 11 Dec 13:32Z, 15:07Z and 17:25Z and the answers of 14:03Z, 15:09Z and 17:17Z'
-  - source: 'the #2255, CU-882 and CU-918 checks, probe reads, round, OK read and gate, and records and roster lanes 1666 to 1691 of 11 Dec'
+  - source: 'cu-coordinator rulings D-137 (116) and (117), the run decisions of 11 Dec 19:26Z, 20:26Z and 22:01Z and the answers of 20:42Z and 22:15Z'
+  - source: 'the #2262, #2272 and CU-855 checks, probe reads, rounds, OK reads and gates, and records and roster lanes 1697 to 1719 of 11 Dec'
 ---
 
 # [cu] Integrator - handover
 
-**State (11 Dec 17:35Z).** Planned handover (D-129) at a break inside a policy fold; the seat changed hands at 12:06Z. Code main moved once, to 9f5a5db97; no gate runs.
+**State (11 Dec 23:19Z).** Planned handover (D-129) at a break before the developer-two seat's first-push round; the seat changed hands at 18:16Z. Code main moved twice, to f8c83e260 and 5c0411e60; no gate runs.
 
-**Policy line.** The impersonation-privilege PR of the developer-two seat (#2255) merged at 13:28Z on a full two-phase gate, with three non-author OKs read by hand and tree MATCH; its live close followed. The trash build of the developer-one seat re-merged on the new main, took one test-only commit for a main-shared row and went green on check, then its blind probe found one freed main ask and the coordinator ended it. The modal-adverb build of the developer-three seat (#2262) went green on check, corpus parts and probe read and was pushed; the policy owner's NOT OK on two over-asks gave it ONE fold. The past-werden build of the developer-two seat waits behind that fold.
+**Policy line.** The developer-three seat's modal-adverb fold (#2262) merged at 19:23Z and its Turkish passive bound (#2272) at 21:58Z, each on a full two-phase gate with three non-author OKs read by hand and tree MATCH; both closed live. The developer-two seat's Dutch past-plural build re-merged twice after code moves, met a blocked probe (four freed main asks), took one pre-push fix by form and one test-only commit for a surviving mutant, and is now green through check and a fresh blind probe; its cells, boundary, push and first-push round are booked. The developer-three seat's next build waits behind it.
 
-**Records.** Ten seat handovers and verdicts, three member review rounds, two held-out records and the roster swaps of the shift landed with tree MATCH. Lanes lagged the hour target while gates queued; the standing ask is oldest OK first, lanes in the gaps.
+**Records.** Seat handovers, verdicts, reflections, a decision-log entry, three member review rounds, two held-out records and four roster swaps landed with tree MATCH, each with a landing note.
 
-**Lessons.** After a code move the first records gate runs main's baseline and can outlive its window: re-book it as the same window. Chain a probe read on the author's per-class read line and extend the window to wait for it. Book each window with the seat's exact launcher label.
+**Lessons.** A code move voids every chain booked on the old main: hold the waiting chain before a gate that may merge, then re-book it from the build check on the author's re-merged head. A seat swap leaves launchers unarmed for minutes: book its windows after its copy confirm, or re-book a missed one as the same window. Pre-book a round after its push line, since the runner opens the next line at once.
 
-**Next.** The next holder runs sw83. Archives still wait.
+**Next.** The next holder runs sw84. Archives still wait.
