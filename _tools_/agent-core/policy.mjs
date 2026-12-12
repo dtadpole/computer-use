@@ -147,7 +147,11 @@ const TR_FINITE = String.raw`(?=\s*(?:$|[.!?;:,…"”’»)])|\s+(?:ve|ama|faka
 const TR_LIST_LINK = String.raw`(?:\s*,\s*(?:(?:ve|veya|ya\s+da|yahut)\s+)?|\s+(?:ve|veya|ya\s+da|yahut)\s+)`
 const TR_LIST_ACC = String.raw`(?:\p{L}+l[ae]r[ıi](?:n[ıi])?|\p{L}*[aeıioöuü]y[ıiuü]|\p{L}+[ıiuü]n[ıiuü]|\p{L}+[ıiuü][mn][ıiuü]z[ıiuü]|\p{L}+['’][ny]?[ıiuü])(?!\p{L})`
 const TR_LIST_MEMBER = String.raw`(?:(?:${TR_LIST_ACC}|\p{L}+[dt][ae]n|geri|ileri|yukarı|aşağı|dışarı|içeri|\p{L}+[ \t]+olarak|\p{L}+(?=[ \t]+e(?:t|dil)mek(?!\p{L})))[ \t]+)?\p{L}{2,}m[ae]k[ \t]+üzere(?!\p{L})`
-const TR_LIST_HEAD3 = String.raw`(?:\p{L}{2,}[ıiuüae][ln](?:[ıiuü]r|[ıiuü]yor|[ae]c[ae]k|[dt][ıiuü]|m[ıiuü]ş)(?:l[ae]r)?|\p{L}{3,}[ae]bilir(?:l[ae]r)?)(?!\p{L})|\p{L}{2,}[ıiuüae][ln](?:[ae]n|[dt][ıiuü]ğ\p{L}*)[ \t]+\p{L}`
+// CU-938 pre-push fix (RULING D-137 (121), probe b1 B938-048): the head is read by form and clause position - after the stem's
+// l / n the past -DI and the participle -DIk take only d (voicing; -tI follows only a voiceless consonant), and a finite head is
+// the last word of its clause (. ! ? , ; : or the end); a participle -An / -DIk / -AcAk directly before its noun is the other
+// head. A non-verb of verb shape ('bağlantı', 'toplantı', 'efendi') is no head, so the list keeps main's ask.
+const TR_LIST_HEAD3 = String.raw`(?:\p{L}{2,}[ıiuüae][ln](?:[ıiuü]r|[ıiuü]yor|[ae]c[ae]k|d[ıiuü]|m[ıiuü]ş)(?:l[ae]r)?|\p{L}{3,}[ae]bilir(?:l[ae]r)?)(?!\p{L})(?=["”’»)]*\s*(?:$|[.!?,;:…]))|\p{L}{2,}[ıiuüae][ln](?:[ae]n|d[ıiuü]ğ\p{L}*|[ae]c[ae]k)[ \t]+\p{L}`
 const TR_LIST_ACC_LEAD = String.raw`(?<=(?:^|[\n.!?;:…])["”’»)]*\s*["“‘«(]?(?:(?:\p{L}+\s+)?\p{L}+['’]?n[dt][ae]ki\s+|\p{L}+[dt][ae]ki\s+)?${TR_LIST_ACC}\s+(?:${TR_LIST_MEMBER}${TR_LIST_LINK})*${TR_LIST_MEMBER})`
 const TR_LIST_FREE = String.raw`(?:${TR_LIST_ACC_LEAD}(?:${TR_LIST_LINK}${TR_LIST_MEMBER})+(?!${TR_FINITE})[ \t]+\p{L}|(?:${TR_LIST_LINK}${TR_LIST_MEMBER})+[ \t]+(?:${TR_LIST_HEAD3}))`
 // CU-1110 r1a RULE Q: the de passive-question entry of LOCALE_PASSIVE_ACTS (CU-766 / CU-777 / CU-780 / CU-786, its notes at its

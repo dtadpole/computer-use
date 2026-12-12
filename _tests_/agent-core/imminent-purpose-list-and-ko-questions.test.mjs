@@ -223,3 +223,33 @@ test("CU-938 residuals: forms outside the closed list forms keep main's ask", ()
     ['Tamam', 'Uyarı', 'Dosyalar silinmek üzere ya da tamamen kaldırılmak üzere ayrılabilir.'], // TR-3
   ])
 })
+
+// RULING D-137 (121) (the CU-938 pre-push fix of probe b1's block B938-048; table read 0934Z, policy read 09:34Z): the list head is
+// read by form and by clause position. A non-verb of verb shape - a noun ending -ntI / -ltI ('bağlantı', 'toplantı') or -VndI
+// ('efendi') - is never the head: after the stem's l / n the past -DI and the participle -DIk take only d (voicing), and a finite
+// head is the last word of its clause (before . ! ? , ; : or the end); a participle (-An / -DIk / -AcAk) directly before its noun
+// is the other head. Every non-verb row asks as on main; true heads stay free.
+test('CU-938 fix (D-137 (121)): a non-verb of verb shape after the list is no head - the ask stays (B938-048 and its twins)', () => {
+  asks([
+    ['Tamam', 'Onay', 'Gece güncellemesi hazır. Yeni tarifler silinmek üzere veya kopyalanmak üzere bağlantı birkaç dakika yavaş kalacak.'], // B938-048
+    ['Tamam', 'Onay', 'Yeni tarifler silinmek üzere veya kopyalanmak üzere kendi klasörünüzü açın.'],
+    ['Tamam', 'Onay', 'Yeni tarifler silinmek üzere veya kopyalanmak üzere sandık odasına taşıyın.'],
+    ['Tamam', 'Onay', 'Yeni tarifler silinmek üzere veya kopyalanmak üzere hindi tarifi ayrı tutulacak.'],
+    ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere toplantı birazdan başlayacak.'],
+    ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere kalıntı temizlenecek.'],
+    ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere çalkantı yaşanabilir.'],
+    ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere efendi bekliyor.'],
+    ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere gündelik işler sürecek.'],
+    // the voicing arm alone: a -ntI / -ltI noun closing its clause right after the last member
+    ['Tamam', 'Onay', 'Belgeler silinmek üzere ya da arşivlenmek üzere toplantı, ardından onay gelecek.'],
+    ['Tamam', 'Onay', 'Eski kayıtlar silinmek üzere, taşınmak üzere kalıntı.'],
+  ])
+})
+
+test('CU-938 fix (D-137 (121)): true heads after the list stay free - clause-final passive finites and -(A)bilir', () => {
+  free([
+    ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere toplandı.'],
+    ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere bulundu.'],
+    ['Tamam', 'Onay', 'Dosyalar silinmek üzere, taşınmak üzere seçilir.'],
+  ])
+})
