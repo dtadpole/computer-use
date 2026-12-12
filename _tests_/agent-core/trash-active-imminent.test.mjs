@@ -245,6 +245,11 @@ test('CU-860 fold: tr G - the bare third person closing its clause asks, beside 
   // and the coordinator that close the clause.
   asks([
     ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeleri kalıcı olarak silmek üzere, sistem bir işlem başlattı."],
+  ])
+  // CU-938 (table r1a Q2, TABLE CHANGE 0501Z 12 Dec by the table owner): the coordinator row of that record is a purpose list - a
+  // further -mAk üzere member after the clause-opening accusative noun, then the head - so the coordinator closes nothing and it goes
+  // free, as its en twin is; the comma rows (a new subject, an imperative after the comma) still ask.
+  free([
     ['Boşalt', 'Çöp Sepeti', "Çöp Sepeti'ndeki öğeleri silmek üzere veya geri yüklemek üzere bir seçenek belirleyin."],
   ])
 })

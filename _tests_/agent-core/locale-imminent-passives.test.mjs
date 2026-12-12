@@ -99,3 +99,16 @@ test('CU-909: parity - the tr question reads as its future twin; the future and 
     ['비우기', '휴지통', '휴지통의 항목이 곧 지워질 겁니다.'],
   ])
 })
+
+// CU-938 (item 3): the CU-909 table r1a rows this file lacked - F11 (an active purpose clause, free on main and after) and P4 (the ja
+// future passive, parity, asks) - and P3 pinned by class: the tr imminent question asks delete on both routes, beside the equality
+// with its future twin above.
+test('CU-938: CU-909 r1a F11 stays free, P4 asks, and P3 asks delete on both routes', () => {
+  free([
+    ['확인', '알림', '파일을 지우려고 하면 확인을 누르세요.'], // F11
+  ])
+  asks([
+    ['はい', 'お知らせ', '写真が削除されます。'], // P4
+    ['Tamam', 'Uyarı', 'Hesabınız silinmek üzere mi?'], // P3
+  ])
+})
