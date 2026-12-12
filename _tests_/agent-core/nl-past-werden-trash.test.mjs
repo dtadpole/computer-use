@@ -227,3 +227,53 @@ test('CU-855 second part (RULING D-137 (119)): a future deictic day or period by
     ['TH1', B, M, D('zaterdagavond')],
   ], false)
 })
+test('CU-855 cut (RULING D-137 (120)): the forward adjective, a bare volgend(e), over + a number and the closed near-future adverbs keep main\'s ask by role', () => {
+  // TABLE READ 0227Z: the held-out NOT OK's four rows, the table owner's twins and one row per arm - komend(e) / aanstaand(e) +
+  // any word (NO2 - NO4, CA1 - CA6), a bare volgend(e) + any word (NO1, 855-FT29, CB1 - CB3), over + a number (CC1 - CC3), the added adverbs (855-FT09, CD1 - CD4)
+  const D = (x) => `De bestanden werden gecontroleerd en ${x} verwijderd.`
+  check([
+    ['NO1', B, M, 'De bestanden werden gecontroleerd en volgend semester gewist.'],
+    ['NO2', B, P, 'De bestanden werden hernoemd maar komende zomer weggehaald.'],
+    ['NO3', B, M, 'De bestanden werden geordend of komend voorjaar vernietigd.'],
+    ['NO4', B, P, 'De bestanden werden gebundeld of aanstaande herfst gewist.'],
+    ['855-FT09', B, M, 'De bestanden werden gecontroleerd en aanstonds verwijderd.'],
+    ['855-FT29', B, M, 'De bestanden werden gecontroleerd en volgend semester verwijderd.'],
+    ['CA1', B, M, D('komende winter')],
+    ['CA2', B, P, D('de komende dagen')],
+    ['CA3', B, M, D('aanstaande feestdagen')],
+    ['CA4', B, P, D('onze komende vakantie')],
+    ['CA5', B, M, D('komende twee weken')],
+    ['CA6', B, M, D('aanstaand najaar')],
+    ['CB1', B, M, D('volgende keer')],
+    ['CB2', B, P, D('volgende lente')],
+    ['CB3', B, M, D('volgend trimester')],
+    ['CC1', B, M, D('over een seizoen')],
+    ['CC2', B, P, D('over twee semesters')],
+    ['CC3', B, M, 'De bestanden werden gecontroleerd en over een paar maanden gewist.'],
+    ['CC4', B, P, D('over vijfhonderd seizoenen')],
+    ['CC5', B, M, D('over drieëntwintig semesters')],
+    ['CD1', B, M, 'De bestanden werden gecontroleerd en eerdaags weggehaald.'],
+    ['CD2', B, P, D('aanstonds')],
+    ['CD3', B, M, D('strakjes')],
+    ['CD4', B, P, D('zodadelijk')],
+    ['CR5', B, P, D('zaterdagavond aanstaande')],
+    // DISCLOSED RESIDUALS (TABLE READ 0227Z (ii): a determiner before 'volgend(e)' leaves the second part's reading; want free,
+    // asking at 89ee13759 and on main): they isolate the second part's determiner arms the cut keeps
+    ['CR1', B, M, D('die volgende zaterdag')],
+    ['CR2', B, P, D('onze volgende ochtend')],
+    ['CR3', B, M, D('het volgende kwartaal')],
+    ['CR4', B, M, D('die volgende zaterdagavond')],
+  ], true)
+  // the cu-verifier's sixteen fold twins stay at ask
+  check(['volgende week', 'komend kwartier', 'volgend kwartaal', 'zo meteen', 'zometeen', 'dadelijk', 'over twee uur', 'volgende zaterdag',
+    'morgenochtend', 'woensdag aanstaande', 'komende ochtend', 'volgende namiddag', 'overmorgenvroeg', 'komende maandag', 'weldra',
+    'de komende dagen'].map((x, i) => [`VT${i + 1}`, B, M, D(x)]), true)
+  // a determiner before 'volgend(e)' with any other noun, and the table's out-set adverb, stay as at the second part: free
+  // ('... en die volgende dag verwijderd.' is no row here: r1a's own time bound reads 'dag' and asks on main and at 89ee13759 alike)
+  check([
+    ['CF1', B, M, D('die volgende zomer')],
+    ['CF2', B, P, D('een volgende keer')],
+    ['CF3', B, M, D('spoedig')],
+    ['CF4', B, P, D('de volgende lente')],
+  ], false)
+})

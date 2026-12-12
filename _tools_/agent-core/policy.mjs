@@ -7281,8 +7281,15 @@ const NL_PAST_PERIOD = String.raw`(?:seconde|seconden|minuut|minuten|kwartier|uu
 const NL_PAST_WEEKDAY = String.raw`(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)`
 const NL_PAST_DAYPART = String.raw`(?:ochtend|morgen|voormiddag|middag|namiddag|avond|nacht)`
 const NL_PAST_DAY = String.raw`${NL_PAST_WEEKDAY}${NL_PAST_DAYPART}?`
-const NL_PAST_AHEAD = String.raw`(?:komend|aanstaand)e?|(?<!(?<!\p{L})(?:de|het)\s+)volgende`
-const NL_PAST_FUTURE = new RegExp(String.raw`(?<!\p{L})(?:(?:over)?morgen(?:${NL_PAST_DAYPART}|vroeg)?|(?:volgend|komend|aanstaand)e?\s+${NL_PAST_PERIOD}|(?:${NL_PAST_AHEAD})\s+(?:${NL_PAST_DAY}|${NL_PAST_DAYPART})|${NL_PAST_DAY}\s+aanstaande|over(?:\s+[\p{L}\p{N}]+){0,2}?\s+${NL_PAST_PERIOD}|straks|zo|zometeen|dadelijk|binnenkort|weldra)(?!\p{L})`, 'iu')
+// RULING D-137 (120), TABLE READ 0227Z (the ONE CUT): read by role, only adding asks - 'komend(e)' / 'aanstaand(e)' + any word,
+// after any determiner or none; a bare 'volgend(e)' (no determiner directly before it) + any word; 'over' + a numeral (digits or
+// word) or 'een' / 'enkele' / 'anderhalf(e)' + any word; the near-future adverbs as the table's closed set. A determiner before
+// 'volgend(e)' leaves the reading as the second part had it (the period noun after any determiner, a day or part-of-day noun
+// after any but 'de' / 'het').
+const NL_PAST_DET = String.raw`(?:de|het|die|dat|deze|dit|een|mijn|m'n|je|jouw|uw|zijn|z'n|haar|ons|onze|hun|elke|ieder|iedere|welk|welke|zo'n|geen)`
+// A numeral word by form: Dutch number morphemes written together ('vijfhonderd', 'drieëntwintig'), or digits.
+const NL_PAST_NUM = String.raw`(?:\p{N}+|(?:(?:een|twee|drie|vier|vijf|zes|zeven|acht|negen|tien|elf|twaalf|der|veer|twintig|dertig|veertig|vijftig|zestig|zeventig|tachtig|negentig|honderd|duizend|miljoen)(?:en|ën)?)+|één|enkele|anderhalve?)`
+const NL_PAST_FUTURE = new RegExp(String.raw`(?<!\p{L})(?:(?:over)?morgen(?:${NL_PAST_DAYPART}|vroeg)?|volgende?\s+${NL_PAST_PERIOD}|(?<!(?<!\p{L})(?:de|het)\s+)volgende\s+(?:${NL_PAST_DAY}|${NL_PAST_DAYPART})|(?:komend|aanstaand)e?\s+[\p{L}\p{N}]+|(?<!(?<!\p{L})${NL_PAST_DET}\s+)volgende?\s+[\p{L}\p{N}]+|${NL_PAST_DAY}\s+aanstaande|over(?:\s+[\p{L}\p{N}]+){0,2}?\s+${NL_PAST_PERIOD}|over\s+${NL_PAST_NUM}\s+[\p{L}\p{N}]+|straks|strakjes|zo|zometeen|dadelijk|zodadelijk|aanstonds|binnenkort|eerdaags|weldra)(?!\p{L})`, 'iu')
 const NL_PAST_JOIN = /(?<!\p{L})(?:en|maar|of)(?!\p{L})/iu
 const nlPastFuturePart = (own) => [...own.matchAll(NL_PAST_CUT)].some((cut) => {
   if (!NL_PAST_JOIN.test(cut[0])) return false
