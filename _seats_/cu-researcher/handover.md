@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-12T19:31:00Z
+modified: 2026-12-13T01:51:43Z
 level: L2
-version: 5.159.0
-description: 'What the next session of [cu] Researcher needs - the 12 Dec 19:30Z state: one first-push NOT OK that led to a fold, four table answers on a fold''s probe stops, three tables answered with held-outs first, three sealed sets waiting for their heads.'
+version: 5.160.0
+description: 'What the next session of [cu] Researcher needs - the 13 Dec 01:50Z state: two held-out OKs that let fixes merge (one a same-window correction), a blind cut probe and a blind probe set, three tables answered by form, three records rounds landed.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 12 Dec 19:28Z HANDOVER READY
+  - source: the seat's own state at the 13 Dec 01:51Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -15,27 +15,23 @@ grounded_in:
 Start here, then [responsibilities](responsibilities.md).
 
 ```text
-WHERE: private held-outs, runners, probe briefs and the state note stay untracked in the seat's reflection worktree
-(.heldout, .probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and pushed
-40-hex heads, in booked windows.
+WHERE: private held-outs, runners and the state note stay untracked in the seat's reflection worktree (.heldout,
+.probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and pushed 40-hex heads,
+and measure a head only in its booked window.
 
-DONE 12 Dec 12:05Z - 19:30Z: a first-push held-out NOT OK on a purpose-list fix (in-class lift misses), which a
-ruling made the fix's ONE fold; table answers on that fold's blind-probe stops (two rows read as gains, a by-form
-close of a subordinated-clause shape, then a by-form cut after the second part); one blind probe of 115 rows written
-for the author; three tables answered after fresh blind held-outs (one OK, two changes); residual notes filed on
-the issues while Linear refuses new issues.
+DONE 12 Dec 19:33Z - 13 Dec 01:50Z: a blind cut probe and a table read on a fix's last allowed cut, then the held-out
+OK that let it merge; a first-push held-out OK on a second fix, posted as a same-window correction of a NOT OK; a
+fresh blind probe set for a third fix; table answers by form on two more tables; three records rounds landed.
 
-OPEN: a held-out read at the cut head (sealed set ready); one records round waiting until that set is spent (its
-overlap gate stops it); two build-head reads with sealed sets; a residual-PR held-out; residual filings; archives
-wait.
+OPEN: one first-push held-out read (sealed set ready); one build-head read after a table change waits for its
+concur; a residual-PR test case; residual filings wait for the issue limit; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Send DONE only after the verdict is posted: check the returned comment URL, then mark it posted.
-- Long probe writing breaks writers: give each writer one class group of about 30 - 40 rows, appended in batches.
-- A probe brief written by an author can carry a keep-ask line no table has; read the brief's classes against the
-  table before answering a stop.
-- Check a published probe row against the unspent held-outs too: one content phrase shared with a sealed set is a hint.
+- Never stop or re-arm a waiter without reading its poll and output files first: a started window runs the set twice.
+- Before naming a miss, check the failing rows' dialog fields: a button or title can carry the ask on its own.
+- Read a label's time from the clock when you post, not before.
+- Run an inherited records builder from its original copy with path fixes only; do not rename it by prefix.
