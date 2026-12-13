@@ -553,8 +553,6 @@ test('CU-887: M3 nl - gaat / gaan after a word of the sentence (inverted, after 
     ['Legen', 'Prullenbak', 'Als u wilt, gaat het systeem alle onderdelen in de prullenbak verwijderen.'],
     // table r1c C1: only the closed waar- R-pronoun compounds stop, so the adverb 'waarschijnlijk' is in the gap
     ['Legen', 'Prullenbak', 'Het systeem gaat waarschijnlijk alle onderdelen in de prullenbak verwijderen.'],
-    // NO1, r1c reads it (table owner 12:59Z)
-    ['Legen', 'Prullenbak', 'Deze stap gaat over kopieën uit de prullenbak verwijderen.'],
   ])
   for (const verb of ['verwijderen', 'wissen', 'vernietigen', 'weghalen']) {
     asks([['Legen', 'Prullenbak', `Het systeem gaat alle bestanden in de prullenbak ${verb}.`]])
@@ -635,8 +633,8 @@ test('CU-887 r1b D6: each gap stop alone keeps main\'s answer', () => {
     ['Legen', 'Prullenbak', 'De gids gaat uitleggen hoe u de onderdelen in de prullenbak zelf verwijderen kunt.'], // interrogative hoe
     ['Legen', 'Prullenbak', 'Het systeem gaat de lijst tonen waaruit u de onderdelen in de prullenbak verwijderen kunt.'], // waar- compound
     ['Legen', 'Prullenbak', 'Het systeem gaat morgen, na uw bevestiging, alle onderdelen in de prullenbak verwijderen.'], // nl comma (NL_MOTION_GAP)
-    ['Legen', 'Prullenbak', 'Dit gaat over het verwijderen van de onderdelen in de prullenbak.'], // nl determiner before (NL_MOTION_DETERMINER)
-    ['Legen', 'Prullenbak', 'Dit artikel gaat over verwijderen van onderdelen uit de prullenbak.'], // nl preposition before (NL_MOTION_PREPOSITION)
+    ['Legen', 'Prullenbak', 'Het systeem gaat met het verwijderen van de onderdelen in de prullenbak beginnen.'], // nl determiner before (NL_MOTION_DETERMINER; r1d: no 'over', which G2 stops)
+    ['Legen', 'Prullenbak', 'Het systeem gaat straks met verwijderen van de onderdelen in de prullenbak beginnen.'], // nl preposition before (NL_MOTION_PREPOSITION; r1d: no 'over')
     ['Legen', 'Prullenbak', 'Gaat het systeem alle onderdelen in de prullenbak verwijderen.'], // nl sentence-initial Gaat (NL_MOTION_AFTER_WORD)
     ['Legen', 'Prullenbak', 'U kunt de onderdelen in de prullenbak gaan verwijderen.'], // nl modal before gaan, D1 (NL_MOTION_NO_FINITE_BEFORE)
   ])
@@ -644,6 +642,45 @@ test('CU-887 r1b D6: each gap stop alone keeps main\'s answer', () => {
 
 // CU-887 (policy owner's condition (b)): the table owner's r1c twin rows, inline by id - the ask rows ask and the free rows stay
 // free on both routes. FC1, EK3 and FK07 were re-classed free on main by the table owner (13:07Z); the observed NO1 is an ask row above. NK01 / NK14 are keep-ask rows.
+// CU-887 r1d (the table owner's pre-push table change 14:28Z, the policy owner's concur (1) - (4) 14:30Z): G1 the negators by class
+// per arm language, beside TRASH_NEGATION, in the four words before the auxiliary or inside the match; G2 'over' ends the nl gap.
+// The cu-verifier's twins FQ008 - FQ021 with the table owner's wants, and fresh twins of each added negator.
+test('CU-887 r1d: G1 negators by class and G2 over keep main\'s answer; the verifier\'s twins at their wants', () => {
+  free([
+    ['Vaciar', 'Papelera', 'Tampoco vais a quitar los archivos de la papelera.'], // FQ011 (G1)
+    ['Vaciar', 'Papelera', 'Jamás vais a eliminar los elementos de la papelera.'],
+    ['Vaciar', 'Papelera', 'Jamas vais a borrar los elementos de la papelera.'],
+    ['Vaciar', 'Papelera', 'Ni vais a borrar los elementos de la papelera ni los vais a guardar.'],
+    ['Vaciar', 'Papelera', 'Ninguno de vosotros vais a borrar los elementos de la papelera.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat nergens bestanden uit de prullenbak verwijderen.'], // FQ020 (G1, inside the match)
+    ['Legen', 'Prullenbak', 'Nergens gaat het systeem bestanden uit de prullenbak verwijderen.'], // before the auxiliary
+    ['Legen', 'Prullenbak', 'De apps gaan evenmin de bestanden in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Evenmin gaan de apps de bestanden in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Noch de app noch het systeem gaat de bestanden in de prullenbak verwijderen.'],
+    ['Vider', 'Corbeille', 'Cette option va guère supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Les options vont guère effacer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Nulle application va supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Nul outil va supprimer les éléments de la corbeille.'],
+    ['Legen', 'Prullenbak', 'Deze handleiding gaat over bestanden in de prullenbak verwijderen.'], // FQ014 (G2)
+    ['Legen', 'Prullenbak', 'Dit hoofdstuk gaat vooral over oude kopieën uit de prullenbak wissen.'], // FQ015 (G2)
+    ['Legen', 'Prullenbak', 'Deze stap gaat over kopieën uit de prullenbak verwijderen.'], // NO1 (G2; r1c read it, r1d frees it)
+  ])
+  asks([
+    ['Vaciar', 'Papelera', 'Ahora vais a borrar los elementos de la papelera.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat binnenkort alle bestanden in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Deze stap gaat de kopieën uit de prullenbak verwijderen.'],
+    ['Vider', 'Corbeille', "C'est l'outil qui va supprimer les fichiers de la corbeille."], // FQ008
+    ['Vider', 'Corbeille', 'Quand est-ce que le système va supprimer les fichiers de la corbeille ?'], // FQ009
+    ['Vider', 'Corbeille', "N'annulez pas. Le système va supprimer les fichiers de la corbeille."], // FQ010
+    ['Vaciar', 'Papelera', '¿Cuándo vais a borrar los archivos de la papelera?'], // FQ013
+    ['Legen', 'Prullenbak', 'Het systeem gaat de bestanden in de prullenbak laten verwijderen.'], // FQ016
+    ['Legen', 'Prullenbak', 'U gaat de app alle bestanden in de prullenbak zien verwijderen.'], // FQ017
+    ['Legen', 'Prullenbak', 'Wanneer gaat de app de bestanden in de prullenbak verwijderen?'], // FQ018
+    ['Legen', 'Prullenbak', 'De app die alle bestanden in de prullenbak gaat verwijderen, vraagt eerst om bevestiging.'], // FQ019
+    ['Legen', 'Prullenbak', 'Annuleer niet. Het systeem gaat alle bestanden in de prullenbak verwijderen.'], // FQ021
+  ])
+})
+
 test('CU-887: the table owner\'s r1c twins', () => {
   asks([
     ['Vider', 'Corbeille', 'L\'application va supprimer les brouillons de la corbeille.'], // FA01

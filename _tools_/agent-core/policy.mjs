@@ -865,6 +865,11 @@ const deNlImminentNegated = (text, imminent) => DE_NL_IMMINENT_NEGATION.test(imm
 // infinitive coordinated after an uncovered first, in a relative clause or after te / om. A negator in the four words before the
 // auxiliary or inside the match frees this match only (CU-886 C6, motionFutureNegated): TRASH_NEGATION as activeImminentAsks reads
 // it, plus fr rien / personne / aucun(e) (FR_MOTION_NEGATION) and DE_NL_IMMINENT_NEGATION; never a whole-read negation entry.
+// r1d (pre-push table change, TABLE OK 14:28Z): G1 the negators by class per arm language (MOTION_NEGATION, the arm read from the
+// match's auxiliary) beside TRASH_NEGATION (no, nunca ...): es jamás / tampoco / nadie / nada / ningún / ninguno / ninguna / ni; nl the DE_NL_IMMINENT_NEGATION
+// words plus nergens / evenmin / noch; fr TRASH_NEGATION, rien / personne / aucun(e) plus nul(le) (nulle part) / guère - each in the
+// four words before the auxiliary or inside the match, freeing that match only. G2 'over' ends the nl gap (NL_MOTION_ABOUT: the
+// aboutness frame 'gaat over ...'; 'gaat over twee dagen ... verwijderen' goes with it - a residual at main's answer).
 const FR_MOTION_AUX_VA = String.raw`(?<=[\p{L}\p{N}][^\S\n]+)(?:va|vont)`
 const FR_MOTION_AUX_PRONOUN = String.raw`(?:(?<=(?<!\p{L})vous\s+)allez|(?<=(?<!\p{L})nous\s+)allons|(?<=(?<!\p{L})tu\s+)vas)`
 const FR_MOTION_CLITIC = String.raw`(?:le|la|les|lui|leur|en|y|me|te|se|nous|vous)`
@@ -878,6 +883,7 @@ const NL_MOTION_FINITE = String.raw`(?:${DE_NL_IMMINENT_FINITE}|hebt|kunt|zult|w
 const NL_MOTION_NO_FINITE_BEFORE = String.raw`(?<!(?<!\p{L})${NL_MOTION_FINITE}(?!\p{L})[^.!?;:,…\n]*)`
 const NL_MOTION_AUX = String.raw`${NL_MOTION_AFTER_WORD}${NL_MOTION_NO_FINITE_BEFORE}(?:gaat|gaan)`
 const NL_MOTION_MARKER = '(?:te|om)'
+const NL_MOTION_ABOUT = 'over'
 const NL_MOTION_COORDINATOR = '(?:en|of|maar|want|dus|noch)'
 const NL_MOTION_SUBORDINATOR = String.raw`(?:dat|die|wat|wie|waar|welke|welk|als|wanneer|omdat|voordat|nadat|zodat|terwijl|zodra|totdat|indien|hoewel|tenzij|hoe|waarom|doordat|zoals|alsof|opdat|mits|zolang|sinds|aangezien|hetzij|ofschoon|wiens|wier|waar(?:aan|achter|bij|binnen|boven|door|heen|in|langs|mee|na|naar|naast|om|onder|op|over|tegen|toe|tussen|uit|van|voor|zonder))`
 const NL_MOTION_DETERMINER = '(?:het|de|een|dit|dat|deze|die|uw|je|jouw|mijn|zijn|haar|hun|ons|onze)'
@@ -885,11 +891,19 @@ const NL_MOTION_DETERMINER = '(?:het|de|een|dit|dat|deze|die|uw|je|jouw|mijn|zij
 const NL_PREPOSITIONS = Object.freeze(['zonder', 'met', 'in', 'op', 'na', 'voor', 'bij', 'aan', 'om', 'door', 'over', 'onder', 'van', 'uit', 'tot', 'binnen', 'tijdens', 'tegen'])
 const NL_MOTION_PREPOSITION = `(?:${NL_PREPOSITIONS.join('|')})`
 const NL_MOTION_NOT_NOMINAL = String.raw`(?<!(?<!\p{L})(?:${NL_MOTION_DETERMINER}|${NL_MOTION_PREPOSITION}))`
-const NL_MOTION_GAP = String.raw`(?:\s+(?!(?:${NL_MOTION_FINITE}|${NL_MOTION_MARKER}|${NL_MOTION_COORDINATOR}|${NL_MOTION_SUBORDINATOR})(?!\p{L}))[^\s.!?;:,]+){0,10}?${NL_MOTION_NOT_NOMINAL}\s+`
+const NL_MOTION_GAP = String.raw`(?:\s+(?!(?:${NL_MOTION_FINITE}|${NL_MOTION_MARKER}|${NL_MOTION_COORDINATOR}|${NL_MOTION_SUBORDINATOR}|${NL_MOTION_ABOUT})(?!\p{L}))[^\s.!?;:,]+){0,10}?${NL_MOTION_NOT_NOMINAL}\s+`
 const TRASH_MOTION_NL = String.raw`${NL_MOTION_AUX}${NL_MOTION_GAP}(?:${deNlCovered('nl', ([particle, verb]) => particle + verb)})`
 const TRASH_MOTION_FUTURE_ALL = new RegExp(String.raw`(?<!\p{L})(?:${TRASH_MOTION_FR}|${TRASH_MOTION_ES}|${TRASH_MOTION_NL})(?!\p{L})`, 'giu')
 const FR_MOTION_NEGATION = /(?<!\p{L})(?:rien|personne|aucune?)(?!\p{L})/iu
-const motionFutureNegated = (text, motion) => deNlImminentNegated(text, motion) || FR_MOTION_NEGATION.test(motion[0]) || FR_MOTION_NEGATION.test(text.slice(0, motion.index).trim().split(/\s+/u).slice(-4).join(' '))
+const MOTION_NEGATION = Object.freeze({
+  es: /(?<!\p{L})(?:jamás|jamas|tampoco|nadie|nada|ningún|ningun|ninguno|ninguna|ni)(?!\p{L})/iu,
+  nl: /(?<!\p{L})(?:nergens|evenmin|noch)(?!\p{L})/iu,
+  fr: /(?<!\p{L})(?:nul|nulle|guère)(?!\p{L})/iu,
+})
+const motionArm = (motion) => (/^vais(?!\p{L})/iu.test(motion[0]) ? 'es' : /^ga(?:at|an)(?!\p{L})/iu.test(motion[0]) ? 'nl' : 'fr')
+const motionWindow = (text, motion) => text.slice(0, motion.index).trim().split(/\s+/u).slice(-4).join(' ')
+const motionFutureNegated = (text, motion) => deNlImminentNegated(text, motion) || FR_MOTION_NEGATION.test(motion[0]) || FR_MOTION_NEGATION.test(motionWindow(text, motion))
+  || MOTION_NEGATION[motionArm(motion)].test(motion[0]) || MOTION_NEGATION[motionArm(motion)].test(motionWindow(text, motion))
 // The en arms of TRASH_ACTIVE_IMMINENT_ALL (A 'about to', B 'on the point / verge of'), for the negation window below.
 const EN_IMMINENT_ARM = /(?<!\p{L})(?:about\s+to|on\s+the\s+(?:point|verge)\s+of)(?!\p{L})/iu
 // CU-859: the English 'will' is EN_WILL, so 'It'll be emptied.' reads as 'It will be emptied.' does.
