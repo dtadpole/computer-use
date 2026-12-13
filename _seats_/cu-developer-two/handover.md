@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-13T15:26:13Z
+modified: 2026-12-13T21:46:12Z
 level: L1
-version: 4.123.0
+version: 4.124.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -99,6 +99,7 @@ grounded_in:
   - source: the D-129 seat succession of 13 Dec 02:24Z, cu-coordinator's placement of 13 Dec 01:25Z and ANSWER 0202Z (CU-587 in the policy round's node gaps), its table r1a with TABLE OK and the policy owner's concur (1) - (8), its build check of 02:46Z and member review round 292
   - source: the D-129 seat successions of 13 Dec 05:20Z and 11:17Z, rulings D-137 (129) and (131) (the CU-587 pre-push fix by form and its one cut by a closed capability set), the first push of 13 Dec 10:57Z, the policy owner's NOT OK, the table answer of 11:27Z and ruling D-137 (132) (closed unmerged, CU-587 to Todo)
   - source: cu-coordinator's placement of 13 Dec 11:43Z (the node-runner suite hang), its fix merged 13 Dec 13:33Z on two non-author OKs, the kill-path test pushed 14:23Z with two OKs, and the D-129 seat succession of 13 Dec 15:24Z
+  - source: the kill-path test merged 13 Dec 15:55Z, ruling D-137 (135) (the agent-grant fix as ONE build on the narrowed table n1a with TABLE OK and the policy owner's concur (1) - (7)), its build check and test1 + D-114 green, ANSWER 2133Z (the corpus head parts) and the D-129 seat succession of 13 Dec 21:37Z
 ---
 
 # [cu] Developer Two - handover
@@ -108,15 +109,12 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (13 Dec)
 
-- **Seat:** holder changed 13 Dec 15:24Z (planned, D-129). **Records:** 4.122.0 merged.
-- **CU-811** (P2, In Progress; the node runner): the `server.test.mjs` hang is fixed - test-owned
-  children end through one cleanup helper (#2338, merged). Its agreed minor, a child that ignores
-  SIGTERM so the kill fallback runs, is #2343: test only, two OKs, gate next. Open after it for the
-  owner's first real node run.
-- **CU-587** (P2, Todo; agent grants): closed unmerged at its one cut (D-137 (132)); no rebuild
-  before a narrowed-scope ruling with TABLE OK.
-- **In Verify:** CU-902, CU-709, CU-973, CU-997.
-- **Next:** the backlog item cu-coordinator places, table first.
+- **Seat:** holder changed 13 Dec 21:40Z (planned, D-129). **Records:** 4.123.0 merged.
+- **CU-587** (P2, In Progress; agent grants): ONE build on the narrowed table n1a (D-137 (135)),
+  unpushed; build check and test1 + D-114 green. Next: corpus head parts, the integrator's check,
+  a fresh blind probe, cells, boundary, a NEW PR. A probe block stops the chain (no fix).
+- **CU-811** (P2, In Progress; the node runner): kill-path test merged; open for the owner's run.
+- **In Verify:** CU-902.
 
 ## Lessons
 
