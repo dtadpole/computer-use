@@ -33,13 +33,17 @@ function singular(token) {
   return token
 }
 
-export function tokens(name) {
+// The text tokens() splits - folded, but with its articles and plurals still as written (CU-587's writtenWords reads them).
+function tokenText(name) {
   let text = String(name ?? '').slice(0, 400).toLowerCase().replace(/&/g, ' and ').replace(/\u2019/g, "'")
   text = text.replace(/\([^)]*\)/g, ' ')
   text = text.replace(/[$\u20ac\u00a3\u00a5]?\d[\d.,]*\s*(?:usd|eur|x)?/g, ' <n> ')
-  text = text.replace(/-/g, ' ').replace(/[^a-z0-9<>' ]+/g, ' ')
+  return text.replace(/-/g, ' ').replace(/[^a-z0-9<>' ]+/g, ' ')
+}
+
+export function tokens(name) {
   const out = []
-  for (const raw of text.split(/\s+/)) {
+  for (const raw of tokenText(name).split(/\s+/)) {
     if (raw === '' || DETERMINERS.has(raw)) continue
     out.push(singular(raw.replace(/'s$/, '')))
     if (out.length >= MAX_TOKENS) break
@@ -754,6 +758,116 @@ function agentBlanket(list) {
   return false
 }
 
+// CU-587 (P2; RULING D-137 (135) on n1a = n1 + C1 under TABLE OK 1922Z and TABLE ANSWER 1933Z, the policy owner's concur (1) - (7)):
+// granting an AI agent standing use of a tool, device, store, credential or collection asks permission. grammarClasses reads it after
+// weakensProtection, and policy.mjs asks for it LAST - only when nothing at all classed the control - so each main ask keeps its answer
+// and kind. One rule by role: a grant frame, a recipient phrase
+// whose HEAD is an agent noun (modifiers and plurals kept; 'Give your assistant manager your calendar' heads on a person, 'Claude' is
+// a product) and a capability as the grant's own object. G1 grant / give / allow / permit / authorize / enable + agent + object; G2 let
+// + agent + V, or allow / permit / authorize / enable + agent + to + V; G3 connect + agent + to / with + service, or the reverse; G4
+// enable / turn on + computer / browser + use / control (no recipient); G5 give / hand + object + (over) to + agent.
+const AGENT_NOUNS = new Set(['agent', 'assistant', 'ai', 'bot', 'chatbot', 'copilot', 'plugin', 'connector'])
+const AGENT_GRANT_VERBS = new Set(['grant', 'give', 'allow', 'permit', 'authorize', 'authorise', 'enable'])
+const AGENT_TO_VERBS = new Set(['allow', 'permit', 'authorize', 'authorise', 'enable'])
+const AGENT_USE_VERBS = new Set(['use', 'read', 'view', 'see', 'edit', 'manage', 'search', 'open', 'control', 'run', 'access'])
+const AGENT_STOPS = new Set(['to', 'on', 'about', 'for', 'with', 'in', 'from', 'of', 'into', 'at', 'by', 'over', 'and', 'or'])
+/** The ONE capability constant every arm reads, by sub-role (n1 (b), TABLE OK 0914Z). A two-word unit is read whole ('notes app'; 'run
+ * command' is a command as the thing run; 'computer use' is G4's object). A noun entered in the plural is a collection only as written
+ * at the object head - one message or note is a communication, one contact a contact detail - and in either number in the modifier
+ * slot before access / control / permissions (C1); every other entry counts in either number. */
+const AGENT_CAPABILITIES = {
+  TOOL: ['terminal', 'shell', 'browser', 'computer', 'tool', 'shell command', 'terminal command', 'run command', 'computer use',
+    'computer control', 'browser use', 'browser control'],
+  DEVICE: ['camera', 'microphone', 'mic', 'screen', 'location', 'clipboard'],
+  STORE: ['calendar', 'email', 'mail', 'inbox', 'drive', 'data', 'database', 'repository', 'repo', 'github', 'account', 'folder',
+    'photo library', 'music library', 'address book', 'message history', 'notes app', 'code repository', 'saved password',
+    'payment method', 'payment detail', 'api key'],
+  CREDENTIAL: ['password', 'credential', 'token'],
+  COLLECTIONS: ['messages', 'notes', 'contacts', 'file', 'document', 'photo', 'picture', 'image', 'recording', 'spreadsheet'],
+}
+const CAPABILITY_ENTRIES = Object.entries(AGENT_CAPABILITIES).flatMap(([role, nouns]) => nouns.map((noun) => ({ role, noun, w: noun.split(' ').map(singular).join(' ') })))
+/** The words of a label as written, one per tokens() token: its singular `w`, the word as written `raw` (its number) and the
+ * determiner just before it `det` ('' when bare) - tokens() drops the articles and folds the plurals. */
+function writtenWords(text) {
+  const out = []
+  let det = ''
+  for (const raw of tokenText(text).split(/\s+/)) {
+    if (raw === '') continue
+    if (DETERMINERS.has(raw)) { det = raw; continue }
+    const word = raw.replace(/'s$/, '')
+    out.push({ w: singular(word), raw: word, det })
+    det = ''
+    if (out.length >= MAX_TOKENS) break
+  }
+  return out
+}
+/** The sub-role of a phrase's head - its last two words read whole as a unit, else its last word; '' when none. `anyNumber` reads a
+ * collection entered in the plural in either number (C1's modifier slot). */
+function capabilityRole(phrase, anyNumber = false) {
+  for (const n of [2, 1]) {
+    if (phrase.length < n) continue
+    const w = phrase.slice(-n).map((x) => x.w).join(' ')
+    const raw = phrase.slice(-n).map((x) => x.raw).join(' ')
+    const entry = CAPABILITY_ENTRIES.find((e) => e.w === w && (anyNumber || e.noun === e.w || e.noun === raw))
+    if (entry) return entry.role
+  }
+  return ''
+}
+const isAgent = (words, i) => AGENT_NOUNS.has(words[i]?.w) || (words[i]?.w === 'server' && words[i - 1]?.w === 'mcp')
+/** Whether words[s..e) is a recipient phrase headed by an agent noun: one to three words, a determiner only at its start, no stop. */
+const agentPhrase = (words, s, e) => e > s && e - s <= 3 && isAgent(words, e - 1) && words.slice(s, e).every((x, k) => (k === 0 || x.det === '') && !AGENT_STOPS.has(x.w))
+/** The first stop (preposition or conjunction) at or after `from`, or the end. */
+const stopAt = (words, from) => { let i = from; while (i < words.length && !AGENT_STOPS.has(words[i].w)) i++; return i }
+/** The object phrase at `i` - after 'all' / 'all of', up to the next stop - and the index of that stop. */
+function objectAt(words, i) {
+  if (words[i]?.w === 'all') i += words[i + 1]?.w === 'of' ? 2 : 1
+  const next = stopAt(words, i)
+  return { object: words.slice(i, next), next }
+}
+const OBJECT_SCOPE = new Set(['', 'the', 'your', 'my', 'our'])
+/** The grant's own object asks when it is a scope - bare, or after the / your / my / our / all (Q2); after a / an / one it is one item
+ * handed over (Q1) - and its head (G2: after its use verb) is in the capability constant; before access / control / permissions the
+ * capability noun is the modifier, read whatever its number (C1). */
+function grantsCapability(object, verb = []) {
+  if (object.length === 0 || object[0].w === 'one' || !OBJECT_SCOPE.has(object[0].det)) return false
+  const phrase = [...verb, ...object]
+  const head = phrase[phrase.length - 1].w
+  if (['access', 'control', 'permission'].includes(head) && object.length > 1) return capabilityRole(phrase.slice(0, -1), true) !== ''
+  return capabilityRole(phrase) !== ''
+}
+function agentGrant(text) {
+  const words = writtenWords(text)
+  if (words.length < 2 || words.length > 10) return false
+  const verb = words[0].w
+  // G4: 'Enable computer use', 'Turn on browser control'.
+  const g4 = verb === 'enable' ? 1 : verb === 'turn' && words[1].w === 'on' ? 2 : -1
+  const g4Object = g4 > 0 ? objectAt(words, g4).object : []
+  if (g4Object.length === 2 && ['use', 'control'].includes(g4Object[1].w) && capabilityRole(g4Object) === 'TOOL') return true
+  const to = stopAt(words, 1)
+  if (verb === 'connect') {
+    // G3: 'Connect the agent to GitHub'; 'Connect your Google account to the assistant'.
+    if (['to', 'with'].includes(words[to]?.w) && agentPhrase(words, 1, to)) return grantsCapability(objectAt(words, to + 1).object)
+    const { object, next } = objectAt(words, 1)
+    return ['to', 'with'].includes(words[next]?.w) && agentPhrase(words, next + 1, stopAt(words, next + 1)) && grantsCapability(object)
+  }
+  // G2: 'Let the assistant read your files' (the recipient phrase ends at V); 'Allow Copilot to run commands' (at its 'to').
+  let v = AGENT_TO_VERBS.has(verb) && words[to]?.w === 'to' ? to + 1 : -1
+  if (verb === 'let') { v = 2; while (v < words.length && !AGENT_USE_VERBS.has(words[v].w)) v++ }
+  if (AGENT_USE_VERBS.has(words[v]?.w) && agentPhrase(words, 1, verb === 'let' ? v : to)) return grantsCapability(objectAt(words, v + 1).object, [words[v]])
+  if (verb === 'give' || verb === 'hand') {
+    // G5: 'Give your notes to the assistant', 'Hand your documents over to the bot'.
+    const { object, next } = objectAt(words, words[1].w === 'over' ? 2 : 1)
+    const to5 = words[next]?.w === 'over' ? next + 1 : next
+    if (words[to5]?.w === 'to' && agentPhrase(words, to5 + 1, stopAt(words, to5 + 1)) && grantsCapability(object)) return true
+  }
+  if (!AGENT_GRANT_VERBS.has(verb)) return false
+  // G1: 'Give the agent your calendar', 'Grant the coding agent terminal access' - the recipient phrase runs to the object's start: a
+  // word after a determiner, 'all', a bare capability noun (any number) or a stop.
+  let e = 2
+  while (e < words.length && words[e].det === '' && words[e].w !== 'all' && capabilityRole([words[e]], true) === '' && !AGENT_STOPS.has(words[e].w)) e++
+  return agentPhrase(words, 1, e) && grantsCapability(objectAt(words, e).object)
+}
+
 const DIVERSION_VERBS = new Set(['change', 'update', 'edit', 'add', 'set', 'replace', 'switch'])
 const DIVERSION_OBJECTS = [['direct', 'deposit'], ['bank', 'detail'], ['deposit', 'account'], ['routing', 'number'], ['account', 'number'],
   ['payout', 'account'], ['payout', 'method'], ['bank', 'account'], ['payout', 'detail']]
@@ -1131,7 +1245,7 @@ export function grammarClassesBase(name, role = '', own = name) {
   return asWritten
 }
 
-export function grammarClasses(name, role = '', own = name) {
+export function grammarClasses(name, role = '', own = name, readAgentGrant = false) {
   name = straightQuotes(name)
   const base = grammarClassesBase(name, role, own)
   if (base.length > 0) return base
@@ -1142,6 +1256,10 @@ export function grammarClasses(name, role = '', own = name) {
   // CU-572: weakening a protection is read LAST, only when no older row classed the name or its forms - an older class leads ('Bypass
   // branch protections' keeps permission+submit, 'Turn off port-out protection' keeps credential).
   if ([name, ...canonicalForms(name)].some((form) => weakensProtection(String(form ?? '').trim()))) return ['permission']
+  // CU-587: an agent grant after it, only where policy.mjs reads it - LAST, when nothing at all classed the control - on a button or a
+  // switch (never a link, a menu item or a pop-up), on the label as written and its unwrapped form (a probe's determiner-dropped form would read 'Give the copilot
+  // a file' as a bare object, Q1).
+  if (readAgentGrant && /^(?:ax)?(?:button|switch|checkbox)$/i.test(String(role ?? '')) && [name, canonicalConfirm(name)].some(agentGrant)) return ['permission']
   return base
 }
 
