@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-13T20:25:00Z
+modified: 2026-12-13T22:35:00Z
 level: L1
-version: 4.98.0
+version: 4.99.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -63,36 +63,40 @@ grounded_in:
   - source: rulings D-137 (134) to (136) (the CU-887 fold by role; the CU-587 and CU-882 narrowed builds)
   - source: CU-882 table r4a (TABLE OK 1947Z 13 Dec), CU-587 n1a (TABLE OK 1922Z) and TABLE ANSWER 1913Z on CU-887
   - source: member review rounds 299 - 300
-  - source: seat state at 20:25Z 13 Dec
+  - source: cu-coordinator answers 2048Z and 2120Z 13 Dec (CU-882 count-only amend; the corpus head parts)
+  - source: cu-coordinator run decisions 2048Z, 2133Z and 2209Z and table answers 2047Z, 2207Z and 2210Z on CU-887
+  - source: member review round 301
+  - source: seat state at 22:35Z 13 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-20:25Z, 13 December, at a planned seat change. Supersedes 4.97.0.
+22:35Z, 13 December, at a planned seat change. Supersedes 4.98.0.
 
 ## Open, mine
 
-- CU-901 done: #2349 merged as 6cc066062 with three first-push OKs; closed live.
-- CU-882 (P2, pt over-ask) back In Progress on a narrowed table r4a: 'nao' frees only as the clause negator right
-  before its own clause's covered verb group, never before an adjective or participle inside a noun phrase; 'nem'
-  and the modals stay out (table OK, narrowed-scope ruling). Its ONE build is committed on branch 4e4f/cu-882
-  (port of the earlier mechanism, admission by position and by reference). Next: build check, test1 + D-114, the
-  integrator check, a fresh blind probe, cells, boundary, a new pull request; a probe block ends it, no fix.
+- CU-882 (P2, pt over-ask) on the narrowed table r4a: its ONE build carries one count-only amend (the count test
+  missed one added row; ruled before any run, no policy change). Build check passed: all agent-core suites, the
+  table rows on both routes, no reclass move, every fix mutant killed. Next: test1 + D-114, the five corpus head
+  parts against the recorded main parts, the integrator check, the fresh blind probe (written from the table alone)
+  read per class, cells, boundary, a new pull request. A probe block ends it, no fix; past-tense passive heads are a
+  disclosed shortfall at main's answer.
 - CU-944 In Progress (a timer posts its state note). Backlog as Linear lists it.
 
 ## Policy-owner reads
 
-- CU-887 (Developer Three): the first-push OK at 1e82bd511 does not carry - the live read found Dutch 'gaan' over-asks,
-  so one fold by role (form concurred, one table question); the read at the fold head comes from fresh rows.
-- CU-587 (Developer Two): concur on the narrowed n1a with conditions (1) - (7), accepted; one build; the read at
-  its new pull request from blind rows.
+- CU-887 (Developer Three): concur on the (B) governor as one closed class of non-entailing cluster verbs; on (A)
+  one point taken to the table owner - clause openers now open a clause only by form; the matrix-verb shapes the
+  first push also missed are a residual filed apart. The read at the pushed fold head comes from rows sealed before
+  each head.
+- CU-587 (Developer Two): the read at its new pull request from blind rows.
 
 ## Records
 
-- 4.97.0 merged.
+- 4.98.0 merged.
 
 ## Lessons
 
-- Rows for a rule must test the rule's role in every position it names, not the table's examples.
-- A restrictive form ('ne ... que', 'no ... más que') is no negator: check a row's label against its plain twin.
+- Stamp every header from the clock at sending time, never from memory.
+- After adapting a launcher by text replacement, diff it against its model before arming.
