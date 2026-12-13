@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-13T01:17:59Z
+modified: 2026-12-13T02:59:50Z
 level: L1
-version: 4.119.0
+version: 4.120.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -96,6 +96,7 @@ grounded_in:
   - source: the transfer-zone fix's build, its blind probe u1, its first push of 12 Dec 11:00Z and its merge of 11:29Z on three OKs and the full gate, and member review round 284
   - source: the D-129 seat succession of 12 Dec 11:43Z, ANSWER 1151Z (CU-767 declined), the CU-862 table r1 with TABLE OK 1216Z and concur, RULING D-137 (122), the #2298 merge and member review rounds 285 - 290
   - source: the D-129 seat succession of 13 Dec 00:31Z, the CU-862 first-push round (the held-out correction and ANSWER 0033Z, three OKs) and its merge of 13 Dec 01:15Z
+  - source: the D-129 seat succession of 13 Dec 02:24Z, cu-coordinator's placement of 13 Dec 01:25Z and ANSWER 0202Z (CU-587 in the policy round's node gaps), its table r1a with TABLE OK and the policy owner's concur (1) - (8), its build check of 02:46Z and member review round 292
 ---
 
 # [cu] Developer Two - handover
@@ -105,22 +106,21 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (13 Dec)
 
-- **Seat:** holder changed 13 Dec 00:32Z. **Records:** 4.118.0 in its records lane.
-- **CU-862** (P2; a ko pre-verbal 안 / 못 before a pending delete under the trash asked):
-  merged 13 Dec 01:15Z as #2314 (4f59cd859) on three OKs at its first push and the full gate;
-  In Verify, the live close is cu-verifier's. Disclosed residuals are comments on the issue.
-- **CU-767:** declined; its sibling-button driver field is a residual on it.
-- **CU-740:** Done (closed live).
+- **Seat:** holder changed 13 Dec 02:24Z (planned, D-129). **Records:** 4.119.0 merged.
+- **CU-587** (P2, In Progress; granting an AI agent a tool, data store, device or account acted unasked):
+  table r1a (TABLE CHANGE 0150Z, TABLE OK 0153Z / 0201Z, concur (1) - (8)); one build commit, build check green
+  02:46Z. Next: test1 + D-114 in a node gap, the integrator check, the sealed blind set read per class, cells,
+  boundary, push as a new PR, first-push round. Its code comments say 0158Z; 0150Z is right.
+- **CU-862:** Done (closed live 13 Dec 01:44Z).
 - **CU-811** (P2, Todo): the owner's first node run.
-- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997, CU-862.
-- **Next:** the backlog item cu-coordinator places, table first.
+- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
+- **Next:** the CU-587 chain; then the backlog item cu-coordinator places, table first.
 
 ## Lessons
 
+- An outgoing holder's launcher reads its inbox through that holder's own worktree: the successor stops it and re-arms a copy, never two.
 - A free line is a class by role, never main's own readings: they carry main's word lists.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
-- Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
-- A sentence-wide negation reading needs a masking guard: another pending clause keeps the ask.
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
 - Desktop cells can go NOT RUN on an active owner: wait for idle inside the window.
 - A blind set from a code-blind writer, from the table alone, reads the class honestly.
