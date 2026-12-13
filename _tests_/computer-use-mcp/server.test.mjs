@@ -7,6 +7,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { createMcpServer, parseServerArgs } from '../../_tools_/computer-use-mcp/server.mjs'
+import { ownedChild } from './child-cleanup.mjs'
 import { alwaysApproved, clickPlan, FIXTURE } from './desktop-fake.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -109,21 +110,19 @@ test('server arguments', () => {
   assert.throws(() => parseServerArgs(['stray']))
 })
 
-test('as a process: starts cheaply, lists tools over stdio, and exits when stdin closes', async () => {
+test('as a process: starts cheaply, lists tools over stdio, and exits when stdin closes', { timeout: 20_000 }, async (t) => {
+  // The child is owned by the test (child-cleanup.mjs): a failed assertion or a timeout stops it, never leaves it reading stdin.
   const began = Date.now()
-  const child = spawn(process.execPath, [SERVER, '--seat', 'cu-test-seat'], { stdio: ['pipe', 'pipe', 'pipe'], env: { PATH: process.env.PATH, HOME: process.env.HOME } })
-  let out = ''
-  child.stdout.on('data', (chunk) => { out += chunk })
-  child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {} } }) + '\n')
-  child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\n')
-  for (let i = 0; i < 100 && out.split('\n').filter(Boolean).length < 2; i += 1) await new Promise((resolve) => setTimeout(resolve, 20))
-  const replies = out.split('\n').filter(Boolean).map((line) => JSON.parse(line))
+  const server = ownedChild(t, process.execPath, [SERVER, '--seat', 'cu-test-seat'], { env: { PATH: process.env.PATH, HOME: process.env.HOME } })
+  server.child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-11-25', capabilities: {} } }) + '\n')
+  server.child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\n')
+  const replies = await server.jsonLines(2, 10_000)
+  const answered = Date.now() - began
   assert.equal(replies[1].result.tools.length, 4)
   assert.match(JSON.stringify(replies[1].result), /macos-desktop/, 'the tools offer a desktop run (M9)')
-  assert.ok(Date.now() - began < 2000, 'cheap start-up: no browser before a call')
-  child.stdin.end()
-  const code = await new Promise((resolve) => child.on('exit', resolve))
-  assert.equal(code, 0)
+  assert.ok(answered < 2000, `cheap start-up: no browser before a call (answered after ${answered} ms)`)
+  server.child.stdin.end()
+  assert.deepEqual(await server.exit(5_000), { code: 0, signal: null })
   assert.ok(Date.now() - began < 5000)
 })
 

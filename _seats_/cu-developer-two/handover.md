@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-13T05:42:52Z
+modified: 2026-12-13T11:37:29Z
 level: L1
-version: 4.121.0
+version: 4.122.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -97,6 +97,7 @@ grounded_in:
   - source: the D-129 seat succession of 12 Dec 11:43Z, ANSWER 1151Z (CU-767 declined), the CU-862 table r1 with TABLE OK 1216Z and concur, RULING D-137 (122), the #2298 merge and member review rounds 285 - 290
   - source: the D-129 seat succession of 13 Dec 00:31Z, the CU-862 first-push round (the held-out correction and ANSWER 0033Z, three OKs) and its merge of 13 Dec 01:15Z
   - source: the D-129 seat succession of 13 Dec 02:24Z, cu-coordinator's placement of 13 Dec 01:25Z and ANSWER 0202Z (CU-587 in the policy round's node gaps), its table r1a with TABLE OK and the policy owner's concur (1) - (8), its build check of 02:46Z and member review round 292
+  - source: the D-129 seat successions of 13 Dec 05:20Z and 11:17Z, rulings D-137 (129) and (131) (the CU-587 pre-push fix by form and its one cut by a closed capability set), the first push of 13 Dec 10:57Z, the policy owner's NOT OK, the table answer of 11:27Z and ruling D-137 (132) (closed unmerged, CU-587 to Todo)
 ---
 
 # [cu] Developer Two - handover
@@ -106,15 +107,14 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (13 Dec)
 
-- **Seat:** holder changed 13 Dec 05:20Z (planned, D-129). **Records:** 4.120.0 merged.
-- **CU-587** (P2, In Progress; granting an AI agent a tool, data store, device or account acted unasked):
-  table r1a; the build went green, but the sealed blind probe blocked on a person head with an agent-noun
-  modifier. RULING D-137 (129): ONE pre-push fix by form (the recipient is its phrase's head), committed.
-  Next: fix build check, test1 + D-114, integrator check, a fresh sealed set read per class, cells,
-  boundary, push as a new PR, first-push round. No second fix: a block stops the chain.
+- **Seat:** holder changed 13 Dec 11:17Z (planned, D-129). **Records:** 4.121.0 merged.
+- **CU-587** (P2, Todo; granting an AI agent a tool, data store, device or account acted unasked):
+  pushed as a new PR at its one pre-push cut, every gate green; the policy owner found four PR-made
+  over-asks on the bare object arm (one message, note, command or contact). Ruling D-137 (132): closed
+  unmerged; residuals filed apart; no rebuild before a narrowed-scope ruling with TABLE OK.
 - **CU-811** (P2, Todo): the owner's first node run.
-- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
-- **Next:** the CU-587 chain; then the backlog item cu-coordinator places, table first.
+- **In Verify:** CU-902, CU-709, CU-973, CU-997.
+- **Next:** the backlog item cu-coordinator places, table first.
 
 ## Lessons
 
@@ -125,3 +125,4 @@ Records: [artifacts.md](artifacts.md).
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
 - Desktop cells can go NOT RUN on an active owner: wait for idle inside the window.
 - A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
+- A cut that keeps an arm unchanged keeps that arm's word list: twin its heads before the table is agreed.
