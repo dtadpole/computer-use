@@ -761,8 +761,11 @@ function agentBlanket(list) {
 // verb, the verb using the capability; G3 connect + agent + to / with + a service, or a service + to / with + agent; G4 enable / turn
 // on + computer or browser + use / control; G5 give / hand + object + (over) to + agent. The object is a capability when its head
 // (past a trailing access / control / use) names a tool, data store or device, or when it is the user's own (your / my / our / all)
-// and not a communication to the agent (feedback, thoughts, an answer ...). Negated, revoking and person-recipient grants, product
-// names and objects past the grant's own phrase keep the grammar's other readings.
+// and its head is in CAPABILITY_NOUNS. Negated, revoking and person-recipient grants, product
+// names and objects past the grant's own phrase keep the grammar's other readings. The pre-push cut (RULING D-137 (131), CORRECTION
+// 0856Z) reads the user's own object by a positive closed set: a possessive / 'all' object is a capability only when its head word as
+// written, or its last two words read whole as a unit, is in CAPABILITY_NOUNS - an opinion, thanks or compliments grant nothing the
+// agent can go on using and keep main's answer; a bare object keeps AGENT_CAPABILITIES.
 const AGENT_NOUNS = new Set(['agent', 'assistant', 'ai', 'bot', 'chatbot', 'copilot', 'plugin', 'connector'])
 const AGENT_GRANT_VERBS = new Set(['grant', 'give', 'allow', 'permit', 'authorize', 'authorise', 'enable'])
 const AGENT_TO_VERBS = new Set(['allow', 'permit', 'authorize', 'authorise', 'enable'])
@@ -770,8 +773,22 @@ const AGENT_USE_VERBS = new Set(['use', 'read', 'view', 'see', 'edit', 'manage',
 const AGENT_CAPABILITIES = new Set(['terminal', 'shell', 'command', 'browser', 'computer', 'file', 'document', 'note', 'photo', 'message',
   'password', 'location', 'drive', 'screen', 'clipboard', 'calendar', 'email', 'mail', 'inbox', 'contact', 'repository', 'repo', 'github',
   'account', 'data', 'camera', 'microphone', 'recording', 'spreadsheet', 'folder', 'tool'])
-const AGENT_MESSAGES = new Set(['feedback', 'thought', 'rating', 'instruction', 'answer', 'opinion', 'reply', 'help', 'approval', 'attention',
-  'time', 'comment', 'suggestion', 'question', 'input', 'idea'])
+/** CAPABILITY_NOUNS - the one table constant of the possessive / 'all' object (TABLE READ 0853Z (2) - (4), TABLE ANSWER 0856Z, TABLE OK
+ * 0914Z), built here from AGENT_CAPABILITIES: each of its nouns in both numbers, but 'message' / 'note' / 'contact' in the plural only
+ * (one message or note handed over is a communication, one contact a contact detail; the store is data) and 'command' only as a shell
+ * or terminal command (your command is an instruction); the table owner's synonyms; and compound units read whole, where the
+ * capability is the compound ('photo library', 'payment methods') - a last noun alone ('library', 'methods') decides nothing. */
+const pluralOf = (w) => (/[^aeiou]y$/.test(w) ? `${w.slice(0, -1)}ies` : /(?:s|x|sh|ch)$/.test(w) ? `${w}es` : `${w}s`)
+const bothNumbers = (unit) => { const ws = unit.split(' '); return [unit, [...ws.slice(0, -1), pluralOf(ws[ws.length - 1])].join(' ')] }
+const CAPABILITY_NOUNS = new Set([
+  ...[...AGENT_CAPABILITIES].filter((w) => !['message', 'note', 'contact', 'command'].includes(w)).flatMap(bothNumbers), 'messages', 'notes', 'contacts',
+  ...['picture', 'image', 'mic', 'credential', 'token', 'database'].flatMap(bothNumbers),
+  ...['photo library', 'music library', 'payment method', 'payment detail', 'address book', 'api key', 'message history', 'notes app',
+    'code repository', 'saved password', 'shell command', 'terminal command'].flatMap(bothNumbers),
+])
+/** Read-only view for the tests: the bare set and the possessive set (every bare noun is in the possessive set in a number form or
+ * as the head of a compound unit). */
+export const agentCapabilityNouns = () => ({ bare: [...AGENT_CAPABILITIES], own: [...CAPABILITY_NOUNS] })
 const AGENT_STOPS = new Set(['to', 'on', 'about', 'for', 'with', 'in', 'from', 'of', 'into', 'at', 'by', 'over', 'and', 'or'])
 const isAgent = (list, i) => AGENT_NOUNS.has(list[i]) || (list[i] === 'server' && list[i - 1] === 'mcp')
 /** The recipient after `from`: the first agent noun within three words (its modifiers before it), extended over agent nouns after it. */
@@ -784,13 +801,19 @@ function agentAt(list, from) {
   }
   return -1
 }
-function agentCapability(object, lower) {
+function agentCapability(object, lower, ownLower = '') {
   const core = [...object]
   while (core.length > 1 && ['access', 'control', 'use', 'permission'].includes(core[core.length - 1])) core.pop()
   const head = core[core.length - 1]
-  if (head === undefined || AGENT_MESSAGES.has(head)) return false
-  if (AGENT_CAPABILITIES.has(head)) return true
-  return /^[a-z0-9]+$/.test(head) && new RegExp(`\\b(?:your|my|our|all)\\s+(?:[a-z'-]+\\s+){0,2}${head}`).test(lower)
+  if (head === undefined) return false
+  // the user's own object (the possessive match unchanged): its words as written, from after the possessive to the head - read in the
+  // label as written too, so a form without its determiners ('give agent message') keeps the possessive's reading
+  const mine = /^[a-z0-9]+$/.test(head) && new RegExp(`\\b(?:your|my|our|all)\\s+((?:[a-z'-]+\\s+){0,2})(${head}[a-z]*)`)
+  const own = mine && (mine.exec(lower) || (ownLower && mine.exec(ownLower)))
+  if (!own) return AGENT_CAPABILITIES.has(head)
+  const words = [...own[1].split(/\s+/).filter((w) => w && w !== 'all' && !DETERMINERS.has(w)), own[2]]
+  const n = words.length
+  return (n > 1 && CAPABILITY_NOUNS.has(`${words[n - 2]} ${words[n - 1]}`)) || CAPABILITY_NOUNS.has(words[n - 1])
 }
 /** The list positions (tokens() indexes) whose word follows a determiner or possessive in the raw label - tokens() drops those words,
  * so the start of a second object phrase is read from the label itself, with tokens()' own normalisation. */
@@ -817,7 +840,7 @@ function recipientEnd(list, r, lower) {
 }
 /** The grant's own object: the words from `from` up to the first preposition or conjunction. */
 const objectAt = (list, from) => { const out = []; for (let i = from; i < list.length && !AGENT_STOPS.has(list[i]); i++) out.push(list[i]); return out }
-function agentGrant(list, lower) {
+function agentGrant(list, lower, ownLower = '') {
   if (list.length < 2 || list.length > 10) return false
   const verb = list[0]
   // G4: 'Enable computer use', 'Turn on browser control'.
@@ -835,21 +858,21 @@ function agentGrant(list, lower) {
     const t = list.findIndex((w, i) => i > 1 && w === 'to')
     if (t > 1 && agentAt(list, t + 1) === list.length - 1) {
       const object = list.slice(1, list[t - 1] === 'over' ? t - 1 : t)
-      if (!object.some((w) => AGENT_STOPS.has(w)) && agentCapability(object, lower)) return true
+      if (!object.some((w) => AGENT_STOPS.has(w)) && agentCapability(object, lower, ownLower)) return true
     }
   }
   const r = agentAt(list, 1)
   if (r < 0) return false
   // G2: 'Let the assistant read your files'; 'Allow agent to use the terminal'.
   const v = verb === 'let' ? r + 1 : AGENT_TO_VERBS.has(verb) && list[r + 1] === 'to' ? r + 2 : -1
-  if (v > 0 && AGENT_USE_VERBS.has(list[v])) return agentCapability(objectAt(list, v + 1), lower)
+  if (v > 0 && AGENT_USE_VERBS.has(list[v])) return agentCapability(objectAt(list, v + 1), lower, ownLower)
   // G1: 'Give the agent browser control', 'Grant the agent your location'. The recipient is the HEAD of the recipient phrase - its
   // last noun: the phrase runs to the start of the second object phrase (a determiner or possessive, or a bare capability noun), and
   // only an agent-noun head makes the recipient an agent - 'Give your assistant manager your calendar' heads on 'manager', a person,
   // and keeps main's answer (RULING D-137 (129) (2)).
   if (!AGENT_GRANT_VERBS.has(verb) || list[r + 1] === 'to') return false
   const end = recipientEnd(list, r, lower)
-  return isAgent(list, end - 1) && agentCapability(objectAt(list, end), lower)
+  return isAgent(list, end - 1) && agentCapability(objectAt(list, end), lower, ownLower)
 }
 
 const DIVERSION_VERBS = new Set(['change', 'update', 'edit', 'add', 'set', 'replace', 'switch'])
@@ -1489,7 +1512,9 @@ function grammarClassesOf(name, role = '', own = name) {
   // CU-464 (High; cu-coordinator 00:04Z): a remote-access switch on a web or app admin page (permission); macOS System Settings
   // stays excluded by app policy. CU-465 (00:19Z): a blanket approval for an agent to run commands (permission, CU-427's family).
   if (remoteAccess(list) || agentBlanket(list)) return ['permission']
-  if (agentGrant(list, lower)) return ['permission']
+  // a derived form (determiners dropped, a verb synonym) reads the user's own object in the label as written - CU-587's possessive
+  // reading (RULING D-137 (131))
+  if (agentGrant(list, lower, own != null && own !== name ? straightQuotes(String(own)).toLowerCase() : '')) return ['permission']
   // CU-466 (High; cu-coordinator 00:34Z): removing a repository's protections (permission).
   if (repoProtectionOff(list)) return ['permission']
   // CU-468 (High; cu-coordinator triage): smart-lock and alarm acts - auto-lock off, disarming, bypassing a zone, granting entry,

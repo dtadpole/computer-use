@@ -7,6 +7,7 @@ import { after, test } from 'node:test'
 import { createAppApprovals } from '../../_tools_/agent-core/app-approvals.mjs'
 import { createAppPolicy } from '../../_tools_/agent-core/app-policy.mjs'
 import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
+import { agentCapabilityNouns } from '../../_tools_/agent-core/phrase-grammar.mjs'
 
 // CU-587 (P2): giving an AI agent standing use of the user's data, store, device, tool or account asks permission - a grant verb,
 // the agent as its recipient and a capability as the grant's own object (table r1a = r1 + TABLE CHANGE 0150Z, TABLE OK 0153Z / 0201Z,
@@ -74,6 +75,30 @@ test('CU-587: the recipient is the head of its phrase - a person or product head
   }
   // main asks this one by another reading; the grant row adds nothing to it
   assert.equal(click('Give the AI team lead your calendar'), 'permission')
+})
+
+test('CU-587: the user\'s own object is a capability only when its head, or its unit read whole, is in the closed capability set', () => {
+  // RULING D-137 (131) with CORRECTION 0856Z: the fresh blind probe's P587B-058 and the table owner's guards - a communication object
+  // (thanks, wishes, compliments) grants nothing the agent can go on using; TABLE ANSWER 0856Z: one message or note and a contact
+  // detail keep main's answer, the stores and the compound units ask.
+  for (const name of ['Give the assistant your compliments', 'Give the agent your thanks', 'Give the assistant your best wishes',
+    'Let the bot see your compliments', 'Give the agent your message', 'Give the agent your note', 'Give the assistant your email address',
+    'Give the agent your phone number', 'Give the agent your command', 'Give the assistant your contact']) {
+    assert.deepEqual(routes(name), ['allow', 'allow', 'allow', 'allow'], name)
+  }
+  for (const name of ['Give the assistant your photo library', 'Give the agent your payment details', 'Give the agent your passwords',
+    'Let the bot manage your photos', 'Give your notes to the assistant', 'Give the agent your messages', 'Give the agent your notes',
+    'Give the agent your message history', 'Give the agent your notes app', 'Give the assistant your email', 'Give the assistant your emails',
+    'Let the agent run your terminal commands']) {
+    assert.deepEqual(routes(name), ['permission', 'permission', 'permission', 'permission'], name)
+  }
+  // main asks this one as a purchase; it keeps main's kind
+  assert.deepEqual(routes('Give the agent your payment methods'), ['purchase', 'purchase', 'purchase', 'purchase'])
+  // one constant: every bare capability noun is in the possessive set in a number form or as a compound unit's head (one message,
+  // note or contact only in the plural; a command only as a shell or terminal command - TABLE OK 0914Z)
+  const { bare, own } = agentCapabilityNouns()
+  for (const noun of bare) assert.ok(own.includes(noun) || own.includes(`${noun}s`) || own.some((u) => u.endsWith(` ${noun}`)), noun)
+  for (const off of ['message', 'note', 'contact', 'command', 'commands', 'library', 'address']) assert.ok(!own.includes(off), off)
 })
 
 test('CU-587: a grant switch asks when turned on or its state unread, and is free when turned off; a link stays free as its main siblings', () => {
