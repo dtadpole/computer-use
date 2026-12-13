@@ -1,38 +1,38 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-13T12:21:47Z
+modified: 2026-12-13T15:20:29Z
 level: L1
-version: 1.127.0
+version: 1.128.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-148 and the coordinator rulings and answers of 13 Dec (D-137 (130) - (132), ANSWERS 0653Z, 0659Z, 0900Z, 1009Z)'
-  - source: 'PRs #2329 and #2335 and the roster and records PRs of 13 Dec'
+  - source: 'decision log D-119 to D-148 and the coordinator rulings and answers of 13 Dec (RUN DECISION 1336Z, CORRECTION 1337Z, ANSWER 1431Z)'
+  - source: 'PRs #2338, #2339 and #2343 and the roster and records PRs of 13 Dec'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
 
-Written at a planned seat change (HANDOVER READY, D-129). Launchers act only in their named window.
+Written at a planned seat change (D-129). Launchers act only in their named window.
 
 ## Live state
 
 - Installed helper: **0.2.79** (signed; READBACK and sha256 on its issue). No helper release is due.
 - Owed to the next helper PR: a unit test for the `hidButtonDown()` true reply path; wording for the combined HID button
   state; a comment that a granted `--lock-path` run now exits 64 after the connect.
-- The imminent-delete under-ask (de / nl / ru / ko present imminent of a covered delete verb under an emptying button):
-  merged 13 Dec as #2335 (1f42bc919) after a green chain, a clean blind probe and three
-  first-push OKs; the live close is the verifier's.
-- Its residuals are on the issue: the de / nl emptying verbs after the new anchors, a covered infinitive after an
-  uncovered first one, three futures outside the class, and the infinitive form test catching a pronoun ending in -ти.
-- The negated emptying-verb over-ask stays in Todo; a rebuild needs a narrowed scope first.
-- Next in the backlog: the two P2 siblings of the imminent-delete issue (periphrastic future, plain settings notice).
+- The periphrastic-future under-ask (fr / es / nl motion-verb future of a covered delete verb under an emptying button) is
+  built and unpushed: table r1c, then the table owner's pre-push change r1d (negators by class per arm language; 'over'
+  ends the nl gap) as the one pre-push fix. Build check and test1 are green at the fix head; the five head corpus parts, the
+  integrator check and the author's probe on a fresh sealed blind set come next, then cells, boundary and a NEW PR.
+- Its main corpus parts reuse the previous fix's head parts (same code as main; disclosed).
+- The imminent-delete fix merged, closed live; the plain-notice over-ask is the next P2 in the backlog; the negated
+  emptying-verb over-ask stays in Todo until a narrowed scope.
 
 ## Rules learned
 
-- Use the table owner's latest wording for every row you run; a stale row reads as a miss and holds the chain.
-- Where a language cell answers before the shared lists, add the arm inside the cell, and keep each new negator scoped
-  to its own match - a whole-read negation frees main's asks.
-- Guard an open class by a closed form toward main's answer, never a member list.
-- No local node run inside the daily freeze; name every local run in your notes.
-- Write "filed" only when the record exists.
+- Never point a local tool at a sealed probe set: even a summary count spends it.
+- Give every fallback branch a mutant; an OK read misses a path no test exercises.
+- A code move on main (even test harness only) means ONE re-merge before test1; a clean merge that leaves the change's
+  code untouched keeps a green build check.
+- Guard an open class by a closed form toward main's answer, never a member list; a new stop must not hide an older
+  stop's isolating row.
