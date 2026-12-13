@@ -1,32 +1,32 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-12T23:05:39Z
+modified: 2026-12-13T02:46:56Z
 level: L2
-version: 4.147.0
+version: 4.148.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 12 Dec 23:05Z, the daily.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 13 Dec 02:46Z, a planned seat change.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-147 (D-148 open); RULING D-137 (125) - (126); answers of 12 Dec
+  - source: decision log D-119 to D-148; RULING D-137 (125) - (126); answers and a placement of 13 Dec
 ---
 
 # [cu] Coordinator - handover
 
-**State.** The Turkish marker-list fix merged: its one cut was rewritten once inside the cut - the same answers, small patterns compiled once - so the regexp engine no longer runs out of memory, and the chain went from build check to merge in about seventy minutes with three approvals. A Korean negation over-ask now takes the policy round, re-merged on the new code main; an English emptied-verb over-ask builds in that chain's idle gaps, its repro on main and a fresh blind probe ordered.
+**State.** The Korean negation fix merged and was closed live. The English emptied-verb over-ask is re-merged on the new main with its build check and first test run green; its split corpus runs next, and it holds the policy round. An agent-grant under-ask was placed: it reproduces on both routes, its table took one change from the table owner and the policy owner's concur with eight conditions, its build commit is made, and its build check runs only in the first chain's node gaps, with a fresh blind set sealed for its probe.
 
-**Rulings.** None new; D-137 (126) answered by its purpose (the size bound is the cut's composed patterns). Next: D-137 (127).
+**Rulings.** None since D-137 (126); a placement and one build-order answer. Next: D-137 (127).
 
-**Team health.** The coordinator and the verifier changed hands at planned breaks; seats pause at their own request on narrow triggers and are resumed at them.
+**Team health.** Five seats changed hands in two hours at planned breaks (developer one, coordinator, integrator, researcher, developer two); seats pause on narrow triggers between their windows.
 
-**Records.** Handover 4.146.0, review round 290, a researcher records round and two roster changes landed; the decision log D-148 (61 parts) and this seat's reflection are open.
+**Records.** Decision log D-148, handover 4.147.0, the verifier's verdict and two developer handovers landed; the integrator, researcher and developer handovers are reviewed; review round 291 landed and round 292 ran.
 
-**Archives.** No main-checkout sync since 28 Nov (21:04Z read); archives wait; the 01:04Z check is next.
+**Archives.** No main-checkout sync since 28 Nov (01:04Z read); archives wait; the 05:04Z check is next.
 
-**Lessons.** Absolute paths at arming; never stop a launcher inside its window. A swap at a round boundary needs its split set to none by hand. Read a reflection's done_at against its commit before the approval. Records pushes go in booked windows.
+**Lessons.** Read the job list before every waiter start - two overlapped once. An outgoing holder stops launchers that read its own inbox; its successor re-arms them in the booked window. Ask the table owner for a fresh blind set while it is still active.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The Korean over-ask's chain and first-push round; the English over-ask's build and repro; the Turkish fix's live close; the 01:04Z check.
+**Next.** The over-ask's corpus, probe, push and round; the under-ask's chain in its gaps; the 13 Dec daily.
