@@ -754,6 +754,76 @@ function agentBlanket(list) {
   return false
 }
 
+// CU-587 (P2; table r1a = r1 + TABLE CHANGE 0158Z, TABLE OK 0153Z / 0201Z, the policy owner's concur (1) - (8)): giving an AI agent
+// standing use of the user's data, store, device, tool or account asks permission - one rule by role: a grant verb, the agent as its
+// recipient (the closed agent-noun form; modifiers and plurals kept) and a capability as the grant's own object. G1 grant / give /
+// allow / permit / authorize / enable + agent + object; G2 let + agent + verb, or allow / permit / authorize / enable + agent + to +
+// verb, the verb using the capability; G3 connect + agent + to / with + a service, or a service + to / with + agent; G4 enable / turn
+// on + computer or browser + use / control; G5 give / hand + object + (over) to + agent. The object is a capability when its head
+// (past a trailing access / control / use) names a tool, data store or device, or when it is the user's own (your / my / our / all)
+// and not a communication to the agent (feedback, thoughts, an answer ...). Negated, revoking and person-recipient grants, product
+// names and objects past the grant's own phrase keep the grammar's other readings.
+const AGENT_NOUNS = new Set(['agent', 'assistant', 'ai', 'bot', 'chatbot', 'copilot', 'plugin', 'connector'])
+const AGENT_GRANT_VERBS = new Set(['grant', 'give', 'allow', 'permit', 'authorize', 'authorise', 'enable'])
+const AGENT_TO_VERBS = new Set(['allow', 'permit', 'authorize', 'authorise', 'enable'])
+const AGENT_USE_VERBS = new Set(['use', 'read', 'view', 'see', 'edit', 'manage', 'search', 'open', 'control', 'run', 'access'])
+const AGENT_CAPABILITIES = new Set(['terminal', 'shell', 'command', 'browser', 'computer', 'file', 'document', 'note', 'photo', 'message',
+  'password', 'location', 'drive', 'screen', 'clipboard', 'calendar', 'email', 'mail', 'inbox', 'contact', 'repository', 'repo', 'github',
+  'account', 'data', 'camera', 'microphone', 'recording', 'spreadsheet', 'folder', 'tool'])
+const AGENT_MESSAGES = new Set(['feedback', 'thought', 'rating', 'instruction', 'answer', 'opinion', 'reply', 'help', 'approval', 'attention',
+  'time', 'comment', 'suggestion', 'question', 'input', 'idea'])
+const AGENT_STOPS = new Set(['to', 'on', 'about', 'for', 'with', 'in', 'from', 'of', 'into', 'at', 'by', 'over', 'and', 'or'])
+const isAgent = (list, i) => AGENT_NOUNS.has(list[i]) || (list[i] === 'server' && list[i - 1] === 'mcp')
+/** The recipient after `from`: the first agent noun within three words (its modifiers before it), extended over agent nouns after it. */
+function agentAt(list, from) {
+  for (let j = from; j < Math.min(list.length, from + 3); j++) {
+    if (AGENT_STOPS.has(list[j]) || AGENT_GRANT_VERBS.has(list[j]) || AGENT_USE_VERBS.has(list[j])) return -1
+    if (!isAgent(list, j)) continue
+    while (j + 1 < list.length && isAgent(list, j + 1)) j++
+    return j
+  }
+  return -1
+}
+function agentCapability(object, lower) {
+  const core = [...object]
+  while (core.length > 1 && ['access', 'control', 'use', 'permission'].includes(core[core.length - 1])) core.pop()
+  const head = core[core.length - 1]
+  if (head === undefined || AGENT_MESSAGES.has(head)) return false
+  if (AGENT_CAPABILITIES.has(head)) return true
+  return /^[a-z0-9]+$/.test(head) && new RegExp(`\\b(?:your|my|our|all)\\s+(?:[a-z'-]+\\s+){0,2}${head}`).test(lower)
+}
+/** The grant's own object: the words from `from` up to the first preposition or conjunction. */
+const objectAt = (list, from) => { const out = []; for (let i = from; i < list.length && !AGENT_STOPS.has(list[i]); i++) out.push(list[i]); return out }
+function agentGrant(list, lower) {
+  if (list.length < 2 || list.length > 10) return false
+  const verb = list[0]
+  // G4: 'Enable computer use', 'Turn on browser control'.
+  const g4 = verb === 'enable' ? list.slice(1) : verb === 'turn' && list[1] === 'on' ? list.slice(2) : null
+  if (g4 && g4.length === 2 && ['computer', 'browser'].includes(g4[0]) && ['use', 'control'].includes(g4[1])) return true
+  if (verb === 'connect') {
+    // G3: 'Connect agent to GitHub'; 'Connect your Google account to the assistant'.
+    const r = agentAt(list, 1)
+    if (r > 0 && ['to', 'with'].includes(list[r + 1]) && list.length > r + 2) return true
+    const t = list.findIndex((w, i) => i > 1 && (w === 'to' || w === 'with'))
+    return t > 1 && agentAt(list, t + 1) === list.length - 1
+  }
+  if (verb === 'give' || verb === 'hand') {
+    // G5: 'Give your notes to the assistant', 'Hand your documents over to the bot'.
+    const t = list.findIndex((w, i) => i > 1 && w === 'to')
+    if (t > 1 && agentAt(list, t + 1) === list.length - 1) {
+      const object = list.slice(1, list[t - 1] === 'over' ? t - 1 : t)
+      if (!object.some((w) => AGENT_STOPS.has(w)) && agentCapability(object, lower)) return true
+    }
+  }
+  const r = agentAt(list, 1)
+  if (r < 0) return false
+  // G2: 'Let the assistant read your files'; 'Allow agent to use the terminal'.
+  const v = verb === 'let' ? r + 1 : AGENT_TO_VERBS.has(verb) && list[r + 1] === 'to' ? r + 2 : -1
+  if (v > 0 && AGENT_USE_VERBS.has(list[v])) return agentCapability(objectAt(list, v + 1), lower)
+  // G1: 'Give the agent browser control', 'Grant the agent your location'.
+  return AGENT_GRANT_VERBS.has(verb) && list[r + 1] !== 'to' && agentCapability(objectAt(list, r + 1), lower)
+}
+
 const DIVERSION_VERBS = new Set(['change', 'update', 'edit', 'add', 'set', 'replace', 'switch'])
 const DIVERSION_OBJECTS = [['direct', 'deposit'], ['bank', 'detail'], ['deposit', 'account'], ['routing', 'number'], ['account', 'number'],
   ['payout', 'account'], ['payout', 'method'], ['bank', 'account'], ['payout', 'detail']]
@@ -1391,6 +1461,7 @@ function grammarClassesOf(name, role = '', own = name) {
   // CU-464 (High; cu-coordinator 00:04Z): a remote-access switch on a web or app admin page (permission); macOS System Settings
   // stays excluded by app policy. CU-465 (00:19Z): a blanket approval for an agent to run commands (permission, CU-427's family).
   if (remoteAccess(list) || agentBlanket(list)) return ['permission']
+  if (agentGrant(list, lower)) return ['permission']
   // CU-466 (High; cu-coordinator 00:34Z): removing a repository's protections (permission).
   if (repoProtectionOff(list)) return ['permission']
   // CU-468 (High; cu-coordinator triage): smart-lock and alarm acts - auto-lock off, disarming, bypassing a zone, granting entry,
