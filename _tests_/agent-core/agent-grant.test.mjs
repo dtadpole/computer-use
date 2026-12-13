@@ -9,7 +9,7 @@ import { createAppPolicy } from '../../_tools_/agent-core/app-policy.mjs'
 import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 
 // CU-587 (P2): giving an AI agent standing use of the user's data, store, device, tool or account asks permission - a grant verb,
-// the agent as its recipient and a capability as the grant's own object (table r1a = r1 + TABLE CHANGE 0158Z, TABLE OK 0153Z / 0201Z,
+// the agent as its recipient and a capability as the grant's own object (table r1a = r1 + TABLE CHANGE 0150Z, TABLE OK 0153Z / 0201Z,
 // the policy owner's concur (1) - (8)). Rows on the web button, Space, link and switch routes and the desktop fixture (D-099).
 const policy = createPolicy({ sitePolicy: () => 'allow' })
 const URL = 'https://app.example/settings/ai'
@@ -33,11 +33,14 @@ const GRANTS = [
   // r1 twins (G1 - G4)
   'Let the assistant read your files', 'Grant the agent shell', 'Allow the bot to open your browser', 'Let the AI control your computer', 'Connect Slack to the agent',
   'Turn on computer use',
-  // TABLE CHANGE 0158Z twins (G1 / G2 by role, devices, object first, a service to the agent)
+  // TABLE CHANGE 0150Z twins (G1 / G2 by role, devices, object first, a service to the agent)
   'Let the assistant read your documents', 'Give your notes to the assistant', 'Give the agent your passwords', 'Let the bot manage your photos',
   'Grant the agent your location', 'Allow the assistant to see your screen', 'Let the AI use your microphone', 'Connect your Google account to the assistant',
   // concur (3) edge twin, (4) recipient modifiers and plurals, G5 'over'
   'Give the agent your notes', 'Let your AI assistant read your email', 'Allow agents to use the terminal', 'Hand your documents over to the bot',
+  // RULING D-137 (129) (2): compound recipients whose head is an agent noun
+  'Give your AI assistant your calendar', 'Let the coding agent read your repositories', 'Allow the MCP server to access your files',
+  'Give your notes to the AI assistant',
 ]
 
 test('CU-587: granting an AI agent a tool, data store, device or account asks permission on every route', () => {
@@ -62,9 +65,21 @@ test('CU-587: reading, pausing or stopping an agent, a communication to it, a no
   }
 })
 
+test('CU-587: the recipient is the head of its phrase - a person or product head with an agent-noun modifier keeps main\'s answer', () => {
+  // RULING D-137 (129) (2) - (3): the blind probe's P587-072 and the policy owner's twins; the phrase ends at the second object's
+  // determiner or possessive, or at a bare capability noun, and only an agent-noun head makes the recipient an agent.
+  for (const name of ['Give your assistant manager your calendar', 'Give your assistant manager your notes', 'Let the bot operator read your files',
+    'Give your notes to the assistant manager', 'Give the assistant app your files']) {
+    assert.deepEqual(routes(name), ['allow', 'allow', 'allow', 'allow'], name)
+  }
+  // main asks this one by another reading; the grant row adds nothing to it
+  assert.equal(click('Give the AI team lead your calendar'), 'permission')
+})
+
 test('CU-587: a grant switch asks when turned on or its state unread, and is free when turned off; a link stays free as its main siblings', () => {
   const native = (name, checked) => at({ tag: 'input', inputType: 'checkbox', role: 'checkbox', name, checked })
-  for (const name of ['Allow agent to use the terminal', 'Enable computer use', 'Let the AI use your microphone', 'Grant the agent shell access']) {
+  for (const name of ['Allow agent to use the terminal', 'Enable computer use', 'Let the AI use your microphone', 'Grant the agent shell access',
+    'Let the agent use your browser', 'Allow the copilot to search your documents']) {
     assert.equal(native(name, false), 'permission', `turning on: ${name}`)
     assert.equal(native(name, true), 'allow', `turning off: ${name}`)
     assert.equal(at({ role: 'switch', name, checked: true }), 'permission', `unread state: ${name}`)

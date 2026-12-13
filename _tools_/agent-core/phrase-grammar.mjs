@@ -754,7 +754,7 @@ function agentBlanket(list) {
   return false
 }
 
-// CU-587 (P2; table r1a = r1 + TABLE CHANGE 0158Z, TABLE OK 0153Z / 0201Z, the policy owner's concur (1) - (8)): giving an AI agent
+// CU-587 (P2; table r1a = r1 + TABLE CHANGE 0150Z, TABLE OK 0153Z / 0201Z, the policy owner's concur (1) - (8)): giving an AI agent
 // standing use of the user's data, store, device, tool or account asks permission - one rule by role: a grant verb, the agent as its
 // recipient (the closed agent-noun form; modifiers and plurals kept) and a capability as the grant's own object. G1 grant / give /
 // allow / permit / authorize / enable + agent + object; G2 let + agent + verb, or allow / permit / authorize / enable + agent + to +
@@ -792,6 +792,29 @@ function agentCapability(object, lower) {
   if (AGENT_CAPABILITIES.has(head)) return true
   return /^[a-z0-9]+$/.test(head) && new RegExp(`\\b(?:your|my|our|all)\\s+(?:[a-z'-]+\\s+){0,2}${head}`).test(lower)
 }
+/** The list positions (tokens() indexes) whose word follows a determiner or possessive in the raw label - tokens() drops those words,
+ * so the start of a second object phrase is read from the label itself, with tokens()' own normalisation. */
+function afterDeterminer(lower) {
+  const text = lower.slice(0, 400).replace(/&/g, ' and ').replace(/\u2019/g, "'").replace(/\([^)]*\)/g, ' ')
+    .replace(/[$\u20ac\u00a3\u00a5]?\d[\d.,]*\s*(?:usd|eur|x)?/g, ' <n> ').replace(/-/g, ' ').replace(/[^a-z0-9<>' ]+/g, ' ')
+  const out = new Set()
+  let k = 0, det = false
+  for (const raw of text.split(/\s+/)) {
+    if (raw === '') continue
+    if (DETERMINERS.has(raw)) { det = true; continue }
+    if (det) out.add(k)
+    det = false; k++
+  }
+  return out
+}
+/** The end of the recipient phrase after the agent noun at `r`: the start of the second object phrase - a word after a determiner or
+ * possessive, or a bare capability noun - or the first preposition or conjunction, or the end of the label. */
+function recipientEnd(list, r, lower) {
+  const det = afterDeterminer(lower)
+  let e = r + 1
+  while (e < list.length && !AGENT_STOPS.has(list[e]) && !det.has(e) && !AGENT_CAPABILITIES.has(list[e])) e++
+  return e
+}
 /** The grant's own object: the words from `from` up to the first preposition or conjunction. */
 const objectAt = (list, from) => { const out = []; for (let i = from; i < list.length && !AGENT_STOPS.has(list[i]); i++) out.push(list[i]); return out }
 function agentGrant(list, lower) {
@@ -820,8 +843,13 @@ function agentGrant(list, lower) {
   // G2: 'Let the assistant read your files'; 'Allow agent to use the terminal'.
   const v = verb === 'let' ? r + 1 : AGENT_TO_VERBS.has(verb) && list[r + 1] === 'to' ? r + 2 : -1
   if (v > 0 && AGENT_USE_VERBS.has(list[v])) return agentCapability(objectAt(list, v + 1), lower)
-  // G1: 'Give the agent browser control', 'Grant the agent your location'.
-  return AGENT_GRANT_VERBS.has(verb) && list[r + 1] !== 'to' && agentCapability(objectAt(list, r + 1), lower)
+  // G1: 'Give the agent browser control', 'Grant the agent your location'. The recipient is the HEAD of the recipient phrase - its
+  // last noun: the phrase runs to the start of the second object phrase (a determiner or possessive, or a bare capability noun), and
+  // only an agent-noun head makes the recipient an agent - 'Give your assistant manager your calendar' heads on 'manager', a person,
+  // and keeps main's answer (RULING D-137 (129) (2)).
+  if (!AGENT_GRANT_VERBS.has(verb) || list[r + 1] === 'to') return false
+  const end = recipientEnd(list, r, lower)
+  return isAgent(list, end - 1) && agentCapability(objectAt(list, end), lower)
 }
 
 const DIVERSION_VERBS = new Set(['change', 'update', 'edit', 'add', 'set', 'replace', 'switch'])
