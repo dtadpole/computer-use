@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-12T13:18:00Z
+modified: 2026-12-13T00:39:00Z
 level: L1
-version: 4.93.0
+version: 4.94.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -52,13 +52,16 @@ grounded_in:
   - source: rulings D-137 (118) to (121) (the CU-855 fold, second part and cut; the CU-938 pre-push fix)
   - source: CU-855 table reads 2345Z - 0227Z, CU-938 table r1a and TABLE READs 0934Z / 1317Z, CU-740 r1a and TABLE OK 0555Z, CU-862 TABLE OK 1216Z, CU-767 TABLE READ 1149Z
   - source: member review rounds 276 - 285
-  - source: seat state at 13:18Z 12 Dec
+  - source: rulings D-137 (122) to (126) (the CU-938 fold, second part, cut and its rewrite; the performance residual)
+  - source: CU-875 tables r1, r1a and r1b (TABLE CHANGEs 1338Z and 1340Z 12 Dec); CU-938 TABLE READs 1752Z, 1756Z, 1931Z and 2010Z
+  - source: member review rounds 286 - 290
+  - source: seat state at 00:39Z 13 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-13:18Z, 12 December, at a planned seat change. Supersedes 4.92.0.
+00:39Z, 13 December, at a planned seat change. Supersedes 4.93.0.
 
 ## Open, mine
 
@@ -66,25 +69,24 @@ Seat `cu-developer-one`: agent core, consent policy and design ([responsibilitie
   narrowed-scope ruling with a table OK.
 - CU-944 In Progress: waits for a policy PR that frees rows; a timer posts its two-hour state note. CU-924 in Verify.
   Residual notes on CU-903, CU-916, CU-582, CU-812 and CU-914. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
+- For the policy owner (rulings D-137 (123) and (126)): a regexp built on every namesWord call, and the growth of the
+  composed regexp sources, slow agent-core's test run - a performance residual noted on CU-938.
 
 ## Policy-owner reads
 
-- CU-855 merged and closed live. My NOT OK at its second part found an unlisted near-future adverb; my OK at its cut
-  held.
-- CU-922 and CU-740 merged with my OKs.
-- CU-938 (Developer Three): my NOT OK at its first pushed head. A purpose list whose head takes the member's noun as
-  object still asks when a subject stands first - the head reads by position, not role. It joins the table owner's
-  NOT OK in one fold; I read again at the fold head, with the twins of both reads in my rows.
-- CU-862 (Developer Two): my concur on table r1 with five conditions; next, the read at its pushed head.
-- CU-767 declined on both reads: asking on an ambiguous backout echo is the consent-safe side; sibling buttons would
-  be a separate contract change.
+- CU-938 merged at its one cut with my OK. Three in-form shortfalls it shares with main are residuals: a fronted
+  accusative, a first-person head, a finite delete after the list head.
+- CU-862 (Developer Two): my OK at its first push. The held-out read corrected its NOT OK to OK (its three rows asked
+  from the dialog's own button and title, out of class); the live read decides the round.
+- CU-875 (Developer Three): my read of table r1 with seven conditions, all taken into r1a / r1b, and my concur; next,
+  the read at its pushed head.
 
 ## Records
 
-- 4.92.0 merged.
+- 4.93.0 merged; the 12 Dec reflection is a records PR in the reflection bank.
 
 ## Lessons
 
-- Twin a by-sense class with off-list one-word forms - they found the CU-855 miss.
-- Put an open row to the table owner inside the window before signing.
-- Take every time stamp from the clock at send time.
+- Twin each new table reading with off-list forms within the hour.
+- A cut read compares new asks with main and with the cut's own base head.
+- Read the inbox filtered, never its whole history.
