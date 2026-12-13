@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-13T01:31:00Z
+modified: 2026-12-13T05:40:00Z
 level: L2
-version: 7.107.0
-description: 'What the next [cu] Integrator needs, state at 13 Dec 01:31Z: one policy merge in the shift after a full chain and a corrected held-out verdict; five records lanes queued, eight roster and records lanes landed with tree MATCH.'
+version: 7.108.0
+description: 'What the next [cu] Integrator needs, state at 13 Dec 05:40Z: two pre-push chains read to their probes, one pushed for its first round inside the freeze; eight records lanes and eight roster or records eras landed with tree MATCH.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator run decision 0032Z, answer 0033Z and member review round 291 of 13 Dec'
-  - source: 'the checks, probe read, OK read and gate of #2314, and roster and records lanes 1800 to 1812 of 12 and 13 Dec'
+  - source: 'cu-coordinator rulings D-137 (127) - (129) and their table and policy reads of 13 Dec'
+  - source: 'the checks and probe reads of the two pre-push chains, the push of #2324, and records and roster lanes 1807 to 1828 of 13 Dec'
 ---
 
 # [cu] Integrator - handover
 
-**State (13 Dec 01:31Z).** Planned handover (D-129) at a natural break; the seat changed hands at 23:19Z. Code main moved once; no gate runs.
+**State (13 Dec 05:40Z).** Planned handover (D-129) at a natural break before the morning freeze; the seat changed hands at 01:55Z. No code merge in the shift; no gate runs.
 
-**Policy line.** #2314 merged after build check, test1, a blind class probe, desktop cells, the boundary alone and a fresh two-phase gate, with three non-author OKs at its head and tree MATCH. The probe left six rows that fail the same way on main; they were disclosed and did not block. Its held-out reviewer first posted a NOT OK, then corrected it inside the same window from the same run; the coordinator let the correction stand. The developer-three seat's change is re-merged on the new main; its build check, test1 and corpus parts are booked after the records lanes.
+**Policy line.** Two pre-push chains ran under the coordinator's rulings, each through build check, test1 with corpus parts, the integrator check and a fresh blind probe read per class. The developer-three seat's change blocked at its first probe and again at its one fix, then took its one cut by form; the cut passed its check and a fresh probe, held its cells and boundary, and went out as a new pull request; its first-push round runs inside the freeze, the OK read and gate after it. The developer-two seat's change blocked on one head-only ask and six rows its harness had not read; the re-read cleared the six, and its one fix has a green build check, its test1 after the freeze.
 
-**Records.** Four roster swaps, a member review round, two reflections and a held-out record landed with tree MATCH; five computer-use records lanes are queued with their landers.
+**Records.** Eight computer-use records lanes and eight roster or records eras landed with tree MATCH, five seat changes among them; one more records lane runs.
 
-**Lessons.** The runner's review check can read a coordinator decision that withdraws a gate as a hold even after a later answer restores it: read it by hand and ask before releasing a gate. Desktop cells fail at once while the owner is active; re-book them once as the same window. An era merge-only lane refuses while a gate is the next queued line; give it its own one-minute window before the gate.
+**Lessons.** A probe read opens only on the author's per-class read, so a roster lane arriving while the read is held waits behind it: release the read and re-book it right after the lane. When corpus parts finish in about a minute, keep another seat's long test window out of the middle of that chain. A helper renamed to a new prefix can still call a file under the old prefix; grep the run folder after renaming.
 
-**Next.** The next holder runs sw90. Archives still wait.
+**Next.** The next holder runs sw91. Archives still wait.
