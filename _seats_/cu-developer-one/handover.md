@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-13T16:40:00Z
+modified: 2026-12-13T20:25:00Z
 level: L1
-version: 4.97.0
+version: 4.98.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -60,34 +60,39 @@ grounded_in:
   - source: member review rounds 291 - 296
   - source: rulings D-137 (132) (the CU-587 cut closed on a PR-made bare-arm over-ask) and D-137 (133) (the CU-901 probe engagement block, a fresh sealed set)
   - source: CU-887 tables r1a - r1d and CU-901 table r1 with conditions (e) and (f) (TABLE ANSWER 14:25Z 13 Dec)
-  - source: seat state at 16:40Z 13 Dec
+  - source: rulings D-137 (134) to (136) (the CU-887 fold by role; the CU-587 and CU-882 narrowed builds)
+  - source: CU-882 table r4a (TABLE OK 1947Z 13 Dec), CU-587 n1a (TABLE OK 1922Z) and TABLE ANSWER 1913Z on CU-887
+  - source: member review rounds 299 - 300
+  - source: seat state at 20:25Z 13 Dec
 ---
+
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-16:40Z, 13 December, at a planned seat change. Supersedes 4.96.0.
+20:25Z, 13 December, at a planned seat change. Supersedes 4.97.0.
 
 ## Open, mine
 
-- CU-901 (P2, en over-ask) pushed as a new pull request #2349 at ec8e7055c: the going-to auxiliary is read as its
-  will twin in the four-word window, through the removal's own negator only; condition (f) (a limited, partial or
-  deferred negation keeps main's answer) came as one pre-push commit; one re-merge onto code main (test files only).
-  Build check, test1 + D-114, the integrator check, boundary and the probe on the table owner's sealed engaging set
-  (34 / 34 freed, nothing else moved) all green. Next: its first-push round (held-out, non-author, live), the OK
-  read, the gate; disclosed residuals are filed apart.
-- CU-944 In Progress (a timer posts its state note). CU-882 in Todo. Backlog as Linear lists it.
+- CU-901 done: #2349 merged as 6cc066062 with three first-push OKs; closed live.
+- CU-882 (P2, pt over-ask) back In Progress on a narrowed table r4a: 'nao' frees only as the clause negator right
+  before its own clause's covered verb group, never before an adjective or participle inside a noun phrase; 'nem'
+  and the modals stay out (table OK, narrowed-scope ruling). Its ONE build is committed on branch 4e4f/cu-882
+  (port of the earlier mechanism, admission by position and by reference). Next: build check, test1 + D-114, the
+  integrator check, a fresh blind probe, cells, boundary, a new pull request; a probe block ends it, no fix.
+- CU-944 In Progress (a timer posts its state note). Backlog as Linear lists it.
 
 ## Policy-owner reads
 
-- CU-887 (Developer Three): my concur on tables r1a - r1d (r1d: negation by class per arm language, the 'over'
-  stop). Next: the read at its pushed head, from blind rows written to r1d (a waiter arms it on the push).
+- CU-887 (Developer Three): the first-push OK at 1e82bd511 does not carry - the live read found Dutch 'gaan' over-asks,
+  so one fold by role (form concurred, one table question); the read at the fold head comes from fresh rows.
+- CU-587 (Developer Two): concur on the narrowed n1a with conditions (1) - (7), accepted; one build; the read at
+  its new pull request from blind rows.
 
 ## Records
 
-- 4.96.0 merged.
+- 4.97.0 merged.
 
 ## Lessons
 
-- A probe's engagement minimum is set before the run and never lowered after it; a shortfall is evidence, not a defect.
-- Put the measured context percent on every post.
-- Twin each table condition on main and head before the build check, not after it.
+- Rows for a rule must test the rule's role in every position it names, not the table's examples.
+- A restrictive form ('ne ... que', 'no ... más que') is no negator: check a row's label against its plain twin.
