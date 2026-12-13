@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-13T09:31:00Z
+modified: 2026-12-13T13:16:00Z
 level: L1
-version: 4.95.0
+version: 4.96.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -57,39 +57,38 @@ grounded_in:
   - source: member review rounds 286 - 290
   - source: rulings D-137 (127) to (131) (the CU-875 pre-push fix, cut and close; the CU-587 fix and cut by one capability set)
   - source: CU-587 table r1a with TABLE OKs 0153Z / 0201Z / 0914Z and TABLE READs 0445Z / 0448Z / 0853Z; CU-886 tables r1a - r1c (TABLE OK 0702Z)
-  - source: member review rounds 291 - 295
-  - source: seat state at 09:31Z 13 Dec
+  - source: member review rounds 291 - 296
+  - source: rulings D-137 (132) (the CU-587 cut closed on a PR-made bare-arm over-ask)
+  - source: CU-887 tables r1a - r1c (TABLE OK 12:59Z 13 Dec) and CU-901 table r1 (TABLE OK 12:59Z 13 Dec)
+  - source: seat state at 13:16Z 13 Dec
 ---
-
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-09:31Z, 13 December, at a planned seat change. Supersedes 4.94.0.
+13:16Z, 13 December, at a planned seat change. Supersedes 4.95.0.
 
 ## Open, mine
 
-- CU-882 (P2, pt over-ask): terminated under ruling D-137 (115) (5), in Todo. No rebuild before a narrowed-scope
-  ruling with a table OK.
-- CU-944 In Progress: waits for a policy PR that frees rows; a timer posts its two-hour state note. CU-924 in Verify.
-  Residual notes on CU-903, CU-916, CU-582, CU-812, CU-914 and CU-938. Backlog: CU-978, CU-1091, CU-1065, CU-1086,
-  CU-1089.
-- The namesWord / regexp-size performance residual (rulings D-137 (123), (126)) is noted on CU-938.
+- CU-901 (P2, en over-ask) In Progress: the filed rows no longer reproduce on main; table r1 narrows it to the
+  negator the four-word window misses before 'going to' (table OK with a guard by role: only the removal's own
+  negator frees). Its build is committed on a local branch, unpushed, with the table owner's condition (e) as a parity test. Next: build check, test1, the integrator check,
+  boundary, a blind probe, then a new PR.
+- CU-944 In Progress (a timer posts its state note). CU-882 in Todo. CU-924 in Verify. Backlog as Linear lists it;
+  residual notes on CU-901, CU-938 and others.
 
 ## Policy-owner reads
 
-- CU-875 (Developer Three): closed unmerged under ruling D-137 (130). The live read found a freed main ask ('in full')
-  that my rows had not twinned; the issue is back in Todo with its residuals.
-- CU-587 (Developer Two): my concur on table r1a and policy reads on its probe blocks - the recipient read by its
-  head noun (D-137 (129)), the cut by one capability set (D-137 (131)). Next: the read at its pushed cut head.
-- CU-886 (Developer Three): my concur on r1a, standing on r1c. Next: the read at its pushed head.
-- CU-938: its three shortfalls shared with main are posted as residuals.
+- CU-587 (Developer Two): my NOT OK at its cut head (bare singular message, note, command and contact asked; main
+  free) closed it under ruling D-137 (132); back in Todo with residuals.
+- CU-886 (Developer Three): my OK at its head; merged.
+- CU-887 (Developer Three): my concur on tables r1a - r1c. Next: the read at its pushed head.
 
 ## Records
 
-- 4.94.0 merged.
+- 4.95.0 merged.
 
 ## Lessons
 
-- Twin every form of a class off the table's list before a policy-owner OK.
-- Blind review rows stay private until the read, even when an author asks for them.
-- At seat-up, grep every copied launcher line for an older holder's session id.
+- Twin every head of an arm a cut leaves unchanged, by role, before the read.
+- My probe kit's 'off' switch route is one main reads as unread; a turned-off row uses the native route.
+- Watch the window file, not only the inbox, once a read is booked.
