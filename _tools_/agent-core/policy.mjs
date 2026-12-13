@@ -720,7 +720,10 @@ const TRASH_EMPTIED_VERB = /(?<!\p{L})(?:emptied|vidée?s?|vaciad[oa]s?|vaciar[�
 // (TRASH_PT_KEYED_FUTURE below). Out: a word inside ('Vamos agora eliminar ...'), 2sg vais / irás, mesoclisis, retirar / tirar.
 // CU-866 (table r1 + r1a, TABLE OK by cu-researcher 02:42Z 29 Nov): es va / van / vas / vamos a + a covered infinitive, bare or with
 // its 'se' / object enclitic ('van a suprimir', 'va a borrarlos', 'van a quitarse'); 'voy' / 'vais', a word inside and 'iba(n) a' stay out.
-const TRASH_ACTIVE_FUTURE = /(?<!\p{L})(?:cancellerà|cancelleranno|eliminerà|elimineranno|rimuoverà|rimuoveranno|apagará|apagarão|excluirá|excluirão|deletará|deletarão|removerá|removerão|eliminará|eliminarán|eliminarão|borrará|borrarán|suprimirá|suprimirán|supprimera|supprimeront|effacera|effaceront|quitará|quitarán|toglierà|toglieranno|retirarão|tirarão|retirera|retireront|enlèvera|enlèveront|ôtera|ôteront|éliminera|élimineront|destruirá|destruirán|destruirão|détruira|détruiront|distruggerà|distruggeranno|apagarei|excluirei|deletarei|removerei|eliminarei|destruirei|eliminaremos|destruiremos|deletaremos|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá|vou|vamos|irei|iremos)(?:-se)?\s+(?:se\s+)?(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?)|(?:va|van|vas|vamos)\s+a\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?)(?!\p{L})/iu
+// CU-887 (policy owner's condition 2): CU-866's es infinitives with their enclitic, written once and read by reference - by the
+// 'va / van / vas / vamos a' arm below and by the 'vais a' arm of TRASH_MOTION_FUTURE_ALL; TRASH_ACTIVE_FUTURE's source is unchanged.
+const TRASH_ES_PERIPHRASTIC_INFINITIVE = String.raw`(?:eliminar|borrar|suprimir|quitar|destruir)(?:se|l[oa]s?)?`
+const TRASH_ACTIVE_FUTURE = new RegExp(String.raw`(?<!\p{L})(?:cancellerà|cancelleranno|eliminerà|elimineranno|rimuoverà|rimuoveranno|apagará|apagarão|excluirá|excluirão|deletará|deletarão|removerá|removerão|eliminará|eliminarán|eliminarão|borrará|borrarán|suprimirá|suprimirán|supprimera|supprimeront|effacera|effaceront|quitará|quitarán|toglierà|toglieranno|retirarão|tirarão|retirera|retireront|enlèvera|enlèveront|ôtera|ôteront|éliminera|élimineront|destruirá|destruirán|destruirão|détruira|détruiront|distruggerà|distruggeranno|apagarei|excluirei|deletarei|removerei|eliminarei|destruirei|eliminaremos|destruiremos|deletaremos|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá|vou|vamos|irei|iremos)(?:-se)?\s+(?:se\s+)?(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?)|(?:va|van|vas|vamos)\s+a\s+${TRASH_ES_PERIPHRASTIC_INFINITIVE})(?!\p{L})`, 'iu')
 const TRASH_ACTIVE_FUTURE_ALL = new RegExp(TRASH_ACTIVE_FUTURE.source, TRASH_ACTIVE_FUTURE.flags + 'g')
 // CU-867 (table r1a (1)): apagaremos / excluiremos / removeremos are also es words (switch off / exclude / stir), so they read as their
 // -rão forms only in a dialog that is Portuguese by the pt cell's own words (EMPTYING_FORM_TABLE.pt): its emptying verb on the button
@@ -775,8 +778,11 @@ const ES_POR_ADVERBIAL = String.raw`(?:para\s+siempre(?:\s+jam[áa]s)?(?!\s+jam[
 const PT_POR_ADVERBIAL = String.raw`(?:para\s+(?:todo\s+o\s+)?sempre|de\s+(?:uma\s+(?:só\s+)?)?vez(?:\s+só)?(?!\s+só(?!\p{L}))(?:\s+por\s+todas)?|por\s+(?:completo|inteiro)|em\s+definitivo|a\s+t[íi]tulo\s+${PT_POR_SLOT}|(?:de|em)\s+(?:forma|modo|maneira|car[áa]ter)\s+${PT_POR_SLOT}|com\s+car[áa]ter\s+${PT_POR_SLOT})(?!\s+(?:e|ou|nem|mas|que|se|quando)(?!\p{L}))(?!\s+\p{L}*mente(?!\p{L}))`
 const ES_POR_OBJECT = String.raw`(?=(?:\s+${ES_POR_ADVERBIAL})?\s+(?!${ES_PREP}(?!\p{L}))[\p{L}\p{N}])`
 const PT_POR_OBJECT = String.raw`(?=(?:\s+${PT_POR_ADVERBIAL})?\s+(?!${PT_PREP}(?!\p{L}))[\p{L}\p{N}])`
+// CU-887 (policy owner's condition 2): CU-860's fr infinitives, written once and read by reference - by the fr arm below and by the
+// fr arm of TRASH_MOTION_FUTURE_ALL; TRASH_ACTIVE_IMMINENT_ALL's source is unchanged.
+const TRASH_FR_ACTIVE_INFINITIVE = String.raw`(?:supprimer|effacer|retirer|enlever|ôter|éliminer|détruire)`
 const TRASH_ACTIVE_IMMINENT_ALL = new RegExp(String.raw`(?:${EN_IMMINENT_HEAD}(?:about\s+to${ACTIVE_IMMINENT_GAP}(?:delete|erase|remove|destroy|take\s+out)|on\s+the\s+(?:point|verge)\s+of${ACTIVE_IMMINENT_GAP}(?:deleting|erasing|removing|destroying|taking\s+out))`
-  + String.raw`|(?<!\p{L})(?<!(?<!\p{L})n['’])(?:est|sont|êtes|es|sommes)\s+sur\s+le\s+point\s+d(?:e\s+|['’]\s*)(?:\S+\s+){0,2}?(?:supprimer|effacer|retirer|enlever|ôter|éliminer|détruire)`
+  + String.raw`|(?<!\p{L})(?<!(?<!\p{L})n['’])(?:est|sont|êtes|es|sommes)\s+sur\s+le\s+point\s+d(?:e\s+|['’]\s*)(?:\S+\s+){0,2}?${TRASH_FR_ACTIVE_INFINITIVE}`
   + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+a\s+punto\s+de${ACTIVE_IMMINENT_GAP}(?:eliminar|borrar|suprimir|quitar|destruir)(?:l[oa]s?)?`
   + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+por\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:l[oa]s?|${ES_POR_OBJECT})`
   + String.raw`|(?<!\p{L})(?:(?:sta|stai|stanno|stiamo|state)\s+per|(?:è|sei|sono|siamo|siete)\s+sul\s+punto\s+di)${ACTIVE_IMMINENT_GAP}(?:cancellar|eliminar|rimuover|toglier|distrugger)(?:e|l[oaie])`
@@ -830,6 +836,60 @@ const TRASH_DE_NL_IMMINENT_ALL = new RegExp(String.raw`(?<!\p{L})(?:(?:(?:ist|si
   + String.raw`|(?:staat|staan|sta\s+(?:je|jij))\s+op\s+het\s+punt(?:\s+om)?${DE_NL_IMMINENT_GAP}(?:${deNlCovered('nl', ([particle, verb]) => (particle ? String.raw`${particle}\s+te\s+${verb}` : String.raw`te\s+${verb}`))}))(?!\p{L})`, 'giu')
 const DE_NL_IMMINENT_NEGATION = /(?<!\p{L})(?:kein\p{L}*|nicht|nie|niemals|niemand|nichts|niet|geen|nooit|niets)(?!\p{L})/iu
 const deNlImminentNegated = (text, imminent) => DE_NL_IMMINENT_NEGATION.test(imminent[0]) || DE_NL_IMMINENT_NEGATION.test(text.slice(0, imminent.index).trim().split(/\s+/u).slice(-4).join(' '))
+// CU-887 (table r1a + delta r1b; policy owner's conditions 1-7): the fr / es / nl ACTIVE motion-verb future - the 'go' auxiliary + a covered
+// delete infinitive - asks over an emptying button as its plain future does ('Le système va supprimer définitivement tous les
+// éléments de la corbeille.', 'Het systeem gaat alle onderdelen in de prullenbak definitief verwijderen.'; supprimera / eliminará /
+// zal ... verwijderen ask on main). It is a list of its own, read right after TRASH_DE_NL_IMMINENT_ALL, so no main match moves;
+// TRASH_ACTIVE_FUTURE and TRASH_CUT_VERBS are unchanged. Each piece is named. Closed forms:
+//   M1 fr (TRASH_MOTION_FR): va / vont after a word of the sentence - a letter or digit, then spaces (FR_MOTION_AUX_VA: never first,
+//      never right after . ! ? ; : , so the imperative 'Va ...' stays out); allez / allons / vas only directly after their subject
+//      vous / nous / tu (FR_MOTION_AUX_PRONOUN: the imperative 'Allez ...' stays out); (?<!n') as CU-860; 'on va' is in by form.
+//      GAP: at most two FR_MOTION_GAP_WORDs - an object clitic (FR_MOTION_CLITIC, or r1b D3 an elided l' m' t' s' attached to the
+//      next word, FR_MOTION_ELIDED), tout / tous / toutes, an adverb by form (-ment) or a closed time / connective adverb
+//      (FR_MOTION_ADVERB). This is the first-verb stop: a preposition or a verb form ends the read ('va vous permettre de
+//      supprimer', 'va pouvoir supprimer' keep main's answer). INFINITIVE: CU-860's fr list (TRASH_FR_ACTIVE_INFINITIVE).
+//   M2 es (TRASH_MOTION_ES): 'vais a' + CU-866's infinitive and enclitic (TRASH_ES_PERIPHRASTIC_INFINITIVE), no gap - the one person
+//      TRASH_ACTIVE_FUTURE's va / van / vas / vamos a lacks.
+//   M3 nl (TRASH_MOTION_NL): gaat / gaan after a word of the same sentence (NL_MOTION_AFTER_WORD: a sentence-initial Gaat / Gaan is
+//      a question, main's answer) with no finite auxiliary or modal of NL_MOTION_FINITE before it in its clause - from the sentence
+//      start or the last . ! ? ; : , (r1b D1, NL_MOTION_NO_FINITE_BEFORE: 'U kunt ... gaan verwijderen.' keeps main's answer) + GAP
+//      + a covered bare infinitive (TRASH_DE_NL_COVERED nl via deNlCovered, particle + verb joined: verwijderen, wissen,
+//      vernietigen, weghalen). GAP (NL_MOTION_GAP): at most ten words, none holding . ! ? ; : or a comma, none
+//      a finite auxiliary or modal (NL_MOTION_FINITE: DE_NL_IMMINENT_FINITE + hebt kunt zult wilt), te / om (NL_MOTION_MARKER), a
+//      coordinator (NL_MOTION_COORDINATOR) or, table r1c C1, a word of the closed class of nl subordinators and relative /
+//      interrogative words, with the closed waar- R-pronoun compounds (NL_MOTION_SUBORDINATOR; 'nu', 'waarschijnlijk' are no
+//      stop); the word right before the infinitive is no determiner (NL_MOTION_DETERMINER: 'het verwijderen' is a noun) and, r1b D2, no preposition
+//      (NL_MOTION_PREPOSITION, DE_NL_EMPTYING.nl.preps by reference: 'gaat over verwijderen'), one check (NL_MOTION_NOT_NOMINAL).
+// Out (main's answer): je vais, ik ga, allait, ging, the imperatives, the motion ('va dans', 'gaan naar'), the passives ('vont être
+// supprimés', 'verwijderd worden' keep main's ask), uncovered infinitives, the emptying verbs (vider / vaciar / legen), and a covered
+// infinitive coordinated after an uncovered first, in a relative clause or after te / om. A negator in the four words before the
+// auxiliary or inside the match frees this match only (CU-886 C6, motionFutureNegated): TRASH_NEGATION as activeImminentAsks reads
+// it, plus fr rien / personne / aucun(e) (FR_MOTION_NEGATION) and DE_NL_IMMINENT_NEGATION; never a whole-read negation entry.
+const FR_MOTION_AUX_VA = String.raw`(?<=[\p{L}\p{N}][^\S\n]+)(?:va|vont)`
+const FR_MOTION_AUX_PRONOUN = String.raw`(?:(?<=(?<!\p{L})vous\s+)allez|(?<=(?<!\p{L})nous\s+)allons|(?<=(?<!\p{L})tu\s+)vas)`
+const FR_MOTION_CLITIC = String.raw`(?:le|la|les|lui|leur|en|y|me|te|se|nous|vous)`
+const FR_MOTION_ADVERB = String.raw`(?:bientôt|alors|donc|ensuite|maintenant|aussi|également|enfin|déjà|désormais|encore)`
+const FR_MOTION_ELIDED = String.raw`[lmts]['’](?=\p{L})`
+const FR_MOTION_GAP_WORD = String.raw`(?:(?:${FR_MOTION_CLITIC}|tout|tous|toutes|\p{L}+ment|${FR_MOTION_ADVERB})\s+|${FR_MOTION_ELIDED})`
+const TRASH_MOTION_FR = String.raw`(?<!(?<!\p{L})n['’])(?:${FR_MOTION_AUX_VA}|${FR_MOTION_AUX_PRONOUN})\s+${FR_MOTION_GAP_WORD}{0,2}${TRASH_FR_ACTIVE_INFINITIVE}`
+const TRASH_MOTION_ES = String.raw`vais\s+a\s+${TRASH_ES_PERIPHRASTIC_INFINITIVE}`
+const NL_MOTION_AFTER_WORD = String.raw`(?<=[\p{L}\p{N}][^\p{L}\p{N}\s.!?;:…]*[^\S\n]+)`
+const NL_MOTION_FINITE = String.raw`(?:${DE_NL_IMMINENT_FINITE}|hebt|kunt|zult|wilt)`
+const NL_MOTION_NO_FINITE_BEFORE = String.raw`(?<!(?<!\p{L})${NL_MOTION_FINITE}(?!\p{L})[^.!?;:,…\n]*)`
+const NL_MOTION_AUX = String.raw`${NL_MOTION_AFTER_WORD}${NL_MOTION_NO_FINITE_BEFORE}(?:gaat|gaan)`
+const NL_MOTION_MARKER = '(?:te|om)'
+const NL_MOTION_COORDINATOR = '(?:en|of|maar|want|dus|noch)'
+const NL_MOTION_SUBORDINATOR = String.raw`(?:dat|die|wat|wie|waar|welke|welk|als|wanneer|omdat|voordat|nadat|zodat|terwijl|zodra|totdat|indien|hoewel|tenzij|hoe|waarom|doordat|zoals|alsof|opdat|mits|zolang|sinds|aangezien|hetzij|ofschoon|wiens|wier|waar(?:aan|achter|bij|binnen|boven|door|heen|in|langs|mee|na|naar|naast|om|onder|op|over|tegen|toe|tussen|uit|van|voor|zonder))`
+const NL_MOTION_DETERMINER = '(?:het|de|een|dit|dat|deze|die|uw|je|jouw|mijn|zijn|haar|hun|ons|onze)'
+// r1b concur (a): the nl prepositions of DE_NL_EMPTYING.nl.preps (below), written once and read by reference by both.
+const NL_PREPOSITIONS = Object.freeze(['zonder', 'met', 'in', 'op', 'na', 'voor', 'bij', 'aan', 'om', 'door', 'over', 'onder', 'van', 'uit', 'tot', 'binnen', 'tijdens', 'tegen'])
+const NL_MOTION_PREPOSITION = `(?:${NL_PREPOSITIONS.join('|')})`
+const NL_MOTION_NOT_NOMINAL = String.raw`(?<!(?<!\p{L})(?:${NL_MOTION_DETERMINER}|${NL_MOTION_PREPOSITION}))`
+const NL_MOTION_GAP = String.raw`(?:\s+(?!(?:${NL_MOTION_FINITE}|${NL_MOTION_MARKER}|${NL_MOTION_COORDINATOR}|${NL_MOTION_SUBORDINATOR})(?!\p{L}))[^\s.!?;:,]+){0,10}?${NL_MOTION_NOT_NOMINAL}\s+`
+const TRASH_MOTION_NL = String.raw`${NL_MOTION_AUX}${NL_MOTION_GAP}(?:${deNlCovered('nl', ([particle, verb]) => particle + verb)})`
+const TRASH_MOTION_FUTURE_ALL = new RegExp(String.raw`(?<!\p{L})(?:${TRASH_MOTION_FR}|${TRASH_MOTION_ES}|${TRASH_MOTION_NL})(?!\p{L})`, 'giu')
+const FR_MOTION_NEGATION = /(?<!\p{L})(?:rien|personne|aucune?)(?!\p{L})/iu
+const motionFutureNegated = (text, motion) => deNlImminentNegated(text, motion) || FR_MOTION_NEGATION.test(motion[0]) || FR_MOTION_NEGATION.test(text.slice(0, motion.index).trim().split(/\s+/u).slice(-4).join(' '))
 // The en arms of TRASH_ACTIVE_IMMINENT_ALL (A 'about to', B 'on the point / verge of'), for the negation window below.
 const EN_IMMINENT_ARM = /(?<!\p{L})(?:about\s+to|on\s+the\s+(?:point|verge)\s+of)(?!\p{L})/iu
 // CU-859: the English 'will' is EN_WILL, so 'It'll be emptied.' reads as 'It will be emptied.' does.
@@ -7257,7 +7317,7 @@ const DE_NL_EMPTYING = Object.freeze({
     sub: 'dat', inf: 'om', infMark: 'te', without: 'zonder',
     negators: new Set(['niet', 'geen', 'nooit', 'niemand', 'nergens', 'geenszins', 'niets', 'noch']),
     articles: new Set(['de', 'het', 'een']),
-    preps: new Set(['zonder', 'met', 'in', 'op', 'na', 'voor', 'bij', 'aan', 'om', 'door', 'over', 'onder', 'van', 'uit', 'tot', 'binnen', 'tijdens', 'tegen']),
+    preps: new Set(NL_PREPOSITIONS),
     joins: new Set(['en', 'of', 'maar', 'echter', 'doch']),
     contractions: new Set([]),
     poss: /^(?:mijn|je|jouw|zijn|haar|ons|onze|uw|hun|deze|die|dit)$/u,
@@ -7624,6 +7684,8 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   if (!romanceFree && activeImminentAsks(text, TRASH_ACTIVE_IMMINENT_ALL)) return true
   // CU-886: then the de / nl active imminent, in its own list after main's, freed only by its own negators (deNlImminentNegated).
   if (!romanceFree && activeImminentAsks(text, TRASH_DE_NL_IMMINENT_ALL, deNlImminentNegated)) return true
+  // CU-887: then the fr / es / nl motion-verb future, in its own list after CU-886's, freed only by its own negators (motionFutureNegated).
+  if (!romanceFree && activeImminentAsks(text, TRASH_MOTION_FUTURE_ALL, motionFutureNegated)) return true
   // CU-913 (conditions 2-4): then the emptying verb's own lists, after main's, so a negated new future never hides a main one and
   // the lazy gap never shortens a main imminent match ('No fim, o sistema está prestes a esvaziar e excluí-los da lixeira.' asks).
   if (!romanceFree && (activeFutureAsks(text, TRASH_EMPTYING_FUTURE_ALL, emptyingFutureSkips)

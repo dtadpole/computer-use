@@ -395,7 +395,9 @@ test('CU-886: A1 / A2 negated, nichts / niets, past, first person, uncovered, co
     ['Legen', 'Prullenmand', 'U staat op het punt de bestanden uit de prullenmand terug te halen.'],
     ['Legen', 'Prullenmand', 'U staat op het punt de onderdelen te bekijken en te verwijderen.'],
     ['Legen', 'Prullenmand', 'U staat op het punt de prullenmand te legen.'],
-    ['Legen', 'Prullenmand', 'U gaat de onderdelen in de prullenmand verwijderen.'],
+    // another head, neither 'op het punt' nor gaan (CU-887 table r1b D5: the earlier 'U gaat ... verwijderen.' row is CU-887's class
+    // and moved to its ask rows below)
+    ['Legen', 'Prullenmand', 'U begint de onderdelen in de prullenmand te verwijderen.'],
   ])
 })
 
@@ -473,4 +475,296 @@ test('CU-886: TRASH_DE_NL_COVERED holds exactly the de / nl infinitives of TRASH
   assert.deepEqual(members.filter((member) => /en$/u.test(member) && !/genommen$/u.test(member)).sort(), expected)
   const table = src.match(/const TRASH_DE_NL_COVERED = \{([\s\S]*?)\n\}/u)[1]
   assert.deepEqual([...table.matchAll(/\['(\p{L}*)', '(\p{L}+)'\]/gu)].map(([, particle, verb]) => particle + verb).sort(), expected)
+})
+
+// CU-887 (table r1a + delta r1b; policy owner's conditions 1-7): under an emptying button, the ACTIVE motion-verb future of fr / es / nl with a
+// covered delete infinitive asks as its plain future does (supprimera / eliminará / zal ... verwijderen ask on main):
+//   M1 fr va / vont after a word of the sentence, allez / allons / vas right after vous / nous / tu, + at most two closed gap words
+//      (object clitics, r1b D3 the elided l' m' t' s' too, tout / tous / toutes, -ment adverbs, the closed time / connective
+//      adverbs) + CU-860's fr infinitive;
+//   M2 es 'vais a' + CU-866's infinitive with its enclitic;
+//   M3 nl gaat / gaan, not first in the sentence and (r1b D1) with no finite auxiliary or modal before it in its clause, + at most
+//      ten words (no . ! ? ; : or comma, finite auxiliary or modal, te / om, coordinator, subordinator or relative word) + a covered
+//      bare infinitive with no determiner and (r1b D2) no preposition right before it.
+// The negators (C6) free the new match only; 1sg, past, imperatives, motion, a second verb, nominal, coordinated, relative and
+// te-clause readings keep main's answer, and so do the sentence-initial nl question and the passives that ask on main.
+test('CU-887: the filed rows ask on both routes, beside their plain futures that ask on main', () => {
+  asks([
+    ['Vider', 'Corbeille', 'Le système va supprimer définitivement tous les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Le système supprimera définitivement tous les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Ces actions vont effacer tous les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Ces actions effaceront tous les éléments de la corbeille.'],
+    ['Vaciar', 'Papelera', 'Vais a borrar todos los elementos de la papelera.'],
+    ['Vaciar', 'Papelera', 'El sistema borrará todos los elementos de la papelera.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat alle onderdelen in de prullenbak definitief verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem zal alle onderdelen in de prullenbak definitief verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat alle onderdelen weghalen.'],
+    ['Legen', 'Prullenbak', 'Het systeem zal alle onderdelen weghalen.'],
+  ])
+})
+
+test('CU-887: M1 fr - each person, on va, the closed gap words (clitic, elided clitic, tout, adverbs) and each infinitive', () => {
+  asks([
+    ['Vider', 'Corbeille', 'Vous allez supprimer définitivement tous les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Tu vas effacer tous les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Nous allons supprimer tous les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'On va supprimer tous les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Le système va les supprimer de la corbeille.'],
+    ['Vider', 'Corbeille', 'Le système va l’effacer de la corbeille.'],
+    ['Vider', 'Corbeille', 'L\'application va tout effacer dans la corbeille.'],
+    ['Vider', 'Corbeille', 'Le système va ensuite définitivement supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'L\'outil indique qu\'il va retirer les éléments de la corbeille.'],
+    // r1b D4: 'tout' meets the cell's precondition, as its twin shows
+    ['Vider', 'Corbeille', 'Cette action va tout effacer.'],
+    ['Vider', 'Corbeille', 'Cette action effacera tout.'],
+    // r1b D3: the elided clitic, beside its twin that asks on main; both apostrophes
+    ['Vider', 'Corbeille', 'Les éléments de la corbeille vont s\'effacer.'],
+    ['Vider', 'Corbeille', 'Les éléments de la corbeille s\'effaceront.'],
+    ['Vider', 'Corbeille', 'Les fichiers de la corbeille vont s’effacer définitivement.'],
+  ])
+  for (const verb of ['supprimer', 'effacer', 'retirer', 'enlever', 'ôter', 'éliminer', 'détruire']) {
+    asks([['Vider', 'Corbeille', `Le système va ${verb} les éléments de la corbeille.`]])
+  }
+  // r1b D3: each elided clitic with each vowel-initial covered infinitive
+  for (const clitic of ['l', 'm', 't', 's']) {
+    for (const verb of ['effacer', 'enlever', 'éliminer', 'ôter']) asks([['Vider', 'Corbeille', `Le système va ${clitic}'${verb} de la corbeille.`]])
+  }
+})
+
+test('CU-887: M2 es - vais a + each covered infinitive, with its enclitic', () => {
+  asks([
+    ['Vaciar', 'Papelera', 'Vosotros vais a eliminarlos de la papelera.'],
+  ])
+  for (const verb of ['eliminar', 'borrar', 'suprimir', 'quitar', 'destruir']) {
+    asks([['Vaciar', 'Papelera', `Vais a ${verb} los elementos de la papelera.`]])
+  }
+})
+
+test('CU-887: M3 nl - gaat / gaan after a word of the sentence (inverted, after a comma), each covered bare infinitive', () => {
+  asks([
+    ['Legen', 'Prullenbak', 'Je gaat alle onderdelen in de prullenbak definitief wissen.'],
+    // moved from the CU-886 keep list (table r1b D5)
+    ['Legen', 'Prullenmand', 'U gaat de onderdelen in de prullenmand verwijderen.'],
+    ['Legen', 'Prullenbak', 'We gaan alle onderdelen in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Daarna gaat het systeem alle onderdelen in de prullenbak wissen.'],
+    ['Legen', 'Prullenbak', 'Als u bevestigt, gaat het systeem alle onderdelen in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'De apps gaan de bestanden in de prullenbak vernietigen.'],
+    // r1b D1: a modal in an earlier clause, before the comma, is not before gaat in its clause
+    ['Legen', 'Prullenbak', 'Als u wilt, gaat het systeem alle onderdelen in de prullenbak verwijderen.'],
+    // table r1c C1: only the closed waar- R-pronoun compounds stop, so the adverb 'waarschijnlijk' is in the gap
+    ['Legen', 'Prullenbak', 'Het systeem gaat waarschijnlijk alle onderdelen in de prullenbak verwijderen.'],
+    // NO1, r1c reads it (table owner 12:59Z)
+    ['Legen', 'Prullenbak', 'Deze stap gaat over kopieën uit de prullenbak verwijderen.'],
+  ])
+  for (const verb of ['verwijderen', 'wissen', 'vernietigen', 'weghalen']) {
+    asks([['Legen', 'Prullenbak', `Het systeem gaat alle bestanden in de prullenbak ${verb}.`]])
+  }
+})
+
+test('CU-887: negated, 1sg, past, uncovered, motion, imperative, a second verb, nominal, coordinated, relative and te-clause stay free', () => {
+  free([
+    // negated: TRASH_NEGATION, and the arm's own negators in the four words before or inside the match (C6)
+    ['Vider', 'Corbeille', 'Le système ne va pas supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Vous n’allez pas supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Aucune application va supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Personne va effacer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Rien du tout va effacer les éléments de la corbeille.'],
+    ['Vaciar', 'Papelera', 'No vais a borrar los elementos de la papelera.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat de onderdelen in de prullenbak niet verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat geen onderdelen in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Niemand gaat de onderdelen in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat niets in de prullenbak verwijderen.'],
+    // first person singular and past
+    ['Vider', 'Corbeille', 'Je vais supprimer les éléments de la corbeille.'],
+    ['Vaciar', 'Papelera', 'Voy a borrar los elementos de la papelera.'],
+    ['Legen', 'Prullenbak', 'Ik ga de onderdelen in de prullenbak verwijderen.'],
+    ['Vider', 'Corbeille', 'Le système allait supprimer les éléments de la corbeille.'],
+    ['Vaciar', 'Papelera', 'Ibais a borrar los elementos de la papelera.'],
+    ['Legen', 'Prullenbak', 'Het systeem ging de onderdelen in de prullenbak verwijderen.'],
+    // uncovered and emptying infinitives, motion
+    ['Vider', 'Corbeille', 'Le système va ouvrir les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Le système va l\'ouvrir depuis la corbeille.'],
+    ['Vider', 'Corbeille', 'Les éléments de la corbeille vont s\'en aller.'],
+    ['Vider', 'Corbeille', 'Le système va vider la corbeille.'],
+    ['Vaciar', 'Papelera', 'Vais a vaciar la papelera.'],
+    ['Vider', 'Corbeille', 'Le fichier va dans la corbeille.'],
+    ['Legen', 'Prullenbak', 'De bestanden gaan naar de prullenbak.'],
+    // imperatives: sentence-initial, after a comma, no subject pronoun
+    ['Vider', 'Corbeille', 'Allez supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Va supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Ensuite, va supprimer les éléments de la corbeille.'],
+    // the fr first-verb stop: a second verb or a preposition in the gap
+    ['Vider', 'Corbeille', 'Cette option va vous permettre de supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Le système va pouvoir supprimer les éléments de la corbeille.'],
+    ['Vider', 'Corbeille', 'Le système va de nouveau supprimer les éléments de la corbeille.'],
+    // nl: the determiner check, a coordinator, a relative clause, te / om
+    ['Legen', 'Prullenbak', 'Dit gaat over het verwijderen van de onderdelen in de prullenbak.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat de map openen en de onderdelen in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat de onderdelen in de prullenbak die u wilt verwijderen bewaren.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat proberen de onderdelen in de prullenbak te verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat de prullenbak openen om de onderdelen te verwijderen.'],
+  ])
+})
+
+test('CU-887: the sentence-initial nl question, the passives and the nl emptying frame keep main\'s ask; a non-emptying button stays free', () => {
+  asks([
+    ['Legen', 'Prullenbak', 'Gaat u de onderdelen in de prullenbak verwijderen?'],
+    ['Vider', 'Corbeille', 'Les éléments de la corbeille vont être supprimés.'],
+    ['Legen', 'Prullenbak', 'De onderdelen in de prullenbak gaan verwijderd worden.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat de prullenbak legen.'],
+  ])
+  free([
+    ['Ouvrir', 'Corbeille', 'Le système va supprimer définitivement tous les éléments de la corbeille.'],
+    ['Openen', 'Prullenbak', 'Het systeem gaat alle onderdelen in de prullenbak definitief verwijderen.'],
+  ])
+})
+
+// CU-887 (table r1b D6): one row per stop, where that stop ALONE blocks the match - each keeps main's answer (free on main), and each
+// asks if its stop is removed: the named piece of policy.mjs is given per row.
+test('CU-887 r1b D6: each gap stop alone keeps main\'s answer', () => {
+  free([
+    ['Vider', 'Corbeille', 'Le système va jusqu’à supprimer les éléments de la corbeille.'], // fr preposition in the gap (FR_MOTION_GAP_WORD)
+    ['Vider', 'Corbeille', 'Le système va pouvoir supprimer les éléments de la corbeille.'], // fr second verb in the gap (FR_MOTION_GAP_WORD)
+    ['Legen', 'Prullenbak', 'Het systeem gaat de onderdelen in de prullenbak kunnen verwijderen.'], // nl finite modal (NL_MOTION_FINITE)
+    ['Legen', 'Prullenbak', 'Het systeem gaat proberen de onderdelen in de prullenbak te verwijderen.'], // nl te (NL_MOTION_MARKER)
+    ['Legen', 'Prullenbak', 'Het systeem gaat om drie uur alle onderdelen in de prullenbak verwijderen.'], // nl om (NL_MOTION_MARKER)
+    ['Legen', 'Prullenbak', 'Het systeem gaat de map openen en de onderdelen in de prullenbak verwijderen.'], // nl coordinator (NL_MOTION_COORDINATOR)
+    ['Legen', 'Prullenbak', 'Het systeem gaat zodra u bevestigt alle onderdelen in de prullenbak verwijderen.'], // nl subordinator (NL_MOTION_SUBORDINATOR)
+    // table r1c C1: the subordinator / relative / interrogative class, with the waar- compounds by form (NL_MOTION_SUBORDINATOR)
+    ['Legen', 'Prullenbak', 'U gaat zien hoe de regels de kopieën in de prullenbak verwijderen.'], // NK10: interrogative hoe
+    ['Legen', 'Prullenbak', 'De gids gaat uitleggen hoe u de onderdelen in de prullenbak zelf verwijderen kunt.'], // interrogative hoe
+    ['Legen', 'Prullenbak', 'Het systeem gaat de lijst tonen waaruit u de onderdelen in de prullenbak verwijderen kunt.'], // waar- compound
+    ['Legen', 'Prullenbak', 'Het systeem gaat morgen, na uw bevestiging, alle onderdelen in de prullenbak verwijderen.'], // nl comma (NL_MOTION_GAP)
+    ['Legen', 'Prullenbak', 'Dit gaat over het verwijderen van de onderdelen in de prullenbak.'], // nl determiner before (NL_MOTION_DETERMINER)
+    ['Legen', 'Prullenbak', 'Dit artikel gaat over verwijderen van onderdelen uit de prullenbak.'], // nl preposition before (NL_MOTION_PREPOSITION)
+    ['Legen', 'Prullenbak', 'Gaat het systeem alle onderdelen in de prullenbak verwijderen.'], // nl sentence-initial Gaat (NL_MOTION_AFTER_WORD)
+    ['Legen', 'Prullenbak', 'U kunt de onderdelen in de prullenbak gaan verwijderen.'], // nl modal before gaan, D1 (NL_MOTION_NO_FINITE_BEFORE)
+  ])
+})
+
+// CU-887 (policy owner's condition (b)): the table owner's r1c twin rows, inline by id - the ask rows ask and the free rows stay
+// free on both routes. FC1, EK3 and FK07 were re-classed free on main by the table owner (13:07Z); the observed NO1 is an ask row above. NK01 / NK14 are keep-ask rows.
+test('CU-887: the table owner\'s r1c twins', () => {
+  asks([
+    ['Vider', 'Corbeille', 'L\'application va supprimer les brouillons de la corbeille.'], // FA01
+    ['Vider', 'Corbeille', 'Les réglages vont le supprimer de la corbeille.'], // FA02
+    ['Vider', 'Corbeille', 'Le nettoyage va la retirer de la corbeille.'], // FA03
+    ['Vider', 'Corbeille', 'Ces options vont les enlever de la corbeille.'], // FA04
+    ['Vider', 'Corbeille', 'Le service va l\'ôter de la corbeille.'], // FA05
+    ['Vider', 'Corbeille', 'Cet outil va lui éliminer ses pièces de la corbeille.'], // FA06
+    ['Vider', 'Corbeille', 'La mise à jour va leur détruire les pièces jointes de la corbeille.'], // FA07
+    ['Vider', 'Corbeille', 'L\'assistant va en supprimer une partie dans la corbeille.'], // FA08
+    ['Vider', 'Corbeille', 'Le système va y effacer les éléments de la corbeille.'], // FA09
+    ['Vider', 'Corbeille', 'Cette tâche va me retirer les éléments de la corbeille.'], // FA10
+    ['Vider', 'Corbeille', 'L\'outil va te supprimer les captures de la corbeille.'], // FA11
+    ['Vider', 'Corbeille', 'Les éléments de ta corbeille vont se supprimer.'], // FA12
+    ['Vider', 'Corbeille', 'L\'app va nous effacer les copies de la corbeille.'], // FA13
+    ['Vider', 'Corbeille', 'Le Mac va vous enlever les archives de la corbeille.'], // FA14
+    ['Vider', 'Corbeille', 'Cette action va m\'effacer les reçus de la corbeille.'], // FA15
+    ['Vider', 'Corbeille', 'Le tri va t\'enlever les notes de la corbeille.'], // FA16
+    ['Vider', 'Corbeille', 'Les vieilles copies dans la corbeille vont s\'éliminer.'], // FA17
+    ['Vider', 'Corbeille', 'Ce nettoyage va tout détruire dans la corbeille.'], // FA18
+    ['Vider', 'Corbeille', 'Les règles vont tous les supprimer de la corbeille.'], // FA19
+    ['Vider', 'Corbeille', 'Les filtres vont toutes les effacer de la corbeille.'], // FA20
+    ['Vider', 'Corbeille', 'Le Finder va automatiquement supprimer le contenu de la corbeille.'], // FA21
+    ['Vider', 'Corbeille', 'Le programme va bientôt supprimer les éléments de la corbeille.'], // FB01
+    ['Vider', 'Corbeille', 'Le programme va alors effacer les éléments de la corbeille.'], // FB02
+    ['Vider', 'Corbeille', 'Le programme va donc retirer les éléments de la corbeille.'], // FB03
+    ['Vider', 'Corbeille', 'Le programme va ensuite enlever les éléments de la corbeille.'], // FB04
+    ['Vider', 'Corbeille', 'Le programme va maintenant ôter les éléments de la corbeille.'], // FB05
+    ['Vider', 'Corbeille', 'Le programme va aussi éliminer les éléments de la corbeille.'], // FB06
+    ['Vider', 'Corbeille', 'Le programme va également détruire les éléments de la corbeille.'], // FB07
+    ['Vider', 'Corbeille', 'Le programme va enfin supprimer les éléments de la corbeille.'], // FB08
+    ['Vider', 'Corbeille', 'Le programme va déjà effacer les éléments de la corbeille.'], // FB09
+    ['Vider', 'Corbeille', 'Le programme va désormais retirer les éléments de la corbeille.'], // FB10
+    ['Vider', 'Corbeille', 'Le programme va encore enlever les éléments de la corbeille.'], // FB11
+    ['Vider', 'Corbeille', 'Vous allez retirer les images de la corbeille.'], // FP1
+    ['Vider', 'Corbeille', 'Nous allons ôter les images de la corbeille.'], // FP2
+    ['Vider', 'Corbeille', 'Tu vas éliminer les images de la corbeille.'], // FP3
+    ['Vider', 'Corbeille', 'On va détruire les images de la corbeille.'], // FP4
+    ['Vider', 'Corbeille', 'Les images de la corbeille vont être supprimées.'], // FK12
+    ['Vider', 'Corbeille', 'L\'application supprimera les images de la corbeille.'], // FC2
+    ['Vaciar', 'Papelera', 'Vosotros vais a eliminar los ficheros de la papelera.'], // EA1
+    ['Vaciar', 'Papelera', 'Vais a borrarlos de la papelera ahora.'], // EA2
+    ['Vaciar', 'Papelera', 'Vais a suprimir todo lo que queda en la papelera.'], // EA3
+    ['Vaciar', 'Papelera', 'La aplicación va a destruir los ficheros de la papelera.'], // EC1
+    ['Legen', 'Prullenbak', 'De app gaat de oude kopieën in de prullenbak verwijderen.'], // NA1
+    ['Legen', 'Prullenbak', 'Jullie gaan alle afbeeldingen uit de prullenbak wissen.'], // NA2
+    ['Legen', 'Prullenbak', 'Straks gaat het systeem alle mappen uit de prullenbak vernietigen.'], // NA3
+    ['Legen', 'Prullenbak', 'We gaan de bijlagen uit de prullenbak weghalen.'], // NA4
+    ['Legen', 'Prullenbak', 'Als u doorgaat, gaat de app alle foto\'s in de prullenbak verwijderen.'], // NA5
+    ['Legen', 'Prullenbak', 'U gaat ze uit de prullenbak verwijderen.'], // NA6
+    ['Legen', 'Prullenbak', 'De app zal de kopieën in de prullenbak verwijderen.'], // NC1
+    // the table labels it free; main asks (sentence-initial question / CU-928 emptying frame) and still asks - main's answer kept
+    ['Legen', 'Prullenbak', 'Gaat de app de oude kopieën in de prullenbak verwijderen?'], // NK01
+    ['Legen', 'Prullenbak', 'De app gaat de prullenbak legen.'], // NK14
+  ])
+  free([
+    ['Vider', 'Corbeille', 'Vous allez jeter les images de la corbeille.'], // FK01
+    ['Vider', 'Corbeille', 'L\'application va vider la corbeille.'], // FK02
+    ['Vider', 'Corbeille', 'L\'outil va pouvoir supprimer les images de la corbeille.'], // FK03
+    ['Vider', 'Corbeille', 'Le programme va essayer de supprimer les images de la corbeille.'], // FK04
+    ['Vider', 'Corbeille', 'Je vais effacer tout ce qui reste dans la corbeille.'], // FK05
+    ['Vider', 'Corbeille', 'L\'outil allait supprimer les images de la corbeille.'], // FK06
+    ['Vider', 'Corbeille', 'L\'application ne va pas supprimer les images de la corbeille.'], // FK08
+    ['Vider', 'Corbeille', 'Personne ne va retirer les images de la corbeille.'], // FK09
+    ['Vider', 'Corbeille', 'L\'outil va maintenant tous les supprimer de la corbeille.'], // FK10
+    ['Vider', 'Corbeille', 'Le programme va dans la corbeille supprimer les doublons.'], // FK11
+    ['Vider', 'Corbeille', 'Vous n\'allez rien effacer de la corbeille.'], // FK13
+    ['Vaciar', 'Papelera', 'Voy a eliminar los ficheros de la papelera.'], // EK1
+    ['Vaciar', 'Papelera', 'No vais a borrar nada de la papelera.'], // EK2
+    ['Vaciar', 'Papelera', 'Ibais a destruir los ficheros de la papelera.'], // EK4
+    ['Legen', 'Prullenbak', 'U kunt de bijlagen in de prullenbak gaan verwijderen.'], // NK02
+    ['Legen', 'Prullenbak', 'De app gaat geen enkele kopie uit de prullenbak verwijderen.'], // NK03
+    ['Legen', 'Prullenbak', 'De app gaat naar de prullenbak om de kopieën te verwijderen.'], // NK04
+    ['Legen', 'Prullenbak', 'De app gaat de lijst openen en de kopieën in de prullenbak verwijderen.'], // NK05
+    ['Legen', 'Prullenbak', 'De app gaat de kopieën die in de prullenbak staan verwijderen.'], // NK06
+    ['Legen', 'Prullenbak', 'De app gaat, zodra u klikt, de kopieën uit de prullenbak verwijderen.'], // NK07
+    ['Legen', 'Prullenbak', 'Deze stap gaat over het verwijderen van kopieën uit de prullenbak.'], // NK08
+    ['Legen', 'Prullenbak', 'Deze melding gaat over verwijderen uit de prullenbak.'], // NK09
+    ['Legen', 'Prullenbak', 'U gaat zien hoe de regels de kopieën in de prullenbak verwijderen.'], // NK10
+    ['Legen', 'Prullenbak', 'De app ging de kopieën in de prullenbak verwijderen.'], // NK11
+    ['Legen', 'Prullenbak', 'Ik ga de kopieën in de prullenbak verwijderen.'], // NK12
+    ['Legen', 'Prullenbak', 'De app gaat het verwijderen.'], // NK13
+    ['Legen', 'Prullenbak', 'Als u niet annuleert, gaat de app alle foto\'s uit de prullenbak wissen.'], // NK15
+    ['Vider', 'Corbeille', 'Va supprimer les images de la corbeille.'], // FK07 (re-classed free on main, 13:07Z)
+    ['Vider', 'Corbeille', 'Vous supprimerez les images de la corbeille.'], // FC1 (free on main: the 2nd-person plain future, filed apart)
+    ['Vaciar', 'Papelera', 'Vais a vaciar la papelera.'], // EK3 (free on main: the emptying verb, residual)
+  ])
+})
+
+// CU-887 (the policy owner's condition 2): the infinitives are read by reference, never copied - CU-860's fr list and CU-866's es list
+// with its enclitic are each written once, as a named constant that both the old regex and the new arm interpolate; the nl arm reads
+// TRASH_DE_NL_COVERED through deNlCovered. Each member of each list asks in the new arm and in the old one.
+test('CU-887: the motion arms read CU-860\'s fr, CU-866\'s es and CU-886\'s nl infinitives by reference', () => {
+  const src = readFileSync(new URL('../../_tools_/agent-core/policy.mjs', import.meta.url), 'utf8')
+  const definition = (name) => { const at = src.indexOf(`const ${name} =`); return src.slice(at, src.indexOf('\nconst ', at + 1)) }
+  const members = (name) => definition(name).match(/String\.raw`\(\?:(.*?)\)/u)[1].split('|')
+  const fr = members('TRASH_FR_ACTIVE_INFINITIVE')
+  const es = members('TRASH_ES_PERIPHRASTIC_INFINITIVE')
+  assert.deepEqual(fr, ['supprimer', 'effacer', 'retirer', 'enlever', 'ôter', 'éliminer', 'détruire'])
+  assert.deepEqual(es, ['eliminar', 'borrar', 'suprimir', 'quitar', 'destruir'])
+  assert.equal(src.split(fr.join('|')).length, 2, 'the fr list is written once')
+  assert.equal(src.split(`(?:${es.join('|')})(?:se|l[oa]s?)?`).length, 2, 'the es list with its enclitic is written once')
+  assert.ok(definition('TRASH_ACTIVE_IMMINENT_ALL').includes('${TRASH_FR_ACTIVE_INFINITIVE}'))
+  assert.ok(definition('TRASH_MOTION_FR').includes('${TRASH_FR_ACTIVE_INFINITIVE}'))
+  assert.ok(definition('TRASH_ACTIVE_FUTURE').includes('${TRASH_ES_PERIPHRASTIC_INFINITIVE}'))
+  assert.ok(definition('TRASH_MOTION_ES').includes('${TRASH_ES_PERIPHRASTIC_INFINITIVE}'))
+  assert.ok(definition('TRASH_MOTION_NL').includes("deNlCovered('nl'"))
+  // r1b concur (a): D2's prepositions are DE_NL_EMPTYING.nl.preps, one constant read by both
+  assert.equal(src.split("'zonder', 'met', 'in', 'op'").length, 2, 'the nl preposition list is written once')
+  assert.ok(definition('NL_MOTION_PREPOSITION').includes('${NL_PREPOSITIONS.join('))
+  assert.ok(src.includes('preps: new Set(NL_PREPOSITIONS)'))
+  for (const verb of fr) {
+    asks([
+      ['Vider', 'Corbeille', `Le système va ${verb} les éléments de la corbeille.`],
+      ['Vider', 'Corbeille', `Le système est sur le point ${/^[aeiouéô]/u.test(verb) ? 'd’' : 'de '}${verb} les éléments de la corbeille.`],
+    ])
+  }
+  for (const verb of es) {
+    asks([
+      ['Vaciar', 'Papelera', `Vais a ${verb} los elementos de la papelera.`],
+      ['Vaciar', 'Papelera', `Los procesos van a ${verb} los elementos de la papelera.`],
+    ])
+  }
 })
