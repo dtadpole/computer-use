@@ -9017,7 +9017,8 @@ const MODAL_ADVERB = String.raw`(?:${MODAL_ADV_TWO}|${MODAL_ADV_ONE})?`
 // ('on the point of') - after an optional bare 'to' ('is not to be'), the last a non-finite be / get / being / getting, or
 // auxiliaries only; the catenative word is no adverb (no MODAL_ADV_WORD, no focus or deferring word), and nothing else stands there
 // (no coordinator, determiner phrase, adverb or second predicate). The echo stays (main's answer) with a degree or totality adverb after the participle in its clause, a
-// condition or deferring time after it ('until', 'unless', 'only tomorrow', 'yet', 'for now'; a plain time stays free), and in an
+// condition or deferring time after it ('until', 'unless', 'only tomorrow', 'yet', 'for now', the two-time shape 'now but at 2 AM';
+// a plain time stays free), and in an
 // inverted negated question. fr / es / it / pt arms unchanged.
 const EN_CHAIN_NEGATOR_ALL = /(?<!\p{L})(?:not|never|no\s+longer)(?!\p{L})|n['’]t(?!\p{L})/giu
 const EN_CHAIN_RELATIVE = /(?<!\p{L})(?:which|that|who|whom|whose)(?!\p{L})/iu
@@ -9027,6 +9028,24 @@ const EN_CHAIN_LINK = String.raw`(?:${EN_CHAIN_AUX}|${EN_CHAIN_WORD}\s+to|${NOR_
 const EN_CHAIN_SHAPE = new RegExp(String.raw`^\s*(?:(?:to\s+)?(?:${EN_CHAIN_LINK}\s+)*(?:be|get|being|getting)|(?:${EN_CHAIN_AUX}(?:\s+${EN_CHAIN_AUX})*)?)\s*$`, 'iu')
 const EN_CHAIN_DEGREE = /(?<!\p{L})(?:fully|completely|entirely|totally|all\s+the\s+way)(?!\p{L})/iu
 const EN_CHAIN_DEFER = /(?<!\p{L})(?:till|only|yet|for\s+now)(?!\p{L})/iu
+// CU-875 (RULING D-137 (127), table r1b's deferring time read by role): the two-time shape keeps main's answer - a time in the
+// negated sentence (after the participle or fronted before it), then, in the same sentence, a later time with no negation of its
+// own that replaces it for the same emptying (the emptying moved, not called off). The joiner is a contrast or restriction word
+// (but / only / rather / instead / though, alone or combined) or a comma, dash, colon or semicolon alone; the replacing time is a
+// closed shape (a clock time or day part, a day or date, a later relative time; an event time after 'after' / 'once' asks already,
+// EN_LATER_CONDITION) and ends its clause. Outside, free: no replacing time (a plain time), a non-time or another act after the
+// joiner, a negated second time, a list of times ('today, tomorrow or Friday'), 'or'. Small patterns only, compiled once.
+const EN_DEFER_PART = String.raw`(?:morning|afternoon|evening|night)`
+const EN_DEFER_DAY = String.raw`(?:mon|tues|wednes|thurs|fri|satur|sun)day`
+const EN_DEFER_MONTH = String.raw`(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|aug|sept?|oct|nov|dec)`
+const EN_DEFER_CLOCK = String.raw`(?:\p{N}{1,2}(?:[:.]\p{N}{2})?\s*(?:a\.?m\.?|p\.?m\.?|o['’]clock)(?!\p{L})|(?:at|around|by)\s+(?:noon|midnight|midday|dawn|dusk|night|\p{N}{1,2}(?:[:.]\p{N}{2})?(?!\p{N})))`
+const EN_DEFER_TIME = String.raw`(?:(?:early|late|first\s+thing)\s+)?(?:(?:at|around|by)\s+)?(?:${EN_DEFER_CLOCK}|to(?:night|morrow)(?:\s+${EN_DEFER_PART})?|this\s+(?:${EN_DEFER_PART}|week(?:end)?|month|year)|in\s+the\s+${EN_DEFER_PART}|(?:on\s+)?${EN_DEFER_DAY}(?:\s+${EN_DEFER_PART})?|(?:on|at|over)\s+the\s+weekend|next\s+(?:week(?:end)?|month|year|${EN_DEFER_DAY})|on\s+(?:the\s+)?\p{N}{1,2}(?:st|nd|rd|th)?(?:\s+(?:of\s+)?${EN_DEFER_MONTH})?|on\s+${EN_DEFER_MONTH}\s+\p{N}{1,2}(?:st|nd|rd|th)?|later(?:\s+(?:on|today|tonight|this\s+(?:${EN_DEFER_PART}|week(?:end)?|month)))?|soon|afterwards?|overnight|in\s+(?:an?|one|two|three|four|five|six|a\s+few|\p{N}{1,3})\s+(?:minutes?|hours?|days?|weeks?|months?))(?!\p{L})`
+const EN_DEFER_FIRST = String.raw`(?:(?:right\s+)?now|immediately|at\s+once|today|on\s+weekdays|${EN_DEFER_TIME})(?!\p{L})`
+const EN_DEFER_JOIN = String.raw`(?:\s*(?:[,;:]|\s[-–—]|[–—])\s*(?:(?:but\s+(?:only|rather|instead)|and\s+only|but|only|rather|instead|though)(?:\s*,)?\s+)?|\s+(?:but\s+(?:only|rather|instead)|and\s+only|but|only|rather|instead|though)(?:\s*,)?\s+)`
+const EN_DEFER_END = String.raw`(?:\s+instead)?\s*(?:$|[.;:!?)\]–—]|\s[-–]\s|,(?!\s*(?:or|nor|and)(?!\p{L})))`
+const EN_CHAIN_DEFER_LATER = new RegExp(String.raw`(?<!\p{L})${EN_DEFER_FIRST}${EN_DEFER_JOIN}${EN_DEFER_TIME}${EN_DEFER_END}`, 'iu')
+const EN_CHAIN_DEFER_FRONTED = new RegExp(String.raw`(?<!\p{L})${EN_DEFER_FIRST}`, 'iu')
+const EN_CHAIN_DEFER_LEAD = new RegExp(String.raw`^${EN_DEFER_JOIN}${EN_DEFER_TIME}${EN_DEFER_END}`, 'iu')
 const EN_CHAIN_INVERTED = /^\s*(?:(?:will|shall|would|should|can|could|may|might|must|is|are|am|was|were|has|have|had|do|does|did)(?:n['’]t)?|won['’]t|can['’]t|shan['’]t)(?!\p{L})/iu
 const EN_CHAIN_SENTENCE_END = /[.!?。！？\n]/u
 const EN_CHAIN_QUESTION = /^[^.!?。！？\n]*[?？]/u
@@ -9039,6 +9058,7 @@ function enEmptiedChainNegated(text, index, length) {
   const chain = head.slice(negator.index + negator[0].length)
   if (EN_CLAUSE_BREAK.test(chain) || EN_CHAIN_RELATIVE.test(chain) || EN_AUX_WORD.test(chain) || !EN_CHAIN_SHAPE.test(chain)) return false
   if (EN_CHAIN_DEGREE.test(tail.split(EN_CLAUSE_BREAK)[0]) || EN_LATER_CONDITION.test(tail) || EN_CHAIN_DEFER.test(tail)) return false
+  if (EN_CHAIN_DEFER_LATER.test(tail) || (EN_CHAIN_DEFER_FRONTED.test(head) && EN_CHAIN_DEFER_LEAD.test(tail))) return false
   return !(EN_CHAIN_QUESTION.test(rest) && EN_CHAIN_INVERTED.test(head.slice(0, negator.index).split(EN_CLAUSE_BREAK).pop() + negator[0]))
 }
 // CU-918: in the will / would / going-to slot the members stand before 'be', after it or one on each side ('will soon be deleted',

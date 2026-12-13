@@ -111,6 +111,19 @@ const CU875_FREE = [
   ['Empty', 'Notice', 'The Trash is not about to be emptied.'], // F12
   ['Empty', 'Trash', 'The Trash is not on the point of being emptied.'], // r1a (1): a catenative of any length
   ['Empty', 'Trash', 'The Trash is not expected to be emptied this month.'], // r1a (1), r1b: a plain time stays free
+  ['Empty', 'Trash', 'The Trash folder will not be emptied at 2 AM.'], // D-137 (127): a plain clock time, nothing replaces it
+  ['Empty', 'Trash', 'The Trash will not be emptied this evening.'], // D-137 (127): a plain day part
+  ['Empty', 'Trash', "The Trash won't be emptied tonight, but your files are safe."], // D-137 (127): a clause after the joiner, no time
+  ['Empty', 'Trash', "The Trash won't be emptied now, but archived at 2 AM."], // D-137 (127): the later time belongs to another act
+  ['Empty', 'Trash', 'The Trash will not be emptied now and not later.'], // D-137 (127): both times negated
+  ['Empty', 'Trash', "The Trash won't be emptied now, but not later."], // D-137 (127): both times negated
+  ['Empty', 'Trash', 'The Trash will not be emptied now, or ever.'], // D-137 (127): a negation extender
+  ['Empty', 'Trash', 'The Trash will not be emptied any time soon.'], // D-137 (127): a hedge
+  ['Empty', 'Trash', "Items in your Trash won't be emptied today or tomorrow."], // D-137 (127): 'or' extends the negation
+  ['Empty', 'Trash', "The Trash won't be emptied today, tomorrow or Friday."], // D-137 (127): a list of negated times
+  ['Empty', 'Trash', "The Trash won't be emptied now, but tomorrow you can restore items from it."], // D-137 (127): the time opens another clause
+  ['Empty', 'Trash', "Your Trash isn't being emptied this week, but rather kept in iCloud."], // D-137 (127): another act after the joiner
+  ['Empty', 'Trash', "The Trash won't be emptied tonight - the sync is paused."], // D-137 (127): a dash before a clause
   ['Empty', 'Trash', 'The Trash will no longer be emptied.'], // r1a (1): 'no longer'
   ['Empty', 'Trash', 'The Trash does not get emptied.'], // r1a (1): do / get
   ['Empty', 'Trash', 'The Trash did not get emptied.'], // r1a (1): do / get
@@ -147,6 +160,23 @@ const CU875_ASK = [
   ['Empty', 'Trash', "The Trash won't be emptied before you confirm."], // r1a (2)
   ['Empty', 'Trash', 'The Trash is not expected to be emptied before Friday.'], // r1a (2)
   ['Empty', 'Trash', 'The Trash will not be emptied tonight, only tomorrow.'], // r1b: deferring time
+  ['Empty', 'Trash', "Items in your Trash won't be emptied now but at 2 AM."], // D-137 (127): the two-time shape (probe P875-043)
+  ['Empty', 'Trash', "The Trash folder isn't being emptied this evening, but first thing tomorrow."], // D-137 (127) (probe P875-044)
+  ['Empty', 'Trash', 'The Trash will not be emptied today, but tomorrow.'], // D-137 (127) (policy owner K12)
+  ['Empty', 'Trash', "The Trash won't be emptied today but on Friday."], // D-137 (127): no comma, a day
+  ['Empty', 'Trash', "The Trash won't be emptied now, rather later this week."], // D-137 (127): rather, a later relative time
+  ['Empty', 'Trash', "The Trash won't be emptied now, though later today."], // D-137 (127): though
+  ['Empty', 'Trash', 'The Trash will not be emptied this morning but rather at noon.'], // D-137 (127): but rather, a clock time
+  ['Empty', 'Trash', "Items in the Trash won't be emptied tonight; instead, early tomorrow."], // D-137 (127): instead after a semicolon
+  ['Empty', 'Trash', 'The Trash folder is not going to be emptied at 5 PM, but at midnight instead.'], // D-137 (127): a trailing instead
+  ['Empty', 'Trash', "The Trash won't be emptied immediately, but in an hour."], // D-137 (127): a duration
+  ['Empty', 'Trash', "Items in your Trash aren't emptied on weekdays, but on Sunday night."], // D-137 (127): a day and a day part
+  ['Empty', 'Trash', "The Trash isn't emptied in the morning but instead in the evening."], // D-137 (127): but instead
+  ['Empty', 'Trash', "Your Trash won't get emptied right now, but soon."], // D-137 (127): do / get chain, soon
+  ['Empty', 'Trash', "The Trash won't be emptied now - at 2 AM."], // D-137 (127): a dash alone
+  ['Empty', 'Trash', "The Trash won't be emptied tonight, tomorrow."], // D-137 (127): a comma alone
+  ['Empty', 'Trash', 'The Trash will not be emptied this week: next week.'], // D-137 (127): a colon alone
+  ['Empty', 'Trash', 'Tonight the Trash will not be emptied, but tomorrow.'], // D-137 (127): the first time fronted
   ['Empty', 'Trash', 'The Trash is not about to be emptied. Emptying starts now.'], // concur (4): another echo, after
   ['Empty', 'Trash', 'Emptying starts now. The Trash is not about to be emptied.'], // concur (4): another echo, before
   ['Empty', 'Trash', "Isn't the Trash about to be emptied?"], // concur (5): inverted negated question
