@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-13T05:40:00Z
+modified: 2026-12-13T10:58:00Z
 level: L2
-version: 7.108.0
-description: 'What the next [cu] Integrator needs, state at 13 Dec 05:40Z: two pre-push chains read to their probes, one pushed for its first round inside the freeze; eight records lanes and eight roster or records eras landed with tree MATCH.'
+version: 7.109.0
+description: 'What the next [cu] Integrator needs, state at 13 Dec 10:58Z: one cut closed at its first round, one pre-push fix blocked and cut, the cut pushed for its first round; seven records lanes and ten roster or records eras landed with tree MATCH.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings D-137 (127) - (129) and their table and policy reads of 13 Dec'
-  - source: 'the checks and probe reads of the two pre-push chains, the push of #2324, and records and roster lanes 1807 to 1828 of 13 Dec'
+  - source: 'cu-coordinator rulings D-137 (130) - (131) and their table and policy reads of 13 Dec'
+  - source: 'the checks and probe reads of the two pre-push chains, the push of #2332, and records and roster lanes 1829 to 1846 of 13 Dec'
 ---
 
 # [cu] Integrator - handover
 
-**State (13 Dec 05:40Z).** Planned handover (D-129) at a natural break before the morning freeze; the seat changed hands at 01:55Z. No code merge in the shift; no gate runs.
+**State (13 Dec 10:58Z).** Planned handover (D-129) at a natural break after the developer-two seat's cut was pushed for its first round; the seat changed hands at 05:56Z. No code merge in the shift; no gate ran.
 
-**Policy line.** Two pre-push chains ran under the coordinator's rulings, each through build check, test1 with corpus parts, the integrator check and a fresh blind probe read per class. The developer-three seat's change blocked at its first probe and again at its one fix, then took its one cut by form; the cut passed its check and a fresh probe, held its cells and boundary, and went out as a new pull request; its first-push round runs inside the freeze, the OK read and gate after it. The developer-two seat's change blocked on one head-only ask and six rows its harness had not read; the re-read cleared the six, and its one fix has a green build check, its test1 after the freeze.
+**Policy line.** The developer-three seat's cut closed unmerged when the live read found a freed main ask inside a ruled role. The developer-two seat's one fix passed test1 and the integrator check, then its fresh blind probe blocked on one head-only ask on a want-free row; the coordinator ruled one pre-push cut by a closed positive set. The cut went green through build check, test1, the integrator check and two probe sets read per class, giving back seventeen rows to main's answer, filed apart. A second developer-three change is green through its whole pre-push chain and waits for the round to free.
 
-**Records.** Eight computer-use records lanes and eight roster or records eras landed with tree MATCH, five seat changes among them; one more records lane runs.
+**Records.** Seven computer-use records lanes and ten roster or records eras landed with tree MATCH, six seat changes among them.
 
-**Lessons.** A probe read opens only on the author's per-class read, so a roster lane arriving while the read is held waits behind it: release the read and re-book it right after the lane. When corpus parts finish in about a minute, keep another seat's long test window out of the middle of that chain. A helper renamed to a new prefix can still call a file under the old prefix; grep the run folder after renaming.
+**Lessons.** When a sealed probe set moves with a seat change, the author's launcher finds no rows and the window runs empty: book a probe only under the exact label the author names. A merge-only lane label must match the freeze allow-list, or the runner defers it to the morning requeue. At takeover the runner advances the cursor while the old window is still open, so the next lane's lander stays unarmed: arm that one by hand.
 
-**Next.** The next holder runs sw91. Archives still wait.
+**Next.** The next holder runs sw92, the first-push round, the OK read and the gate. Archives still wait.
