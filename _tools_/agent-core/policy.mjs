@@ -1170,8 +1170,41 @@ function norClauseNegated(text, match) {
   if (ends.length > 0) tail = tail.slice(0, Math.min(...ends))
   return !NOR_TAIL_FINITE.test(tail)
 }
+// CU-901 (table r1, TABLE OK 12:59Z 13 Dec; the K2 guard by role): the delete-verb window also reads the going-to auxiliary as its
+// will twin - 'is / are / 's / 're going to be' as 'will be' - so a negator stands where it stands in the will form ('No photos are
+// going to be deleted; ...' as 'No photos will be deleted; ...', "The items aren't going to be permanently deleted, ..." as "The
+// items won't be permanently deleted, ...") and the going-to statement answers as its will twin, never more freely than main where
+// main asks (K2). By role, a going-to group is read so only through the removal's OWN negator, and only as the removal's own verb
+// group (nothing but -ly adverbs, never 'only', between it and the removal word): (a) the group's own not / never / n't / not ever
+// between is / are / 's / 're and 'going to' ("aren't going to be" as "won't be", 'are never going to be' as 'will never be'); or
+// (b) a plain group whose subject - its clause, cut as enNegSubjectHead cuts it - opens with a negative determiner or quantifier
+// (EN_K2_SUBJECT_HEAD: no + a word that is no pronoun, none, neither, nothing, nobody, no one, not one, not a single) and holds no
+// other negator and no auxiliary. A negator in a relative clause or modifier of the subject ("The files you haven't opened are going
+// to be erased from the Trash.", 'Items that were never restored ...', 'Anything not restored ...'), an additive 'not just / not
+// only', a first-person subject (I / we) and the past 'was / were going to be' keep main's reading. Only the four-word window reads
+// it: the head readings (upTo, enNegHeadOpens, enOtherRemovalStands) keep the about-to fold alone - their verb-group tail already
+// reads 'going to be', and upTo's keep reading (EN_KEEP_NEG_GROUP) would gain the clitic "'re / 's not going to be kept" - and
+// EN_PENDING_AUX is unchanged: a negated going-to is still no pending marker.
+const EN_GOING_TO_BE = new RegExp(String.raw`${EN_BE}(n['’]t|\s+(?:not(?:\s+ever)?|never))?\s+going\s+to\s+be(?!\p{L})`, 'giu')
+const EN_K2_SUBJECT_HEAD = /^(?:none|neither|nothing|nobody|no[\s-]one|not\s+one|not\s+a\s+single|no(?=\s+\p{L})(?!\s+(?:i|you|he|she|it|we|they|this|that|these|those)(?!\p{L})))(?!\p{L})(?!\s+of\s+wh)/iu
+const EN_K2_OWN_GROUP = /^(?:\s+(?!only(?!\p{L}))\p{L}+ly)*\s*$/iu
+const EN_K2_FIRST_PERSON = /(?<!\p{L})(?:i|we)\s*$/iu
+// The one fold of the delete-verb window: the imminent auxiliary as 'will be' (EN_IMMINENT_AUX, CU-852 / CU-859), then each going-to
+// group the K2 guard admits as its will twin (CU-901).
+function enWindowAsWill(before) {
+  return before.replace(EN_IMMINENT_AUX, ' will be').replace(EN_GOING_TO_BE, (group, neg, offset, source) => {
+    const lead = source.slice(0, offset)
+    if (!EN_K2_OWN_GROUP.test(source.slice(offset + group.length)) || EN_K2_FIRST_PERSON.test(lead)) return group
+    if (neg !== undefined) return /n['’]t$/u.test(neg) ? ` wo${neg} be` : ` will ${neg.trim().replace(/\s+/gu, ' ')} be`
+    const subject = lead.split(/[.!?。！？]\s+/u).pop().split(EN_CLAUSE_BREAK).pop().trim()
+    const head = EN_K2_SUBJECT_HEAD.exec(subject)
+    if (head === null) return group
+    const rest = subject.slice(head[0].length)
+    return EN_LEAD_NEGATOR.test(rest) || EN_AUX_WORD.test(rest) ? group : ' will be'
+  })
+}
 // A negation counts only within four words before the matched verb; the delete-verb window first reads the imminent auxiliary as
-// 'will be' (EN_IMMINENT_AUX).
+// 'will be' (EN_IMMINENT_AUX) and the going-to auxiliary as its will twin under the K2 guard (enWindowAsWill, CU-901).
 function trashNegated(text, match, imminentAsWill = false, whole = text) {
   const before = text.slice(0, match.index)
   // CU-975 (table r1a item 4): the window stops at ';' and ':' - a negator before them negates no removal verb after them ('There is
@@ -1181,7 +1214,7 @@ function trashNegated(text, match, imminentAsWill = false, whole = text) {
   // delete the items in the Trash.' stays free).
   // CU-927 (table r2 + r1a): r1a - the delete-verb window reads the closed nl verb-final negated future without its locative and
   // 'worden' (below); `whole` is the dialog's text, which its dialog rule reads.
-  const read = imminentAsWill ? nlVerbFinalFolded(text, match, before.replace(EN_IMMINENT_AUX, ' will be').split(/[;:]/u).pop(), whole) : before
+  const read = imminentAsWill ? nlVerbFinalFolded(text, match, enWindowAsWill(before).split(/[;:]/u).pop(), whole) : before
   let window = read.trim().split(/\s+/).slice(-4).join(' ')
   window = window.replace(IT_NON_APPENA, ' ')
   if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
