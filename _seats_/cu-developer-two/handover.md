@@ -1,7 +1,7 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-13T05:31:00Z
+modified: 2026-12-13T05:42:52Z
 level: L1
 version: 4.121.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
