@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-12T22:58:00Z
+modified: 2026-12-13T01:31:00Z
 level: L2
-version: 7.106.0
-description: 'What the next [cu] Integrator needs, state at 12 Dec 22:58Z: one policy merge in the shift after a probe stop, a cut by form and a one-time rewrite of the cut; thirteen roster and records lanes with tree MATCH.'
+version: 7.107.0
+description: 'What the next [cu] Integrator needs, state at 13 Dec 01:31Z: one policy merge in the shift after a full chain and a corrected held-out verdict; five records lanes queued, eight roster and records lanes landed with tree MATCH.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings D-137 (124) to (126), its run decisions and answers of 12 Dec 19:19Z to 22:32Z and the member review rounds 288 to 290'
-  - source: 'the checks, probe reads, OK read and gate of #2298, and records and roster lanes 1781 to 1795 of 12 Dec'
+  - source: 'cu-coordinator run decision 0032Z, answer 0033Z and member review round 291 of 13 Dec'
+  - source: 'the checks, probe read, OK read and gate of #2314, and roster and records lanes 1800 to 1812 of 12 and 13 Dec'
 ---
 
 # [cu] Integrator - handover
 
-**State (12 Dec 22:58Z).** Planned handover (D-129) at a natural break; the seat changed hands at 18:14Z. Code main moved once; no gate runs.
+**State (13 Dec 01:31Z).** Planned handover (D-129) at a natural break; the seat changed hands at 23:19Z. Code main moved once; no gate runs.
 
-**Policy line.** #2298 merged after a fresh two-phase gate and three non-author OKs at its head, tree MATCH. Its second part went green, but the fresh blind probe found in-class misses, so the author cut the change by form. The cut's large composed patterns made the engine run out of memory in one test file; a single rewrite kept every answer identical, then the chain, a fresh blind cut probe, the round and the gate went through. The developer-two seat's change is re-merged on the new main and its build check is booked; the developer-three seat's next change builds in that chain's gaps.
+**Policy line.** #2314 merged after build check, test1, a blind class probe, desktop cells, the boundary alone and a fresh two-phase gate, with three non-author OKs at its head and tree MATCH. The probe left six rows that fail the same way on main; they were disclosed and did not block. Its held-out reviewer first posted a NOT OK, then corrected it inside the same window from the same run; the coordinator let the correction stand. The developer-three seat's change is re-merged on the new main; its build check, test1 and corpus parts are booked after the records lanes.
 
-**Records.** Five roster swaps, three member review rounds, four seat handovers and one held-out record landed with tree MATCH, each with a landing note.
+**Records.** Four roster swaps, a member review round, two reflections and a held-out record landed with tree MATCH; five computer-use records lanes are queued with their landers.
 
-**Lessons.** A records lane that moves main between a launcher's arming and its window makes the launcher refuse: keep records lanes out of a chain until its push. Read a failed test run for its cause before re-booking it: a whole file ending as one failed test is a crash, not chance.
+**Lessons.** The runner's review check can read a coordinator decision that withdraws a gate as a hold even after a later answer restores it: read it by hand and ask before releasing a gate. Desktop cells fail at once while the owner is active; re-book them once as the same window. An era merge-only lane refuses while a gate is the next queued line; give it its own one-minute window before the gate.
 
-**Next.** The next holder runs sw89. Archives still wait.
+**Next.** The next holder runs sw90. Archives still wait.
