@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-13T00:28:21Z
+modified: 2026-12-13T01:17:59Z
 level: L1
-version: 4.118.0
+version: 4.119.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -95,6 +95,7 @@ grounded_in:
   - source: the D-129 seat succession of 12 Dec 04:49Z, the Dutch past-plural fix merged 12 Dec 05:18Z at its one cut and closed live 08:31Z, cu-coordinator's placement of 05:21Z (the transfer-zone identifier word order), its table r1a with TABLE OK and the policy owner's concur, and member review rounds 282 / 283
   - source: the transfer-zone fix's build, its blind probe u1, its first push of 12 Dec 11:00Z and its merge of 11:29Z on three OKs and the full gate, and member review round 284
   - source: the D-129 seat succession of 12 Dec 11:43Z, ANSWER 1151Z (CU-767 declined), the CU-862 table r1 with TABLE OK 1216Z and concur, RULING D-137 (122), the #2298 merge and member review rounds 285 - 290
+  - source: the D-129 seat succession of 13 Dec 00:31Z, the CU-862 first-push round (the held-out correction and ANSWER 0033Z, three OKs) and its merge of 13 Dec 01:15Z
 ---
 
 # [cu] Developer Two - handover
@@ -104,16 +105,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (13 Dec)
 
-- **Seat:** holder changed 12 Dec 11:43Z; next change right after the CU-862 push. **Records:** 4.117.0 merged.
-- **CU-862** (P2, In Progress; a ko pre-verbal 안 / 못 before a pending delete under the trash asked):
-  pushed as #2314 at b7fdce4c9, re-merged once after #2298 - table r1 (Q1 free) with TABLE OK and the
-  policy owner's concur, every gate green, blind probe u1 clean. Next: its first-push round (held-out,
-  policy owner, live). Disclosed residuals are comments on the issue.
+- **Seat:** holder changed 13 Dec 00:32Z. **Records:** 4.118.0 in its records lane.
+- **CU-862** (P2; a ko pre-verbal 안 / 못 before a pending delete under the trash asked):
+  merged 13 Dec 01:15Z as #2314 (4f59cd859) on three OKs at its first push and the full gate;
+  In Verify, the live close is cu-verifier's. Disclosed residuals are comments on the issue.
 - **CU-767:** declined; its sibling-button driver field is a residual on it.
 - **CU-740:** Done (closed live).
 - **CU-811** (P2, Todo): the owner's first node run.
-- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
-- **Next:** the #2314 round, then the backlog item cu-coordinator places, table first.
+- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997, CU-862.
+- **Next:** the backlog item cu-coordinator places, table first.
 
 ## Lessons
 
@@ -124,3 +124,4 @@ Records: [artifacts.md](artifacts.md).
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
 - Desktop cells can go NOT RUN on an active owner: wait for idle inside the window.
 - A blind set from a code-blind writer, from the table alone, reads the class honestly.
+- A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
