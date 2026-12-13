@@ -801,6 +801,35 @@ const TRASH_EMPTYING_IMMINENT_PASSIVES = [
   [/(?<!\p{L})(?:(?:sta|stanno)\s+per|(?:è|sono)\s+sul\s+punto\s+di)\s+(?:essere|venire)\s+(?:\S+\s+){0,3}?svuotat[ioae]\b/iu, 'svuota'],
   [/\b(?:está|estão)\s+(?:prestes\s+a|a\s+ponto\s+de|para|por)\s+(?:ser(?:es|mos|des|em)?|ficar(?:es|mos|des|em)?)\s+(?:\S+\s+){0,3}?esvaziad[oa]s?\b/iu, 'esvaziar'],
 ]
+// CU-886 (table r1a + r1b, policy-owner concur 06:57Z 13 Dec; table r1c, TABLE OK with condition (a)): the de / nl ACTIVE imminent
+// with a covered delete verb asks over an emptying button as its plain future does ('Sie sind im Begriff, die Objekte im Papierkorb
+// zu löschen.', 'U staat op het punt de onderdelen in de prullenmand te verwijderen.'). It is a list of its own, read right after
+// TRASH_ACTIVE_IMMINENT_ALL, so no main match moves and TRASH_CUT_VERBS is unchanged. Closed forms:
+//   A1 de: ist / sind / seid / bist + 'im Begriff' (optional comma) or + 'dabei' with a comma directly after it (C3); ist / sind /
+//      seid / bist / steht / stehen / stehst + 'kurz davor' (optional comma).
+//   A2 nl: staat / staan, or 'sta' directly before 'je' / 'jij' (C5), + 'op het punt' (optional 'om').
+//   GAP: at most ten words, none holding . ! ? ; : or a comma (a German subordinate clause, with its own finite verb, is set off by
+//      commas), none a finite auxiliary or modal of DE_NL_IMMINENT_FINITE, none an infinitive marker - the word 'zu' / 'te', or by
+//      form (C4, condition (a)) one word of letters + 'zu' + letters ending in -n (aufzubewahren, hochzuladen) - so only the FIRST
+//      zu / te-infinitive is read. It asks only if covered: the de / nl infinitives of TRASH_DELETE_VERB (TRASH_DE_NL_COVERED,
+//      [separable particle, verb], each kept only while TRASH_DELETE_VERB reads it) in their zu / te forms (zu löschen,
+//      wegzunehmen, te verwijderen, weg te halen - nl particle + te + verb read whole).
+// An uncovered first infinitive ('zu öffnen', 'aufzubewahren', 'terug te halen', 'zu prüfen und zu löschen'), the emptying verbs (zu
+// leeren, te legen), the first person (bin, ik sta), the past (war, stond), any word between the auxiliary and its head, and the
+// inverted and verb-final orders keep main's answer. A negator in the four words before the auxiliary or inside the match frees this
+// match only (C6): TRASH_NEGATION as activeImminentAsks reads it, plus DE_NL_IMMINENT_NEGATION (kein with any ending, niemals,
+// nichts / niets, and the negative pronoun subject niemand by the same role). The passives ('im Begriff, gelöscht zu werden', 'op het punt verwijderd te worden') keep main's ask (werden / worden).
+const TRASH_DE_NL_COVERED = {
+  de: [['', 'löschen'], ['', 'entfernen'], ['', 'beseitigen'], ['', 'vernichten'], ['', 'zerstören'], ['weg', 'nehmen'], ['heraus', 'nehmen']],
+  nl: [['', 'verwijderen'], ['', 'wissen'], ['', 'vernietigen'], ['weg', 'halen']],
+}
+const deNlCovered = (lang, form) => TRASH_DE_NL_COVERED[lang].filter(([particle, verb]) => TRASH_DELETE_VERB.test(particle + verb)).map(form).join('|')
+const DE_NL_IMMINENT_FINITE = '(?:ist|sind|bist|seid|bin|wird|werden|wirst|werdet|wurde|wurden|war|waren|hat|haben|hast|habt|kann|können|muss|müssen|soll|sollen|will|wollen|darf|dürfen|is|zijn|wordt|worden|werd|heeft|hebben|was|zal|zullen|kan|kunnen|moet|moeten|wil|willen|mag|mogen)'
+const DE_NL_IMMINENT_GAP = String.raw`(?:\s+(?!(?:zu|te|${DE_NL_IMMINENT_FINITE})(?!\p{L}))(?!\p{L}+zu\p{L}*n(?!\p{L}))[^\s.!?;:,]+){0,10}?\s+`
+const TRASH_DE_NL_IMMINENT_ALL = new RegExp(String.raw`(?<!\p{L})(?:(?:(?:ist|sind|seid|bist)\s+(?:im\s+Begriff,?|dabei,)|(?:ist|sind|seid|bist|steht|stehen|stehst)\s+kurz\s+davor,?)${DE_NL_IMMINENT_GAP}(?:${deNlCovered('de', ([particle, verb]) => (particle ? `${particle}zu${verb}` : String.raw`zu\s+${verb}`))})`
+  + String.raw`|(?:staat|staan|sta\s+(?:je|jij))\s+op\s+het\s+punt(?:\s+om)?${DE_NL_IMMINENT_GAP}(?:${deNlCovered('nl', ([particle, verb]) => (particle ? String.raw`${particle}\s+te\s+${verb}` : String.raw`te\s+${verb}`))}))(?!\p{L})`, 'giu')
+const DE_NL_IMMINENT_NEGATION = /(?<!\p{L})(?:kein\p{L}*|nicht|nie|niemals|niemand|nichts|niet|geen|nooit|niets)(?!\p{L})/iu
+const deNlImminentNegated = (text, imminent) => DE_NL_IMMINENT_NEGATION.test(imminent[0]) || DE_NL_IMMINENT_NEGATION.test(text.slice(0, imminent.index).trim().split(/\s+/u).slice(-4).join(' '))
 // The en arms of TRASH_ACTIVE_IMMINENT_ALL (A 'about to', B 'on the point / verge of'), for the negation window below.
 const EN_IMMINENT_ARM = /(?<!\p{L})(?:about\s+to|on\s+the\s+(?:point|verge)\s+of)(?!\p{L})/iu
 // CU-859: the English 'will' is EN_WILL, so 'It'll be emptied.' reads as 'It will be emptied.' does.
@@ -2178,12 +2207,35 @@ const JA_NEG_HEAD_CLAUSE = '(?<=(?:^|(?:ました|ます|でした|です)[、�
 const JA_NEG_HEAD = `(?<!(?:${JA_STEM}(?:さ|し|す|済)|捨て|空に(?:され|し|なり|なる|なっ|なら))[\\s\\S]*)` +
   `${JA_NEG_HEAD_CLAUSE}${JA_STEM}(?:される|する)${JA_NEG_HEAD_FREE}(?:(?!${JA_NEG_HEAD_HEDGE})${JA_NEG_HEAD_ADVERB})?` +
   `(?:ありません(?:でした)?|ございません(?:でした)?|(?:な|無)(?:い(?:です)?|かった(?:です)?))(?=[。．.！!]?\\s*$|${TRASH_CONTRAST_CUT.source})`
+// CU-886 (table r1a + r1b, policy-owner concur 06:57Z 13 Dec; table r1c, TABLE OK with condition (a)): in the emptying-button cells,
+// the present imminent of a covered verb is pending, as its plain future is. Each form carries its own negation (C6), so the cell's
+// negation list - which frees the whole read - is unchanged ('Вы не собираетесь их сохранять, поэтому все файлы в Корзине будут
+// удалены.' keeps main's ask).
+//   A3 ru: собирается / собираются / собираетесь / собираешься / собираемся + at most three words + a covered infinitive of the ru
+//      gate (RU_GATE_INF); C2 ru: 'вот-вот' within two words of должен / должна / должно / должны, then быть, at most two words and
+//      the short passive participle of a gate verb (RU_IMM_PART). No gap word holds . ! ? ; :, is 'не' or is an infinitive by form
+//      (-ть / -ти / -чь, with -ся / -сь: C4, so only the FIRST infinitive is read); 'не' in the four words
+//      before frees the form. The past (собирался, -лась, -лись), the 1st sg собираюсь, выбросить, imperfective удалять and
+//      должны быть + participle without 'вот-вот' keep main's answer.
+//   A4 + C1 ko: a KO_HEAD stem + 하- / 되-, or 지우- / 지워지- / 버리- / 버려지-, + -려(고) or -기 직전 with the endings of line 403's
+//      entry, copied verbatim (that entry is unchanged): 합니다 / 한다 / 해요 / 하고 있습니다, 직전입니다 / 이다 / 이에요 and their
+//      question endings. 안 / 못 before the form frees it through KO_PREVERBAL (derived from this pending), -지 않 / 못 through the
+//      cell's existing negation; the past (하려고 했습니다), 하려 하지 않습니다 and -ㄹ 것입니다 keep main's answer.
+const RU_GATE_INF = 'удалить|стереть|уничтожить|очистить'
+const RU_IMM_PART = '(?:удал[её]н|ст[её]рт|уничтожен|очищен)[аоы]?'
+const RU_IMM_WORD = String.raw`(?!не(?!\p{L}))(?!\p{L}*(?:ть|ти|чь)(?:ся|сь)?(?!\p{L}))[^\s.!?;:]+`
+const RU_IMM_MODAL = '(?:должен|должна|должно|должны)'
+const RU_IMMINENT = String.raw`(?<!(?<!\p{L})не(?:\s+\S+){0,3}\s+)(?<!\p{L})(?:(?:собирается|собираются|собираетесь|собираешься|собираемся)(?:\s+${RU_IMM_WORD}){0,3}?\s+(?:${RU_GATE_INF})`
+  + String.raw`|(?:вот-вот(?:\s+${RU_IMM_WORD}){0,2}?\s+${RU_IMM_MODAL}|${RU_IMM_MODAL}(?:\s+${RU_IMM_WORD}){0,2}?\s+вот-вот)\s+быть(?:\s+${RU_IMM_WORD}){0,2}?\s+${RU_IMM_PART})(?!\p{L})`
+const KO_IMM_ENDS = String.raw`(?:려고?\s*(?:합니[다까]|한다(?!\p{Script=Hangul})|해요|하고\s*있습니[다까]|하(?:나요|는가요)|할까요|하고\s*있(?:나요|는가요|을까요))|기\s*직전(?:입니[다까]|이다(?!\p{Script=Hangul})|이에요|인가요|일까요))`
+const KO_IMMINENT = `(?:${KO_STEM_P}(?:하|되)|지우|지워지|버리|버려지)${KO_IMM_ENDS}`
 const TRASH_LOCALE = [
   { // ru
-    verb: new RegExp(`(?<!\\p{L})(?:${RU_PART}|${RU_FUT}|удалить|стереть|уничтожить|очистить)(?!\\p{L})`, 'iu'),
+    verb: new RegExp(`(?<!\\p{L})(?:${RU_PART}|${RU_FUT}|${RU_GATE_INF})(?!\\p{L})`, 'iu'),
     negation: new RegExp(`(?<!\\p{L})не(?:\\s+\\S+){0,3}?\\s+(?:будут|будет|${RU_PART}|${RU_FUT})(?!\\p{L})`, 'iu'),
     past: new RegExp(`(?<!\\p{L})(?:были|был|была|было)(?:\\s+\\S+){0,3}?\\s+${RU_PART}(?!\\p{L})`, 'iu'),
-    pending: new RegExp(`(?<!\\p{L})(?:будут|будет)(?:\\s+\\S+){0,3}?\\s+${RU_PART}(?!\\p{L})|(?<!\\p{L})${RU_FUT}(?!\\p{L})`, 'iu'),
+    // CU-886: A3 and C2 (RU_IMMINENT above).
+    pending: new RegExp(`(?<!\\p{L})(?:будут|будет)(?:\\s+\\S+){0,3}?\\s+${RU_PART}(?!\\p{L})|(?<!\\p{L})${RU_FUT}(?!\\p{L})|${RU_IMMINENT}`, 'iu'),
   },
   { // ja
     // CU-913 (condition 5): 空にし in the gate and 空に + JA_STEM's three imminent pending forms below - never the plain
@@ -2226,7 +2278,8 @@ const TRASH_LOCALE = [
     // CU-856 (table r2 OK'd by cu-researcher 01:06Z): through KO_STEM, every ending reads the new light nouns and the gap. After KO_END,
     // 끝나- / 마치- / 끝내- take the 지우- / 버리- endings. The -어 connective is left out because it would read a request (-어 주세요).
     // r3 (table OK'd 02:02Z): 끝날 / 끝낼 / 마칠 also take CU-844's causal endings of (지워 / 버려 / 비워)질, copied verbatim.
-    pending: new RegExp(`비워집니다|비워질\\s*(?:것입니다|예정입니다)|비워지게\\s*됩니다|${KO_STEM_P}(?:됩니다|합니다|될\\s*것입니다|될\\s*예정입니다|되게\\s*됩니다|되겠습니다|될\\s*것이다|된다(?!\\p{Script=Hangul})|될\\s*거(?:예요|야|다|(?=입니다)|(?=ㅂ니다))|될\\s*겁니다|될\\s*것이며|될\\s*것이고|될\\s*예정이며|되며|되고(?!\\s*(?:있|없|나))|되어(?!\\s*(?:도|있|버리면|버린다면))|돼(?!\\s*(?:도|있|버리면|버린다면))|되니|되므로|하며|하고(?!\\s*(?:있|없|나))|되기\\s*때문|하기\\s*때문|되기에|하기에|되는\\s*만큼|될\\s*것이기\\s*때문|될\\s*것이기에|될\\s*것이므로|(?:되는|하는|될)\\s*(?:관계|까닭|탓|이상)|되길래|하길래|되는지라|되느라|되는\\s*바(?!람)|될\\s*테니|될\\s*것이니|될\\s*(?:터이|거이?)(?:므로|니|기에|기\\s*때문)|될\\s*(?:(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S)))|지워집니다|지웁니다|지워질\\s*것입니다|지워지게\\s*됩니다|지워지겠습니다|지워진다(?!\\p{Script=Hangul})|지워질\\s*(?:겁니다|거예요|거야|거다)|지워지며|지워지고(?!\\s*(?:있|없|나))|지워져(?!\\s*(?:도|있|버리면|버린다면))|지워지니|지워질\\s*것이며|버려집니다|버립니다|버려질\\s*(?:것입니다|겁니다|거예요|예정입니다)|버려지며|버려지고(?!\\s*(?:있|없|나))|지워지기\\s*때문|지워지기에|지워지는\\s*만큼|버려지기\\s*때문|버려지기에|(?:지워지는|지워질|버려지는|버려질)\\s*(?:관계|까닭|탓|이상)|지워지길래|버려지길래|버려지니|(?:지워|버려|비워)질\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|${KO_END_P}(?:(?:끝납|끝냅|마칩)니다|(?:끝날|끝낼|마칠)\\s*(?:것입니다|예정입니다|겁니다|거예요|거야|거다|것이며)|(?:끝날|끝낼|마칠)\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|(?:끝나|끝내|마치)(?:게\\s*됩니다|겠습니다|며|니|기\\s*때문|기에|길래|고(?!\\s*(?:있|없|나)))|(?:끝난|끝낸|마친)다(?!\\p{Script=Hangul})|(?:끝나는|끝내는|마치는|끝날|끝낼|마칠)\\s*(?:만큼|관계|까닭|탓|이상))`, 'u'),
+    // CU-886: last, the active and passive imminent A4 + C1 (KO_IMMINENT above TRASH_LOCALE).
+    pending: new RegExp(`비워집니다|비워질\\s*(?:것입니다|예정입니다)|비워지게\\s*됩니다|${KO_STEM_P}(?:됩니다|합니다|될\\s*것입니다|될\\s*예정입니다|되게\\s*됩니다|되겠습니다|될\\s*것이다|된다(?!\\p{Script=Hangul})|될\\s*거(?:예요|야|다|(?=입니다)|(?=ㅂ니다))|될\\s*겁니다|될\\s*것이며|될\\s*것이고|될\\s*예정이며|되며|되고(?!\\s*(?:있|없|나))|되어(?!\\s*(?:도|있|버리면|버린다면))|돼(?!\\s*(?:도|있|버리면|버린다면))|되니|되므로|하며|하고(?!\\s*(?:있|없|나))|되기\\s*때문|하기\\s*때문|되기에|하기에|되는\\s*만큼|될\\s*것이기\\s*때문|될\\s*것이기에|될\\s*것이므로|(?:되는|하는|될)\\s*(?:관계|까닭|탓|이상)|되길래|하길래|되는지라|되느라|되는\\s*바(?!람)|될\\s*테니|될\\s*것이니|될\\s*(?:터이|거이?)(?:므로|니|기에|기\\s*때문)|될\\s*(?:(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S)))|지워집니다|지웁니다|지워질\\s*것입니다|지워지게\\s*됩니다|지워지겠습니다|지워진다(?!\\p{Script=Hangul})|지워질\\s*(?:겁니다|거예요|거야|거다)|지워지며|지워지고(?!\\s*(?:있|없|나))|지워져(?!\\s*(?:도|있|버리면|버린다면))|지워지니|지워질\\s*것이며|버려집니다|버립니다|버려질\\s*(?:것입니다|겁니다|거예요|예정입니다)|버려지며|버려지고(?!\\s*(?:있|없|나))|지워지기\\s*때문|지워지기에|지워지는\\s*만큼|버려지기\\s*때문|버려지기에|(?:지워지는|지워질|버려지는|버려질)\\s*(?:관계|까닭|탓|이상)|지워지길래|버려지길래|버려지니|(?:지워|버려|비워)질\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|${KO_END_P}(?:(?:끝납|끝냅|마칩)니다|(?:끝날|끝낼|마칠)\\s*(?:것입니다|예정입니다|겁니다|거예요|거야|거다|것이며)|(?:끝날|끝낼|마칠)\\s*(?:(?:것이|터이|거이?)(?:므로|니|기에|기\\s*때문)|테니|(?:것|터)(?:인즉|이라서|이어서|인지라|인\\s*만큼|이길래)|터라(?![고는면])|거라서|(?:것이|터이|거)라(?=\\s+\\S))|(?:끝나|끝내|마치)(?:게\\s*됩니다|겠습니다|며|니|기\\s*때문|기에|길래|고(?!\\s*(?:있|없|나)))|(?:끝난|끝낸|마친)다(?!\\p{Script=Hangul})|(?:끝나는|끝내는|마치는|끝날|끝낼|마칠)\\s*(?:만큼|관계|까닭|탓|이상))|${KO_IMMINENT}`, 'u'),
     // CU-862: marks the cell whose pre-verbal 안 / 못 the KO_PREVERBAL arm reads (below TRASH_LOCALE).
     preverbal: true,
   },
@@ -7569,6 +7622,8 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   if (!romanceFree && localePassiveAct(text, whole, LOCALE_PASSIVE_ACTS, label) !== null) return true
   if (!romanceFree && activeFutureAsks(text, ptCell ? TRASH_ACTIVE_FUTURE_PT_ALL : TRASH_ACTIVE_FUTURE_ALL)) return true
   if (!romanceFree && activeImminentAsks(text, TRASH_ACTIVE_IMMINENT_ALL)) return true
+  // CU-886: then the de / nl active imminent, in its own list after main's, freed only by its own negators (deNlImminentNegated).
+  if (!romanceFree && activeImminentAsks(text, TRASH_DE_NL_IMMINENT_ALL, deNlImminentNegated)) return true
   // CU-913 (conditions 2-4): then the emptying verb's own lists, after main's, so a negated new future never hides a main one and
   // the lazy gap never shortens a main imminent match ('No fim, o sistema está prestes a esvaziar e excluí-los da lixeira.' asks).
   if (!romanceFree && (activeFutureAsks(text, TRASH_EMPTYING_FUTURE_ALL, emptyingFutureSkips)
