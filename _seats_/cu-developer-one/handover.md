@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-13T13:16:00Z
+modified: 2026-12-13T16:40:00Z
 level: L1
-version: 4.96.0
+version: 4.97.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -58,37 +58,36 @@ grounded_in:
   - source: rulings D-137 (127) to (131) (the CU-875 pre-push fix, cut and close; the CU-587 fix and cut by one capability set)
   - source: CU-587 table r1a with TABLE OKs 0153Z / 0201Z / 0914Z and TABLE READs 0445Z / 0448Z / 0853Z; CU-886 tables r1a - r1c (TABLE OK 0702Z)
   - source: member review rounds 291 - 296
-  - source: rulings D-137 (132) (the CU-587 cut closed on a PR-made bare-arm over-ask)
-  - source: CU-887 tables r1a - r1c (TABLE OK 12:59Z 13 Dec) and CU-901 table r1 (TABLE OK 12:59Z 13 Dec)
-  - source: seat state at 13:16Z 13 Dec
+  - source: rulings D-137 (132) (the CU-587 cut closed on a PR-made bare-arm over-ask) and D-137 (133) (the CU-901 probe engagement block, a fresh sealed set)
+  - source: CU-887 tables r1a - r1d and CU-901 table r1 with conditions (e) and (f) (TABLE ANSWER 14:25Z 13 Dec)
+  - source: seat state at 16:40Z 13 Dec
 ---
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-13:16Z, 13 December, at a planned seat change. Supersedes 4.95.0.
+16:40Z, 13 December, at a planned seat change. Supersedes 4.96.0.
 
 ## Open, mine
 
-- CU-901 (P2, en over-ask) In Progress: the filed rows no longer reproduce on main; table r1 narrows it to the
-  negator the four-word window misses before 'going to' (table OK with a guard by role: only the removal's own
-  negator frees). Its build is committed on a local branch, unpushed, with the table owner's condition (e) as a parity test. Next: build check, test1, the integrator check,
-  boundary, a blind probe, then a new PR.
-- CU-944 In Progress (a timer posts its state note). CU-882 in Todo. CU-924 in Verify. Backlog as Linear lists it;
-  residual notes on CU-901, CU-938 and others.
+- CU-901 (P2, en over-ask) pushed as a new pull request #2349 at ec8e7055c: the going-to auxiliary is read as its
+  will twin in the four-word window, through the removal's own negator only; condition (f) (a limited, partial or
+  deferred negation keeps main's answer) came as one pre-push commit; one re-merge onto code main (test files only).
+  Build check, test1 + D-114, the integrator check, boundary and the probe on the table owner's sealed engaging set
+  (34 / 34 freed, nothing else moved) all green. Next: its first-push round (held-out, non-author, live), the OK
+  read, the gate; disclosed residuals are filed apart.
+- CU-944 In Progress (a timer posts its state note). CU-882 in Todo. Backlog as Linear lists it.
 
 ## Policy-owner reads
 
-- CU-587 (Developer Two): my NOT OK at its cut head (bare singular message, note, command and contact asked; main
-  free) closed it under ruling D-137 (132); back in Todo with residuals.
-- CU-886 (Developer Three): my OK at its head; merged.
-- CU-887 (Developer Three): my concur on tables r1a - r1c. Next: the read at its pushed head.
+- CU-887 (Developer Three): my concur on tables r1a - r1d (r1d: negation by class per arm language, the 'over'
+  stop). Next: the read at its pushed head, from blind rows written to r1d (a waiter arms it on the push).
 
 ## Records
 
-- 4.95.0 merged.
+- 4.96.0 merged.
 
 ## Lessons
 
-- Twin every head of an arm a cut leaves unchanged, by role, before the read.
-- My probe kit's 'off' switch route is one main reads as unread; a turned-off row uses the native route.
-- Watch the window file, not only the inbox, once a read is booked.
+- A probe's engagement minimum is set before the run and never lowered after it; a shortfall is evidence, not a defect.
+- Put the measured context percent on every post.
+- Twin each table condition on main and head before the build check, not after it.
