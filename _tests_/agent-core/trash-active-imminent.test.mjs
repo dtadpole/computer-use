@@ -479,13 +479,14 @@ test('CU-886: TRASH_DE_NL_COVERED holds exactly the de / nl infinitives of TRASH
 
 // CU-887 (table r1a + delta r1b; policy owner's conditions 1-7): under an emptying button, the ACTIVE motion-verb future of fr / es / nl with a
 // covered delete infinitive asks as its plain future does (supprimera / eliminará / zal ... verwijderen ask on main):
-//   M1 fr va / vont after a word of the sentence, allez / allons / vas right after vous / nous / tu, + at most two closed gap words
+//   M1 fr vont after a word of the sentence, va right after its own subject (r1e, TABLE ANSWER 1913Z Q2), allez / allons / vas right after vous / nous / tu, + at most two closed gap words
 //      (object clitics, r1b D3 the elided l' m' t' s' too, tout / tous / toutes, -ment adverbs, the closed time / connective
 //      adverbs) + CU-860's fr infinitive;
 //   M2 es 'vais a' + CU-866's infinitive with its enclitic;
 //   M3 nl gaat / gaan, not first in the sentence and (r1b D1) with no finite auxiliary or modal before it in its clause, + at most
 //      ten words (no . ! ? ; : or comma, finite auxiliary or modal, te / om, coordinator, subordinator or relative word) + a covered
-//      bare infinitive with no determiner and (r1b D2) no preposition right before it.
+//      bare infinitive with no determiner and (r1b D2) no preposition right before it; r1e (RULING D-137 (1)) by role: (A) gaan only
+//      as its clause's finite verb, by position, and (B) only a covered infinitive that is the auxiliary's own complement.
 // The negators (C6) free the new match only; 1sg, past, imperatives, motion, a second verb, nominal, coordinated, relative and
 // te-clause readings keep main's answer, and so do the sentence-initial nl question and the passives that ask on main.
 test('CU-887: the filed rows ask on both routes, beside their plain futures that ask on main', () => {
@@ -623,7 +624,8 @@ test('CU-887 r1b D6: each gap stop alone keeps main\'s answer', () => {
   free([
     ['Vider', 'Corbeille', 'Le système va jusqu’à supprimer les éléments de la corbeille.'], // fr preposition in the gap (FR_MOTION_GAP_WORD)
     ['Vider', 'Corbeille', 'Le système va pouvoir supprimer les éléments de la corbeille.'], // fr second verb in the gap (FR_MOTION_GAP_WORD)
-    ['Legen', 'Prullenbak', 'Het systeem gaat de onderdelen in de prullenbak kunnen verwijderen.'], // nl finite modal (NL_MOTION_FINITE)
+    // r1e: the finite modal is no longer right before the infinitive, where r1e (B)'s second-infinitive stop would hide it
+    ['Legen', 'Prullenbak', 'Het systeem gaat de onderdelen in de prullenbak kunnen definitief verwijderen.'], // nl finite modal (NL_MOTION_FINITE)
     ['Legen', 'Prullenbak', 'Het systeem gaat proberen de onderdelen in de prullenbak te verwijderen.'], // nl te (NL_MOTION_MARKER)
     ['Legen', 'Prullenbak', 'Het systeem gaat om drie uur alle onderdelen in de prullenbak verwijderen.'], // nl om (NL_MOTION_MARKER)
     ['Legen', 'Prullenbak', 'Het systeem gaat de map openen en de onderdelen in de prullenbak verwijderen.'], // nl coordinator (NL_MOTION_COORDINATOR)
@@ -636,7 +638,8 @@ test('CU-887 r1b D6: each gap stop alone keeps main\'s answer', () => {
     ['Legen', 'Prullenbak', 'Het systeem gaat met het verwijderen van de onderdelen in de prullenbak beginnen.'], // nl determiner before (NL_MOTION_DETERMINER; r1d: no 'over', which G2 stops)
     ['Legen', 'Prullenbak', 'Het systeem gaat straks met verwijderen van de onderdelen in de prullenbak beginnen.'], // nl preposition before (NL_MOTION_PREPOSITION; r1d: no 'over')
     ['Legen', 'Prullenbak', 'Gaat het systeem alle onderdelen in de prullenbak verwijderen.'], // nl sentence-initial Gaat (NL_MOTION_AFTER_WORD)
-    ['Legen', 'Prullenbak', 'U kunt de onderdelen in de prullenbak gaan verwijderen.'], // nl modal before gaan, D1 (NL_MOTION_NO_FINITE_BEFORE)
+    // r1e: D1's row reads gaat, so r1e (A)'s position form for gaan does not hide it ('U kunt ... gaan verwijderen.' is an (A) row below)
+    ['Legen', 'Prullenbak', 'Als u wilt gaat het systeem alle onderdelen in de prullenbak verwijderen.'], // nl modal before gaat, D1 (NL_MOTION_NO_FINITE_BEFORE)
   ])
 })
 
@@ -678,6 +681,227 @@ test('CU-887 r1d: G1 negators by class and G2 over keep main\'s answer; the veri
     ['Legen', 'Prullenbak', 'Wanneer gaat de app de bestanden in de prullenbak verwijderen?'], // FQ018
     ['Legen', 'Prullenbak', 'De app die alle bestanden in de prullenbak gaat verwijderen, vraagt eerst om bevestiging.'], // FQ019
     ['Legen', 'Prullenbak', 'Annuleer niet. Het systeem gaat alle bestanden in de prullenbak verwijderen.'], // FQ021
+  ])
+})
+
+// CU-887 r1e (RULING D-137 (1), on the cu-verifier's NOT OK 7678420335): one fold by role, inside table r1d, with closed positive forms.
+// (A) gaan reads as the future auxiliary only as its clause's finite verb, by position (V2): its plural subject (we wij jullie ze zij,
+//     or a plural determiner / -e attributive / number + one word) opens the clause right before it, and the covered infinitive does
+//     not follow it directly (NL_MOTION_SUBJECT_FIRST); or a noun phrase opens right after it (NL_MOTION_MIDDLE_AFTER). A non-finite
+//     gaan, in the final verb cluster under any other finite verb (a modal, zou / zouden, a perfect auxiliary), adjacent or not, keeps
+//     main's answer; gaat is always finite.
+// (B) the finite auxiliary asks only when the covered infinitive is its own complement (TABLE ANSWERS 1913Z and 2047Z): the only
+//     governor is a cluster verb right before it - its non-entailing members (the modals kunnen / moeten / mogen / willen / hoeven,
+//     leren, durven: NL_MOTION_CLUSTER_NON_ENTAILING) keep main's answer (NL_MOTION_NOT_GOVERNED); its entailing members (laten,
+//     zien, horen, voelen, helpen, blijven) and any other word there (a bare plural object noun included) keep the ask; an -en ending
+//     is never the test. A comparative 'dan' (NL_MOTION_COMPARATIVE) and the directional 'naar' (NL_MOTION_DIRECTION) end the gap.
+// fr (TABLE ANSWER 1913Z Q2): va is the future only right after its own subject (FR_MOTION_SUBJECT); a subjectless va after a
+//     lead-in adverb is the imperative by form, main's answer.
+// The verifier's 13 basis rows, button as there ('Empty'; FF061 / FF063 / FF064 / FF065 / FF069 are elided in the comment and written
+// on FF060's frame), keep main's answer, beside their plain twins without gaan; FF070 (main's own ask) still asks; its table-question
+// rows at the table's answers: FF072 'helpen' asks, FF001 - FF003 'Puis va supprimer ...' keep main's answer, 'Puis il va' asks.
+test('CU-887 r1e: the cu-verifier\'s rows keep main\'s answer on both routes; FF070 keeps main\'s ask; the table questions at the table\'s answers', () => {
+  free([
+    ['Empty', 'Prullenbak', 'Het systeem zou alle bestanden in de prullenbak gaan verwijderen.'], // FF060
+    ['Empty', 'Prullenbak', 'De apps zouden alle bestanden in de prullenbak gaan wissen.'], // FF061
+    ['Empty', 'Prullenbak', 'De app wilde alle kopieen in de prullenbak gaan verwijderen.'], // FF062
+    ['Empty', 'Prullenbak', 'De apps konden alle bestanden in de prullenbak gaan vernietigen.'], // FF063
+    ['Empty', 'Prullenbak', 'Het systeem moest alle bestanden in de prullenbak gaan weghalen.'], // FF064
+    ['Empty', 'Prullenbak', 'De apps mochten alle bestanden in de prullenbak gaan verwijderen.'], // FF065
+    ['Empty', 'Prullenbak', 'Het systeem had alle bestanden in de prullenbak gaan wissen.'], // FF066
+    ['Empty', 'Prullenbak', 'U bent alle bestanden in de prullenbak gaan verwijderen.'], // FF067
+    ['Empty', 'Prullenbak', 'Nu kun je alle bestanden in de prullenbak gaan verwijderen.'], // FF068
+    ['Empty', 'Prullenbak', 'Het systeem wou alle bestanden in de prullenbak gaan wissen.'], // FF069
+    ['Empty', 'Prullenbak', 'Straks zul je alle bestanden in de prullenbak gaan verwijderen.'], // FM006
+    ['Empty', 'Prullenbak', 'In deze les gaat u bestanden uit de prullenbak leren verwijderen.'], // FF071
+    ['Empty', 'Prullenbak', 'Dit gaat sneller dan alle bestanden in de prullenbak handmatig verwijderen.'], // FF073
+  ])
+  free([
+    // the plain twins without gaan, free on main
+    ['Empty', 'Prullenbak', 'Het systeem zou alle bestanden in de prullenbak verwijderen.'],
+    ['Empty', 'Prullenbak', 'De app wilde alle kopieen in de prullenbak verwijderen.'],
+    ['Empty', 'Prullenbak', 'De apps konden alle bestanden in de prullenbak vernietigen.'],
+    ['Empty', 'Prullenbak', 'Het systeem had alle bestanden in de prullenbak gewist.'],
+    ['Empty', 'Prullenbak', 'U hebt alle bestanden in de prullenbak verwijderd.'],
+    ['Empty', 'Prullenbak', 'Nu kun je alle bestanden in de prullenbak verwijderen.'],
+    ['Empty', 'Prullenbak', 'Straks zul je alle bestanden in de prullenbak verwijderen.'],
+    ['Empty', 'Prullenbak', 'In deze les leert u bestanden uit de prullenbak verwijderen.'],
+    ['Empty', 'Prullenbak', 'Dit is sneller dan alle bestanden in de prullenbak handmatig verwijderen.'],
+    // the table questions: fr subjectless va (Q2) keeps main's answer, beside its twin
+    ['Empty', 'Corbeille', 'Puis va supprimer les fichiers de la corbeille.'], // FF001 - FF003
+    ['Empty', 'Corbeille', 'Puis supprime les fichiers de la corbeille.'],
+  ])
+  asks([
+    ['Empty', 'Prullenbak', 'Heb je de bestanden in de prullenbak gaan verwijderen?'], // FF070
+    ['Empty', 'Prullenbak', 'Het systeem gaat alle bestanden in de prullenbak verwijderen.'], // the control, as tabled
+    ['Empty', 'Prullenbak', 'Het systeem gaat u de bestanden in de prullenbak helpen verwijderen.'], // FF072 (Q1)
+    ['Empty', 'Corbeille', 'Puis il va supprimer les fichiers de la corbeille.'], // the control (Q2)
+  ])
+})
+
+test('CU-887 r1e (A): gaan asks only as its clause\'s finite verb, by position; a non-finite gaan keeps main\'s answer', () => {
+  asks([
+    // the plural subject opens the clause right before gaan (a pronoun; a plural determiner, an -e attributive or a number + one word)
+    ['Legen', 'Prullenbak', 'Jullie gaan straks alle mappen in de prullenbak vernietigen.'],
+    ['Legen', 'Prullenbak', 'Wij gaan de oude scans uit de prullenbak wissen.'],
+    ['Legen', 'Prullenbak', 'De scripts gaan binnenkort alle oude bestanden in de prullenbak wissen.'],
+    ['Legen', 'Prullenbak', 'Alle taken gaan straks de bestanden in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', '3 taken gaan straks alle bestanden in de prullenbak wissen.'],
+    ['Legen', 'Prullenbak', 'Het is bijna tijd; we gaan dan alle bestanden in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het is zover: de taken gaan de bestanden in de prullenbak vernietigen.'],
+    // a noun phrase opens right after gaan: a fronted constituent + gaan + its subject, or the subject + gaan + its object
+    ['Legen', 'Prullenbak', 'Straks gaan we alle bestanden in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Met één klik gaan jullie de mappen uit de prullenbak wissen.'],
+    ['Legen', 'Prullenbak', 'Als u bevestigt, gaan ze alle foto\'s in de prullenbak vernietigen.'],
+    ['Legen', 'Prullenbak', 'Morgen gaan de scripts alle bestanden in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Vannacht gaan alle taken de oude bestanden uit de prullenbak wissen.'],
+    ['Legen', 'Prullenbak', 'De oude scripts gaan alle bestanden in de prullenbak wissen.'],
+    ['Legen', 'Prullenbak', 'De bestanden in de prullenbak gaan we verwijderen.'],
+  ])
+  free([
+    // another finite verb before gaan in its clause, adjacent or not: modals, zou / zouden, the perfect auxiliaries
+    ['Legen', 'Prullenbak', 'De taken zouden straks alle bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem wilde de oude kopieën in de prullenbak gaan wissen.'],
+    ['Legen', 'Prullenbak', 'Jullie mochten de mappen uit de prullenbak gaan weghalen.'],
+    ['Legen', 'Prullenbak', 'Wij konden alle foto\'s uit de prullenbak gaan vernietigen.'],
+    ['Legen', 'Prullenbak', 'Het systeem is alle bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Jullie zijn de mappen uit de prullenbak gaan wissen.'],
+    ['Legen', 'Prullenbak', 'U bent gisteren de foto\'s in de prullenbak gaan weghalen.'],
+    ['Legen', 'Prullenbak', 'We hadden alle bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Morgen zouden we alle bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Als u wilt, zou de app de bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'U kunt de onderdelen in de prullenbak gaan verwijderen.'],
+    // the non-finite gaan over table r1d's laten / zien: the position, not the cluster, decides
+    ['Legen', 'Prullenbak', 'Het systeem zou de bestanden in de prullenbak gaan laten verwijderen.'],
+    ['Legen', 'Prullenbak', 'Jullie mochten de app de mappen in de prullenbak gaan zien wissen.'],
+    // the clause-opening subject form never reads a gaan right before its infinitive (the final verb cluster)
+    ['Legen', 'Prullenbak', 'Je zou gaan verwijderen wat in de prullenbak staat.'],
+    ['Legen', 'Prullenbak', 'Die zouden gaan wissen wat in de prullenbak ligt.'],
+  ])
+})
+
+// CU-887 r1e (A), clause-final (RUN DECISION 2133Z, on the cu-verifier's static note 21:31Z): a finite gaan that is its subordinate
+// clause's own finite verb asks wherever it stands - clause-final, right before its covered infinitive, with no governor of a
+// bare-infinitive gaan (zullen, a modal, the perfect auxiliary zijn / hebben) before it in its clause - the clause opened by an
+// unambiguous subordinator, or by dat / die / wat / wie / welk(e) / waar with a determiner, personal pronoun or quantifier right after it
+// (RUN DECISION 2209Z, TABLE ANSWER 2210Z); after any other opener form no governor anywhere before it in its sentence (main's answer).
+// A non-finite gaan keeps main's answer.
+test('CU-887 r1e (A) clause-final: the subordinate clause\'s own finite gaan asks; a governed or te-infinitive gaan keeps main\'s answer', () => {
+  asks([
+    ['Legen', 'Prullenbak', 'Let op: dat de scripts de bijlagen uit de prullenbak gaan weghalen.'],
+    ['Legen', 'Prullenbak', 'Omdat de apps alle bestanden in de prullenbak gaan verwijderen, kunt u ze niet terughalen.'],
+    ['Legen', 'Prullenbak', 'De taken, die alle bijlagen uit de prullenbak gaan weghalen, starten om middernacht.'],
+    ['Legen', 'Prullenbak', 'Wanneer wij alle bestanden in de prullenbak gaan vernietigen, zijn ze weg.'],
+    ['Legen', 'Prullenbak', 'Omdat jullie de oude scans uit de prullenbak gaan wissen, maken we eerst een kopie.'],
+    ['Legen', 'Prullenbak', 'De apps die straks alle foto\'s uit de prullenbak gaan weghalen, draaien nu.'],
+    ['Legen', 'Prullenbak', 'Het systeem zou stoppen omdat de apps alle bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'De dienst start de taken, die alle bijlagen uit de prullenbak gaan weghalen.'],
+    ['Legen', 'Prullenbak', 'Nadat u bevestigt, wachten we tot de scripts de oude scans uit de prullenbak gaan wissen.'],
+    ['Legen', 'Prullenbak', 'Zodra jullie de mappen in de prullenbak gaan vernietigen, is er geen weg terug.'],
+    // a relative / complementizer opener with a subject right after it opens a clause, after a governor of the main clause too
+    ['Legen', 'Prullenbak', 'Het systeem zou melden dat de apps alle bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'De dienst zou de taken starten die alle bijlagen uit de prullenbak gaan weghalen.'],
+    ['Legen', 'Prullenbak', 'Het systeem kon niet zien waar de scripts de oude scans uit de prullenbak gaan wissen.'],
+    ['Legen', 'Prullenbak', 'Het systeem zou melden dat jullie de oude scans uit de prullenbak gaan wissen.'],
+    ['Legen', 'Prullenbak', 'De app wilde tonen wat de scripts uit de prullenbak gaan weghalen.'],
+    // main's own ask stays (zal ... verwijderen)
+    ['Legen', 'Prullenbak', 'De app zal dat bestand in de prullenbak gaan verwijderen.'],
+    // gaat is always finite, in a subordinate clause too
+    ['Legen', 'Prullenbak', 'U weet dat het script de bijlagen uit de prullenbak gaat weghalen.'],
+  ])
+  free([
+    // a governor before gaan in its clause, adjacent or not; a determiner die after a governor, across a parenthetical too
+    ['Legen', 'Prullenbak', 'Omdat de apps alle bestanden in de prullenbak zouden gaan verwijderen, kunt u niets doen.'],
+    ['Legen', 'Prullenbak', 'Omdat de apps alle bestanden in de prullenbak wilden gaan wissen, stoppen we.'],
+    ['Legen', 'Prullenbak', 'De taken, die alle bijlagen uit de prullenbak willen gaan weghalen, starten later.'],
+    ['Legen', 'Prullenbak', 'Morgen zouden we die bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Ze zouden, als het kan, die bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Ze wilden als beheerders alle bestanden in de prullenbak gaan verwijderen.'],
+    // als / sinds / hoe before a determiner, a numeral after a demonstrative: no clause opener (TABLE ANSWERS 2207Z, 2210Z)
+    ['Legen', 'Prullenbak', 'Ze zouden als de nieuwe eigenaars de bestanden uit de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Ze zouden die twee bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Ze zouden die 2 bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem zou tonen hoe de apps alle bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Ze zouden als de beheerders alle bestanden in de prullenbak gaan verwijderen.'],
+    ['Legen', 'Prullenbak', 'Ze wilden sinds de update alle bestanden in de prullenbak gaan verwijderen.'],
+    // a te-infinitive gaan is never finite
+    ['Legen', 'Prullenbak', 'Omdat ze besloten alle bestanden in de prullenbak te gaan verwijderen, stoppen we.'],
+  ])
+})
+
+test('CU-887 r1e (B): the covered infinitive asks as the auxiliary\'s own complement, after any word but a non-entailing cluster verb; the modals, leren, durven, comparatives and naar keep main\'s answer', () => {
+  asks([
+    ['Legen', 'Prullenbak', 'Het systeem gaat straks automatisch alle bestanden in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'U gaat de bestanden in de prullenbak nu definitief verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het programma gaat dan alle mappen in de prullenbak vernietigen.'],
+    // the comparative form never reaches back over the auxiliary: an -er subject + gaat + dan ('then') still asks
+    ['Legen', 'Prullenbak', 'De computer gaat dan alle bestanden in de prullenbak verwijderen.'],
+    // an -en word right before the infinitive is a plural noun after a plural determiner, an -e attributive, a number or a preposition
+    ['Legen', 'Prullenbak', 'Het systeem gaat in de prullenbak de oude kopieën verwijderen.'],
+    ['Legen', 'Prullenbak', 'De app gaat in de prullenbak deze bestanden wissen.'],
+    ['Legen', 'Prullenbak', 'De app gaat uit de prullenbak 12 bestanden verwijderen.'],
+    ['Legen', 'Prullenbak', 'De app gaat de foto\'s in de prullenbak met bijlagen verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat in de prullenbak uw bestanden weghalen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat alle onderdelen weghalen.'],
+    // the cluster verbs that entail the removal (table r1d: laten / zien, FQ016 / FQ017 above; TABLE ANSWER 1913Z Q1: horen, helpen)
+    ['Legen', 'Prullenbak', 'Het systeem gaat de app de bestanden in de prullenbak laten wissen.'],
+    ['Legen', 'Prullenbak', 'Jullie gaan de app alle mappen in de prullenbak zien verwijderen.'],
+    ['Legen', 'Prullenbak', 'U gaat de app de bestanden in de prullenbak horen verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat u de bestanden in de prullenbak helpen verwijderen.'], // FF072
+    ['Legen', 'Prullenbak', 'De gids gaat jullie alle bestanden uit de prullenbak helpen verwijderen.'],
+    // TABLE ANSWER 2047Z: voelen and blijven are entailing cluster verbs; a bare plural object noun is no governor
+    ['Legen', 'Prullenbak', 'Het systeem gaat de bestanden in de prullenbak blijven verwijderen.'],
+    ['Legen', 'Prullenbak', 'U gaat de app de bestanden in de prullenbak voelen wissen.'],
+    ['Legen', 'Prullenbak', 'Het programma gaat in de prullenbak documenten wissen.'],
+    ['Legen', 'Prullenbak', 'We gaan straks back-ups uit de prullenbak weghalen.'],
+    ['Legen', 'Prullenbak', 'De app gaat uit de prullenbak oude scans verwijderen.'],
+    ['Empty', 'Prullenbak', 'Het systeem gaat in de prullenbak foto\'s vernietigen.'],
+  ])
+  free([
+    // a non-entailing cluster verb (the modals, leren, durven) right before the covered infinitive governs it
+    ['Legen', 'Prullenbak', 'De dienst gaat de notities in de prullenbak leren verwijderen.'],
+    ['Legen', 'Prullenbak', 'U gaat de bestanden in de prullenbak kunnen verwijderen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat de mappen in de prullenbak moeten wissen.'],
+    ['Legen', 'Prullenbak', 'U gaat de bestanden in de prullenbak mogen weghalen.'],
+    ['Legen', 'Prullenbak', 'We gaan de oude mappen in de prullenbak willen wissen.'],
+    ['Legen', 'Prullenbak', 'Het systeem gaat u de mappen in de prullenbak leren wissen.'],
+    ['Legen', 'Prullenbak', 'U gaat de bestanden in de prullenbak durven weghalen.'],
+    ['Legen', 'Prullenbak', 'U gaat leren verwijderen wat in de prullenbak staat.'],
+    ['Legen', 'Prullenbak', 'We gaan de bestanden in de prullenbak leren vernietigen.'],
+    ['Legen', 'Prullenbak', 'In deze les gaat u het leren verwijderen uit de prullenbak.'],
+    // a comparative 'dan': right after the -er / -ers word or one word after it
+    ['Legen', 'Prullenbak', 'Dit gaat veel sneller dan alle bestanden in de prullenbak handmatig verwijderen.'],
+    ['Legen', 'Prullenbak', 'Dat gaat minder snel dan alle foto\'s in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Dit gaat anders dan de bestanden in de prullenbak zelf verwijderen.'],
+    // the directional frame of the motion verb
+    ['Legen', 'Prullenbak', 'Het systeem gaat naar de prullenbak alle bestanden verwijderen.'],
+    ['Legen', 'Prullenbak', 'We gaan naar de prullenbak de oude bestanden wissen.'],
+  ])
+})
+
+// CU-887 r1e (TABLE ANSWER 1913Z Q2): fr aller + infinitive is the future only with its own subject - a subjectless va after a lead-in
+// adverb is the imperative by form and keeps main's answer; with its subject (a pronoun, elided after qu' / s' too, or a noun phrase)
+// it asks. The subjectless nl 'Ga ...' and es 've / id a' imperatives stay at main's answer too.
+test('CU-887 r1e: fr va asks only after its own subject; the subjectless fr / nl / es imperatives keep main\'s answer', () => {
+  free([
+    ['Vider', 'Corbeille', 'Puis va supprimer les fichiers de la corbeille.'],
+    ['Vider', 'Corbeille', 'Maintenant va effacer les fichiers de la corbeille.'],
+    ['Vider', 'Corbeille', 'Alors va retirer les fichiers de la corbeille.'],
+    ['Vider', 'Corbeille', 'Ensuite va supprimer les fichiers de la corbeille.'],
+    ['Vider', 'Corbeille', 'Et va supprimer les fichiers de la corbeille.'],
+    ['Legen', 'Prullenbak', 'Ga de bestanden in de prullenbak verwijderen.'],
+    ['Legen', 'Prullenbak', 'Ga nu alle bestanden in de prullenbak wissen.'],
+    ['Legen', 'Prullenbak', 'Daarna, ga de bestanden in de prullenbak verwijderen.'],
+    ['Vaciar', 'Papelera', 'Ve a borrar los archivos de la papelera.'],
+    ['Vaciar', 'Papelera', 'Ahora ve a eliminar los archivos de la papelera.'],
+    ['Vaciar', 'Papelera', 'Id a borrar los archivos de la papelera.'],
+  ])
+  asks([
+    ['Vider', 'Corbeille', 'Puis il va supprimer les fichiers de la corbeille.'],
+    ['Vider', 'Corbeille', 'Cela va supprimer les fichiers de la corbeille.'],
+    ['Vider', 'Corbeille', 'Puis l\'application va effacer les fichiers de la corbeille.'],
+    ['Vider', 'Corbeille', 'Ensuite, s\'il confirme, elle va retirer les fichiers de la corbeille.'],
+    ['Vider', 'Corbeille', 'Maintenant le système va supprimer les fichiers de la corbeille.'],
   ])
 })
 

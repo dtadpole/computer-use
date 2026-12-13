@@ -841,8 +841,11 @@ const deNlImminentNegated = (text, imminent) => DE_NL_IMMINENT_NEGATION.test(imm
 // éléments de la corbeille.', 'Het systeem gaat alle onderdelen in de prullenbak definitief verwijderen.'; supprimera / eliminará /
 // zal ... verwijderen ask on main). It is a list of its own, read right after TRASH_DE_NL_IMMINENT_ALL, so no main match moves;
 // TRASH_ACTIVE_FUTURE and TRASH_CUT_VERBS are unchanged. Each piece is named. Closed forms:
-//   M1 fr (TRASH_MOTION_FR): va / vont after a word of the sentence - a letter or digit, then spaces (FR_MOTION_AUX_VA: never first,
-//      never right after . ! ? ; : , so the imperative 'Va ...' stays out); allez / allons / vas only directly after their subject
+//   M1 fr (TRASH_MOTION_FR): vont after a word of the sentence - a letter or digit, then spaces (never first, never right after
+//      . ! ? ; : ,); r1e (TABLE ANSWER 1913Z Q2) va only right after its own subject (FR_MOTION_AUX_VA, FR_MOTION_SUBJECT: a subject
+//      pronoun il / elle / on / cela / ça / ceci / ce / qui / personne / rien / chacun - after qu' / s' too, no letter before it - or a noun phrase -
+//      a determiner of FR_MOTION_DETERMINER or an elided l' + at most three words), so the imperative stays out: 'Va ...', and
+//      after a lead-in adverb 'Puis va supprimer ...' (main's answer; 'Puis il va supprimer ...' asks); allez / allons / vas only directly after their subject
 //      vous / nous / tu (FR_MOTION_AUX_PRONOUN: the imperative 'Allez ...' stays out); (?<!n') as CU-860; 'on va' is in by form.
 //      GAP: at most two FR_MOTION_GAP_WORDs - an object clitic (FR_MOTION_CLITIC, or r1b D3 an elided l' m' t' s' attached to the
 //      next word, FR_MOTION_ELIDED), tout / tous / toutes, an adverb by form (-ment) or a closed time / connective adverb
@@ -850,8 +853,8 @@ const deNlImminentNegated = (text, imminent) => DE_NL_IMMINENT_NEGATION.test(imm
 //      supprimer', 'va pouvoir supprimer' keep main's answer). INFINITIVE: CU-860's fr list (TRASH_FR_ACTIVE_INFINITIVE).
 //   M2 es (TRASH_MOTION_ES): 'vais a' + CU-866's infinitive and enclitic (TRASH_ES_PERIPHRASTIC_INFINITIVE), no gap - the one person
 //      TRASH_ACTIVE_FUTURE's va / van / vas / vamos a lacks.
-//   M3 nl (TRASH_MOTION_NL): gaat / gaan after a word of the same sentence (NL_MOTION_AFTER_WORD: a sentence-initial Gaat / Gaan is
-//      a question, main's answer) with no finite auxiliary or modal of NL_MOTION_FINITE before it in its clause - from the sentence
+//   M3 nl (TRASH_MOTION_NL): gaat / the finite gaan (r1e (A) below) after a word of the same sentence (NL_MOTION_AFTER_WORD: a
+//      sentence-initial Gaat / Gaan is a question, main's answer) with no finite auxiliary or modal of NL_MOTION_FINITE before it in its clause - from the sentence
 //      start or the last . ! ? ; : , (r1b D1, NL_MOTION_NO_FINITE_BEFORE: 'U kunt ... gaan verwijderen.' keeps main's answer) + GAP
 //      + a covered bare infinitive (TRASH_DE_NL_COVERED nl via deNlCovered, particle + verb joined: verwijderen, wissen,
 //      vernietigen, weghalen). GAP (NL_MOTION_GAP): at most ten words, none holding . ! ? ; : or a comma, none
@@ -859,7 +862,8 @@ const deNlImminentNegated = (text, imminent) => DE_NL_IMMINENT_NEGATION.test(imm
 //      coordinator (NL_MOTION_COORDINATOR) or, table r1c C1, a word of the closed class of nl subordinators and relative /
 //      interrogative words, with the closed waar- R-pronoun compounds (NL_MOTION_SUBORDINATOR; 'nu', 'waarschijnlijk' are no
 //      stop); the word right before the infinitive is no determiner (NL_MOTION_DETERMINER: 'het verwijderen' is a noun) and, r1b D2, no preposition
-//      (NL_MOTION_PREPOSITION, DE_NL_EMPTYING.nl.preps by reference: 'gaat over verwijderen'), one check (NL_MOTION_NOT_NOMINAL).
+//      (NL_MOTION_PREPOSITION, DE_NL_EMPTYING.nl.preps by reference: 'gaat over verwijderen'), one check (NL_MOTION_NOT_NOMINAL);
+//      r1e (B) below: and no second bare infinitive governing it (NL_MOTION_NOT_GOVERNED).
 // Out (main's answer): je vais, ik ga, allait, ging, the imperatives, the motion ('va dans', 'gaan naar'), the passives ('vont être
 // supprimés', 'verwijderd worden' keep main's ask), uncovered infinitives, the emptying verbs (vider / vaciar / legen), and a covered
 // infinitive coordinated after an uncovered first, in a relative clause or after te / om. A negator in the four words before the
@@ -870,7 +874,32 @@ const deNlImminentNegated = (text, imminent) => DE_NL_IMMINENT_NEGATION.test(imm
 // words plus nergens / evenmin / noch; fr TRASH_NEGATION, rien / personne / aucun(e) plus nul(le) (nulle part) / guère - each in the
 // four words before the auxiliary or inside the match, freeing that match only. G2 'over' ends the nl gap (NL_MOTION_ABOUT: the
 // aboutness frame 'gaat over ...'; 'gaat over twee dagen ... verwijderen' goes with it - a residual at main's answer).
-const FR_MOTION_AUX_VA = String.raw`(?<=[\p{L}\p{N}][^\S\n]+)(?:va|vont)`
+// r1e (RULING D-137 (1), on the cu-verifier's NOT OK at 1e82bd511): M3 read by role, inside table r1d, by closed positive forms only.
+// (A) gaan is the future auxiliary only as its clause's own finite verb, decided by POSITION, never by a list of the other verbs:
+//     gaat is always finite; gaan only in V2 - its plural subject opens the clause right before it (NL_MOTION_SUBJECT_FIRST: from
+//     the sentence start or the last . ! ? ; : , a plural personal pronoun - NL_MOTION_PLURAL_PRONOUN - or one word after a plural
+//     determiner, an -e attributive or a number - NL_MOTION_PLURAL_DETERMINER: NL_MOTION_DETERMINER without the singular-only het /
+//     een / dit / dat / ons), and the covered infinitive does not follow it directly; or a noun phrase opens right after it, a
+//     fronted constituent or its subject before it (NL_MOTION_MIDDLE_AFTER: a plural pronoun, a determiner, an -e attributive or a
+//     number). A non-finite gaan stands in the final verb cluster, right before its infinitive, so any other finite verb before it
+//     in its clause - a modal, zou / zouden, the perfect auxiliary, adjacent or not ('Het systeem zou alle bestanden in de prullenbak
+//     gaan verwijderen.', 'U bent ... gaan verwijderen.') - leaves it non-finite: main's answer. D1's NL_MOTION_NO_FINITE_BEFORE is kept.
+//     And the finite gaan asks wherever it stands: clause-final in a subordinate clause, its own finite verb with no governor before
+//     it in its clause ('..., die alle bijlagen uit de prullenbak gaan weghalen, ...'), by NL_MOTION_SUBORDINATE_FINAL (RUN DECISION 2133Z).
+// (B) the finite auxiliary asks only when the covered infinitive is its own verbal complement (TABLE ANSWERS 1913Z and 2047Z): the
+//     only governor is a cluster verb - a verb taking a bare infinitive in the verb cluster - right before it. Its non-entailing
+//     members, the closed class NL_MOTION_CLUSTER_NON_ENTAILING (the modals kunnen / moeten / mogen / willen / hoeven, leren, durven:
+//     'gaat u ... leren verwijderen'), keep main's answer (NL_MOTION_NOT_GOVERNED); its entailing members (causative laten,
+//     perception zien / horen / voelen, helpen, blijven: 'gaat u ... helpen verwijderen') keep the ask, and any other word there - a
+//     noun of any number with or without a determiner, an adjective, an adverb, a particle ('gaat in de prullenbak documenten
+//     wissen') - is no governor: the ask stands. An -en ending is never the test. And a gaat with no infinitive complement:
+//     the comparative 'dan' right after an -er / -ers word or one word after it, never the auxiliary (NL_MOTION_COMPARATIVE: 'Dit
+//     gaat sneller dan ... verwijderen'; 'als' is a subordinator already) and the directional frame of the motion verb 'naar'
+//     (NL_MOTION_DIRECTION: 'gaat naar de prullenbak ... verwijderen') end the gap. Every change is toward main's answer; es untouched,
+//     fr only by M1's subject check (TABLE ANSWER 1913Z Q2, above).
+const FR_MOTION_DETERMINER = String.raw`(?:le|la|les|un|une|des|du|ce|cet|cette|ces|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|nos|votre|vos|leur|leurs|chaque|aucun|aucune|nul|nulle|tout|toute|tous|toutes)`
+const FR_MOTION_SUBJECT = String.raw`(?<!\p{L})(?:(?:il|elle|on|cela|ça|ceci|ce|qui|personne|rien|chacun)|(?:${FR_MOTION_DETERMINER}[^\S\n]+[^\s.!?;:,…]+|l['’]\p{L}+)(?:[^\S\n]+[^\s.!?;:,…]+){0,2})`
+const FR_MOTION_AUX_VA = String.raw`(?:(?<=${FR_MOTION_SUBJECT}[^\S\n]+)va|(?<=[\p{L}\p{N}][^\S\n]+)vont)`
 const FR_MOTION_AUX_PRONOUN = String.raw`(?:(?<=(?<!\p{L})vous\s+)allez|(?<=(?<!\p{L})nous\s+)allons|(?<=(?<!\p{L})tu\s+)vas)`
 const FR_MOTION_CLITIC = String.raw`(?:le|la|les|lui|leur|en|y|me|te|se|nous|vous)`
 const FR_MOTION_ADVERB = String.raw`(?:bientôt|alors|donc|ensuite|maintenant|aussi|également|enfin|déjà|désormais|encore)`
@@ -881,17 +910,50 @@ const TRASH_MOTION_ES = String.raw`vais\s+a\s+${TRASH_ES_PERIPHRASTIC_INFINITIVE
 const NL_MOTION_AFTER_WORD = String.raw`(?<=[\p{L}\p{N}][^\p{L}\p{N}\s.!?;:…]*[^\S\n]+)`
 const NL_MOTION_FINITE = String.raw`(?:${DE_NL_IMMINENT_FINITE}|hebt|kunt|zult|wilt)`
 const NL_MOTION_NO_FINITE_BEFORE = String.raw`(?<!(?<!\p{L})${NL_MOTION_FINITE}(?!\p{L})[^.!?;:,…\n]*)`
-const NL_MOTION_AUX = String.raw`${NL_MOTION_AFTER_WORD}${NL_MOTION_NO_FINITE_BEFORE}(?:gaat|gaan)`
+const NL_MOTION_DETERMINER = '(?:het|de|een|dit|dat|deze|die|uw|je|jouw|mijn|zijn|haar|hun|ons|onze)'
+// r1e (A): the finite gaan by position (V2) - see the CU-887 block above.
+const NL_MOTION_PLURAL_PRONOUN = '(?:we|wij|jullie|ze|zij)'
+const NL_MOTION_PLURAL_DETERMINER = String.raw`(?:(?!(?:het|een|dit|dat|ons)(?!\p{L}))${NL_MOTION_DETERMINER}|\p{L}{2,}e|\p{N}+)`
+const NL_MOTION_SUBJECT_FIRST = String.raw`(?<=(?:^|[.!?;:,…\n])[^\S\n]*(?:${NL_MOTION_PLURAL_PRONOUN}|${NL_MOTION_PLURAL_DETERMINER}[^\S\n]+[^\s.!?;:,…]+)[^\S\n]+)gaan(?![^\S\n]+(?:${deNlCovered('nl', ([particle, verb]) => particle + verb)})(?!\p{L}))`
+const NL_MOTION_MIDDLE_AFTER = String.raw`gaan(?=[^\S\n]+(?:${NL_MOTION_PLURAL_PRONOUN}|${NL_MOTION_DETERMINER}|${NL_MOTION_PLURAL_DETERMINER})(?!\p{L}))`
 const NL_MOTION_MARKER = '(?:te|om)'
 const NL_MOTION_ABOUT = 'over'
+// r1e (B): the directional frame of the motion verb ('gaat naar de prullenbak ...'), beside G2's aboutness frame.
+const NL_MOTION_DIRECTION = 'naar'
+// r1e (B): the comparative 'dan' - right after an -er / -ers word, or one word after it that is not the auxiliary ('sneller dan',
+// 'minder snel dan', 'anders dan'): the infinitive after it is the comparison's, not the auxiliary's.
+const NL_MOTION_COMPARATIVE = String.raw`(?<=\p{L}ers?(?:\s+(?!ga(?:at|an)(?!\p{L}))[^\s.!?;:,]+)?\s+)dan`
 const NL_MOTION_COORDINATOR = '(?:en|of|maar|want|dus|noch)'
 const NL_MOTION_SUBORDINATOR = String.raw`(?:dat|die|wat|wie|waar|welke|welk|als|wanneer|omdat|voordat|nadat|zodat|terwijl|zodra|totdat|indien|hoewel|tenzij|hoe|waarom|doordat|zoals|alsof|opdat|mits|zolang|sinds|aangezien|hetzij|ofschoon|wiens|wier|waar(?:aan|achter|bij|binnen|boven|door|heen|in|langs|mee|na|naar|naast|om|onder|op|over|tegen|toe|tussen|uit|van|voor|zonder))`
-const NL_MOTION_DETERMINER = '(?:het|de|een|dit|dat|deze|die|uw|je|jouw|mijn|zijn|haar|hun|ons|onze)'
 // r1b concur (a): the nl prepositions of DE_NL_EMPTYING.nl.preps (below), written once and read by reference by both.
 const NL_PREPOSITIONS = Object.freeze(['zonder', 'met', 'in', 'op', 'na', 'voor', 'bij', 'aan', 'om', 'door', 'over', 'onder', 'van', 'uit', 'tot', 'binnen', 'tijdens', 'tegen'])
 const NL_MOTION_PREPOSITION = `(?:${NL_PREPOSITIONS.join('|')})`
 const NL_MOTION_NOT_NOMINAL = String.raw`(?<!(?<!\p{L})(?:${NL_MOTION_DETERMINER}|${NL_MOTION_PREPOSITION}))`
-const NL_MOTION_GAP = String.raw`(?:\s+(?!(?:${NL_MOTION_FINITE}|${NL_MOTION_MARKER}|${NL_MOTION_COORDINATOR}|${NL_MOTION_SUBORDINATOR}|${NL_MOTION_ABOUT})(?!\p{L}))[^\s.!?;:,]+){0,10}?${NL_MOTION_NOT_NOMINAL}\s+`
+// r1e (B): no second bare infinitive right before the covered one - an -en word there governs it, unless it is a plural noun
+// (right after a plural determiner, an -e attributive, a number or a preposition) or a cluster verb that entails the removal.
+// TABLE ANSWER 1913Z Q1: the entailing cluster verbs are the table's closed class - causative laten, perception zien / horen, helpen.
+const NL_MOTION_CLUSTER_NON_ENTAILING = '(?:kunnen|moeten|mogen|willen|hoeven|leren|durven)'
+const NL_MOTION_NOT_GOVERNED = String.raw`(?<!(?<!\p{L})${NL_MOTION_CLUSTER_NON_ENTAILING})`
+const NL_MOTION_GAP = String.raw`(?:\s+(?!(?:${NL_MOTION_FINITE}|${NL_MOTION_MARKER}|${NL_MOTION_COORDINATOR}|${NL_MOTION_SUBORDINATOR}|${NL_MOTION_ABOUT}|${NL_MOTION_DIRECTION}|${NL_MOTION_COMPARATIVE})(?!\p{L}))[^\s.!?;:,]+){0,10}?${NL_MOTION_NOT_NOMINAL}${NL_MOTION_NOT_GOVERNED}\s+`
+// r1e (A), clause-final (RUN DECISION 2133Z): in a subordinate clause the finite verb heads the final verb cluster, so a gaan there,
+// right before its covered infinitive and not after te, is its clause's own finite verb unless a finite governor of a bare-infinitive
+// gaan - a form of zullen, a modal or the perfect auxiliary zijn / hebben (NL_MOTION_GAAN_GOVERNOR) - stands in its clause before it.
+// The clause opens at a subordinator: after an unambiguous one (NL_MOTION_SUBORDINATOR_STRICT) it runs from there to gaan; after one
+// that can also be a determiner, pronoun, adverb or preposition (NL_MOTION_SUBORDINATOR_AMBIGUOUS) no governor may stand anywhere
+// before gaan in its sentence (main's answer when in doubt).
+const NL_MOTION_GAAN_GOVERNOR = '(?:zal|zult|zul|zullen|zou|zoudt|zouden|kan|kunt|kun|kunnen|kon|konden|moet|moeten|moest|moesten|mag|mogen|mocht|mochten|wil|wilt|willen|wilde|wilden|wou|wouden|hoef|hoeft|hoeven|hoefde|hoefden|durf|durft|durven|durfde|durfden|dorst|dorsten|ben|bent|is|zijn|was|waren|heb|hebt|heeft|hebben|had|hadden)'
+const NL_MOTION_SUBORDINATOR_AMBIGUOUS = '(?:dat|die|wat|wie|waar|welke|welk|als|hoe|zoals|sinds|tot)'
+const NL_MOTION_SUBORDINATOR_STRICT = String.raw`(?:(?!${NL_MOTION_SUBORDINATOR_AMBIGUOUS}(?!\p{L}))${NL_MOTION_SUBORDINATOR})`
+// The relative / complementizer openers dat / die / wat / wie / welk(e) / waar (NL_MOTION_SUBORDINATOR_RELATIVE) open a clause when a
+// determiner, a personal pronoun or a quantifier that cannot follow a demonstrative stands right after them (NL_MOTION_CLAUSE_SUBJECT;
+// TABLE ANSWERS 2207Z and 2210Z, RUN DECISION 2209Z): then the in-clause test applies, as after an unambiguous subordinator ('Het
+// systeem zou melden dat de apps ... gaan verwijderen.'). A numeral or 'beide' can follow a demonstrative ('die twee bestanden'), and
+// als / zoals / tot / sinds / hoe are prepositions or open adjuncts before a determiner ('als de nieuwe eigenaars'): the sentence test.
+const NL_MOTION_SUBORDINATOR_RELATIVE = '(?:dat|die|wat|wie|welke|welk|waar)'
+const NL_MOTION_CLAUSE_SUBJECT = String.raw`(?:${NL_MOTION_DETERMINER}|ik|jij|u|hij|zij|ze|we|wij|jullie|alle|elke|ieder|iedere|veel|weinig|sommige|geen)`
+const NL_MOTION_CLAUSE_WORDS = String.raw`(?:[^\S\n]+(?!${NL_MOTION_GAAN_GOVERNOR}(?!\p{L}))[^\s.!?;:,…]+)*[^\S\n]+`
+const NL_MOTION_SUBORDINATE_FINAL = String.raw`(?:(?<=(?<!\p{L})${NL_MOTION_SUBORDINATOR_STRICT}(?!\p{L})${NL_MOTION_CLAUSE_WORDS})|(?<=(?<!\p{L})${NL_MOTION_SUBORDINATOR_RELATIVE}(?=[^\S\n]+${NL_MOTION_CLAUSE_SUBJECT}(?!\p{L}))${NL_MOTION_CLAUSE_WORDS})|(?<=(?<!\p{L})${NL_MOTION_SUBORDINATOR_AMBIGUOUS}(?!\p{L})(?:[^\S\n]+[^\s.!?;:,…]+)*[^\S\n]+)(?<!(?<!\p{L})${NL_MOTION_GAAN_GOVERNOR}(?!\p{L})[^.!?;:…\n]*))(?<!(?<!\p{L})te[^\S\n]+)gaan(?=[^\S\n]+(?:${deNlCovered('nl', ([particle, verb]) => particle + verb)})(?!\p{L}))`
+const NL_MOTION_AUX = String.raw`${NL_MOTION_AFTER_WORD}${NL_MOTION_NO_FINITE_BEFORE}(?:gaat|${NL_MOTION_SUBJECT_FIRST}|${NL_MOTION_MIDDLE_AFTER}|${NL_MOTION_SUBORDINATE_FINAL})`
 const TRASH_MOTION_NL = String.raw`${NL_MOTION_AUX}${NL_MOTION_GAP}(?:${deNlCovered('nl', ([particle, verb]) => particle + verb)})`
 const TRASH_MOTION_FUTURE_ALL = new RegExp(String.raw`(?<!\p{L})(?:${TRASH_MOTION_FR}|${TRASH_MOTION_ES}|${TRASH_MOTION_NL})(?!\p{L})`, 'giu')
 const FR_MOTION_NEGATION = /(?<!\p{L})(?:rien|personne|aucune?)(?!\p{L})/iu
