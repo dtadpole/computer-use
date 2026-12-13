@@ -10,6 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const HELPER = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'child-cleanup.mjs')).href
 const SILENT = 'process.stdin.resume()'
+// A child deaf to both stops the after hook tries first - stdin end and SIGTERM - that says when its handlers are in place.
+const STUBBORN = "process.on('SIGTERM', () => {}); process.stdin.on('end', () => {}); process.stdin.resume(); setInterval(() => {}, 1000); process.stdout.write('{\"ready\":true}\\n')"
 const alive = (pid) => { try { process.kill(pid, 0); return true } catch { return false } }
 
 /** Write `body` as a test file in a scratch folder, run it as a process bounded by `ms`, and return how it ended and its child's pid. */
@@ -17,7 +19,7 @@ function runFixture(t, body, ms) {
   const dir = mkdtempSync(join(tmpdir(), 'cu-mcp-cleanup-'))
   const pidFile = join(dir, 'child.pid')
   const file = join(dir, 'fixture.test.mjs')
-  writeFileSync(file, body.replaceAll('@HELPER@', HELPER).replaceAll('@PIDFILE@', JSON.stringify(pidFile)).replaceAll('@SILENT@', JSON.stringify(SILENT)))
+  writeFileSync(file, body.replaceAll('@HELPER@', HELPER).replaceAll('@PIDFILE@', JSON.stringify(pidFile)).replaceAll('@SILENT@', JSON.stringify(SILENT)).replaceAll('@STUBBORN@', JSON.stringify(STUBBORN)))
   let pid = null
   t.after(() => {
     if (pid && alive(pid)) process.kill(pid, 'SIGKILL')
@@ -60,6 +62,24 @@ test('a test that times out on its child', { timeout: 500 }, async (t) => {
   assert.equal(run.signal, null, 'the file ended by itself, not at the bound')
   assert.equal(run.status, 1)
   assert.match(run.stdout, /timed out after 500ms/)
+  assert.ok(!alive(run.pid), 'no child is left')
+})
+
+test('an owned child deaf to stdin end and SIGTERM: the SIGKILL fallback stops it and the file ends', { timeout: 40_000 }, (t) => {
+  const run = runFixture(t, `
+import { writeFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { ownedChild } from '@HELPER@'
+test('a child that ignores stdin end and SIGTERM', { timeout: 10_000 }, async (t) => {
+  const server = ownedChild(t, process.execPath, ['-e', @STUBBORN@], {}, { killAfterMs: 300 })
+  writeFileSync(@PIDFILE@, String(server.child.pid))
+  await server.jsonLines(1, 10_000)
+  await server.jsonLines(2, 300)
+})
+`, 30_000)
+  assert.equal(run.signal, null, 'the file ended by itself, not at the bound')
+  assert.equal(run.status, 1)
+  assert.match(run.stdout, /2 stdout lines not seen within 300 ms \(1 seen\)/, 'the child was ready - its handlers in place - before the stop')
   assert.ok(!alive(run.pid), 'no child is left')
 })
 
