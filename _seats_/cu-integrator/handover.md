@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-13T10:58:00Z
+modified: 2026-12-13T15:37:00Z
 level: L2
-version: 7.109.0
-description: 'What the next [cu] Integrator needs, state at 13 Dec 10:58Z: one cut closed at its first round, one pre-push fix blocked and cut, the cut pushed for its first round; seven records lanes and ten roster or records eras landed with tree MATCH.'
+version: 7.110.0
+description: 'What the next [cu] Integrator needs, state at 13 Dec 15:37Z: one policy change and one test-harness change merged after full gates, a second harness change gated next, two policy chains re-merged and rebuilt before their pushes; records and roster lanes landed with tree MATCH.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings D-137 (130) - (131) and their table and policy reads of 13 Dec'
-  - source: 'the checks and probe reads of the two pre-push chains, the push of #2332, and records and roster lanes 1829 to 1846 of 13 Dec'
+  - source: 'cu-coordinator run decisions and answers of 13 Dec 13:36Z - 15:31Z on the two pre-push chains, and the table owner''s condition (f) and table change r1d'
+  - source: 'the gates of #2335 and #2338, the checks and probe reads of the CU-901 chain, and records and roster lanes 1849 to 1870 of 13 Dec'
 ---
 
 # [cu] Integrator - handover
 
-**State (13 Dec 10:58Z).** Planned handover (D-129) at a natural break after the developer-two seat's cut was pushed for its first round; the seat changed hands at 05:56Z. No code merge in the shift; no gate ran.
+**State (13 Dec 15:37Z).** Planned handover (D-129) at a natural break; the seat changed hands at 11:52Z.
 
-**Policy line.** The developer-three seat's cut closed unmerged when the live read found a freed main ask inside a ruled role. The developer-two seat's one fix passed test1 and the integrator check, then its fresh blind probe blocked on one head-only ask on a want-free row; the coordinator ruled one pre-push cut by a closed positive set. The cut went green through build check, test1, the integrator check and two probe sets read per class, giving back seventeen rows to main's answer, filed apart. A second developer-three change is green through its whole pre-push chain and waits for the round to free.
+**Policy line.** The developer-three change for the imminent delete in four languages merged after a full two-phase gate on three non-author OKs, tree MATCH. A test-harness change merged next, so both waiting policy chains re-merged once onto the new code main; a green build check stood across a clean re-merge whose diff was the harness files only. Then one chain took a pre-push table change and the other a pre-push fix by role, so their later windows were taken out and re-booked at the new heads. The developer-one chain is green through build check, test1, the integrator check and the boundary; its blind probe blocked on the engagement minimum alone, with no off-want row, and waits for a ruling. The developer-three chain runs its five head corpus parts.
 
-**Records.** Seven computer-use records lanes and ten roster or records eras landed with tree MATCH, six seat changes among them.
+**Records.** Eight records lanes and eleven roster or records eras landed with tree MATCH, eight seat changes among them.
 
-**Lessons.** When a sealed probe set moves with a seat change, the author's launcher finds no rows and the window runs empty: book a probe only under the exact label the author names. A merge-only lane label must match the freeze allow-list, or the runner defers it to the morning requeue. At takeover the runner advances the cursor while the old window is still open, so the next lane's lander stays unarmed: arm that one by hand.
+**Lessons.** A merge-only lane started with no window open queues its own line: check the queue before adding one by hand, or the lane is booked twice. Keep era lanes off a boundary window; land them beside a node window. Insert queue lines only while a window is open: retry after the gap between windows.
 
-**Next.** The next holder runs sw92, the first-push round, the OK read and the gate. Archives still wait.
+**Next.** The next holder runs sw93, the second harness gate, the ruling on the probe block and the developer-three check. Archives still wait.
