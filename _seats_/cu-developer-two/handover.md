@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-13T11:37:29Z
+modified: 2026-12-13T15:26:13Z
 level: L1
-version: 4.122.0
+version: 4.123.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -98,6 +98,7 @@ grounded_in:
   - source: the D-129 seat succession of 13 Dec 00:31Z, the CU-862 first-push round (the held-out correction and ANSWER 0033Z, three OKs) and its merge of 13 Dec 01:15Z
   - source: the D-129 seat succession of 13 Dec 02:24Z, cu-coordinator's placement of 13 Dec 01:25Z and ANSWER 0202Z (CU-587 in the policy round's node gaps), its table r1a with TABLE OK and the policy owner's concur (1) - (8), its build check of 02:46Z and member review round 292
   - source: the D-129 seat successions of 13 Dec 05:20Z and 11:17Z, rulings D-137 (129) and (131) (the CU-587 pre-push fix by form and its one cut by a closed capability set), the first push of 13 Dec 10:57Z, the policy owner's NOT OK, the table answer of 11:27Z and ruling D-137 (132) (closed unmerged, CU-587 to Todo)
+  - source: cu-coordinator's placement of 13 Dec 11:43Z (the node-runner suite hang), its fix merged 13 Dec 13:33Z on two non-author OKs, the kill-path test pushed 14:23Z with two OKs, and the D-129 seat succession of 13 Dec 15:24Z
 ---
 
 # [cu] Developer Two - handover
@@ -107,18 +108,18 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (13 Dec)
 
-- **Seat:** holder changed 13 Dec 11:17Z (planned, D-129). **Records:** 4.121.0 merged.
-- **CU-587** (P2, Todo; granting an AI agent a tool, data store, device or account acted unasked):
-  pushed as a new PR at its one pre-push cut, every gate green; the policy owner found four PR-made
-  over-asks on the bare object arm (one message, note, command or contact). Ruling D-137 (132): closed
-  unmerged; residuals filed apart; no rebuild before a narrowed-scope ruling with TABLE OK.
-- **CU-811** (P2, Todo): the owner's first node run.
+- **Seat:** holder changed 13 Dec 15:24Z (planned, D-129). **Records:** 4.122.0 merged.
+- **CU-811** (P2, In Progress; the node runner): the `server.test.mjs` hang is fixed - test-owned
+  children end through one cleanup helper (#2338, merged). Its agreed minor, a child that ignores
+  SIGTERM so the kill fallback runs, is #2343: test only, two OKs, gate next. Open after it for the
+  owner's first real node run.
+- **CU-587** (P2, Todo; agent grants): closed unmerged at its one cut (D-137 (132)); no rebuild
+  before a narrowed-scope ruling with TABLE OK.
 - **In Verify:** CU-902, CU-709, CU-973, CU-997.
 - **Next:** the backlog item cu-coordinator places, table first.
 
 ## Lessons
 
-- An outgoing holder's launcher reads its inbox through that holder's own worktree: the successor stops it and re-arms a copy, never two.
 - After a seat change, a sender's window lines reach the new holder only once the sender's roster names it: ask before the window.
 - A free line is a class by role, never main's own readings: they carry main's word lists.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
@@ -126,3 +127,4 @@ Records: [artifacts.md](artifacts.md).
 - Desktop cells can go NOT RUN on an active owner: wait for idle inside the window.
 - A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
 - A cut that keeps an arm unchanged keeps that arm's word list: twin its heads before the table is agreed.
+- A test that starts a child owns its exit: one cleanup path with a kill fallback, and a mutant per path.
