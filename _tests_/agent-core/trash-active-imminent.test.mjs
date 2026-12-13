@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
@@ -308,4 +308,169 @@ test('CU-860 re-merge: pt \'no\' + a possessive before the auxiliary is no negat
     ['Empty', 'Trash', 'No Mac will delete the items in the Trash.'],
     ['Esvaziar', 'Lixeira', 'O sistema não está prestes a apagar os arquivos da lixeira.'],
   ])
+})
+
+// CU-886 (table r1a + r1b, policy-owner concur 06:57Z 13 Dec; table r1c, TABLE OK with condition (a)): under an emptying button, the
+// present imminent of de / nl / ru / ko with a covered delete verb asks as its plain future does:
+//   A1 de 'ist / sind / seid / bist im Begriff (,)', '... dabei,' (C3), '... / steht / stehen / stehst kurz davor (,)' + the FIRST
+//      zu-infinitive (a separable infix form by form counts, C4), covered: the de verbs of TRASH_DELETE_VERB;
+//   A2 nl 'staat / staan / sta je / sta jij (C5) op het punt (om)' + the first te-infinitive (particle + te + verb read whole), covered;
+//      the A1 / A2 gap: at most ten words with no . ! ? ; : or comma, no finite auxiliary or modal;
+//   A3 ru 'собирается / -ются / -етесь / -ешься / -емся' + at most three words + удалить / стереть / уничтожить / очистить;
+//   C2 ru 'вот-вот' within two words of должен / -на / -но / -ны + быть + at most two words + a covered short participle;
+//   A4 + C1 ko a KO_HEAD stem + 하- / 되-, 지우- / 지워지- / 버리- / 버려지- + -려(고) or -기 직전 with line 403's endings.
+// The negators (C6) free the new match only; past, first person, uncovered verbs and every other cell keep main's answer.
+test('CU-886: the filed rows ask on both routes, beside their plain futures that ask on main', () => {
+  asks([
+    ['Entleeren', 'Papierkorb', 'Sie sind im Begriff, die Objekte im Papierkorb zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Sie werden die Objekte im Papierkorb löschen.'],
+    ['Legen', 'Prullenmand', 'U staat op het punt de onderdelen in de prullenmand te verwijderen.'],
+    ['Legen', 'Prullenmand', 'Het systeem zal de onderdelen in de prullenmand verwijderen.'],
+    ['Очистить', 'Корзина', 'Вы собираетесь удалить объекты в корзине.'],
+    ['Очистить', 'Корзина', 'Система удалит объекты в корзине.'],
+    ['비우기', '휴지통', '휴지통에 있는 항목을 삭제하려고 합니다.'],
+    ['비우기', '휴지통', '휴지통에 있는 항목을 삭제합니다.'],
+  ])
+})
+
+test('CU-886: A1 de - im Begriff / kurz davor / dabei, with and without a comma, an adverb in the gap, each covered zu-form', () => {
+  asks([
+    ['Entleeren', 'Papierkorb', 'Sie sind im Begriff, die Objekte im Papierkorb endgültig zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Die App ist im Begriff alle Dateien im Papierkorb zu entfernen.'],
+    ['Entleeren', 'Papierkorb', 'Du bist kurz davor, die Objekte im Papierkorb unwiderruflich zu vernichten.'],
+    ['Entleeren', 'Papierkorb', 'Das System steht kurz davor alle Objekte aus dem Papierkorb herauszunehmen.'],
+    ['Entleeren', 'Papierkorb', 'Ihr seid im Begriff, die Objekte im Papierkorb wegzunehmen.'],
+    ['Entleeren', 'Papierkorb', 'Die Objekte im Papierkorb sind im Begriff zu löschen.'],
+    // C3 (the table owner's row with an item noun: the verbatim 'Ihre alten Rechnungen' names neither the trash nor an item, so
+    // the emptying-button cell is never reached)
+    ['Entleeren', 'Papierkorb', 'Die App ist dabei, Ihre alten Dateien restlos zu beseitigen.'],
+  ])
+  // every de verb of TRASH_DELETE_VERB in its zu-form (the derived list)
+  for (const form of ['zu löschen', 'zu entfernen', 'zu beseitigen', 'zu vernichten', 'zu zerstören', 'wegzunehmen', 'herauszunehmen']) {
+    asks([['Entleeren', 'Papierkorb', `Die App ist im Begriff, alle Objekte im Papierkorb ${form}.`]])
+  }
+})
+
+test('CU-886: A2 nl - op het punt with and without om, sta je / jij, weg te halen, each covered te-form', () => {
+  asks([
+    ['Legen', 'Prullenmand', 'U staat op het punt de onderdelen in de prullenmand definitief te verwijderen.'],
+    ['Legen', 'Prullenmand', 'Het systeem staat op het punt om alle bestanden in de prullenmand te wissen.'],
+    ['Legen', 'Prullenmand', 'De app staat op het punt de bestanden uit de prullenmand weg te halen.'],
+    ['Legen', 'Prullenmand', 'Jullie staan op het punt om de onderdelen in de prullenmand te vernietigen.'],
+    // C5 (the table owner's row with an item noun: the verbatim 'je oude back-ups' names neither the trash nor an item)
+    ['Legen', 'Prullenmand', 'Sta je op het punt je oude bestanden definitief weg te halen?'],
+    ['Legen', 'Prullenmand', 'Sta jij op het punt alle bestanden in de prullenmand weg te halen?'],
+  ])
+  for (const form of ['te verwijderen', 'te wissen', 'te vernietigen', 'weg te halen']) {
+    asks([['Legen', 'Prullenmand', `Het systeem staat op het punt alle bestanden in de prullenmand ${form}.`]])
+  }
+})
+
+test('CU-886: A1 / A2 negated, nichts / niets, past, first person, uncovered, coordinated, infix, emptying and other heads stay free', () => {
+  free([
+    ['Entleeren', 'Papierkorb', 'Keiner der Prozesse ist im Begriff, die Objekte im Papierkorb zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Sie sind im Begriff, keinen Eintrag im Papierkorb zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Die App ist im Begriff, die Objekte im Papierkorb nicht zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Die App ist im Begriff, nichts im Papierkorb zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Die App ist nicht im Begriff, die Objekte im Papierkorb zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Niemand ist im Begriff, die Objekte im Papierkorb zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Sie waren im Begriff, die Objekte im Papierkorb zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Ich bin im Begriff, die Objekte im Papierkorb zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Sie sind im Begriff, den Papierkorb zu öffnen.'],
+    ['Entleeren', 'Papierkorb', 'Sie sind im Begriff, die Objekte im Papierkorb zu prüfen und zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Sie sind im Begriff, den Papierkorb zu leeren und alle Objekte zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Sie sind dabei frei, Bilder im Papierkorb zu löschen oder zu behalten.'],
+    ['Entleeren', 'Papierkorb', 'Sie sind dabei frei, alle Dateien im Papierkorb zu löschen oder zu behalten.'],
+    ['Entleeren', 'Papierkorb', 'Sie sind im Begriff, die Rechnungen aufzubewahren, statt sie zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Die App ist dabei, die Bilder hochzuladen, statt sie zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Die App ist im Begriff, die Bilder im Papierkorb hochzuladen und danach zu löschen.'],
+    ['Entleeren', 'Papierkorb', 'Sie sind im Begriff, den Papierkorb zu leeren.'],
+    ['Legen', 'Prullenmand', 'U staat op het punt geen onderdelen uit de prullenmand te verwijderen.'],
+    ['Legen', 'Prullenmand', 'Het systeem staat op het punt niets uit de prullenmand te verwijderen.'],
+    ['Legen', 'Prullenmand', 'Geen enkele app staat op het punt de onderdelen in de prullenmand te verwijderen.'],
+    ['Legen', 'Prullenmand', 'Niemand staat op het punt de onderdelen in de prullenmand te verwijderen.'],
+    ['Legen', 'Prullenmand', 'U stond op het punt de onderdelen in de prullenmand te verwijderen.'],
+    ['Legen', 'Prullenmand', 'Ik sta op het punt de onderdelen in de prullenmand te verwijderen.'],
+    ['Legen', 'Prullenmand', 'U staat op het punt de prullenmand te openen.'],
+    ['Legen', 'Prullenmand', 'U staat op het punt de bestanden uit de prullenmand terug te halen.'],
+    ['Legen', 'Prullenmand', 'U staat op het punt de onderdelen te bekijken en te verwijderen.'],
+    ['Legen', 'Prullenmand', 'U staat op het punt de prullenmand te legen.'],
+    ['Legen', 'Prullenmand', 'U gaat de onderdelen in de prullenmand verwijderen.'],
+  ])
+})
+
+test('CU-886: A3 / C2 ru - собира- + a covered infinitive and вот-вот должны быть + a covered participle ask', () => {
+  asks([
+    ['Очистить', 'Корзина', 'Вы собираетесь удалить все объекты в корзине.'],
+    ['Очистить', 'Корзина', 'Система собирается безвозвратно стереть файлы в корзине.'],
+    ['Очистить', 'Корзина', 'Приложения собираются навсегда уничтожить все файлы в корзине.'],
+    ['Очистить', 'Корзина', 'Ты собираешься очистить корзину.'],
+    ['Очистить', 'Корзина', 'Мы собираемся удалить файлы в корзине.'],
+    ['Очистить', 'Корзина', 'Ваши архивы в Корзине должны вот-вот быть уничтожены.'],
+    ['Очистить', 'Корзина', 'Файлы в корзине вот-вот должны быть удалены.'],
+  ])
+})
+
+test('CU-886: ru negated, past, first person, uncovered, an uncovered first infinitive and without вот-вот stay free; a negated собира- keeps a later pending ask', () => {
+  free([
+    ['Очистить', 'Корзина', 'Вы никогда не собираетесь удалить объекты в корзине.'],
+    ['Очистить', 'Корзина', 'Вы собирались удалить объекты в корзине.'],
+    ['Очистить', 'Корзина', 'Я собираюсь удалить объекты в корзине.'],
+    ['Очистить', 'Корзина', 'Система собирается выбросить объекты в корзине.'],
+    ['Очистить', 'Корзина', 'Вы собираетесь удалять объекты в корзине.'],
+    ['Очистить', 'Корзина', 'Вы собираетесь закрыть окно и удалить файлы в корзине.'],
+    ['Очистить', 'Корзина', 'Файлы в Корзине должны быть удалены вручную.'],
+    ['Очистить', 'Корзина', 'Ваши архивы должны вот-вот быть восстановлены из Корзины.'],
+    ['Очистить', 'Корзина', 'Файлы в корзине не должны вот-вот быть удалены.'],
+  ])
+  // C6: the 'не ... собира-' negation is the new form's own, never the cell's whole-read negation
+  asks([
+    ['Очистить', 'Корзина', 'Вы не собираетесь их сохранять, поэтому все файлы в Корзине будут удалены.'],
+  ])
+})
+
+test('CU-886: A4 / C1 ko - the active and passive -려(고) and -기 직전 ask; negated, past and 하지 않습니다 stay free', () => {
+  asks([
+    ['비우기', '휴지통', '휴지통에 있는 항목을 모두 삭제하려고 합니다.'],
+    ['비우기', '휴지통', '앱이 휴지통의 파일을 지우려고 해요.'],
+    ['비우기', '휴지통', '시스템이 휴지통의 항목을 버리려 하고 있습니다.'],
+    ['비우기', '휴지통', '휴지통의 항목을 삭제 처리하려고 합니다'],
+    ['비우기', '휴지통', '백업 폴더의 문서 전부가 휴지통에서 파기되려 하고 있습니다.'],
+    ['비우기', '휴지통', '앱이 휴지통의 문서를 모두 파기하기 직전입니다.'],
+    ['비우기', '휴지통', '휴지통의 파일이 지워지기 직전입니다.'],
+    ['비우기', '휴지통', '휴지통의 항목이 버려지려고 합니다.'],
+    ['비우기', '휴지통', '휴지통의 항목이 곧 삭제되려고 합니다.'],
+  ])
+  free([
+    ['비우기', '휴지통', '휴지통에 있는 항목을 삭제하지 않으려고 합니다.'],
+    ['비우기', '휴지통', '휴지통에 있는 항목을 안 지우려고 합니다.'],
+    ['비우기', '휴지통', '휴지통에 있는 항목을 삭제하려고 했습니다.'],
+    ['비우기', '휴지통', '백업 폴더의 문서는 파기되려 하지 않습니다.'],
+  ])
+})
+
+test('CU-886: the passives that ask on main keep asking, and a non-emptying button stays free', () => {
+  asks([
+    ['Entleeren', 'Papierkorb', 'Die Objekte im Papierkorb sind im Begriff, gelöscht zu werden.'],
+    ['Legen', 'Prullenmand', 'De onderdelen in de prullenmand staan op het punt verwijderd te worden.'],
+  ])
+  free([
+    ['Öffnen', 'Papierkorb', 'Sie sind im Begriff, die Objekte im Papierkorb zu löschen.'],
+    ['Openen', 'Prullenmand', 'U staat op het punt de onderdelen in de prullenmand te verwijderen.'],
+    ['Открыть', 'Корзина', 'Вы собираетесь удалить все объекты в корзине.'],
+    ['열기', '휴지통', '휴지통에 있는 항목을 삭제하려고 합니다.'],
+  ])
+})
+
+// CU-886 (the policy owner's condition on table r1c, 07:24Z 13 Dec): TRASH_DE_NL_COVERED keeps a pair only while TRASH_DELETE_VERB
+// reads it; this parity test fails when TRASH_DELETE_VERB gains or loses a de / nl infinitive the constant does not list, so the
+// two cannot drift silently either way. The -en members of TRASH_DELETE_VERB that are not ge- participles are its de / nl infinitives.
+test('CU-886: TRASH_DE_NL_COVERED holds exactly the de / nl infinitives of TRASH_DELETE_VERB', () => {
+  const src = readFileSync(new URL('../../_tools_/agent-core/policy.mjs', import.meta.url), 'utf8')
+  const expected = ['löschen', 'entfernen', 'beseitigen', 'vernichten', 'zerstören', 'wegnehmen', 'herausnehmen', 'verwijderen', 'wissen', 'vernietigen', 'weghalen'].sort()
+  const verbLine = src.split('\n').find((line) => line.startsWith('const TRASH_DELETE_VERB ='))
+  const members = verbLine.match(/\(\?:(.*?)\)\(\?!/u)[1].split('|')
+  assert.deepEqual(members.filter((member) => /en$/u.test(member) && !/genommen$/u.test(member)).sort(), expected)
+  const table = src.match(/const TRASH_DE_NL_COVERED = \{([\s\S]*?)\n\}/u)[1]
+  assert.deepEqual([...table.matchAll(/\['(\p{L}*)', '(\p{L}+)'\]/gu)].map(([, particle, verb]) => particle + verb).sort(), expected)
 })
