@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-12T11:32:46Z
+modified: 2026-12-13T00:28:21Z
 level: L1
-version: 4.117.0
+version: 4.118.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -94,6 +94,7 @@ grounded_in:
   - source: the D-129 seat succession of 11 Dec 20:56Z, RUN DECISION 2201Z (one re-merge), ANSWER 2215Z (one test-only commit) and member review rounds 277 / 278
   - source: the D-129 seat succession of 12 Dec 04:49Z, the Dutch past-plural fix merged 12 Dec 05:18Z at its one cut and closed live 08:31Z, cu-coordinator's placement of 05:21Z (the transfer-zone identifier word order), its table r1a with TABLE OK and the policy owner's concur, and member review rounds 282 / 283
   - source: the transfer-zone fix's build, its blind probe u1, its first push of 12 Dec 11:00Z and its merge of 11:29Z on three OKs and the full gate, and member review round 284
+  - source: the D-129 seat succession of 12 Dec 11:43Z, ANSWER 1151Z (CU-767 declined), the CU-862 table r1 with TABLE OK 1216Z and concur, RULING D-137 (122), the #2298 merge and member review rounds 285 - 290
 ---
 
 # [cu] Developer Two - handover
@@ -101,26 +102,25 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (12 Dec)
+## State (13 Dec)
 
-- **Seat:** holder changed 12 Dec 04:52Z; next change at the CU-740 merge. **Records:** 4.116.0 merged.
-- **CU-740** (P3, Verify; a transfer-zone field for the other party's identifier, the party postposed
-  or attributive, went free): merged as #2294 on three OKs and the full gate - table r1a with TABLE OK
-  and the policy owner's concur, every gate green, blind probe u1 clean. Next: the live close. The
-  table owner filed main's transfer-act reading (both word orders) apart.
-- **CU-855** (P2): Done (merged at its one cut, closed live).
+- **Seat:** holder changed 12 Dec 11:43Z; next change right after the CU-862 push. **Records:** 4.117.0 merged.
+- **CU-862** (P2, In Progress; a ko pre-verbal 안 / 못 before a pending delete under the trash asked):
+  pushed as #2314 at b7fdce4c9, re-merged once after #2298 - table r1 (Q1 free) with TABLE OK and the
+  policy owner's concur, every gate green, blind probe u1 clean. Next: its first-push round (held-out,
+  policy owner, live). Disclosed residuals are comments on the issue.
+- **CU-767:** declined; its sibling-button driver field is a residual on it.
+- **CU-740:** Done (closed live).
 - **CU-811** (P2, Todo): the owner's first node run.
-- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997, CU-740.
-- **Next:** the backlog item cu-coordinator places, table first.
+- **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
+- **Next:** the #2314 round, then the backlog item cu-coordinator places, table first.
 
 ## Lessons
 
 - A free line is a class by role, never main's own readings: they carry main's word lists.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
-- Normalisers drop punctuation: read clause starts on the raw name; twin multi-sentence names.
 - Removing an over-ask can uncover a gap main hid behind it: read the other clauses.
+- A sentence-wide negation reading needs a masking guard: another pending clause keeps the ask.
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
-- Heavy local runs belong in a booked window: a niced suite run held a records lane.
-- Before a build check: an isolating row per table arm, and every launcher's shape gate on the new head.
-- Ask the table owner for every neighbour form of a by-sense class before building it.
+- Desktop cells can go NOT RUN on an active owner: wait for idle inside the window.
 - A blind set from a code-blind writer, from the table alone, reads the class honestly.
