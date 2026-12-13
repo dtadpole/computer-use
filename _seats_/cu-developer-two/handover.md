@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-13T02:59:50Z
+modified: 2026-12-13T05:31:00Z
 level: L1
-version: 4.120.0
+version: 4.121.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -106,12 +106,12 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (13 Dec)
 
-- **Seat:** holder changed 13 Dec 02:24Z (planned, D-129). **Records:** 4.119.0 merged.
+- **Seat:** holder changed 13 Dec 05:20Z (planned, D-129). **Records:** 4.120.0 merged.
 - **CU-587** (P2, In Progress; granting an AI agent a tool, data store, device or account acted unasked):
-  table r1a (TABLE CHANGE 0150Z, TABLE OK 0153Z / 0201Z, concur (1) - (8)); one build commit, build check green
-  02:46Z. Next: test1 + D-114 in a node gap, the integrator check, the sealed blind set read per class, cells,
-  boundary, push as a new PR, first-push round. Its code comments say 0158Z; 0150Z is right.
-- **CU-862:** Done (closed live 13 Dec 01:44Z).
+  table r1a; the build went green, but the sealed blind probe blocked on a person head with an agent-noun
+  modifier. RULING D-137 (129): ONE pre-push fix by form (the recipient is its phrase's head), committed.
+  Next: fix build check, test1 + D-114, integrator check, a fresh sealed set read per class, cells,
+  boundary, push as a new PR, first-push round. No second fix: a block stops the chain.
 - **CU-811** (P2, Todo): the owner's first node run.
 - **In Verify:** CU-584, CU-902, CU-709, CU-973, CU-997.
 - **Next:** the CU-587 chain; then the backlog item cu-coordinator places, table first.
@@ -119,9 +119,9 @@ Records: [artifacts.md](artifacts.md).
 ## Lessons
 
 - An outgoing holder's launcher reads its inbox through that holder's own worktree: the successor stops it and re-arms a copy, never two.
+- After a seat change, a sender's window lines reach the new holder only once the sender's roster names it: ask before the window.
 - A free line is a class by role, never main's own readings: they carry main's word lists.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
 - Desktop cells can go NOT RUN on an active owner: wait for idle inside the window.
-- A blind set from a code-blind writer, from the table alone, reads the class honestly.
 - A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
