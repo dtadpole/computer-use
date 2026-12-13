@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-13T13:02:16Z
+modified: 2026-12-13T18:58:47Z
 level: L2
-version: 5.162.0
-description: 'What the next session of [cu] Researcher needs - the 13 Dec 13:02Z state: two first-push held-out OKs, table answers on four fixes, two sealed blind probe sets, one fresh held-out, two records rounds, a seat hand-over.'
+version: 5.163.0
+description: 'What the next session of [cu] Researcher needs - the 13 Dec 18:58Z state: two first-push held-out OKs (both fixes merged or in their round), table answers and two pre-push table changes on two fixes, three blind probe sets for their authors, two records rounds.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at the 13 Dec hand-over (HANDOVER READY 12:44Z, successor seated 12:50Z)
+  - source: the seat's own state at its 13 Dec evening HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,23 +19,24 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and pushed 40-hex heads,
 and measure a head only in its booked window.
 
-DONE 13 Dec 06:41Z - 13:02Z: two first-push held-out OKs - a cut whose unchanged bare arm drew another seat's NOT OK
-and closed it, and a four-language fix where every held-out class asked; table answers by role on four fixes; two
-blind probe sets sealed for their authors, both read clean; one held-out written before its table; two records
-rounds merged; a seat hand-over.
+DONE 13 Dec 12:50Z - 18:58Z: table OKs on two fixes, each with a pre-push change or added conditions from reviewer
+questions; public twins probed on main in booked windows; three blind probe sets sealed for their authors (one
+replaced after it was read outside its window, one rebuilt when too few rows engaged on main); two first-push
+held-out OKs (one fix merged, one in its round); residuals noted on the issues; one records round merged.
 
-OPEN: held-out reads at the pushed heads of the two fixes whose tables were OK'd at 12:59Z, and their twin probe on
-main; a fresh held-out before any head of the two fixes back in Todo; archives wait.
+OPEN: a records round for the second held-out (built, push window to ask); two narrowed tables to read in order;
+fresh held-outs before any head of the fixes back in Todo; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- A cut that keeps an arm "unchanged" keeps that arm's word list: twin its heads before the table OK.
+- A parity rule copies its twin's under-asks too: guard it so it frees nothing main asks, and check the guard's
+  evidence on main before citing it.
+- A blind probe set must engage main: classify candidate pairs on main first and keep only rows that exercise the
+  rule; tails and pronouns main already reads decide which shapes count.
+- Never edit a sealed set's bytes, not even its 'spent' field: record spending in the state note.
+- Fast-forward the roster after every seat swap before the next send.
 - Settle owed table items before a pause or a hand-over; answer a reviewer's table question within the hour.
-- After a coordinator swap, fast-forward the roster before the next send.
-- Check every row a blind writer returns against the sealed sets and replace near copies before sealing.
-- Answer table questions by role, and write cut forms by head or joiner, not by noun lists a probe can outrun.
-- A parity rule copies its twin's under-asks too: guard it so it frees nothing main asks.
-- Never stop or re-arm a waiter without reading its poll and output files first.
+- Check blind-writer rows against the sealed sets before sealing.
