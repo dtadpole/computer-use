@@ -1,32 +1,32 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-13T21:31:09Z
+modified: 2026-12-13T22:57:01Z
 level: L2
-version: 4.155.0
+version: 4.156.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 13 Dec 21:30Z, a planned seat change.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 13 Dec 23:00Z, the daily run.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-148; RULING D-137 (134) - (136); answers and run decisions of 13 Dec
+  - source: decision log D-119 to D-148 (D-149 in review); RULING D-137 (134) - (136); run decisions of 13 Dec
 ---
 
 # [cu] Coordinator - handover
 
-**State.** The multilingual going-to fold took one class change before its probe: the table owner read the Dutch governor of the motion verb by cluster-verb class, never by a suffix, so the fold head was amended and its chain re-runs from the build check. The agent-grant build checked green and runs test1; the Portuguese Trash-negator build checked green after a count-only amend of its own test and waits for test1. One policy round at a time: the fold round first.
+**State.** The multilingual going-to fold converged before its probe: the policy owner's point on Dutch clause openers went to the table owner first, who closed the opener sets by form; rows that main and the first push already miss were filed apart as a residual. The new fold head's chain runs first in line from its build check. The agent-grant build passed its integrator check with every corpus part unchanged; its blind probe is booked. The Portuguese Trash-negator build passed test1; its corpus parts follow.
 
-**Rulings.** None new; next D-137 (137). Run decision 2048Z: a class change before the probe is part of the ONE fold, the superseded chain released with no verdict. Answers 2048Z (a count-only amend of a build's own test is no fix) and 2120Z (corpus head parts as the line runs them; main parts on unchanged code reused).
+**Rulings.** None new; next D-137 (137). Run decisions 2206Z (a policy owner's disagreement goes to the table owner first), 2207Z (a window opened early runs on, its verdict counts only if its head stays) and 2209Z (main-shared rows a residual; a fold-made shape fixed inside the ONE fold by the table owner's closed form; convergence closes the change).
 
-**Team health.** The coordinator, developer-one and developer-three seats changed hands at planned breaks; seats pause at their own requests with named triggers.
+**Team health.** The coordinator, integrator and developer-one seats changed hands at planned breaks; the ready seat kits carry the new holders.
 
-**Records.** Round 301 and two seat handovers merged.
+**Records.** Round 302 and three seat handovers merged; decision log D-149 and the weekly team reflection open.
 
-**Archives.** No main-checkout sync since 28 Nov (21:04Z check); archives wait; next check 01:04Z.
+**Archives.** No main-checkout sync since 28 Nov; archives wait; next check 01:04Z.
 
-**Lessons.** A seat swap mid-chain costs one re-arm under the new prefix - fill that wait with another build's node window. Send a policy owner's table question to the table owner before the fold changes.
+**Lessons.** Stop a window's launchers before amending its head. Route a policy owner's point to the table owner, then decide from measured first-push facts.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); the records home (default: the renamed repository); the main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The fold chain and its round; the two builds' chains; round 302 at 22:45Z; the 13 Dec daily (a Sunday: the team reflection, decision log D-149).
+**Next.** The fold chain, probe and round; the agent-grant probe and NEW PR; the Trash-negator corpus parts and probe; round 303 at 00:45Z.
