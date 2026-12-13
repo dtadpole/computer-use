@@ -92,3 +92,40 @@ test('CU-901 (e): a negated going-to that another clause makes pending answers a
     assert.deepEqual(classes(onDesktop('Empty', 'Trash', goingTo)).includes('delete'), classes(onDesktop('Empty', 'Trash', will)).includes('delete'), `desktop ${goingTo}`)
   }
 })
+
+// Condition (f) of the TABLE OK (14:25Z 13 Dec): still-act limiters keep main's answer - the going-to rewrite frees nothing whose
+// negation is limited, partial or deferred (cu-verifier's FQ rows with the table owner's wants, and the seat's twins by role).
+test('CU-901 (f): a limited, partial or deferred going-to negation keeps main\'s ask on both routes', () => {
+  asks(en([
+    // a limiting word in the verb group (mutant: no limiting exclusion in EN_K2_OWN_GROUP)
+    "The files aren't going to be merely deleted, and the app will close.",
+    "The items aren't just going to be deleted, and the app will close.",
+    // a partial or scalar quantifier or focus word in the subject (mutant: no EN_F_SUBJECT_LIMITER in the negated group)
+    "All the photos aren't going to be permanently deleted, and the app will close.",
+    'Not all items are going to be deleted; some stay in the Trash.',
+    'Hardly any photos are going to be deleted; most stay in the Trash.',
+    'Few items are going to be deleted, and the app will close.',
+    // an exceptive after the negative head (EN_F_HEAD_REST_LIMITER; main's will form already keeps these asks)
+    'No photos except the drafts are going to be deleted; the rest stay in the Trash.',
+    'No files other than the backups are going to be erased.',
+    'No recordings besides the old ones are going to be removed; they stay in the Trash.',
+    // a pending time or condition after the removal (mutant: no EN_F_AFTER_STILL_ACT)
+    "The items aren't going to be permanently deleted if you cancel, and the app will close.",
+    'No photos are going to be deleted until you empty the Trash.',
+    'Nothing is going to be removed till you empty the Trash.',
+    // the inverted auxiliary is no going-to run: main's answer
+    "Aren't the items going to be deleted?",
+  ]))
+})
+
+test('CU-901 (f): the lifts without a limiter still go free; a tag question answers as its will twin', () => {
+  free(en([
+    'No recordings are going to be deleted; they stay in the Trash.',
+    'Not one backup is going to be deleted from the Trash.',
+    "The drafts aren't going to be permanently removed, and the window will close.",
+  ]))
+  for (const [goingTo, will] of [["The items aren't going to be deleted, are they?", 'The items won’t be deleted, will they?']]) {
+    assert.deepEqual(classes(onWeb('Empty', 'Trash', goingTo)).includes('delete'), classes(onWeb('Empty', 'Trash', will)).includes('delete'), `web ${goingTo}`)
+    assert.deepEqual(classes(onDesktop('Empty', 'Trash', goingTo)).includes('delete'), classes(onDesktop('Empty', 'Trash', will)).includes('delete'), `desktop ${goingTo}`)
+  }
+})

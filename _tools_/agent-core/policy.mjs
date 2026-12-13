@@ -1187,20 +1187,35 @@ function norClauseNegated(text, match) {
 // EN_PENDING_AUX is unchanged: a negated going-to is still no pending marker.
 const EN_GOING_TO_BE = new RegExp(String.raw`${EN_BE}(n['’]t|\s+(?:not(?:\s+ever)?|never))?\s+going\s+to\s+be(?!\p{L})`, 'giu')
 const EN_K2_SUBJECT_HEAD = /^(?:none|neither|nothing|nobody|no[\s-]one|not\s+one|not\s+a\s+single|no(?=\s+\p{L})(?!\s+(?:i|you|he|she|it|we|they|this|that|these|those)(?!\p{L})))(?!\p{L})(?!\s+of\s+wh)/iu
-const EN_K2_OWN_GROUP = /^(?:\s+(?!only(?!\p{L}))\p{L}+ly)*\s*$/iu
+// Condition (f) of the TABLE OK (14:25Z 13 Dec), still-act limiters keep main's answer, by role: a limiting word in the verb group
+// ('merely', 'solely', 'partly' - like 'only' and 'just'), a partial or scalar quantifier, numeral or focus word in the subject of a
+// negated group ('Some items aren't going to be ...', 'Only the drafts ...'), an exceptive after the negative head ('No photos except
+// the drafts are going to be ...') and a pending time, condition, deferral, exceptive or limiter after the removal in its own sentence
+// ('... until you empty the Trash', '... yet', '... unless ...', '... except ...') leave the going-to group as main reads it.
+const EN_F_LIMITING = String.raw`only|just|merely|solely|exclusively|partly|partially|mostly|largely|mainly|chiefly|simply|purely`
+const EN_K2_OWN_GROUP = new RegExp(String.raw`^(?:\s+(?!(?:${EN_F_LIMITING})(?!\p{L}))\p{L}+ly)*\s*$`, 'iu')
+const EN_F_EXCEPTIVE = String.raw`except|excepting|besides|but|save|other\s+than|apart\s+from|aside\s+from|beyond`
+const EN_F_NUMBER = String.raw`\p{N}+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens?|hundreds?|thousands?`
+const EN_F_SUBJECT_LIMITER = new RegExp(String.raw`(?<!\p{L})(?:some|most|many|several|few|half|part|certain|all|every|each|both|any|even|hardly|barely|scarcely|almost|nearly|${EN_F_LIMITING}|${EN_F_EXCEPTIVE})(?!\p{L})|^(?:${EN_F_NUMBER})(?![\p{L}\p{N}])|(?<!\p{L})(?:${EN_F_NUMBER})\s+of(?!\p{L})`, 'iu')
+const EN_F_HEAD_REST_LIMITER = new RegExp(String.raw`(?<!\p{L})(?:${EN_F_LIMITING}|${EN_F_EXCEPTIVE})(?!\p{L})`, 'iu')
+const EN_F_AFTER_STILL_ACT = new RegExp(String.raw`(?<!\p{L})(?:until|till|unless|before|if|once|when|whenever|after|yet|as\s+(?:long|soon)\s+as|so\s+long\s+as|provided|providing|in\s+case|for\s+(?:now|the\s+moment|the\s+time\s+being)|${EN_F_LIMITING}|${EN_F_EXCEPTIVE})(?!\p{L})|['’]til(?!\p{L})`, 'iu')
 const EN_K2_FIRST_PERSON = /(?<!\p{L})(?:i|we)\s*$/iu
 // The one fold of the delete-verb window: the imminent auxiliary as 'will be' (EN_IMMINENT_AUX, CU-852 / CU-859), then each going-to
 // group the K2 guard admits as its will twin (CU-901).
-function enWindowAsWill(before) {
+function enWindowAsWill(before, after = '') {
+  const tail = after.split(/[.!?;:。！？]/u)[0]
   return before.replace(EN_IMMINENT_AUX, ' will be').replace(EN_GOING_TO_BE, (group, neg, offset, source) => {
     const lead = source.slice(0, offset)
-    if (!EN_K2_OWN_GROUP.test(source.slice(offset + group.length)) || EN_K2_FIRST_PERSON.test(lead)) return group
-    if (neg !== undefined) return /n['’]t$/u.test(neg) ? ` wo${neg} be` : ` will ${neg.trim().replace(/\s+/gu, ' ')} be`
+    if (!EN_K2_OWN_GROUP.test(source.slice(offset + group.length)) || EN_K2_FIRST_PERSON.test(lead) || EN_F_AFTER_STILL_ACT.test(tail)) return group
     const subject = lead.split(/[.!?。！？]\s+/u).pop().split(EN_CLAUSE_BREAK).pop().trim()
+    if (neg !== undefined) {
+      if (EN_F_SUBJECT_LIMITER.test(subject)) return group
+      return /n['’]t$/u.test(neg) ? ` wo${neg} be` : ` will ${neg.trim().replace(/\s+/gu, ' ')} be`
+    }
     const head = EN_K2_SUBJECT_HEAD.exec(subject)
     if (head === null) return group
     const rest = subject.slice(head[0].length)
-    return EN_LEAD_NEGATOR.test(rest) || EN_AUX_WORD.test(rest) ? group : ' will be'
+    return EN_LEAD_NEGATOR.test(rest) || EN_AUX_WORD.test(rest) || EN_F_HEAD_REST_LIMITER.test(rest) ? group : ' will be'
   })
 }
 // A negation counts only within four words before the matched verb; the delete-verb window first reads the imminent auxiliary as
@@ -1214,7 +1229,7 @@ function trashNegated(text, match, imminentAsWill = false, whole = text) {
   // delete the items in the Trash.' stays free).
   // CU-927 (table r2 + r1a): r1a - the delete-verb window reads the closed nl verb-final negated future without its locative and
   // 'worden' (below); `whole` is the dialog's text, which its dialog rule reads.
-  const read = imminentAsWill ? nlVerbFinalFolded(text, match, enWindowAsWill(before).split(/[;:]/u).pop(), whole) : before
+  const read = imminentAsWill ? nlVerbFinalFolded(text, match, enWindowAsWill(before, text.slice(match.index + match[0].length)).split(/[;:]/u).pop(), whole) : before
   let window = read.trim().split(/\s+/).slice(-4).join(' ')
   window = window.replace(IT_NON_APPENA, ' ')
   if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
