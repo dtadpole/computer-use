@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-13T00:39:00Z
+modified: 2026-12-13T09:31:00Z
 level: L1
-version: 4.94.0
+version: 4.95.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -55,38 +55,41 @@ grounded_in:
   - source: rulings D-137 (122) to (126) (the CU-938 fold, second part, cut and its rewrite; the performance residual)
   - source: CU-875 tables r1, r1a and r1b (TABLE CHANGEs 1338Z and 1340Z 12 Dec); CU-938 TABLE READs 1752Z, 1756Z, 1931Z and 2010Z
   - source: member review rounds 286 - 290
-  - source: seat state at 00:39Z 13 Dec
+  - source: rulings D-137 (127) to (131) (the CU-875 pre-push fix, cut and close; the CU-587 fix and cut by one capability set)
+  - source: CU-587 table r1a with TABLE OKs 0153Z / 0201Z / 0914Z and TABLE READs 0445Z / 0448Z / 0853Z; CU-886 tables r1a - r1c (TABLE OK 0702Z)
+  - source: member review rounds 291 - 295
+  - source: seat state at 09:31Z 13 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-00:39Z, 13 December, at a planned seat change. Supersedes 4.93.0.
+09:31Z, 13 December, at a planned seat change. Supersedes 4.94.0.
 
 ## Open, mine
 
-- CU-882 (P2, pt over-ask): terminated under ruling D-137 (115) (5), in Todo with its residuals. No rebuild before a
-  narrowed-scope ruling with a table OK.
+- CU-882 (P2, pt over-ask): terminated under ruling D-137 (115) (5), in Todo. No rebuild before a narrowed-scope
+  ruling with a table OK.
 - CU-944 In Progress: waits for a policy PR that frees rows; a timer posts its two-hour state note. CU-924 in Verify.
-  Residual notes on CU-903, CU-916, CU-582, CU-812 and CU-914. Backlog: CU-978, CU-1091, CU-1065, CU-1086, CU-1089.
-- For the policy owner (rulings D-137 (123) and (126)): a regexp built on every namesWord call, and the growth of the
-  composed regexp sources, slow agent-core's test run - a performance residual noted on CU-938.
+  Residual notes on CU-903, CU-916, CU-582, CU-812, CU-914 and CU-938. Backlog: CU-978, CU-1091, CU-1065, CU-1086,
+  CU-1089.
+- The namesWord / regexp-size performance residual (rulings D-137 (123), (126)) is noted on CU-938.
 
 ## Policy-owner reads
 
-- CU-938 merged at its one cut with my OK. Three in-form shortfalls it shares with main are residuals: a fronted
-  accusative, a first-person head, a finite delete after the list head.
-- CU-862 (Developer Two): my OK at its first push. The held-out read corrected its NOT OK to OK (its three rows asked
-  from the dialog's own button and title, out of class); the live read decides the round.
-- CU-875 (Developer Three): my read of table r1 with seven conditions, all taken into r1a / r1b, and my concur; next,
-  the read at its pushed head.
+- CU-875 (Developer Three): closed unmerged under ruling D-137 (130). The live read found a freed main ask ('in full')
+  that my rows had not twinned; the issue is back in Todo with its residuals.
+- CU-587 (Developer Two): my concur on table r1a and policy reads on its probe blocks - the recipient read by its
+  head noun (D-137 (129)), the cut by one capability set (D-137 (131)). Next: the read at its pushed cut head.
+- CU-886 (Developer Three): my concur on r1a, standing on r1c. Next: the read at its pushed head.
+- CU-938: its three shortfalls shared with main are posted as residuals.
 
 ## Records
 
-- 4.93.0 merged; the 12 Dec reflection is a records PR in the reflection bank.
+- 4.94.0 merged.
 
 ## Lessons
 
-- Twin each new table reading with off-list forms within the hour.
-- A cut read compares new asks with main and with the cut's own base head.
-- Read the inbox filtered, never its whole history.
+- Twin every form of a class off the table's list before a policy-owner OK.
+- Blind review rows stay private until the read, even when an author asks for them.
+- At seat-up, grep every copied launcher line for an older holder's session id.
