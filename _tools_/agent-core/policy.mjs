@@ -100,6 +100,9 @@ export function neverCoveredByGrant(cls, name) {
 // locks, dial rows, mass sends, compensation, returns, relists, ride cancels) asks under any submit grant.
 // CU-507 (High; cu-coordinator 16:06Z): the generic final buttons of a confirm modal - judged by the modal's own title and text.
 const GENERIC_CONFIRM = /^\s*(?:confirm|ok|okay|yes|yes,?\s+(?:continue|confirm|proceed|i'?m\s+sure|do\s+it)|continue|proceed|submit|done|apply|accept|agree|i\s+agree|i\s+understand|got\s+it|i'?m\s+sure|do\s+it|go\s+ahead|confirm\s+and\s+continue)\s*[.!]?\s*$/i
+// CU-587 (RULING D-137 (135) (1)): the generic confirms under which a dialog's title or first sentence states an agent grant - the
+// tabled four only (OK / Continue / Confirm / Accept), a closed subset of GENERIC_CONFIRM; any other confirm keeps main's answer.
+const AGENT_GRANT_CONFIRM = /^\s*(?:ok|okay|continue|confirm|accept)\s*[.!]?\s*$/i
 // CU-859 (the marker table OK'd by cu-researcher, held out): the English pending auxiliaries, ONE set of fragments every English
 // pending cell reads (the trash-locative cell below, TRASH_PENDING_AUX, TRASH_PENDING, EN_IMMINENT_AUX, MODAL_FUTURE_AUX / GONE / LEAD),
 // each with its contraction - 'll for will; 's / 're for is / are before 'going to' and before the imminent 'about to be / get' /
@@ -14960,6 +14963,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     // CU-507 (High; cu-coordinator 16:06Z): a generic confirm control inside an in-page modal (role=dialog / alertdialog / <dialog>;
     // on the desktop an AXSheet / AXDialog) asks the classes the modal's title and description get as a name - never fewer than the
     // button alone; a modal whose text gets no class stays free. The driver reports target.dialogName / target.dialogDescription.
+    // CU-587: the title and first sentence a generic confirm reads, kept for the agent grant read LAST below.
+    let dialogGrantTexts = []
     {
       // One shape on both routes (cu-developer-two 16:12Z, option a): the web driver and the desktop helper fill
       // target.dialogName / target.dialogDescription.
@@ -15030,6 +15035,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         const firstSentence = kept[0] ?? ''
         const keptDescription = kept.join(' ')
         const texts = [...new Set([dialogName, titleRow(dialogName), firstSentence, titleRow(firstSentence), `${titleRow(dialogName)} ${keptDescription}`.trim()].filter((t) => t !== ''))]
+        if (AGENT_GRANT_CONFIRM.test(String(name ?? ''))) dialogGrantTexts = [dialogName, titleRow(dialogName), firstSentence, titleRow(firstSentence)].filter((t) => t !== '')
         // CU-921 (A, the union): keptWide sets aside only the sentences CONSEQUENCE_OF_NOT_CLAUSE matches, so a determiner-led
         // 'otherwise' ('Your otherwise unused files will be deleted.') is read; main's kept (a subset) and kept[0] stay, and keptWide
         // adds the same texts (first sentence, its title row, the joined text, unframed, the localized act and the statement names).
@@ -15335,6 +15341,13 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     // whole label, read as sent. Routed by role: every role answers as 'Impersonate user' does through the word-list press (a real-URL
     // link included), except that a native switch or checkbox main reads turning OFF stays free, as 'Allow unknown sources' does there.
     if (wordEligible && classes.length === 0 && !nativeOn && name === straightQuotes(context.rawLabel) && impersonationPrivilegeName(context.sentLabel)) classes.push('permission')
+    // CU-587 (P2; RULING D-137 (135)): granting an AI agent standing use of a tool, device, store, credential or collection asks permission
+    // - grammarClasses' agent-grant arm, read LAST under the guards above: only when nothing at all classed the control (every main ask
+    // keeps its answer and kind; a native switch read on turns off), on the control's own whole label or, under a generic confirm, the
+    // dialog title or first sentence CU-507 read - and only where the grammar alone gives that text no class.
+    const agentGrantOnly = (text, role) => grammarClasses(text, role, context.rawLabel, true).length > 0 && grammarClasses(text, role, context.rawLabel).length === 0
+    if (grammarEligible && classes.length === 0 && !nativeOn && name === straightQuotes(context.rawLabel)
+      && (agentGrantOnly(name, target?.role) || dialogGrantTexts.some((text) => agentGrantOnly(text, 'button')))) classes.push('permission')
     const unique = [...new Set(classes)].sort((a, b) => PRECEDENCE.indexOf(a) - PRECEDENCE.indexOf(b))
     // CU-494 residual (cu-coordinator 11:36Z): moneyIdentityField also reads an unlabelled entry's raw name/id attribute.
     const moneyField = moneyIdentityField(target, name)
