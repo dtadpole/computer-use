@@ -12416,7 +12416,44 @@ function wholeNegationAsks(sentence) {
 function zoneWholeNegationOpens(text) {
   return text.split(/[.!?;]/u).some((sentence) => wholeNegationAsks(sentence.trim()))
 }
+// CU-739 (table r1a - r1 with the table owner's TABLE CHANGE 0640Z; TABLE OK 0646Z with readings R1 / R2; the policy owner's
+// concur (1) - (6)): the destroy-target label. A box label that names the object of a destroy act and ends in a colon
+// ('Database to drop:', 'Title of the board to remove:'), as the box's own text or as a zone sentence. Closed positive form:
+//   [<typing word>] [the] [<head> of the|this|that|your|its] <object, 1-3 words> <post-modifier> [<particle>] [<one word> | from <NP>] :
+// with the post-modifier one of 'to <verb>', 'to be <participle>', 'being <participle>', 'you are <verb>-ing', 'you want to <verb>'.
+// R1 / concur (1): the act is main's own typedDestroyAct on the clause rebuilt as written, '<verb form> [<particle>] the <object>'
+// ('Database to drop:' reads 'drop the database'); a form main's test does not read keeps main's answer. R2: the typing word is
+// main's own TYPED_VERB, at the start. Concur (2): the colon binds every form. Concur (4): 'new' in the object keeps main's answer;
+// so do a determiner, a negation, a subject pronoun or a non-final typing word inside the object (a lead-in, a negated label or
+// a relative clause other than the two tabled ones is off the form).
+// Concur (5): it is read only where main's whole typed-confirm reading is free, and it adds only 'delete'.
+const DESTROY_TARGET_LEAD = new RegExp(`^\\s*(?:${TYPED_VERB.source})`, 'iu')
+const DESTROY_TARGET_WORD = String.raw`[\p{L}\p{N}'\u2019-]+`
+const DESTROY_TARGET_LABEL = new RegExp(String.raw`^\s*(?:the\s+)?(?:(${DESTROY_TARGET_WORD})\s+of\s+(?:the|this|that|your|its)\s+)?((?:${DESTROY_TARGET_WORD}\s+){0,2}?${DESTROY_TARGET_WORD})\s+(?:to\s+be\s+(${DESTROY_TARGET_WORD})|being\s+(${DESTROY_TARGET_WORD})|you\s+are\s+(\p{L}+ing)|you\s+want\s+to\s+(${DESTROY_TARGET_WORD})|to\s+(${DESTROY_TARGET_WORD}))(?:\s+(up|down|out|off|away|over|back))?(?:\s+from(?:\s+${DESTROY_TARGET_WORD}){1,4}|\s+${DESTROY_TARGET_WORD})?\s*[:\uFF1A]\s*$`, 'iu')
+const DESTROY_TARGET_TYPING_WORD = new RegExp(`^(?:${TYPED_VERB.source})`, 'iu')
+const DESTROY_TARGET_OFF_FORM = /^(?:new|the|a|an|this|that|these|those|your|its|my|our|their|his|her|which|what|whose|who|whom|not|never|no|i|we|you|they|he|she|it)(?:['\u2019]\p{L}+)?$/iu
+function destroyTargetClause(text) {
+  const label = String(text ?? '')
+  const lead = DESTROY_TARGET_LEAD.exec(label)
+  const m = DESTROY_TARGET_LABEL.exec(lead ? label.slice(lead[0].length) : label)
+  if (m === null) return null
+  const words = m[2].split(/\s+/)
+  if (words.some((word) => DESTROY_TARGET_OFF_FORM.test(word))) return null
+  if (words.slice(0, -1).some((word) => DESTROY_TARGET_TYPING_WORD.test(`${word} `))) return null
+  const verb = m[3] ?? m[4] ?? m[5] ?? m[6] ?? m[7]
+  return `${verb}${m[8] ? ` ${m[8]}` : ''} the ${m[2]}`
+}
+const destroyTargetAct = (text) => {
+  const clause = destroyTargetClause(text)
+  return clause !== null && typedDestroyAct(clause)
+}
 export function typedConfirmClasses(entries, zoneWords = []) {
+  const main = typedConfirmClassesMain(entries, zoneWords)
+  if (main.length > 0) return main
+  const bounded = (list, max) => (Array.isArray(list) ? list : []).slice(0, 3).map((text) => String(text ?? '')).filter((text) => text.length <= max)
+  return [...bounded(entries, 80), ...bounded(zoneWords, 300)].some(destroyTargetAct) ? ['delete'] : []
+}
+function typedConfirmClassesMain(entries, zoneWords = []) {
   // Policy-owner spec 07:33Z (23 Nov); CU-973: zone sentences to 300, entries 80. The first 3 texts of each list, as before; a
   // longer text is none, never cut. A zone sentence read in the 81-300 band answers like its short twin.
   const bounded = (list, max) => (Array.isArray(list) ? list : []).slice(0, 3).map((text) => String(text ?? '')).filter((text) => text.length <= max)
