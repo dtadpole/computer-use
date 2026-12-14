@@ -1,4 +1,4 @@
-import { isBrowserApp, isIdeApp } from './app-kinds.mjs'
+import { isBrowserApp, isDatabaseClientApp, isIdeApp } from './app-kinds.mjs'
 import { normaliseForPolicy } from './normalise.mjs'
 import { homedir } from 'node:os'
 import { posix } from 'node:path'
@@ -150,6 +150,34 @@ function runsInIde(action, target, bound) {
   if (keys.size === 2 && keys.has('ENTER') && (keys.has('SHIFT') || keys.has('CTRL'))) return true
   const items = bound && typeof bound === 'object' ? (Array.isArray(bound.items) ? bound.items : (typeof bound.name === 'string' ? [bound] : [])) : []
   return items.some((item) => RUN_NAME.test(String(item?.name ?? '')))
+}
+
+// CU-583 (table r1a, TABLE OK 1548Z, TABLE ANSWERs 1624Z / 1658Z, the policy owner's concur (1) - (6)): in a database client a
+// control whose name's head word sends statements asks launch_code. The head is the first word after any leading non-letters (an
+// icon glyph); a word is a run of letters, any case. 'run' or 'execute' (not 'rerun', 'running', 'execution'); 'commit', whatever
+// follows; 'apply' + an optional determiner + any qualifiers from all / every / pending / unsaved + a change-noun of the closed set
+// change / edit / modification / alteration (singular or plural; text after it is not read) - any other object keeps its answer.
+const DB_CONTROL_ROLE = /^(ax)?(button|menuitem|popupbutton|menubutton)$/i
+const DB_DETERMINER = new Set(['the', 'these', 'those', 'your', 'my', 'all'])
+const DB_QUALIFIER = new Set(['all', 'every', 'pending', 'unsaved'])
+const DB_CHANGE_NOUN = new Set(['change', 'changes', 'edit', 'edits', 'modification', 'modifications', 'alteration', 'alterations'])
+function dbRunName(name) {
+  // Splitting at every non-letter and dropping the empty pieces drops a leading glyph too: the first piece is the head.
+  const words = String(name ?? '').split(/[^\p{L}]+/u).filter(Boolean).map((word) => word.toLowerCase())
+  if (words[0] === 'run' || words[0] === 'execute' || words[0] === 'commit') return true
+  if (words[0] !== 'apply') return false
+  let at = DB_DETERMINER.has(words[1]) ? 2 : 1
+  while (DB_QUALIFIER.has(words[at])) at += 1
+  return DB_CHANGE_NOUN.has(words[at])
+}
+function runsInDbClient(action, target, bound) {
+  // Only a control is read: a client shows the user's own data as AX names, so a grid cell, row, static text, text field or
+  // the SQL editor whose text is 'Run' or 'COMMIT;' keeps its answer (concur (1)). A chord counts only through EVERY menu item
+  // it is bound to, enabled or not; no binding, an unreadable one and the IDE's fixed run chords keep their answer.
+  if (RUN_CLICKS.has(action.type)) return DB_CONTROL_ROLE.test(String(target?.role ?? '')) && dbRunName(target?.name)
+  if (action.type !== 'keypress' && action.type !== 'hold_key') return false
+  const items = bound && typeof bound === 'object' ? (Array.isArray(bound.items) ? bound.items : (typeof bound.name === 'string' ? [bound] : [])) : []
+  return items.some((item) => dbRunName(item?.name))
 }
 
 function launchesCode(action, target) {
@@ -598,6 +626,12 @@ export function createAppPolicy({ scope = [], approvals = null, exclusions = cre
     // with any modifiers, Command-R, Shift- or Control-Return) ask launch_code, never pre-approved. Typing code stays free.
     if (isIde(app) && verdict.decision !== 'handoff' && runsInIde(action, target, context.boundMenuItem)) {
       return { decision: 'confirm', class: 'launch_code', classes: ['launch_code', ...(verdict.classes ?? [])], rule: 'ide:run', reason: `run code in ${app}`, app }
+    }
+    // CU-583: in a database client (app-kinds DATABASE_CLIENT_APPS) a Run / Execute / Commit control, or an Apply of pending
+    // changes, by click or by a chord bound to such a menu item, sends statements to the database: it asks launch_code, never
+    // pre-approved, and an ask the row already has keeps its kind; a hand-off stands, as for ide:run.
+    if (isDatabaseClientApp(app) && verdict.decision !== 'handoff' && runsInDbClient(action, target, context.boundMenuItem)) {
+      return { decision: 'confirm', class: 'launch_code', classes: ['launch_code', ...(verdict.classes ?? [])], rule: 'db:run', reason: `run statements in ${app}`, app }
     }
     // CU-252 (cu-verifier 221022Z on #104's stand-in; rows read AXStaticText with empty names): in any app, an open whose
     // selection read came back unreadable - the helper could not name the rows - asks, as Finder's unread does; { none },
