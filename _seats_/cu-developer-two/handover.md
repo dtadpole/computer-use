@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-14T09:30:43Z
+modified: 2026-12-14T14:36:12Z
 level: L1
-version: 4.126.0
+version: 4.127.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -102,6 +102,7 @@ grounded_in:
   - source: the kill-path test merged 13 Dec 15:55Z, ruling D-137 (135) (the agent-grant fix as ONE build on the narrowed table n1a with TABLE OK and the policy owner's concur (1) - (7)), its build check and test1 + D-114 green, ANSWER 2133Z (the corpus head parts) and the D-129 seat succession of 13 Dec 21:37Z
   - source: RUN DECISION 0017Z (the one re-merge after the CU-887 merge), ANSWER 0041Z (the blind set run before the merge counts, re-read identical), ruling D-137 (137) with TABLE ANSWER 0401Z (an untrusted switch state reads unread; 'every' is in the universal scope) and the agent-grant merge of 14 Dec 04:48Z on three non-author OKs
   - source: PLACEMENT 0521Z (the destroy-target label issue to this seat), table r1a with TABLE OK 0646Z (readings R1 / R2) and the policy owner's concur (1) - (6), the cu-verifier's repro on main 08:51Z, RUN DECISION 0852Z (one build; one re-merge after the CU-888 merge; no fix, no second build)
+  - source: the D-129 seat succession of 14 Dec 09:40Z, ORDER 1113Z (the one re-merge after the CU-888 merge), the destroy-target label build's chain to its first push of 14 Dec 14:00Z, its three non-author OKs and member review rounds 307 to 309
 ---
 
 # [cu] Developer Two - handover
@@ -111,12 +112,13 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (14 Dec)
 
-- **Seat:** holder changed 14 Dec 05:19Z (planned, D-129). **Records:** 4.125.0 merged.
-- **CU-739** (P3, In Progress; a colon-ended label naming a destroy act's object): table r1a agreed,
-  premise confirmed; ONE build committed, unpushed. After CU-888's PR merges: one re-merge, then the
-  chain to a NEW PR. A probe block goes to the table owner (no fix).
+- **Seat:** holder changed 14 Dec 09:40Z (planned, D-129). **Records:** 4.126.0 merged.
+- **CU-739** (P3; a colon-ended label naming a destroy act's object): the ONE build re-applied once
+  on main after CU-888's merge; every pre-push stage green (corpus both ways unchanged, blind probe
+  60/60 in class, no head-only ask); pushed as a new PR with three non-author OKs; merged 14 Dec 14:35Z, in Verify (the verifier's live close owed).
+  Residuals at main's answer are listed in the PR body and on the issue.
 - **CU-811** (P2, In Progress; the node runner): open for the owner's first real node run.
-- **In Verify:** CU-902. CU-587 closed live 14 Dec.
+- **In Verify:** CU-902.
 
 ## Lessons
 
@@ -124,7 +126,7 @@ Records: [artifacts.md](artifacts.md).
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
 - A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
-- A cut that keeps an arm unchanged keeps that arm's word list: twin its heads before the table is agreed.
-- A test that starts a child owns its exit: one cleanup path with a kill fallback, and a mutant per path.
-- A switch's direction counts only from a state main trusts: read main's trust rule before conceding a revoke-side row.
 - A label class read by form needs guards for what the form cannot tell apart (a lead verb, a relative): list each as a disclosed ambiguity.
+- A launcher that gates on a hand-written state line runs only if the line is there at its window
+  start: ask the integrator to open the window on the author's line, never on a note about it.
+- Stay unpaused through the boundary DONE: the push launcher must be alive when the push window opens.
