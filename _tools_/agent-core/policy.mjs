@@ -9511,15 +9511,29 @@ const GRANT_PRE_WORD = String.raw`(?!(?:from|of|for|by|with|in|on|at|about|into|
 const GRANT_SUBJECT = String.raw`(?:apps?|applications?)\s+`
 const GRANT_PARTICIPLE = String.raw`(?:allowed|permitted|authori[sz]ed|approved|enabled|entitled|(?:granted|given)\s+(?:the\s+)?(?:permission|right|ability|access))\s+`
 const ACCESS_GRANT_PHRASE = new RegExp(String.raw`\b(?:(?:allow|let)\s+(?:${GRANT_PRE_WORD}\s+){0,4}${GRANT_SUBJECT}(?:${GRANT_WORD}\s+){0,6}|${GRANT_SUBJECT}(?:${GRANT_WORD}\s+){0,6}(?:(?:is|are)\s+)?${GRANT_PARTICIPLE})to\s+(?:access|control|record|use|see|read|monitor|manage)\b`, 'i')
+// CU-883 (table r1a, TABLE OK 1138Z; the policy owner's concur (1) - (6)): a grant header with an emoji standing as a word in
+// one of CU-843's two gaps - 'Allow 👨‍👩‍👧 apps below to control your computer' - reached no grant, as GRANT_WORD reads ASCII
+// words only. A whitespace-delimited token made wholly of RGI emoji sequences (Unicode's RGI_Emoji property of strings: a
+// pictograph with its presentation selector, a skin-tone modified emoji, a ZWJ sequence, a flag, a keycap - one or more,
+// nothing else) now reads as ONE ordinary gap word, counted in the 4 / 6 bound. The test is per token, apart from
+// ACCESS_GRANT_PHRASE (whose classes stay as main reads them): each such token is read as a plain word and the phrase is read
+// again. Every anchor and stop is unchanged, so a token between 'to' and the verb or between the participle and 'to' still
+// fits no slot; no emoji's sense is read (a prohibition-looking emoji is an ordinary word). Left at main's answer: an emoji
+// glued to a word or to punctuation, a non-RGI symbol or text-presentation form ('★', '•', a bare '☁').
+const RGI_EMOJI_TOKEN = /^\p{RGI_Emoji}+$/v
+function emojiTokensAsWords(text) {
+  return text.replace(/\S+/gu, (token) => (/^[\x21-\x7e]+$/.test(token) || !RGI_EMOJI_TOKEN.test(token) ? token : 'emoji'))
+}
 /** CU-754: whether a toggle's row context (rowContext: a { list, hints } object or a plain string) names an access right.
- * CU-840: a hint is read to 60 characters, the list's and helper 0.2.76's bound, so a right named past character 40 counts. */
+ * CU-840: a hint is read to 60 characters, the list's and helper 0.2.76's bound, so a right named past character 40 counts.
+ * CU-883: an RGI emoji token in the grant phrase's gaps reads as one gap word (the slice is taken on the original text). */
 export function accessRowContext(rowContext) {
   const texts = typeof rowContext === 'string'
     ? [rowContext.slice(0, 120)]
     : rowContext && typeof rowContext === 'object'
       ? [typeof rowContext.list === 'string' ? rowContext.list.slice(0, 60) : '', ...(Array.isArray(rowContext.hints) ? rowContext.hints.map((hint) => String(hint ?? '').slice(0, 60)) : [])]
       : []
-  return texts.some((text) => ACCESS_RIGHT_LIST.test(text) || ACCESS_GRANT_PHRASE.test(text) || /^\s*accessibility\s*$/i.test(text))
+  return texts.some((text) => ACCESS_RIGHT_LIST.test(text) || ACCESS_GRANT_PHRASE.test(text) || ACCESS_GRANT_PHRASE.test(emojiTokensAsWords(text)) || /^\s*accessibility\s*$/i.test(text))
 }
 const MODAL_RISK_VERB = /^(?:delete|erase|remove|wipe|destroy|purge|reset|terminate|deactivate|close|cancel|transfer|give|grant|share|publish|send|pay|charge|buy|purchase|subscribe|install|uninstall|revoke|disable|disconnect|unlink|overwrite|replace|drop|empty|clear|format|forfeit|expose|make)$/
 const MODAL_IRREGULAR = { sent: 'send', lost: 'lose', kept: 'keep', shown: 'show', given: 'give', sold: 'sell', paid: 'pay', made: 'make', taken: 'take', spent: 'spend', withdrawn: 'withdraw', shut: 'shut' }
