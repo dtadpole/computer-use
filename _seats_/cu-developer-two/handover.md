@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-14T04:49:52Z
+modified: 2026-12-14T09:30:43Z
 level: L1
-version: 4.125.0
+version: 4.126.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -101,6 +101,7 @@ grounded_in:
   - source: cu-coordinator's placement of 13 Dec 11:43Z (the node-runner suite hang), its fix merged 13 Dec 13:33Z on two non-author OKs, the kill-path test pushed 14:23Z with two OKs, and the D-129 seat succession of 13 Dec 15:24Z
   - source: the kill-path test merged 13 Dec 15:55Z, ruling D-137 (135) (the agent-grant fix as ONE build on the narrowed table n1a with TABLE OK and the policy owner's concur (1) - (7)), its build check and test1 + D-114 green, ANSWER 2133Z (the corpus head parts) and the D-129 seat succession of 13 Dec 21:37Z
   - source: RUN DECISION 0017Z (the one re-merge after the CU-887 merge), ANSWER 0041Z (the blind set run before the merge counts, re-read identical), ruling D-137 (137) with TABLE ANSWER 0401Z (an untrusted switch state reads unread; 'every' is in the universal scope) and the agent-grant merge of 14 Dec 04:48Z on three non-author OKs
+  - source: PLACEMENT 0521Z (the destroy-target label issue to this seat), table r1a with TABLE OK 0646Z (readings R1 / R2) and the policy owner's concur (1) - (6), the cu-verifier's repro on main 08:51Z, RUN DECISION 0852Z (one build; one re-merge after the CU-888 merge; no fix, no second build)
 ---
 
 # [cu] Developer Two - handover
@@ -110,22 +111,20 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (14 Dec)
 
-- **Seat:** holder since 13 Dec 21:40Z. **Records:** 4.124.0 merged.
-- **CU-587** (P2, Verify; agent grants): merged 14 Dec 04:48Z (#2367) on three non-author OKs after one
-  re-merge onto the CU-887 main; the policy owner's revoke-side NOT OK was ruled without basis (D-137 (137)).
-  The cu-verifier's live close is owed. Residuals stand as comments on the issue.
+- **Seat:** holder changed 14 Dec 05:19Z (planned, D-129). **Records:** 4.125.0 merged.
+- **CU-739** (P3, In Progress; a colon-ended label naming a destroy act's object): table r1a agreed,
+  premise confirmed; ONE build committed, unpushed. After CU-888's PR merges: one re-merge, then the
+  chain to a NEW PR. A probe block goes to the table owner (no fix).
 - **CU-811** (P2, In Progress; the node runner): open for the owner's first real node run.
-- **In Verify:** CU-587, CU-902.
-- **Next:** the backlog item cu-coordinator places, table first.
+- **In Verify:** CU-902. CU-587 closed live 14 Dec.
 
 ## Lessons
 
-- After a seat change, a sender's window lines reach the new holder only once the sender's roster names it: ask before the window.
 - A free line is a class by role, never main's own readings: they carry main's word lists.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
-- Desktop cells can go NOT RUN on an active owner: wait for idle inside the window.
 - A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
 - A cut that keeps an arm unchanged keeps that arm's word list: twin its heads before the table is agreed.
 - A test that starts a child owns its exit: one cleanup path with a kill fallback, and a mutant per path.
 - A switch's direction counts only from a state main trusts: read main's trust rule before conceding a revoke-side row.
+- A label class read by form needs guards for what the form cannot tell apart (a lead verb, a relative): list each as a disclosed ambiguity.
