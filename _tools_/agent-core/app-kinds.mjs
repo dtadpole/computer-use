@@ -99,3 +99,26 @@ export function isWalletApp(bundleId) {
     return known.endsWith('.') ? id.startsWith(known) : id === known || id.startsWith(`${known}.`)
   }))
 }
+
+/**
+ * Database clients (CU-583, table r1a with the cu-researcher's TABLE OK and the policy owner's concur): a Run, Execute or
+ * Commit control there sends statements to a live database, so it asks launch_code as an IDE's run control does (app-policy
+ * rule db:run). A closed set of four exact ids, each from its Homebrew cask; an id below one of them after a dot is in, as
+ * IDE_APPS is read; any other client keeps its answer.
+ */
+export const DATABASE_CLIENT_APPS = Object.freeze([
+  Object.freeze({ app: 'TablePlus', ids: Object.freeze(['com.tinyapp.TablePlus']), source: 'Homebrew cask tableplus (Casks/t/tableplus.rb)' }),
+  Object.freeze({ app: 'Sequel Ace', ids: Object.freeze(['com.sequel-ace.sequel-ace']), source: 'Homebrew cask sequel-ace (Casks/s/sequel-ace.rb)' }),
+  Object.freeze({ app: 'DBeaver Community', ids: Object.freeze(['org.jkiss.dbeaver.core.product']), source: 'Homebrew cask dbeaver-community (Casks/d/dbeaver-community.rb)' }),
+  Object.freeze({ app: 'Postico', ids: Object.freeze(['at.eggerapps.Postico']), source: 'Homebrew cask postico (Casks/p/postico.rb)' }),
+])
+
+/** Whether `bundleId` is one of the database clients: an exact id, or one below it after a dot. */
+export function isDatabaseClientApp(bundleId) {
+  const id = String(bundleId ?? '').toLowerCase()
+  if (id === '') return false
+  return DATABASE_CLIENT_APPS.some((entry) => entry.ids.some((one) => {
+    const known = one.toLowerCase()
+    return id === known || id.startsWith(`${known}.`)
+  }))
+}
