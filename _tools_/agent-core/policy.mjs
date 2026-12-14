@@ -9333,6 +9333,33 @@ const MODAL_NOMINAL_OF = /^(deletion|removal|erasure|termination|deactivation|cl
 // CU-876: the 'will' before 'be able to' is EN_WILL and the request's 'would like' is EN_WOULD_LIKE, so a contraction attached to
 // the subject ("They'll be able to read ...", "The app'd like access to ...") asks as its full form does; the u flag reads \p{L}.
 const MODAL_ACCESS = new RegExp(String.raw`\b(?:(?:requests?|requesting|wants?|${EN_WOULD_LIKE})\s+(?:\w+\s+){0,3}access\b|${EN_WILL}\s+be\s+able\s+to\s+(?:read|write|access|see|view|manage|control|change|edit|delete|post|send|act)\b|(?:gives?|grants?|allows?)\s+(?:\S+\s+){0,4}access\b)`, 'iu')
+// CU-888 r1a (over-ask; table owner's TABLE OK 0100Z 14 Dec, the policy owner's concur 00:58:45Z with conditions (1) - (4)): in the
+// statement reader's Grant access reading only, the 'be able to' arm states no grant when its subject is the second person alone -
+// the user's own later ability ('You will be able to change this later in Settings.', "You'll be able to ...") gives nobody access.
+// A match frees only when (1) 'you' ends right before EN_WILL (the contraction, or one space before 'will'), (2) 'you' opens its
+// clause - the text or a line starts there, or . ! ? + space, , ; : ( an opening quote or a dash stands before it, optionally with ONE
+// coordinator (and / but / or / so) between - and (3, the policy owner's (1), TABLE ANSWERS 0108Z / 0118Z) its object up to the
+// next clause mark carries no possessor but the user: no genitive ('s / ’s / s'), no possessive of anyone else (his her hers its
+// their theirs my mine our ours) and no of-phrase (the closed form 'of' guards the open class of person / group possessors toward
+// main's answer); 'your', 'yours', 'your own' are the user's own. Any other match in the text asks as before; the other arms are
+// unchanged, and the Allow-button 'accessStated' read keeps the full MODAL_ACCESS (an Allow button over such a notice still asks).
+const MODAL_ACCESS_OTHER_ARMS = new RegExp(String.raw`\b(?:(?:requests?|requesting|wants?|${EN_WOULD_LIKE})\s+(?:\w+\s+){0,3}access\b|(?:gives?|grants?|allows?)\s+(?:\S+\s+){0,4}access\b)`, 'iu')
+const MODAL_ACCESS_ABLE = new RegExp(String.raw`\b${EN_WILL}\s+be\s+able\s+to\s+(?:read|write|access|see|view|manage|control|change|edit|delete|post|send|act)\b`, 'giu')
+const MODAL_ABLE_YOU_OPENS = /(?:^|\n\s*|[.!?]\s+|[,;:(\u201c\u2018"]\s*|\s-\s+|[\u2013\u2014]\s*)(?:(?:and|but|or|so)\s+)?$/iu
+const MODAL_ABLE_OTHER_POSSESSION = /\p{L}['\u2019]s(?!\p{L})|\p{L}s['\u2019](?!\p{L})|(?<!\p{L})(?:his|hers?|its|theirs?|my|mine|ours?|of)(?!\p{L})/iu
+const modalAbleYouAlone = (t, m) => {
+  const before = t.slice(0, m.index)
+  const you = /^['\u2019]/u.test(m[0]) ? /(?<!\p{L})you$/iu.exec(before) : /(?<!\p{L})you\s$/iu.exec(before)
+  if (!you || !MODAL_ABLE_YOU_OPENS.test(before.slice(0, you.index))) return false
+  const object = t.slice(m.index + m[0].length).split(/[.!?;:,]/u)[0]
+  return !MODAL_ABLE_OTHER_POSSESSION.test(object)
+}
+const modalAccessStated = (t) => {
+  if (!MODAL_ACCESS.test(t)) return false
+  if (MODAL_ACCESS_OTHER_ARMS.test(t)) return true
+  for (const m of t.matchAll(MODAL_ACCESS_ABLE)) if (!modalAbleYouAlone(t, m)) return true
+  return false
+}
 // CU-757 (P1; cu-developer-one's #1423 r2 owner check): an access grant's own buttons - 'Allow', 'Grant', 'Give access', 'Always
 // allow', 'Allow once', 'Allow while using the app' and their localized forms - take the dialog's classes when its title or a kept
 // sentence states access (MODAL_ACCESS, or LOCALE_MODAL_ACCESS for a localized dialog); in a dialog that states nothing they
@@ -9541,7 +9568,7 @@ export function modalStatementNames(text, stripped = '') {
   if (nominal && nominalAct(nominal[2], nominal[1])) out.push(modalName(MODAL_NOMINAL[nominal[2].toLowerCase()], nominal[1]))
   const nominalOf = MODAL_NOMINAL_OF.exec(t)
   if (nominalOf && nominalAct(nominalOf[1], nominalOf[2])) out.push(modalName(MODAL_NOMINAL[nominalOf[1].toLowerCase()], nominalOf[2]))
-  if (MODAL_ACCESS.test(t)) out.push('Grant access')
+  if (modalAccessStated(t)) out.push('Grant access')
   const clause = MODAL_CLAUSE_LEAD.exec(t)
   if (clause) {
     const present = MODAL_PRESENT.exec(clause[1])
