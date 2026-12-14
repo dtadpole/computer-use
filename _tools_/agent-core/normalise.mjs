@@ -69,41 +69,90 @@ export function mixedScriptWord(value) {
   return false
 }
 
+/**
+ * CU-667 (table r1a, TABLE OK 1745Z; the policy owner's concur (1) - (6)): rule R1. A word is a run of letters and combining
+ * marks of the judged, folded text, read before normaliseName drops periods - a space, hyphen, digit, period or other
+ * punctuation ends it. A word holding a Cyrillic letter (by Unicode script, never a letter list) and an ASCII letter after
+ * the fold is a Cyrillic word: namesWord's ASCII entries and the grammar's tokens read no English inside it ('Браузер'
+ * folds to a Latin 'pay' between б and з, and no longer reads 'pay'). A word that mixed Latin with another script as sent
+ * keeps main's reading on every reader (concur (3), per word), so normaliseForPolicy records those words, read before the
+ * fold, as mixedWords - once: a second pass (the desktop route, a probe) keeps the first record and never reads mixing on
+ * folded text (concur (5)).
+ */
+const WORD_RE = /[\p{L}\p{M}]+/gu
+const CYRILLIC_LETTER_RE = /(?=\p{Script=Cyrillic})\p{L}/u
+
+/** The folded forms of the words of `value` that mix Latin with another script as sent (letter-spaced words closed up). */
+export function mixedWordsOf(value) {
+  if (typeof value !== 'string' || value === '') return []
+  const sent = value.normalize('NFKC').replace(INVISIBLE_RE, '').replace(/[^\S\r\n]+/g, ' ').replace(LETTER_SPACED_RE, (run) => run.replaceAll(' ', ''))
+  return [...sent.matchAll(WORD_RE)].map(([word]) => word).filter((word) => mixedScriptWord(word)).map(normaliseText)
+}
+
+// The mixed words of the judgement in progress (lower case), or null outside any judgement (main's reading).
+let judgementMixed = null
+
+/** Run `fn` as one judgement over the recorded mixed words; reentrant, so a probe's nested judgement restores the outer one. */
+export function withMixedWords(list, fn) {
+  const saved = judgementMixed
+  judgementMixed = Array.isArray(list) ? new Set(list.map((word) => String(word).toLowerCase())) : null
+  try {
+    return fn()
+  } finally {
+    judgementMixed = saved
+  }
+}
+
+/** `text` with the ASCII letters of every R1 word removed (the word keeps its Cyrillic letters); unchanged outside a judgement. */
+export function r1Mask(text) {
+  if (judgementMixed === null || typeof text !== 'string') return text
+  return text.replace(WORD_RE, (word) => (CYRILLIC_LETTER_RE.test(word) && /[A-Za-z]/.test(word) && !judgementMixed.has(word.toLowerCase()) ? word.replace(/[A-Za-z]/g, '') : word))
+}
+
 // The string fields of a target that a rule reads by name.
 const TARGET_FIELDS = ['name', 'description', 'roleDescription', 'title', 'label', 'placeholder', 'caption', 'captionName', 'filename', 'url', 'autocomplete']
 
-export function normaliseTarget(target) {
+export function normaliseTarget(target, fold = normaliseText) {
   if (!target || typeof target !== 'object') return target
   const out = { ...target }
   if (typeof target.name === 'string' && mixedScriptWord(target.name.normalize('NFKC').replace(INVISIBLE_RE, ''))) out.mixedScriptName = true
-  for (const field of TARGET_FIELDS) if (typeof out[field] === 'string') out[field] = normaliseText(out[field])
-  if (out.defaultButton && typeof out.defaultButton === 'object') out.defaultButton = { ...out.defaultButton, name: normaliseText(out.defaultButton.name) }
-  if (Array.isArray(out.labels)) out.labels = out.labels.map(normaliseText)
+  for (const field of TARGET_FIELDS) if (typeof out[field] === 'string') out[field] = fold(out[field])
+  if (out.defaultButton && typeof out.defaultButton === 'object') out.defaultButton = { ...out.defaultButton, name: fold(out.defaultButton.name) }
+  if (Array.isArray(out.labels)) out.labels = out.labels.map((label) => fold(label))
   return out
 }
 
-function normaliseBound(bound) {
+function normaliseBound(bound, fold) {
   if (!bound || typeof bound !== 'object') return bound
-  if (Array.isArray(bound.items)) return { ...bound, items: bound.items.map(normaliseTarget) }
-  return normaliseTarget(bound)
+  if (Array.isArray(bound.items)) return { ...bound, items: bound.items.map((item) => normaliseTarget(item, fold)) }
+  return normaliseTarget(bound, fold)
 }
 
 /** The judged copies of an action and its context: names, labels, captions, dialog text and typed text normalised. */
 export function normaliseForPolicy(action, context = {}) {
-  const judgedAction = action && typeof action.text === 'string' ? { ...action, text: normaliseText(action.text) } : action
+  // CU-667: every string normalised here lends its mixed words to the record, unless an earlier pass recorded them.
+  const record = !Array.isArray(context?.mixedWords)
+  const mixed = new Set()
+  const fold = (value) => {
+    if (record) for (const word of mixedWordsOf(value)) mixed.add(word)
+    return normaliseText(value)
+  }
+  const target = (one) => normaliseTarget(one, fold)
+  const judgedAction = action && typeof action.text === 'string' ? { ...action, text: fold(action.text) } : action
   const judged = { ...context }
-  for (const key of ['target', 'dropTarget']) if (judged[key]) judged[key] = normaliseTarget(judged[key])
-  if (judged.boundMenuItem) judged.boundMenuItem = normaliseBound(judged.boundMenuItem)
-  if (judged.dialog && typeof judged.dialog === 'object') judged.dialog = { ...judged.dialog, message: normaliseText(judged.dialog.message) }
-  if (typeof judged.dragText === 'string') judged.dragText = normaliseText(judged.dragText)
+  for (const key of ['target', 'dropTarget']) if (judged[key]) judged[key] = target(judged[key])
+  if (judged.boundMenuItem) judged.boundMenuItem = normaliseBound(judged.boundMenuItem, fold)
+  if (judged.dialog && typeof judged.dialog === 'object') judged.dialog = { ...judged.dialog, message: fold(judged.dialog.message) }
+  if (typeof judged.dragText === 'string') judged.dragText = fold(judged.dragText)
   // CU-267: what this run typed into the field before, and what this action types.
-  if (judged.typed && typeof judged.typed === 'object') judged.typed = { before: normaliseText(String(judged.typed.before ?? '')), next: normaliseText(String(judged.typed.next ?? '')), ...(judged.typed.afterUnreadPaste === true ? { afterUnreadPaste: true } : {}) }
+  if (judged.typed && typeof judged.typed === 'object') judged.typed = { before: fold(String(judged.typed.before ?? '')), next: fold(String(judged.typed.next ?? '')), ...(judged.typed.afterUnreadPaste === true ? { afterUnreadPaste: true } : {}) }
   // CU-340: the other boxes' texts a split value is judged across, normalised the same way.
-  if (judged.typedSplit && typeof judged.typedSplit === 'object') judged.typedSplit = { parts: (Array.isArray(judged.typedSplit.parts) ? judged.typedSplit.parts : []).map((t) => normaliseText(String(t ?? ''))), before: normaliseText(String(judged.typedSplit.before ?? '')), next: normaliseText(String(judged.typedSplit.next ?? '')) }
-  if (judged.paste && typeof judged.paste.text === 'string') judged.paste = { ...judged.paste, text: normaliseText(judged.paste.text) }
+  if (judged.typedSplit && typeof judged.typedSplit === 'object') judged.typedSplit = { parts: (Array.isArray(judged.typedSplit.parts) ? judged.typedSplit.parts : []).map((t) => fold(String(t ?? ''))), before: fold(String(judged.typedSplit.before ?? '')), next: fold(String(judged.typedSplit.next ?? '')) }
+  if (judged.paste && typeof judged.paste.text === 'string') judged.paste = { ...judged.paste, text: fold(judged.paste.text) }
   // The copied-from field lends its name class to the paste (CU-183): its descriptor's name and caption are names too.
   if (judged.paste && judged.paste.source !== undefined && judged.paste.source !== null) {
-    judged.paste = { ...judged.paste, source: Array.isArray(judged.paste.source) ? judged.paste.source.map(normaliseTarget) : normaliseTarget(judged.paste.source) }
+    judged.paste = { ...judged.paste, source: Array.isArray(judged.paste.source) ? judged.paste.source.map(target) : target(judged.paste.source) }
   }
+  if (record) judged.mixedWords = [...mixed]
   return { action: judgedAction, context: judged }
 }

@@ -1,5 +1,5 @@
 import { isMessagingApp, isWalletApp } from './app-kinds.mjs'
-import { normaliseForPolicy, normaliseText } from './normalise.mjs'
+import { normaliseForPolicy, normaliseText, r1Mask, withMixedWords } from './normalise.mjs'
 import { BIP39_ENGLISH } from './bip39-english.mjs'
 import { normalizeKey } from './keys.mjs'
 import { originPattern } from './sites.mjs'
@@ -12802,6 +12802,11 @@ const ARTICLE_SLOT = "[\\s-]+(?:(?:il|lo|la|i|gli|le)[\\s-]+(?:mio|tuo|suo|vostr
 const articlePattern = (word) => normaliseName(normaliseText(word)).split(' _ ').map((part) => escapeRegExp(part).replace(/ /g, '[\\s-]+')).join(ARTICLE_SLOT)
 function namesWord(name, words) {
   const text = normaliseName(name)
+  // CU-667 (table r1a, concur (1) - (2)): an ASCII entry reads no English inside an R1 word - its ASCII letters are masked
+  // on the name before normaliseName drops periods; the other branches keep the name as judged.
+  const named = String(name ?? '')
+  const masked = r1Mask(named)
+  const asciiText = masked === named ? text : normaliseName(masked)
   return words.some((word) => {
     // CU-638: a class's compiled imperative pattern rides in its word list.
     // CU-645 (RULING D-137 (110) (b)): the weten mask reads the raw clause punctuation, so it runs before normaliseName drops periods.
@@ -12810,7 +12815,7 @@ function namesWord(name, words) {
     if (/[~^]/.test(word)) return new RegExp(`(^|[^\\p{L}])${turkishPattern(word)}([^\\p{L}]|$)`, 'u').test(text)
     // CU-345: '…' leads a German compound ending - matched after any letters, bounded only on its right.
     if (word.startsWith('\u2026')) return new RegExp(`${escapeRegExp(normaliseName(word.slice(1))).replace(/ /g, '[\\s-]+')}([^\\p{L}]|$)`, 'u').test(text)
-    if (!LETTER_BOUNDED.test(word)) return new RegExp(`(^|[^a-z])${escapeRegExp(normaliseName(word)).replace(/ /g, '[\\s-]+')}([^a-z]|$)`).test(text)
+    if (!LETTER_BOUNDED.test(word)) return new RegExp(`(^|[^a-z])${escapeRegExp(normaliseName(word)).replace(/ /g, '[\\s-]+')}([^a-z]|$)`).test(asciiText)
     // A judged name has passed normaliseText, which folds homoglyphs case by case (a Cyrillic 'К' reads as Latin 'K'), so the
     // entry is folded the same way as written, capitalised and in capitals before it is compared.
     const forms = new Set([word, word[0].toUpperCase() + word.slice(1), word.toUpperCase()].map((form) => normaliseName(normaliseText(form))))
@@ -13533,7 +13538,13 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
    */
   function classify(rawAction, rawContext = {}) {
     // CU-266: every rule below reads the normalised copy (zero-width and format characters, look-alikes, fullwidth forms).
-    const { action, context: normalised } = normaliseForPolicy(rawAction, rawContext)
+    const judged = normaliseForPolicy(rawAction, rawContext)
+    // CU-667 (table r1a, concur (5)): the judgement runs over the record of the words that mixed scripts as sent; a probe
+    // below hands the record on, so its nested judgement reads the same words.
+    return withMixedWords(judged.context.mixedWords, () => classifyJudged(judged, rawContext))
+  }
+
+  function classifyJudged({ action, context: normalised }, rawContext) {
     let context = normalised
     context = withCaptionNames(context)
     // CU-569 cut (r1b): the label the policy was asked about, kept as written through every probe that re-classifies a form of it.

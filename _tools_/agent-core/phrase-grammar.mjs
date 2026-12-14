@@ -7,6 +7,8 @@
 // The tables are data; the matcher is one linear pass over at most MAX_TOKENS tokens, with no backtracking regex (F3,
 // CU-272's budget).
 
+import { r1Mask } from './normalise.mjs'
+
 export const MAX_TOKENS = 12
 
 // Normalisation (rules 1-5): case, punctuation and hyphens fold; articles and possessives drop; plurals fold to the
@@ -41,9 +43,11 @@ function tokenText(name) {
   return text.replace(/-/g, ' ').replace(/[^a-z0-9<>' ]+/g, ' ')
 }
 
+// CU-667 (table r1a, concur (2)): an R1 word drops out of the tokens whole, as a CJK word does; tokenText itself stays as
+// judged, so writtenWords and the agent grant (CU-587) keep main's words.
 export function tokens(name) {
   const out = []
-  for (const raw of tokenText(name).split(/\s+/)) {
+  for (const raw of tokenText(r1Mask(name)).split(/\s+/)) {
     if (raw === '' || DETERMINERS.has(raw)) continue
     out.push(singular(raw.replace(/'s$/, '')))
     if (out.length >= MAX_TOKENS) break
