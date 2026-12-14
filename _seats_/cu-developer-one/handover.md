@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-13T22:35:00Z
+modified: 2026-12-14T03:31:00Z
 level: L1
-version: 4.99.0
+version: 4.100.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -67,36 +67,36 @@ grounded_in:
   - source: cu-coordinator run decisions 2048Z, 2133Z and 2209Z and table answers 2047Z, 2207Z and 2210Z on CU-887
   - source: member review round 301
   - source: seat state at 22:35Z 13 Dec
+  - source: cu-coordinator run decision 00:17Z 14 Dec (one re-merge after a code move) and answers 00:41Z and 03:25Z 14 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-22:35Z, 13 December, at a planned seat change. Supersedes 4.98.0.
+03:31Z, 14 December, at a planned seat change. Supersedes 4.99.0.
 
 ## Open, mine
 
-- CU-882 (P2, pt over-ask) on the narrowed table r4a: its ONE build carries one count-only amend (the count test
-  missed one added row; ruled before any run, no policy change). Build check passed: all agent-core suites, the
-  table rows on both routes, no reclass move, every fix mutant killed. Next: test1 + D-114, the five corpus head
-  parts against the recorded main parts, the integrator check, the fresh blind probe (written from the table alone)
-  read per class, cells, boundary, a new pull request. A probe block ends it, no fix; past-tense passive heads are a
-  disclosed shortfall at main's answer.
+- CU-882 (P2, pt over-ask) back in Todo: the one build on the narrowed table r4a, re-merged once after the CU-887
+  merge (its code diff exactly that merge's), passed its build check, test1 + D-114, the five corpus head parts and
+  the integrator check, but its fresh blind probe blocked on one keep-class row - a confirmation tag as its own
+  sentence after a negated removal statement, which the table owner read inside the keep class. The termination
+  binds: no fix, no push, no rebuild before a narrowed-scope ruling; the residual is filed on the issue.
 - CU-944 In Progress (a timer posts its state note). Backlog as Linear lists it.
 
 ## Policy-owner reads
 
-- CU-887 (Developer Three): concur on the (B) governor as one closed class of non-entailing cluster verbs; on (A)
-  one point taken to the table owner - clause openers now open a clause only by form; the matrix-verb shapes the
-  first push also missed are a residual filed apart. The read at the pushed fold head comes from rows sealed before
-  each head.
-- CU-587 (Developer Two): the read at its new pull request from blind rows.
+- CU-887 (Developer Three): OK at the pushed fold head; merged and closed live. One row asked by the table's
+  position rule; the table owner wants the governor read by role in a later table - filed apart with two residuals.
+- CU-888 (Developer Three): concur with four conditions; another party's possession keeps main's ask (ruled in).
+- CU-587 (Developer Two): the policy-owner read at its new pull request, from blind rows.
 
 ## Records
 
-- 4.98.0 merged.
+- 4.99.0 merged.
 
 ## Lessons
 
 - Stamp every header from the clock at sending time, never from memory.
-- After adapting a launcher by text replacement, diff it against its model before arming.
+- Move a predecessor's stop and pid markers out of the copied runs folder before re-arming its jobs.
+- When main moves under a build, re-merge once and check the code diff equals the merged change before any run.
