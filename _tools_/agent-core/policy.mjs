@@ -1359,7 +1359,8 @@ function enWindowAsWill(before, after = '') {
 }
 // A negation counts only within four words before the matched verb; the delete-verb window first reads the imminent auxiliary as
 // 'will be' (EN_IMMINENT_AUX) and the going-to auxiliary as its will twin under the K2 guard (enWindowAsWill, CU-901).
-function trashNegated(text, match, imminentAsWill = false, whole = text) {
+// CU-889: `ptCell` (ptCellDialog) masks a medial pt 'no' + a noun-phrase word before a form pt shares with es (ptMedialNoMasked).
+function trashNegated(text, match, imminentAsWill = false, whole = text, ptCell = false) {
   const before = text.slice(0, match.index)
   // CU-975 (table r1a item 4): the window stops at ';' and ':' - a negator before them negates no removal verb after them ('There is
   // no undo; it'll be erased.', 'Not undoable: it'll be erased.'); fewer negations, so only asks are added.
@@ -1369,13 +1370,43 @@ function trashNegated(text, match, imminentAsWill = false, whole = text) {
   // CU-927 (table r2 + r1a): r1a - the delete-verb window reads the closed nl verb-final negated future without its locative and
   // 'worden' (below); `whole` is the dialog's text, which its dialog rule reads.
   const read = imminentAsWill ? nlVerbFinalFolded(text, match, enWindowAsWill(before, text.slice(match.index + match[0].length)).split(/[;:]/u).pop(), whole) : before
-  let window = read.trim().split(/\s+/).slice(-4).join(' ')
+  const masked = ptCell && !TRASH_PT_ONLY_VERB.test(match[0]) && !TRASH_EN_VERB.test(match[0]) ? ptMedialNoMasked(read, '\u2060\u2060') : read
+  let window = masked.trim().split(/\s+/).slice(-4).join(' ')
   window = window.replace(IT_NON_APPENA, ' ')
   if (TRASH_PT_ONLY_VERB.test(match[0])) window = window.replace(PT_BARE_NO, ' ')
   else if (!TRASH_EN_VERB.test(match[0])) window = window.replace(PT_LOCATIVE_NO, ' ')
   // CU-924: or the verb is in the predicate of a nor-clause (norClauseNegated, above).
   return TRASH_NEGATION.test(window) || norClauseNegated(text, match)
 }
+// CU-889 (table r1b + the table answers + the policy owner's conditions): in the pt cell a bare MEDIAL 'no' (not the first word of its
+// sentence) is em + o unless the next word is of a closed negating-side class: the verb group (a pending auxiliary or marker, the
+// periphrastic auxiliary, a delete / future / emptied form, the pt finite-verb shape), a clitic, an adverb, a negator, punctuation or
+// the end (the matched verb follows). The adverbs are the es set and any -mente form, since only es negates with 'no' and main's pt set
+// holds words that head a noun phrase ('primeiro', 'mesmo'); 'solo' (pt 'soil') is left out, as 'mínimo' / 'máximo' are (safe side).
+// Any other next word - a noun, name, adjective, numeral or ordinal, possessive, or 'entanto' - opens the phrase of 'o' ('no painel',
+// 'no próximo domingo', 'no Finder', 'no entanto'): that 'no' is replaced with `fill` (two characters, so offsets and words stay).
+// Table r1c (P4): never where the four-word window before the verb (`text` ends there) holds a pt negation word of PT_NO_WINDOW_NEGATOR;
+// there main's reading of the 'no' stays. Those words are only this guard, never added to main's negators.
+const PT_NO_WINDOW_NEGATOR = /(?<!\p{L})(?:não|nunca|jamais|nem|nenhum|nenhuma|nada|ninguém)(?!\p{L})/iu
+function ptMedialNoMasked(text, fill) {
+  const words = [...text.matchAll(/\S+/gu)]
+  if (PT_NO_WINDOW_NEGATOR.test(words.slice(-4).map((word) => word[0]).join(' '))) return text
+  let out = text
+  words.forEach((word, i) => {
+    if (i === 0 || !/^[^\p{L}\p{N}]*no$/iu.test(word[0]) || /[.!?…][^\p{L}\p{N}]*$/u.test(words[i - 1][0])) return
+    const next = words[i + 1]?.[0]
+    if (next === undefined || !/^[\p{L}\p{N}]/u.test(next) || ptNoNegatingWord(next.replace(/[^\p{L}\p{N}]+$/u, '').toLowerCase())) return
+    const at = word.index + word[0].length - 2
+    out = out.slice(0, at) + fill + out.slice(at + 2)
+  })
+  return out
+}
+const ptNoNegatingWord = (word) => word !== 'solo' && [
+  TRASH_PENDING_AUX, TRASH_PENDING, TRASH_PT_PERIPHRASTIC, TRASH_DELETE_VERB, TRASH_ACTIVE_FUTURE, TRASH_PT_KEYED_FUTURE, TRASH_EMPTIED_VERB, PT_R16.finite, // verb group
+  ES_CLITIC, new RegExp(String.raw`^(?:${LIFT_ENCLITIC})$`, 'iu'), PT_R16.enclitic, // clitic
+  ES_J2_ADVERB, new RegExp(String.raw`^(?:${NEG_TWIN_ADVERBS.es})$`, 'iu'), // adverb (the es set, any -mente form)
+  TRASH_NEGATION, TRASH_PT_ARM_NEGATOR, TRASH_ES_ARM_NEGATOR, // negator
+].some((form) => form.test(word))
 // CU-927 (table r2 + r1a, closed from the free side by r2b): r1a - the nl negated future whose auxiliary 'worden' stands verb-final
 // after the trash locative ('De bestanden zullen niet uit de prullenbak worden verwijderd.', 'Het bestand zal niet uit de prullenbak
 // verwijderd worden.') is no removal. Why its twins went free on main: the passive cells (LOCALE_PASSIVE_ACTS) skip them on
@@ -1857,7 +1888,8 @@ function cutClauseSharesNegation(clause, armNegator = null, ptCell = false) {
     if (TRASH_PT_ONLY_VERB.test(first[0]) || TRASH_PT_ONLY_VERB.test(word)) read = clause.replace(PT_BARE_NO, '  ')
     // #1633 fold (cu-developer-two's reading, cu-coordinator 02:37Z): en 'take out' / 'taken out' ends in 'out', so the whole match is
     // tested for an English verb too, and the en determiner 'No' + a listed noun stays a negation.
-    else if (!TRASH_EN_VERB.test(word) && !TRASH_EN_VERB.test(first[0])) read = clause.replace(PT_LOCATIVE_NO, '  ')
+    // CU-889: in the pt cell a medial 'no' + a noun-phrase word is em + o here too, as in trashNegated (ptMedialNoMasked).
+    else if (!TRASH_EN_VERB.test(word) && !TRASH_EN_VERB.test(first[0])) read = (ptCell ? ptMedialNoMasked(clause.slice(0, first.index), '  ') + clause.slice(first.index) : clause).replace(PT_LOCATIVE_NO, '  ')
   }
   const negatorAt = [TRASH_CUT_NEGATOR, TRASH_NEGATION, armNegator].filter(Boolean).map((negator) => read.search(negator)).filter((at) => at >= 0)
   if (negatorAt.length === 0) return false
@@ -7380,12 +7412,12 @@ function emptyingContainerHead(text, match, subject = false) {
 const emptyingFutureSkips = (text, match) => emptyingContainerHead(text, match)
   || (/vaci/iu.test(match[0]) && TRASH_ES_ARM_NEGATOR.test(text.slice(0, match.index).trim().split(/\s+/u).slice(-4).join(' ')))
 // CU-863 fold (#1588 F1): every match is read, so a negated future first no longer hides a later one that asks.
-function activeFutureAsks(text, futures, skip = () => false) {
+function activeFutureAsks(text, futures, skip = () => false, ptCell = false) {
   let first = true
   for (const active of text.matchAll(futures)) {
     const periphrastic = TRASH_PT_PERIPHRASTIC.test(active[0])
     if (!first && periphrastic) continue
-    if (!trashNegated(text, active) && !skip(text, active)) return true
+    if (!trashNegated(text, active, false, text, ptCell) && !skip(text, active)) return true
     if (!periphrastic) break
     first = false
   }
@@ -7395,11 +7427,11 @@ function activeFutureAsks(text, futures, skip = () => false) {
 // the four words before the auxiliary are read by trashNegated(), with the match's infinitive as its verb, so pt 'no' + a
 // possessive or a listed noun ('no seu Mac') is no negation there either; an English arm passes an English verb, so the en
 // determiner 'No' + a listed noun ('No Mac is about to delete ...') stays a negation, as for 'No Mac will delete ...'.
-function activeImminentAsks(text, arms, skip = () => false) {
+function activeImminentAsks(text, arms, skip = () => false, ptCell = false) {
   for (const imminent of text.matchAll(arms)) {
     if (TRASH_NEGATION.test(imminent[0])) continue
     const verb = EN_IMMINENT_ARM.test(imminent[0]) ? 'delete' : imminent[0].match(/\S+$/u)[0]
-    if (!trashNegated(text, { 0: verb, index: imminent.index }) && !skip(text, imminent)) return true
+    if (!trashNegated(text, { 0: verb, index: imminent.index }, false, text, ptCell) && !skip(text, imminent)) return true
   }
   return false
 }
@@ -7807,21 +7839,22 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-978 r4a: with the dialog text, which the Romance twin's K5 check reads.
   const romanceFree = romanceNegHeadFrees(text, whole)
   if (!romanceFree && localePassiveAct(text, whole, LOCALE_PASSIVE_ACTS, label) !== null) return true
-  if (!romanceFree && activeFutureAsks(text, ptCell ? TRASH_ACTIVE_FUTURE_PT_ALL : TRASH_ACTIVE_FUTURE_ALL)) return true
-  if (!romanceFree && activeImminentAsks(text, TRASH_ACTIVE_IMMINENT_ALL)) return true
+  // CU-889: ptCell reaches every four-word window below (trashNegated, ptMedialNoMasked).
+  if (!romanceFree && activeFutureAsks(text, ptCell ? TRASH_ACTIVE_FUTURE_PT_ALL : TRASH_ACTIVE_FUTURE_ALL, undefined, ptCell)) return true
+  if (!romanceFree && activeImminentAsks(text, TRASH_ACTIVE_IMMINENT_ALL, undefined, ptCell)) return true
   // CU-886: then the de / nl active imminent, in its own list after main's, freed only by its own negators (deNlImminentNegated).
-  if (!romanceFree && activeImminentAsks(text, TRASH_DE_NL_IMMINENT_ALL, deNlImminentNegated)) return true
+  if (!romanceFree && activeImminentAsks(text, TRASH_DE_NL_IMMINENT_ALL, deNlImminentNegated, ptCell)) return true
   // CU-887: then the fr / es / nl motion-verb future, in its own list after CU-886's, freed only by its own negators (motionFutureNegated).
-  if (!romanceFree && activeImminentAsks(text, TRASH_MOTION_FUTURE_ALL, motionFutureNegated)) return true
+  if (!romanceFree && activeImminentAsks(text, TRASH_MOTION_FUTURE_ALL, motionFutureNegated, ptCell)) return true
   // CU-913 (conditions 2-4): then the emptying verb's own lists, after main's, so a negated new future never hides a main one and
   // the lazy gap never shortens a main imminent match ('No fim, o sistema está prestes a esvaziar e excluí-los da lixeira.' asks).
-  if (!romanceFree && (activeFutureAsks(text, TRASH_EMPTYING_FUTURE_ALL, emptyingFutureSkips)
-    || activeImminentAsks(text, TRASH_EMPTYING_IMMINENT_ALL, emptyingContainerHead)
+  if (!romanceFree && (activeFutureAsks(text, TRASH_EMPTYING_FUTURE_ALL, emptyingFutureSkips, ptCell)
+    || activeImminentAsks(text, TRASH_EMPTYING_IMMINENT_ALL, emptyingContainerHead, ptCell)
     || TRASH_EMPTYING_IMMINENT_PASSIVES.some((act) => localePassiveAct(text, whole, [act]) !== null && !emptyingContainerHead(text, act[0].exec(text), true)))) return true
   const emptied = TRASH_EMPTIED_VERB.exec(text)
-  if (!romanceFree && emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied)) return true
+  if (!romanceFree && emptied !== null && TRASH_PENDING_AUX.test(text) && !trashNegated(text, emptied, false, text, ptCell)) return true
   // CU-903 C2: a negated first emptied no longer hides a later one heading its own clause (enLaterClauseAsks).
-  if (!romanceFree && emptied !== null && trashNegated(text, emptied) && enLaterClauseAsks(text, emptied, TRASH_EMPTIED_VERB_ALL, (clause) => TRASH_PENDING_AUX.test(clause), (match) => trashNegated(text, match))) return true
+  if (!romanceFree && emptied !== null && trashNegated(text, emptied, false, text, ptCell) && enLaterClauseAsks(text, emptied, TRASH_EMPTIED_VERB_ALL, (clause) => TRASH_PENDING_AUX.test(clause), (match) => trashNegated(text, match, false, text, ptCell))) return true
   // CU-928 r1a: a de / nl active pending emptying of the Trash (deNlEmptyingAsks), after main's paths; it only adds asks.
   if (!romanceFree && deNlEmptyingAsks(text, label)) return true
   const upTo = (end) => text.slice(0, end).replace(EN_IMMINENT_AUX, ' will be')
@@ -7837,7 +7870,7 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-975 (table r1a + r1b): where TRASH_PENDING finds nothing, main returns false; an anchored present act (trashActPresent) asks
   // instead, read on its own participle - its own four-word window and its own en negative-subject head, never the sentence's first
   // removal verb ('Recently deleted items stay in the Trash; nothing is removed when you click.' stays free). Only adds asks.
-  if (!TRASH_PENDING.test(text)) return trashActPresent(text, label).some((act) => !trashNegated(text, act, true) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
+  if (!TRASH_PENDING.test(text)) return trashActPresent(text, label).some((act) => !trashNegated(text, act, true, text, ptCell) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
   // CU-855 (table r1a): a D1 'werden' (nlPastWerdenMasked) is no pending marker - frees only where main's only pending reading was a
   // D1 'werden'.
   if (!TRASH_PENDING.test(nlPastWerdenMasked(text, whole, label))) return false
@@ -7860,9 +7893,9 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-903 C1: a negated first delete verb frees the sentence only when no later en delete verb heads its own clause unfreed by its
   // own window, head or group (enLaterClauseAsks; only adds asks).
   // CU-855 (table r1a): a later clause is pending on main's reading AND on its masked text (a D1 'werden' marks nothing).
-  if (trashNegated(text, verb, true, whole)) return enLaterClauseAsks(text, verb, TRASH_DELETE_VERB_ALL, (clause) => TRASH_PENDING.test(clause) && TRASH_PENDING.test(nlPastWerdenMasked(clause, whole, label)), (match) => trashNegated(text, match, true, whole) || headFrees(match.index) || groupFrees(match))
+  if (trashNegated(text, verb, true, whole, ptCell)) return enLaterClauseAsks(text, verb, TRASH_DELETE_VERB_ALL, (clause) => TRASH_PENDING.test(clause) && TRASH_PENDING.test(nlPastWerdenMasked(clause, whole, label)), (match) => trashNegated(text, match, true, whole, ptCell) || headFrees(match.index) || groupFrees(match))
   const asks = (!headFrees(verb.index) && !groupFrees(verb))
-    || [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole))
+    || [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole, ptCell))
   // CU-978 r4a: where main asks here - the window misses a sentence-initial 'No' + a non-item noun (item heads freed above) -
   // an en clause that is exactly H + M + verb group + rest asks only as its plain twin does, read by this same function once.
   const twin = asks && !twinRead ? negHeadPostmodifierTwin(text, ['en'], whole) : null
