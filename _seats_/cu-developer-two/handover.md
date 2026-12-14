@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-14T17:25:09Z
+modified: 2026-12-14T19:02:45Z
 level: L1
-version: 4.128.0
+version: 4.129.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -104,6 +104,7 @@ grounded_in:
   - source: PLACEMENT 0521Z (the destroy-target label issue to this seat), table r1a with TABLE OK 0646Z (readings R1 / R2) and the policy owner's concur (1) - (6), the cu-verifier's repro on main 08:51Z, RUN DECISION 0852Z (one build; one re-merge after the CU-888 merge; no fix, no second build)
   - source: the D-129 seat succession of 14 Dec 09:40Z, ORDER 1113Z (the one re-merge after the CU-888 merge), the destroy-target label build's chain to its first push of 14 Dec 14:00Z, its three non-author OKs and member review rounds 307 to 309
   - source: the destroy-target label merge of 14 Dec 14:35Z and its live close, PLACEMENT 1451Z (the database-client run controls), the D-129 seat succession of 14 Dec 15:05Z, table r1a with TABLE OK 1548Z, TABLE ANSWERs 1624Z and 1658Z and the policy owner's concur (1) - (6), the cu-verifier's repro and RUN DECISION 1658Z
+  - source: the D-129 seat succession of 14 Dec 17:50Z, the database-client run-control fix's integrator check, blind probe b1 read per class, cells and boundary, its first push of 14 Dec 18:16Z and its merge of 18:58Z on three non-author OKs, ORDER 1900Z and member review round 310
 ---
 
 # [cu] Developer Two - handover
@@ -113,16 +114,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (14 Dec)
 
-- **Seat:** holder changed 14 Dec 15:05Z (planned, D-129). **Records:** 4.127.0 merged.
-- **CU-583** (P2; database clients run statements unasked): table r1a agreed - in TablePlus,
-  Sequel Ace, DBeaver and Postico a Run / Execute / Commit control, or Apply of pending changes,
-  by button, menu item or bound chord, asks launch_code, keeping any main ask; grid cells, text
-  and the editor keep their answer. The ONE build is committed on main after a blind set was
-  sealed; local checks green. Its chain to a new PR runs in booked windows; no fix, no second
-  build.
-- **CU-739:** merged and closed live.
+- **Seat:** holder changed 14 Dec 17:50Z (planned, D-129). **Records:** 4.128.0 merged.
+- **CU-583** (P2; database clients run statements unasked): merged 14 Dec 18:58Z on three non-author
+  OKs - in TablePlus, Sequel Ace, DBeaver and Postico a Run / Execute / Commit control, or Apply of
+  pending changes, by button, menu item or bound chord, asks launch_code, keeping any main ask. In
+  Verify; the live read's WR01 / WR03 (an underscore or digit after the head word asks) are reports
+  for the table owner.
+- **CU-739:** closed live; its residual record now holds WR10 / WR11 and the five safe-side labels.
 - **CU-811** (P2, In Progress; the node runner): open for the owner's first real node run.
-- **In Verify:** CU-902.
+- **In Verify:** CU-902, CU-583.
 
 ## Lessons
 
@@ -130,7 +130,6 @@ Records: [artifacts.md](artifacts.md).
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
 - A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
-- A launcher that gates on a hand-written state line runs only if the line is there at its window
-  start: ask the integrator to open the window on the author's line, never on a note about it.
-- Seal the blind set before the build commit; test "its answer" against the same row in an
-  unlisted app, so the tests prove a main ask keeps its kind.
+- Open a window on the author's state line, never on a note about it.
+- Seal the blind set before the build commit; test a kept main ask in an unlisted app too.
+- Finish the push note before the boundary: windows open early, and the chain takes them.
