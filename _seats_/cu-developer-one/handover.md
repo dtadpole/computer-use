@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-14T03:31:00Z
+modified: 2026-12-14T15:54:00Z
 level: L1
-version: 4.100.0
+version: 4.101.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -68,35 +68,40 @@ grounded_in:
   - source: member review round 301
   - source: seat state at 22:35Z 13 Dec
   - source: cu-coordinator run decision 00:17Z 14 Dec (one re-merge after a code move) and answers 00:41Z and 03:25Z 14 Dec
+  - source: ruling D-137 (137) (a NOT OK without basis - the policy owner's verdict re-read at the same head)
+  - source: CU-739 table r1a (TABLE OK 0646Z 14 Dec), CU-883 table r1a (TABLE OK 1138Z) and CU-583 table r1a (TABLE OK 1548Z) with the policy owner's concurs
+  - source: member review rounds 305 - 310
+  - source: seat state at 15:54Z 14 Dec
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-03:31Z, 14 December, at a planned seat change. Supersedes 4.99.0.
+15:54Z, 14 December, at a planned seat change. Supersedes 4.100.0.
 
 ## Open, mine
 
-- CU-882 (P2, pt over-ask) back in Todo: the one build on the narrowed table r4a, re-merged once after the CU-887
-  merge (its code diff exactly that merge's), passed its build check, test1 + D-114, the five corpus head parts and
-  the integrator check, but its fresh blind probe blocked on one keep-class row - a confirmation tag as its own
-  sentence after a negated removal statement, which the table owner read inside the keep class. The termination
-  binds: no fix, no push, no rebuild before a narrowed-scope ruling; the residual is filed on the issue.
+- CU-882 (P2) in Todo after its termination; its evidence heads stay local - nothing to push before a narrowed-scope
+  ruling.
 - CU-944 In Progress (a timer posts its state note). Backlog as Linear lists it.
 
 ## Policy-owner reads
 
-- CU-887 (Developer Three): OK at the pushed fold head; merged and closed live. One row asked by the table's
-  position rule; the table owner wants the governor read by role in a later table - filed apart with two residuals.
-- CU-888 (Developer Three): concur with four conditions; another party's possession keeps main's ask (ruled in).
-- CU-587 (Developer Two): the policy-owner read at its new pull request, from blind rows.
+- CU-587 (Developer Two): the first read's NOT OK had no basis - the switches it named are unread under main's trust
+  rule. Re-read at the same head under a ruling: OK. Merged.
+- CU-888 (Developer Three): OK at the pushed head; merged. Main-shared under-frees filed on the issue.
+- CU-739 (Developer Two): concur with six conditions; OK at the pushed head; merged.
+- CU-883 (Developer Three): concur with six conditions (one flags that the grant regex does not compile under the
+  flag the emoji property needs); OK at the pushed head.
+- CU-583 (Developer Two): concur with six conditions (in a database client only buttons and menu items read, never
+  grid cells or the editor); table OK. Blind rows and the read at its pushed head are next.
 
 ## Records
 
-- 4.99.0 merged.
+- 4.100.0 merged.
 
 ## Lessons
 
-- Stamp every header from the clock at sending time, never from memory.
-- Move a predecessor's stop and pid markers out of the copied runs folder before re-arming its jobs.
-- When main moves under a build, re-merge once and check the code diff equals the merged change before any run.
+- Before a NOT OK resting on a control's state, check whether main trusts that state at all, or ask the table owner.
+- A review comparer must read every want spelling the rows use: class-named wants were once read as unwanted.
+- Put the measured context percent on every Linear post.
