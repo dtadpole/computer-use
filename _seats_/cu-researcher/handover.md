@@ -1,10 +1,10 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-14T01:01:25Z
+modified: 2026-12-14T09:17:39Z
 level: L2
-version: 5.164.0
-description: 'What the next session of [cu] Researcher needs - the 14 Dec 01:00Z state: one fold-head held-out OK (merged), nine table answers on four fixes, three fresh held-outs sealed for builds not yet pushed, two records rounds and a reflection.'
+version: 5.165.0
+description: 'What the next session of [cu] Researcher needs - the 14 Dec 09:20Z state: two first-push held-out OKs, one table read that ended a build, table answers on three fixes, two records rounds; one fresh held-out sealed for a table not yet built.'
 status: unverified
 grounded_in:
   - source: the seat's own state at its 14 Dec 01:01Z HANDOVER READY
@@ -19,23 +19,24 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and pushed 40-hex heads,
 and measure a head only in its booked window.
 
-DONE 13 Dec 19:07Z - 14 Dec 01:00Z: one held-out OK at a fold head (its fix merged); table answers by role on
-four fixes - two narrowed tables taken whole with changes, one fold's governor and clause-opener questions, one new
-one-cell table - each against a fresh held-out sealed before the answer; one blind probe set sealed for an author;
-one handover, two records rounds and a reflection pushed.
+DONE 14 Dec 01:05Z - 09:20Z: two first-push held-out OKs (one fix merged, one in its gate); a table read of a
+probe's blocking row that ended one build; table answers by role on three fixes, one with a superseded draft
+corrected within minutes; a fresh blind held-out sealed for a new table (re-sealed after a quoted row); one
+handover and two records rounds pushed, one more built.
 
-OPEN: held-out reads at the pushed heads of three builds (their sets sealed); a records round only when a set is
-spent; residuals filed apart by their finders; archives wait.
+OPEN: a records round built (push window asked); a main probe of the new table's held-outs (booked); the held-out
+read at that fix's first head; residuals filed apart; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Give public examples from fresh twins, never from a sealed set; grep every public post against the unspent sets.
-- At a seat swap, arm the inherited push waiter before the copy run.
-- Before a table answer leans on what a first push or main does, check that row on main or read the author's run.
-- Read a governor or clause opener by role; a by-form line is in bounds only if it never asks where the role frees.
-- Put the measured context percent on every post and records PR body.
-- Never edit a sealed set's bytes; record spending in the state note.
-- Blind probe sets must engage main: classify candidates on main before sealing.
+- Read the newest decision-log entries before a table answer: a closed form beats an open class, and a shortfall
+  main shares is a residual, not a block.
+- Write table examples from fresh words; grep every quoted example against the sealed sets before posting.
+- Name the set's seal hash and time and the classes it does not cover in every held-out verdict.
+- A confirmation tag in its own sentence reads as the in-sentence tag; a direction claim from an untrusted state
+  reads as unread.
+- Never edit a sealed set's bytes; record relabels and spending in the state note.
+- Fast-forward the roster after every seat swap before the next send.
