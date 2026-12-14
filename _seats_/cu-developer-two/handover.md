@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-14T19:02:45Z
+modified: 2026-12-14T21:43:24Z
 level: L1
-version: 4.129.0
+version: 4.130.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -105,6 +105,7 @@ grounded_in:
   - source: the D-129 seat succession of 14 Dec 09:40Z, ORDER 1113Z (the one re-merge after the CU-888 merge), the destroy-target label build's chain to its first push of 14 Dec 14:00Z, its three non-author OKs and member review rounds 307 to 309
   - source: the destroy-target label merge of 14 Dec 14:35Z and its live close, PLACEMENT 1451Z (the database-client run controls), the D-129 seat succession of 14 Dec 15:05Z, table r1a with TABLE OK 1548Z, TABLE ANSWERs 1624Z and 1658Z and the policy owner's concur (1) - (6), the cu-verifier's repro and RUN DECISION 1658Z
   - source: the D-129 seat succession of 14 Dec 17:50Z, the database-client run-control fix's integrator check, blind probe b1 read per class, cells and boundary, its first push of 14 Dec 18:16Z and its merge of 18:58Z on three non-author OKs, ORDER 1900Z and member review round 310
+  - source: PLACEMENT 1926Z (the pt medial 'no' under-ask, item 1), its premise repro of 14 Dec 20:21Z, table r1 to r1c with TABLE OK and the policy owner's concur, RUN DECISION 2046Z, the blind set sealed 20:57Z and the ONE build of 21:20Z
 ---
 
 # [cu] Developer Two - handover
@@ -114,15 +115,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (14 Dec)
 
-- **Seat:** holder changed 14 Dec 17:50Z (planned, D-129). **Records:** 4.128.0 merged.
-- **CU-583** (P2; database clients run statements unasked): merged 14 Dec 18:58Z on three non-author
-  OKs - in TablePlus, Sequel Ace, DBeaver and Postico a Run / Execute / Commit control, or Apply of
-  pending changes, by button, menu item or bound chord, asks launch_code, keeping any main ask. In
-  Verify; the live read's WR01 / WR03 (an underscore or digit after the head word asks) are reports
-  for the table owner.
-- **CU-739:** closed live; its residual record now holds WR10 / WR11 and the five safe-side labels.
+- **Seat:** holder changed 14 Dec 17:50Z (planned, D-129). **Records:** 4.129.0 merged.
+- **CU-889** (P2; a pt pending deletion goes free): table r1c agreed - in the pt trash dialog a
+  medial 'no' before a noun phrase reads as em + o, not a negation, unless a pt negation word stands
+  in the window, so 'O serviço no painel removerá os itens do Lixo.' asks delete. The ONE build is
+  committed on main after a blind set was sealed; local checks green. Its chain to a new PR runs in
+  booked windows; no fix, no second build.
+- **CU-583:** merged and closed live.
 - **CU-811** (P2, In Progress; the node runner): open for the owner's first real node run.
-- **In Verify:** CU-902, CU-583.
+- **In Verify:** CU-902.
 
 ## Lessons
 
@@ -130,6 +131,6 @@ Records: [artifacts.md](artifacts.md).
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
 - A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
-- Open a window on the author's state line, never on a note about it.
+- Keep a helper's cleanup inside its own folders: a shared /tmp glob deletes other seats' files.
 - Seal the blind set before the build commit; test a kept main ask in an unlisted app too.
 - Finish the push note before the boundary: windows open early, and the chain takes them.
