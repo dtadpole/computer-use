@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-18T13:12:59Z
+modified: 2026-12-18T17:48:44Z
 level: L1
-version: 4.133.0
+version: 4.134.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -117,15 +117,15 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (18 Dec)
 
-- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.132.0 merged.
-- **CU-667:** pushed after a green chain; the policy owner's read found a lost credential ask and
-  three head-made over-asks. Terminated: PR closed unmerged, CU-667 back to Todo with the rows named.
-- **CU-788** (P2; 'Let any visitor choose a theme' asked physical + permission): table r1b agreed -
-  one closed shape, 'let' / 'allow ... to' a grantee choose their own display preference; elevated
-  roles, other acts and longer labels keep main. Blind set sealed, then the ONE build committed
-  (local checks and every guard's mutant green). Node windows behind CU-872; no push before it lands
-  or closes, then one re-merge.
-- **CU-811** (P2, In Progress): the runner INDEX minor merged; open for the owner's first real node run.
+- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.133.0 merged.
+- **CU-788** (P2): CU-872 landed first, so the ONE build was re-merged once on the new main (the
+  build's patch unchanged). The chain went green at that head - build check, test1 with the corpus,
+  head parts, check, the sealed blind probe read per class in its window, held-out read, cells,
+  boundary - then a new PR, three OKs, merged. In Verify; the live close is the verifier's.
+- **CU-667:** terminated, in Todo; no rebuild before a narrowed-scope ruling.
+- **CU-811** (P2, In Progress): open for the owner's first real node run.
+- **Next policy PR:** run the shared class-twin set (`_tools_/probe-kit/class-twins.mjs`) in its
+  pre-push chain and name it in the push note.
 
 ## Lessons
 
@@ -135,4 +135,4 @@ Records: [artifacts.md](artifacts.md).
 - Seal the blind set before the build commit; give every guard a mutant and a test that kills it.
 - Finish the push note before the boundary, signature line last, and hold it until every read is quoted.
 - At a stand-down keep every tree a running launcher or its lock guard reads until its DONE.
-- After a host stall, check the roster before the inbox and re-arm every launcher that died.
+- After a main move, re-merge once; launchers take it only with the build's patch unchanged.
