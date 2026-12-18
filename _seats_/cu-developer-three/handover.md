@@ -1,14 +1,14 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-14T18:59:55Z
+modified: 2026-12-14T22:51:50Z
 level: L1
-version: 1.135.0
+version: 1.136.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-149, PLACEMENT 1714Z and RUN DECISION 1836Z of 14 Dec'
-  - source: 'PRs #2386 and #2389 (merged 14 Dec)'
+  - source: 'decision log D-119 to D-149, RULING D-137 (138), PLACEMENT 2051Z and RUN DECISION 2145Z of 14 Dec'
+  - source: 'PRs #2395 (merged) and #2398 (closed unmerged), 14 Dec'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
@@ -17,21 +17,22 @@ Written at a planned seat change (D-129). Launchers act only in their named wind
 
 ## Live state
 
-- Installed helper: **0.2.79** (signed; READBACK and sha256 on its issue). No helper release is due.
+- Installed helper: **0.2.79** (signed; READBACK and sha256 on its issue). No release is due.
 - Owed to the next helper PR: a unit test for the `hidButtonDown()` true reply path; wording for the combined HID button
-  state; a comment that a granted `--lock-path` run now exits 64 after the connect.
-- The grant-header emoji fix (#2386) is closed live.
-- The Cyrillic look-alike over-ask (a wholly Cyrillic word such as the Russian for 'browser' folds to a Latin 'pay'
-  between Cyrillic letters and asked purchase) is built locally as one commit on its branch, unpushed, after its blind
-  probe set was sealed: only the ASCII-entry reading and the grammar's tokens change, a word mixed as sent keeps main's
-  reading, recorded once and kept through the desktop's second normalisation. Its windows are asked: build check,
-  test1 + D-114, head parts, the integrator's check, then the author's per-class probe read. It pushes as a new PR only
-  after the other developer's PR in the gate lands or closes, with ONE re-merge onto it.
-- The negated emptying-verb over-ask and its neighbour stay in Todo until a narrowed scope.
+  state; a comment that a granted `--lock-path` run now exits 64 after connect.
+- The Cyrillic look-alike over-ask fix went green and was pushed as a new PR, but the policy owner found a freed main
+  ask: a mixed Latin-Cyrillic word keeps its ask only where the as-sent record sees the field, and a dialog title (with
+  eight more fields) never fed it. The termination rule closed the PR unmerged; the issue is back in Todo, residuals
+  filed apart.
+- The correlative under-ask ('not only ... but also' hiding a pending removal of the Trash contents) has its table,
+  premise repro, TABLE OK and the policy owner's concur. Its ONE build is committed locally after a fresh blind set
+  was sealed: one OR path reading the sentence as plain coordination with main's own reader, so it only adds asks.
+  Its windows wait behind the other developer's PR, which holds the policy line; no push before that PR lands or
+  closes, then ONE re-merge.
 
 ## Rules learned
 
+- Feed an as-sent record from every field a masked reader reads, not only from the folded ones.
 - Seal a fresh probe set before the build head exists; never open it before its window.
-- A per-word rule over folded text needs the as-sent facts recorded before the fold.
-- Each chain note names the exact armed window labels; a per-class probe read names its main sha.
-- Run long local analysis niced and outside other seats' windows.
+- A mutant that cannot change any answer is equivalent: name it, never count it as killed.
+- Each chain note names the exact armed window labels; a per-class probe read names main's sha.
