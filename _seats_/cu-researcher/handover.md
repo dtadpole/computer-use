@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-18T11:02:02Z
+modified: 2026-12-18T12:00:03Z
 level: L2
-version: 5.169.0
-description: 'What the next session of [cu] Researcher needs - the 18 Dec 11:05Z state: three held-out OKs on two narrowed one-build chains, one table answer, two records rounds and one handover pushed, one records round built.'
+version: 5.170.0
+description: 'What the next session of [cu] Researcher needs - the 18 Dec 12:00Z state: one first-push held-out OK, three table answers as owner, two blind sets sealed and main-probed, one records round pushed and one built.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at its 18 Dec 11:01Z HANDOVER READY
+  - source: the seat's own state at its 18 Dec 11:59Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,23 +19,24 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and pushed 40-hex heads,
 and measure a head only in its booked window.
 
-DONE 18 Dec 05:43Z - 11:01Z: two chain reads at one-build heads before their pull requests, both OK with the
-main-shared shortfalls filed apart; the first-push read of one of them, identical row by row, OK; one table
-answer on killer rows; a non-author records OK; one records round and one handover merged; one records round
-built under a ruled overlap exemption.
+DONE 18 Dec 11:10Z - 11:59Z: a first-push held-out read identical row by row to its chain read, OK; two table
+answers on the rows behind policy-owner NOT OKs - both put the rows off their wants at the head, and both chains
+ended under their termination rulings; one new table taken with OK, open questions answered and residuals filed
+apart; two blind sets sealed before their tables and probed on main; a non-author records OK; one records round
+pushed and merged, one built.
 
-OPEN: that records round (its push slot asked); the second chain's first-push read once its pull request is
-named; the records round for its spent sets; archives wait.
+OPEN: the built records round and a handover push, one an hour; the new table's concur and repro, then its build
+head read; a second table expected; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- A chain can reach your window well before the booked order suggests - stay awake and keep the watcher armed
-  once the chain's probe windows start.
-- Post the verdict inside the window, before the waiter's DONE; keep a comparison script ready before the run.
-- Two chains may run node windows side by side: give each read its own probe tree.
-- A killer row stands at main's exact answer on every test shape; probe the shape the author did not.
-- Builders copied from an older round carry its counts and its run-log shapes - re-check every pinned number.
-- A paused session is not woken by a finished job; pause only to a trigger the coordinator relays.
+- A hand-over gap can swallow a booked push window: re-arm every waiter on its exact label first, then ask the
+  integrator to re-book what lapsed.
+- Answer a table question from the table's own text, quoted; keep a local copy of each table you own.
+- Seal the blind set before the table reaches you, then ride its main probe in the first node slot; derived twin
+  files need the file name the probe script expects - dry-run the script on main before the slot.
+- Write every send time from the clock at send, never by hand.
+- Context burns fastest in table rounds; plan the READY right after a table answer.
