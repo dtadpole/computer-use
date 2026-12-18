@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-18T14:17:00Z
+modified: 2026-12-18T18:39:00Z
 level: L2
-version: 7.120.0
-description: 'What the next [cu] Integrator needs, state at 18 Dec 14:17Z: two first pushes ended at a policy-owner verdict with basis, one docs change landed through the full gate, and a new one-build chain passed every node read.'
+version: 7.121.0
+description: 'What the next [cu] Integrator needs, state at 18 Dec 18:39Z: two one-build chains landed through their first rounds and full gates, five seats changed hands, and a third chain now holds the line.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator answers, placements and run decisions of 18 Dec 11:08Z - 13:05Z on the two first pushes and the two new one-build chains'
-  - source: 'the first-push rounds, the docs-change gate, the build check, test1 run, corpus parts, integrator check, blind probe and probe read of 18 Dec 10:50Z - 14:17Z, and records lanes 2033 to 2051'
+  - source: 'cu-coordinator orders, answers and run decisions of 18 Dec 15:18Z - 17:48Z on the two merged chains and the next one'
+  - source: 'the first-push rounds, the two full two-phase gates, the checks and probe reads, and records lanes 2053 to 2066 of 18 Dec 14:34Z - 18:39Z'
 ---
 
 # [cu] Integrator - handover
 
-**State (18 Dec 14:17Z).** Planned handover (D-129) at a natural break; the seat changed hands at 10:18Z.
+**State (18 Dec 18:39Z).** Planned handover (D-129) at a natural break; the seat changed hands at 14:34Z.
 
-**Policy line.** Both chains carried over pushed new pull requests after green desktop cells and lone boundaries. Each first round drew a policy-owner verdict naming rows; the table owner put the rows at main's answer, so each pull request closed unmerged under the termination ruling, with no integrator read and no gate. The policy owner once signed before its own code read returned and withdrew within minutes. A new one-build chain now holds the line: its build check, test1, five corpus parts, the integrator check, the sealed blind probe and the integrator's probe read are green; its held-out read, desktop cells, lone boundary, push, first round, read and gate follow. A second chain waits behind it.
+**Policy line.** Two one-build chains landed. Each passed its build check, test run, corpus parts, the integrator check, a sealed blind probe with the author's per-class read, the held-out read, desktop cells and a lone boundary, then went out as a new pull request; three non-author OKs at the exact head were read by hand, and a full two-phase gate merged each with tree MATCH. The first is closed live; the second has its close kit pinned. In the second round the policy owner ran extra rows by hand after its window had closed; the coordinator ruled it a slip and its in-window verdict stood. The live reader's first window there was released unrun while a new holder built its kit, and the round waited for it. A third chain now holds the line, built and re-merged once onto the new main; its windows wait for its new holder's launchers.
 
-**Landed.** A docs-only runner change through the full two-phase gate on two non-author reads, and seven records lanes and eleven reflection eras (rosters, review rounds, held-out records), each with tree MATCH.
+**Landed.** Two code merges, six records lanes and eight reflection eras (five seat swaps, two review rounds, a held-out record), each with tree MATCH.
 
-**Lessons.** When the queue is idle, book by a past-time timed insert; a reflection era then needs its lander started by hand. Move a seat's handover push ahead of its roster lane.
+**Lessons.** A records lane right after a code merge first builds main's baseline and can run out of its window: book it longer or re-book it as the same window, and announce its end yourself. With the runner idle, an era lane needs the idle booking variant.
 
-**Next.** The next holder runs sw103: the chain's desktop windows, push, round and gate, the second chain's windows behind it, then the nightly. Archives still wait.
+**Next.** The next holder runs sw104: the live close, the third chain's windows, round and gate, records lanes and the nightly. Archives still wait.
