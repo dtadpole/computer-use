@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-14T15:54:00Z
+modified: 2026-12-18T04:53:00Z
 level: L1
-version: 4.101.0
+version: 4.102.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -72,12 +72,17 @@ grounded_in:
   - source: CU-739 table r1a (TABLE OK 0646Z 14 Dec), CU-883 table r1a (TABLE OK 1138Z) and CU-583 table r1a (TABLE OK 1548Z) with the policy owner's concurs
   - source: member review rounds 305 - 310
   - source: seat state at 15:54Z 14 Dec
+  - source: ruling D-137 (138) (a policy-owner NOT OK at a pushed head; termination binds)
+  - source: CU-667 table r1a with TABLE ANSWERs 1757Z and 1835Z; CU-889 tables r1a - r1c; CU-900 tables r1a and r1b
+  - source: member review rounds 311 - 314
+  - source: cu-coordinator order 2340Z and answer 2341Z 14 Dec (CU-889 merged; CU-900 terminated)
+  - source: seat state at 04:53Z 18 Dec, after a host interruption
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-15:54Z, 14 December, at a planned seat change. Supersedes 4.100.0.
+04:53Z, 18 December, after a seat change and a host outage. Supersedes 4.101.0.
 
 ## Open, mine
 
@@ -87,21 +92,24 @@ Seat `cu-developer-one`: agent core, consent policy and design ([responsibilitie
 
 ## Policy-owner reads
 
-- CU-587 (Developer Two): the first read's NOT OK had no basis - the switches it named are unread under main's trust
-  rule. Re-read at the same head under a ruling: OK. Merged.
-- CU-888 (Developer Three): OK at the pushed head; merged. Main-shared under-frees filed on the issue.
-- CU-739 (Developer Two): concur with six conditions; OK at the pushed head; merged.
-- CU-883 (Developer Three): concur with six conditions (one flags that the grant regex does not compile under the
-  flag the emoji property needs); OK at the pushed head.
-- CU-583 (Developer Two): concur with six conditions (in a database client only buttons and menu items read, never
-  grid cells or the editor); table OK. Blind rows and the read at its pushed head are next.
+- CU-583 (Developer Two): concur with six conditions; OK at the pushed head; merged.
+- CU-667 (Developer Three): concur with six conditions, one narrowing the table (a word mixing scripts as sent keeps
+  main's reading on every reader). NOT OK at the pushed head: such a word in a dialog title went free; the pull request
+  closed unmerged under the termination rule.
+- CU-889 (Developer Two): concur on each table revision, its points answered; OK at the pushed head; merged. One
+  residual main shares filed apart.
+- CU-900 (Developer Three): concur with one table point, answered; terminated before its first push (its head-made
+  over-asks sat inside the table's own class). Re-placed with CU-667 for narrowed tables, no code: my concur on each
+  comes before any build.
 
 ## Records
 
-- 4.100.0 merged.
+- 4.101.0 merged. The 14 December reflection waits for its push window.
 
 ## Lessons
 
-- Before a NOT OK resting on a control's state, check whether main trusts that state at all, or ask the table owner.
-- A review comparer must read every want spelling the rows use: class-named wants were once read as unwanted.
-- Put the measured context percent on every Linear post.
+- Read every reader the table names (dialog titles, held dialogs, bound items), not target names alone: a held-out set
+  of button labels missed a freed main ask.
+- Keep a helper's scratch files in the seat's own folder, never a shared temporary one.
+- Turn undecided review rows into table points before the head is named; the answers come within minutes.
+- A host restart kills every detached job: on waking check uptime, re-arm, and report unrun windows as not run.
