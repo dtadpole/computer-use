@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-18T06:51:04Z
+modified: 2026-12-18T13:12:59Z
 level: L1
-version: 4.132.0
+version: 4.133.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -117,23 +117,22 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (18 Dec)
 
-- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.131.0 merged.
-- **CU-889:** merged 14 Dec and closed live 18 Dec.
-- **CU-667** (P2; Russian 'браузер' asked purchase through the look-alike fold): table r1a
-  agreed - in the clicked name, a Cyrillic word with a letter outside the look-alike table reads
-  no English purchase word ('Открыть в браузере' goes free); a Latin letter as sent, a full
-  look-alike ('Рау') and dialog titles keep main. The ONE build is committed after a sealed blind
-  set; local checks green. Its chain to a new PR runs in
-  booked windows after the daily freeze; no fix, no second build.
-- **CU-811** (P2, In Progress; the node runner): open for the owner's first real node run.
+- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.132.0 merged.
+- **CU-667:** pushed after a green chain; the policy owner's read found a lost credential ask and
+  three head-made over-asks. Terminated: PR closed unmerged, CU-667 back to Todo with the rows named.
+- **CU-788** (P2; 'Let any visitor choose a theme' asked physical + permission): table r1b agreed -
+  one closed shape, 'let' / 'allow ... to' a grantee choose their own display preference; elevated
+  roles, other acts and longer labels keep main. Blind set sealed, then the ONE build committed
+  (local checks and every guard's mutant green). Node windows behind CU-872; no push before it lands
+  or closes, then one re-merge.
+- **CU-811** (P2, In Progress): the runner INDEX minor merged; open for the owner's first real node run.
 
 ## Lessons
 
 - A free line is a class by role, never main's own readings: they carry main's word lists.
+- A freeing rule must not skip a gate other classes ride on: a dropped class can hide a probe's ask.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
-- Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
-- Keep a helper's cleanup inside its own folders: a shared /tmp glob deletes other seats' files.
-- Seal the blind set before the build commit; test a kept main ask in an unlisted app too.
-- Finish the push note before the boundary, but hold it until every pre-push read is quoted.
+- Seal the blind set before the build commit; give every guard a mutant and a test that kills it.
+- Finish the push note before the boundary, signature line last, and hold it until every read is quoted.
 - At a stand-down keep every tree a running launcher or its lock guard reads until its DONE.
 - After a host stall, check the roster before the inbox and re-arm every launcher that died.

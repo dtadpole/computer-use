@@ -119,6 +119,10 @@ const EN_GOING_TO = String.raw`${EN_BE}\s+going\s+to(?!\p{L})`
 // CU-861 (table r1.1, cu-researcher 11:03Z, policy owner 10:50Z): one shared imminent head for EN_ABOUT_TO, EN_ABOUT_TO_BE and the
 // en arms of TRASH_ACTIVE_IMMINENT_ALL; EN_ABOUT_TO_BE is the imminent passive without 'get', MODAL_FUTURE's new slot.
 const EN_IMMINENT_HEAD = String.raw`${EN_BE}\s+(?:(?:just|now|right)\s+)?`
+// CU-872 r1 (table r1, TABLE OK 1157Z answer 1; the policy owner's concur (1)): the en scheduled-future markers - the members of
+// the CONTRAST_AGENT_ARMS en periphrasis slot (am / is / are + marker + to) that state a coming act by schedule. That slot reads
+// them by this name, and so does the trash scheduled-future span (EN_SCHEDULED_SPAN); there is no second list.
+const EN_SCHEDULED_TO = String.raw`scheduled|due|set`
 const EN_ABOUT_TO = String.raw`${EN_IMMINENT_HEAD}(?:about\s+to\s+(?:be|get)|on\s+the\s+(?:point|verge)\s+of\s+being)(?!\p{L})`
 const EN_ABOUT_TO_BE = String.raw`${EN_IMMINENT_HEAD}(?:about\s+to\s+be|on\s+the\s+(?:point|verge)\s+of\s+being)(?!\p{L})`
 const EN_PENDING_AUX = String.raw`(?:${EN_WILL}|${EN_WOULD}|${EN_GOING_TO}|${EN_ABOUT_TO})`
@@ -6438,7 +6442,8 @@ const CONTRAST_AGENT_ARMS = [
     verb: String.raw`(?:delet|eras|remov|purg|wip|eliminat|expung)(?:es|e)|(?:clean|clear|discard|destroy)s?|flush(?:es)?|empt(?:ies|y)`,
     infinitive: 'delete|erase|remove|purge|wipe|eliminate|expunge|clean|clear|discard|destroy|flush|empty',
     gerund: String.raw`(?:delet|eras|remov|purg|wip|eliminat|expung)ing|(?:clean|clear|discard|destroy|flush|empty)ing`,
-    periphrasis: [['will|shall', null], [String.raw`am|is|are|['’]s|['’]re`, String.raw`(?:going|about|set|due|poised|ready|scheduled)\s+to`]],
+    // CU-872 r1: the scheduled members by their shared name (EN_SCHEDULED_TO), unchanged
+    periphrasis: [['will|shall', null], [String.raw`am|is|are|['’]s|['’]re`, String.raw`(?:going|about|${EN_SCHEDULED_TO}|poised|ready)\s+to`]],
     progressive: 'am|is|are',
     // CU-1009 (e''): the terminative auxiliaries (end up, wind up, end by, finish by) + the removal's gerund
     terminative: { aux: String.raw`(?:end|wind)s?\s+up|(?:ends?|finish(?:es)?)\s+by`, infinitive: String.raw`(?:end|wind)\s+up|(?:end|finish)\s+by`, prep: null },
@@ -7830,7 +7835,28 @@ function nlPastWerdenMasked(text, whole = text, label = '') {
   }
   return out
 }
+// CU-872 r1 (table r1, TABLE OK 1157Z, TABLE ANSWER 1201Z; the policy owner's concur 12:00:45Z (1) - (7)): the en present
+// scheduled-future passive ('The items in the Trash are scheduled / due / set to be deleted.') states the removal its 'will be' twin
+// states, but no pending marker of TRASH_PENDING reads it. RULE R1, a closed form by role: ONE closed span - the imminent head
+// (EN_IMMINENT_HEAD: is / are / 's / 're, optionally just / now / right), a scheduled-future marker (EN_SCHEDULED_TO) and 'to be',
+// contiguous and letter-stopped. Out by form: any other word between the head and the marker ('already', 'automatically', not,
+// n't, 'no longer'), was / were, a reduced relative, causal 'due to' + a noun or gerund, active 'set to' + an infinitive.
+const EN_SCHEDULED_SPAN = new RegExp(String.raw`${EN_IMMINENT_HEAD}(?:${EN_SCHEDULED_TO})\s+to\s+be(?!\p{L})`, 'giu')
+// The twin: every such span of the sentence folded to ' will be' at once (as upTo folds EN_IMMINENT_AUX); null when it holds none.
+// The fold leaves no span behind, so the twin holds none of its own.
+function enScheduledTwin(text) {
+  const twin = text.replace(EN_SCHEDULED_SPAN, ' will be')
+  return twin === text ? null : twin
+}
 function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false, twinRead = false) {
+  // CU-872 r1: an OR with main's whole answer below, return-true only - the sentence also asks when its scheduled twin
+  // (enScheduledTwin) asks on this same reader, so TRASH_PENDING finds EN_WILL there, the participle must be of TRASH_DELETE_VERB /
+  // TRASH_EMPTIED_VERB, and main's windows, heads, groups and later-clause reading apply unchanged; otherwise main's answer. The
+  // dialog's text is folded with the sentence, as for the CU-978 twin below, and the twin is read once: the fold is global and leaves no
+  // span (a fold cannot make HEAD + marker again), so the twin's own read finds none. Every caller reaches it: the sentence and its contrast clauses (emptiesTrashByDelete), an arm's clauses
+  // (trashArmAsks), an exceptive tail's twin (exceptiveTailAsks) and the CU-978 twin below.
+  const scheduled = enScheduledTwin(String(text ?? ''))
+  if (scheduled !== null && trashClauseAsks(scheduled, label, String(whole ?? text).split(text).join(scheduled), n1, ptCell, twinRead)) return true
   const local = localeTrashPending(text, n1)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
