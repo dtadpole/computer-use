@@ -197,10 +197,11 @@ test('CU-860: the passive \'is about to be\' and the MODAL_LEAD sentence stay fr
   asks([
     ['OK', 'Notes', 'The note is about to be deleted.'],
     ['OK', 'Notes', 'The note is going to be deleted.'],
+    // CU-871 r1a: 'purged' is an off-list removal participle; its 'deleted' twin asks here, so the sentence asks (TABLE ANSWER 1746Z).
+    ['Empty', 'Trash', 'The items are about to be purged.'],
   ])
   free([
     ['Empty', 'Notes', 'The note is about to be deleted.'],
-    ['Empty', 'Trash', 'The items are about to be purged.'],
     ['Empty', 'Trash', 'This is about to erase the volume.'],
     ['Empty', 'Disk Utility', 'This is about to erase the volume.'],
   ])

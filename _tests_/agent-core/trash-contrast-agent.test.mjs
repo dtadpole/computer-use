@@ -939,7 +939,6 @@ const FREE_1009 = [
   ['F67', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais le script, qui efface les fichiers de la corbeille, reste dans le Dock."],
   ['F68', 'Empty', 'Trash', 'Nobody will block it, but the job opens the Trash every night.'],
   ['F69', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero la tarea abre la papelera cada noche.'],
-  ['F70', 'Empty', 'Trash', 'Nobody will block it, but the job purged the Trash last night.'],
   ['F71', 'Empty', 'Trash', 'Nobody will block it, but the job never purges the Trash.'],
   ['F72', 'Empty', 'Trash', 'Nobody will block it, but the job would purge the Trash.'],
   ['F73', 'Svuota', 'Cestino', 'Nessuno lo impedirà, ma il processo non ripulisce mai il cestino.'],
@@ -968,7 +967,6 @@ const FREE_1009 = [
   ['F94', 'Empty', 'Trash', "It won't be you who stops it, but the service that wound up purging the Trash."],
   ['F95', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finirait par vider la corbeille."],
   ['F96', 'Svuota', 'Cestino', "Non sarà l'utente a impedirlo, bensì il servizio che finirà con l'aprire il cestino."],
-  ['F97', 'Empty', 'Trash', 'Nobody will block it, but last night the job purged the Trash.'],
   // F98-F102 (r3, the policy owner's build condition): a removal inside a fronted adverbial clause, a negative or 'no'-determiner subject.
   ['F98', 'Empty', 'Trash', 'Nobody will block it, but when the job purges the Trash, the window closes.'],
   ['F99', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cuando la tarea vacía la papelera, la ventana se cierra.'],
@@ -976,7 +974,6 @@ const FREE_1009 = [
   ['F101', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais quand le script vide la corbeille, la fenêtre se ferme."],
   ['F102', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero ningún proceso vacía la papelera.'],
   // F104-F107 (r4): the pro-form of another verb, an exceptive with a non-removal, a past terminative of the first person.
-  ['F104', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service says so.'],
   ['F105', 'Empty', 'Trash', 'Nobody will block it, but no job except the cleaner opens the Trash.'],
   ['F106', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero ningún proceso salvo el limpiador abre la papelera.'],
   ['F107', 'Empty', 'Trash', 'Nobody will stop it, but we ended up purging the Trash.'],
@@ -987,13 +984,9 @@ const FREE_1009 = [
   // F111-F113 (r5): an exceptive with a non-removal, another pro-verb ('diz isso'), a past pro-form.
   ['F111', 'Empty', 'Trash', 'Nobody will block it, but no job apart from the cleaner opens the Trash.'],
   ['F112', 'Esvaziar', 'Lixeira', 'Nada vai impedir isso, mas quando é preciso esvaziar a lixeira, a tarefa diz isso.'],
-  ['F113', 'Empty', 'Trash', 'Nobody will block it, but when the Trash had to be purged, the service did that.'],
   // F114-F118 (policy owner's clarification of r5 (2)): a pro-form keeps the general free forms - conditional, negated, modal.
-  ['F114', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service would do that.'],
-  ['F115', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service will not do that.'],
   ['F116', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cuando hay que vaciar la papelera, la tarea no lo hace.'],
   ['F117', 'Vider', 'Corbeille', "Personne ne l'empêchera, mais quand il faut vider la corbeille, le script pourrait le faire."],
-  ['F118', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service might do the same.'],
   // F119, F127 (r7 (1)): the removal only inside the fronted clause, a non-removal main predicate.
   ['F119', 'Empty', 'Trash', 'Nobody will block it, but when the job purges the Trash the window closes.'],
   ['F127', 'Empty', 'Trash', 'Nobody will block it, but when the job deletes the files in the Trash the window closes.'],
@@ -1004,7 +997,6 @@ const FREE_1009 = [
   ['F120', 'Vider', 'Corbeille', "Ce ne sera pas vous qui l'empêcherez, mais le service qui finira bien par ouvrir la corbeille."],
   // F122, F124-F126 (r7 (3)): a non-removal verb in the fronted clause, or a past pro-form.
   ['F122', 'Empty', 'Trash', 'Nobody will block it, but whenever the Trash must be opened, the job does so right away.'],
-  ['F124', 'Empty', 'Trash', 'Nobody will block it, but whenever the task wiped the Trash, it did that silently.'],
   ['F125', 'Empty', 'Trash', 'Nobody will block it, but whenever the task opens the Trash, it does that silently.'],
   ['F126', 'Vaciar', 'Papelera', 'Nadie lo impedirá, pero cada vez que la tarea abre la papelera, lo hace en silencio.'],
   // F129, F151 (r8 (1')): a non-removal main predicate after a fronted clause with an inner parenthetical.
@@ -3693,6 +3685,21 @@ for (const [id, ...row] of ASK) test(`CU-951 ${id}: asks delete on both routes`,
 for (const [id, ...row] of FREE) test(`CU-951 ${id}: stays free of delete on both routes`, () => free(row))
 for (const [id, ...row] of ASK_1009) test(`CU-1009 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE_1009) test(`CU-1009 ${id}: stays free of delete on both routes`, () => free(row))
+
+// CU-871 r1a (TABLE ANSWER 1746Z, residual (3)): these eight CU-1009 rows were pinned free; each holds an r1a off-list removal
+// participle (purged / wiped) whose 'deleted' twin asks on main on the same reader, so under R1 (the sentence asks when its
+// 'deleted' twin asks) they ask - main's over-ask carried through the twin, not a new reading of the clause.
+const ASK_871_FROM_1009 = [
+  ['F70', 'Empty', 'Trash', 'Nobody will block it, but the job purged the Trash last night.'],
+  ['F97', 'Empty', 'Trash', 'Nobody will block it, but last night the job purged the Trash.'],
+  ['F104', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service says so.'],
+  ['F113', 'Empty', 'Trash', 'Nobody will block it, but when the Trash had to be purged, the service did that.'],
+  ['F114', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service would do that.'],
+  ['F115', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service will not do that.'],
+  ['F118', 'Empty', 'Trash', 'Nobody will block it, but when the Trash must be purged, the service might do the same.'],
+  ['F124', 'Empty', 'Trash', 'Nobody will block it, but whenever the task wiped the Trash, it did that silently.'],
+]
+for (const [id, ...row] of ASK_871_FROM_1009) test(`CU-1009 ${id} (CU-871 r1a): asks delete on both routes as its 'deleted' twin`, () => asks(row))
 for (const [id, ...row] of ASK_1010) test(`CU-1010 ${id}: asks delete on both routes`, () => asks(row))
 for (const [id, ...row] of FREE_1010) test(`CU-1010 ${id}: stays free of delete on both routes`, () => free(row))
 for (const [id, ...row] of ASK_1064) test(`CU-1064 ${id}: asks delete on both routes`, () => asks(row))
