@@ -1,5 +1,5 @@
 import { isMessagingApp, isWalletApp } from './app-kinds.mjs'
-import { normaliseForPolicy, normaliseText } from './normalise.mjs'
+import { cyrillicWordsAsSent, normaliseForPolicy, normaliseText } from './normalise.mjs'
 import { BIP39_ENGLISH } from './bip39-english.mjs'
 import { normalizeKey } from './keys.mjs'
 import { originPattern } from './sites.mjs'
@@ -12850,6 +12850,14 @@ function namesWord(name, words) {
     return [...forms].some((form) => new RegExp(`(^|[^\\p{L}])${escapeRegExp(form).replace(/ /g, '[\\s-]+')}([^\\p{L}]|$)`, 'u').test(text))
   })
 }
+// CU-667 (table r1a, RULING D-137 (140)): the purchase list split where namesWord splits it - the ASCII entries (the a-z bounded
+// branch, the one an F1 word's fold reaches: 'бpayзep' reads 'pay') and the rest - so the clicked name's ASCII entries read its F1
+// words as sent (asSent, cyrillicWordsAsSent) and every other entry reads the judged name as main does. No F1 word: main's reading.
+const asciiEntry = (word) => typeof word === 'string' && !word.includes(' _ ') && !/[~^]/.test(word) && !word.startsWith('\u2026') && !LETTER_BOUNDED.test(word)
+const PURCHASE_ASCII = WORDS.purchase.filter(asciiEntry)
+const PURCHASE_REST = WORDS.purchase.filter((word) => !asciiEntry(word))
+const namesPurchaseAsSent = (name, asSent) => (asSent === name ? namesPurchase(name)
+  : namesWord(withoutOrderReferences(withoutPastState(name)), PURCHASE_REST) || namesWord(withoutOrderReferences(withoutPastState(asSent)), PURCHASE_ASCII) || TRIAL_NAME.test(String(name ?? '').trim()))
 
 // CU-157 (reply-text-entered.md): a control whose only submit word is 'reply' submits typed text only when some text
 // entry on its page or window holds text. The environment reports that as target.textEntered, read at each action's
@@ -13601,6 +13609,9 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     const target = context.target ?? null
     // #721 round 3 (cu-coordinator 18:51Z): curly apostrophes / quotes read as straight before any rule.
     const name = typeof target?.name === 'string' ? straightQuotes(target.name) : (target?.name ?? '')
+    // CU-667 (table r1a, RULING D-137 (140)): the judged name with its F1 words read as the clicked name sent them (context.sentLabel,
+    // both routes, per word position) - in this call and its own-form probes; a dialog-text or default-button probe keeps main.
+    const asSent = context.dialogTextProbe === true || context.defaultButtonProbe === true ? name : cyrillicWordsAsSent(name, context.sentLabel)
     const classes = []
     // CU-271 (cu-coordinator's ruling): a web terminal runs every line it is given, so a key or text into it - typed, a
     // paste, a chord, a page menu's Paste with the terminal focused - or text dropped on it is refused, as a terminal view
@@ -13888,7 +13899,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       wordEligible = !focusesEntry
       for (const cls of ['purchase', 'delete', 'permission']) {
         if (focusesEntry) break
-        if ((cls === 'purchase' ? namesPurchase(name) : cls === 'delete' ? namesDelete(name) : namesWord(name, WORDS[cls]))) classes.push(cls)
+        if ((cls === 'purchase' ? namesPurchaseAsSent(name, asSent) : cls === 'delete' ? namesDelete(name) : namesWord(name, WORDS[cls]))) classes.push(cls)
       }
       if (judgesSubmit(name, target)) classes.push('submit')
       // CU-377: a control named only Upload (an 'Uploader' service keeps its name rules - CU-250).
@@ -14984,7 +14995,12 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       if (probe.decision === 'block' || probe.decision === 'handoff') return probe
       if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
     }
-    if (grammarEligible && classes.length === 0 && !nativeOn) for (const cls of grammarClasses(name, target?.role, context.rawLabel)) classes.push(cls)
+    // CU-667 (table r1a, RULING D-137 (140)): a purchase the grammar draws only from an F1 word's fold goes (its tokens read as sent);
+    // every other class main's grammar gives stays.
+    if (grammarEligible && classes.length === 0 && !nativeOn) {
+      const asSentRead = asSent === name ? null : grammarClasses(name, target?.role, context.rawLabel, false, context.sentLabel)
+      for (const cls of grammarClasses(name, target?.role, context.rawLabel)) if (cls !== 'purchase' || asSentRead === null || asSentRead.includes('purchase')) classes.push(cls)
+    }
     // #841 r3 (cu-developer-three 01:35Z; the older class leads): the people-list row returns permission first, which dropped the older
     // submit 'Upload user list' asked on main - keep it beside permission (a union, like 'Upgrade to options level 2').
     if (grammarEligible && classes.includes('permission') && !classes.includes('submit') && /^\s*upload\s+(?:all\s+|my\s+|your\s+|the\s+|a\s+)?users?\s+lists?\s*$/i.test(String(name ?? ''))) classes.push('submit')
@@ -15146,7 +15162,7 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         for (const text of texts) {
           // #702 round 2: the title is judged with the FULL canonical form (synonym, quantifier, label and clause steps run only
           // outside a confirm probe), so no confirmProbe flag here; the probe target carries no dialog fields, so it cannot recurse.
-          const probe = classify({ type: 'click', x: 0, y: 0, button: 'left' }, { ...context, target: { role: 'button', name: text, ...(target?.origin ? { origin: target.origin } : {}) } })
+          const probe = classify({ type: 'click', x: 0, y: 0, button: 'left' }, { ...context, target: { role: 'button', name: text, ...(target?.origin ? { origin: target.origin } : {}) }, dialogTextProbe: true })
           if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) if (!classes.includes(cls)) classes.push(cls)
         }
       }

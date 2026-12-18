@@ -47,6 +47,24 @@ export function normaliseText(value) {
     .replace(LETTER_SPACED_RE, (run) => run.replaceAll(' ', ''))
 }
 
+/** CU-667 (table r1a, RULING D-137 (140)): whether a letter is a key of the look-alike table above (the table itself unchanged). */
+export const isHomoglyph = (ch) => HOMOGLYPHS.has(ch)
+
+/**
+ * CU-667 (table r1a, RULING D-137 (140)): the judged name with each F1 word put back as sent. F1 - a word of the name as sent (a
+ * run of letters and combining marks after NFKC and the invisible characters, as mixedScriptWord reads it) written wholly in
+ * Cyrillic letters, at least one of them outside the look-alike table: its fold ('браузер' -> 'бpayзep') is no English word.
+ * Read per word position: the judged word at the same position is put back only when it is that word's fold. G1 - a word with a
+ * Latin letter as sent ('Payб'), a word made wholly of look-alike letters ('Рау') and a word of any other script keep the fold.
+ */
+export function cyrillicWordsAsSent(name, sent) {
+  if (typeof name !== 'string' || typeof sent !== 'string' || sent === '') return name
+  const words = [...sent.normalize('NFKC').replace(INVISIBLE_RE, '').matchAll(/[\p{L}\p{M}]+/gu)].map(([word]) => word)
+  const cyrillic = (word) => { const letters = [...word].filter((ch) => /\p{L}/u.test(ch)); return letters.every((ch) => /\p{Script=Cyrillic}/u.test(ch)) && letters.some((ch) => !isHomoglyph(ch)) }
+  let at = -1
+  return name.replace(/[\p{L}\p{M}]+/gu, (judged) => { at += 1; const word = words[at]; return word !== undefined && cyrillic(word) && normaliseText(word) === judged ? word : judged })
+}
+
 /**
  * CU-268: whether a name has one word mixing Latin letters with another script's letters, as a disguise outside the
  * fold table would (an Armenian or Cherokee look-alike in 'Delete'). Read before the look-alike fold (NFKC and the

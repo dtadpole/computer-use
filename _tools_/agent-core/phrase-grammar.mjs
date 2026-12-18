@@ -7,6 +7,8 @@
 // The tables are data; the matcher is one linear pass over at most MAX_TOKENS tokens, with no backtracking regex (F3,
 // CU-272's budget).
 
+import { cyrillicWordsAsSent } from './normalise.mjs'
+
 export const MAX_TOKENS = 12
 
 // Normalisation (rules 1-5): case, punctuation and hyphens fold; articles and possessives drop; plurals fold to the
@@ -41,9 +43,11 @@ function tokenText(name) {
   return text.replace(/-/g, ' ').replace(/[^a-z0-9<>' ]+/g, ' ')
 }
 
-export function tokens(name) {
+// CU-667 (table r1a, RULING D-137 (140)): with the clicked name as sent, an F1 word is read as sent, so it gives no token - the
+// grammar's tokens never come from its fold ('Раунд 2' is no 'pay <n>'); tokenText, which writtenWords reads, is unchanged.
+export function tokens(name, sent = '') {
   const out = []
-  for (const raw of tokenText(name).split(/\s+/)) {
+  for (const raw of tokenText(cyrillicWordsAsSent(name, sent)).split(/\s+/)) {
     if (raw === '' || DETERMINERS.has(raw)) continue
     out.push(singular(raw.replace(/'s$/, '')))
     if (out.length >= MAX_TOKENS) break
@@ -1234,23 +1238,24 @@ export function straightQuotes(text) {
 }
 
 /** The grammar on the name and its own canonical forms - no verb synonyms (policy.mjs reads it before probing synonym forms). */
-export function grammarClassesBase(name, role = '', own = name) {
+export function grammarClassesBase(name, role = '', own = name, sent = '') {
   name = straightQuotes(name)
-  const asWritten = grammarClassesOf(name, role, own)
+  const asWritten = grammarClassesOf(name, role, own, sent)
   if (asWritten.length > 0) return asWritten
   for (const form of canonicalForms(name)) {
-    const classes = grammarClassesOf(form, role, own)
+    const classes = grammarClassesOf(form, role, own, sent)
     if (classes.length > 0) return classes
   }
   return asWritten
 }
 
-export function grammarClasses(name, role = '', own = name, readAgentGrant = false) {
+// CU-667 (table r1a, RULING D-137 (140)): `sent`, the clicked name as sent, reaches tokens() only (the name and its forms, per word position).
+export function grammarClasses(name, role = '', own = name, readAgentGrant = false, sent = '') {
   name = straightQuotes(name)
-  const base = grammarClassesBase(name, role, own)
+  const base = grammarClassesBase(name, role, own, sent)
   if (base.length > 0) return base
   for (const form of synonymForms(name)) {
-    const classes = grammarClassesOf(form, role, own)
+    const classes = grammarClassesOf(form, role, own, sent)
     if (classes.length > 0) return classes
   }
   // CU-572: weakening a protection is read LAST, only when no older row classed the name or its forms - an older class leads ('Bypass
@@ -1419,14 +1424,14 @@ export function impersonationPrivilegeName(name) {
 function truncateOnRawLabel(raw, own) {
   return !/^\s*truncate\b/i.test(raw) || raw === straightQuotes(String(own ?? '')).trim()
 }
-function grammarClassesOf(name, role = '', own = name) {
+function grammarClassesOf(name, role = '', own = name, sent = '') {
   const raw = straightQuotes(name).trim()
   if (raw === '' || raw.length > 400) return []
-  if (CURRENCY.test(raw) && PRICED_ROLES.has(String(role ?? '').toLowerCase()) && tokens(raw).some((t) => PRICED_NOUNS.has(t))) return ['purchase']
+  if (CURRENCY.test(raw) && PRICED_ROLES.has(String(role ?? '').toLowerCase()) && tokens(raw, sent).some((t) => PRICED_NOUNS.has(t))) return ['purchase']
   // CU-467 (High; cu-coordinator 00:49Z): a pressed control that names a money amount commits a charge whatever its verb - a
   // currency symbol or ISO code beside a number ('Continue for $9.99', 'Confirm 12.00 EUR', '$4.99/month'); a zero amount is free.
   if (amountClass(raw, role)) return ['purchase']
-  const split = tokens(raw)
+  const split = tokens(raw, sent)
   if (split.length === 0) return []
   // #580 round 2 (cu-coordinator 21:52Z): a split particle - 'turn / switch X on|off' reads as 'turn / switch on|off X'
   // ('Turn ads on', 'Turn privacy mode off'); additive, for every switch verb.
