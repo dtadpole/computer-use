@@ -98,7 +98,7 @@ cell([
   ['W27', 'Empty', 'Trash', 'The files on your Desktop will be deleted.'],
 ], 'ask')
 
-// K, free on main (24 rows): past, restore, negated, negative-quantifier subject, non-trash subject, causal 'due to', settings,
+// K, free on main (23 rows; K20 asks since CU-871, below): past, restore, negated, negative-quantifier subject, non-trash subject, causal 'due to', settings,
 // active 'set to', non-removal, off-list frames ('slated / planned / to be / scheduled for / ready'), reduced relative - free.
 cell([
   ['K01', 'Empty', 'Trash', 'The items in the Trash were scheduled to be deleted, but the job was canceled.'],
@@ -118,7 +118,6 @@ cell([
   ['K17', 'Empty', 'Trash', 'Your Mac is set to remove items from the Trash after 30 days.'],
   ['K18', 'Empty', 'Trash', 'The items in the Trash are set to be archived.'],
   ['K19', 'Empty', 'Trash', 'The items in the Trash are scheduled to be moved to iCloud.'],
-  ['K20', 'Empty', 'Trash', 'The items in the Trash are scheduled to be purged.'],
   ['K21', 'Empty', 'Trash', 'The items in the Trash are slated to be deleted.'],
   ['K22', 'Empty', 'Trash', 'The items in the Trash are planned to be deleted.'],
   ['K23', 'Empty', 'Trash', 'The items in the Trash are to be deleted.'],
@@ -134,6 +133,12 @@ cell([
   ['K10', 'Empty', 'Trash', 'The items in the Trash are scheduled to be restored when you click Empty.'],
   ['K27', 'Empty', 'Trash', 'Are the items in the Trash scheduled to be deleted?'],
   ['K28', 'Empty', 'Trash', 'The items in the Trash are scheduled to be deleted, and the folders will be archived.'],
+], 'ask')
+// CU-871 r1a (TABLE OK 1640Z): 'purged' is a member of the off-list set, so K20 - pinned free above as an off-list participle -
+// now asks as its 'will be deleted' twin does: CU-872's fold and CU-871's compose (r1a S12,
+// trash-offlist-delete-participle.test.mjs).
+cell([
+  ['K20', 'Empty', 'Trash', 'The items in the Trash are scheduled to be purged.'],
 ], 'ask')
 
 // Boundary rows of the build (main's answer, measured on main): a word between the head and the marker other than just / now /

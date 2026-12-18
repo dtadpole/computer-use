@@ -7848,6 +7848,22 @@ function enScheduledTwin(text) {
   const twin = text.replace(EN_SCHEDULED_SPAN, ' will be')
   return twin === text ? null : twin
 }
+// CU-871 r1a (table r1a, TABLE OK 1640Z; the policy owner's concur 16:28:13Z (1) - (7); TABLE ANSWER 1629Z P1): under the trash
+// dialog a passive whose participle is an off-list removal word ('The items in the Trash will be purged / shredded / thrown away.')
+// went free while its 'deleted' twin asked - TRASH_DELETE_VERB names none of them. RULE R1, a closed form by role: ONE named closed
+// set of participles, exactly r1a's 21 members (no stems), letter-stopped on both sides, a multi-word member over any whitespace
+// between its words, longest first ('wiped out' before 'wiped'). TRASH_DELETE_VERB and the locative cell are unchanged. Out by
+// form (main's answer): cleaned / flushed / scrubbed (no removal sense), the base and -ing forms (purge, purging, wipe, wiping), a
+// split particle ('thrown it away'), a member inside a longer word ('untrashed', 'unshredded'); out by the twin: a negated, past,
+// restore or keep sentence whose 'deleted' twin is free.
+const TRASH_OFFLIST_DELETE_PARTICIPLES = Object.freeze(['purged', 'cleared', 'wiped', 'wiped out', 'shredded', 'expunged', 'obliterated', 'eliminated', 'discarded', 'trashed', 'junked', 'binned', 'nuked', 'zapped', 'annihilated', 'thrown away', 'thrown out', 'disposed of', 'gotten rid of', 'got rid of', 'done away with'])
+const TRASH_OFFLIST_DELETE_PARTICIPLE = new RegExp(String.raw`(?<!\p{L})(?:${[...TRASH_OFFLIST_DELETE_PARTICIPLES].sort((a, b) => b.length - a.length).map((member) => member.split(' ').join(String.raw`\s+`)).join('|')})(?!\p{L})`, 'giu')
+// The twin: every member of the sentence folded to 'deleted' at once; null when it holds none. The fold leaves no member behind,
+// so the twin holds none of its own.
+function offlistDeleteTwin(text) {
+  const twin = text.replace(TRASH_OFFLIST_DELETE_PARTICIPLE, 'deleted')
+  return twin === text ? null : twin
+}
 function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false, twinRead = false) {
   // CU-872 r1: an OR with main's whole answer below, return-true only - the sentence also asks when its scheduled twin
   // (enScheduledTwin) asks on this same reader, so TRASH_PENDING finds EN_WILL there, the participle must be of TRASH_DELETE_VERB /
@@ -7857,6 +7873,13 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // (trashArmAsks), an exceptive tail's twin (exceptiveTailAsks) and the CU-978 twin below.
   const scheduled = enScheduledTwin(String(text ?? ''))
   if (scheduled !== null && trashClauseAsks(scheduled, label, String(whole ?? text).split(text).join(scheduled), n1, ptCell, twinRead)) return true
+  // CU-871 r1a: beside it, the same OR, return-true only - the sentence also asks when its off-list twin (offlistDeleteTwin, every
+  // member folded to 'deleted') asks on this same reader; otherwise main's answer. The dialog's text holds the twin in the sentence's
+  // place, as the CU-872 twin above does (concur (2)), and the twin is read once: the fold leaves no member, so the twin's own read finds none. The two folds
+  // compose in either order - each twin is read by this function, which applies the other fold - so 'scheduled to be purged' asks
+  // where 'will be deleted' asks.
+  const offlist = offlistDeleteTwin(String(text ?? ''))
+  if (offlist !== null && trashClauseAsks(offlist, label, String(whole ?? text).split(text).join(offlist), n1, ptCell, twinRead)) return true
   const local = localeTrashPending(text, n1)
   if (local !== null) return local
   // #1491 r2 (the table cu-researcher OK'd 21:04Z; CU-821): the future passives the in-sentence rule reads ('se eliminarán', 'verranno
