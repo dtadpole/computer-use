@@ -121,7 +121,7 @@ test("CU-859: 've, 'm, 's been, 'd been, 'd have been, 'd better and 'gonna' are
     ['Empty', 'Trash', "It'd been deleted."],
     ['Empty', 'Trash', 'It’d been erased.'],
     ['Empty', 'Trash', 'It had been deleted.'],
-    // the table keeps "'d have been" as it was ('would have been' asks only because the bare 'would' is a marker)
+    // the table keeps "'d have been" as it was (CU-877: 'would have been' + a covered participle is free too, unless guarded)
     ['Empty', 'Trash', "It'd have been deleted."],
     ['Empty', 'Trash', 'It’d have been erased.'],
     // 'd + 'better' is 'had better': no bare 'be' follows the clitic

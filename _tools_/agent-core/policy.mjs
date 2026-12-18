@@ -7864,6 +7864,93 @@ function offlistDeleteTwin(text) {
   const twin = text.replace(TRASH_OFFLIST_DELETE_PARTICIPLE, 'deleted')
   return twin === text ? null : twin
 }
+// CU-877 r1b (table r1b = r1a, TABLE OK 2141Z, + TABLE CHANGE 2157Z; the policy owner's concur 21:53Z (1) - (7)): under the trash
+// dialog the counterfactual perfect ('The items in the Trash would have been deleted.') asked through the bare 'would' of EN_WOULD,
+// though it states no pending act. EN_WOULD and EN_PENDING_AUX are unchanged; ONE masked reading in the nlPastWerdenMasked form.
+// RULE R1 (frees only), a closed form by role: the full word 'would' (or would've), adverbs, have / 've, adverbs, been | got |
+// gotten, adverbs, then a covered delete participle - a member of TRASH_DELETE_VERB, or one of CU-871's set read through its
+// 'deleted' twin (offlistDeleteTwin) - or have + adverbs + a covered participle directly (the active perfect). Adverbs: an -ly
+// word, already, also, still, even, ever, just, long since, by now, alone or comma-set ('would, by now, have'). Out by form (main's
+// marker): any other word in a slot ('would have been kept', 'would have been about to be deleted', 'would have got the items
+// deleted', 'would have to be', 'would have the items deleted', 'would not / never have been'); the clitic 'd is free on main.
+// GUARD R2 (keeps main's marker), read on the whole sentence that holds the text (enWpSentence: the clause or twin copy is found
+// in the dialog's text, `whole`), never on a clause copy: (a) a condition or time subordinator whose own clause - up to the next
+// , ; : or the sentence end - has a present finite verb by form (enWpPresent: base after I / you / we / they, an -s form, am / is
+// / are, do / does, has / have, a present modal; -ed, was / were / had / did and the common irregular pasts are past), fronted or
+// trailing; or a should-inversion, or a were-inversion with a to-infinitive ('Were you to continue', not 'Were it not for', not
+// 'Had you ...'); (b) a future deictic - tomorrow, tonight, soon (not 'as soon as'), later, by then, next / coming + a unit - or
+// in / within / after / before + a duration. A bare time point ('on Monday', 'in March') follows the clause's tense: not forward.
+// The masked text has each R1 span, from 'would' up to its participle, replaced by as many word joiners (U+2060), as
+// nlPastWerdenMasked does; trashClauseAsks reads it where it reads TRASH_PENDING (the sentence, and the later clause of CU-903),
+// so it only frees, and only where the would-perfect was the sentence's last pending marker. `label` keeps the form; R1 is en.
+const EN_WP_ADVERB = String.raw`(?:\p{L}+ly|already|also|still|even|ever|just|long\s+since|by\s+now)(?!\p{L})`
+const EN_WP_ADVERBS = String.raw`(?:\s*,\s*${EN_WP_ADVERB}(?:\s+${EN_WP_ADVERB})*\s*,|\s+${EN_WP_ADVERB})*`
+const EN_WP_HEAD = new RegExp(String.raw`(?<!\p{L})would(?:['’]ve|${EN_WP_ADVERBS}\s+have)(?!\p{L})`, 'giu')
+const EN_WP_ACTIVE_SLOT = new RegExp(String.raw`^${EN_WP_ADVERBS}\s+`, 'iu')
+const EN_WP_PASSIVE_SLOT = new RegExp(String.raw`^${EN_WP_ADVERBS}\s+(?:been|got|gotten)(?!\p{L})${EN_WP_ADVERBS}\s+`, 'iu')
+const EN_WP_PARTICIPLE = new RegExp(String.raw`^(?:${TRASH_DELETE_VERB.source})`, 'iu')
+const enWpCovered = (rest) => EN_WP_PARTICIPLE.test(offlistDeleteTwin(rest) ?? rest)
+const EN_WP_SUBORDINATOR = /(?<!\p{L})(?:as\s+soon\s+as|as\s+long\s+as|by\s+the\s+time|in\s+case|provided(?:\s+that)?|providing(?:\s+that)?|whenever|when|if|unless|once|after|before|until|till)(?!\p{L})/giu
+const EN_WP_PRONOUN = String.raw`(?:i|you|we|they|he|she|it|anyone|anybody|someone|somebody)`
+const EN_WP_DETERMINER = String.raw`(?:the|a|an|your|my|our|their|its|his|her|this|that|these|those|some|any|every|each|all|no|another)`
+const EN_WP_INVERSION = new RegExp(String.raw`(?<!\p{L})(?:should\s+(?:${EN_WP_PRONOUN}|${EN_WP_DETERMINER}\s+\p{L}+)(?!\p{L})|were\s+(?:${EN_WP_PRONOUN}|${EN_WP_DETERMINER}(?:\s+\p{L}+){1,2})\s+(?:\p{L}+ly\s+)?to\s+\p{L})`, 'iu')
+const EN_WP_UNIT = String.raw`(?:second|minute|hour|day|week|weekend|fortnight|month|quarter|year|moment|while|time|morning|afternoon|evening|night|monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?`
+const EN_WP_NUMBER = String.raw`(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)`
+const EN_WP_QUANTITY = String.raw`(?:a|an|half\s+an?|a\s+few|few|several|some|a\s+couple\s+of|couple\s+of|the\s+next|the\s+coming|\p{N}+(?:[.,]\p{N}+)?|${EN_WP_NUMBER}(?:[-\s]${EN_WP_NUMBER})?)`
+const EN_WP_FUTURE = new RegExp(String.raw`(?<!\p{L})(?:tomorrow|tonight|(?<!(?<!\p{L})as\s+)soon(?!\s+as(?!\p{L}))|later|by\s+then|(?:next|coming|upcoming)\s+${EN_WP_UNIT}|(?:in|within|after|before)\s+${EN_WP_QUANTITY}\s+(?:(?:more|further|business|working|calendar)\s+)?${EN_WP_UNIT})(?!\p{L})`, 'iu')
+const EN_WP_PRESENT = /^(?:am|is|are|do|does|has|have|can|cannot|may|must|shall|will|(?:is|are|do|does|has|have|ca|wo|sha|must)n['’]t|\p{L}+['’](?:m|re|ve|ll)|(?:it|that|there|here|this|what|who|he|she|one|everything|nothing|something|everyone|someone|nobody)['’]s)$/iu
+const EN_WP_PAST = /^(?:was|were|had|did|would|could|might|(?:was|were|had|did|would|could|might)n['’]t|\p{L}+['’]d|\p{L}*(?<!e)ed|ran|went|came|took|gave|got|made|said|saw|began|chose|knew|left|found|kept|sent|spent|stood|told|thought|wrote|broke|brought|bought|built|caught|fell|felt|held|lost|met|paid|rose|sat|slept|sold|spoke|stole|threw|understood|woke|won|wore|drove|flew|forgot|grew|hid|led|meant|rang|shook|struck|taught|tore|fought|heard|became|froze|undid)$/iu
+const EN_WP_SKIP = /^(?:\p{L}+ly|then|ever|just|still|also|first|now|again|already|not|never)$/iu
+const EN_WP_PERSON = /^(?:i|you|we|they)$/iu
+const EN_WP_LEAD_DETERMINER = new RegExp(`^${EN_WP_DETERMINER}$`, 'iu')
+const EN_WP_S_FORM = /^\p{L}*[^\P{L}s]s$/iu
+const EN_WP_NOT_VERB = /^(?:its|his|this|thus|yes|plus|us|as|always|perhaps|sometimes|towards|afterwards|besides|whereas|news)$/iu
+const enWpPast = (word) => EN_WP_PAST.test(word)
+// A present finite verb by form in a subordinator's own clause (its words from the subordinator on).
+function enWpPresent(own) {
+  const words = own.match(/[\p{L}\p{N}]+(?:['’]\p{L}+)?/gu) ?? []
+  if (words.some((word) => EN_WP_PRESENT.test(word))) return true
+  if (words.length > 0 && EN_WP_PERSON.test(words[0])) {
+    const verb = words.slice(1).find((word) => !EN_WP_SKIP.test(word))
+    return verb !== undefined && /^\p{L}+$/u.test(verb) && !enWpPast(verb)
+  }
+  for (let i = words.length > 0 && EN_WP_LEAD_DETERMINER.test(words[0]) ? 2 : 1; i < Math.min(words.length, 4); i += 1) {
+    if (enWpPast(words[i])) return false
+    if (EN_WP_S_FORM.test(words[i]) && !EN_WP_NOT_VERB.test(words[i])) return true
+  }
+  return false
+}
+// R2 (a): a subordinator over a present own clause, or a should / were + to inversion; (b): a future deictic or duration.
+const enWpGuardA = (sentence) => EN_WP_INVERSION.test(sentence) || [...sentence.matchAll(EN_WP_SUBORDINATOR)].some((sub) => {
+  const rest = sentence.slice(sub.index + sub[0].length), end = rest.search(/[,;:.!?…\n]/u)
+  return enWpPresent(end < 0 ? rest : rest.slice(0, end))
+})
+const enWpGuardB = (sentence) => EN_WP_FUTURE.test(sentence)
+const enWouldPerfectGuard = (sentence) => enWpGuardA(sentence) || enWpGuardB(sentence)
+// The whole sentence that holds `text` in the dialog's text (`whole`); where the text is not found there, the text and the whole
+// dialog's text together (the guard then reads more, so it frees less).
+function enWpSentence(text, whole) {
+  const w = String(whole ?? text), at = text === '' ? -1 : w.indexOf(text)
+  if (at < 0) return `${text}\n${w}`
+  const start = at - w.slice(0, at).match(/[^.!?…\n]*$/u)[0].length
+  const tail = w.slice(at + text.length), end = tail.search(/[.!?…\n]/u)
+  return w.slice(start, at + text.length + (end < 0 ? tail.length : end))
+}
+function enWouldPerfectMasked(text, whole = text, label = '') {
+  const t = String(text ?? '')
+  const wpSpans = []
+  for (const would of t.matchAll(EN_WP_HEAD)) {
+    const at = would.index + would[0].length, rest = t.slice(at)
+    const passive = EN_WP_PASSIVE_SLOT.exec(rest), active = EN_WP_ACTIVE_SLOT.exec(rest)
+    const to = passive !== null && enWpCovered(rest.slice(passive[0].length)) ? at + passive[0].length
+      : active !== null && enWpCovered(rest.slice(active[0].length)) ? at + active[0].length : -1
+    if (to >= 0) wpSpans.push([would.index, to])
+  }
+  if (wpSpans.length === 0 || enWouldPerfectGuard(enWpSentence(t, String(whole ?? t)))) return t
+  let masked = t
+  for (const [from, to] of wpSpans) masked = masked.slice(0, from) + '\u2060'.repeat(to - from) + masked.slice(to)
+  return masked
+}
 function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false, twinRead = false) {
   // CU-872 r1: an OR with main's whole answer below, return-true only - the sentence also asks when its scheduled twin
   // (enScheduledTwin) asks on this same reader, so TRASH_PENDING finds EN_WILL there, the participle must be of TRASH_DELETE_VERB /
@@ -7919,10 +8006,16 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-975 (table r1a + r1b): where TRASH_PENDING finds nothing, main returns false; an anchored present act (trashActPresent) asks
   // instead, read on its own participle - its own four-word window and its own en negative-subject head, never the sentence's first
   // removal verb ('Recently deleted items stay in the Trash; nothing is removed when you click.' stays free). Only adds asks.
-  if (!TRASH_PENDING.test(text)) return trashActPresent(text, label).some((act) => !trashNegated(text, act, true, text, ptCell) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
+  const presentAct = () => trashActPresent(text, label).some((act) => !trashNegated(text, act, true, text, ptCell) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
+  if (!TRASH_PENDING.test(text)) return presentAct()
   // CU-855 (table r1a): a D1 'werden' (nlPastWerdenMasked) is no pending marker - frees only where main's only pending reading was a
   // D1 'werden'.
   if (!TRASH_PENDING.test(nlPastWerdenMasked(text, whole, label))) return false
+  // CU-877 r1b: nor is an unguarded would-perfect (enWouldPerfectMasked, with the D1 'werden' mask over it): where it was the last
+  // pending marker, the sentence reads as one with none, as above - its anchored present act decides - and keeps main's answer where
+  // that act asks, so it only frees.
+  const wpPending = (span) => TRASH_PENDING.test(nlPastWerdenMasked(enWouldPerfectMasked(span, whole, label), whole, label))
+  if (!wpPending(text) && !presentAct()) return false
   if (verb === null) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
   // ('... will be permanently deleted and can't be restored').
@@ -7942,7 +8035,8 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-903 C1: a negated first delete verb frees the sentence only when no later en delete verb heads its own clause unfreed by its
   // own window, head or group (enLaterClauseAsks; only adds asks).
   // CU-855 (table r1a): a later clause is pending on main's reading AND on its masked text (a D1 'werden' marks nothing).
-  if (trashNegated(text, verb, true, whole, ptCell)) return enLaterClauseAsks(text, verb, TRASH_DELETE_VERB_ALL, (clause) => TRASH_PENDING.test(clause) && TRASH_PENDING.test(nlPastWerdenMasked(clause, whole, label)), (match) => trashNegated(text, match, true, whole, ptCell) || headFrees(match.index) || groupFrees(match))
+  // CU-877 r1b: AND on its would-perfect mask (wpPending), whose guard reads the whole sentence, never this clause copy.
+  if (trashNegated(text, verb, true, whole, ptCell)) return enLaterClauseAsks(text, verb, TRASH_DELETE_VERB_ALL, (clause) => TRASH_PENDING.test(clause) && TRASH_PENDING.test(nlPastWerdenMasked(clause, whole, label)) && wpPending(clause), (match) => trashNegated(text, match, true, whole, ptCell) || headFrees(match.index) || groupFrees(match))
   const asks = (!headFrees(verb.index) && !groupFrees(verb))
     || [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole, ptCell))
   // CU-978 r4a: where main asks here - the window misses a sentence-initial 'No' + a non-item noun (item heads freed above) -
