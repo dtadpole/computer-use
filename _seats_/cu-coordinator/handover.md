@@ -1,34 +1,32 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-18T05:37:18Z
+modified: 2026-12-18T09:37:29Z
 level: L2
-version: 4.165.0
+version: 4.166.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 18 Dec 05:30Z, a planned seat change after a host outage.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 18 Dec 09:40Z, a planned seat change with two one-build chains in flight.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-150 (D-151 not yet opened); orders, placements and answers of 14 - 18 Dec
+  - source: decision log D-119 to D-150 (D-151 opens at the 18 Dec daily); rulings and answers of 18 Dec
 ---
 
 # [cu] Coordinator - handover
 
-**State.** The Portuguese 'no' (em + o) under-ask fix merged as computer-use #2405 (23:37Z 14 Dec, a code move); its live close is the verifier's, re-booked after a stopped run. The 'not only ... but also' removal under-ask ended at its build check: a nested inverted pair over-asked inside its own class, so termination bound and it went back to Todo; its narrowed second table is the developer-three's. The Russian 'browser' homoglyph over-ask has a narrowed table (r1a by the table owner) with the policy owner's concur; the verifier's repro, then a narrowed-scope ruling for one build.
+**State.** Two narrowed one-build chains run on code main; the last code move closed live 18 Dec. The 'not only ... but also' removal under-ask: its one build passed the build check (guard-part survivors reported, as ruled), test1, five corpus head parts, the integrator check, a fresh blind probe with no block and the held-out read; desktop cells at 10:50Z, then boundary and a new pull request. The Russian browser-word look-alike over-ask: premise reproduced 17 of 17; its one build passed the build check and test1; the rest of its chain runs. Termination binds both; the policy line goes to the first head fully green, the other re-merges once.
 
-**Outage.** The host was down from about 23:46Z 14 Dec to 04:35Z 18 Dec; every goal was disarmed and revived at 04:51Z; launchers re-armed; lost windows re-booked as the same windows; no catch-up nightly.
+**Rulings.** D-137 (139) and (140): one build each on the narrowed tables; answers on the killer rows and the guard-part mutants. Next: D-137 (141).
 
-**Rulings.** No new ruling; answers 2319Z, 2335Z and 2341Z, order 2340Z, placement 2344Z. Next: D-137 (139).
+**Team health.** Six planned seat changes since 04:45Z (integrator twice, researcher, coordinator, developer-three, developer-two); every ready kit folded to roster 3.8.707.
 
-**Team health.** Five seats changed hands at planned breaks (coordinator, developer-one, verifier, integrator, researcher); the ready kits are folded to roster 3.8.702.
+**Records.** Rounds 316 and 317 merged; seven handovers, a verifier verdict and a held-out records round landed; the decision log for 15 - 18 Dec opens at the daily.
 
-**Records.** Round 315 ran late after the outage; the 15 - 17 Dec dailies did not run; the decision-log entry after 14 Dec opens at the next daily.
+**Archives.** No main-checkout sync since 28 Nov; archives wait; next check 13:04Z.
 
-**Archives.** No main-checkout sync since 28 Nov; archives wait.
-
-**Lessons.** A mutant surviving only on an untabled reading needs the table owner's side first; after an outage revive every goal, then re-book.
+**Lessons.** A stood-down holder's armed launcher may run to its result once the successor adopts it in its seated line - tell the integrator so. Count a handover after its frontmatter.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); records home (default: renamed repository); main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** The two narrowed-scope rulings; round 316 from 04:45Z; the next archive check 09:04Z.
+**Next.** Both chains to their pull requests and first-push rounds; round 318 at 10:45Z; the 13:04Z archive check; the 23:00Z daily.
