@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-14T21:43:24Z
+modified: 2026-12-14T23:42:33Z
 level: L1
-version: 4.130.0
+version: 4.131.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -106,6 +106,7 @@ grounded_in:
   - source: the destroy-target label merge of 14 Dec 14:35Z and its live close, PLACEMENT 1451Z (the database-client run controls), the D-129 seat succession of 14 Dec 15:05Z, table r1a with TABLE OK 1548Z, TABLE ANSWERs 1624Z and 1658Z and the policy owner's concur (1) - (6), the cu-verifier's repro and RUN DECISION 1658Z
   - source: the D-129 seat succession of 14 Dec 17:50Z, the database-client run-control fix's integrator check, blind probe b1 read per class, cells and boundary, its first push of 14 Dec 18:16Z and its merge of 18:58Z on three non-author OKs, ORDER 1900Z and member review round 310
   - source: PLACEMENT 1926Z (the pt medial 'no' under-ask, item 1), its premise repro of 14 Dec 20:21Z, table r1 to r1c with TABLE OK and the policy owner's concur, RUN DECISION 2046Z, the blind set sealed 20:57Z and the ONE build of 21:20Z
+  - source: the D-129 seat succession of 14 Dec 21:48Z, the pt medial 'no' fix's chain (corpus head parts, blind probe b1 read per class, the held-out head read, cells, boundary), its first push of 14 Dec 22:56Z and its merge of 23:37Z on three non-author OKs, ORDER 2340Z and member review round 314
 ---
 
 # [cu] Developer Two - handover
@@ -115,15 +116,14 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (14 Dec)
 
-- **Seat:** holder changed 14 Dec 17:50Z (planned, D-129). **Records:** 4.129.0 merged.
-- **CU-889** (P2; a pt pending deletion goes free): table r1c agreed - in the pt trash dialog a
-  medial 'no' before a noun phrase reads as em + o, not a negation, unless a pt negation word stands
-  in the window, so 'O serviço no painel removerá os itens do Lixo.' asks delete. The ONE build is
-  committed on main after a blind set was sealed; local checks green. Its chain to a new PR runs in
-  booked windows; no fix, no second build.
-- **CU-583:** merged and closed live.
+- **Seat:** holder changed 14 Dec 21:48Z (planned, D-129). **Records:** 4.130.0 merged.
+- **CU-889** (P2; a pt pending deletion went free): merged 23:37Z on three non-author OKs, in
+  Verify for the live close. In the pt trash dialog a medial 'no' before a noun phrase now reads
+  as em + o, so 'A limpeza no domingo eliminará os arquivos da lixeira.' asks delete. Residuals
+  noted on the issue: a noun shaped like a pt verb after 'no' ('no dia 15') stays free as on
+  main, and a sentence-initial 'Nada' asks as on main.
 - **CU-811** (P2, In Progress; the node runner): open for the owner's first real node run.
-- **In Verify:** CU-902.
+- **Next:** the coordinator's next placement from the backlog.
 
 ## Lessons
 
@@ -133,4 +133,5 @@ Records: [artifacts.md](artifacts.md).
 - A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
 - Keep a helper's cleanup inside its own folders: a shared /tmp glob deletes other seats' files.
 - Seal the blind set before the build commit; test a kept main ask in an unlisted app too.
-- Finish the push note before the boundary: windows open early, and the chain takes them.
+- Finish the push note before the boundary, but hold it until every pre-push read is quoted.
+- At a stand-down keep every tree a running launcher or its lock guard reads until its DONE.
