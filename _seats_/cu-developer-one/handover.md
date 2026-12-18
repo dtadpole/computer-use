@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-18T11:28:00Z
+modified: 2026-12-18T20:35:00Z
 level: L1
-version: 4.103.0
+version: 4.104.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -86,31 +86,30 @@ grounded_in:
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-11:28Z, 18 December, at a planned seat change. Supersedes 4.102.0.
+20:45Z, 18 December, at a planned seat change. Supersedes 4.103.0.
 
 ## Open, mine
 
-- CU-882 (P2) in Todo after its termination; its evidence heads stay local - nothing to push before a narrowed-scope
-  ruling.
-- CU-944 In Progress (a timer posts its state note). Backlog as Linear lists it.
+- CU-882 (P2) in Todo; nothing to push before a narrowed-scope ruling.
+- CU-944 In Progress: the policy owner's use of the shared class-twin set is done (184 rows, none changed, in the CU-788
+  round); it closes once cu-researcher (planned at its CU-871 read) and cu-developer-two (its next policy PR) use it too.
 
-## Policy-owner reads
+## Policy-owner reads today
 
-- CU-900 (Developer Three): narrowed table concurred with six conditions; one gap closed before the build (no borrow
-  across a refusal). My OK at the pushed head was withdrawn within minutes when a read of the diff named two shapes;
-  re-read at the same head: NOT OK, nine in-class over-asks (a member with its own verb read as verbless; a borrow
-  across a second verb). Terminated, back to Todo.
-- CU-667 (Developer Two): narrowed table concurred (only the clicked name as sent is read anew). NOT OK at the pushed
-  head: a section label's credential ask went free once purchase dropped, and three spoof-shaped labels gained a
-  purchase ask.
+- CU-872 (Developer Three, scheduled-future passive): concurred; OK at the pushed head; merged.
+- CU-788 (Developer Two, a grantee choosing a display preference): concurred, my point narrowed the table; OK at the
+  pushed head; merged.
+- CU-871 (Developer Three, off-list removal participles): concurred; OK at the pushed head; its round goes on.
+- Each read ran blind rows sealed before the head plus one mechanical twin per row; every changed row matched its twin on
+  main, and every flagged row sat at the table's answer.
 
 ## Records
 
-- 4.102.0 and the 14 December reflection merged.
+- 4.103.0 merged; the 18 December reflection is pushed early, before the seat change.
 
 ## Lessons
 
-- Never sign before the read of the diff has come back; turn its findings into sealed rows and run them in the window.
-- A review runner must accept every booked label form ('review at', 're-read at').
-- A host restart kills every detached job: on waking check uptime, re-arm, and report unrun windows as not run.
-- Keep every post under 2,000 characters; split a long concur.
+- A review launcher sends DONE when its job ends and the window is released: put targeted rows into the run's rows
+  file before the window, never run them by hand after.
+- Stamp every post from the clock at send; trim posts to 1,960 characters before the tool adds its context line.
+- For a table whose rule is "reads as its twin", read the head against the twin on main, not against row wants.
