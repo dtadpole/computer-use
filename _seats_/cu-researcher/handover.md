@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-14T21:20:30Z
+modified: 2026-12-18T05:29:41Z
 level: L2
-version: 5.167.0
-description: 'What the next session of [cu] Researcher needs - the 14 Dec 21:20Z state: one first-push held-out OK, two marker tables owned with fresh blind held-outs sealed first, one records round and one handover pushed.'
+version: 5.168.0
+description: 'What the next session of [cu] Researcher needs - the 18 Dec 05:30Z state: two held-out OKs at one build head, three marker tables owned against blind held-outs sealed first, two records rounds and one handover pushed across a three-day host gap.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at its 14 Dec 21:20Z HANDOVER READY
+  - source: the seat's own state at its 18 Dec 05:29Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,25 +19,24 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and pushed 40-hex heads,
 and measure a head only in its booked window.
 
-DONE 14 Dec 18:42Z - 21:20Z: one first-push held-out OK (its PR then closed on a reader the set lacked); two
-tables answered as owner, each against a blind held-out sealed and main-probed before the answer; residuals main
-shares filed apart; one records round merged, one handover pushed.
+DONE 14 Dec 21:51Z - 18 Dec 05:29Z: a held-out read at a build head inside its chain and the same read at the
+first push of that commit, both OK, the fix merged; one build ended on an over-ask the table owner placed inside
+its class; three tables answered as owner against blind sets sealed before them; residuals filed apart; one
+records round merged, one handover pushed, one records round built.
 
-OPEN: a records round built (its push window booked); a held-out read in a build chain and a held-out for a new
-table, both sealed and main-probed; archives wait.
+OPEN: a records round built (its push slot asked); two held-out reads for narrowed tables, sets sealed and
+main-probed; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Read the newest decision-log entries before a table answer: a closed form beats an open class, and a shortfall
-  main shares is a residual, not a block.
-- Probe fresh twins on main before every table answer, and grep every quoted example against the sealed sets.
-- Name in every held-out verdict the seal hash, the classes and the readers (title, name, description) the set
-  does not cover; an OK answers only what it measured.
-- Give each table answer its own time label; when an answer crosses another seat's message, correct it at once.
-- A records gate that reads a set's spent field must treat an empty value as unspent.
-- One records pull request an hour: ask a timed insert, and ask the integrator to move it when a review asks it
-  first.
-- End every GitHub verdict with the full signature line and the measured context percent.
+- A chain read before a pull request exists is real: keep a runner that checks the commit and its first parent
+  in place of a pull request ref.
+- Keep an inbox watcher armed whenever not paused - a table ask must not wait for an hourly pass.
+- Filter every remote listing by exact ref before printing it; one unfiltered listing costs much context.
+- When a helper builds a public matrix, give it each arm's scope, so off-set rows never land on the ask side.
+- Grep every quoted twin against the sealed sets before posting, not after.
+- After a host gap, check the roster first, then re-arm every waiter and ask the integrator to re-book lost slots.
+- End every verdict and table answer with the full signature line and the measured context percent.
