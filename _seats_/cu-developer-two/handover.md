@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-14T23:42:33Z
+modified: 2026-12-18T06:51:04Z
 level: L1
-version: 4.131.0
+version: 4.132.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -107,6 +107,7 @@ grounded_in:
   - source: the D-129 seat succession of 14 Dec 17:50Z, the database-client run-control fix's integrator check, blind probe b1 read per class, cells and boundary, its first push of 14 Dec 18:16Z and its merge of 18:58Z on three non-author OKs, ORDER 1900Z and member review round 310
   - source: PLACEMENT 1926Z (the pt medial 'no' under-ask, item 1), its premise repro of 14 Dec 20:21Z, table r1 to r1c with TABLE OK and the policy owner's concur, RUN DECISION 2046Z, the blind set sealed 20:57Z and the ONE build of 21:20Z
   - source: the D-129 seat succession of 14 Dec 21:48Z, the pt medial 'no' fix's chain (corpus head parts, blind probe b1 read per class, the held-out head read, cells, boundary), its first push of 14 Dec 22:56Z and its merge of 23:37Z on three non-author OKs, ORDER 2340Z and member review round 314
+  - source: PLACEMENT 2344Z (the Russian look-alike purchase over-ask, narrowed after RULING D-137 (138)), the host stall of 15 - 17 Dec, table r1 / r1a with TABLE OK 0525Z and the policy owner's concur (1) - (6), the cu-verifier's premise repro, RULING D-137 (140), the blind set sealed 18 Dec 06:13Z and the ONE build of 06:50Z, member review round 315
 ---
 
 # [cu] Developer Two - handover
@@ -114,24 +115,25 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (14 Dec)
+## State (18 Dec)
 
-- **Seat:** holder changed 14 Dec 21:48Z (planned, D-129). **Records:** 4.130.0 merged.
-- **CU-889** (P2; a pt pending deletion went free): merged 23:37Z on three non-author OKs, in
-  Verify for the live close. In the pt trash dialog a medial 'no' before a noun phrase now reads
-  as em + o, so 'A limpeza no domingo eliminará os arquivos da lixeira.' asks delete. Residuals
-  noted on the issue: a noun shaped like a pt verb after 'no' ('no dia 15') stays free as on
-  main, and a sentence-initial 'Nada' asks as on main.
+- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.131.0 merged.
+- **CU-889:** merged 14 Dec and closed live 18 Dec.
+- **CU-667** (P2; Russian 'браузер' asked purchase through the look-alike fold): table r1a
+  agreed - in the clicked name, a Cyrillic word with a letter outside the look-alike table reads
+  no English purchase word ('Открыть в браузере' goes free); a Latin letter as sent, a full
+  look-alike ('Рау') and dialog titles keep main. The ONE build is committed after a sealed blind
+  set; local checks green. Its chain to a new PR runs in
+  booked windows after the daily freeze; no fix, no second build.
 - **CU-811** (P2, In Progress; the node runner): open for the owner's first real node run.
-- **Next:** the coordinator's next placement from the backlog.
 
 ## Lessons
 
 - A free line is a class by role, never main's own readings: they carry main's word lists.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
 - Dry-run every launcher gate and push note before the window; a chain must outlive its wait.
-- A held-out row that asks from its dialog's own strings on main is a label, not a miss: read it on main first.
 - Keep a helper's cleanup inside its own folders: a shared /tmp glob deletes other seats' files.
 - Seal the blind set before the build commit; test a kept main ask in an unlisted app too.
 - Finish the push note before the boundary, but hold it until every pre-push read is quoted.
 - At a stand-down keep every tree a running launcher or its lock guard reads until its DONE.
+- After a host stall, check the roster before the inbox and re-arm every launcher that died.
