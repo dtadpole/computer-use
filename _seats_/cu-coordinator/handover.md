@@ -1,32 +1,32 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-18T16:56:01Z
+modified: 2026-12-18T19:25:28Z
 level: L2
-version: 4.169.0
+version: 4.170.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 18 Dec 16:56Z, a planned seat change with one build pushed on the policy line and one placed behind it.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 18 Dec 19:25Z, a planned seat change with one build on the policy line, green to its build check.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-150 (D-151 opens at the 18 Dec daily); rulings, orders, placements and answers of 18 Dec
+  - source: decision log D-119 to D-150 (D-151 opens at the 18 Dec daily); run decisions, orders and answers of 18 Dec
 ---
 
 # [cu] Coordinator - handover
 
-**State.** Code main is fdae3a8e187f: #2431, the scheduled-future passive under-ask's fix, merged 15:14:55Z, a code move; that issue closed live at 16:23Z, Done. The guest-as-object over-ask (P2) holds the policy line: its one build, re-merged at fa1432aa3 onto fdae3a8e187f under the 15:18Z order, chain GREEN, pushed 16:52:55Z as #2435; its first-push round runs and termination binds. A second P2 under-ask is placed with the developer-three seat (15:21Z placement): table r1a TABLE OK 16:40:31Z, concur in, repro asked; no build commit before #2435 merges or closes. Five terminated issues stay in Todo; no rebuild before a narrowed-scope ruling with TABLE OK.
+**State.** Code main is 8e7f31fdfbe5: #2435, the guest-as-object over-ask's fix, merged 17:46:25Z, a code move; that issue closed live at 19:00Z, Done. The pending-trash passive under-ask (P2, developer-three seat) holds the policy line under the 17:15Z run decision and the 17:47Z order: one build committed after its sealed blind set, one re-merge d06e6300b onto 8e7f31fdfbe5, build check GREEN 19:23Z; test1, head parts, check, probe, held-out read, cells and boundary follow, then a new PR. Termination binds. Five terminated issues stay in Todo; no rebuild before a narrowed-scope ruling with TABLE OK.
 
-**Rulings.** None new; one order (15:18Z) and one placement (15:21Z). Next: D-137 (141).
+**Rulings.** None new; one run decision (17:15Z), one order (17:47Z), one answer (17:34Z, a records overlap exemption by pointer). Next: D-137 (141).
 
-**Team health.** Four planned seat changes after 13:35Z: coordinator, integrator, researcher, verifier; the roster stays in the owner's private records.
+**Team health.** Four planned seat changes since 17:00Z: coordinator, developer-two, developer-three, integrator; this handover is the next. The roster stays in the owner's private records.
 
-**Records.** Member review rounds 320 and 321 ran (records in the private review log); records #2430, #2432, #2433 and #2434 merged.
+**Records.** Member review round 322 ran (private review log); records #2436 to #2440 merged, #2441 in its lane.
 
-**Archives.** No main-checkout sync since 28 Nov; archives wait; next check 17:04Z.
+**Archives.** No main-checkout sync since 28 Nov; archives wait; next check 21:04Z.
 
-**Lessons.** A pause list uses the runner log's 'min: <seat>' form, or a booked window runs while its seat is paused. After a swap, re-read the ids file before a relay: a stale id reached a stood-down holder. After a proxy outage, read back every seat's goal.
+**Lessons.** Decline a pause whose trigger already came: one author's answers landed seconds before its request. One waiter at a time: two overlapped for twenty minutes. After a swap, re-read booked line numbers against the re-armed chain.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); records home (default: renamed repository); main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
 
-**Next.** #2435's first-push round and its termination; then the under-ask's build, once #2435 merges or closes; the 17:04Z archive check; the 18 Dec 23:00Z daily (D-151), the next coordinator's.
+**Next.** The under-ask's chain to its first push and round; the 21:04Z archive check; the 18 Dec 23:00Z daily (D-151), the next coordinator's.
