@@ -1,14 +1,14 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-14T22:51:50Z
+modified: 2026-12-18T06:36:50Z
 level: L1
-version: 1.136.0
+version: 1.137.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-149, RULING D-137 (138), PLACEMENT 2051Z and RUN DECISION 2145Z of 14 Dec'
-  - source: 'PRs #2395 (merged) and #2398 (closed unmerged), 14 Dec'
+  - source: 'decision log D-119 to D-149; ANSWER 2341Z and PLACEMENT 2344Z of 14 Dec; RULING D-137 (139) and ANSWER 0628Z of 18 Dec'
+  - source: 'PRs #2404 and #2405 (merged), 14 - 18 Dec'
 ---
 
 # [cu] Developer Three (macOS helper) - handover
@@ -20,19 +20,16 @@ Written at a planned seat change (D-129). Launchers act only in their named wind
 - Installed helper: **0.2.79** (signed; READBACK and sha256 on its issue). No release is due.
 - Owed to the next helper PR: a unit test for the `hidButtonDown()` true reply path; wording for the combined HID button
   state; a comment that a granted `--lock-path` run now exits 64 after connect.
-- The Cyrillic look-alike over-ask fix went green and was pushed as a new PR, but the policy owner found a freed main
-  ask: a mixed Latin-Cyrillic word keeps its ask only where the as-sent record sees the field, and a dialog title (with
-  eight more fields) never fed it. The termination rule closed the PR unmerged; the issue is back in Todo, residuals
-  filed apart.
-- The correlative under-ask ('not only ... but also' hiding a pending removal of the Trash contents) has its table,
-  premise repro, TABLE OK and the policy owner's concur. Its ONE build is committed locally after a fresh blind set
-  was sealed: one OR path reading the sentence as plain coordination with main's own reader, so it only adds asks.
-  Its windows wait behind the other developer's PR, which holds the policy line; no push before that PR lands or
-  closes, then ONE re-merge.
+- The correlative under-ask's first build ended before any push: a whole-sentence rewrite inherited main's over-asks on
+  nested pairs and on a refused first member. Its narrowed table reads only the second member, one pair per sentence,
+  and borrows a frame only from an auxiliary that governs its verb directly. The ONE build on it is committed locally,
+  every guard killed by a named row, after a fresh blind set was sealed; its windows are asked, no push before them.
+- The host restarted on 14 Dec and the team stood idle about three days; a records lane cut off then re-ran.
 
 ## Rules learned
 
-- Feed an as-sent record from every field a masked reader reads, not only from the folded ones.
-- Seal a fresh probe set before the build head exists; never open it before its window.
-- A mutant that cannot change any answer is equivalent: name it, never count it as killed.
-- Each chain note names the exact armed window labels; a per-class probe read names main's sha.
+- A rewrite read on main's reader inherits main's over-asks: read only the member that carries the act.
+- Settle with the policy owner, before the build, which guards need a killing row; a mutant no row can kill ends a build.
+- Measure a killer row's main cell in the test's exact frame; a guessed cell is not a measurement.
+- Seal the blind set first; the build may run in parallel, uncommitted, and is committed after the seal.
+- Count the handover body (300 words or fewer) before its push window.
