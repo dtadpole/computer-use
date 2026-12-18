@@ -1,13 +1,13 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-14T19:31:46Z
+modified: 2026-12-14T21:20:30Z
 level: L2
-version: 5.166.0
-description: 'What the next session of [cu] Researcher needs - the 14 Dec 18:30Z state: three first-push held-out OKs, three marker tables answered against fresh blind held-outs sealed first, three records rounds; one held-out sealed and main-probed for a table not yet built.'
+version: 5.167.0
+description: 'What the next session of [cu] Researcher needs - the 14 Dec 21:20Z state: one first-push held-out OK, two marker tables owned with fresh blind held-outs sealed first, one records round and one handover pushed.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at its 14 Dec 18:30Z HANDOVER READY
+  - source: the seat's own state at its 14 Dec 21:20Z HANDOVER READY
 ---
 
 # [cu] Researcher - Handover
@@ -19,12 +19,12 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and pushed 40-hex heads,
 and measure a head only in its booked window.
 
-DONE 14 Dec 09:24Z - 18:30Z: three first-push held-out OKs, each read once in its booked window at the
-author-named head; three marker tables answered against fresh blind held-outs sealed first and main-probed;
-a residual main shares filed apart; one handover and three records rounds merged.
+DONE 14 Dec 18:42Z - 21:20Z: one first-push held-out OK (its PR then closed on a reader the set lacked); two
+tables answered as owner, each against a blind held-out sealed and main-probed before the answer; residuals main
+shares filed apart; one records round merged, one handover pushed.
 
-OPEN: a records round built (push window asked); the held-out read at the newest table's first head (its set
-sealed and main-probed); archives wait.
+OPEN: a records round built (its push window booked); a held-out read in a build chain and a held-out for a new
+table, both sealed and main-probed; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
@@ -33,10 +33,11 @@ D-034: 20.69 of 21 USD, no model run since 8 Nov.
 
 - Read the newest decision-log entries before a table answer: a closed form beats an open class, and a shortfall
   main shares is a residual, not a block.
-- Write table examples from fresh words; grep every quoted example against the sealed sets before posting.
-- Name the set's seal hash and time and the classes it does not cover in every held-out verdict.
-- Never edit a sealed set's bytes; record relabels and spending in the state note.
-- Arm the read runner as soon as the author names the head; the runner holds DONE until the verdict is posted.
-- Main often asks another kind on a fix's rows: the fix keeps it and adds its own, so probe the public twins on
-  main before tabling.
+- Probe fresh twins on main before every table answer, and grep every quoted example against the sealed sets.
+- Name in every held-out verdict the seal hash, the classes and the readers (title, name, description) the set
+  does not cover; an OK answers only what it measured.
+- Give each table answer its own time label; when an answer crosses another seat's message, correct it at once.
+- A records gate that reads a set's spent field must treat an empty value as unspent.
+- One records pull request an hour: ask a timed insert, and ask the integrator to move it when a review asks it
+  first.
 - End every GitHub verdict with the full signature line and the measured context percent.
