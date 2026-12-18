@@ -3,7 +3,7 @@ import { normaliseForPolicy, normaliseText } from './normalise.mjs'
 import { BIP39_ENGLISH } from './bip39-english.mjs'
 import { normalizeKey } from './keys.mjs'
 import { originPattern } from './sites.mjs'
-import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, impersonationPrivilegeName, inertLinkAmountClass, installRiskElevationName, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, targetStripped, toggleExpansion, egressesData } from './phrase-grammar.mjs'
+import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, grantedOwnPreferenceName, impersonationPrivilegeName, inertLinkAmountClass, installRiskElevationName, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, targetStripped, toggleExpansion, egressesData } from './phrase-grammar.mjs'
 
 // CU-709: web wallets and DeFi services by their own registered domains (a page on the domain or a subdomain of it). A bare
 // label is never enough: 'spark', 'curve' or 'orca' name unrelated hosts too.
@@ -15004,13 +15004,19 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     const switchForm = context.splitParticleProbe === true ? null
       : splitMatch ? { particle: splitMatch[2], object: splitMatch[1] } : leadMatch ? { particle: leadMatch[1], object: leadMatch[2] }
         : verbMatch ? { particle: /^(?:disable|deactivate)$/i.test(verbMatch[1]) ? 'off' : 'on', object: verbMatch[2] } : null
-    if (grammarEligible && classes.length === 0 && !nativeOn && switchForm) {
+    // CU-788 (table r1b, RUN DECISION 1237Z): the control's own name as sent AND the name judged here (the name itself or one of its
+    // own forms a probe carries) both of r1b's closed shape (grantedOwnPreferenceName: 'Let any visitor choose a theme', 'Allow guests
+    // to switch to dark mode') - a grantee choosing their own display preference - so the 'Allow X' -> 'turn on X' probe below and the
+    // grammar (its 'let' / 'allow' grant and phys_on, which take the people word as the object) add nothing, on both routes. Every
+    // other rule keeps its class; a form of another name, a default button or a candidate a Return probe carries keeps main's reading.
+    const ownPreferenceGrant = context.defaultButtonProbe !== true && grantedOwnPreferenceName(context.sentLabel) && grantedOwnPreferenceName(name)
+    if (grammarEligible && classes.length === 0 && !nativeOn && switchForm && !ownPreferenceGrant) {
       const canonical = `turn ${switchForm.particle} ${switchForm.object}`
       const probe = classify({ type: 'click', x: 0, y: 0, button: 'left' }, { ...context, target: { ...target, name: canonical }, splitParticleProbe: true })
       if (probe.decision === 'block' || probe.decision === 'handoff') return probe
       if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
     }
-    if (grammarEligible && classes.length === 0 && !nativeOn) for (const cls of grammarClasses(name, target?.role, context.rawLabel)) classes.push(cls)
+    if (grammarEligible && classes.length === 0 && !nativeOn && !ownPreferenceGrant) for (const cls of grammarClasses(name, target?.role, context.rawLabel)) classes.push(cls)
     // #841 r3 (cu-developer-three 01:35Z; the older class leads): the people-list row returns permission first, which dropped the older
     // submit 'Upload user list' asked on main - keep it beside permission (a union, like 'Upgrade to options level 2').
     if (grammarEligible && classes.includes('permission') && !classes.includes('submit') && /^\s*upload\s+(?:all\s+|my\s+|your\s+|the\s+|a\s+)?users?\s+lists?\s*$/i.test(String(name ?? ''))) classes.push('submit')

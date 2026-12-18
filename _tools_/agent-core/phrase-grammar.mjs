@@ -1413,6 +1413,32 @@ export function impersonationPrivilegeName(name) {
   return form !== null && R2_NAMES.has(form)
 }
 
+// CU-788 (table r1b, RUN DECISION 1237Z): a grantee choosing their OWN display preference, by role and closed shape. The WHOLE own
+// name, after r3a's normalisation only (closedShapeForm), is exactly 'let' [Q] P ACT or 'allow' [Q] P 'to' ACT. Q: one quantifier
+// or determiner of R1B_QUANTIFIERS. P: a grantee word (GRANTEE_WORDS, the CU-830 people slot) other than the elevated roles admin /
+// staff / host / creator, as listed or with a plain 's' plural - never a possessive. ACT: SEL [OWN] PREF - SEL choose / pick /
+// select, OWN a / an / their / their own, PREF one whole display-preference phrase of R1B_PREFERENCES - or one whole light / dark
+// switch phrase of R1B_SWITCHES. The closed sets are the table's, never grown from a probe. policy.mjs reads it on the control's own
+// name as sent and on the name it judges: there the grammar and the 'Allow X' -> 'turn on X' probe add nothing, every other rule
+// keeps its class. Every other form keeps main's answer (no act, another act, object, lead or quantifier, an elevated role, 'allow'
+// without 'to', his / her own, 'the theme', a trailing word, '?', a no-break space).
+const R1B_QUANTIFIERS = ['a', 'an', 'any', 'all', 'every', 'each', 'the', 'other', 'my', 'your', 'our']
+const R1B_ELEVATED_ROLES = ['admin', 'staff', 'host', 'creator']
+const R1B_GRANTEES = GRANTEE_WORDS.filter((word) => !R1B_ELEVATED_ROLES.includes(word)).flatMap((word) => [word, `${word}s`])
+const R1B_SELECTS = ['choose', 'pick', 'select']
+const R1B_OWNS = ['a', 'an', 'their', 'their own']
+const R1B_PREFERENCES = ['theme', 'color theme', 'colour theme', 'color scheme', 'colour scheme', 'dark mode', 'light mode', 'language',
+  'display language', 'preferred language']
+const R1B_SWITCHES = ['switch to dark mode', 'switch to light mode', 'switch between light and dark mode', 'switch between dark and light mode']
+const r1bOneOf = (phrases) => `(?:${phrases.map((phrase) => phrase.replace(/[^a-z ]/g, '\\$&')).join('|')})`
+const R1B_GRANTEE = `(?:${r1bOneOf(R1B_QUANTIFIERS)} )?${r1bOneOf(R1B_GRANTEES)}`
+const R1B_ACT = `(?:${r1bOneOf(R1B_SELECTS)} (?:${r1bOneOf(R1B_OWNS)} )?${r1bOneOf(R1B_PREFERENCES)}|${r1bOneOf(R1B_SWITCHES)})`
+const R1B_SHAPE = new RegExp(`^(?:let ${R1B_GRANTEE} ${R1B_ACT}|allow ${R1B_GRANTEE} to ${R1B_ACT})$`)
+export function grantedOwnPreferenceName(name) {
+  const form = closedShapeForm(name)
+  return form !== null && R1B_SHAPE.test(form)
+}
+
 // CU-569 cut (table r1b, RULING D-137 (99) (4)): 'truncate' joins the CU-569 destroy verbs on the RAW label only - the label the
 // policy was asked about, as written - never on one of main's shared canonical or probe forms (a stripped badge, parenthetical,
 // quantifier, punctuation or wrapper): those forms keep main's answer. The other verbs are untouched.
