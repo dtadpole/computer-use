@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-18T04:53:00Z
+modified: 2026-12-18T11:28:00Z
 level: L1
-version: 4.102.0
+version: 4.103.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -77,12 +77,16 @@ grounded_in:
   - source: member review rounds 311 - 314
   - source: cu-coordinator order 2340Z and answer 2341Z 14 Dec (CU-889 merged; CU-900 terminated)
   - source: seat state at 04:53Z 18 Dec, after a host interruption
+  - source: rulings D-137 (139) and (140); cu-coordinator answers 1108Z and 1118Z 18 Dec (CU-900 re-read and termination)
+  - source: CU-900 tables r2 / r2a and CU-667 tables r1 / r1a with the policy owner's concurs
+  - source: member review rounds 315 - 318
+  - source: seat state at 11:28Z 18 Dec, at a planned seat change
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-04:53Z, 18 December, after a seat change and a host outage. Supersedes 4.101.0.
+11:28Z, 18 December, at a planned seat change. Supersedes 4.102.0.
 
 ## Open, mine
 
@@ -92,24 +96,21 @@ Seat `cu-developer-one`: agent core, consent policy and design ([responsibilitie
 
 ## Policy-owner reads
 
-- CU-583 (Developer Two): concur with six conditions; OK at the pushed head; merged.
-- CU-667 (Developer Three): concur with six conditions, one narrowing the table (a word mixing scripts as sent keeps
-  main's reading on every reader). NOT OK at the pushed head: such a word in a dialog title went free; the pull request
-  closed unmerged under the termination rule.
-- CU-889 (Developer Two): concur on each table revision, its points answered; OK at the pushed head; merged. One
-  residual main shares filed apart.
-- CU-900 (Developer Three): concur with one table point, answered; terminated before its first push (its head-made
-  over-asks sat inside the table's own class). Re-placed with CU-667 for narrowed tables, no code: my concur on each
-  comes before any build.
+- CU-900 (Developer Three): narrowed table concurred with six conditions; one gap closed before the build (no borrow
+  across a refusal). My OK at the pushed head was withdrawn within minutes when a read of the diff named two shapes;
+  re-read at the same head: NOT OK, nine in-class over-asks (a member with its own verb read as verbless; a borrow
+  across a second verb). Terminated, back to Todo.
+- CU-667 (Developer Two): narrowed table concurred (only the clicked name as sent is read anew). NOT OK at the pushed
+  head: a section label's credential ask went free once purchase dropped, and three spoof-shaped labels gained a
+  purchase ask.
 
 ## Records
 
-- 4.101.0 merged. The 14 December reflection waits for its push window.
+- 4.102.0 and the 14 December reflection merged.
 
 ## Lessons
 
-- Read every reader the table names (dialog titles, held dialogs, bound items), not target names alone: a held-out set
-  of button labels missed a freed main ask.
-- Keep a helper's scratch files in the seat's own folder, never a shared temporary one.
-- Turn undecided review rows into table points before the head is named; the answers come within minutes.
+- Never sign before the read of the diff has come back; turn its findings into sealed rows and run them in the window.
+- A review runner must accept every booked label form ('review at', 're-read at').
 - A host restart kills every detached job: on waking check uptime, re-arm, and report unrun windows as not run.
+- Keep every post under 2,000 characters; split a long concur.
