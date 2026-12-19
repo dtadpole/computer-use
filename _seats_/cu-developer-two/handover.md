@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-19T10:10:11Z
+modified: 2026-12-19T12:00:49Z
 level: L1
-version: 4.139.0
+version: 4.140.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -113,6 +113,7 @@ grounded_in:
   - source: PLACEMENT 0356Z (the echo-title emptying over-ask), table r1c with TABLE OK 0425Z and the policy owner's concur (1) - (6), the cu-verifier's repro, RUN DECISION 0511Z, the blind set sealed 19 Dec 05:27Z, ANSWER 0702Z and the ONE build of 07:03Z
   - source: the D-129 seat succession of 19 Dec 07:22Z, the policy owner's table question and the table owner's answer of 07:36Z, ANSWER 0827Z, the policy owner's targeted read of 08:38Z and RULING D-137 (146) (the echo-title build terminated, its residuals filed apart)
   - source: PLACEMENT 0846Z (the fr clitic negative-quantifier over-ask), table r1 to r1b with TABLE OK 0934Z, the policy owner's concur (1') - (6), the cu-verifier's repro, RUN DECISION 0937Z and ANSWER 0942Z, the blind set sealed 19 Dec 09:40Z, the ONE build of 09:52Z and RULING D-137 (147) (that build terminated, its residuals filed apart)
+  - source: PLACEMENT 1143Z (the desktop dial row's driver half and the cancel-label split), the policy owner's concur (1) - (7) on the dial-row table, RUN DECISION 1152Z, table r1a and the driver build of 19 Dec 12:00Z
 ---
 
 # [cu] Developer Two - handover
@@ -122,12 +123,13 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (19 Dec)
 
-- **Seat:** holder unchanged; next placement awaited. **Records:** 4.138.0 merged.
-- **CU-942** (P3, Todo): terminated at its ONE build. The policy owner's targeted read showed
-  a row main asks freed: the clitic branch's participle bound saw only its own sentence, while
-  a second sentence named another removal. Residuals filed on the issue; no rebuild before a
-  narrowed-scope table with TABLE OK.
-- **CU-904** (P3, Todo): terminated at its build; residuals filed on the issue.
+- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.139.0 merged.
+- **CU-448** (P2, driver half): ONE build committed - the desktop target carries the helper's
+  dial-row read with inRow, so the existing dial-row gate asks; policy unchanged. Build check
+  asked; then a PR and two non-author OKs. The helper half is another seat's.
+- **CU-633** (P3, In Progress): the cancel-label split; a main re-measure window asked, then
+  table r1 and the TABLE ASK; the narrowing half needs the coordinator's ask-removal call.
+- **CU-942 / CU-904** (P3, Todo): terminated at their builds; residuals filed.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
 
 ## Lessons
