@@ -7366,9 +7366,111 @@ function esFolderTwinAsks(name, text, titleNamesTrash, description, dialog) {
   }
   return false
 }
+// CU-882 r5a (TABLE OK 17:26:52Z 19 Dec; RULING D-137 (150)) class F: in the pt Trash-empty dialog - a button whose first word is an
+// esvazi- form under a title naming 'Lixeira' (G1) - a description that is ONE sentence (G2) of the closed form
+//   [subject NP]? nao [one proclitic]? V1-head [removal verb, enclitic allowed] [object NP]? [Trash location]? [one final '.']?
+// reads as its 'não' twin reads on main; the twin read (emptiesTrashByDelete, twinRead) only frees. Positive closed lists, no accent
+// folding (only 'nao' is admitted unaccented); the V1 group by main's own pt readers - the pt periphrastic and synthetic futures of
+// TRASH_ACTIVE_FUTURE_PT_ALL and the participles of LOCALE_PASSIVE_ACTS's pt entry. Anything else keeps main's answer.
+const PT_F_BUTTON = /^esvazi[\p{L}\p{M}]*(?![\p{L}\p{M}\p{N}])/iu
+const PT_F_TITLE = /(?<![\p{L}\p{M}\p{N}])lixeira(?![\p{L}\p{M}\p{N}])/iu
+// (G3) one line of letters, marks, spaces and word-internal hyphens once the one final '.' is off: no comma, semicolon, colon, dash,
+// parenthesis, quote, ? ! ¿ ¡, digit, second '.' or line break. The words are then read as letter runs, so this alone keeps them out.
+const PT_F_OFF_FORM = /[^\p{L}\p{M}\s-]|[\n\v\f\r\u0085\u2028\u2029]|(?<![\p{L}\p{M}])-|-(?![\p{L}\p{M}])/u
+const PT_F_NAO_TWIN = new Map([['nao', 'n\u00e3o'], ['Nao', 'N\u00e3o'], ['NAO', 'N\u00c3O']])
+const PT_F_BARRED = new Set(['n\u00e3o', 'nem', 'e', 'ou'])
+const PT_F_DET = new Set('o a os as um uma uns umas este esta estes estas esse essa esses essas aquele aquela aqueles aquelas'.split(' '))
+const PT_F_PRONOUN = new Set('eu tu ele ela nós vós eles elas você vocês'.split(' '))
+const PT_F_PROCLITIC = new Set(['os', 'as', 'se', 'lhe', 'lhes'])
+const PT_F_GO = new Set(['vai', 'vão', 'vou', 'vamos', 'irá', 'irão', 'irei', 'iremos'])
+const PT_F_BE = new Set(['será', 'serão', 'é', 'são', 'foi', 'foram'])
+const PT_F_GO_BE = new Set(['vai', 'vão'])
+const PT_F_ABOUT = new Set(['está', 'estão'])
+const PT_F_FUTURE_END = /(?:rá|rão|rei|remos)$/u
+const PT_F_LOCATIONS = [['da', 'lixeira'], ['na', 'lixeira'], ['para', 'a', 'lixeira']]
+// (G9) never a noun or an adjective of an F noun phrase: adverbs (time, place, focus, degree), quantifiers and numerals (a quantifier
+// subject keeps main), particles, conjunctions and relatives, pronouns, the V1 and modal verbs; 'não' / 'nao' / 'nem' / 'e' / 'ou'
+// are barred in the whole sentence (G4). 'salvo' is not here (T6-07 'O arquivo salvo').
+const PT_F_NOT_NOMINAL = new Set(`ainda já também só apenas somente talvez nunca jamais sempre hoje agora logo depois antes aqui lá ali
+  então assim bem mal mesmo mesma mesmos mesmas quase até inclusive sequer tampouco amanhã ontem cedo tarde breve enfim aí cá acolá
+  dentro fora perto longe acima abaixo atrás adiante embaixo junto mais menos muito pouco bastante tão tanto demais sim aliás sobretudo
+  todo toda todos todas nenhum nenhuma nenhuns nenhumas algum alguma alguns algumas cada vários várias muita muitos muitas ambos ambas
+  qualquer quaisquer pouca poucos poucas certos certas outro outra outros outras tanta tantos tantas diversos diversas tudo nada algo
+  alguém ninguém um uma uns umas dois duas três quatro cinco seis sete oito nove dez onze doze vinte trinta cem cento mil primeiro
+  primeira primeiros primeiras último última últimos últimas
+  o a os as à às ao aos de da das do dos em na nas no nos num numa nuns numas para pra pro por pela pelas pelo pelos com sem sob sobre
+  entre contra desde após perante ante exceto senão durante conforme mediante segundo via
+  mas porém contudo todavia entretanto portanto pois porque que quem qual quais cujo cuja cujos cujas onde quando como se caso embora
+  enquanto eu tu ele ela nós vós eles elas você vocês me te lhe lhes vos lo la los las mim ti si isso isto aquilo este esta estes estas
+  esse essa esses essas aquele aquela aqueles aquelas meu minha meus minhas seu sua seus suas teu tua teus tuas nosso nossa nossos nossas
+  dele dela deles delas vai vão vou vamos irá irão irei iremos será serão é são foi foram está estão ser estar pode podem poderá poderão
+  deve devem deverá deverão consegue conseguem precisa precisam costuma costumam tem têm há`.trim().split(/\s+/u))
+const PT_F_FUTURE_AT = new RegExp(TRASH_ACTIVE_FUTURE_PT_ALL.source, 'iuy')
+const PT_F_PASSIVE_AT = new RegExp(LOCALE_PASSIVE_ACTS.find(([, act]) => act === 'excluir')[0].source, 'iuy')
+const ptFWhole = (re, s) => { re.lastIndex = 0; const m = re.exec(s); return m !== null && m[0].length === s.length }
+const ptFLower = (word) => String(word ?? '').toLowerCase()
+// main's pt removal verb: an infinitive or enclitic form TRASH_ACTIVE_FUTURE's periphrastic arm reads right after 'vai' (G7)
+const ptFRemoval = (word) => word !== '' && ptFWhole(PT_F_FUTURE_AT, `vai ${word}`)
+const ptFParticiple = (word) => /^[\p{L}\p{M}]+$/u.test(word) && ptFWhole(PT_F_PASSIVE_AT, `será ${word}`)
+// a synthetic future of main's list whose infinitive is a pt removal verb ('borrará' and the it / fr forms keep main)
+const ptFFuture = (word) => PT_F_FUTURE_END.test(ptFLower(word)) && ptFWhole(PT_F_FUTURE_AT, word) && ptFRemoval(ptFLower(word).replace(PT_F_FUTURE_END, 'r'))
+// (G7) the V1 group at ws[at]: [words it takes, enclitic] or null - the heads exactly as listed (accented; no modal).
+function ptFGroup(ws, at) {
+  const [w0 = '', w1 = '', w2 = '', w3 = ''] = ws.slice(at, at + 4)
+  const head = ptFLower(w0)
+  if (PT_F_GO.has(head) && ptFRemoval(w1)) return [2, w1.includes('-')]
+  if (PT_F_BE.has(head) && ptFParticiple(w1)) return [2, false]
+  if (PT_F_GO_BE.has(head) && ptFLower(w1) === 'ser' && ptFParticiple(w2)) return [3, false]
+  if (PT_F_ABOUT.has(head) && ptFLower(w1) === 'prestes' && ptFLower(w2) === 'a' && ptFRemoval(w3)) return [4, w3.includes('-')]
+  return ptFFuture(w0) ? [1, false] : null
+}
+// (G9) one noun; one lowercase adjective right after it, agreeing in number (a final 's' on both or on neither), no -mente.
+const ptFNoun = (word) => /^[\p{L}\p{M}]+$/u.test(word) && !PT_F_NOT_NOMINAL.has(ptFLower(word.normalize('NFC')))
+const ptFAdjective = (word, noun) => /^[\p{Ll}\p{M}]+$/u.test(word) && /s$/u.test(word) === /s$/iu.test(noun)
+  && !PT_F_NOT_NOMINAL.has(word.normalize('NFC')) && !/mente$/u.test(word)
+// DET / demonstrative + noun (+ adjective), and for a subject (+ 'da lixeira').
+function ptFNounPhrase(ws, trashTail) {
+  let n = ws.length
+  if (trashTail && n >= 4 && ptFLower(ws[n - 2]) === 'da' && ptFLower(ws[n - 1]) === 'lixeira') n -= 2
+  if ((n !== 2 && n !== 3) || !PT_F_DET.has(ptFLower(ws[0])) || !ptFNoun(ws[1])) return false
+  return n === 2 || ptFAdjective(ws[2], ws[1])
+}
+// The F sentence's twin - its one 'nao' as 'não' in the same case, in the sentence, the description and the dialog - or null.
+function ptNaoFTwin(name, sentence, description, dialog) {
+  const text = String(sentence ?? '').trim(), desc = String(description ?? ''), whole = String(dialog ?? ''), tail = `\n${desc}`
+  const title = whole.endsWith(tail) ? whole.slice(0, -tail.length) : ''
+  if (!PT_F_BUTTON.test(String(name ?? '').trim()) || !PT_F_TITLE.test(title) || desc.trim() !== text) return null
+  const body = text.endsWith('.') ? text.slice(0, -1) : text
+  if (PT_F_OFF_FORM.test(body)) return null
+  const ws = body.match(/[\p{L}\p{M}]+(?:-[\p{L}\p{M}]+)*/gu) ?? []
+  // (G4) exactly one 'nao' (nao / Nao / NAO), and no 'não', 'nem', 'e' or 'ou'
+  const naos = ws.flatMap((word, k) => (ptFLower(word) === 'nao' ? [k] : []))
+  if (naos.length !== 1 || !PT_F_NAO_TWIN.has(ws[naos[0]]) || ws.some((word) => PT_F_BARRED.has(ptFLower(word.normalize('NFC'))))) return null
+  const k = naos[0]
+  // (G5) the subject: none, one personal pronoun, or a noun phrase with a determiner or demonstrative (no quantifier)
+  if (k > 0 && !(k === 1 ? PT_F_PRONOUN.has(ptFLower(ws[0])) : ptFNounPhrase(ws.slice(0, k), true))) return null
+  // (G6) at most one proclitic of os / as / se / lhe / lhes between 'nao' and the V1 group, which follows at once
+  const at = k + 1 + (PT_F_PROCLITIC.has(ptFLower(ws[k + 1])) ? 1 : 0)
+  const group = ptFGroup(ws, at)
+  if (group === null) return null
+  // (G8) then an object noun phrase (none after an enclitic) and / or one Trash location at the end, and nothing else
+  let rest = ws.slice(at + group[0])
+  const place = PT_F_LOCATIONS.find((loc) => rest.length >= loc.length && loc.every((word, i) => ptFLower(rest[rest.length - loc.length + i]) === word))
+  if (place !== undefined) rest = rest.slice(0, rest.length - place.length)
+  if (rest.length > 0 && (group[1] || !ptFNounPhrase(rest, false))) return null
+  const hit = new RegExp(String.raw`(?<![\p{L}\p{M}\p{N}-])${ws[k]}(?![\p{L}\p{M}\p{N}-])`, 'u').exec(text)
+  if (hit === null) return null
+  const twin = `${text.slice(0, hit.index)}${PT_F_NAO_TWIN.get(ws[k])}${text.slice(hit.index + hit[0].length)}`
+  const twinDescription = desc.replace(text, () => twin)
+  return { sentence: twin, description: twinDescription, dialog: `${title}\n${twinDescription}` }
+}
 // CU-927: `dialog` is the dialog's whole text (title and description), read only by the negated-group dialog rule.
 // CU-878 s1a: `twinRead` marks a read of esFolderTwinAsks's twin, which takes no twin of its own.
 function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '', dialog = '', twinRead = false) {
+  // CU-882 r5a (G10): a class F sentence (ptNaoFTwin, above) is free when its 'não' twin is free on main's reading (twinRead: no
+  // twin of its own, no recursion); a twin that asks leaves main's reading below, so this path only frees.
+  const naoF = twinRead ? null : ptNaoFTwin(name, sentence, description, dialog)
+  if (naoF !== null && !emptiesTrashByDelete(name, naoF.sentence, titleNamesTrash, naoF.description, naoF.dialog, true)) return false
   const button = String(name ?? '').trim().toLowerCase()
   const text = String(sentence ?? '').trim()
   // A judged name has passed the Cyrillic homoglyph fold ('Очистить' -> 'Oчиcтить'), so the Russian button is matched folded too.
