@@ -2156,6 +2156,12 @@ class DesktopEnvironment {
       // CU-763: a toggle's row context (toggleRowContextOf) - the list, table or pane it sits in, which CU-754's access
       // toggle rule reads. Present only when the helper read one; outside the fingerprint, never in run records.
       ...(toggleRowContextOf(element.rowContext) !== null ? { rowContext: toggleRowContextOf(element.rowContext) } : {}),
+      // CU-448 (table r1a; the policy owner's concur (1); RUN DECISION 1152Z): the helper reports dialHref only for a row (AXRow /
+      // AXCell, or an AXGroup directly under a list, table or outline) whose bounded descendant AXLink carries a dial scheme (tel,
+      // sip, sips, callto, facetime, facetime-audio), read from a verb-less hit up to three levels; the driver passes it with
+      // inRow: true, so CU-443's existing gate asks submit on an app: context. Boolean only (D-107): any other value carries
+      // neither key. Present only when true; outside the fingerprint, and never in run records.
+      ...(element.dialHref === true ? { dialHref: true, inRow: true } : {}),
       menuPath: menuPathOf(element.menuPath),
       // CU-187: the label that captions a non-entry element (AXTitleUIElement's title, else its row's or cell's sibling
       // title, as the helper reads it) - never its value or its own title. A string of at most 80 characters, null when
