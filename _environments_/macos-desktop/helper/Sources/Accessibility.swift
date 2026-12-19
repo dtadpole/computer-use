@@ -373,6 +373,12 @@ enum Accessibility {
     // CU-763: a toggle carries its row context (RowContext) - the list, table or pane it sits in - so a privacy grant
     // named only by its list ('Full Disk Access') is told from a plain switch. Titles and descriptions only.
     if ToggleState.reads(role: role), let context = rowContext(of: element) { shape["rowContext"] = context }
+    // CU-448 (the desktop half of CU-443's dial row, table r1a): a verb-less row - the hit, or the row within 3 levels
+    // above a verb-less hit - holding a link that places a call (DialRow). A boolean only (D-107); present only when true.
+    if DialRow.dialHref(hit: element, role: role, parent: { elementAttribute($0, "AXParent") }, children: { children($0) },
+                        role: { string($0, "AXRole") }, url: { urlString($0) }) {
+      shape["dialHref"] = .bool(true)
+    }
     // CU-507 (desktop half): a button inside a sheet or dialog carries the dialog's words (DialogText) - what agent core
     // judges a generic 'OK' or 'Continue' by. Static texts only; each key present only when read.
     if DialogText.applies(role: role), let words = dialogWords(of: element) {

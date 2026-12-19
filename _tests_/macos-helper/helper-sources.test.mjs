@@ -383,3 +383,24 @@ test('CU-418 (b): a toggle state is read from AXValue only behind the toggle-rol
     'the role check comes before the AXValue read')
   assert.match(files['Policy.swift'], /static let roles: Set<String> = \["AXCheckBox", "AXRadioButton"\]/)
 })
+
+test('CU-448: describe() reports dialHref as a boolean only, from DialRow\'s bounded walk over roles, parents, children and link URLs', () => {
+  const access = code['Accessibility.swift']
+  const sets = access.match(/shape\["dialHref"\] = [^\n]*/g) ?? []
+  assert.deepEqual(sets, ['shape["dialHref"] = .bool(true)'], 'the one write of the key, true only - never the URL, scheme or number (D-107)')
+  const call = access.match(/DialRow\.dialHref\([\s\S]*?\) \{/)?.[0] ?? ''
+  assert.match(call, /parent: \{ elementAttribute\(\$0, "AXParent"\) \}, children: \{ children\(\$0\) \}/)
+  assert.match(call, /role: \{ string\(\$0, "AXRole"\) \}, url: \{ urlString\(\$0\) \}/)
+  assert.deepEqual([...call.matchAll(/"(AX\w+)"/g)].map((m) => m[1]), ['AXParent', 'AXRole'], 'no other attribute is read for it')
+  const dial = code['Policy.swift'].match(/enum DialRow \{[\s\S]*?\n\}\n/)?.[0] ?? ''
+  assert.ok(dial !== '', 'DialRow is in Policy.swift')
+  assert.doesNotMatch(dial, /attribute\(|AXUIElement|\.string\(/, 'DialRow is pure: it reads only through the closures it is given and returns a Bool')
+  assert.match(dial, /static let maxUp = 3\n  static let maxDepth = 3\n  static let maxElements = 20\n/)
+  assert.match(dial, /static let schemes: Set<String> = \["tel", "sip", "sips", "callto", "facetime", "facetime-audio"\]/)
+  const literal = readFileSync(fileURLToPath(new URL('../../_environments_/chrome-browser/page-scripts.mjs', import.meta.url)), 'utf8').match(/const DIAL_HREF = \/(.+)\/(\w*)\n/)
+  assert.ok(literal, 'the chrome driver names DIAL_HREF')
+  const driver = new RegExp(literal[1], literal[2])
+  const helper = ['tel', 'sip', 'sips', 'callto', 'facetime', 'facetime-audio']
+  assert.deepEqual(helper.filter((scheme) => !driver.test(`${scheme}:x`) || !driver.test(`${scheme.toUpperCase()}:x`)), [], 'every helper scheme dials in the chrome driver, in any case')
+  assert.deepEqual(['telnet', 'facetimes', 'sms', 'mailto', 'facetime-video', 'callt'].filter((scheme) => driver.test(`${scheme}:x`)), [], 'and its near misses do not')
+})
