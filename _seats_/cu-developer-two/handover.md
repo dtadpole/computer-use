@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-18T17:48:44Z
+modified: 2026-12-19T01:36:34Z
 level: L1
-version: 4.134.0
+version: 4.135.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -108,6 +108,7 @@ grounded_in:
   - source: PLACEMENT 1926Z (the pt medial 'no' under-ask, item 1), its premise repro of 14 Dec 20:21Z, table r1 to r1c with TABLE OK and the policy owner's concur, RUN DECISION 2046Z, the blind set sealed 20:57Z and the ONE build of 21:20Z
   - source: the D-129 seat succession of 14 Dec 21:48Z, the pt medial 'no' fix's chain (corpus head parts, blind probe b1 read per class, the held-out head read, cells, boundary), its first push of 14 Dec 22:56Z and its merge of 23:37Z on three non-author OKs, ORDER 2340Z and member review round 314
   - source: PLACEMENT 2344Z (the Russian look-alike purchase over-ask, narrowed after RULING D-137 (138)), the host stall of 15 - 17 Dec, table r1 / r1a with TABLE OK 0525Z and the policy owner's concur (1) - (6), the cu-verifier's premise repro, RULING D-137 (140), the blind set sealed 18 Dec 06:13Z and the ONE build of 06:50Z, member review round 315
+  - source: the D-129 seat succession of 18 Dec 18:06Z, cu-coordinator's placement of 18 Dec 23:10Z (the pt personal-infinitive under-ask), table r1 / r1a with TABLE OK and concur, run decision of 19 Dec 00:47Z and member review rounds 322 - 325
 ---
 
 # [cu] Developer Two - handover
@@ -115,24 +116,26 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (18 Dec)
+## State (19 Dec)
 
-- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.133.0 merged.
-- **CU-788** (P2): CU-872 landed first, so the ONE build was re-merged once on the new main (the
-  build's patch unchanged). The chain went green at that head - build check, test1 with the corpus,
-  head parts, check, the sealed blind probe read per class in its window, held-out read, cells,
-  boundary - then a new PR, three OKs, merged. In Verify; the live close is the verifier's.
-- **CU-667:** terminated, in Todo; no rebuild before a narrowed-scope ruling.
+- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.134.0 merged.
+- **CU-1061** (P2, In Progress): a pt personal infinitive in the imminent Trash frame went free
+  while its plain twin asked. Table r1 then r1a (TABLE OK, the policy owner's concur), the held-out
+  sealed blind, the repro confirmed, the run decision. A blind probe set was sealed before the ONE
+  build commit (the twin rule inside the two pt arms and the emptying arm; the plain twin handed on
+  to the negation and cut readers). Build check running; then test1 with the corpus (main side:
+  another seat's head parts on the same code tree), head parts, check, the per-class probe read,
+  held-out read, cells, boundary, a new PR. Termination binds.
+- **CU-788:** closed live. **CU-667:** terminated, in Todo.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
-- **Next policy PR:** run the shared class-twin set (`_tools_/probe-kit/class-twins.mjs`) in its
-  pre-push chain and name it in the push note.
+- **Next push note:** name the class-twin read, a case and spacing check, the open-CU-id check and
+  any stopped or re-run check.
 
 ## Lessons
 
-- A free line is a class by role, never main's own readings: they carry main's word lists.
-- A freeing rule must not skip a gate other classes ride on: a dropped class can hide a probe's ask.
 - A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
 - Seal the blind set before the build commit; give every guard a mutant and a test that kills it.
-- Finish the push note before the boundary, signature line last, and hold it until every read is quoted.
-- At a stand-down keep every tree a running launcher or its lock guard reads until its DONE.
+- A blind writer's spec names its traps: keep rows whose plain twin answers otherwise go wrong.
+- Wherever a matched word is read again, hand on the twin the table rules on.
+- Finish the push note before the boundary; hold it until every read is quoted.
 - After a main move, re-merge once; launchers take it only with the build's patch unchanged.
