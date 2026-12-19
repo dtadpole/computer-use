@@ -788,13 +788,36 @@ const PT_POR_OBJECT = String.raw`(?=(?:\s+${PT_POR_ADVERBIAL})?\s+(?!${PT_PREP}(
 // CU-887 (policy owner's condition 2): CU-860's fr infinitives, written once and read by reference - by the fr arm below and by the
 // fr arm of TRASH_MOTION_FUTURE_ALL; TRASH_ACTIVE_IMMINENT_ALL's source is unchanged.
 const TRASH_FR_ACTIVE_INFINITIVE = String.raw`(?:supprimer|effacer|retirer|enlever|ôter|éliminer|détruire)`
+// CU-1061 (table r1a, TABLE OK 2356Z; policy owner concur (1)-(7)): in the two pt arms below a covered verb in the PERSONAL infinitive
+// answers as its plain twin in the same slot ('Os administradores estão prestes a apagarem os arquivos da lixeira.' asks as '... a
+// apagar ...' does): -es / -mos / -des / -em, standard spelling (excluíres / excluirmos / excluirdes / excluírem, so unaccented
+// 'excluirem' / 'destruirem' stay out), letter-stopped as the plain forms are; and its enclitic, the twin of the clitic alternative
+// (-mo-lo(s), -re-lo(s), -rde-lo(s), -em-no(s): apagarmo-los, excluíre-los, apagarde-los, apagarem-nos), with no PT_POR_OBJECT after
+// 'por' as the clitic has none; the enclitic is tried first, so 'apagarem-nos' is read whole and hands on 'apagá-los', not 'apagar'.
+// Agreement with the auxiliary is not read (a mismatch still states a pending deletion). No new stem; ACTIVE_IMMINENT_GAP, the
+// auxiliaries, the markers and PT_POR_OBJECT are unchanged. The emptying twin is PT_EMPTYING_PERSONAL.
+const PT_PERSONAL_INFINITIVE = String.raw`(?:(?:deletar|apagar|remover|eliminar)(?:es|mos|des|em)|(?:exclu|destru)(?:íres|irmos|irdes|írem))`
+const PT_PERSONAL_ENCLITIC = String.raw`(?:(?:(?:deletar|apagar|remover|eliminar|excluir|destruir)(?:mo|de)|(?:deletare|apagare|removere|eliminare|excluíre|destruíre))-l[oa]s?|(?:deletarem|apagarem|removerem|eliminarem|excluírem|destruírem)-n[oa]s?)`
+// CU-1061 (b): 'esvaziar' in the personal infinitive, read only in the slot where 'esvaziar' already asks (TRASH_EMPTYING_IMMINENT_ALL's
+// prestes a / a ponto de / para arm; 'estão por esvaziar a lixeira' is free on main, so its 'por' arm takes none).
+const PT_EMPTYING_PERSONAL = String.raw`esvaziar(?:es|mos|des|em)`
+// CU-1061 (c): the word a matched personal form hands on is its plain twin - 'apagarem' -> 'apagar', 'apagarem-nos' -> 'apagá-los' -
+// so trashNegated() (TRASH_PT_ONLY_VERB) and the cut reader read it as they read the twin ('No fim, ... deletarem ...' as '... deletar').
+const PT_PERSONAL_WORD = new RegExp(String.raw`^(?:${PT_PERSONAL_INFINITIVE}|${PT_PERSONAL_ENCLITIC}|${PT_EMPTYING_PERSONAL})$`, 'iu')
+const PT_PERSONAL_PLAIN = { delet: 'deletar', apag: 'apagar', remov: 'remover', elimin: 'eliminar', exclu: 'excluir', destru: 'destruir', esvazi: 'esvaziar' }
+function ptPlainTwin(word) {
+  if (!PT_PERSONAL_WORD.test(word)) return word
+  const plain = PT_PERSONAL_PLAIN[/^(?:delet|apag|remov|elimin|exclu|destru|esvazi)/iu.exec(word)[0].toLowerCase()]
+  const clitic = /-[ln]([oa]s?)$/iu.exec(word)
+  return clitic === null ? plain : `${plain.slice(0, -2)}${{ a: 'á', e: 'ê', i: 'í' }[plain.at(-2)]}-l${clitic[1].toLowerCase()}`
+}
 const TRASH_ACTIVE_IMMINENT_ALL = new RegExp(String.raw`(?:${EN_IMMINENT_HEAD}(?:about\s+to${ACTIVE_IMMINENT_GAP}(?:delete|erase|remove|destroy|take\s+out)|on\s+the\s+(?:point|verge)\s+of${ACTIVE_IMMINENT_GAP}(?:deleting|erasing|removing|destroying|taking\s+out))`
   + String.raw`|(?<!\p{L})(?<!(?<!\p{L})n['’])(?:est|sont|êtes|es|sommes)\s+sur\s+le\s+point\s+d(?:e\s+|['’]\s*)(?:\S+\s+){0,2}?${TRASH_FR_ACTIVE_INFINITIVE}`
   + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+a\s+punto\s+de${ACTIVE_IMMINENT_GAP}(?:eliminar|borrar|suprimir|quitar|destruir)(?:l[oa]s?)?`
   + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+por\s+(?:eliminar|borrar|suprimir|quitar|destruir)(?:l[oa]s?|${ES_POR_OBJECT})`
   + String.raw`|(?<!\p{L})(?:(?:sta|stai|stanno|stiamo|state)\s+per|(?:è|sei|sono|siamo|siete)\s+sul\s+punto\s+di)${ACTIVE_IMMINENT_GAP}(?:cancellar|eliminar|rimuover|toglier|distrugger)(?:e|l[oaie])`
-  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+por\s+(?:(?:excluir|deletar|apagar|remover|eliminar|destruir)${PT_POR_OBJECT}|(?:excluí|deletá|apagá|removê|eliminá|destruí)-l[oa]s?)`
-  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+(?:prestes\s+a|a\s+ponto\s+de|para)${ACTIVE_IMMINENT_GAP}(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?))(?!\p{L})`, 'giu')
+  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+por\s+(?:(?:excluir|deletar|apagar|remover|eliminar|destruir|${PT_PERSONAL_INFINITIVE})${PT_POR_OBJECT}|(?:excluí|deletá|apagá|removê|eliminá|destruí)-l[oa]s?|${PT_PERSONAL_ENCLITIC})`
+  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+(?:prestes\s+a|a\s+ponto\s+de|para)${ACTIVE_IMMINENT_GAP}(?:excluir|deletar|apagar|remover|eliminar|destruir|excluí-l[oa]s?|deletá-l[oa]s?|apagá-l[oa]s?|removê-l[oa]s?|eliminá-l[oa]s?|destruí-l[oa]s?|${PT_PERSONAL_ENCLITIC}|${PT_PERSONAL_INFINITIVE}))(?!\p{L})`, 'giu')
 // CU-913 (table r1a, TABLE OK by cu-researcher 12:24Z 5 Dec; policy owner concur 12:35Z, conditions 1-7): the emptying verb (vider /
 // vaciar / svuotare / esvaziar) is read where its delete twins are, in lists of its own read after main's, so no main match moves.
 // I: the fr / es / it / pt arms above with the emptying infinitive (pt 'por' keeps PT_POR_OBJECT's 'a' gap, condition 6).
@@ -803,7 +826,7 @@ const TRASH_EMPTYING_IMMINENT_ALL = new RegExp(String.raw`(?:(?<!\p{L})(?<!(?<!\
   + String.raw`|(?<!\p{L})(?:está|están|estás|estamos)\s+por\s+vaciar(?:l[oa]s?|${ES_POR_OBJECT})`
   + String.raw`|(?<!\p{L})(?:(?:sta|stai|stanno|stiamo|state)\s+per|(?:è|sei|sono|siamo|siete)\s+sul\s+punto\s+di)${ACTIVE_IMMINENT_GAP}svuotar(?:e|l[oaie])`
   + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+por\s+(?:esvaziar${PT_POR_OBJECT}|esvaziá-l[oa]s?)`
-  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+(?:prestes\s+a|a\s+ponto\s+de|para)${ACTIVE_IMMINENT_GAP}(?:esvaziar|esvaziá-l[oa]s?))(?!\p{L})`, 'giu')
+  + String.raw`|(?<!\p{L})(?:está|estão|estás|estamos)\s+(?:prestes\s+a|a\s+ponto\s+de|para)${ACTIVE_IMMINENT_GAP}(?:esvaziar|esvaziá-l[oa]s?|${PT_EMPTYING_PERSONAL}))(?!\p{L})`, 'giu')
 // III: the active future, 3sg and 3pl, and the pt / es periphrastic of TRASH_ACTIVE_FUTURE.
 const TRASH_EMPTYING_FUTURE_ALL = /(?<!\p{L})(?:videra|videront|vaciará|vaciarán|svuoterà|svuoteranno|esvaziará|esvaziarão|(?<!(?<!\p{L})em\s+)(?:vão|vai|irão|irá)(?:-se)?\s+(?:se\s+)?(?:esvaziar|esvaziá-l[oa]s?)|(?:va|van|vas|vamos)\s+a\s+vaciar(?:se|l[oa]s?)?)(?!\p{L})/giu
 // II: the emptied participle (es also 'vaciarse') right after the imminent auxiliaries of the passive cells, negation read as
@@ -1886,7 +1909,8 @@ function cutClauseSharesNegation(clause, armNegator = null, ptCell = false) {
   const first = verbs.length === 0 ? null : verbs.reduce((a, b) => (b.index < a.index ? b : a))
   let read = clause
   if (first !== null) {
-    const word = EN_IMMINENT_ARM.test(first[0]) ? 'delete' : first[0].match(/\S+$/u)[0]
+    // CU-1061 (c): a pt personal infinitive is read as its plain twin (ptPlainTwin), as activeImminentAsks hands it on.
+    const word = EN_IMMINENT_ARM.test(first[0]) ? 'delete' : ptPlainTwin(first[0].match(/\S+$/u)[0])
     // #1633 fold (cu-developer-three's NOT OK at 95ac8ee39): the whole match is tested as well, as trashNegated() tests match[0], so a pt
     // periphrastic future ('..., mas no fim vai / vão / irá excluir ...') masks a bare 'no' too.
     if (TRASH_PT_ONLY_VERB.test(first[0]) || TRASH_PT_ONLY_VERB.test(word)) read = clause.replace(PT_BARE_NO, '  ')
@@ -7435,7 +7459,8 @@ function activeFutureAsks(text, futures, skip = () => false, ptCell = false) {
 function activeImminentAsks(text, arms, skip = () => false, ptCell = false) {
   for (const imminent of text.matchAll(arms)) {
     if (TRASH_NEGATION.test(imminent[0])) continue
-    const verb = EN_IMMINENT_ARM.test(imminent[0]) ? 'delete' : imminent[0].match(/\S+$/u)[0]
+    // CU-1061 (c): a pt personal infinitive hands on its plain twin (ptPlainTwin).
+    const verb = EN_IMMINENT_ARM.test(imminent[0]) ? 'delete' : ptPlainTwin(imminent[0].match(/\S+$/u)[0])
     if (!trashNegated(text, { 0: verb, index: imminent.index }, false, text, ptCell) && !skip(text, imminent)) return true
   }
   return false
