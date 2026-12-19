@@ -2350,6 +2350,101 @@ func testToggleState() {
   check(ToggleState.reads(role: "AXCheckBox") && ToggleState.reads(role: "AXRadioButton"), "the two toggle roles")
 }
 
+/// A fake AX tree for DialRow: a role, a URL, children (unreadable when `readable` is false) and a parent; it counts
+/// the parent and children reads the walk makes.
+final class DialNode {
+  let role: String?
+  let url: String?
+  var kids: [DialNode]
+  var up: DialNode?
+  var readable = true
+  init(_ role: String?, url: String? = nil, _ kids: [DialNode] = []) {
+    self.role = role; self.url = url; self.kids = kids
+    for kid in kids { kid.up = self }
+  }
+}
+
+func testDialRow() {
+  // CU-448 (table r1a): the desktop half of CU-443's dial row.
+  var parentReads = 0
+  var childReads = 0
+  func dial(_ hit: DialNode, now: @escaping () -> Date = { Date() }) -> Bool {
+    DialRow.dialHref(hit: hit, role: hit.role, parent: { parentReads += 1; return $0.up }, children: { childReads += 1; return $0.readable ? $0.kids : [] },
+                     role: { $0.role }, url: { $0.url }, now: now)
+  }
+  func link(_ url: String) -> DialNode { DialNode("AXLink", url: url) }
+  func text() -> DialNode { DialNode("AXStaticText") }
+  /// A row of `role` inside a list of `parent`, holding `kids`.
+  func row(_ kids: [DialNode], role: String = "AXRow", in parent: String = "AXTable") -> DialNode {
+    let made = DialNode(role, kids)
+    _ = DialNode(parent, [made])
+    return made
+  }
+
+  // H1 - H3: a row holding a tel: link dials; an https: link or no link does not.
+  check(dial(row([link("tel:+15550100")])), "H1 a row holding a tel: link")
+  check(dial(row([DialNode("AXGroup", [DialNode("AXGroup", [link("tel:+15550100")])])])), "H1 a tel: link 3 levels below the row")
+  check(!dial(row([link("https://example.com/call")])), "H2 an https: link gives nothing")
+  check(!dial(row([text(), DialNode("AXImage")])), "H3 a row with no link gives nothing")
+  // H5: the chrome driver's DIAL_HREF set, whole scheme, any case.
+  for scheme in ["sip", "sips", "callto", "facetime", "facetime-audio"] { check(dial(row([link("\(scheme):someone")])), "H5 \(scheme): dials") }
+  check(dial(row([link("TEL:+15550100")])), "H5f the scheme in any case")
+  for url in ["telnet:host", "facetimes:someone", "sms:+15550100", "mailto:a", "tel"] { check(!dial(row([link(url)])), "H5g \(url) gives nothing") }
+  check(!dial(row([DialNode("AXStaticText", url: "tel:1"), DialNode("AXImage", url: "tel:1")])), "only a link's URL counts")
+  check(DialRow.dials("tel:1") && !DialRow.dials(nil) && !DialRow.dials("") && !DialRow.dials("x-tel:1"), "dials reads the whole scheme")
+  // H6: the browser's isRow.
+  check(dial(row([link("tel:1")], role: "AXCell")), "H6a a cell")
+  check(dial(row([link("tel:1")], in: "AXOutline")), "H6b an outline's row")
+  for list in ["AXList", "AXTable", "AXOutline"] { check(dial(row([link("tel:1")], role: "AXGroup", in: list)), "H6c a group in an \(list) is a row") }
+  for pane in ["AXScrollArea", "AXSplitGroup", "AXWindow"] { check(!dial(row([link("tel:1")], role: "AXGroup", in: pane)), "H6d a group in an \(pane) is no row") }
+  check(!dial(DialNode("AXGroup", [link("tel:1")])), "H6d a group with no parent is no row")
+  check(DialRow.isRow(role: "AXRow", parentRole: nil) && !DialRow.isRow(role: nil, parentRole: "AXList") && !DialRow.isRow(role: "AXGroup", parentRole: nil), "isRow")
+  // W1 - W5: a verb-less hit is read through the row within 3 levels above it; a verb on the way ends the walk.
+  let near = text()
+  _ = row([near, link("tel:1")])
+  check(dial(near), "W1 a static text in the row")
+  let deep = text()
+  _ = row([DialNode("AXGroup", [DialNode("AXGroup", [deep])]), link("tel:1")])
+  check(dial(deep), "W1 a static text 3 levels below the row")
+  let picture = DialNode("AXImage")
+  _ = row([DialNode("AXGroup", [picture]), link("tel:1")])
+  check(dial(picture), "W2 an image in the row")
+  let inButton = text()
+  _ = row([DialNode("AXButton", [inButton]), link("tel:1")])
+  check(!dial(inButton), "W3 a verb between the hit and the row ends the walk")
+  let button = DialNode("AXButton")
+  _ = row([button, link("tel:1")])
+  parentReads = 0; childReads = 0
+  check(!dial(button) && parentReads == 0 && childReads == 0, "W4 a verb hit is not walked (nothing read)")
+  let tooDeep = text()
+  _ = row([DialNode("AXGroup", [DialNode("AXGroup", [DialNode("AXGroup", [tooDeep])])]), link("tel:1")])
+  check(!dial(tooDeep), "W5 a static text 4 levels below the row: a named limit, as main")
+  check(!dial(text()), "a static text in no row gives nothing")
+  // The limits at main's answer.
+  check(!dial(row([DialNode("AXGroup", [DialNode("AXGroup", [DialNode("AXGroup", [link("tel:1")])])])])), "H7 a tel: link 4 levels below the row")
+  check(dial(row((0..<19).map { _ in text() } + [link("tel:1")])), "H8 a tel: link as the 20th element read")
+  check(!dial(row((0..<20).map { _ in text() } + [link("tel:1")])), "H8 a tel: link past the 20th element read")
+  let sealed = DialNode("AXGroup", [link("tel:1")])
+  sealed.readable = false
+  check(!dial(row([sealed])), "H9 an unreadable element's links are not read")
+  check(dial(row([sealed, link("tel:2")])), "H9 an unreadable element is skipped, the walk goes on")
+  let start = Date()
+  var calls = 0
+  check(!dial(row([link("tel:1")]), now: { calls += 1; return calls == 1 ? start : start.addingTimeInterval(DialRow.budgetSeconds) }), "H9 a spent budget stops the walk")
+  calls = 0
+  check(!dial(row([text(), link("tel:1")]), now: { calls += 1; return calls <= 3 ? start : start.addingTimeInterval(DialRow.budgetSeconds) }),
+        "H9 a budget spent between two children stops the walk")
+  check(dial(row([link("tel:1")]), now: { start }), "a fixed clock: the budget holds")
+  let outer = DialNode("AXLink", url: "tel:1", [DialNode("AXTable", [DialNode("AXRow", [text()])])])
+  check(!dial(outer.kids[0].kids[0]), "L1 a dial link among the row's ancestors is not read")
+  // H10: a clicked link is its own verb (linkScheme decides it, CU-265); a row hit reads no parent.
+  check(!dial(link("tel:1")), "H10 a tel: link hit gives no dialHref")
+  parentReads = 0
+  check(dial(row([link("tel:1")])) && parentReads == 0, "an AXRow hit reads no parent")
+  check(DialRow.schemes == ["tel", "sip", "sips", "callto", "facetime", "facetime-audio"] && DialRow.maxUp == 3 && DialRow.maxDepth == 3 && DialRow.maxElements == 20,
+        "the bounds and schemes of table r1a")
+}
+
 func testRowContext() {
   // CU-763: a toggle's row context - the nearest titled container, else the window's title (System Settings names the
   // window after its pane), in the web driver's { list, hints } shape.
@@ -2572,6 +2667,7 @@ struct UnitTests {
     testFormContext()
     testDefaultCandidates()
     testToggleState()
+    testDialRow()
     testRowContext()
     testRowContextHeading()
     testAppleMenuClickTarget()

@@ -593,6 +593,96 @@ enum RowContext {
   }
 }
 
+/// CU-448 (the desktop half of CU-443's dial row; scope table r1a): a pressed row with no verb of its own that holds a
+/// link placing a call - a contact row in a phone or chat app - says so (`dialHref: true`), as the chrome driver's
+/// dialHref does (page-scripts.mjs DIAL_HREF). A boolean only, never the URL, scheme or number (D-107). The row is the
+/// hit itself, or the first row among the next maxUp ancestors of a hit with no verb of its own (a verb on the way ends
+/// the walk); its links are read breadth first below it, at most maxDepth levels and maxElements elements, within a
+/// budget of its own. Past a bound, or where an element cannot be read, the row reads as before (no key): a named
+/// limit at main's answer, never an ask taken away.
+enum DialRow {
+  static let maxUp = 3
+  static let maxDepth = 3
+  static let maxElements = 20
+  /// FormContext's precedent: the most one describe() may spend on this read.
+  static let budgetSeconds = 0.08
+  /// The schemes that place a call: the chrome driver's DIAL_HREF (page-scripts.mjs), the whole scheme, in any case.
+  static let schemes: Set<String> = ["tel", "sip", "sips", "callto", "facetime", "facetime-audio"]
+  /// The browser's isRow: a row or a cell; a group only as a direct child of a list, table or outline (a generic group or
+  /// pane is never itself the row).
+  static let rowRoles: Set<String> = ["AXRow", "AXCell"]
+  static let groupRowParents: Set<String> = ["AXList", "AXTable", "AXOutline"]
+  /// The browser's hasVerb: a control that is its own verb. A hit with one is never walked; one on the way up ends the walk.
+  static let verbRoles: Set<String> = ["AXButton", "AXLink", "AXCheckBox", "AXRadioButton", "AXMenuItem", "AXMenuButton", "AXPopUpButton",
+                                       "AXTextField", "AXTextArea", "AXComboBox", "AXSlider", "AXIncrementor", "AXDisclosureTriangle"]
+
+  static func isRow(role: String?, parentRole: String?) -> Bool {
+    guard let role else { return false }
+    if rowRoles.contains(role) { return true }
+    return role == "AXGroup" && (parentRole.map { groupRowParents.contains($0) } ?? false)
+  }
+
+  static func isVerb(_ role: String?) -> Bool { role.map { verbRoles.contains($0) } ?? false }
+
+  /// Whether a link's URL places a call: the text before its first ':' is one of `schemes`, in any case.
+  static func dials(_ url: String?) -> Bool {
+    guard let url, let colon = url.firstIndex(of: ":") else { return false }
+    return schemes.contains(url[..<colon].lowercased())
+  }
+
+  /// The row a hit is read through: the hit when it is a row; for a hit with no verb of its own, the first row among its
+  /// next maxUp ancestors, unless a verb comes first; else nil. Reads parents and roles only as far as it needs.
+  static func row<Node>(hit: Node, role hitRole: String?, parent: (Node) -> Node?, role: (Node) -> String?) -> Node? {
+    var node = hit
+    var nodeRole = hitRole
+    for level in 0...maxUp {
+      // A row or cell needs no parent read; a group is a row only by its parent's role.
+      if isRow(role: nodeRole, parentRole: nil) { return node }
+      if isVerb(nodeRole) { return nil }
+      let group = nodeRole == "AXGroup"
+      guard group || level < maxUp, let above = parent(node) else { return nil }
+      let aboveRole = role(above)
+      if group, isRow(role: nodeRole, parentRole: aboveRole) { return node }
+      guard level < maxUp else { return nil }
+      node = above
+      nodeRole = aboveRole
+    }
+    return nil
+  }
+
+  /// Breadth first below the row: at most maxDepth levels and maxElements elements read, until `deadline`; true at the
+  /// first AXLink whose URL dials. An element whose children cannot be read gives none (skipped).
+  static func holdsDial<Node>(row: Node, children: (Node) -> [Node], role: (Node) -> String?, url: (Node) -> String?,
+                              deadline: Date, now: () -> Date = { Date() }) -> Bool {
+    var level = [row]
+    var read = 0
+    for _ in 1...maxDepth {
+      var next: [Node] = []
+      for parent in level {
+        if now() >= deadline { return false }
+        for child in children(parent) {
+          if read >= maxElements || now() >= deadline { return false }
+          read += 1
+          if role(child) == "AXLink", dials(url(child)) { return true }
+          next.append(child)
+        }
+      }
+      if next.isEmpty { return false }
+      level = next
+    }
+    return false
+  }
+
+  /// The whole read for one described element: its row (`row`), then that row's links (`holdsDial`), one budget for both.
+  static func dialHref<Node>(hit: Node, role hitRole: String?, parent: (Node) -> Node?, children: (Node) -> [Node],
+                             role: (Node) -> String?, url: (Node) -> String?, now: () -> Date = { Date() }) -> Bool {
+    if isVerb(hitRole) { return false }
+    let deadline = now().addingTimeInterval(budgetSeconds)
+    guard let found = row(hit: hit, role: hitRole, parent: parent, role: role) else { return false }
+    return holdsDial(row: found, children: children, role: role, url: url, deadline: deadline, now: now)
+  }
+}
+
 /// CU-412 (cu-coordinator 11:27Z, the desktop half): HTML submits a form on Return in a field even when its only submit
 /// controls are role=button divs, which the window's AXDefaultButton never names. In a web area whose window reads no
 /// default button, the focus's form - the nearest ancestor within 4 levels that is a form landmark or holds a
