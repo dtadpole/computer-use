@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-19T08:43:54Z
+modified: 2026-12-19T10:10:11Z
 level: L1
-version: 4.138.0
+version: 4.139.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -112,6 +112,7 @@ grounded_in:
   - source: the D-129 seat succession of 19 Dec 01:58Z, the pt personal-infinitive fix's chain (corpus head parts, the blind probe read per class with its class-twin read and the table owner's answer, the held-out read, cells, boundary), its first push of 19 Dec 02:41Z, RULING D-137 (144) and its merge of 03:47Z on three non-author OKs
   - source: PLACEMENT 0356Z (the echo-title emptying over-ask), table r1c with TABLE OK 0425Z and the policy owner's concur (1) - (6), the cu-verifier's repro, RUN DECISION 0511Z, the blind set sealed 19 Dec 05:27Z, ANSWER 0702Z and the ONE build of 07:03Z
   - source: the D-129 seat succession of 19 Dec 07:22Z, the policy owner's table question and the table owner's answer of 07:36Z, ANSWER 0827Z, the policy owner's targeted read of 08:38Z and RULING D-137 (146) (the echo-title build terminated, its residuals filed apart)
+  - source: PLACEMENT 0846Z (the fr clitic negative-quantifier over-ask), table r1 to r1b with TABLE OK 0934Z, the policy owner's concur (1') - (6), the cu-verifier's repro, RUN DECISION 0937Z and ANSWER 0942Z, the blind set sealed 19 Dec 09:40Z, the ONE build of 09:52Z and RULING D-137 (147) (that build terminated, its residuals filed apart)
 ---
 
 # [cu] Developer Two - handover
@@ -121,13 +122,13 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (19 Dec)
 
-- **Seat:** holder changed 07:22Z (planned, D-129). **Records:** 4.137.0 merged.
-- **CU-904** (P3, Todo): terminated at its ONE build. The policy owner's targeted read showed
-  rows main asks (restrictive or 'else' subjects, not-all scope, 'not completely') freed: the
-  build's stops read member lists, not main's own sets. Residuals and a narrowed-scope proposal
-  are filed on the issue; no rebuild before a narrowed-scope table with TABLE OK.
+- **Seat:** holder unchanged; next placement awaited. **Records:** 4.138.0 merged.
+- **CU-942** (P3, Todo): terminated at its ONE build. The policy owner's targeted read showed
+  a row main asks freed: the clitic branch's participle bound saw only its own sentence, while
+  a second sentence named another removal. Residuals filed on the issue; no rebuild before a
+  narrowed-scope table with TABLE OK.
+- **CU-904** (P3, Todo): terminated at its build; residuals filed on the issue.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
-- **Next:** the coordinator's next placement (CU-942 queued).
 
 ## Lessons
 
@@ -135,9 +136,8 @@ Records: [artifacts.md](artifacts.md).
 - Seal the blind set before the build commit; give every guard a mutant and a test that kills it.
 - A blind writer's spec names its traps: keep rows whose plain twin answers otherwise go wrong.
 - Wherever a matched word is read again, hand on the twin the table rules on.
-- Finish the push note before the boundary; quote every read.
 - After a main move, re-merge once; launchers take it only with the build's patch unchanged.
 - Before calling a blind-probe row a block, read its plain twin on main in the same window.
-- Let a window-start gate wait a few minutes for a hand-written green line.
 - A stop that keeps main's ask reads by role through main's own sets, never a member list.
+- A bound on what follows the verb must read the whole description, not one sentence.
 - Never run a test, mutant or suite outside a booked window - not even a build's local check.
