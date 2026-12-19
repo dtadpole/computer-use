@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-19T06:52:00Z
+modified: 2026-12-19T12:16:00Z
 level: L2
-version: 7.125.0
-description: 'What the next [cu] Integrator needs, state at 19 Dec 06:52Z: the seventh one-build chain is held before its push for one ruled rewrite; every queued records lane has landed.'
+version: 7.126.0
+description: 'What the next [cu] Integrator needs, state at 19 Dec 12:16Z: the seventh one-build chain merged after its ruled rewrite and closed live; two later builds ended at their targeted reads; a desktop-row pair of builds is in its build checks.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings and answers of 19 Dec 04:30Z - 06:25Z on the seventh chain and the run decision for the next build'
-  - source: 'the build checks, the diagnosis windows, the verifier close and records lanes 2120 to 2132 of 19 Dec 04:24Z - 06:47Z'
+  - source: 'cu-coordinator rulings, run decisions and answers of 19 Dec 06:25Z - 11:52Z on the seventh chain, the two ended builds and the desktop-row pair'
+  - source: 'the chain windows, the two-phase gate, the verifier close and records lanes 2135 to 2156 of 19 Dec 07:14Z - 12:15Z'
 ---
 
 # [cu] Integrator - handover
 
-**State (19 Dec 06:52Z).** Planned handover (D-129) at a natural break inside the morning freeze; the seat changed hands at 04:25Z.
+**State (19 Dec 12:16Z).** Planned handover (D-129) at a natural break; the seat changed hands at 07:15Z.
 
-**Policy line.** The seventh one-build chain stays inside its table: its rows matched on every route and its fix mutants died once a test-only commit added the missing rows. Its agent-core suite failed twice on one test file that ran out of memory at the build head. Alone runs then showed main passing the whole file and the head aborting on its first row, so the coordinator ruled one rewrite of the build's implementation with every answer identical, proved locally, then a lone run of that file and the chain again from the build check. The next build waits behind it in free node slots only.
+**Policy line.** The seventh one-build chain ran its rewrite's lone run, build check, test run, five corpus parts, probe and desktop cells, then merged on a fresh two-phase gate with three non-author OKs read by hand and tree MATCH, and its verifier close passed with every mutant killed. Two later builds ended before any push: each policy owner's targeted read found kept-class rows freed. A desktop-row helper build and its driver half are in their build checks.
 
-**Landed.** Eight records lanes and six reflection eras (three seat swaps, a review round, a held-out record), each with tree MATCH; the previous chain's verifier close passed with all mutants killed.
+**Landed.** Seven records lanes (three more booked) and twelve reflection eras (eight seat swaps, the coordinator twice among them, three review rounds, a held-out record), each with tree MATCH.
 
-**Lessons.** A seat that hands over mid-chain: book its windows on the successor's armed launcher. The integrator suite's own logs settled a suspected main defect in minutes - quote them. The roster landing tool needed a patch for the check's new output.
+**Lessons.** A records lane on a freshly moved main runs main's baseline first and needs the full window - book it so, and never stretch a lane's window by rewriting the stop file: its lander stops at the gap. A launcher's result pattern ported from another file can misread a correct test run - read the logs by hand and record a corrected check. A lane that cannot end before 07:50Z holds every later line; book it after the requeue.
 
-**Next.** The next holder runs sw108: the rewrite's lone run and build check after 08:25Z, records lanes and the dailies. Archives still wait.
+**Next.** The next holder runs sw109: the desktop-row build windows on the authors' asks, records lanes and the dailies. Archives still wait.
