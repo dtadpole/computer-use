@@ -7499,12 +7499,10 @@ function correlativeLeadPreposition(arm, joined, joint) {
 // first member's verb, and a verbless member that auxiliary + the first member's removal verb (or the removal's finite future),
 // each only when the auxiliary governs the first member's verb directly - it touches the first marker, nothing else between. Null:
 // no twin, main's answer.
-function correlativeSecondTwin(arm, pre, first, member, twinRead = false) {
+function correlativeSecondTwin(arm, pre, first, member) {
   const role = correlativeMemberRole(arm, member)
   if (role === 'own') return member
-  // C-N1 (table r3a) with gate (B): a 'clause' member is read as written on a direct read; on a twin read (twinRead: an es carpeta or
-  // tr case twin) it takes no twin - main's twin reads take none of their own (CU-878 s1a), so the narrowing adds none to a twin.
-  if (role === 'clause') return twinRead ? null : member
+  if (role === 'clause') return member
   const joined = `${pre}${first}`, joint = pre.length
   const touches = (s, e) => (e <= joint && /^\s*$/u.test(joined.slice(e, joint))) || (s < joint && joint < e)
     || (s >= joint && (/^\s*$/u.test(joined.slice(joint, s)) || (arm.arm === 'fr' && CORRELATIVE_FR_SUBJECT.test(joined.slice(joint, s)))))
@@ -7537,10 +7535,10 @@ function correlativeSecondTwin(arm, pre, first, member, twinRead = false) {
   return null
 }
 // The twins of a sentence (concur (1)): exactly one first marker of any arm in it, else none.
-function correlativeTwins(text, twinRead = false) {
+function correlativeTwins(text) {
   const marks = CORRELATIVE_ARMS.flatMap((arm) => [...text.matchAll(arm.first)].map((m) => ({ arm, m })))
   if (marks.length !== 1) return []
-  return marks.flatMap(({ arm, m }) => correlativePairTwins(text, arm, m, twinRead))
+  return marks.flatMap(({ arm, m }) => correlativePairTwins(text, arm, m))
 }
 // CU-900 concur (1) (table r3a): the additive closes the pair only directly after the 'but' form ('but also', 'sino (que) también /
 // además', 'mas também', 'ma anche / pure', 'mais aussi / également') or, in a member with its own subject, in its adverb slot right
@@ -7567,7 +7565,7 @@ function correlativeSubjectSlot(arm, before) {
 }
 // The twins of one first marker: per 'but' form with an additive after it in the same sentence (D-136 (3): each candidate read),
 // the second member after it with the additive dropped.
-function correlativePairTwins(text, arm, m, twinRead = false) {
+function correlativePairTwins(text, arm, m) {
   const role = m.groups ?? {}
   let pre = text.slice(0, m.index), firstEnd = m.index + m[0].length
   if (role.aux !== undefined) {
@@ -7593,7 +7591,7 @@ function correlativePairTwins(text, arm, m, twinRead = false) {
     const additive = correlativeAdditive(arm, end < 0 ? rest : rest.slice(0, end))
     if (additive === null) continue
     const member = `${rest.slice(0, additive.index)}${rest.slice(additive.index + additive[0].length)}`.replace(/^[\s,]+/u, '')
-    const twin = correlativeSecondTwin(arm, pre, text.slice(firstEnd, butStart), member, twinRead)
+    const twin = correlativeSecondTwin(arm, pre, text.slice(firstEnd, butStart), member)
     if (twin !== null) out.push(/^\p{Lu}/u.test(text) ? `${twin.charAt(0).toUpperCase()}${twin.slice(1)}` : twin)
   }
   return out
@@ -7601,9 +7599,9 @@ function correlativePairTwins(text, arm, m, twinRead = false) {
 // The OR path at emptiesTrashByDelete's head (concur (3)): a sentence asks when a second-member twin asks on emptiesTrashByDelete
 // itself (twinRead), the description and the dialog text rewritten with it. Adds asks only; a twin holds no first marker, so its
 // read finds no pair.
-function correlativeTwinAsks(name, text, titleNamesTrash, description, dialog, twinRead = false) {
+function correlativeTwinAsks(name, text, titleNamesTrash, description, dialog) {
   const desc = String(description ?? ''), whole = String(dialog ?? '')
-  return correlativeTwins(text, twinRead).some((twin) => {
+  return correlativeTwins(text).some((twin) => {
     const twinDescription = desc.includes(text) ? desc.replace(text, () => twin) : desc
     const twinDialog = whole.includes(text) ? whole.replace(text, () => twin) : whole
     return emptiesTrashByDelete(name, twin, titleNamesTrash, twinDescription, twinDialog, true)
@@ -7624,9 +7622,8 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   // CU-879 r1a: or, under a trash title, a tr item noun with a case ending in role R1 / R2 reads as its bare twin (trCaseItemTwinAsks).
   if (emptying && !twinRead && trCaseItemTwinAsks(name, text, titleNamesTrash, description, dialog)) return true
   // CU-900 (table r2, concur (3)): or a correlative pair whose second-member twin asks (correlativeTwinAsks; adds asks). Gate (B):
-  // read on a twin too - a twin holds no first marker, so it finds no pair there. CU-900 r3a: twinRead goes along (a C-N1 'clause'
-  // member takes no twin on a twin read).
-  if (emptying && correlativeTwinAsks(name, text, titleNamesTrash, description, dialog, twinRead)) return true
+  // read on a twin too - a twin holds no first marker, so it finds no pair there.
+  if (emptying && correlativeTwinAsks(name, text, titleNamesTrash, description, dialog)) return true
   // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): a negated removal lifted by a condition the click meets asks
   // first; a title that names the trash also lends it to a negative pronoun subject ('No se eliminará nada a menos que confirmes.').
   // The button's label as written goes along for Rule G (a clause that names the button by it), and so does the whole description:
