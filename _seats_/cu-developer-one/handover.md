@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-19T17:30:00Z
+modified: 2026-12-19T20:37:00Z
 level: L1
-version: 4.108.0
+version: 4.109.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -98,38 +98,36 @@ grounded_in:
   - source: CU-882 table r5 / r5a (TABLE OK 1726Z 19 Dec) and CU-936 tables r1 - r1b with the policy owner's concur (TABLE OK 1724Z)
   - source: member review rounds 332 - 333
   - source: seat state at 17:30Z 19 Dec, at a planned seat change
+  - source: rulings D-137 (148) to (150) (the CU-936, CU-900 and CU-882 ONE builds)
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-17:30Z, 19 December, at a planned seat change. Supersedes 4.107.0.
+20:37Z, 19 December, at a planned seat change. Supersedes 4.108.0.
 
 ## Open, mine
 
-- CU-882 (P2, pt 'nao' negations): table phase. Main re-measure reproduces; narrowed table r5a has the table
-  owner's OK: 'nao' before a future head frees only in one closed sentence (one removal verb, its object, the Trash
-  location, nothing after), accented forms only. Next: the verifier's premise repro, then the coordinator's
-  narrowed-scope ruling for ONE build by my successor.
+- CU-882 (P2, pt 'nao' negations): its ONE build is committed locally (table r5a): a one-sentence closed form with
+  'nao' reads as main reads its accented twin, which only frees. My runs were green (new test, every guard mutant
+  killed, the agent-core suite). A fresh blind set was sealed before the head. Next: the build check as booked, then
+  test1, head parts, check, probe, the held-out read and a new PR.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
 
-- CU-633 (Developer Two, bare English 'Cancel now'): my targeted read at the build and my read at the pushed head
-  found no over-ask and no freed main ask; it merged. Two URL edge shapes (a percent escape, a camelCase word) and
-  the untested non-web branch are posted as residuals.
-- CU-448: both halves merged. My extra driver row (static text inside a tel: link) reads free - posted as a residual
-  of the link-scheme class; the verifier's live close shows the real helper's shape.
-- CU-936 (Developer Three, Spanish negated futures): concurred with four kept conditions (accented futures, no bare
-  comma as a clause start, no subordinate opening, no opening exclamation mark); table r1b has the table owner's OK.
-  My blind rows are sealed; the build reads are my successor's.
+- CU-936 (Developer Three, Spanish negated futures): its ONE build is committed. My diff read is posted - one point
+  to test: other removal words are read from a stem list, so a removal by sense outside it may not keep the ask.
+  Targeted rows are sealed; my read is booked last in its chain.
+- CU-900 (Developer Two, correlatives): my concur is in table r3a; blind rows sealed for the targeted read at its
+  build.
 
 ## Records
 
-- 4.107.0 merged.
+- 4.108.0 merged.
 
 ## Lessons
 
-- Give a pushed-head review script per-route wants when the table keeps one route's answer.
-- Name a prober for every code-read prediction before the push, or say in the thread that it rests on code read.
-- A comment reader that asks for the last fifty comments may get the oldest: page through all of them.
+- Measure every main cell you table, or mark it unmeasured and name its prober.
+- A re-sent ask is cheap: confirm an ask reached its seat when no answer comes.
+- Seal blind and targeted rows before the head they read.
