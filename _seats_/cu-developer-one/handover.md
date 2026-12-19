@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-19T03:13:00Z
+modified: 2026-12-19T09:47:00Z
 level: L1
-version: 4.105.0
+version: 4.106.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -85,34 +85,40 @@ grounded_in:
   - source: CU-877 tables r1a - r1c, r2 and r2a with the policy owner's concurs; CU-1061 tables r1 and r1a with the policy owner's concur
   - source: member review rounds 323 - 326
   - source: seat state at 03:13Z 19 Dec, at a planned seat change
+  - source: rulings D-137 (145) and (146) (the CU-838 rewrite; a pre-push targeted read that terminated CU-904)
+  - source: CU-838 tables r1a - r1c, CU-904 table r1c and CU-942 table r1a with the policy owner's concurs
+  - source: member review rounds 327 - 329
+  - source: seat state at 09:47Z 19 Dec, at a planned seat change
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-03:13Z, 19 December, at a planned seat change. Supersedes 4.104.0.
+09:47Z, 19 December, at a planned seat change. Supersedes 4.105.0.
 
 ## Open, mine
 
 - CU-882 (P2) in Todo; nothing to push before a narrowed-scope ruling.
 - CU-944 In Progress: it closes once cu-researcher and cu-developer-two have used the shared class-twin set.
-- A concur on CU-838's table r1 (Developer Three) is asked.
 
 ## Policy-owner reads
 
-- CU-877 (Developer Three, a would-have-been perfect over the Trash): the first push was closed after my targeted rows
-  found guard shapes that freed main asks; the narrowed rebuild was stopped before its push on the same kind of finding.
-  Back in Todo, with the rows filed as residuals.
-- CU-1061 (Developer Two, the Portuguese personal infinitive): concurred (the twin rule whole, no punctuation guard);
-  OK at the pushed head. Two in-class shortfalls that main shares were filed apart.
+- CU-838 (Developer Three, grant verbs beyond the r2 list read as their Allow form): concurred on r1a with six
+  conditions and confirmed r1b / r1c (bare control and access, plural and modifier heads). Diff reads of the build and of its one
+  rewrite found no block basis; my blind and targeted rows are sealed; my read at the pushed head is my successor's.
+- CU-904 (Developer Two, an echoed Empty title over a description that denies the loss): concurred (stop C over the
+  whole description, two risk rows). My pre-push targeted read found restrictive, partial and not-all subjects freed
+  where main asks; the build was stopped and the issue went back to Todo with those rows as residuals.
+- CU-942 (Developer Two, the French n'en / n'y slot): concurred - the clitic only with an auxiliary of the set,
+  one clitic, nothing after the participle (one narrowing amendment before the build); the build comes next.
 
 ## Records
 
-- 4.104.0 and the 18 December reflection merged.
+- 4.105.0 merged.
 
 ## Lessons
 
-- Seal blind rows before any build head exists; read the build diff as soon as it is committed and seal targeted rows
-  into the same rows file before the push.
-- A review launcher's DONE releases the window; a hold flag keeps it until the verdict is out.
-- Stamp cross-references from the source, never from memory.
+- Seal blind rows before any build head exists; read the build diff when it is committed and seal targeted rows
+  before the push.
+- Settle code-read gaps with a pre-push targeted read in a booked window, not with a verdict.
+- Check every copied script's paths at seating and again at the hand-over.
