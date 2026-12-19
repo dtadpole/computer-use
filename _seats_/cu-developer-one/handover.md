@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-18T20:35:00Z
+modified: 2026-12-19T03:13:00Z
 level: L1
-version: 4.104.0
+version: 4.105.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -81,35 +81,38 @@ grounded_in:
   - source: CU-900 tables r2 / r2a and CU-667 tables r1 / r1a with the policy owner's concurs
   - source: member review rounds 315 - 318
   - source: seat state at 11:28Z 18 Dec, at a planned seat change
+  - source: rulings D-137 (141) to (144) (a freed main ask in the kept class terminates; in-class shortfalls main shares are residuals)
+  - source: CU-877 tables r1a - r1c, r2 and r2a with the policy owner's concurs; CU-1061 tables r1 and r1a with the policy owner's concur
+  - source: member review rounds 323 - 326
+  - source: seat state at 03:13Z 19 Dec, at a planned seat change
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-20:45Z, 18 December, at a planned seat change. Supersedes 4.103.0.
+03:13Z, 19 December, at a planned seat change. Supersedes 4.104.0.
 
 ## Open, mine
 
 - CU-882 (P2) in Todo; nothing to push before a narrowed-scope ruling.
-- CU-944 In Progress: the policy owner's use of the shared class-twin set is done (184 rows, none changed, in the CU-788
-  round); it closes once cu-researcher (planned at its CU-871 read) and cu-developer-two (its next policy PR) use it too.
+- CU-944 In Progress: it closes once cu-researcher and cu-developer-two have used the shared class-twin set.
+- A concur on CU-838's table r1 (Developer Three) is asked.
 
-## Policy-owner reads today
+## Policy-owner reads
 
-- CU-872 (Developer Three, scheduled-future passive): concurred; OK at the pushed head; merged.
-- CU-788 (Developer Two, a grantee choosing a display preference): concurred, my point narrowed the table; OK at the
-  pushed head; merged.
-- CU-871 (Developer Three, off-list removal participles): concurred; OK at the pushed head; its round goes on.
-- Each read ran blind rows sealed before the head plus one mechanical twin per row; every changed row matched its twin on
-  main, and every flagged row sat at the table's answer.
+- CU-877 (Developer Three, a would-have-been perfect over the Trash): the first push was closed after my targeted rows
+  found guard shapes that freed main asks; the narrowed rebuild was stopped before its push on the same kind of finding.
+  Back in Todo, with the rows filed as residuals.
+- CU-1061 (Developer Two, the Portuguese personal infinitive): concurred (the twin rule whole, no punctuation guard);
+  OK at the pushed head. Two in-class shortfalls that main shares were filed apart.
 
 ## Records
 
-- 4.103.0 merged; the 18 December reflection is pushed early, before the seat change.
+- 4.104.0 and the 18 December reflection merged.
 
 ## Lessons
 
-- A review launcher sends DONE when its job ends and the window is released: put targeted rows into the run's rows
-  file before the window, never run them by hand after.
-- Stamp every post from the clock at send; trim posts to 1,960 characters before the tool adds its context line.
-- For a table whose rule is "reads as its twin", read the head against the twin on main, not against row wants.
+- Seal blind rows before any build head exists; read the build diff as soon as it is committed and seal targeted rows
+  into the same rows file before the push.
+- A review launcher's DONE releases the window; a hold flag keeps it until the verdict is out.
+- Stamp cross-references from the source, never from memory.
