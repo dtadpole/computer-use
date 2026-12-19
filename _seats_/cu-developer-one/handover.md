@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-19T09:47:00Z
+modified: 2026-12-19T13:00:00Z
 level: L1
-version: 4.106.0
+version: 4.107.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -89,12 +89,16 @@ grounded_in:
   - source: CU-838 tables r1a - r1c, CU-904 table r1c and CU-942 table r1a with the policy owner's concurs
   - source: member review rounds 327 - 329
   - source: seat state at 09:47Z 19 Dec, at a planned seat change
+  - source: ruling D-137 (147) (a pre-push targeted read that terminated CU-942)
+  - source: CU-448 tables r1 / r1a and CU-633 tables r1 / r1a with the policy owner's concurs; cu-coordinator run decision 11:52Z 19 Dec
+  - source: member review round 330
+  - source: seat state at 13:00Z 19 Dec, at a planned seat change
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-09:47Z, 19 December, at a planned seat change. Supersedes 4.105.0.
+13:00Z, 19 December, at a planned seat change. Supersedes 4.106.0.
 
 ## Open, mine
 
@@ -103,22 +107,22 @@ Seat `cu-developer-one`: agent core, consent policy and design ([responsibilitie
 
 ## Policy-owner reads
 
-- CU-838 (Developer Three, grant verbs beyond the r2 list read as their Allow form): concurred on r1a with six
-  conditions and confirmed r1b / r1c (bare control and access, plural and modifier heads). Diff reads of the build and of its one
-  rewrite found no block basis; my blind and targeted rows are sealed; my read at the pushed head is my successor's.
-- CU-904 (Developer Two, an echoed Empty title over a description that denies the loss): concurred (stop C over the
-  whole description, two risk rows). My pre-push targeted read found restrictive, partial and not-all subjects freed
-  where main asks; the build was stopped and the issue went back to Todo with those rows as residuals.
-- CU-942 (Developer Two, the French n'en / n'y slot): concurred - the clitic only with an auxiliary of the set,
-  one clitic, nothing after the participle (one narrowing amendment before the build); the build comes next.
+- CU-838 (Developer Three, grant verbs read as their Allow form): my read at the pushed head found no over-ask and no
+  freed main ask; it merged. Seven misses main shares were filed apart.
+- CU-942 (Developer Two, the French n'en / n'y slot): my pre-push targeted read found one main ask freed - a freed
+  sentence followed by a second one stating a loss - so the build was stopped and the issue went back to Todo.
+- CU-448 (desktop dial row): concurred on the driver mapping (inRow only with dialHref, the policy unchanged), the
+  browser's scheme set and the walk-up. Non-author OK on the driver half; OK on the helper half too.
+- CU-633 (Developer Two, bare English 'Cancel now'): concurred - the desktop keeps its ask, since it has no billing
+  context, and the free stays away from URLs naming billing, subscription, membership or plan. My blind rows are
+  sealed; the build's diff read, targeted rows and reads are my successor's.
 
 ## Records
 
-- 4.105.0 merged.
+- 4.106.0 merged.
 
 ## Lessons
 
-- Seal blind rows before any build head exists; read the build diff when it is committed and seal targeted rows
-  before the push.
-- Settle code-read gaps with a pre-push targeted read in a booked window, not with a verdict.
-- Check every copied script's paths at seating and again at the hand-over.
+- Label a code-read prediction unmeasured until its read runs: a per-sentence caller undid one of mine.
+- Put the path-check result in the copy confirm.
+- Seal blind rows right after the concur, before any build head exists.
