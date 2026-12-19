@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-19T01:36:34Z
+modified: 2026-12-19T03:51:05Z
 level: L1
-version: 4.135.0
+version: 4.136.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -109,6 +109,7 @@ grounded_in:
   - source: the D-129 seat succession of 14 Dec 21:48Z, the pt medial 'no' fix's chain (corpus head parts, blind probe b1 read per class, the held-out head read, cells, boundary), its first push of 14 Dec 22:56Z and its merge of 23:37Z on three non-author OKs, ORDER 2340Z and member review round 314
   - source: PLACEMENT 2344Z (the Russian look-alike purchase over-ask, narrowed after RULING D-137 (138)), the host stall of 15 - 17 Dec, table r1 / r1a with TABLE OK 0525Z and the policy owner's concur (1) - (6), the cu-verifier's premise repro, RULING D-137 (140), the blind set sealed 18 Dec 06:13Z and the ONE build of 06:50Z, member review round 315
   - source: the D-129 seat succession of 18 Dec 18:06Z, cu-coordinator's placement of 18 Dec 23:10Z (the pt personal-infinitive under-ask), table r1 / r1a with TABLE OK and concur, run decision of 19 Dec 00:47Z and member review rounds 322 - 325
+  - source: the D-129 seat succession of 19 Dec 01:58Z, the pt personal-infinitive fix's chain (corpus head parts, the blind probe read per class with its class-twin read and the table owner's answer, the held-out read, cells, boundary), its first push of 19 Dec 02:41Z, RULING D-137 (144) and its merge of 03:47Z on three non-author OKs
 ---
 
 # [cu] Developer Two - handover
@@ -118,18 +119,13 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (19 Dec)
 
-- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.134.0 merged.
-- **CU-1061** (P2, In Progress): a pt personal infinitive in the imminent Trash frame went free
-  while its plain twin asked. Table r1 then r1a (TABLE OK, the policy owner's concur), the held-out
-  sealed blind, the repro confirmed, the run decision. A blind probe set was sealed before the ONE
-  build commit (the twin rule inside the two pt arms and the emptying arm; the plain twin handed on
-  to the negation and cut readers). Build check running; then test1 with the corpus (main side:
-  another seat's head parts on the same code tree), head parts, check, the per-class probe read,
-  held-out read, cells, boundary, a new PR. Termination binds.
-- **CU-788:** closed live. **CU-667:** terminated, in Todo.
+- **Seat:** holder changed at 02:00Z (planned, D-129). **Records:** 4.135.0 merged.
+- **CU-1061** (Verify): merged 03:47Z after the full chain - corpus parts unchanged, the blind
+  probe read per class (three keep rows were in-class: each plain twin already asks on main), the
+  held-out read, cells, boundary - on three non-author OKs. The live close is the cu-verifier's.
+  Main-shared shortfalls were filed apart as notes on the issue (Linear refuses new issues).
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
-- **Next push note:** name the class-twin read, a case and spacing check, the open-CU-id check and
-  any stopped or re-run check.
+- **Next:** the coordinator places the next item; two candidates proposed.
 
 ## Lessons
 
@@ -139,3 +135,5 @@ Records: [artifacts.md](artifacts.md).
 - Wherever a matched word is read again, hand on the twin the table rules on.
 - Finish the push note before the boundary; hold it until every read is quoted.
 - After a main move, re-merge once; launchers take it only with the build's patch unchanged.
+- Before calling a blind-probe row a block, read its plain twin on main in the same window.
+- Let a window-start gate wait a few minutes for a hand-written green line.
