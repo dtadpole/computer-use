@@ -7366,6 +7366,249 @@ function esFolderTwinAsks(name, text, titleNamesTrash, description, dialog) {
   }
   return false
 }
+// CU-900 (table r2 + r2a, TABLE OK 0524Z; the policy owner's concur 0536Z (1) - (6) and TABLE ANSWER 0537Z P1 - P3): a correlative
+// pair by role - the first marker a negation + a restrictive focus adverb (the en negation 'not', or an auxiliary's n't / 'cannot'
+// restored as the auxiliary; the fr 'pas' takes its clause's ne / n' along; 'Not only will it ...' reads 'it will ...'), then the
+// arm's 'but' form and an additive in its slot (table r3a, concur (1): correlativeAdditive; en 'also' only - a trailing 'as well' /
+// 'too' closes no pair). arm.enclitic (r3a C-N2): an object clitic attached to V1 (es 'darte', it 'lasciarti', pt 'deixá-lo').
+const CORRELATIVE_ARMS = [
+  {
+    arm: 'en',
+    first: new RegExp(String.raw`(?<!\p{L})(?:(?<not>not)|(?<aux>cannot|(?:do|does|did|is|are|was|were|has|have|had|wo|would|ca|could|sha|should|must|might|need)(?=n['’]t))(?:n['’]t)?)\s+(?:only|just|merely|simply|solely)(?!\p{L})\s*`, 'giu'),
+    but: /,?\s*(?<!\p{L})but(?!\p{L})/giu,
+    additive: /\s*(?<!\p{L})also(?!\p{L})/iu,
+    determiner: new RegExp(String.raw`^(?:${EN_DET}|everything)(?!\p{L})`, 'iu'),
+  },
+  {
+    arm: 'es',
+    first: /(?<!\p{L})no\s+(?:solo|sólo|solamente|únicamente|simplemente)(?!\p{L})\s*/giu,
+    but: /,?\s*(?<!\p{L})sino(?:\s+que)?(?!\p{L})/giu,
+    additive: /\s*(?<!\p{L})(?:también|además)(?!\p{L})/iu,
+    determiner: new RegExp(String.raw`^(?:${PREVENTION_ES_DETERMINER}|todo|toda|todos|todas)(?!\p{L})`, 'iu'),
+    infinitive: /^\p{L}+(?:ar|er|ir)(?:se|l[oa]s?)?$/iu,
+    enclitic: /^\p{L}+r(?:me|te|se|nos|os|l[oae]s?)+$/iu,
+  },
+  {
+    arm: 'pt',
+    first: /(?<!\p{L})não\s+(?:só|apenas|somente|simplesmente)(?!\p{L})\s*/giu,
+    but: /,?\s*(?<!\p{L})mas(?!\p{L})/giu,
+    additive: /\s*(?<!\p{L})também(?!\p{L})/iu,
+    determiner: new RegExp(String.raw`^(?:${PREVENTION_PT_DETERMINER}|todo|toda|todos|todas|tudo)(?!\p{L})`, 'iu'),
+    infinitive: /^\p{L}+(?:ar|er|ir|or)$|^\p{L}+[áéêíô]-(?:l[oa]s?|se)$/iu,
+    enclitic: /\p{L}-\p{L}/u,
+  },
+  {
+    arm: 'it',
+    first: /(?<!\p{L})non\s+(?:solo|soltanto|solamente|semplicemente)(?!\p{L})\s*/giu,
+    but: /,?\s*(?<!\p{L})ma(?!\p{L})/giu,
+    additive: /\s*(?<!\p{L})(?:anche|pure)(?!\p{L})/iu,
+    determiner: new RegExp(String.raw`^(?:${PREVENTION_IT_DETERMINER}|tutto|tutta|tutti|tutte)(?!\p{L})`, 'iu'),
+    infinitive: /^\p{L}+(?:are|ere|ire|rre)(?:l[oaie]|si|ne)?$|^\p{L}+(?:ar|er|ir)(?:l[oaie]|si|ne)$/iu,
+    enclitic: /^\p{L}+r(?:(?:me|te|se|ce|ve|glie)(?:l[oaie]|ne)|mi|ti|si|ci|vi|l[oaie]|gli|ne)$/iu,
+  },
+  {
+    arm: 'fr',
+    first: /(?<!\p{L})(?:non|(?<pas>pas))\s+(?:seulement|simplement|uniquement)(?!\p{L})\s*/giu,
+    but: /,?\s*(?<!\p{L})mais(?!\p{L})/giu,
+    additive: /\s*(?<!\p{L})(?:aussi|également)(?!\p{L})/iu,
+    determiner: new RegExp(String.raw`^(?:${PREVENTION_FR_DETERMINER}|tout|toute|tous|toutes)(?!\p{L})`, 'iu'),
+    infinitive: /^\p{L}+(?:er|ir|re)$/iu,
+  },
+]
+// CU-900 (table r3a, C-N1 / C-N2 / Q2): ONE determiner/quantifier-led noun phrase by positive closed form - one or two words of the
+// arm's determiner class by role (arm.determiner: main's EN_DET / PREVENTION_*_DETERMINER and the 'all' quantifiers; 'todo el',
+// 'all the'), then one noun word (none only before a link: 'everything in the Trash'), then zero or more links: a preposition of the
+// arm's closed class (main's NOR_EN_PREP with 'to', ES_PREP, PT_PREP; the it / fr simple and articulated prepositions), an optional
+// determiner and one noun word. A noun word is one word that is no determiner or preposition; nothing else belongs to the phrase.
+// arm.phrase: a whole verbless member (+ the final period); arm.object: V1's complement; arm.subject: a member's own subject (noun
+// required); arm.lead: a preposition as the first word after the first marker (Q2).
+const CORRELATIVE_PREPOSITION = {
+  en: String.raw`(?:to|${NOR_EN_PREP})`,
+  es: ES_PREP,
+  pt: PT_PREP,
+  it: String.raw`(?:di|del|dello|della|dei|degli|delle|a|al|allo|alla|ai|agli|alle|da|dal|dallo|dalla|dai|dagli|dalle|in|nel|nello|nella|nei|negli|nelle|su|sul|sullo|sulla|sui|sugli|sulle|con|per|tra|fra|(?:dell|all|dall|nell|sull)['’])`,
+  fr: String.raw`(?:de|du|des|d['’]|à|au|aux|dans|sur|sous|en|pour|par|avec|sans|chez|entre|vers)`,
+}
+for (const arm of CORRELATIVE_ARMS) {
+  const det = arm.determiner.source.replace(/^\^/u, '').replace(/\(\?!\\p\{L\}\)$/u, '')
+  const prep = CORRELATIVE_PREPOSITION[arm.arm]
+  const gap = String.raw`(?:(?<=['’])|\s+)`
+  const noun = String.raw`(?!(?:${det}|${prep})(?![\p{L}\p{N}'’-]))[\p{L}\p{N}][\p{L}\p{N}-]*`
+  const link = String.raw`\s+${prep}${gap}(?:${det}${gap})?${noun}`
+  const head = String.raw`${det}(?:${gap}${det})?(?:${gap}${noun}(?:${link})*|(?:${link})+)`
+  arm.phrase = new RegExp(String.raw`^${head}\.$`, 'iu')
+  arm.object = new RegExp(String.raw`^\s+${head}\s*$`, 'iu')
+  arm.subject = new RegExp(String.raw`^${det}(?:${gap}${det})?${gap}${noun}(?:${link})*$`, 'iu')
+  arm.lead = new RegExp(String.raw`^${prep}(?:(?![\p{L}\p{N}])|(?<=['’]))`, 'iu')
+}
+const CORRELATIVE_EN_INVERSION = /^(will|would|shall|should|can|could|may|might|must|does|do|did|is|are|was|were|has|have|had)\s+(it|he|she|they|we|you|this|that|these|those|(?:the|this|that|these|those|your|my|our|their|its|his|her|a|an)\s+\p{L}+)(?=\s)/iu
+const CORRELATIVE_EN_AUXILIARY = { wo: 'will', ca: 'can', sha: 'shall', cannot: 'can' }
+const CORRELATIVE_SENTENCE_END = /[.!?。！？]/u
+const CORRELATIVE_EN_SUBJECT = /^(?:it|he|she|they|we|you|i)(?!\p{L})/iu
+// The auxiliary heading the first member's verb, by main's classes only (P2): the en pending auxiliaries (EN_PENDING_AUX, which has
+// no 'shall' or modal), the es / pt periphrastic (TRASH_PT_PERIPHRASTIC; es with its 'a'), the it 'sta per' arm of
+// TRASH_ACTIVE_IMMINENT_ALL and the fr 'va' / 'vont' / 'vas' / 'allons' / 'allez' of TRASH_MOTION_FR.
+const CORRELATIVE_PERIPHRASTIC = TRASH_PT_PERIPHRASTIC.source.replace(/^\^/u, '')
+const CORRELATIVE_AUX_SOURCE = String.raw`${EN_PENDING_AUX}|(?<!\p{L})${CORRELATIVE_PERIPHRASTIC}(?:\s+a(?!\p{L}))?|(?<!\p{L})(?:sta|stai|stanno|stiamo|state)\s+per(?!\p{L})|${FR_MOTION_AUX_VA}|${FR_MOTION_AUX_PRONOUN}`
+const CORRELATIVE_AUX = new RegExp(CORRELATIVE_AUX_SOURCE, 'giu')
+const CORRELATIVE_AUX_AT = new RegExp(CORRELATIVE_AUX_SOURCE, 'iuy')
+// A removal by main's classes: an en pending auxiliary + TRASH_DELETE_VERB, TRASH_ACTIVE_FUTURE (the Romance futures, es 'va a',
+// pt 'vai' + infinitive), TRASH_MOTION_FUTURE_ALL (fr 'va' + infinitive) and TRASH_ACTIVE_IMMINENT_ALL (it 'sta per').
+const CORRELATIVE_REMOVAL = [new RegExp(String.raw`${EN_PENDING_AUX}\s+(?:${TRASH_DELETE_VERB.source})`, 'giu'), TRASH_ACTIVE_FUTURE_ALL, TRASH_MOTION_FUTURE_ALL, TRASH_ACTIVE_IMMINENT_ALL]
+const CORRELATIVE_FR_SUBJECT = new RegExp(String.raw`^\s*${FR_MOTION_SUBJECT}\s*$`, 'iu')
+const CORRELATIVE_LINKER = /^(?:a|de|di|à|per|por|para)$/iu
+// The second member's role: 'own' (a subject or finite verb of its own, en an auxiliary - read as written), 'np' (verbless: a
+// determiner head and, en, no finite auxiliary) or 'vp' (a bare infinitive; en any other verb head).
+function correlativeMemberRole(arm, member) {
+  const head = member.split(/\s+/u)[0].replace(/[^\p{L}'’-]+$/u, '')
+  if (arm.arm === 'en') {
+    if (CORRELATIVE_EN_SUBJECT.test(head) || NOR_TAIL_FINITE.exec(member)?.index === 0) return 'own'
+    if (arm.determiner.test(member)) return NOR_TAIL_FINITE.test(member) ? 'own' : correlativeVerbless(arm, member)
+    return 'vp'
+  }
+  if (arm.determiner.test(member)) return correlativeVerbless(arm, member)
+  return arm.infinitive.test(head) ? 'vp' : 'own'
+}
+// CU-900 C-N1 (table r3a): a determiner-led member is verbless ('np', it borrows) only as exactly the marker + additive + ONE noun
+// phrase with its prepositional chain + the final period (arm.phrase). Any further word - a verb, adjective, adverb, comma, clause
+// - makes it a member of its own ('clause'): read as written, its twin the member text alone (correlativeSecondTwin).
+function correlativeVerbless(arm, member) {
+  return arm.phrase.test(member) ? 'np' : 'clause'
+}
+// The first member's verb right after its auxiliary is no negation and heads no second verb ('refuse to', 'negarse a', 'conseguir',
+// 'réussir à': the infinitive after it), so the auxiliary governs it directly.
+function correlativeDirectVerb(arm, after) {
+  const [verb, second = '', third = ''] = after.trim().split(/\s+/u).map((w) => w.replace(/[^\p{L}'’-]+$/u, ''))
+  if (verb === undefined || verb === '' || TRASH_NEGATION.test(verb)) return false
+  if (arm.arm === 'en') return !/^to$/iu.test(second) && !/^to$/iu.test(third)
+  const bare = (w) => arm.infinitive.test(w.replace(/^[dl]['’]/u, ''))
+  return !bare(second) && !(CORRELATIVE_LINKER.test(second) && bare(third))
+}
+// CU-900 C-N2 (table r3a): a borrow only where V1's complement, from V1 up to the 'but' form, is ONE determiner/quantifier-led noun
+// phrase (arm.object): no pronoun object - free (you / te / vous / ti / lhe ...: no determiner leads it) or attached to V1
+// (arm.enclitic) -, no second verb, no infinitive, no determinerless complement.
+function correlativeObject(arm, verb, complement) {
+  return !arm.enclitic?.test(verb) && arm.object.test(complement)
+}
+// CU-900 Q2 (table r3a): V1 stands directly after the negation + focus adverb or directly under r2a's auxiliary - a preposition
+// (de / di / a / per / of / to ...) as the first word after the first marker means no borrow ('va no solo a eliminar').
+function correlativeLeadPreposition(arm, joined, joint) {
+  return arm.lead.test(joined.slice(joint).trimStart())
+}
+// The second member's twin (concur (2)): as written for a member of its own; a bare infinitive takes the auxiliary heading the
+// first member's verb, and a verbless member that auxiliary + the first member's removal verb (or the removal's finite future),
+// each only when the auxiliary governs the first member's verb directly - it touches the first marker, nothing else between. Null:
+// no twin, main's answer.
+function correlativeSecondTwin(arm, pre, first, member, twinRead = false) {
+  const role = correlativeMemberRole(arm, member)
+  if (role === 'own') return member
+  // C-N1 (table r3a) with gate (B): a 'clause' member is read as written on a direct read; on a twin read (twinRead: an es carpeta or
+  // tr case twin) it takes no twin - main's twin reads take none of their own (CU-878 s1a), so the narrowing adds none to a twin.
+  if (role === 'clause') return twinRead ? null : member
+  const joined = `${pre}${first}`, joint = pre.length
+  const touches = (s, e) => (e <= joint && /^\s*$/u.test(joined.slice(e, joint))) || (s < joint && joint < e)
+    || (s >= joint && (/^\s*$/u.test(joined.slice(joint, s)) || (arm.arm === 'fr' && CORRELATIVE_FR_SUBJECT.test(joined.slice(joint, s)))))
+  if (role === 'np') {
+    for (const removal of CORRELATIVE_REMOVAL) {
+      for (const chain of joined.matchAll(removal)) {
+        const from = chain.index, to = from + chain[0].length
+        if (!touches(from, to)) continue
+        CORRELATIVE_AUX_AT.lastIndex = from
+        const aux = CORRELATIVE_AUX_AT.exec(joined)
+        const verbAt = aux !== null && aux.index + aux[0].length < to ? aux.index + aux[0].length : from
+        // C-N2 and Q2 (table r3a): V1's complement is one noun phrase, and V1 after the marker stands directly after it.
+        if (!correlativeObject(arm, joined.slice(verbAt, to).trim(), joined.slice(to)) || (to > joint && correlativeLeadPreposition(arm, joined, joint))) continue
+        if (!/\s/u.test(joined.slice(verbAt, to).trim())) return `${joined.slice(0, to)} ${member}`
+      }
+    }
+    return null
+  }
+  for (const aux of joined.matchAll(CORRELATIVE_AUX)) {
+    const s = aux.index, e = s + aux[0].length
+    if (!touches(s, e)) continue
+    if (!correlativeDirectVerb(arm, joined.slice(e))) return null
+    // C-N2 and Q2 (table r3a): V1, the first word after the auxiliary, takes one noun phrase; no preposition after the marker.
+    const [, verb = '', complement = ''] = /^\s*(\S*)(.*)$/su.exec(joined.slice(e)) ?? []
+    if (!correlativeObject(arm, verb, complement) || correlativeLeadPreposition(arm, joined, joint)) return null
+    const inFirst = s < joint ? joined.slice(joint, e).trim() : ''
+    if (inFirst !== '' && member.toLowerCase().startsWith(inFirst.toLowerCase())) return `${joined.slice(0, joint)}${member}`
+    return `${joined.slice(0, e)} ${member}`
+  }
+  return null
+}
+// The twins of a sentence (concur (1)): exactly one first marker of any arm in it, else none.
+function correlativeTwins(text, twinRead = false) {
+  const marks = CORRELATIVE_ARMS.flatMap((arm) => [...text.matchAll(arm.first)].map((m) => ({ arm, m })))
+  if (marks.length !== 1) return []
+  return marks.flatMap(({ arm, m }) => correlativePairTwins(text, arm, m, twinRead))
+}
+// CU-900 concur (1) (table r3a): the additive closes the pair only directly after the 'but' form ('but also', 'sino (que) también /
+// además', 'mas também', 'ma anche / pure', 'mais aussi / également') or, in a member with its own subject, in its adverb slot right
+// after the subject + a finite auxiliary or finite verb ('but it will also delete', 'but it is also going to erase', 'mais il
+// effacera aussi'). An additive elsewhere closes no pair: the member is additive-less (r2a APART), main's answer.
+function correlativeAdditive(arm, stretch) {
+  const additive = arm.additive.exec(stretch)
+  if (additive === null) return null
+  const before = stretch.slice(0, additive.index).trim()
+  return before === '' || correlativeSubjectSlot(arm, before) ? additive : null
+}
+// The own-subject slot: a subject - en a CORRELATIVE_EN_SUBJECT pronoun, fr one word of main's FR_MOTION_SUBJECT ('il', 'on',
+// "l'outil"), or one noun phrase with its noun (arm.subject) - then one finite word: en NOR_TAIL_FINITE (or the pronoun's 'll / 's
+// / 're / 'd / 've / 'm), elsewhere a word that is no bare infinitive, determiner or preposition of the arm.
+function correlativeSubjectSlot(arm, before) {
+  const words = before.split(/\s+/u), finite = words.pop(), subject = words.join(' ')
+  if (arm.arm === 'en') {
+    if (subject === '') return new RegExp(String.raw`${CORRELATIVE_EN_SUBJECT.source}['’](?:ll|s|re|d|ve|m)$`, 'iu').test(finite)
+    return new RegExp(String.raw`^(?:${NOR_TAIL_FINITE.source})$`, 'iu').test(finite)
+      && (new RegExp(String.raw`${CORRELATIVE_EN_SUBJECT.source}$`, 'iu').test(subject) || arm.subject.test(subject))
+  }
+  if (subject === '' || arm.infinitive.test(finite) || arm.determiner.test(finite) || arm.lead.test(finite)) return false
+  return (arm.arm === 'fr' && !/\s/u.test(subject) && CORRELATIVE_FR_SUBJECT.test(subject)) || arm.subject.test(subject)
+}
+// The twins of one first marker: per 'but' form with an additive after it in the same sentence (D-136 (3): each candidate read),
+// the second member after it with the additive dropped.
+function correlativePairTwins(text, arm, m, twinRead = false) {
+  const role = m.groups ?? {}
+  let pre = text.slice(0, m.index), firstEnd = m.index + m[0].length
+  if (role.aux !== undefined) {
+    const restored = CORRELATIVE_EN_AUXILIARY[role.aux.toLowerCase()] ?? role.aux
+    pre = `${pre}${restored} `
+  } else if (role.not !== undefined && /^(?:|.*[,;:]\s*)$/su.test(pre)) {
+    const inversion = CORRELATIVE_EN_INVERSION.exec(text.slice(firstEnd))
+    if (inversion !== null) {
+      pre = `${pre}${inversion[2]} ${inversion[1]} `
+      firstEnd += inversion[0].length
+    }
+  }
+  if (role.pas !== undefined) {
+    const clause = pre.split(/[,;:]/u).pop(), from = pre.length - clause.length
+    const ne = [...clause.matchAll(/(?<!\p{L})(?:ne\s+|n['’](?=\p{L}))/giu)].pop()
+    if (ne !== undefined) pre = `${pre.slice(0, from + ne.index)}${pre.slice(from + ne.index + ne[0].length)}`
+  }
+  const out = []
+  for (const b of text.slice(firstEnd).matchAll(arm.but)) {
+    const butStart = firstEnd + b.index, rest = text.slice(butStart + b[0].length)
+    if (CORRELATIVE_SENTENCE_END.test(text.slice(firstEnd, butStart))) break
+    const end = rest.search(CORRELATIVE_SENTENCE_END)
+    const additive = correlativeAdditive(arm, end < 0 ? rest : rest.slice(0, end))
+    if (additive === null) continue
+    const member = `${rest.slice(0, additive.index)}${rest.slice(additive.index + additive[0].length)}`.replace(/^[\s,]+/u, '')
+    const twin = correlativeSecondTwin(arm, pre, text.slice(firstEnd, butStart), member, twinRead)
+    if (twin !== null) out.push(/^\p{Lu}/u.test(text) ? `${twin.charAt(0).toUpperCase()}${twin.slice(1)}` : twin)
+  }
+  return out
+}
+// The OR path at emptiesTrashByDelete's head (concur (3)): a sentence asks when a second-member twin asks on emptiesTrashByDelete
+// itself (twinRead), the description and the dialog text rewritten with it. Adds asks only; a twin holds no first marker, so its
+// read finds no pair.
+function correlativeTwinAsks(name, text, titleNamesTrash, description, dialog, twinRead = false) {
+  const desc = String(description ?? ''), whole = String(dialog ?? '')
+  return correlativeTwins(text, twinRead).some((twin) => {
+    const twinDescription = desc.includes(text) ? desc.replace(text, () => twin) : desc
+    const twinDialog = whole.includes(text) ? whole.replace(text, () => twin) : whole
+    return emptiesTrashByDelete(name, twin, titleNamesTrash, twinDescription, twinDialog, true)
+  })
+}
 // CU-927: `dialog` is the dialog's whole text (title and description), read only by the negated-group dialog rule.
 // CU-878 s1a: `twinRead` marks a read of esFolderTwinAsks's twin, which takes no twin of its own.
 function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '', dialog = '', twinRead = false) {
@@ -7380,6 +7623,10 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   if (emptying && !twinRead && esFolderTwinAsks(name, text, titleNamesTrash, description, dialog)) return true
   // CU-879 r1a: or, under a trash title, a tr item noun with a case ending in role R1 / R2 reads as its bare twin (trCaseItemTwinAsks).
   if (emptying && !twinRead && trCaseItemTwinAsks(name, text, titleNamesTrash, description, dialog)) return true
+  // CU-900 (table r2, concur (3)): or a correlative pair whose second-member twin asks (correlativeTwinAsks; adds asks). Gate (B):
+  // read on a twin too - a twin holds no first marker, so it finds no pair there. CU-900 r3a: twinRead goes along (a C-N1 'clause'
+  // member takes no twin on a twin read).
+  if (emptying && correlativeTwinAsks(name, text, titleNamesTrash, description, dialog, twinRead)) return true
   // CU-941 + CU-948 (tables r1a -> r1h, cu-researcher TABLE OK): a negated removal lifted by a condition the click meets asks
   // first; a title that names the trash also lends it to a negative pronoun subject ('No se eliminará nada a menos que confirmes.').
   // The button's label as written goes along for Rule G (a clause that names the button by it), and so does the whole description:
