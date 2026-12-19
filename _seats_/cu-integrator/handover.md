@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-19T03:52:00Z
+modified: 2026-12-19T06:52:00Z
 level: L2
-version: 7.124.0
-description: 'What the next [cu] Integrator needs, state at 19 Dec 03:52Z: the fifth one-build chain ran clean and merged; the sixth was ended before its push by termination; the line waits for the next placement.'
+version: 7.125.0
+description: 'What the next [cu] Integrator needs, state at 19 Dec 06:52Z: the seventh one-build chain is held before its push for one ruled rewrite; every queued records lane has landed.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator run decisions and rulings of 19 Dec 00:47Z - 03:11Z on the two chains and the policy-owner verdict'
-  - source: 'the chain windows, the probe read, the first-push round, the gate and records lanes 2104 to 2120 of 19 Dec 01:12Z - 03:52Z'
+  - source: 'cu-coordinator rulings and answers of 19 Dec 04:30Z - 06:25Z on the seventh chain and the run decision for the next build'
+  - source: 'the build checks, the diagnosis windows, the verifier close and records lanes 2120 to 2132 of 19 Dec 04:24Z - 06:47Z'
 ---
 
 # [cu] Integrator - handover
 
-**State (19 Dec 03:52Z).** Planned handover (D-129) at a natural break; the seat changed hands at 01:12Z.
+**State (19 Dec 06:52Z).** Planned handover (D-129) at a natural break inside the morning freeze; the seat changed hands at 04:25Z.
 
-**Policy line.** The fifth one-build chain ran clean through its build check, test run, five corpus parts, the integrator check, a sealed blind probe (three keep rows were mislabelled; the table owner placed them in-class by the twin rule), the held-out read, desktop cells and a lone boundary, and went out as a new pull request. Its first-push round drew three OKs; two in-class shortfalls the head shares with main were ruled no basis and filed apart. It merged after a full two-phase gate with tree MATCH and an OK list. The sixth build was ended before its push: the policy owner's targeted read showed it freeing main asks inside the kept class.
+**Policy line.** The seventh one-build chain stays inside its table: its rows matched on every route and its fix mutants died once a test-only commit added the missing rows. Its agent-core suite failed twice on one test file that ran out of memory at the build head. Alone runs then showed main passing the whole file and the head aborting on its first row, so the coordinator ruled one rewrite of the build's implementation with every answer identical, proved locally, then a lone run of that file and the chain again from the build check. The next build waits behind it in free node slots only.
 
-**Landed.** Seven records lanes and eight reflection eras (six seat swaps, a review round, a held-out record), each with tree MATCH.
+**Landed.** Eight records lanes and six reflection eras (three seat swaps, a review round, a held-out record), each with tree MATCH; the previous chain's verifier close passed with all mutants killed.
 
-**Lessons.** The lane-booking tool inserts the lane next while a window is open: move it at once or it runs ahead of the line. The review check can read a ruling that orders the gate as a hold; read it by hand and record the override. Run the hand-gate tool with bash. A repro pinned to main waits for its re-arm after a code merge.
+**Lessons.** A seat that hands over mid-chain: book its windows on the successor's armed launcher. The integrator suite's own logs settled a suspected main defect in minutes - quote them. The roster landing tool needed a patch for the check's new output.
 
-**Next.** The next holder runs sw107: the verifier's close windows on the merge, records lanes and the dailies. Archives still wait.
+**Next.** The next holder runs sw108: the rewrite's lone run and build check after 08:25Z, records lanes and the dailies. Archives still wait.
