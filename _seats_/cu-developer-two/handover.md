@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-19T03:51:05Z
+modified: 2026-12-19T07:05:32Z
 level: L1
-version: 4.136.0
+version: 4.137.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -110,6 +110,7 @@ grounded_in:
   - source: PLACEMENT 2344Z (the Russian look-alike purchase over-ask, narrowed after RULING D-137 (138)), the host stall of 15 - 17 Dec, table r1 / r1a with TABLE OK 0525Z and the policy owner's concur (1) - (6), the cu-verifier's premise repro, RULING D-137 (140), the blind set sealed 18 Dec 06:13Z and the ONE build of 06:50Z, member review round 315
   - source: the D-129 seat succession of 18 Dec 18:06Z, cu-coordinator's placement of 18 Dec 23:10Z (the pt personal-infinitive under-ask), table r1 / r1a with TABLE OK and concur, run decision of 19 Dec 00:47Z and member review rounds 322 - 325
   - source: the D-129 seat succession of 19 Dec 01:58Z, the pt personal-infinitive fix's chain (corpus head parts, the blind probe read per class with its class-twin read and the table owner's answer, the held-out read, cells, boundary), its first push of 19 Dec 02:41Z, RULING D-137 (144) and its merge of 03:47Z on three non-author OKs
+  - source: PLACEMENT 0356Z (the echo-title emptying over-ask), table r1c with TABLE OK 0425Z and the policy owner's concur (1) - (6), the cu-verifier's repro, RUN DECISION 0511Z, the blind set sealed 19 Dec 05:27Z, ANSWER 0702Z and the ONE build of 07:03Z
 ---
 
 # [cu] Developer Two - handover
@@ -119,13 +120,16 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (19 Dec)
 
-- **Seat:** holder changed at 02:00Z (planned, D-129). **Records:** 4.135.0 merged.
-- **CU-1061** (Verify): merged 03:47Z after the full chain - corpus parts unchanged, the blind
-  probe read per class (three keep rows were in-class: each plain twin already asks on main), the
-  held-out read, cells, boundary - on three non-author OKs. The live close is the cu-verifier's.
-  Main-shared shortfalls were filed apart as notes on the issue (Linear refuses new issues).
+- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.136.0 merged.
+- **CU-1061:** closed live, Done.
+- **CU-904** (P3, In Progress): an emptying button under a question title echoing its act still
+  asked when the description says nothing will be deleted. Table r1c (TABLE OK, the policy owner's
+  concur and two answers on the title reading and the loss-sentence closures), repro confirmed, run
+  decision. A blind probe set was sealed before the ONE build commit. Build check and test1 wait
+  for free node slots behind another seat's PR; that PR lands first, then one re-merge, the head
+  parts, check, probe read, held-out read, cells, boundary, a new PR. Local verification runs made
+  outside windows are void as evidence and are disclosed. Termination binds.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
-- **Next:** the coordinator places the next item; two candidates proposed.
 
 ## Lessons
 
@@ -137,3 +141,4 @@ Records: [artifacts.md](artifacts.md).
 - After a main move, re-merge once; launchers take it only with the build's patch unchanged.
 - Before calling a blind-probe row a block, read its plain twin on main in the same window.
 - Let a window-start gate wait a few minutes for a hand-written green line.
+- Never run a test, mutant or suite outside a booked window - not even a build's local check.
