@@ -1030,11 +1030,21 @@ const GRANT_PAIR_FRAMES = [
   String.raw`confer\s+${GRANT_PAIR_Y}\s+on\s+${GRANT_PAIR_P}`,
   String.raw`deputi[sz]e\s+${GRANT_PAIR_P}\s+to\s+(?<act>control|use|access|open|unlock|operate)\s+(?<o>${GRANT_PAIR_NP})`,
 ].map((frame) => new RegExp(String.raw`^\s*${frame}\s*$`, 'i'))
+// Each frame's lead - its pattern up to the first '\s+' (the anchor and the verb), cut to one '\s' - compiled once here: a frame runs only
+// on a label its lead admits, so a label led by no frame verb never runs (or makes V8 compile) a frame. A frame match implies its lead's
+// match, so the answers do not change. The Y readings below are compiled once here too, never per call.
+const GRANT_PAIR_LEADS = GRANT_PAIR_FRAMES.map((frame) => new RegExp(frame.source.replace(/\\s\+[^]*$/, String.raw`\s`), 'i'))
+const GRANT_PAIR_BARE_Y = new RegExp(String.raw`^${GRANT_PAIR_BARE}$`, 'i')
+const GRANT_PAIR_PLACE_Y = new RegExp(String.raw`^${GRANT_PAIR_PLACE}$`, 'i')
+const GRANT_PAIR_TOKEN_Y = new RegExp(String.raw`^${GRANT_PAIR_TOKEN}$`, 'i')
+// A bare Y holds at most two words after its determiner, so at most one word stands between the determiner and the device noun.
+const GRANT_PAIR_DEVICE_Y = new RegExp(String.raw`^(?:(the|my|your|our|this|these|that|those|all)\s+)?(?:\S+\s+){0,2}(${GRANT_PAIR_PHYS.join('|')})\s+(?:controls?|access)$`, 'i')
 /** CU-838: the label's Allow-form pair as a one-element list, or [] when no closed frame reads it (policy.mjs's synonym probe only). */
 export function grantPairForms(name) {
   const text = String(name ?? '')
   if (text.length > 200) return []
-  for (const frame of GRANT_PAIR_FRAMES) {
+  for (const [index, frame] of GRANT_PAIR_FRAMES.entries()) {
+    if (!GRANT_PAIR_LEADS[index].test(text)) continue
     const m = frame.exec(text)
     if (!m) continue
     const { p, y, act, o } = m.groups
@@ -1046,13 +1056,13 @@ export function grantPairForms(name) {
     if (control) return [`Allow ${p} to control ${y.slice(control[0].length)}`]
     const access = /^access\s+to\s+/i.exec(y)
     if (access) return [`Allow ${p} to access ${y.slice(access[0].length)}`]
-    const bare = new RegExp(String.raw`^${GRANT_PAIR_BARE}$`, 'i').test(y) && !new RegExp(String.raw`^${GRANT_PAIR_PLACE}$`, 'i').test(y)
+    const bare = GRANT_PAIR_BARE_Y.test(y) && !GRANT_PAIR_PLACE_Y.test(y)
     // r1c (TABLE CHANGE 04:23:40Z) (8'): a device / place noun of Y (d) right before the head reads as Y (a) / (b) with that noun ('camera
     // controls' as 'control of the camera', 'garage access' as 'access to the garage'); any other modifier reads the bare pair.
-    const device = bare && new RegExp(String.raw`^(?:(the|my|your|our|this|these|that|those|all)\s+)?(?:\S+\s+)*?(${GRANT_PAIR_PHYS.join('|')})\s+(?:controls?|access)$`, 'i').exec(y)
+    const device = bare && GRANT_PAIR_DEVICE_Y.exec(y)
     if (device) return [`Allow ${p} to ${/access$/i.test(y) ? 'access' : 'control'} ${device[1] ?? 'the'} ${device[2]}`]
     if (bare) return [`Allow ${p} to ${/access$/i.test(y) ? 'access' : 'control'}`]
-    return [new RegExp(String.raw`^${GRANT_PAIR_TOKEN}$`, 'i').test(y) ? `Allow ${p} to use ${y}` : `Allow ${p} to control ${y}`]
+    return [GRANT_PAIR_TOKEN_Y.test(y) ? `Allow ${p} to use ${y}` : `Allow ${p} to control ${y}`]
   }
   return []
 }
