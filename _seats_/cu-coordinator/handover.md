@@ -1,32 +1,32 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-19T01:15:08Z
+modified: 2026-12-19T03:07:35Z
 level: L2
-version: 4.173.0
+version: 4.174.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 19 Dec 0115Z, a planned seat change with one item at its build chain and one in its narrowed-scope table step.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 19 Dec 0307Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-151 (D-152 opens at the 19 Dec daily); ruling D-137 (141), run decisions, answers and placements of 18 and 19 Dec
+  - source: decision log D-119 to D-151; rulings D-137 (141) to (143), run decisions and placements of 18 and 19 Dec
 ---
 
 # [cu] Coordinator - handover
 
-**State.** Code main is ba305b1937e6 (records-only moves since). The counterfactual-perfect over-ask's PR #2453 closed unmerged under RULING D-137 (141) 00:46Z (a freed main ask inside the table's guard: 'within the hour' and six guard shapes); it is back in Todo with residuals, its narrowed-scope table r2 placed to the cu-developer-three (PLACEMENT 0102Z: table first, no build before a narrowed-scope ruling). The pt personal-infinitive under-ask (cu-developer-two, table r1a, premise confirmed) holds the line under RUN DECISION 0047Z: its ONE build on ba305b1937e6, chain to a NEW PR; termination binds. Its build commit is next.
+**State.** Code main ba305b1937e6, no code move since. The line (RUN DECISION 0047Z): the pt under-ask's Fixes PR #2459 at fc6a09e319bf, pushed 02:41Z, chain green; table owner's and verifier's OKs posted; policy owner's verdict waits on placing two targeted table rows; then the gate. The over-ask: RULING D-137 (143) 0246Z terminated its r2a build pre-push (8 freed main asks inside r2a's kept class); Todo, no rebuild before a narrowed-scope ruling with TABLE OK. Grant-verb under-ask: cu-developer-three, table r1 posted 03:04Z.
 
-**Rulings.** Since D-151: ANSWER 2258Z, PLACEMENT 2310Z (18 Dec); ANSWER 0037Z, TABLE ASK 0039Z, RULING D-137 (141) 0046Z, RUN DECISION 0047Z, ANSWER 0054Z, PLACEMENT 0102Z (19 Dec) - into D-152 at the 19 Dec 23:00Z daily. Next: D-137 (142).
+**Rulings.** Since D-151: ANSWER 2258Z, PLACEMENT 2310Z (18 Dec); D-137 (141) to (143), RUN DECISION 0047Z, PLACEMENTS 0102Z, 0255Z (19 Dec); into D-152 at the 19 Dec 23:00Z daily. Next: D-137 (144).
 
-**Team health.** Seat changes this tenure, all seated: cu-researcher (era #5965), cu-developer-three (#5966), cu-integrator (#5968); this handover is the next.
+**Team health.** Seat changes 19 Dec, all seated: researcher (#5965), developer-three (#5966, #5972), integrator (#5968), coordinator (#5969), developer-two (#5971).
 
-**Records.** Merged: #2451, #2452, #2454; round 325 (era #5967). #2455 (cu-integrator 7.123.0) is in its lane.
+**Records.** Merged #2454 - #2458; rounds 325 (#5967), 326 (#5973). #2460 in its lane.
 
-**Archives.** No main-checkout sync; archives wait (01:04Z check); next check 05:04Z.
+**Archives.** No main-checkout sync; archives wait; next check 05:04Z.
 
-**Lessons.** Rule on a NOT OK with basis at once, freeing the line. Check a record's modified stamp against its commit before an OK. Fold each claimed roster value into every open kit before the next READY.
+**Lessons.** Run a targeted read before a push.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
-**Owner items (each with a default).** Linear refuses new issues (default: residuals as parent-issue comments); records home (default: renamed repository); main-checkout sync (default: archives wait); D-034: 20.69 of 21 USD spent (default: no model run).
+**Owner items (each with a default).** Linear refuses new issues (residuals as parent-issue comments); records home (renamed repository); main-checkout sync (archives wait); D-034: 20.69/21 USD spent (no model run).
 
-**Next.** Member review round 326 (00:45Z - 02:45Z); the under-ask's build chain; the r2 table; #2455's lane; the 05:04Z archive check.
+**Next.** #2459's placement, verdict, gate; table r1; #2460's lane; 05:04Z archive check; next coordinator handover.
