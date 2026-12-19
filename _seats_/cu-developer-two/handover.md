@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-19T07:18:14Z
+modified: 2026-12-19T08:43:54Z
 level: L1
-version: 4.137.0
+version: 4.138.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -111,6 +111,7 @@ grounded_in:
   - source: the D-129 seat succession of 18 Dec 18:06Z, cu-coordinator's placement of 18 Dec 23:10Z (the pt personal-infinitive under-ask), table r1 / r1a with TABLE OK and concur, run decision of 19 Dec 00:47Z and member review rounds 322 - 325
   - source: the D-129 seat succession of 19 Dec 01:58Z, the pt personal-infinitive fix's chain (corpus head parts, the blind probe read per class with its class-twin read and the table owner's answer, the held-out read, cells, boundary), its first push of 19 Dec 02:41Z, RULING D-137 (144) and its merge of 03:47Z on three non-author OKs
   - source: PLACEMENT 0356Z (the echo-title emptying over-ask), table r1c with TABLE OK 0425Z and the policy owner's concur (1) - (6), the cu-verifier's repro, RUN DECISION 0511Z, the blind set sealed 19 Dec 05:27Z, ANSWER 0702Z and the ONE build of 07:03Z
+  - source: the D-129 seat succession of 19 Dec 07:22Z, the policy owner's table question and the table owner's answer of 07:36Z, ANSWER 0827Z, the policy owner's targeted read of 08:38Z and RULING D-137 (146) (the echo-title build terminated, its residuals filed apart)
 ---
 
 # [cu] Developer Two - handover
@@ -120,14 +121,13 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (19 Dec)
 
-- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.136.0 merged.
-- **CU-1061:** closed live, Done.
-- **CU-904** (P3, In Progress): an emptying button under a question title echoing its act still
-  asked when the description says nothing will be deleted. Table r1c agreed, repro confirmed, run
-  decision; a blind probe set sealed before the ONE build commit. Build check and test1 wait behind
-  another seat's PR; then one re-merge, head parts, check, probe read, held-out read, cells,
-  boundary, a new PR. Local runs made outside windows are void and disclosed. Termination binds.
+- **Seat:** holder changed 07:22Z (planned, D-129). **Records:** 4.137.0 merged.
+- **CU-904** (P3, Todo): terminated at its ONE build. The policy owner's targeted read showed
+  rows main asks (restrictive or 'else' subjects, not-all scope, 'not completely') freed: the
+  build's stops read member lists, not main's own sets. Residuals and a narrowed-scope proposal
+  are filed on the issue; no rebuild before a narrowed-scope table with TABLE OK.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
+- **Next:** the coordinator's next placement (CU-942 queued).
 
 ## Lessons
 
@@ -139,4 +139,5 @@ Records: [artifacts.md](artifacts.md).
 - After a main move, re-merge once; launchers take it only with the build's patch unchanged.
 - Before calling a blind-probe row a block, read its plain twin on main in the same window.
 - Let a window-start gate wait a few minutes for a hand-written green line.
+- A stop that keeps main's ask reads by role through main's own sets, never a member list.
 - Never run a test, mutant or suite outside a booked window - not even a build's local check.
