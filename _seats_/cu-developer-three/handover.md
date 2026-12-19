@@ -1,14 +1,14 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-19T11:47:00Z
+modified: 2026-12-19T16:56:00Z
 level: L1
-version: 1.145.0
+version: 1.146.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-151; RULINGS D-137 (145) - (147), ANSWER 0905Z and PLACEMENT 1143Z of 19 Dec'
-  - source: 'PRs #2473 and #2479 (merged), 19 Dec'
+  - source: 'decision log D-119 to D-151; RUN DECISION 1152Z, ANSWER 1305Z, ORDERS 1446Z, 1610Z and 1632Z, PLACEMENT 1612Z of 19 Dec'
+  - source: 'PRs #2480, #2483 and #2484 (merged), 19 Dec'
 ---
 # [cu] Developer Three (macOS helper) - handover
 
@@ -16,20 +16,21 @@ Written at a planned seat change (D-129). Launchers act only in their named wind
 
 ## Live state
 
-- Installed helper: **0.2.79** (signed, read back). No release is due.
-- Owed to the next helper PR: a `hidButtonDown()` true-path unit test, HID button-state wording, a `--lock-path` exit-64 comment.
-- The grant-verb under-ask merged as #2479 (rewrite proven: the agent-core file alone in 247 s against main's 472 s; three
-  non-author OKs, full gate). It waits for the live close; four in-class blind-probe misses stay filed apart at main's answer.
-- Next item, the desktop dial row (helper half): a native row should report a boolean `dialHref` when a descendant link
-  within depth 3 and 20 elements carries a tel: / sip: / callto: URL. Reproduced by reading on main (describe() reads no
-  descendant link; the driver and policy gate never see it). Scope table r1 is on the issue; next the policy owner's concur on
-  the driver / policy mapping and the run decision - no build or window before it. Its live check waits for the next install.
+- Installed helper: **0.2.79** (signed, read back). Main now holds a helper change not yet released: the dial-row read
+  (a verb-less row holding a call link reports a boolean). Its live check waits for the next signed install with READBACK.
+- Owed to the next helper PR: a `hidButtonDown()` true-path unit test, HID button-state wording, a `--lock-path` exit-64
+  comment, the dial-row budget rows on a fixed clock, a first-colon scheme twin, a budget check on the walk up to the row.
+- The dial-row item is in Verify (helper and driver halves merged); the verifier closes it live after that install.
+- The es negated-future over-ask (a closed-unmerged item, re-placed): re-measured on main - it still asks in every listed
+  form. Next: its narrowed table on the issue (one class by form - a negated simple future closing its clause, a closed
+  tail; everything else at main's answer), the table owner's TABLE OK, the policy owner's concur, a premise repro on
+  main, then the coordinator's ruling. No build before it; termination binds at the build.
 - No open PR of the seat.
 
 ## Rules learned
 
-- A records stamp must be at or before its commit: stamp the minute, commit within it.
-- Port a launcher's result patterns with its data: a check that wants main 'pass >= 1' fails aggregate tests.
-- Post the blind set's moved-row list before the per-class read.
+- Probe every guard element with shapes outside the table rows before the commit, and disclose the result.
+- Write mutants with the build; run them before the build check so the check only confirms.
+- A launcher's result check must never match its own failure text; arm a wake job on every armed run.
+- Check a records stamp is at or before its commit before every push.
 - Fast-forward the reflection worktree before every send.
-- A test file that dies at a small heap with a large limit is native code space: count the patterns a change compiles.
