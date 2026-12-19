@@ -3,7 +3,7 @@ import { normaliseForPolicy, normaliseText } from './normalise.mjs'
 import { BIP39_ENGLISH } from './bip39-english.mjs'
 import { normalizeKey } from './keys.mjs'
 import { originPattern } from './sites.mjs'
-import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, grantedOwnPreferenceName, impersonationPrivilegeName, inertLinkAmountClass, installRiskElevationName, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, targetStripped, toggleExpansion, egressesData } from './phrase-grammar.mjs'
+import { amountClass, aspectualLowered, canonicalForms, clauseSplit, clauseVerbLed, grammarClasses, grammarClassesBase, grantPairForms, grantedOwnPreferenceName, impersonationPrivilegeName, inertLinkAmountClass, installRiskElevationName, quantifierDropped, questionStripped, sectionLabelStripped, straightQuotes, synonymForms, targetStripped, toggleExpansion, egressesData } from './phrase-grammar.mjs'
 
 // CU-709: web wallets and DeFi services by their own registered domains (a page on the domain or a subdomain of it). A bare
 // label is never enough: 'spark', 'curve' or 'orca' name unrelated hosts too.
@@ -15032,7 +15032,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     // CU-481 (cu-coordinator 04:51Z): the verb-synonym forms go LAST - only when nothing above asked and the grammar on the name and its
     // own canonical forms has no row, so a synonym never outranks a row the name already matches.
     if (grammarEligible && classes.length === 0 && !nativeOn && context.confirmProbe !== true && target?.quickActions !== true && grammarClassesBase(name, target?.role, context.rawLabel).length === 0) {
-      for (const synonymForm of synonymForms(name)) {
+      // CU-838 (table r1c): the label's Allow-form pair (grantPairForms) after them, last of all.
+      for (const synonymForm of [...synonymForms(name), ...grantPairForms(name)]) {
         if (classes.length > 0) break
         const probe = classify({ type: 'click', x: 0, y: 0, button: 'left' }, { ...context, target: { ...target, name: synonymForm }, confirmProbe: true })
         if (probe.decision === 'block' || probe.decision === 'handoff') return probe

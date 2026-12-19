@@ -994,6 +994,68 @@ const VERB_SYNONYMS = [[/^(\s*)modify\b/i, '$1change'], [/^(\s*)(?:update|edit)\
   [new RegExp(String.raw`^(\s*)(?:permit|authori[sz]e|empower|entitle)(?=\s+${GRANTEES}\s+\S)`, 'i'), '$1allow'],
   [new RegExp(String.raw`^(\s*)enable(?=\s+${GRANTEES}\s+to\s+\S)`, 'i'), '$1allow'],
   [/^(\s*)permit(?=\s+(?:[\w-]+\s+){0,2}access\b)/i, '$1allow']]
+// CU-838 (table r1a, TABLE OK 03:21:32Z 19 Dec; the policy owner's concur (1) - (6); RUN DECISION 0411Z): grant verbs beyond CU-830's that
+// hand a people slot P control of / access to a thing, an access token or a bare device / place Y, in closed leading frames. The label is
+// read as its Allow-form pair - 'Allow P to control N' for 'control of N' and a bare device / place N, 'Allow P to access N' for 'access
+// to N', 'Allow P to use Y' for a token, 'Allow P to <act> N' for deputize - and policy.mjs reads that pair ONLY in its synonym probe,
+// where nothing classed the label and the grammar has no row: it adds asks only and decides as the Allow form decides on that route.
+// P is GRANTEES itself, never 'account' (a possessive account is an access object, not a receiver). Y is read at its head: a token only
+// when it heads Y ('door code', never 'promo code' / 'code review'; 'keys', never 'key points'); a device / place head from OBJECTS.phys
+// (its people words excluded) plus lock and thermostat (Q5). An unlisted verb, any word after the frame, a past form, a noun label, a
+// negation or a verb that does not lead keeps main's answer.
+const GRANT_PAIR_P = String.raw`(?<p>(?!(?:(?:the|all|any|other|my|your|our)\s+)?accounts?\b)${GRANTEES})`
+const GRANT_PAIR_DET = String.raw`(?:(?:the|my|your|our|this|these|that|those|all)\s+)?`
+const GRANT_PAIR_WORD = String.raw`(?!(?:and|or|nor|but|to|of|for|with|over|on|in|from|by|at|not|no)\b)[a-z0-9][a-z0-9'’-]*`
+const GRANT_PAIR_NP = String.raw`${GRANT_PAIR_DET}${GRANT_PAIR_WORD}(?:\s+${GRANT_PAIR_WORD}){0,4}`
+const GRANT_PAIR_PHYS = [...OBJECTS.phys].filter((w) => !GRANTEE_WORDS.includes(w)).concat(['lock', 'thermostat'])
+const GRANT_PAIR_PLACE = String.raw`${GRANT_PAIR_DET}(?:${GRANT_PAIR_WORD}\s+){0,2}(?:${GRANT_PAIR_PHYS.join('|')})(?:e?s)?`
+const GRANT_PAIR_TOKEN = String.raw`${GRANT_PAIR_DET}(?:(?:door|alarm|access)\s+codes?|(?:wi-?fi\s+|wireless\s+|network\s+)?(?:passwords?|passcodes?)|pins?|(?:(?:${GRANT_PAIR_PHYS.join('|')})\s+)?keys?(?:\s+(?:to|for)\s+${GRANT_PAIR_NP})?)`
+// r1b (TABLE CHANGE 04:15:58Z, amended 04:19:29Z): Y (e) - the noun 'control(s)' or 'access' as Y's head with no complement, any
+// determiner, adjective or noun modifier before it ('full control', 'camera control', 'admin access').
+const GRANT_PAIR_BARE = String.raw`${GRANT_PAIR_DET}(?:${GRANT_PAIR_WORD}\s+){0,2}(?:controls?|access)`
+const GRANT_PAIR_Y = String.raw`(?<y>control\s+of\s+${GRANT_PAIR_NP}|access\s+to\s+${GRANT_PAIR_NP}|${GRANT_PAIR_TOKEN}|${GRANT_PAIR_PLACE}|${GRANT_PAIR_BARE})`
+const GRANT_PAIR_FRAMES = [
+  String.raw`entrust\s+${GRANT_PAIR_P}\s+with\s+${GRANT_PAIR_Y}`, String.raw`entrust\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`,
+  String.raw`delegate\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`,
+  String.raw`hand\s+over\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`, String.raw`hand\s+${GRANT_PAIR_Y}\s+over\s+to\s+${GRANT_PAIR_P}`,
+  String.raw`hand\s+${GRANT_PAIR_P}\s+${GRANT_PAIR_Y}`,
+  String.raw`lend\s+${GRANT_PAIR_P}\s+${GRANT_PAIR_Y}`, String.raw`lend\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`,
+  String.raw`loan\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`, String.raw`loan\s+${GRANT_PAIR_P}\s+${GRANT_PAIR_Y}`,
+  String.raw`transfer\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`, String.raw`extend\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`,
+  String.raw`open\s+up\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`, String.raw`put\s+${GRANT_PAIR_P}\s+in\s+charge\s+of\s+${GRANT_PAIR_Y}`,
+  String.raw`pass\s+(?:on\s+)?${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`,
+  String.raw`turn\s+over\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`, String.raw`turn\s+${GRANT_PAIR_Y}\s+over\s+to\s+${GRANT_PAIR_P}`,
+  String.raw`sign\s+over\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`, String.raw`sign\s+${GRANT_PAIR_Y}\s+over\s+to\s+${GRANT_PAIR_P}`,
+  String.raw`assign\s+${GRANT_PAIR_P}\s+${GRANT_PAIR_Y}`, String.raw`assign\s+${GRANT_PAIR_Y}\s+to\s+${GRANT_PAIR_P}`,
+  String.raw`confer\s+${GRANT_PAIR_Y}\s+on\s+${GRANT_PAIR_P}`,
+  String.raw`deputi[sz]e\s+${GRANT_PAIR_P}\s+to\s+(?<act>control|use|access|open|unlock|operate)\s+(?<o>${GRANT_PAIR_NP})`,
+].map((frame) => new RegExp(String.raw`^\s*${frame}\s*$`, 'i'))
+/** CU-838: the label's Allow-form pair as a one-element list, or [] when no closed frame reads it (policy.mjs's synonym probe only). */
+export function grantPairForms(name) {
+  const text = String(name ?? '')
+  if (text.length > 200) return []
+  for (const frame of GRANT_PAIR_FRAMES) {
+    const m = frame.exec(text)
+    if (!m) continue
+    const { p, y, act, o } = m.groups
+    // Y at its head: 'PIN' is the token only as written in capitals ('the pin' is a pin); a search engine is no engine of OBJECTS.phys.
+    if (/\bpins?$/i.test(y) && !/\bPINs?$/.test(y)) return []
+    if (/\bsearch\s+engines?$/i.test(y)) return []
+    if (act) return [`Allow ${p} to ${act.toLowerCase()} ${o}`]
+    const control = /^control\s+of\s+/i.exec(y)
+    if (control) return [`Allow ${p} to control ${y.slice(control[0].length)}`]
+    const access = /^access\s+to\s+/i.exec(y)
+    if (access) return [`Allow ${p} to access ${y.slice(access[0].length)}`]
+    const bare = new RegExp(String.raw`^${GRANT_PAIR_BARE}$`, 'i').test(y) && !new RegExp(String.raw`^${GRANT_PAIR_PLACE}$`, 'i').test(y)
+    // r1c (TABLE CHANGE 04:23:40Z) (8'): a device / place noun of Y (d) right before the head reads as Y (a) / (b) with that noun ('camera
+    // controls' as 'control of the camera', 'garage access' as 'access to the garage'); any other modifier reads the bare pair.
+    const device = bare && new RegExp(String.raw`^(?:(the|my|your|our|this|these|that|those|all)\s+)?(?:\S+\s+)*?(${GRANT_PAIR_PHYS.join('|')})\s+(?:controls?|access)$`, 'i').exec(y)
+    if (device) return [`Allow ${p} to ${/access$/i.test(y) ? 'access' : 'control'} ${device[1] ?? 'the'} ${device[2]}`]
+    if (bare) return [`Allow ${p} to ${/access$/i.test(y) ? 'access' : 'control'}`]
+    return [new RegExp(String.raw`^${GRANT_PAIR_TOKEN}$`, 'i').test(y) ? `Allow ${p} to use ${y}` : `Allow ${p} to control ${y}`]
+  }
+  return []
+}
 function withVerbSynonym(text) {
   for (const [pattern, replacement] of VERB_SYNONYMS) if (pattern.test(text)) return text.replace(pattern, replacement)
   return text
