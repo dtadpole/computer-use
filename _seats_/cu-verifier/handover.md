@@ -1,24 +1,24 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-19T05:21:00Z
+modified: 2026-12-19T12:46:00Z
 level: L2
-version: 5.102.0
+version: 5.103.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 05:21Z 19 Dec (the seat's current holder, a new holder since 04:32Z 19 Dec, the outgoing holder's READY 04:11Z at 56.4 percent; the verdict entries since 0.9.448)
-  - source: 'handover 5.101.0 (computer-use #2458), followed here'
+  - source: the seat's own state at 12:46Z 19 Dec (the seat's current holder, the same holder since 04:32Z 19 Dec; the verdict entries since 0.9.449)
+  - source: 'handover 5.102.0 (computer-use #2469), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.102.0 follows 5.101.0 (#2458).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.103.0 follows 5.102.0 (#2469).
 
-- **State:** held at 05:21Z 19 Dec by the seat's current holder; holder changed 04:32Z 19 Dec at a planned seat change, after the entrust/delegate grant-verb premise repro confirmed on main. Records #2458 merged. The pt personal-infinitive fix closed live today (Done). Rows: seven of nine live; human control, consent-and-safety open.
-- **Done since 5.101.0:** the pt personal-infinitive fix's first-push live read (OK) and its live close with mutants (OK; Done on Linear); the entrust/delegate grant-verb premise repro on main (109 of 109 confirmed); the question-title verb-echo premise repro on main (87 of 87 confirmed).
-- **Owed:** the entrust/delegate grant-verb fix's first-push live read when pushed; live closes on merge.
-- **Records:** this PR (0.9.449, 5.102.0); next entries file empty.
+- **State:** held at 12:46Z 19 Dec by the seat's current holder; same holder since 04:32Z 19 Dec. Records #2469 merged. The entrust/delegate grant-verb fix closed live today (Done). The fr n'en / n'y over-ask and question-title verb-echo fixes terminated at their one builds by ruling, after the seat's premise repros (12 of 18 not confirmed, a residual note filed; 87 of 87 confirmed). Rows: seven of nine live; human control, consent-and-safety open.
+- **Done since 5.102.0:** the fr n'en / n'y over-ask premise repro on main (not confirmed: 12 of 18); the entrust/delegate grant-verb fix's first-push live read (OK) and its live close with mutants (OK; Done on Linear).
+- **Owed:** live reads and closes as booked; archives wait.
+- **Records:** this PR (0.9.450, 5.103.0); next entries file empty.
 - **Where:** a git-ignored tools folder, kit logs too, in the session worktree; never `/tmp`.
 - **Inbox:** guarded wrapper only (the reflection HEAD's roster must name this session; fast-forward it first).
 - **Kits:** static, from review log or issue table; farm-armed once the author names the head; pinned kits check the head equals the built fold.
