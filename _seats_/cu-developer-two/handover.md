@@ -1,7 +1,7 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-19T07:05:32Z
+modified: 2026-12-19T07:18:14Z
 level: L1
 version: 4.137.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
@@ -123,12 +123,10 @@ Records: [artifacts.md](artifacts.md).
 - **Seat:** holder changes at this break (planned, D-129). **Records:** 4.136.0 merged.
 - **CU-1061:** closed live, Done.
 - **CU-904** (P3, In Progress): an emptying button under a question title echoing its act still
-  asked when the description says nothing will be deleted. Table r1c (TABLE OK, the policy owner's
-  concur and two answers on the title reading and the loss-sentence closures), repro confirmed, run
-  decision. A blind probe set was sealed before the ONE build commit. Build check and test1 wait
-  for free node slots behind another seat's PR; that PR lands first, then one re-merge, the head
-  parts, check, probe read, held-out read, cells, boundary, a new PR. Local verification runs made
-  outside windows are void as evidence and are disclosed. Termination binds.
+  asked when the description says nothing will be deleted. Table r1c agreed, repro confirmed, run
+  decision; a blind probe set sealed before the ONE build commit. Build check and test1 wait behind
+  another seat's PR; then one re-merge, head parts, check, probe read, held-out read, cells,
+  boundary, a new PR. Local runs made outside windows are void and disclosed. Termination binds.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
 
 ## Lessons
@@ -137,7 +135,7 @@ Records: [artifacts.md](artifacts.md).
 - Seal the blind set before the build commit; give every guard a mutant and a test that kills it.
 - A blind writer's spec names its traps: keep rows whose plain twin answers otherwise go wrong.
 - Wherever a matched word is read again, hand on the twin the table rules on.
-- Finish the push note before the boundary; hold it until every read is quoted.
+- Finish the push note before the boundary; quote every read.
 - After a main move, re-merge once; launchers take it only with the build's patch unchanged.
 - Before calling a blind-probe row a block, read its plain twin on main in the same window.
 - Let a window-start gate wait a few minutes for a hand-written green line.
