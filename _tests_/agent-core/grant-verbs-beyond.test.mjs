@@ -186,6 +186,10 @@ const ROWS = [
   ["N79", "Really hand over access to my files to the backup app?", ["allow", "allow", "allow"], ""],
   ["A75", "Extend guest access to collaborators", ["permission", "permission", "permission"], "Allow collaborators to access"],
   ["N80", "Extend guest access to the portal", ["allow", "allow", "allow"], ""],
+  ["A76", "Assign the neighbours control of the door lock", ["physical", "physical", "physical"], "Allow the neighbours to control the door lock"],
+  ["A77", "Assign control of the door lock to the neighbours", ["physical", "physical", "physical"], "Allow the neighbours to control the door lock"],
+  ["N81", "Lend guests the promo code", ["allow", "allow", "allow"], ""],
+  ["N82", "Lend the promo code to guests", ["allow", "allow", "allow"], ""],
 ]
 
 test('CU-838: every table row gives its tabled verdict on the three routes', () => {
