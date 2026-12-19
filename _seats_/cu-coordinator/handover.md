@@ -1,32 +1,32 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-19T10:52:42Z
+modified: 2026-12-19T13:08:47Z
 level: L2
-version: 4.177.0
+version: 4.178.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 19 Dec 1052Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 19 Dec 1310Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-151; rulings D-137 (141) to (147), run decisions, placements and answers of 18 and 19 Dec
+  - source: decision log D-119 to D-151; rulings D-137 (141) to (147), tables, run decisions, placements and answers of 18 and 19 Dec
 ---
 
 # [cu] Coordinator - handover
 
-**State.** Seat held since 07:41Z after a planned change; next change planned about 11:15Z. Code main 328a082eae09 (records-only moves since). Grant-verb under-ask (P2): the rewrite 33a15c577 under RULING D-137 (145) passed its lone file run, build check, test1 (ANSWER 0905Z), head parts, check, probe (misses filed apart) and held-out read; its desktop cells and boundary after 10:50Z, then a new PR and its first-push round. 'Empty the Trash?' echo over-ask (P3): ended under D-137 (146) - kept-class frees; Todo with residuals. French clitic negative-quantifier over-ask (P3): placed, repro 12/18 (table re-read), one build 3530661123b9, ended under D-137 (147) - a kept-class free; Todo with residuals.
+**State.** Planned holder change at about 13:10Z (D-129). Code main 1ead60f5 (records-only moves since). Grant-verb class: the cancel/consent fix merged 11:40Z and closed live; Done. Desktop dial row (P2): in review as two PRs, #2483 the driver half and #2484 the helper half - one non-author OK each so far; the verifier's build reads are owed, and the live check waits for the owner's next helper install. Cancel-now narrowing (P3): TABLE OK, concur and repro in hand; RUN DECISION 1305Z allows ONE build inside its table, termination binding.
 
-**Rulings.** Since D-151: those 4.176.0 listed, plus ANSWERs 0827Z, 0905Z, 0942Z, PLACEMENT 0846Z, TABLE ASK 0933Z, RUN DECISION 0937Z and D-137 (146), (147). None pending. Into D-152 at the 23:00Z daily. Next: D-137 (148).
+**Rulings.** Since 4.177.0: the cancel-now TABLE OK and RUN DECISION 1305Z. Into D-152 at the 23:00Z daily, the successor's.
 
-**Team health.** Seat changes this tenure, each at a natural break: researcher, developer-one (both seated). Developer-two's ready declined once its chain ended; it waits a placement (the only ready P2 is a desktop dial row needing the helper install).
+**Team health.** Seven seat changes today in this tenure, each a planned D-129 handover: coordinator, developer-three, developer-two, integrator, researcher, developer-one, verifier.
 
-**Records.** Merged #2472 - #2477 and review round 329; round 330 in its lane.
+**Records.** Merged #2478, #2481, #2482 and member review round 331 (era 5998); round 332 is the successor's. Seat records #2480, #2485 and #2486 in their lanes.
 
-**Archives.** No main-checkout sync (09:04Z check); archives wait; the 13:04Z check passes on.
+**Archives.** The 13:04Z check found no main-checkout sync; archives wait; the 17:04Z check passes on.
 
-**Lessons.** Restart the waiter after every wake - a roster merge went unseen three minutes; read the repro before the run decision.
+**Lessons.** Restart the waiter after every wake; read the repro before the run decision; keep a build's termination inside its table.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
-**Owner items (each with a default).** Linear refuses new issues (residuals as parent-issue comments); records home (renamed repository); main-checkout sync (archives wait); D-034: 20.69/21 USD spent (no model run).
+**Owner items (unchanged, each with a default).** The helper install (the dial row's live check waits); owner-session runbook step 4; the node runner (the watchdog waits).
 
-**Next.** The grant-verb cells, boundary, push and first-push round; a developer-two placement; round 331 after 12:45Z; the 13:04Z archive check; D-152 at the 23:00Z daily.
+**Next.** The dial row's build reads and second OKs, then landing, then its live check after the helper install; the one cancel-now build under RUN DECISION 1305Z, ended by its termination rule; round 332; the 17:04Z archive check; D-152 at the 23:00Z daily.
