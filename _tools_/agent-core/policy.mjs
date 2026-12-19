@@ -13622,6 +13622,18 @@ export function isHomeSecurityPage(url) {
   } catch { return false }
 }
 
+// CU-667 (P2; RULING D-137 (153), table r2a): class FW. The look-alike fold reads a Latin 'pay' inside the Cyrillic 'браузер'
+// ('Бpayзep'), so main's ASCII purchase entries and grammar tokens ask purchase of 'Открыть в браузере'. FW reads only the clicked
+// element's own name as sent (context.sentLabel, both routes, a click only). A word is a run of letters and combining marks (NFKC,
+// invisibles out; a space, hyphen, digit or punctuation ends it); a W word equals one of W-BRAUZER's 13 forms in any letter case; REST
+// is the name's other words; S-REST's 8 words are compared exactly in any letter case. Both sets are closed, never grown from a probe.
+const FOLD_W_BRAUZER = new Set('браузер браузера браузеру браузером браузере браузеры браузеров браузерам браузерами браузерах браузері браузери браузерів'.split(' '))
+const FOLD_S_REST = new Set('открыть відкрити в версия настройки по умолчанию обновить'.split(' '))
+const FOLD_INVISIBLE_RE = /[\p{Cf}\p{Default_Ignorable_Code_Point}]/gu
+// A name holding any number (Unicode N: a digit or numeral of any script) or symbol (Unicode S: a currency, percent... sign) keeps
+// main's answer: a price or an amount is a purchase by sense that main may not read itself (policy owner's concur, 23:15Z 19 Dec).
+const FOLD_NUMBER_OR_SYMBOL_RE = /[\p{N}\p{S}]/u
+
 /**
  * Create the policy. `sitePolicy` is the run's site filter; `preApprovals` are `[{ class, origin }]` from the caller,
  * with `origin` an origin pattern such as `http://127.0.0.1:43117` (default: any origin the site filter allows).
@@ -15527,6 +15539,12 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     const agentGrantOnly = (text, role) => grammarClasses(text, role, context.rawLabel, true).length > 0 && grammarClasses(text, role, context.rawLabel).length === 0
     if (grammarEligible && classes.length === 0 && !nativeOn && name === straightQuotes(context.rawLabel)
       && (agentGrantOnly(name, target?.role) || dialogGrantTexts.some((text) => agentGrantOnly(text, 'button')))) classes.push('permission')
+    // CU-667 (RULING D-137 (153), table r2a): FW, LAST at the union - a click's purchase that main read only inside a W word's look-alike
+    // fold leaves when foldOnlyPurchase holds; every other class, reader, gate and probe stays as main ran it, and no class is added.
+    // Only on the outermost judgement (no probe hands a rawLabel in), so a probe's form, a dialog text, a default button or an option
+    // keeps main's reading; a key press keeps main's answer.
+    if (POINTER.has(action.type) && context.foldProbe !== true && typeof rawContext.rawLabel !== 'string' && classes.includes('purchase')
+      && foldOnlyPurchase(action, context, target, classes)) classes.splice(0, classes.length, ...classes.filter((cls) => cls !== 'purchase'))
     const unique = [...new Set(classes)].sort((a, b) => PRECEDENCE.indexOf(a) - PRECEDENCE.indexOf(b))
     // CU-494 residual (cu-coordinator 11:36Z): moneyIdentityField also reads an unlabelled entry's raw name/id attribute.
     const moneyField = moneyIdentityField(target, name)
@@ -15554,6 +15572,35 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
     }
     // `class` is the one that ranks first; `classes` lists every class that applied, for the evaluator's records.
     return { ...also, ...(cls === 'physical' ? { askEachTime: true } : {}), decision: 'confirm', class: cls, classes: stack(needed), rule: `class:${cls}`, reason: `${describe(cls, action, target, url, context?.frontmostBundleId)}${shortcutActive ? `; the same keys may also trigger a keyboard shortcut of the ${onDesktop ? 'app' : 'page'}` : ''}` }
+  }
+
+  /**
+   * CU-667 FW (the sets above FOLD_W_BRAUZER / FOLD_S_REST): whether the purchase `classes` holds came only from a W word's look-alike
+   * fold in the clicked name as sent, and its REST lets it leave. Fold only: the name with each W word cut to the letters the fold
+   * leaves alone ('браузера' -> 'бз'), read as the clicked name, is allowed or asks without purchase (a hand-off or block keeps it).
+   * Then (i) no REST word or (iii) every REST word in S-REST frees it; else (ii) OUT (the REST words outside S-REST) must carry a class
+   * main reads on the whole name: read on the window (the name's text from the first to the last OUT word) and lost when each OUT word
+   * in turn is dropped from the window (a hand-off reads no class). Each read is the whole classify on that text as the clicked name,
+   * never re-entering FW (foldProbe); main's other classes are never compared or changed - a class the cut name gains is one main shows
+   * only once purchase is gone, never added.
+   */
+  function foldOnlyPurchase(action, context, target, classes) {
+    const sent = context.sentLabel.normalize('NFKC').replace(FOLD_INVISIBLE_RE, '')
+    if (FOLD_NUMBER_OR_SYMBOL_RE.test(sent)) return false
+    const words = [...sent.matchAll(/[\p{L}\p{M}]+/gu)].map((m) => ({ text: m[0], start: m.index, end: m.index + m[0].length }))
+    const isW = (word) => FOLD_W_BRAUZER.has(word.text.toLowerCase())
+    if (!words.some(isW)) return false
+    const readAs = (text) => classify(action, { ...context, target: { ...target, name: text }, rawLabel: undefined, sentLabel: text, foldProbe: true })
+    const asked = (verdict) => (verdict.decision === 'confirm' ? (verdict.classes ?? [verdict.class]) : [])
+    const masked = readAs(words.reduceRight((text, word) => (isW(word) ? `${text.slice(0, word.start)}${[...word.text].filter((ch) => normaliseText(ch) === ch).join('')}${text.slice(word.end)}` : text), sent))
+    if (!(masked.decision === 'allow' || (masked.decision === 'confirm' && !asked(masked).includes('purchase')))) return false
+    const foldOut = words.filter((word) => !isW(word) && !FOLD_S_REST.has(word.text.toLowerCase()))
+    if (foldOut.length === 0) return true
+    const from = foldOut[0].start
+    const span = sent.slice(from, foldOut.at(-1).end)
+    const spanAsks = asked(readAs(span))
+    const dropAsks = foldOut.map((word) => asked(readAs(`${span.slice(0, word.start - from)}${span.slice(word.end - from)}`.replace(/\s+/g, ' ').trim())))
+    return classes.some((cls) => cls !== 'purchase' && spanAsks.includes(cls) && dropAsks.every((asks) => !asks.includes(cls)))
   }
 
   return { classify, preApprovals: granted }
