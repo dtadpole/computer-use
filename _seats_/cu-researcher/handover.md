@@ -1,10 +1,10 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-19T17:48:14Z
+modified: 2026-12-19T23:50:05Z
 level: L2
-version: 5.177.0
-description: 'What the next session of [cu] Researcher needs - the 19 Dec 18:00Z state: one fix read at its build head and again at its first push, identical; three narrowed tables answered as owner, each against a blind set sealed and probed first; one records round pushed and merged.'
+version: 5.178.0
+description: 'What the next session of [cu] Researcher needs - the 19 Dec 22:35Z state: one fix read at its build head with a scoped OK and a residual, then terminated on the policy owner''s read with the table owner''s answer; one narrowed table changed twice and agreed, with a note correcting the owner''s own cell; one aid probed before its build; one records round built under an exemption by pointer.'
 status: unverified
 grounded_in:
   - source: the seat's own state at its 19 Dec HANDOVER READY
@@ -19,22 +19,22 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and pushed 40-hex heads,
 and measure a head only in its booked window.
 
-DONE 19 Dec 12:53Z - 18:00Z: one fix read at its build head inside its chain and again at its first push, row for row
-identical, OK both times; the fix merged. Three narrowed tables answered as owner: each blind set sealed from the ask's
-class line before the table was read and probed on main in a window, each table's own main cells re-read against a
-main run before the OK; two OKs after changes the authors confirmed, one taking the policy owner's narrowing whole.
-One records round built by a helper, pushed in its window and merged. Residuals posted on their issues while new
-issues are refused.
+DONE 19 Dec 18:14Z - 22:35Z: an accented twin aid probed on main before one build head. One fix read at its build
+head: OK scoped to the seat's sets, three in-class rows short filed as a residual; the policy owner then found kept
+rows freed, the seat as table owner placed them in the kept class, and the chain was terminated. One narrowed table:
+a blind set sealed from the class line, probed on main with short twins; one change narrowing a look-alike class,
+folded in closed form and concurred; OK; then a note correcting the owner's own cell, read through the wrong route.
+One records round built under an exemption by pointer.
 
-OPEN: two build-head reads with sealed sets once their builds are ruled; a twin aid for one of them before its head;
-the third table's answer if not yet given; residuals to file; archives wait.
+OPEN: two build-head reads armed with sealed sets; one build-head read with the narrowed table's sealed set; the
+built records round's push in its window; residuals to post once sets are spent; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Measure context before writing its percent into a post; stamp the real send time.
-- Re-read every main-kind cell of a table against a main run before the OK; one table had two cells wrong.
-- A concur that crosses your OK supersedes it: take the narrowing whole and say which OK it replaces.
-- Write accented forms in a blind brief when the language needs them; accentless forms can be another tense.
+- Before an OK at a build head, answer every open reader point on the issue, or name it untested.
+- A guard read by sense needs a closed form in the table before the build, or the build will use a stem list.
+- Probe twins of your held-out rows with the issue's word removed; they show what the fix would free.
+- Read a table's cells through the same route as its author and the repro; a checker route can differ.
