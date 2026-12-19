@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-19T12:00:49Z
+modified: 2026-12-19T17:57:52Z
 level: L1
-version: 4.140.0
+version: 4.141.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -123,23 +123,24 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (19 Dec)
 
-- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.139.0 merged.
-- **CU-448** (P2, driver half): ONE build committed - the desktop target carries the helper's
-  dial-row read with inRow, so the existing dial-row gate asks; policy unchanged. Build check
-  asked; then a PR and two non-author OKs. The helper half is another seat's.
-- **CU-633** (P3, In Progress): the cancel-label split; a main re-measure window asked, then
-  table r1 and the TABLE ASK; the narrowing half needs the coordinator's ask-removal call.
+- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.140.0 merged.
+- **CU-633** (P3): Done - the narrowing half merged and closed live; its residuals are listed on
+  the issue for filing once Linear takes new issues.
+- **CU-448** (P2): both halves merged (driver, helper); the live close waits on the next helper install.
+- **CU-900** (P2, In Progress): table phase only. The main re-measure reproduced; a narrowed table
+  closes the two failing classes by form; the table owner's questions are answered. Next its TABLE OK,
+  the concur, a premise repro and the coordinator's narrowed-scope ruling - no build before it.
 - **CU-942 / CU-904** (P3, Todo): terminated at their builds; residuals filed.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
 
 ## Lessons
 
-- A blind read blocks only on a head-only ask, a moved keep row or a freed main ask.
-- Seal the blind set before the build commit; give every guard a mutant and a test that kills it.
-- A blind writer's spec names its traps: keep rows whose plain twin answers otherwise go wrong.
-- Wherever a matched word is read again, hand on the twin the table rules on.
-- After a main move, re-merge once; launchers take it only with the build's patch unchanged.
-- Before calling a blind-probe row a block, read its plain twin on main in the same window.
-- A stop that keeps main's ask reads by role through main's own sets, never a member list.
-- A bound on what follows the verb must read the whole description, not one sentence.
-- Never run a test, mutant or suite outside a booked window - not even a build's local check.
+- Re-measure a terminated issue from its last build's own rows plus the finder's NOT OK rows.
+- Close a failing class by form - what may follow a member, what may sit between - never by word lists.
+- Measure every new twin on main before the TABLE ASK.
+- A head built before a code move: finish its reads, re-merge once, re-check, then push.
+- Check that a fresh PR branch name is unused; an issue's older half may hold it.
+- Post every chain step's result on the issue with exact times; explain any non-zero step rc.
+- A PR body line naming the other half must not carry a closing keyword.
+- Seal the blind set before the build commit; give every guard a killed mutant.
+- Never run a test, mutant or suite outside a booked window.
