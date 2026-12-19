@@ -31,9 +31,9 @@ test('CU-633: a bare Cancel now and its locale twins ask delete on a billing / s
   }
 })
 
-test('CU-633: elsewhere a bare Cancel now keeps main (purchase in English, free in the locales) - the narrowing half waits on rule-1', () => {
+test('CU-633: elsewhere a bare English Cancel now is free (the narrowing half, CU-633\'s one build, RUN DECISION 1305Z) - a URL word keeps purchase; the locales stay free', () => {
   for (const url of ['https://news.example/article/42', 'https://app.example/settings/profile', 'https://app.example/uploads', 'https://app.example/billingsupport']) {
-    assert.deepEqual(click('Cancel now', url), ['purchase'], url)
+    assert.deepEqual(click('Cancel now', url), url.endsWith('/billingsupport') ? ['purchase'] : [], url)
     for (const name of ['Jetzt kündigen', 'Annuler maintenant', 'Nu opzeggen', '立即取消']) assert.deepEqual(click(name, url), [], `${name} @ ${url}`)
   }
 })

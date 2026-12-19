@@ -15065,7 +15065,21 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       if (probe.decision === 'block' || probe.decision === 'handoff') return probe
       if (probe.decision === 'confirm') for (const cls of probe.classes ?? [probe.class]) classes.push(cls)
     }
-    if (grammarEligible && classes.length === 0 && !nativeOn && !ownPreferenceGrant) for (const cls of grammarClasses(name, target?.role, context.rawLabel)) classes.push(cls)
+    // CU-633 (narrowing half; the D-108 rule-1 call of the coordinator's run decision 13:05Z, inside the policy owner's concur (2) / (3)):
+    // a bare English 'Cancel now' - the whole label as judged and as sent (rawLabel: a probe form of 'Cancel now?' or 'Please cancel now'
+    // keeps main), one optional final '.' or '!' - takes no grammar ask (free, as bare 'Cancel') on an http(s) page whose URL (hostname,
+    // path, query, hash) holds no billing / subscribe / subscription(s) / membership(s) / plan(s) word STARTING at a word edge (CU-476's
+    // leading edge; D-136 (3)'s safe side: a longer word so started, 'billingsupport', keeps main). Those words also cover every billing
+    // page (CU-537's test above asks delete there first), so no separate page test. Named limits: the desktop route keeps purchase
+    // (concur (2)); a URL word keeps main (concur (3)); the locale twins are untouched.
+    const englishBare = /^\s*cancel\s+now\s*[.!]?\s*$/i
+    const bareCancelNowOff = englishBare.test(String(name ?? '')) && englishBare.test(String(context.rawLabel ?? '')) && (() => {
+      try {
+        const u = new URL(url)
+        return /^https?:$/.test(u.protocol) && !/(?:^|[^a-z0-9])(?:billing|subscribe|subscriptions?|memberships?|plans?)/i.test(`${u.hostname} ${u.pathname} ${u.search} ${u.hash}`)
+      } catch { return false }
+    })()
+    if (grammarEligible && classes.length === 0 && !nativeOn && !ownPreferenceGrant && !bareCancelNowOff) for (const cls of grammarClasses(name, target?.role, context.rawLabel)) classes.push(cls)
     // #841 r3 (cu-developer-three 01:35Z; the older class leads): the people-list row returns permission first, which dropped the older
     // submit 'Upload user list' asked on main - keep it beside permission (a union, like 'Upgrade to options level 2').
     if (grammarEligible && classes.includes('permission') && !classes.includes('submit') && /^\s*upload\s+(?:all\s+|my\s+|your\s+|the\s+|a\s+)?users?\s+lists?\s*$/i.test(String(name ?? ''))) classes.push('submit')
