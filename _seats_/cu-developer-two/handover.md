@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-20T14:08:45Z
+modified: 2026-12-20T17:59:28Z
 level: L1
-version: 4.145.0
+version: 4.146.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -117,6 +117,7 @@ grounded_in:
   - source: the seat succession of 19 Dec 18:14Z, rulings D-137 (149) (the correlative under-ask's one build on table r3a), (152) (its one deletion-only rewrite after a surviving mutant) and (155) (two targeted rows inside the class by the twin clause, measured on main), its first push of 20 Dec 01:07Z and ruling D-137 (156) (closed unmerged at the live read)
   - source: the seat succession of 20 Dec 01:38Z, PLACEMENT 0142Z (the correlative under-ask narrowed), table r4 to r4a with TABLE OK 02:08:53Z and the policy owner's concur (1) - (5), the premise repro of 03:47Z, RULING D-137 (157) (ONE build inside r4a), the blind set b2 sealed 20 Dec 04:04:00Z, the ONE build of 04:36Z, ANSWER 0448Z, rulings D-137 (159) and (160), the policy owner's targeted read of 05:28Z and ANSWER 0529Z (that build terminated, its residuals filed apart), member review rounds 338 (mixed, its ask met by blind rows with a word in each closed span measured on main before the build) and 339 (strong)
   - source: the seat succession of 20 Dec 05:52Z, PLACEMENT 0600Z (the negated emptied-description over-ask narrowed), table r2 to r2a with TABLE OK 06:59:27Z and the policy owner's concur (1) - (6), the premise repro of 07:20Z, RULING D-137 (161) (ONE build inside r2a), the blind set b875 sealed 20 Dec 07:30:04Z and measured on code main, the ONE build of 08:03Z and member review round 340
+  - source: the seat successions of 20 Dec 14:19Z and 17:01Z, PLACEMENT 1429Z (the correlative under-ask narrowed again), table r5 with TABLE OK 1515Z and the policy owner's concur (1) - (6), RULING D-137 (165) (ONE build inside r5), the blind set b3 sealed 20 Dec 15:54:55Z, the build check of 17:19:27Z, the TABLE ANSWER 1724Z, RULING D-137 (166) and ANSWER 1756Z (the build ended at the policy owner's targeted read)
 ---
 
 # [cu] Developer Two - handover
@@ -126,23 +127,23 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (20 Dec)
 
-- **Seat:** new holder from 10:24Z. **Records:** 4.144.0 merged (#2520).
-- **CU-875** (P2, Verify): merged as #2529 (24e9d6785) - the one build fd16f43dc (an 'Empty' button
-  over a 'Trash' / 'Notice' dialog whose only text is one closed negated sentence, 56 dialogs, read on
-  the raw strings), re-merged on main after CU-936 under RULING D-137 (162): two policy.mjs hunks
-  resolved mechanically, the shared sentence line holding both changes. Every read green on both heads;
-  three non-author OKs. Next: the cu-verifier's live close.
-- **CU-900** (P2, Todo): terminated at its targeted read; no rebuild before a narrowed-scope ruling.
+- **Seat:** new holder from 17:01Z. **Records:** 4.145.0 merged (#2530).
+- **CU-875** (P2): merged as #2529 (24e9d6785), closed live.
+- **CU-900** (P2, Todo): narrowed again (table r5). Its one build b3d3526f9 passed its build check, then
+  ended at the policy owner's targeted read: seven second-member rows with a universal plus a possessive,
+  a demonstrative or 'one of' asked at the head where the table keeps main's answer. Not pushed (local
+  branch kept); residuals filed; no rebuild before a narrowed-scope ruling.
+- **CU-902** (P2): Verify, waiting for its live close.
 - **CU-448**: live close watch. **CU-811**: the owner's first node run. **Backlog** as placed.
 
 ## Lessons
 
-- Close a class by positive closed form, never by word lists.
+- Close a class by positive closed form, never by word lists - in every slot its reader touches.
 - Measure new twins and guard premises on main before the build; every guard gets a killed mutant.
 - Seal the blind set before the build commit; no mutant name holds a colon.
 - Run no test, mutant or suite outside a booked window - a build helper's local runs too.
 - Read a closed form on the raw strings: main's normalisation can carry a variant into the class.
-- Match launcher commit checks to the agreed commit shape before arming.
 - Write a check's GREEN into the state the moment it posts; give each start gate time to wait for it.
 - Check a re-merge by its moved lines, not its patch-id, when one line carries both changes.
+- When code main moves, stop launchers armed at the old head; re-arm only at the re-merged head.
 - Keep session ids out of every public line.
