@@ -7903,6 +7903,132 @@ function offlistDeleteTwin(text) {
   const twin = text.replace(TRASH_OFFLIST_DELETE_PARTICIPLE, 'deleted')
   return twin === text ? null : twin
 }
+// CU-877 (narrowed table r4, TABLE OK 1842Z with its readings (1) - (4); the policy owner's concur (1) - (6)): under the trash
+// dialog the counterfactual perfect ('The items in the Trash would have been deleted.') asked through the bare 'would' of EN_WOULD,
+// though it states no pending act. EN_WOULD and EN_PENDING_AUX are unchanged; ONE masked reading in the nlPastWerdenMasked form.
+// RULE R1 (frees only), a closed form by role: the full word 'would' (or would've), adverbs, have / 've, adverbs, been | got |
+// gotten, adverbs, then a covered delete participle - a member of TRASH_DELETE_VERB, or one of CU-871's set read through its
+// 'deleted' twin (offlistDeleteTwin) - or have + adverbs + a covered participle directly (the active perfect). Adverbs: an -ly
+// word, already, also, still, even, ever, just, long since, by now, alone or comma-set ('would, by now, have'). Any other word in a
+// slot keeps main's marker; the clitic 'd is free on main.
+// R1 frees only a sentence in which P1 - P5 all hold (enWpFree, positive closed forms); any other sentence keeps main's marker.
+// The masked text has each R1 span, from 'would' up to its participle, replaced by as many word joiners (U+2060), as
+// nlPastWerdenMasked does; trashClauseAsks reads it where it reads TRASH_PENDING (the sentence, and the later clause of CU-903),
+// so it only frees, and only where the would-perfect was the sentence's last pending marker. `label` keeps the form; R1 is en.
+const EN_WP_ADVERB = String.raw`(?:\p{L}+ly|already|also|still|even|ever|just|long\s+since|by\s+now)(?!\p{L})`
+const EN_WP_ADVERBS = String.raw`(?:\s*,\s*${EN_WP_ADVERB}(?:\s+${EN_WP_ADVERB})*\s*,|\s+${EN_WP_ADVERB})*`
+const EN_WP_HEAD = new RegExp(String.raw`(?<!\p{L})would(?:['’]ve|${EN_WP_ADVERBS}\s+have)(?!\p{L})`, 'giu')
+const EN_WP_ACTIVE_SLOT = new RegExp(String.raw`^${EN_WP_ADVERBS}\s+`, 'iu')
+const EN_WP_PASSIVE_SLOT = new RegExp(String.raw`^${EN_WP_ADVERBS}\s+(?:been|got|gotten)(?!\p{L})${EN_WP_ADVERBS}\s+`, 'iu')
+const EN_WP_PARTICIPLE = new RegExp(String.raw`^(?:${TRASH_DELETE_VERB.source})`, 'iu')
+const enWpCovered = (rest) => EN_WP_PARTICIPLE.test(offlistDeleteTwin(rest) ?? rest)
+// P3's (a1) subordinators: r3a's list less 'as soon as'.
+const EN_WP_SUB = String.raw`(?:as\s+long\s+as|so\s+long\s+as|by\s+the\s+time|in\s+case|provided(?:\s+that)?|providing(?:\s+that)?|whenever|when|if|unless|once|after|before|until|till)`
+const EN_WP_SUBORDINATOR = new RegExp(String.raw`(?<!\p{L})${EN_WP_SUB}(?!\p{L})`, 'giu')
+// P2: the (b2) slots as r2a: in / within / after / before + [LIMITER] + [DET] + [MORE] + [QTY] + [MORE] + UNIT (a UNIT required).
+const EN_WP_UNIT = String.raw`(?:second|minute|hour|day|night|week|weekend|fortnight|month|year)s?`
+const EN_WP_NUMBER = String.raw`(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)`
+const EN_WP_NUM = String.raw`(?:\p{N}+(?:[.,]\p{N}+)?|${EN_WP_NUMBER}(?:[-\s]${EN_WP_NUMBER})?)`
+const EN_WP_LIMITER = String.raw`(?:less\s+than|more\s+than|under|over|up\s+to|about|around|roughly|at\s+most|at\s+least|just|only)`
+const EN_WP_DET = String.raw`(?:the\s+next|the\s+coming|the\s+last|the\s+past|the|a\s+few|a\s+couple\s+of|a|an|this|that|another|one|some|several)`
+const EN_WP_QTY = String.raw`(?:${EN_WP_NUM}(?:\s*(?:-|–|to|or)\s*${EN_WP_NUM})?|few|couple\s+of)`
+const EN_WP_MORE = String.raw`(?:more|additional|extra|further)`
+const EN_WP_DURATION = String.raw`(?:in|within|after|before)\s+(?:${EN_WP_LIMITER}\s+)?(?:${EN_WP_DET}\s+)?(?:${EN_WP_MORE}\s+)?(?:${EN_WP_QTY}\s+)?(?:${EN_WP_MORE}\s+)?${EN_WP_UNIT}`
+// P2: the (b1) elements as r2a: a future deictic ('soon' anywhere, inside 'as soon as' too), next / coming (+ QTY) + UNIT, or a /
+// an / one / QTY + UNIT + from now / today / tomorrow / hence.
+const EN_WP_DEICTIC = String.raw`(?:tomorrow|tonight|soon|shortly|later|eventually|before\s+long|by\s+then|in\s+(?:the\s+)?future|(?:next|coming)\s+(?:${EN_WP_QTY}\s+)?${EN_WP_UNIT}|(?:a|an|one|${EN_WP_QTY})\s+${EN_WP_UNIT}\s+(?:from\s+(?:now|today|tomorrow)|hence))`
+const EN_WP_FUTURE = new RegExp(String.raw`(?<!\p{L})(?:${EN_WP_DEICTIC}|${EN_WP_DURATION})(?!\p{L})`, 'iu')
+// FC1 and FC2 as r3a. FC1: SUB + S + V, adjacent words - S a personal pronoun with V an AUX or a bare V word; or S = DET + one
+// word with V an AUX. FC2: 'Had' + a personal pronoun + [not] + a V word or 'been'; 'Were it not for'.
+const EN_WP_PRONOUN = '(?:i|you|he|she|it|we|they)'
+const EN_WP_FC_DET_WORDS = '(?:the|a|an|my|your|his|her|its|our|their)'
+const EN_WP_WORD = String.raw`[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*`
+const EN_WP_FC_PRONOUN = new RegExp(`^${EN_WP_PRONOUN}$`, 'iu')
+const EN_WP_FC_DET = new RegExp(`^${EN_WP_FC_DET_WORDS}$`, 'iu')
+const EN_WP_FC_AUX = [['had', 'not'], ["hadn['’]t"], ['had'], ['did', 'not'], ["didn['’]t"], ['could', 'have'], ['could', 'not', 'have'],
+  ["couldn['’]t", 'have'], ['might', 'have'], ['might', 'not', 'have']].map((form) => form.map((word) => new RegExp(`^${word}$`, 'iu')))
+const EN_WP_FC_PAST = /^(?:ran|went|came|left|took|made|gave|got|saw|said|told|knew|thought|found|kept|held|stood|began|broke|chose|drove|fell|felt|forgot|lost|met|paid|sent|sold|spent|threw|woke|wrote|won|became|brought|bought|caught|sat|slept|spoke|tore|wore)$/iu
+// P5 V WORDS (FC1's bare V, FC2's participle): letters a-z only, five or more, ending -ed, not -eed, not ending shred / embed /
+// imbed / sled; or one of the 43 listed pasts.
+const enWpFcEd = (word) => /^[a-z]{3,}ed$/i.test(word) && !/(?:eed|shred|embed|imbed|sled)$/i.test(word)
+const enWpFcV = (word) => word !== undefined && (enWpFcEd(word) || EN_WP_FC_PAST.test(word))
+const enWpFcAux = (words, k) => EN_WP_FC_AUX.some((form) => form.every((re, j) => k + j < words.length && re.test(words[k + j])))
+// Words (letters and digits, an inner apostrophe or hyphen kept) and single punctuation marks.
+const EN_WP_TOKEN = new RegExp(String.raw`${EN_WP_WORD}|[^\s\p{L}\p{N}]`, 'gu')
+const enWpFcTokens = (text) => text.match(EN_WP_TOKEN) ?? []
+// FC1 on a clause's own words (after its subordinator).
+const enWpFc1 = (own) => {
+  const w = enWpFcTokens(own)
+  if (EN_WP_FC_PRONOUN.test(w[0] ?? '')) return enWpFcAux(w, 1) || enWpFcV(w[1])
+  return EN_WP_FC_DET.test(w[0] ?? '') && /^[\p{L}\p{N}]/u.test(w[1] ?? '') && enWpFcAux(w, 2)
+}
+// FC2 at the sentence's first word w[0].
+const enWpFc2 = (w) => {
+  if (/^were$/iu.test(w[0] ?? '')) return /^it$/iu.test(w[1] ?? '') && /^not$/iu.test(w[2] ?? '') && /^for$/iu.test(w[3] ?? '')
+  if (!/^had$/iu.test(w[0] ?? '') || !EN_WP_FC_PRONOUN.test(w[1] ?? '')) return false
+  const p = /^not$/iu.test(w[2] ?? '') ? 3 : 2
+  return enWpFcV(w[p]) || /^been$/iu.test(w[p] ?? '')
+}
+// P1 PIECE: the sentence as written is main's sentence piece - the dialog's description (in `whole`: the sentence, the
+// description, the title, the description) is this one piece, so no '.', '!' or '?' stands before its end mark (main cuts after
+// each), it holds the text, and it is shorter than main's 300-character cut (at 300 the cut may fall inside it). Returns the
+// sentence, or null (main's answer).
+function enWpPiece(text, whole) {
+  const lines = String(whole ?? '').split('\n'), sentence = lines[0]
+  const one = lines.length >= 4 && sentence !== '' && lines[1] === sentence && lines[lines.length - 1] === sentence
+  return one && sentence.includes(text) && sentence.length < 300 ? sentence : null
+}
+// P3 CLAUSES: every (a1) subordinator clause - fronted, up to the comma directly before the main clause of the later
+// would-perfect; trailing, to the sentence end or ; / : / a dash - is in FC1, except a before / after directly after QTY + UNIT
+// followed by exactly 'that' or DET + one word, then the end mark (a time point).
+const EN_WP_TIME_POINT = new RegExp(String.raw`(?<!\p{L})${EN_WP_QTY}\s+${EN_WP_UNIT}\s+$`, 'iu')
+const EN_WP_TIME_POINT_REST = new RegExp(String.raw`^\s+(?:that|${EN_WP_FC_DET_WORDS}\s+${EN_WP_WORD})\s*[.!?]?$`, 'iu')
+const enWpClauses = (sentence) => {
+  const heads = [...sentence.matchAll(EN_WP_HEAD)].map((head) => head.index)
+  return [...sentence.matchAll(EN_WP_SUBORDINATOR)].every((sub) => {
+    const from = sub.index + sub[0].length
+    if (/^(?:before|after)$/iu.test(sub[0]) && EN_WP_TIME_POINT.test(sentence.slice(0, sub.index))) return EN_WP_TIME_POINT_REST.test(sentence.slice(from))
+    const head = heads.find((at) => at > from)
+    if (head !== undefined) {
+      const span = sentence.slice(from, head), cut = span.lastIndexOf(',')
+      return enWpFc1(cut < 0 ? span : span.slice(0, cut))
+    }
+    const rest = sentence.slice(from), end = rest.search(/[;:—\n]|\s[-–]\s/u)
+    return enWpFc1(end < 0 ? rest : rest.slice(0, end))
+  })
+}
+// P4 INVERSION SLOTS: 'should' nowhere; 'were' only as the sentence-opening 'Were it not for'; 'had' / 'hadn't' only directly after
+// SUB + S (FC1's AUX slot, whatever follows) or as the sentence-opening FC2 'Had'. An n't form counts as its word.
+const EN_WP_HAD_SLOT = new RegExp(String.raw`(?<!\p{L})${EN_WP_SUB}\s+(?:${EN_WP_PRONOUN}|${EN_WP_FC_DET_WORDS}\s+${EN_WP_WORD})\s+$`, 'iu')
+const enWpSlots = (sentence) => {
+  const tokens = [...sentence.matchAll(EN_WP_TOKEN)], w = tokens.map((token) => token[0])
+  return tokens.every((token, k) => {
+    if (/^should(?:n['’]t)?$/iu.test(token[0])) return false
+    if (/^were(?:n['’]t)?$/iu.test(token[0])) return k === 0 && enWpFc2(w)
+    if (/^had(?:n['’]t)?$/iu.test(token[0])) return EN_WP_HAD_SLOT.test(sentence.slice(0, token.index)) || (k === 0 && enWpFc2(w))
+    return true
+  })
+}
+// P1 - P5, read on the whole sentence that holds the text, never on a clause copy; P2 is (b1) / (b2).
+function enWpFree(text, whole) {
+  const sentence = enWpPiece(text, whole)
+  return sentence !== null && !EN_WP_FUTURE.test(sentence) && enWpClauses(sentence) && enWpSlots(sentence)
+}
+function enWouldPerfectMasked(text, whole = text, label = '') {
+  const t = String(text ?? '')
+  const wpSpans = []
+  for (const would of t.matchAll(EN_WP_HEAD)) {
+    const at = would.index + would[0].length, rest = t.slice(at)
+    const passive = EN_WP_PASSIVE_SLOT.exec(rest), active = EN_WP_ACTIVE_SLOT.exec(rest)
+    const to = passive !== null && enWpCovered(rest.slice(passive[0].length)) ? at + passive[0].length
+      : active !== null && enWpCovered(rest.slice(active[0].length)) ? at + active[0].length : -1
+    if (to >= 0) wpSpans.push([would.index, to])
+  }
+  if (wpSpans.length === 0 || !enWpFree(t, whole)) return t
+  let masked = t
+  for (const [from, to] of wpSpans) masked = masked.slice(0, from) + '\u2060'.repeat(to - from) + masked.slice(to)
+  return masked
+}
 function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = false, twinRead = false) {
   // CU-872 r1: an OR with main's whole answer below, return-true only - the sentence also asks when its scheduled twin
   // (enScheduledTwin) asks on this same reader, so TRASH_PENDING finds EN_WILL there, the participle must be of TRASH_DELETE_VERB /
@@ -7958,10 +8084,16 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-975 (table r1a + r1b): where TRASH_PENDING finds nothing, main returns false; an anchored present act (trashActPresent) asks
   // instead, read on its own participle - its own four-word window and its own en negative-subject head, never the sentence's first
   // removal verb ('Recently deleted items stay in the Trash; nothing is removed when you click.' stays free). Only adds asks.
-  if (!TRASH_PENDING.test(text)) return trashActPresent(text, label).some((act) => !trashNegated(text, act, true, text, ptCell) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
+  const presentAct = () => trashActPresent(text, label).some((act) => !trashNegated(text, act, true, text, ptCell) && !enNegSubjectHead(upTo(act.index), true) && !enNegHeadOpens(text, act.index))
+  if (!TRASH_PENDING.test(text)) return presentAct()
   // CU-855 (table r1a): a D1 'werden' (nlPastWerdenMasked) is no pending marker - frees only where main's only pending reading was a
   // D1 'werden'.
   if (!TRASH_PENDING.test(nlPastWerdenMasked(text, whole, label))) return false
+  // CU-877 r4: nor is a would-perfect R1 frees in a P1 - P5 sentence (enWouldPerfectMasked, with the D1 'werden' mask over it): where
+  // it was the last pending marker, the sentence reads as one with none, as above - its anchored present act decides - and keeps
+  // main's answer where that act asks, so it only frees.
+  const wpPending = (span) => TRASH_PENDING.test(nlPastWerdenMasked(enWouldPerfectMasked(span, whole, label), whole, label))
+  if (!wpPending(text) && !presentAct()) return false
   if (verb === null) return false
   // A negation counts only within four words before the delete verb ('will not be deleted'), never one in a following clause
   // ('... will be permanently deleted and can't be restored').
@@ -7981,7 +8113,8 @@ function trashClauseAsks(text, label = '', whole = text, n1 = true, ptCell = fal
   // CU-903 C1: a negated first delete verb frees the sentence only when no later en delete verb heads its own clause unfreed by its
   // own window, head or group (enLaterClauseAsks; only adds asks).
   // CU-855 (table r1a): a later clause is pending on main's reading AND on its masked text (a D1 'werden' marks nothing).
-  if (trashNegated(text, verb, true, whole, ptCell)) return enLaterClauseAsks(text, verb, TRASH_DELETE_VERB_ALL, (clause) => TRASH_PENDING.test(clause) && TRASH_PENDING.test(nlPastWerdenMasked(clause, whole, label)), (match) => trashNegated(text, match, true, whole, ptCell) || headFrees(match.index) || groupFrees(match))
+  // CU-877 r4: AND on its would-perfect mask (wpPending), whose P1 - P5 read the whole sentence, never this clause copy.
+  if (trashNegated(text, verb, true, whole, ptCell)) return enLaterClauseAsks(text, verb, TRASH_DELETE_VERB_ALL, (clause) => TRASH_PENDING.test(clause) && TRASH_PENDING.test(nlPastWerdenMasked(clause, whole, label)) && wpPending(clause), (match) => trashNegated(text, match, true, whole, ptCell) || headFrees(match.index) || groupFrees(match))
   const asks = (!headFrees(verb.index) && !groupFrees(verb))
     || [...text.matchAll(TRASH_DELETE_VERB_ALL)].some((match) => !headFrees(match.index) && !groupFrees(match) && !trashNegated(text, match, true, whole, ptCell))
   // CU-978 r4a: where main asks here - the window misses a sentence-initial 'No' + a non-item noun (item heads freed above) -
