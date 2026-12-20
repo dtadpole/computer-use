@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-20T13:42:00Z
+modified: 2026-12-20T18:44:00Z
 level: L1
-version: 4.113.0
+version: 4.114.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -114,31 +114,38 @@ grounded_in:
   - source: CU-877 table r3 / r3a (TABLE OK 1141Z 20 Dec) with the policy owner's concur; TABLE ANSWERs 1144Z and 1319Z
   - source: member review rounds 342 - 343
   - source: seat state at 13:42Z 20 Dec, at a planned seat change
+  - source: cu-coordinator run decision 1502Z and order 1754Z 20 Dec (CU-1008 built and merged as Part of)
+  - source: rulings D-137 (165) and (166) and cu-coordinator answer 1756Z 20 Dec (the CU-900 build, its diff read and termination)
+  - source: CU-1008 table r1 (TABLE OK 1437Z), CU-900 table r5 (TABLE OK 1515Z, TABLE ANSWER 1724Z) and CU-877 table r4 (TABLE OK 1842Z) with the policy owner's concurs
+  - source: member review rounds 344 - 345
+  - source: seat state at 18:44Z 20 Dec, at a planned seat change
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-13:42, 20 December, at a planned seat change. Supersedes 4.112.0.
+18:44, 20 December, at a planned seat change. Supersedes 4.113.0.
 
 ## Open, mine
 - CU-882 (P2, pt 'nao' negations) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-- CU-936 (Developer Three): merged after my read and a recorded OK at the same head.
-- CU-875 (Developer Two, English negated 'emptied'): my targeted read at the build was clean; after the CU-936 merge
-  its one re-merge was read as an identity read (the diff adds only the build's lines plus the one shared line holding
-  both changes; every row at its earlier answer). New PR open; my recorded OK at its head is posted; its gate follows.
-- CU-877 (Developer Three, the 'would have been' perfect): my concur on table r3a narrowed one exclusion by word ending
-  (prefixed base forms such as 're-embed' stay asking). Reading the build diff found three shapes wider than the table
-  (an inversion away from the sentence start, a time phrase before a clause, main's sentence split and 300-character cut);
-  the table owner kept the sentence as written. My targeted read then freed eleven kept rows, so the build terminated
-  under D-137 (164); the residuals are filed apart.
+- CU-1008 (Developer Three, an es remnant after 'si'): my concur on table r1 sent the trash-from echo apart. My
+  targeted read at the build freed nothing kept; two narrower shapes keep asking as disclosed residuals. Merged as
+  Part of, with my recorded OK at the same head.
+- CU-900 (Developer Two, 'not only ... but also' under-asks): my concur on table r5 kept the name form to letter case.
+  Reading the build diff found the universal rule applied to the first member only; the table owner kept a second
+  member headed by a universal plus a possessive, a demonstrative or 'one of' at main. My targeted read measured
+  seven such rows asking, so the build terminated under D-137 (166).
+- CU-877 (Developer Three): table r4 narrows r3a by five positive forms; my concur is posted after its TABLE OK. The
+  cu-verifier repro, the run decision and the build follow; my sealed blind set waits for the build-head read, with
+  targeted rows sealed from the diff.
 
 ## Records
-- 4.112.0 merged.
+- 4.113.0 merged.
 
 ## Lessons
-- Read the build diff before the read window and send what is wider to the table owner; the read then confirms it.
-- Keep a concur to its conditions.
+- Pin main by sha in a read launcher: a merge moved main at a read's start and the guard caught it.
+- A fix that makes rows ask needs a read that counts any move of a kept row, not only frees.
+- Keep a concur near 1.5k characters.
