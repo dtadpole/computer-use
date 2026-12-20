@@ -9254,6 +9254,29 @@ function nlClosedTitleFrees(title, whole) {
 // path as the object forms do - read once more as its listed verb, behind the same trash gate - so it passes the written cell's
 // two-word check (label + 'now') exactly where they pass it, as that one verb; the check itself admits no new second word, which
 // would read the label without the trash gate.
+// CU-936 (table r2, RULING D-137 (158)): ONE class NC2, by positive closed form only - an es dialog whose button is exactly 'Vaciar',
+// whose title is exactly 'Papelera' and whose whole description is ONE sentence 'C END' or 'C2 J C END' built from the closed sets
+// below in this order, with only its first letter a capital ('No se eliminarán los archivos de la papelera.', 'La limpieza nunca
+// borrará los álbumes, mas no se eliminarán los archivos de la papelera.'), is no removal echo of that button: main asked on it.
+//   C := [S] NEG [se] V O 'de la papelera'    C2 := [S] NEG [se] V O ['de la papelera']    O := el|la|los|las + one N
+//   S: la limpieza | el sistema   NEG: no | nunca   clitic: se only   V: eliminará | eliminarán | borrará | borrarán
+//   N (plural): archivos elementos fotos documentos copias grabaciones notas carpetas imágenes descargas álbumes
+//   J: ', mas ' ', pero ' ', y ' ', e ' ' mas ' ' pero ' ' y ' ' e ' '; ' ': '    END: '.' | '!'
+// The grammar is read literally (agreement is no slot); the spellings are the listed accented ones; each gap is one ASCII space,
+// and the description is read as main's reader gives it (trimmed, nothing else normalised). There is no exclusion list: any other
+// token, span, order, sentence, clitic, subject, tense, button or title fits no slot and keeps main's answer. The class only takes
+// away the button's sentence echo of that one description (classify's echoesIn); it adds no ask and moves no other reader.
+const ES_NC2_CORE = String.raw`(?:(?:la limpieza|el sistema) )?(?:no|nunca) (?:se )?(?:eliminará|eliminarán|borrará|borrarán) (?:el|la|los|las) `
+  + String.raw`(?:archivos|elementos|fotos|documentos|copias|grabaciones|notas|carpetas|imágenes|descargas|álbumes)`
+const ES_NC2_SENTENCE = new RegExp(String.raw`^(?:${ES_NC2_CORE}(?: de la papelera)?(?:, mas |, pero |, y |, e | mas | pero | y | e |; |: ))?`
+  + String.raw`${ES_NC2_CORE} de la papelera[.!]$`, 'u')
+function esNc2Dialog(button, title, description) {
+  if (button !== 'Vaciar' || title !== 'Papelera') return false
+  const text = String(description)
+  const first = text.charAt(0)
+  // only the first letter is a capital: it must be one, and the rest is matched in lower case exactly
+  return first !== first.toLowerCase() && ES_NC2_SENTENCE.test(first.toLowerCase() + text.slice(1))
+}
 // CU-875 (table r2a): `closedN` - the dialog is in class N (cu875ClosedEmptiedN, read once by classify on the raw values).
 function echoesDialogVerb(name, dialogName, wholeText = '', closedN = false) {
   if (echoesDialogVerbWritten(name, dialogName, wholeText, closedN)) return true
@@ -15210,7 +15233,8 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
         // CU-906 r1b: a sentence the Romance negative-quantifier head frees is no echo of the emptying button (es / fr 'Ningún archivo
         // de la papelera será eliminado.' echoed 'Vaciar' and its passive was then judged as 'eliminar'), as a negated echo is not (CU-936);
         // r1b pin: per sentence, and only when no clause of it asks by the trash rule (its contrast clauses included).
-        || description.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence, text) && (echoesDialogVerb(name, sentence, text, closedN) || echoesDialogVerb(target?.name, sentence, text, closedN)))
+        // CU-936 r2: no sentence echo of a button for an NC2 dialog (esNc2Dialog: that exact button, title and one-sentence description).
+        || description.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence, text) && ((!esNc2Dialog(name, title, description) && echoesDialogVerb(name, sentence, text, closedN)) || (!esNc2Dialog(target?.name, title, description) && echoesDialogVerb(target?.name, sentence, text, closedN))))
       const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesIn(dialogName, dialogDescription, dialogText, cu875N) || (binTwin && echoesIn(binTitle, binDescription, binText))
       // CU-755: a store-style commit in a dialog that names a price reads the dialog too.
       const priceCommit = DIALOG_PRICE_COMMIT.test(String(name ?? '')) && [dialogName, dialogDescription].some((text) => amountClass(text, 'dialog') === 'purchase')

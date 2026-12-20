@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-20T03:06:00Z
+modified: 2026-12-20T09:44:00Z
 level: L1
-version: 4.111.0
+version: 4.112.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -106,35 +106,35 @@ grounded_in:
   - source: CU-900 table r4a (TABLE OK 0208Z 20 Dec) with the policy owner's concur; TABLE ANSWER 0212Z on CU-667 with the policy answer
   - source: member review round 337
   - source: seat state at 03:06Z 20 Dec, at a planned seat change
+  - source: rulings D-137 (157) to (161) (the CU-900 build, its narrower subject slot and termination; the CU-936 and CU-875 builds)
+  - source: CU-875 table r2 / r2a (TABLE OK 0659Z, TABLE CHANGE 0704Z 20 Dec) with the policy owner's concur
+  - source: member review rounds 338 - 341
+  - source: seat state at 09:44Z 20 Dec, at a planned seat change
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-03:06Z, 20 December, at a planned seat change. Supersedes 4.110.0.
+09:44Z, 20 December, at a planned seat change. Supersedes 4.111.0.
 
 ## Open, mine
-
-- CU-882 (P2, pt 'nao' negations) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling
-  that states each role exclusion on the table as a positive closed form.
+- CU-882 (P2, pt 'nao' negations) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-
-- CU-667 (Developer Three, the Russian browser word) merged as #2512. My targeted read at its head was clean (32
-  sealed rows); the live read's 14 untabled rows (tabs, a soft hyphen, lone punctuation, double and right clicks)
-  are inside the class by the table owner's answer and mine.
-- CU-900 (Developer Two, correlatives): the seat's earlier NOT OK had no basis (D-137 (155)) - its two rows were
-  main's own over-ask, filed apart. #2510 then closed under D-137 (156): the live read found rows outside the
-  class moved. The narrowed table r4a has my concur (five conditions), and my blind set for its build is sealed.
-  Next: a diff read and targeted rows at its build commit, then my read in its window.
-- CU-936 (Developer Three, Spanish 'Vaciar' negations): table r2 asks my concur after the table owner's TABLE OK.
+- CU-936 (Developer Three, Spanish 'Vaciar' negations): one build inside table r2 under D-137 (158). My blind and
+  targeted rows were sealed before its read; the read at its build head was clean, OK posted (one row with a
+  title trailing space that main already trims is inside r2 by the table owner's answer). Next: its boundary, a new PR and
+  its first-push round.
+- CU-875 (Developer Two, English negated 'emptied'): table r2a after my note on present-state wording (four members
+  out, 56 dialogs). One build under D-137 (161); my blind and targeted rows are sealed; its read follows its chain after the CU-936 merge.
+- CU-900 (Developer Two, correlatives): terminated under D-137 (157) and (160) - my targeted read found four rows
+  outside the bound newly asking (a fronted time phrase, an indefinite universal). Back in Todo with residuals
+  filed apart (a demonstrative subject, 'that', invisible characters outside one slot).
 
 ## Records
-
-- 4.110.0 merged.
+- 4.111.0 merged.
 
 ## Lessons
-
-- Measure a basis row's deciding twin on code main before a NOT OK.
-- Seal the blind set from the table text before the build exists, and targeted rows from the diff before the read.
+- Read a diff for where the code's match is wider than the table, and seal rows on exactly that shape.
+- Know what main already normalises before labelling a row 'keep main'.

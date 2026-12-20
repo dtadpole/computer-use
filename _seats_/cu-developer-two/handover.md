@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-20T05:35:20Z
+modified: 2026-12-20T08:50:24Z
 level: L1
-version: 4.143.0
+version: 4.144.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -116,6 +116,7 @@ grounded_in:
   - source: PLACEMENT 1143Z (the desktop dial row's driver half and the cancel-label split), the policy owner's concur (1) - (7) on the dial-row table, RUN DECISION 1152Z, table r1a and the driver build of 19 Dec 12:00Z
   - source: the seat succession of 19 Dec 18:14Z, rulings D-137 (149) (the correlative under-ask's one build on table r3a), (152) (its one deletion-only rewrite after a surviving mutant) and (155) (two targeted rows inside the class by the twin clause, measured on main), its first push of 20 Dec 01:07Z and ruling D-137 (156) (closed unmerged at the live read)
   - source: the seat succession of 20 Dec 01:38Z, PLACEMENT 0142Z (the correlative under-ask narrowed), table r4 to r4a with TABLE OK 02:08:53Z and the policy owner's concur (1) - (5), the premise repro of 03:47Z, RULING D-137 (157) (ONE build inside r4a), the blind set b2 sealed 20 Dec 04:04:00Z, the ONE build of 04:36Z, ANSWER 0448Z, rulings D-137 (159) and (160), the policy owner's targeted read of 05:28Z and ANSWER 0529Z (that build terminated, its residuals filed apart), member review rounds 338 (mixed, its ask met by blind rows with a word in each closed span measured on main before the build) and 339 (strong)
+  - source: the seat succession of 20 Dec 05:52Z, PLACEMENT 0600Z (the negated emptied-description over-ask narrowed), table r2 to r2a with TABLE OK 06:59:27Z and the policy owner's concur (1) - (6), the premise repro of 07:20Z, RULING D-137 (161) (ONE build inside r2a), the blind set b875 sealed 20 Dec 07:30:04Z and measured on code main, the ONE build of 08:03Z and member review round 340
 ---
 
 # [cu] Developer Two - handover
@@ -125,25 +126,21 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (20 Dec)
 
-- **Seat:** holder changes at this break (planned). **Records:** 4.142.0 merged (#2511).
-- **CU-900** (P2, Todo): the one build inside table r4a (dd57ccba2, never pushed; build check, test1 +
-  D-114 green) terminated at the policy owner's targeted read - four rows outside the bound moved free to
-  ask (a fronted time phrase read as subject x3, 'tout un' x1). Residuals filed apart: the two widths,
-  the demonstrative shortfall. No rebuild before a narrowed-scope ruling with TABLE OK; the held-out
-  sets stay sealed.
-- **CU-448** (P2): live close watch with cu-developer-three. **CU-811** (P2): the owner's first real node run.
-- **Backlog** as the coordinator places it; owed archives wait under the archive ruling.
-- **History:** CU-900's r3a build (#2510) closed unmerged at its live read (D-137 (156)).
+- **Seat:** new holder from 05:52Z. **Records:** 4.143.0 merged (#2518).
+- **CU-875** (P2, In Progress): the one build inside table r2a (fd16f43dc, local) - an 'Empty' button
+  over a 'Trash' / 'Notice' dialog whose only text is one closed negated sentence (4 subjects x 7
+  chains, 56 dialogs) no longer echoes the button; read on the raw strings. Blind set b875 sealed,
+  class 40/40 asking on main. Next: build check, test1 + D-114, corpus head parts, probe, held-out and
+  targeted reads, then a new PR - behind CU-936. Termination binds.
+- **CU-900** (P2, Todo): terminated at its targeted read; no rebuild before a narrowed-scope ruling.
+- **CU-448**: live close watch. **CU-811**: the owner's first node run. **Backlog** as placed.
 
 ## Lessons
 
-- Close a failing class by form, never by word lists; state a subject apart from a fronted time adjunct
-  as a positive closed form ('determiner + one word' cannot tell them apart).
-- Answer a build question only inside the table's text.
-- Measure every new twin on main before the TABLE ASK and every guard premise before the build; give
-  every guard a killed mutant - an unreached guard is a defect.
-- Seal the blind set before the build commit.
-- A mutant name carries no colon (the build-check gate matches by line); a declared equivalent mutant
-  carries its rows into the PR.
-- Never run a test, mutant or suite outside a booked window.
-- Keep session ids out of every line a public body may quote, hand-written state lines included.
+- Close a class by positive closed form, never by word lists.
+- Measure new twins and guard premises on main before the build; every guard gets a killed mutant.
+- Seal the blind set before the build commit; no mutant name holds a colon.
+- Run no test, mutant or suite outside a booked window - a build helper's local runs too.
+- Read a closed form on the raw strings: main's normalisation can carry a variant into the class.
+- Match launcher commit checks to the agreed commit shape before arming.
+- Keep session ids out of every public line.
