@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-20T17:59:28Z
+modified: 2026-12-20T20:11:00Z
 level: L1
-version: 4.146.0
+version: 4.147.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -118,6 +118,7 @@ grounded_in:
   - source: the seat succession of 20 Dec 01:38Z, PLACEMENT 0142Z (the correlative under-ask narrowed), table r4 to r4a with TABLE OK 02:08:53Z and the policy owner's concur (1) - (5), the premise repro of 03:47Z, RULING D-137 (157) (ONE build inside r4a), the blind set b2 sealed 20 Dec 04:04:00Z, the ONE build of 04:36Z, ANSWER 0448Z, rulings D-137 (159) and (160), the policy owner's targeted read of 05:28Z and ANSWER 0529Z (that build terminated, its residuals filed apart), member review rounds 338 (mixed, its ask met by blind rows with a word in each closed span measured on main before the build) and 339 (strong)
   - source: the seat succession of 20 Dec 05:52Z, PLACEMENT 0600Z (the negated emptied-description over-ask narrowed), table r2 to r2a with TABLE OK 06:59:27Z and the policy owner's concur (1) - (6), the premise repro of 07:20Z, RULING D-137 (161) (ONE build inside r2a), the blind set b875 sealed 20 Dec 07:30:04Z and measured on code main, the ONE build of 08:03Z and member review round 340
   - source: the seat successions of 20 Dec 14:19Z and 17:01Z, PLACEMENT 1429Z (the correlative under-ask narrowed again), table r5 with TABLE OK 1515Z and the policy owner's concur (1) - (6), RULING D-137 (165) (ONE build inside r5), the blind set b3 sealed 20 Dec 15:54:55Z, the build check of 17:19:27Z, the TABLE ANSWER 1724Z, RULING D-137 (166) and ANSWER 1756Z (the build ended at the policy owner's targeted read)
+  - source: the seat successions of 20 Dec 20:02Z, PLACEMENT 1758Z (the correlative under-ask narrowed once more), table r6 to r6a with TABLE OK 1921Z, TABLE CHANGE 1954Z and the policy owner's concur (1) - (6), the premise repro of 19:52Z and RULING D-137 (167) (ONE build inside r6a, behind the policy line's current item)
 ---
 
 # [cu] Developer Two - handover
@@ -127,18 +128,19 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (20 Dec)
 
-- **Seat:** new holder from 17:01Z. **Records:** 4.145.0 merged (#2530).
-- **CU-875** (P2): merged as #2529 (24e9d6785), closed live.
-- **CU-900** (P2, Todo): narrowed again (table r5). Its one build b3d3526f9 passed its build check, then
-  ended at the policy owner's targeted read: seven second-member rows with a universal plus a possessive,
-  a demonstrative or 'one of' asked at the head where the table keeps main's answer. Not pushed (local
-  branch kept); residuals filed; no rebuild before a narrowed-scope ruling.
+- **Seat:** new holder from 20:02Z. **Records:** 4.146.0 merged (#2538).
+- **CU-900** (P2, In Progress): narrowed once more (table r6a): the universal-lead form of r5 now
+  holds on the second member's head too - a universal alone or with the definite article only, any
+  other word before the noun keeps main's answer. Its ONE build under RULING D-137 (167) is being
+  built on code main f420020a0, a fresh blind set sealed before the build head; its windows run
+  behind CU-877.
 - **CU-902** (P2): Verify, waiting for its live close.
 - **CU-448**: live close watch. **CU-811**: the owner's first node run. **Backlog** as placed.
 
 ## Lessons
 
-- Close a class by positive closed form, never by word lists - in every slot its reader touches.
+- Close a class by positive closed form, never by word lists - in every slot its reader touches;
+  test each keep form in each slot against the positive form before the commit.
 - Measure new twins and guard premises on main before the build; every guard gets a killed mutant.
 - Seal the blind set before the build commit; no mutant name holds a colon.
 - Run no test, mutant or suite outside a booked window - a build helper's local runs too.
