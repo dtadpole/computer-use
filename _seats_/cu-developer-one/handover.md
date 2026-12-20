@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-19T20:37:00Z
+modified: 2026-12-20T00:13:00Z
 level: L1
-version: 4.109.0
+version: 4.110.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -99,35 +99,40 @@ grounded_in:
   - source: member review rounds 332 - 333
   - source: seat state at 17:30Z 19 Dec, at a planned seat change
   - source: rulings D-137 (148) to (150) (the CU-936, CU-900 and CU-882 ONE builds)
+  - source: rulings D-137 (150) to (154) (the CU-882 ONE build and its termination; CU-900 rewrite; CU-936 and CU-667)
+  - source: CU-667 table r2a (TABLE OK 2202Z and 2326Z 19 Dec) with the policy owner's concur and two policy reads
+  - source: member review rounds 335 - 336
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-20:37Z, 19 December, at a planned seat change. Supersedes 4.108.0.
+00:13Z, 20 December, at a planned seat change. Supersedes 4.109.0.
 
 ## Open, mine
 
-- CU-882 (P2, pt 'nao' negations): its ONE build is committed locally (table r5a): a one-sentence closed form with
-  'nao' reads as main reads its accented twin, which only frees. My runs were green (new test, every guard mutant
-  killed, the agent-core suite). A fresh blind set was sealed before the head. Next: the build check as booked, then
-  test1, head parts, check, probe, the held-out read and a new PR.
+- CU-882 (P2, pt 'nao' negations) is back in Todo under ruling D-137 (154). Its ONE build (table r5a, #2502) passed every
+  gate, but the developer cross-check found 13 rows outside the table's F form freed: unaccented or off-list
+  quantifiers and adverbs, and a word after the object. The slot
+  exclusions were an accent-exact word list where the table rules by role. No rebuild before a narrowed-scope
+  ruling; state each role exclusion on the table as a positive closed form first.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
 
-- CU-936 (Developer Three, Spanish negated futures): its ONE build is committed. My diff read is posted - one point
-  to test: other removal words are read from a stem list, so a removal by sense outside it may not keep the ask.
-  Targeted rows are sealed; my read is booked last in its chain.
-- CU-900 (Developer Two, correlatives): my concur is in table r3a; blind rows sealed for the targeted read at its
-  build.
+- CU-900 (Developer Two, correlatives): ONE build after its one rewrite (899676aad). My targeted read is posted: the
+  blind rows clean, but two targeted rows ask at the head where main is free (a negated or questioned removal in the
+  second member) - a basis; the coordinator's ruling follows the table owner's answer.
+- CU-667 (Developer Three, the Russian browser word): table r2a concurred with conditions, plus two policy reads
+  (every remaining word must carry the staying class; no digit or symbol in the name). Its ONE build is committed;
+  my targeted read comes in its chain.
+- CU-936 ended on the seat's targeted-read basis (ruling D-137 (151)).
 
 ## Records
 
-- 4.108.0 merged.
+- 4.109.0 and the 19 December reflection merged.
 
 ## Lessons
 
-- Measure every main cell you table, or mark it unmeasured and name its prober.
-- A re-sent ask is cheap: confirm an ask reached its seat when no answer comes.
-- Seal blind and targeted rows before the head they read.
+- A ported launcher keeps the caller's interpreter on its PATH, or its DONE fails silently.
+- Probe a role exclusion with unaccented and off-list members before the head: a word list lets them through.
