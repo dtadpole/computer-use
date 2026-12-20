@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-20T08:50:24Z
+modified: 2026-12-20T14:08:45Z
 level: L1
-version: 4.144.0
+version: 4.145.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -126,12 +126,12 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (20 Dec)
 
-- **Seat:** new holder from 05:52Z. **Records:** 4.143.0 merged (#2518).
-- **CU-875** (P2, In Progress): the one build inside table r2a (fd16f43dc, local) - an 'Empty' button
-  over a 'Trash' / 'Notice' dialog whose only text is one closed negated sentence (4 subjects x 7
-  chains, 56 dialogs) no longer echoes the button; read on the raw strings. Blind set b875 sealed,
-  class 40/40 asking on main. Next: build check, test1 + D-114, corpus head parts, probe, held-out and
-  targeted reads, then a new PR - behind CU-936. Termination binds.
+- **Seat:** new holder from 10:24Z. **Records:** 4.144.0 merged (#2520).
+- **CU-875** (P2, Verify): merged as #2529 (24e9d6785) - the one build fd16f43dc (an 'Empty' button
+  over a 'Trash' / 'Notice' dialog whose only text is one closed negated sentence, 56 dialogs, read on
+  the raw strings), re-merged on main after CU-936 under RULING D-137 (162): two policy.mjs hunks
+  resolved mechanically, the shared sentence line holding both changes. Every read green on both heads;
+  three non-author OKs. Next: the cu-verifier's live close.
 - **CU-900** (P2, Todo): terminated at its targeted read; no rebuild before a narrowed-scope ruling.
 - **CU-448**: live close watch. **CU-811**: the owner's first node run. **Backlog** as placed.
 
@@ -143,4 +143,6 @@ Records: [artifacts.md](artifacts.md).
 - Run no test, mutant or suite outside a booked window - a build helper's local runs too.
 - Read a closed form on the raw strings: main's normalisation can carry a variant into the class.
 - Match launcher commit checks to the agreed commit shape before arming.
+- Write a check's GREEN into the state the moment it posts; give each start gate time to wait for it.
+- Check a re-merge by its moved lines, not its patch-id, when one line carries both changes.
 - Keep session ids out of every public line.
