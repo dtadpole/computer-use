@@ -2156,6 +2156,15 @@ function trashEsNonAsserting(piece, arm) {
 }
 const TRASH_ES_NP_START = new RegExp(String.raw`(?<!\p{L})` + TRASH_ES_NOUN_OPENER.source.slice(1), 'iu')
 const TRASH_ES_OPENER_PREDICATE = new RegExp(TRASH_ES_PREDICATE_WORD, 'iu')
+// CU-1008 (table r1, TABLE OK 1437Z; the policy owner's concur (1) - (6)): an es remnant's slot - the words before its Trash noun
+// up to the noun phrase's first word (TRASH_ES_NP_START, as K's opener cut) - ends in the whole, unaccented complementizer 'si'. By
+// form, no verb list: 'por si' and 'a ver si' end there too; accented 'sí', 'si bien' and a word between 'si' and the noun phrase do
+// not.
+const TRASH_ES_SI_SLOT = /(?<!\p{L})si\s+$/iu
+function trashEsSiSlot(lead) {
+  const start = TRASH_ES_NP_START.exec(lead)
+  return TRASH_ES_SI_SLOT.test(start === null ? lead : lead.slice(0, start.index))
+}
 // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C1: the es concessive cut words, an arm of its own beside the CU-962 arm with the
 // same negators, head, relative mask and noun opener, its clauses read as the CU-962 remnant only, with the T removal set. CU-985
 // fold: K's anywhere connectives (the ',' / ';' cuts are trashEsConcessiveAsks'), and J through removalChain.
@@ -2204,6 +2213,11 @@ function trashRemnantAsks(clause, before, arm) {
   // CU-962 fold (g): an arm with a relative class (es) leaves out the relative clause up to its Trash noun; every other arm reads the
   // whole subject as before.
   if (!arm.remnantAux.test(tail[0]) && arm.remnantAux.test(trashRelativeMasked(subject, arm))) return false
+  // CU-1008 (table r1): on an es arm (the two with a noun opener - the CU-962 'pero' arm and the concessive arm, so K's ',' / ';'
+  // cuts and C2's new sentence too) a remnant whose noun phrase starts right after 'si' (trashEsSiSlot) is the subject of a 'si'
+  // clause, an indirect question or a condition: it asserts nothing and lends no ask ('...; revisa si los elementos en la papelera
+  // sí.', '. Comprueba si las de la papelera sí.' stay free).
+  if (arm.nounOpener !== undefined && trashEsSiSlot(subject.slice(0, noun.index))) return false
   return trashRemovalNegated(before, arm)
 }
 // CU-947: a removal verb before the cut follows a negator of the arm's language (its trigger). CU-962: an arm with a removal set of
