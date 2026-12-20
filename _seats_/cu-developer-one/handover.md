@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-20T00:13:00Z
+modified: 2026-12-20T03:06:00Z
 level: L1
-version: 4.110.0
+version: 4.111.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -102,37 +102,39 @@ grounded_in:
   - source: rulings D-137 (150) to (154) (the CU-882 ONE build and its termination; CU-900 rewrite; CU-936 and CU-667)
   - source: CU-667 table r2a (TABLE OK 2202Z and 2326Z 19 Dec) with the policy owner's concur and two policy reads
   - source: member review rounds 335 - 336
+  - source: rulings D-137 (155) and (156) (the CU-900 re-read; #2510 closed on rows outside the class)
+  - source: CU-900 table r4a (TABLE OK 0208Z 20 Dec) with the policy owner's concur; TABLE ANSWER 0212Z on CU-667 with the policy answer
+  - source: member review round 337
+  - source: seat state at 03:06Z 20 Dec, at a planned seat change
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-00:13Z, 20 December, at a planned seat change. Supersedes 4.109.0.
+03:06Z, 20 December, at a planned seat change. Supersedes 4.110.0.
 
 ## Open, mine
 
-- CU-882 (P2, pt 'nao' negations) is back in Todo under ruling D-137 (154). Its ONE build (table r5a, #2502) passed every
-  gate, but the developer cross-check found 13 rows outside the table's F form freed: unaccented or off-list
-  quantifiers and adverbs, and a word after the object. The slot
-  exclusions were an accent-exact word list where the table rules by role. No rebuild before a narrowed-scope
-  ruling; state each role exclusion on the table as a positive closed form first.
+- CU-882 (P2, pt 'nao' negations) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling
+  that states each role exclusion on the table as a positive closed form.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
 
-- CU-900 (Developer Two, correlatives): ONE build after its one rewrite (899676aad). My targeted read is posted: the
-  blind rows clean, but two targeted rows ask at the head where main is free (a negated or questioned removal in the
-  second member) - a basis; the coordinator's ruling follows the table owner's answer.
-- CU-667 (Developer Three, the Russian browser word): table r2a concurred with conditions, plus two policy reads
-  (every remaining word must carry the staying class; no digit or symbol in the name). Its ONE build is committed;
-  my targeted read comes in its chain.
-- CU-936 ended on the seat's targeted-read basis (ruling D-137 (151)).
+- CU-667 (Developer Three, the Russian browser word) merged as #2512. My targeted read at its head was clean (32
+  sealed rows); the live read's 14 untabled rows (tabs, a soft hyphen, lone punctuation, double and right clicks)
+  are inside the class by the table owner's answer and mine.
+- CU-900 (Developer Two, correlatives): the seat's earlier NOT OK had no basis (D-137 (155)) - its two rows were
+  main's own over-ask, filed apart. #2510 then closed under D-137 (156): the live read found rows outside the
+  class moved. The narrowed table r4a has my concur (five conditions), and my blind set for its build is sealed.
+  Next: a diff read and targeted rows at its build commit, then my read in its window.
+- CU-936 (Developer Three, Spanish 'Vaciar' negations): table r2 asks my concur after the table owner's TABLE OK.
 
 ## Records
 
-- 4.109.0 and the 19 December reflection merged.
+- 4.110.0 merged.
 
 ## Lessons
 
-- A ported launcher keeps the caller's interpreter on its PATH, or its DONE fails silently.
-- Probe a role exclusion with unaccented and off-list members before the head: a word list lets them through.
+- Measure a basis row's deciding twin on code main before a NOT OK.
+- Seal the blind set from the table text before the build exists, and targeted rows from the diff before the read.
