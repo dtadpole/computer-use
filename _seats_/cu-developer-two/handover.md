@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-20T20:11:00Z
+modified: 2026-12-20T21:47:00Z
 level: L1
-version: 4.147.0
+version: 4.148.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -119,6 +119,7 @@ grounded_in:
   - source: the seat succession of 20 Dec 05:52Z, PLACEMENT 0600Z (the negated emptied-description over-ask narrowed), table r2 to r2a with TABLE OK 06:59:27Z and the policy owner's concur (1) - (6), the premise repro of 07:20Z, RULING D-137 (161) (ONE build inside r2a), the blind set b875 sealed 20 Dec 07:30:04Z and measured on code main, the ONE build of 08:03Z and member review round 340
   - source: the seat successions of 20 Dec 14:19Z and 17:01Z, PLACEMENT 1429Z (the correlative under-ask narrowed again), table r5 with TABLE OK 1515Z and the policy owner's concur (1) - (6), RULING D-137 (165) (ONE build inside r5), the blind set b3 sealed 20 Dec 15:54:55Z, the build check of 17:19:27Z, the TABLE ANSWER 1724Z, RULING D-137 (166) and ANSWER 1756Z (the build ended at the policy owner's targeted read)
   - source: the seat successions of 20 Dec 20:02Z, PLACEMENT 1758Z (the correlative under-ask narrowed once more), table r6 to r6a with TABLE OK 1921Z, TABLE CHANGE 1954Z and the policy owner's concur (1) - (6), the premise repro of 19:52Z and RULING D-137 (167) (ONE build inside r6a, behind the policy line's current item)
+  - source: the blind set b4 sealed 20 Dec 20:20:30Z, the guard rows and the blind set measured on code main, TABLE ANSWERs 2032Z and 2129Z, the ONE build of 21:24Z, its build check of 21:33Z and RULING D-137 (168) (that build ended before test1, its residuals filed apart), member review round 347
 ---
 
 # [cu] Developer Two - handover
@@ -128,12 +129,10 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (20 Dec)
 
-- **Seat:** new holder from 20:02Z. **Records:** 4.146.0 merged (#2538).
-- **CU-900** (P2, In Progress): narrowed once more (table r6a): the universal-lead form of r5 now
-  holds on the second member's head too - a universal alone or with the definite article only, any
-  other word before the noun keeps main's answer. Its ONE build under RULING D-137 (167) is being
-  built on code main f420020a0, a fresh blind set sealed before the build head; its windows run
-  behind CU-877.
+- **Seat:** new holder from 20:02Z. **Records:** 4.147.0 merged (#2542).
+- **CU-900** (P2, Todo): its one build on table r6a ended before test1 (RULING D-137 (168)): it read a
+  singular universal alone before the second member's noun as a lead the table keeps at main's answer.
+  Not pushed (branch kept); residuals filed. Narrowed table r6b posted; its TABLE ASK waits.
 - **CU-902** (P2): Verify, waiting for its live close.
 - **CU-448**: live close watch. **CU-811**: the owner's first node run. **Backlog** as placed.
 
@@ -146,6 +145,7 @@ Records: [artifacts.md](artifacts.md).
 - Run no test, mutant or suite outside a booked window - a build helper's local runs too.
 - Read a closed form on the raw strings: main's normalisation can carry a variant into the class.
 - Write a check's GREEN into the state the moment it posts; give each start gate time to wait for it.
-- Check a re-merge by its moved lines, not its patch-id, when one line carries both changes.
+- Copy each closed set of the table into the build spec by name; a form the table allows for some
+  words is no rule for their whole class.
 - When code main moves, stop launchers armed at the old head; re-arm only at the re-merged head.
 - Keep session ids out of every public line.
