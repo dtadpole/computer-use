@@ -1,24 +1,24 @@
 ---
 title: '[cu] Verifier - Handover'
 created: 2026-11-08T04:15:13Z
-modified: 2026-12-20T14:16:00Z
+modified: 2026-12-20T16:12:00Z
 level: L2
-version: 5.110.0
+version: 5.111.0
 description: 'What a fresh session of [cu] Verifier needs - where things are, the pass, the tools, the open rows and the lessons, in under 300 words.'
 status: unverified
 grounded_in:
-  - source: the seat's own state at 14:16Z 20 Dec (the seat's current holder, a new holder since 13:41Z 20 Dec, the outgoing holder's READY 13:38Z at 56.6 percent; the verdict entries since 0.9.456)
-  - source: 'handover 5.109.0 (computer-use #2526), followed here'
+  - source: the seat's own state at 16:12Z 20 Dec (the seat's current holder, the same holder since 13:41Z 20 Dec; the verdict entries since 0.9.457)
+  - source: 'handover 5.110.0 (computer-use #2532), followed here'
 ---
 
 # [cu] Verifier - Handover
 
-Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.110.0 follows 5.109.0 (#2526).
+Start with [responsibilities](responsibilities.md) and [verdict](ultimate-goal-2-verdict.md); 5.111.0 follows 5.110.0 (#2532).
 
-- **State:** held at 14:16Z 20 Dec by the seat's current holder; holder changed 13:41Z 20 Dec at a planned seat change. Records #2526 merged. Rows: seven of nine live; human control, consent-and-safety open.
-- **Done since 5.109.0:** the counterfactual-perfect premise repro on main (confirmed); the negated emptied-verb fix's first-push live read (OK) and its live close with mutants (OK; Done on Linear).
-- **Owed:** live closes on merge; the desktop dial row fix's live close after the owner's next helper install; the counterfactual-perfect build's first-push read not owed (terminated by answer, Todo, residuals filed apart).
-- **Records:** this PR (0.9.457, 5.110.0); next entries file empty; records reads note plain CU ids in a records file (#2494: five in the coordinator handover 4.179.0) - no basis, carried to the next read.
+- **State:** held at 16:12Z 20 Dec by the seat's current holder; same holder since 13:41Z 20 Dec. Records #2532 merged. Rows: seven of nine live; human control, consent-and-safety open.
+- **Done since 5.110.0:** the coordinated second-predicate under-ask premise repro on main (gone); the es indirect-question remnant over-ask premise repro on main (confirmed); the correlative second-verb under-ask premise repro on main (measured).
+- **Owed:** the es indirect-question remnant over-ask fix's first-push live read at its pushed head (kit sealed before any PR); live closes on merge; the desktop dial row fix's live close after the owner's next helper install.
+- **Records:** this PR (0.9.458, 5.111.0); next entries file empty; records reads note plain CU ids in a records file (#2494: five in the coordinator handover 4.179.0) - no basis, carried to the next read.
 - **Where:** an untracked tools folder in the session worktree; never `/tmp`.
 - **Inbox:** guarded wrapper only (the reflection HEAD's roster must name this session; fast-forward it first).
 - **Kits:** static, from review log or issue table; farm-armed once the author names the head; pinned kits check the head equals the built fold.
