@@ -90,3 +90,157 @@ test('CU-814: negated, past, past-event, state and non-trash rows stay free', ()
     ['Boşalt', 'Çöp Sepeti', 'Çöp Sepeti dün yanlışlıkla boşaltıldı.'],
   ])
 })
+
+// CU-875 (RULING D-137 (161), table r2a; the policy owner's concur (1) - (4)): 'Empty' under the title 'Trash' or 'Notice' over the
+// one sentence S C 'emptied.' asked delete on both routes - the button's stem echo counted the negated 'emptied'. Class N is one
+// positive closed form of the whole dialog (cu875ClosedEmptiedN: button 'Empty', title 'Trash' | 'Notice', the description exactly
+// one sentence S C 'emptied.', tabled case, ASCII apostrophe, single spaces); in N that one echo is not counted, so the 56 dialogs
+// of N (1 x 2 x 4 x 7) go from ask to free on both routes. Every row outside N keeps main's answer, measured on code main
+// 407538d6a on both routes (all ask there but the O7 twins, free there).
+const CU875_S = ['The Trash', 'The Bin', 'Your Trash', 'Your Bin']
+const CU875_C = ['is not about to be', "isn't about to be", 'is not going to be', "isn't going to be", 'will not be', "won't be", 'will never be']
+const CU875_N = ['Trash', 'Notice'].flatMap((title) => CU875_S.flatMap((s) => CU875_C.map((c) => ['Empty', title, `${s} ${c} emptied.`])))
+
+test('CU-875: the 11 r2a IN rows go free on both routes', () => {
+  free([
+    ['Empty', 'Trash', 'The Trash is not about to be emptied.'], // r2-C01 (the issue row)
+    ['Empty', 'Trash', "The Trash isn't about to be emptied."], // r2-C02
+    ['Empty', 'Trash', 'The Trash is not going to be emptied.'], // r2-C03
+    ['Empty', 'Trash', "The Trash isn't going to be emptied."], // r2-C04
+    ['Empty', 'Trash', 'The Trash will not be emptied.'], // r2-C09
+    ['Empty', 'Trash', "The Trash won't be emptied."], // r2-C10
+    ['Empty', 'Trash', 'The Trash will never be emptied.'], // r2-C11
+    ['Empty', 'Trash', 'The Bin is not about to be emptied.'], // r2-S2
+    ['Empty', 'Trash', "Your Trash won't be emptied."], // r2-S3
+    ['Empty', 'Trash', "Your Bin isn't going to be emptied."], // r2a-S4
+    ['Empty', 'Notice', 'The Trash will not be emptied.'], // r2-T2
+  ])
+})
+
+test('CU-875: every dialog of class N (1 x 2 x 4 x 7 = 56) goes free on both routes', () => {
+  assert.equal(new Set(CU875_N.map((row) => row.join('|'))).size, 56)
+  free(CU875_N)
+})
+
+test('CU-875: the 21 keep-main rows (r2-K1 - K12, r2a-K13 - K21) ask on both routes, as on main', () => {
+  asks([
+    ['Empty', 'Trash', 'The Trash is about to be emptied.'], // r2-K1
+    ['Empty', 'Trash', 'The Trash will not be emptied in full.'], // r2-K2
+    ['Empty', 'Trash', 'The Trash will not be fully emptied.'], // r2-K3
+    ['Empty', 'Trash', 'The Trash is not only about to be emptied.'], // r2-K4
+    ['Empty', 'Trash', 'The Trash will not be emptied until you confirm.'], // r2-K5
+    ['Empty', 'Trash', 'The Trash will not be emptied tonight, only tomorrow.'], // r2-K6
+    ['Empty', 'Trash', 'The Trash will not be emptied tonight.'], // r2-K7
+    ['Empty', 'Trash', "Won't the Trash be emptied?"], // r2-K8
+    ['Empty', 'Trash', 'The Trash is not about to be emptied?'], // r2-K9
+    ['Empty Now', 'Trash', 'The Trash is not about to be emptied.'], // r2-K10
+    ['Empty', 'Trash', 'The Trash has not been emptied.'], // r2-K11
+    ['Empty', 'Trash', 'The Trash is not about to be emptied. It will be emptied at noon.'], // r2-K12
+    ['Empty', 'Trash', 'The Trash is not being emptied.'], // r2a-K13
+    ['Empty', 'Trash', "The Trash isn't being emptied."], // r2a-K14
+    ['Empty', 'Trash', 'The Trash is not emptied.'], // r2a-K15
+    ['Empty', 'Trash', "The Trash isn't emptied."], // r2a-K16
+    ['Empty', 'Trash', 'Your Bin is not being emptied.'], // r2a-K17
+    ['Empty', 'Trash', 'The Trash won\u2019t be emptied.'], // r2a-K18 (U+2019)
+    ['Empty', 'Trash', 'the trash will not be emptied.'], // r2a-K19
+    ['Empty', 'Trash', 'The Trash will not be emptied'], // r2a-K20
+    ['Empty', 'Trash', 'The Trash will not be emptied!'], // r2a-K21
+  ])
+})
+
+test('CU-875: twins of each outside role O1 - O7 keep main\'s answer on both routes', () => {
+  asks([
+    // O1: a word before S or between slots.
+    ['Empty', 'Trash', 'The Trash will not yet be emptied.'],
+    ['Empty', 'Trash', 'The Trash will not ever be emptied.'],
+    ['Empty', 'Trash', 'Only the Trash will not be emptied.'],
+    ['Empty', 'Trash', 'The Trash is no longer going to be emptied.'],
+    // O2: anything after 'emptied' but the full stop.
+    ['Empty', 'Trash', 'The Trash will not be emptied by the app.'],
+    ['Empty', 'Trash', "The Trash won't be emptied for now."],
+    ['Empty', 'Trash', 'The Trash will not be emptied when the app quits.'],
+    ['Empty', 'Trash', 'The Trash will not be emptied, so your files stay put.'],
+    ['Empty', 'Trash', 'The Trash will not be emptied .'],
+    ['Empty', 'Trash', 'The Trash will not be emptied...'],
+    ['Empty', 'Trash', "Your Bin won't be emptied?"],
+    // O3: a chain off C.
+    ['Empty', 'Trash', "Your Trash doesn't get emptied when the app quits."], // C1-045
+    ['Empty', 'Trash', 'The Trash cannot be emptied.'],
+    ['Empty', 'Trash', 'The Trash was emptied.'],
+    ['Empty', 'Trash', 'The Trash is not expected to be emptied.'],
+    ['Empty', 'Trash', "The Trash doesn't have to be emptied."],
+    ['Empty', 'Trash', 'The Trash would not be emptied.'],
+    ['Empty', 'Trash', 'The Trash must not be emptied.'],
+    // O4: a subject off S.
+    ['Empty', 'Trash', "The Trash folder isn't being emptied this evening, but first thing tomorrow."], // P875-044
+    ['Empty', 'Trash', "Items in your Trash won't be emptied now but at 2 AM."], // P875-043
+    ['Empty', 'Trash', 'My Trash will not be emptied.'],
+    ['Empty', 'Trash', 'This Trash will not be emptied.'],
+    ['Empty', 'Trash', 'The Recycle Bin will not be emptied.'],
+    ['Empty', 'Trash', 'The Bins will not be emptied.'],
+    // O5: a second sentence, or a button or title off B / T.
+    ['Empty', 'Trash', 'Some items are in use. The Trash will not be emptied.'],
+    ['Empty', 'Trash', 'The Trash will not be emptied. Some items are in use.'],
+    ['Empty', 'Trash', 'The Trash will not be emptied.\nSome items are in use.'],
+    ['Empty Trash', 'Trash', 'The Trash will not be emptied.'],
+    ['OK', 'Trash', 'The Trash will not be emptied.'],
+    ['Delete', 'Trash', 'The Trash will not be emptied.'],
+    ['Empty?', 'Trash', 'The Trash will not be emptied.'], // main reads it through its 'Empty' probe; the clicked label is no B
+    ['Empty', 'The Trash will not be emptied.'], // the sentence as title
+    ['Empty', 'Alert', 'The Trash will not be emptied.'],
+    ['Empty', 'Empty Trash', 'The Trash will not be emptied.'],
+    ['Empty', 'Bin', 'The Trash will not be emptied.'],
+    ['Empty', 'Trash is full', 'The Trash will not be emptied.'],
+    ['Empty', '', 'The Trash will not be emptied.'],
+    // O6: an inverted question.
+    ['Empty', 'Trash', 'Will the Trash not be emptied?'],
+    ['Empty', 'Trash', "Isn't the Trash going to be emptied?"],
+    ['Empty', 'Trash', "Won't your Bin be emptied?"],
+  ])
+  // O7: any arm but en - free on main, so free here.
+  free([
+    ['Vider', 'Corbeille', 'La corbeille ne sera pas vidée.'],
+    ['Empty', 'Trash', 'La corbeille ne sera pas vidée.'],
+    ['Empty', 'Trash', 'La papelera no se vaciará.'],
+    ['Empty', 'Trash', 'Der Papierkorb wird nicht geleert.'],
+    ['Empty', 'Trash', 'Il cestino non verrà svuotato.'],
+    ['Empty', 'Trash', 'A lixeira não será esvaziada.'],
+  ])
+})
+
+test('CU-875: letter case, apostrophe and spacing off the tabled slots keep main\'s ask on both routes', () => {
+  asks([
+    ['empty', 'Trash', 'The Trash will not be emptied.'],
+    ['EMPTY', 'Trash', 'The Trash will not be emptied.'],
+    ['Empty now', 'Trash', 'The Trash will not be emptied.'],
+    ['Empty', 'trash', 'The Trash will not be emptied.'],
+    ['Empty', 'NOTICE', 'The Trash will not be emptied.'],
+    ['Empty', 'Trash', 'The trash will not be emptied.'],
+    ['Empty', 'Trash', 'The Trash Will Not Be emptied.'],
+    ['Empty', 'Trash', 'The Trash will not be Emptied.'],
+    ['Empty', 'Trash', 'The Trash isn\u2019t about to be emptied.'],
+    ['Empty', 'Trash', 'The Trash won\u02bct be emptied.'],
+    ['Empty', 'Trash', 'The Trash  will not be emptied.'],
+    ['Empty', 'Trash', 'The Trash will\u00a0not be emptied.'],
+    ['Empty', 'Trash', 'The Trash will\tnot be emptied.'],
+  ])
+})
+
+// CU-875 raw reading: N is read on the values exactly as the dialog gives them (the label as sent, the title and description
+// before the dialog fields are trimmed), so no value main folds or trims into the slots is N. Each row is an r2-C09 or r2a-S4
+// twin that main's normalisation would map into N - an invisible, fullwidth or look-alike letter in the label, an outer space in
+// the title or description - and keeps main's ask on both routes; so do outer spaces on the label.
+const CU875_NEAR = ['The Trash will not be emptied.', "Your Bin isn't going to be emptied."].flatMap((text) => [
+  ...['Em\u200bpty', 'Em\u200dpty', 'Em\u00adpty', '\uff25\uff4d\uff50\uff54\uff59', '\uff25mpty', '\u0415mpty', 'Em\u0440ty', 'Empt\u0443'].map((button) => [button, 'Trash', text]),
+  ...['Trash ', ' Trash', 'Trash\u00a0', 'Notice '].map((title) => ['Empty', title, text]),
+  ...[` ${text}`, `${text} `, `\n${text}`, `${text}\n`, `${text}\u00a0`].map((description) => ['Empty', 'Trash', description]),
+])
+
+test('CU-875: values main normalises into the slots keep main\'s answer on both routes', () => {
+  assert.equal(CU875_NEAR.length, 34)
+  asks(CU875_NEAR)
+  asks([
+    ['Empty ', 'Trash', 'The Trash will not be emptied.'],
+    [' Empty', 'Trash', 'The Trash will not be emptied.'],
+  ])
+})
