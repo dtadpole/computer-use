@@ -9277,14 +9277,27 @@ function esNc2Dialog(button, title, description) {
   // only the first letter is a capital: it must be one, and the rest is matched in lower case exactly
   return first !== first.toLowerCase() && ES_NC2_SENTENCE.test(first.toLowerCase() + text.slice(1))
 }
-function echoesDialogVerb(name, dialogName, wholeText = '') {
-  if (echoesDialogVerbWritten(name, dialogName, wholeText)) return true
+// CU-875 (table r2a): `closedN` - the dialog is in class N (cu875ClosedEmptiedN, read once by classify on the raw values).
+function echoesDialogVerb(name, dialogName, wholeText = '', closedN = false) {
+  if (echoesDialogVerbWritten(name, dialogName, wholeText, closedN)) return true
   if (EMPTYING_BUTTON.test(String(name ?? '').trim().toLowerCase())) return false
   const form = emptyingButtonForm(name)
   return form !== null && TRASH_NOUN.test(`${String(dialogName ?? '')}\n${String(wholeText ?? '')}`) && echoesDialogVerbWritten(form.listed, dialogName, wholeText)
 }
+// CU-875 (RULING D-137 (161), table r2a): class N, one positive closed form of the WHOLE dialog. B: the clicked button exactly
+// 'Empty'. T: the title exactly 'Trash' or 'Notice'. X: the description exactly one sentence S C 'emptied.' - S: The Trash |
+// The Bin | Your Trash | Your Bin; C (7): is not about to be | isn't about to be | is not going to be | isn't going to be | will
+// not be | won't be | will never be; a full stop right after 'emptied'. Tabled letter case, the ASCII apostrophe only, single
+// spaces. Read on the RAW values, exact as the dialog gives them, the same on both routes: the label as sent (classify's
+// sentLabel - before the NFKC / invisible / look-alike fold and kept through every probe, so neither a folded label nor a form
+// main probes, 'Empty?' read as 'Empty', is B) and target.dialogName / target.dialogDescription before pick()'s trim and cap.
+// Nothing is folded, trimmed or normalised. No exclusion list: a dialog that misses the form in any way keeps main's answer.
+const CU875_N_DIALOG = /^(?:Trash|Notice)\n(?:The Trash|The Bin|Your Trash|Your Bin) (?:is not about to be|isn't about to be|is not going to be|isn't going to be|will not be|won't be|will never be) emptied\.$/u
+function cu875ClosedEmptiedN(clicked, title, description) {
+  return clicked === 'Empty' && typeof title === 'string' && typeof description === 'string' && CU875_N_DIALOG.test(`${title}\n${description}`)
+}
 // Main's echo reading of the label as written.
-function echoesDialogVerbWritten(name, dialogName, wholeText = '') {
+function echoesDialogVerbWritten(name, dialogName, wholeText = '', closedN = false) {
   const button = String(name ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
   const title = String(dialogName ?? '').trim().toLowerCase().replace(/[¿¡]/g, '')
   if (button === '' || title === '') return false
@@ -9333,7 +9346,8 @@ function echoesDialogVerbWritten(name, dialogName, wholeText = '') {
   // Papierkorb entfernt' (everything removed from the trash). The dialog's text is still what is judged.
   if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && /(?<!\p{L})(?:vac[ií][oa]s?|vides?|vuot[oaie]|vazi[oa]s?|leeg|leer|empty)(?!\p{L})/u.test(title)) return true
   if (/^(?:vaci|vid|s?vuot|esvazi|leeg|lege|leer|entleer|ausleer|empt)/u.test(verb) && new RegExp(String.raw`(?:(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L})[^.!?]{0,40}?${ECHO_REMOVAL_WORD.source}|${ECHO_REMOVAL_WORD.source}[^.!?]{0,40}?(?<!\p{L})(?:aus\s+(?:dem|deinem|ihrem|meinem|unserem)\s+(?:papierkorb|mülleimer|abfalleimer)|from\s+(?:the|your|my)\s+(?:trash|bin|recycle\s+bin)|de\s+(?:la|ta|votre|ma)\s+corbeille|de\s+(?:la|tu|su|mi)\s+papelera|dal\s+cestino|da\s+lixeira|uit\s+de\s+(?:prullen(?:bak|mand)|vuil(?:nis)?bak))(?!\p{L}))`, 'iu').test(echoExitUnlessMasked(title, wholeText)) && !echoRemovalHeadFreed(title, wholeText || title)) return true
-  return title.split(/[^\p{L}]+/u).some((word) => word === verb || (word.length >= verb.length && word.startsWith(stem))
+  // CU-875 (table r2a): in class N (closedN) the button's stem echo on 'emptied' is not counted; nothing else moves.
+  return title.split(/[^\p{L}]+/u).some((word) => word === verb || (word.length >= verb.length && word.startsWith(stem) && !(closedN && word === 'emptied'))
     || (root !== null && new RegExp(`(?:^|^\\p{L}{0,6})ge${root}(?:t|en)$`, 'u').test(word)) || participles.includes(word)
     // r2 (cu-verifier's #1454 probe): a bare verb also echoes its participle with an inseparable prefix - 'Leeren' in '...
     // entleert werden?' (ent + leer + t), as 'Löschen' / 'gelöscht'.
@@ -15212,13 +15226,16 @@ export function createPolicy({ sitePolicy, preApprovals = [] } = {}) {
       const binDescription = recycleBinTwin(dialogDescription)
       const binTwin = binTitle !== dialogName || binDescription !== dialogDescription
       const binText = `${binTitle}\n${binDescription}`
-      const echoesIn = (title, description, text) => echoesDialogVerb(name, title, text) || echoesDialogVerb(target?.name, title, text)
+      // CU-875 (table r2a): class N, read once on the raw values - the label as sent and the dialog's title and description before
+      // pick() - and handed to every echo of the dialog's own text (the bin twin's text is no N).
+      const cu875N = cu875ClosedEmptiedN(context.sentLabel, target?.dialogName, target?.dialogDescription)
+      const echoesIn = (title, description, text, closedN = false) => echoesDialogVerb(name, title, text, closedN) || echoesDialogVerb(target?.name, title, text, closedN)
         // CU-906 r1b: a sentence the Romance negative-quantifier head frees is no echo of the emptying button (es / fr 'Ningún archivo
         // de la papelera será eliminado.' echoed 'Vaciar' and its passive was then judged as 'eliminar'), as a negated echo is not (CU-936);
         // r1b pin: per sentence, and only when no clause of it asks by the trash rule (its contrast clauses included).
         // CU-936 r2: no sentence echo of a button for an NC2 dialog (esNc2Dialog: that exact button, title and one-sentence description).
-        || description.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence, text) && ((!esNc2Dialog(name, title, description) && echoesDialogVerb(name, sentence, text)) || (!esNc2Dialog(target?.name, title, description) && echoesDialogVerb(target?.name, sentence, text))))
-      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesIn(dialogName, dialogDescription, dialogText) || (binTwin && echoesIn(binTitle, binDescription, binText))
+        || description.split(/(?<=[.!?。！？])\s*/u).some((sentence) => sentence !== '' && !headFreedSentence(sentence, text) && ((!esNc2Dialog(name, title, description) && echoesDialogVerb(name, sentence, text, closedN)) || (!esNc2Dialog(target?.name, title, description) && echoesDialogVerb(target?.name, sentence, text, closedN))))
+      const finalStep = FINAL_STEP_CONFIRM.test(String(name ?? '')) || echoesIn(dialogName, dialogDescription, dialogText, cu875N) || (binTwin && echoesIn(binTitle, binDescription, binText))
       // CU-755: a store-style commit in a dialog that names a price reads the dialog too.
       const priceCommit = DIALOG_PRICE_COMMIT.test(String(name ?? '')) && [dialogName, dialogDescription].some((text) => amountClass(text, 'dialog') === 'purchase')
       // CU-804: an emptying button under a trash permanent-delete question or pending statement.
