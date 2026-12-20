@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-19T17:57:52Z
+modified: 2026-12-20T01:08:25Z
 level: L1
-version: 4.141.0
+version: 4.142.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -114,6 +114,7 @@ grounded_in:
   - source: the D-129 seat succession of 19 Dec 07:22Z, the policy owner's table question and the table owner's answer of 07:36Z, ANSWER 0827Z, the policy owner's targeted read of 08:38Z and RULING D-137 (146) (the echo-title build terminated, its residuals filed apart)
   - source: PLACEMENT 0846Z (the fr clitic negative-quantifier over-ask), table r1 to r1b with TABLE OK 0934Z, the policy owner's concur (1') - (6), the cu-verifier's repro, RUN DECISION 0937Z and ANSWER 0942Z, the blind set sealed 19 Dec 09:40Z, the ONE build of 09:52Z and RULING D-137 (147) (that build terminated, its residuals filed apart)
   - source: PLACEMENT 1143Z (the desktop dial row's driver half and the cancel-label split), the policy owner's concur (1) - (7) on the dial-row table, RUN DECISION 1152Z, table r1a and the driver build of 19 Dec 12:00Z
+  - source: the seat succession of 19 Dec 18:14Z, rulings D-137 (149) (the correlative under-ask's one build on table r3a), (152) (its one deletion-only rewrite after a surviving mutant) and (155) (two targeted rows inside the class by the twin clause, measured on main), and its first push of 20 Dec 01:07Z
 ---
 
 # [cu] Developer Two - handover
@@ -121,26 +122,25 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (19 Dec)
+## State (20 Dec)
 
-- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.140.0 merged.
-- **CU-633** (P3): Done - the narrowing half merged and closed live; its residuals are listed on
-  the issue for filing once Linear takes new issues.
-- **CU-448** (P2): both halves merged (driver, helper); the live close waits on the next helper install.
-- **CU-900** (P2, In Progress): table phase only. The main re-measure reproduced; a narrowed table
-  closes the two failing classes by form; the table owner's questions are answered. Next its TABLE OK,
-  the concur, a premise repro and the coordinator's narrowed-scope ruling - no build before it.
-- **CU-942 / CU-904** (P3, Todo): terminated at their builds; residuals filed.
+- **Seat:** holder changes at this break (planned, D-129). **Records:** 4.141.0 merged.
+- **CU-900** (P2, In Progress): #2510 (Fixes CU-900) pushed at 899676aad - the one build on table r3a
+  plus its one deletion-only rewrite. Build check, test1 + D-114, corpus head parts, the integrator check,
+  the blind probe (one in-class miss, disclosed), the held-out read and the policy owner's re-read all
+  green at that head. Next: its first-push round, then the gate; termination binds at every read.
+- **CU-448** (P2): both halves merged; the live close waits on the next helper install.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
+- **CU-633** Done; **CU-942 / CU-904** (P3, Todo) terminated, residuals filed.
 
 ## Lessons
 
-- Re-measure a terminated issue from its last build's own rows plus the finder's NOT OK rows.
 - Close a failing class by form - what may follow a member, what may sit between - never by word lists.
 - Measure every new twin on main before the TABLE ASK.
 - A head built before a code move: finish its reads, re-merge once, re-check, then push.
-- Check that a fresh PR branch name is unused; an issue's older half may hold it.
 - Post every chain step's result on the issue with exact times; explain any non-zero step rc.
-- A PR body line naming the other half must not carry a closing keyword.
 - Seal the blind set before the build commit; give every guard a killed mutant.
 - Never run a test, mutant or suite outside a booked window.
+- Arm a window's launcher before asking for its booking; read the inbox, not only relays, while waiting.
+- A guard needs a premise row measured on main before it goes into the build; an unreached guard is a defect.
+- Keep session ids out of every line a public body may quote, hand-written state lines included.
