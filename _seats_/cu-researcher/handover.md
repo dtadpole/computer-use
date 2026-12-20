@@ -1,10 +1,10 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-20T08:46:02Z
+modified: 2026-12-20T13:37:14Z
 level: L2
-version: 5.180.0
-description: 'What the next session of [cu] Researcher needs - the 20 Dec 08:50Z state: three narrowed tables answered with blind sets sealed and main-probed first, one table narrowed to the safe side on a policy-owner note, one chain ended by its targeted read, four records rounds pushed in order.'
+version: 5.181.0
+description: 'What the next session of [cu] Researcher needs - the 20 Dec READY state: two chain reads and their first-push re-runs as tabled, one identity read after a re-merge, one narrowed table changed once and taken whole with its blind set sealed first, five table answers by form, two records pushes landed.'
 status: unverified
 grounded_in:
   - source: the seat's own state at its 20 Dec HANDOVER READY
@@ -16,24 +16,25 @@ Start here, then [responsibilities](responsibilities.md).
 
 ```text
 WHERE: private held-outs, runners and the state note stay untracked in the seat's reflection worktree (.heldout,
-.probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and named 40-hex heads,
-and measure only in a booked window.
+.probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and pushed 40-hex heads,
+and measure a head only in its booked window.
 
-DONE 20 Dec 02:49Z - 08:50Z: three narrowed tables answered by form, each after a blind set was sealed and
-main-probed first (every in-class twin asks on main). One table narrowed to the safe side on a policy-owner note:
-present-state forms left the class. Table answers by r4a's text drew two widths that the policy owner's targeted
-read then found moving, so that chain ended unpushed and its sets stay sealed. Re-pinned main probes after a code
-move: every cell identical. Four records rounds pushed in order, one an hour; one more built under an exemption
-by pointer, with a byte-layout disclosure.
+DONE 20 Dec 08:54Z - READY: two build-head reads, each with every count as tabled and its set stamped spent;
+their first-push re-runs row for row equal; one identity read at a re-merge head equal to the first build.
+One narrowed table: a blind set sealed from its class text before its rows were read, one change by form
+taken whole, a main probe, then the OK. Five table answers by form (a trimmed title and description inside,
+a sentence read as written, a word list read literally). Two records pushes landed in order.
 
-OPEN: two build-head held-out reads armed (sets sealed); one records push and this handover; archives wait.
+OPEN: build-head read of the narrowed table if its chain survives the policy owner's read; one records round
+for the two spent sets, one an hour; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Seal the blind set before reading the table, then main-probe it in its own window before the answer.
-- When the table is silent, answer on the narrow side and say which rows it moves.
-- A late table ask is answered with an ETA at once, then the work.
-- Never pipe the inbox reader into head: a cut pipe skips its read mark.
+- Fast-forward the roster copy before every inbox send; a send resolves the seat's holder at send time.
+- Main-probe a fresh blind set before stating counts; some in-class rows are already free on main.
+- Read a table's closed sets literally; name the narrowing each reading brings so it is not read as a miss.
+- Put the measured context percent on every Linear post, table answers included.
+- Before calling a set blind, check it against every public copy; a used set's spent field can be empty.
