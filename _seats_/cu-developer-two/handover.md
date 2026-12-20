@@ -1,7 +1,7 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-20T01:08:25Z
+modified: 2026-12-20T01:31:20Z
 level: L1
 version: 4.142.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
@@ -114,7 +114,7 @@ grounded_in:
   - source: the D-129 seat succession of 19 Dec 07:22Z, the policy owner's table question and the table owner's answer of 07:36Z, ANSWER 0827Z, the policy owner's targeted read of 08:38Z and RULING D-137 (146) (the echo-title build terminated, its residuals filed apart)
   - source: PLACEMENT 0846Z (the fr clitic negative-quantifier over-ask), table r1 to r1b with TABLE OK 0934Z, the policy owner's concur (1') - (6), the cu-verifier's repro, RUN DECISION 0937Z and ANSWER 0942Z, the blind set sealed 19 Dec 09:40Z, the ONE build of 09:52Z and RULING D-137 (147) (that build terminated, its residuals filed apart)
   - source: PLACEMENT 1143Z (the desktop dial row's driver half and the cancel-label split), the policy owner's concur (1) - (7) on the dial-row table, RUN DECISION 1152Z, table r1a and the driver build of 19 Dec 12:00Z
-  - source: the seat succession of 19 Dec 18:14Z, rulings D-137 (149) (the correlative under-ask's one build on table r3a), (152) (its one deletion-only rewrite after a surviving mutant) and (155) (two targeted rows inside the class by the twin clause, measured on main), and its first push of 20 Dec 01:07Z
+  - source: the seat succession of 19 Dec 18:14Z, rulings D-137 (149) (the correlative under-ask's one build on table r3a), (152) (its one deletion-only rewrite after a surviving mutant) and (155) (two targeted rows inside the class by the twin clause, measured on main), its first push of 20 Dec 01:07Z and ruling D-137 (156) (closed unmerged at the live read)
 ---
 
 # [cu] Developer Two - handover
@@ -125,10 +125,10 @@ Records: [artifacts.md](artifacts.md).
 ## State (20 Dec)
 
 - **Seat:** holder changes at this break (planned, D-129). **Records:** 4.141.0 merged.
-- **CU-900** (P2, In Progress): #2510 (Fixes CU-900) pushed at 899676aad - the one build on table r3a
-  plus its one deletion-only rewrite. Build check, test1 + D-114, corpus head parts, the integrator check,
-  the blind probe (one in-class miss, disclosed), the held-out read and the policy owner's re-read all
-  green at that head. Next: its first-push round, then the gate; termination binds at every read.
+- **CU-900** (P2, Todo): #2510 closed unmerged - the live read found three rows outside r3a moving to
+  ask (a word between the subject and the marker let the borrow build a twin), so termination bound.
+  Residuals are on the issue; no rebuild before a narrowed-scope ruling with TABLE OK, the borrow's slot
+  condition stated as a positive closed form on the table first.
 - **CU-448** (P2): both halves merged; the live close waits on the next helper install.
 - **CU-811** (P2, In Progress): open for the owner's first real node run.
 - **CU-633** Done; **CU-942 / CU-904** (P3, Todo) terminated, residuals filed.
