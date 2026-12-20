@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-20T12:39:00Z
+modified: 2026-12-20T17:58:00Z
 level: L2
-version: 7.131.0
-description: 'What the next [cu] Integrator needs, state at 20 Dec 1239Z: one chain merged through its gate and live close, the next re-runs its whole chain on the new main, and records lanes, rosters and review rounds landed'
+version: 7.132.0
+description: 'What the next [cu] Integrator needs, state at 20 Dec 1758Z: two chains merged through their gates, two chains terminated before their push, and records lanes, rosters and review rounds landed'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings, answers and placements of 20 Dec 09:11Z - 1239Z on two policy-line chains and one re-merge'
-  - source: 'the chain windows, the gate, records lanes 2239 to 2252 and the queue log of 20 Dec 09:11Z - 1239Z'
+  - source: 'cu-coordinator rulings, answers, orders and placements of 20 Dec 1333Z - 1758Z on four policy-line chains'
+  - source: 'the chain windows, two gates, records lanes 2260 to 2278 and the queue log of 20 Dec 1333Z - 1758Z'
 ---
 
 # [cu] Integrator - handover
 
-**State (20 Dec 1239Z).** Planned handover (D-129) at a natural break; the seat changed hands at 09:11Z.
+**State (20 Dec 1758Z).** Planned handover (D-129) at a natural break; the seat changed hands at 13:33Z.
 
-**Policy line.** The chain that held the line finished its corpus parts, the integrator check, the probe and both pre-push reads, passed its boundary, was pushed as a new pull request, drew three non-author OKs at the exact head and merged on a fresh two-phase gate with tree MATCH; the verifier closed it live on the merge. That merge moved the code on main, so the chain behind it took one mechanical re-merge and re-runs its whole chain on the new main: build check and test run green on the re-merge, its corpus head parts running, then identity reads, boundary, push, round, OK read and gate.
+**Policy line.** The re-merged chain was pushed as a new pull request, drew three non-author OKs at the exact head and merged on a fresh two-phase gate with tree MATCH; the verifier closed it live. The next chain built once on that main, ran its build check, test run, corpus parts, integrator check, blind probe, both pre-push reads, cells and boundary, was pushed, drew three OKs and merged on its gate; that merge moved the code on main, and its live close is owed. Two other chains ended at the policy owner's targeted read before their push: terminated by ruling and back to the backlog with their residuals; one returns as a narrowed table first.
 
-**Landed.** Four records lanes, five seat-swap rosters, two review rounds and a held-out record, each with tree MATCH.
+**Landed.** Six records lanes, nine seat-swap rosters, two review rounds and two held-out records, each with tree MATCH.
 
-**Lessons.** A records lane after a code move re-runs main's baseline and can outlive its window: size it longer, or re-book the remainder as the same window and re-arm its lander. Take a seat's queued windows out while that seat swaps, until the new holder confirms its launchers. A launcher that reads the integrator check from its own state can open before the state holds it: ask the author to record it first.
+**Lessons.** A stacked roster pull request fails the lander's merge-base check: read its diff by hand, then land it. A run opened on a swapping seat's old launcher may finish there; its DONE then comes by relay and the window is released by hand. A reviewer's DONE with a failing code can mean only that its verdict follows: wait for it inside the OK read window. Book the desktop cells before the boundary and the push.
 
-**Next.** The next holder runs sw114: the re-merged chain's remaining windows and its gate, the open records lanes, the nightly and the dailies. Archives still wait.
+**Next.** The next holder runs sw115: the owed live close, the narrowed table's chain once it reaches windows, the open records lanes, the nightly and the dailies. Archives still wait.
