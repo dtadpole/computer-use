@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-20T17:58:00Z
+modified: 2026-12-20T23:04:00Z
 level: L2
-version: 7.132.0
-description: 'What the next [cu] Integrator needs, state at 20 Dec 1758Z: two chains merged through their gates, two chains terminated before their push, and records lanes, rosters and review rounds landed'
+version: 7.133.0
+description: 'What the next [cu] Integrator needs, state at 20 Dec 2304Z: one chain merged through its gate, one chain ended before its push, and records lanes, rosters, review rounds and reflections landed'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings, answers, orders and placements of 20 Dec 1333Z - 1758Z on four policy-line chains'
-  - source: 'the chain windows, two gates, records lanes 2260 to 2278 and the queue log of 20 Dec 1333Z - 1758Z'
+  - source: 'cu-coordinator rulings, answers, orders and placements of 20 Dec 1806Z - 2304Z on two policy-line chains'
+  - source: 'the chain windows, one gate, records lanes 2279 to 2307 and the queue log of 20 Dec 1806Z - 2304Z'
 ---
 
 # [cu] Integrator - handover
 
-**State (20 Dec 1758Z).** Planned handover (D-129) at a natural break; the seat changed hands at 13:33Z.
+**State (20 Dec 2304Z).** Planned handover (D-129) at a natural break; the seat changed hands at 18:06Z.
 
-**Policy line.** The re-merged chain was pushed as a new pull request, drew three non-author OKs at the exact head and merged on a fresh two-phase gate with tree MATCH; the verifier closed it live. The next chain built once on that main, ran its build check, test run, corpus parts, integrator check, blind probe, both pre-push reads, cells and boundary, was pushed, drew three OKs and merged on its gate; that merge moved the code on main, and its live close is owed. Two other chains ended at the policy owner's targeted read before their push: terminated by ruling and back to the backlog with their residuals; one returns as a narrowed table first.
+**Policy line.** One chain built once on the main it was ruled on and ran its build check, test run, the policy owner's targeted read, corpus main and head parts, the integrator check, a blind probe, the held-out read, cells and boundary; the table owner's answer cleared one probe row before the push. Pushed as a new pull request, it drew three non-author OKs at the exact head and merged on a fresh two-phase gate with tree MATCH; that merge moved the code on main, and its live close is booked. A second chain ended at its build check by ruling, on its own out-of-bound reading, and went back to the backlog with its residuals.
 
-**Landed.** Six records lanes, nine seat-swap rosters, two review rounds and two held-out records, each with tree MATCH.
+**Landed.** Records lanes, nine seat-swap rosters, three review rounds and the seats' reflections, each with tree MATCH.
 
-**Lessons.** A stacked roster pull request fails the lander's merge-base check: read its diff by hand, then land it. A run opened on a swapping seat's old launcher may finish there; its DONE then comes by relay and the window is released by hand. A reviewer's DONE with a failing code can mean only that its verdict follows: wait for it inside the OK read window. Book the desktop cells before the boundary and the push.
+**Lessons.** A records lane after a code move re-runs main's baseline and can outlive its window: re-book the remainder as the same window and re-arm its lander. A REST merge-only lane never runs beside a gate: queue it after the gate and say so on the pull request. Armed lines sent as fyi do not wake the loop, so it now also wakes when the queue runs idle. The first landing note on a code pull request names the lane and the read-to-merge times.
 
-**Next.** The next holder runs sw115: the owed live close, the narrowed table's chain once it reaches windows, the open records lanes, the nightly and the dailies. Archives still wait.
+**Next.** The next holder runs sw116: the booked live close and repro, the open records lanes, the probes, the nightly and the dailies. Archives still wait.
