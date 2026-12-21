@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-21T14:51:52Z
+modified: 2026-12-21T20:01:23Z
 level: L1
-version: 4.150.0
+version: 4.151.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -132,24 +132,23 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (21 Dec)
 
-- **Seat:** holder since 02:58Z. **Records:** 4.149.0 merged (#2557).
-- **CU-900** (P2, Todo): #2555 merged (b93a117e3), closed live as a part. Table r7 (the residual) took
-  TABLE OK, concur, repro and a run decision; its ONE build a3d6bff85 (local, unpushed) ended under
-  ANSWER 1448Z: its subject slot read plural articles,
-  so plural agent nouns moved. Residual on the issue; no rebuild before a narrowed r7a with TABLE OK.
+- **Seat:** holder since 15:06Z. **Records:** 4.150.0 merged (#2568).
+- **CU-900** (P2, In Progress): table r7a (r7 with K1A's article slot singular only) took TABLE OK,
+  the concur and a repro; a table answer kept plural agent nouns at main, refused by name. Its ONE
+  build dcf2573f4 on code main 14b656f94 went green through build check, test1, corpus, probe, cells
+  and boundary, and is pushed as #2574 (Part of the issue): its first-push round is open. Four held-out
+  cells outside r7a stay as the residual.
 - **CU-902** (P2): Verify. **CU-448**: live close watch. **CU-811**: the owner's first node run.
   **Backlog** as placed.
 
 ## Lessons
 
-- Close a class by positive closed form, never by word lists, in every slot its reader touches;
-  test each keep form there before the commit.
-- Measure new twins and guard premises on main before the build; every guard gets a killed mutant.
+- Close a class by positive closed form in every slot its reader touches; test each keep form there.
+- Measure twins and guard premises on main before the build; every guard gets a killed mutant.
 - Seal the blind set before the build commit; no mutant name holds a colon.
 - Run no test, mutant or suite outside a booked window, a helper's local runs included.
-- Read a closed form on the raw strings: main's normalisation can carry a variant into the class.
+- Copy each closed set into the build spec by name, with its slot limits.
+- List every shared set the build reuses against the table; ask the table owner where one is wider.
+- When code main moves before the commit, re-apply the patch there and re-take every main measure.
 - Write a check's GREEN into the state the moment it posts; let each start gate wait for it.
-- Copy each closed set of the table into the build spec by name, with its slot limits (a singular
-  article only); a form allowed for some words is no rule for their class.
-- When code main moves, stop launchers armed at the old head; re-arm at the re-merged head.
-- Before the commit, measure every staged row at main plus the patch in a booked window.
+- Check which launchers ask their own window; ask the others' windows yourself.
