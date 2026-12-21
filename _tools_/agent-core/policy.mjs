@@ -7864,6 +7864,13 @@ function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, descripti
   // CU-869 (table r1 + r1a (3)): or an emptying button by form (emptyingButtonForm, R1) - an OR path, so it only adds asks.
   const emptying = EMPTYING_BUTTON.test(button) || ruButton || emptyingButtonForm(name) !== null
   const namesTrash = TRASH_NOUN.test(text) || (titleNamesTrash && (TRASH_ITEM_NOUN.test(text) || trPossessiveItemSubject(text)))
+  // CU-835 (table r1, concur (2')): or the es / pt retirar / sacar future of the closed letter (c835Dialog) - an OR path behind the
+  // emptying gate, so it only adds asks; its exact title names the trash, so it is read before the trash-noun gate. Never on a twin
+  // read: a twin rewrites the description to itself (the correlative second member of 'no solo ... sino' keeps main's answer).
+  if (emptying && !twinRead) {
+    const dialogText = String(dialog ?? ''), descriptionTail = `\n${String(description ?? '')}`
+    if (c835Dialog(String(name ?? '').trim(), dialogText.endsWith(descriptionTail) ? dialogText.slice(0, -descriptionTail.length) : '', description, text)) return true
+  }
   // CU-878 s1a: or, under the es Papelera dialog, a carpeta heading the removed item reads as its archivo twin (esFolderTwinAsks).
   if (emptying && !twinRead && esFolderTwinAsks(name, text, titleNamesTrash, description, dialog)) return true
   // CU-879 r1a: or, under a trash title, a tr item noun with a case ending in role R1 / R2 reads as its bare twin (trCaseItemTwinAsks).
@@ -9924,6 +9931,49 @@ function esC1109Dialog(button, title, description) {
   const text = String(description)
   const first = text.charAt(0)
   return first !== first.toLowerCase() && ES_C1109_SENTENCE.test(first.toLowerCase() + text.slice(1))
+}
+// CU-835 (table r1, TABLE OK 2047Z, RUN DECISION 2133Z): ONE class by positive closed form only - an es emptying dialog whose button
+// is exactly 'Vaciar', whose title is exactly 'Papelera' and whose whole description is ONE sentence '(S | Se) F O[ LOC].' built from
+// the closed sets below in this order ('El programa retirará todos los elementos de la papelera.', 'Se sacarán tus fotos.'), or the pt
+// twin under exactly 'Esvaziar' | 'Lixeira' ('O programa retirará todos os itens da lixeira.'), asks delete: main read the remove
+// verbs retirar / sacar in no future shape over the trash, while quitará / quitarán ask there.
+//   es: (S | Se) F O [LOC] .   S := S_DET + one S_WORD   O := [todos | todas] O_DET + one O_NOUN   LOC := 'de ' + LOC_DET + ' papelera'
+//   pt: S retirará O [LOC] .   S := S_DET + one S_WORD   O := [todos | todas] O_DET + one O_NOUN   LOC := 'da lixeira' | 'da sua lixeira'
+// The sets are this class's own constants (r1 names them); C835_ES_S_DET, C835_ES_O_DET and C835_ES_O_NOUN equal CU-1109 r2a's sets,
+// and C835_ES_S_WORD is r2a's S words plus 'programa' (ES_C1109_SENTENCE above is untouched). One final '.', each gap one ASCII space,
+// the listed accented spellings and case; the first letter must be a capital and is the only one lower-cased before the match.
+// Agreement is no slot. There is no exclusion list: any other token, negator, tense, form, clitic, span, order, subject, object,
+// LOC, end mark, case, second sentence, button or title fits no slot and keeps main's answer. The class only adds this ask.
+const C835_ES_F = ['retirará', 'retirarán', 'sacará', 'sacarán']
+const C835_ES_S_DET = ['el', 'la', 'los', 'las', 'tu', 'tus', 'su', 'sus', 'este', 'esta', 'estos', 'estas']
+const C835_ES_S_WORD = ['programa', 'programas', 'Mac', 'iPhone', 'equipo', 'sistema', 'Finder', 'aplicación', 'app', 'apps', 'tarea',
+  'limpieza', 'administrador']
+const C835_ES_O_DET = ['los', 'las', 'tus', 'sus', 'mis', 'estos', 'estas', 'esos', 'esas']
+const C835_ES_O_NOUN = ['archivos', 'elementos', 'fotos', 'documentos', 'copias', 'grabaciones', 'notas', 'carpetas', 'imágenes',
+  'descargas', 'álbumes']
+const C835_ES_LOC_DET = ['la', 'tu', 'su', 'mi']
+const C835_PT_F = ['retirará']
+const C835_PT_S_DET = ['o', 'a', 'os', 'as', 'este', 'esta', 'seu', 'sua']
+const C835_PT_S_WORD = ['programa', 'sistema', 'Mac', 'Finder', 'aplicativo', 'app', 'computador']
+const C835_PT_O_DET = ['os', 'as', 'seus', 'suas', 'meus', 'minhas', 'estes', 'estas']
+const C835_PT_O_NOUN = ['arquivos', 'itens', 'fotos', 'documentos', 'ficheiros', 'pastas']
+const C835_PT_LOC = ['da lixeira', 'da sua lixeira']
+const C835_QUANT = ['todos', 'todas']
+const c835Alt = (words) => `(?:${words.join('|')})`
+const ES_C835_SENTENCE = new RegExp(`^(?:${c835Alt(C835_ES_S_DET)} ${c835Alt(C835_ES_S_WORD)}|se) ${c835Alt(C835_ES_F)} `
+  + `(?:${c835Alt(C835_QUANT)} )?${c835Alt(C835_ES_O_DET)} ${c835Alt(C835_ES_O_NOUN)}(?: de ${c835Alt(C835_ES_LOC_DET)} papelera)?\\.$`, 'u')
+const PT_C835_SENTENCE = new RegExp(`^${c835Alt(C835_PT_S_DET)} ${c835Alt(C835_PT_S_WORD)} ${c835Alt(C835_PT_F)} `
+  + `(?:${c835Alt(C835_QUANT)} )?${c835Alt(C835_PT_O_DET)} ${c835Alt(C835_PT_O_NOUN)}(?: ${c835Alt(C835_PT_LOC)})?\\.$`, 'u')
+// `label` is the button as written (trimmed), `title` the dialog's title, `description` its whole description and `sentence` the one
+// sentence read: the class needs that sentence to be the whole description.
+function c835Dialog(label, title, description, sentence) {
+  const text = String(description ?? '').trim()
+  if (text === '' || String(sentence ?? '').trim() !== text) return false
+  const head = String(title ?? '').trim()
+  const letter = label === 'Vaciar' && head === 'Papelera' ? ES_C835_SENTENCE : label === 'Esvaziar' && head === 'Lixeira' ? PT_C835_SENTENCE : null
+  if (letter === null) return false
+  const first = text.charAt(0)
+  return first !== first.toLowerCase() && letter.test(first.toLowerCase() + text.slice(1))
 }
 // CU-875 (table r2a): `closedN` - the dialog is in class N (cu875ClosedEmptiedN, read once by classify on the raw values).
 function echoesDialogVerb(name, dialogName, wholeText = '', closedN = false) {
