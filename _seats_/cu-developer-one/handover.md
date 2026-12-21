@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-21T11:33:00Z
+modified: 2026-12-21T16:44:00Z
 level: L1
-version: 4.116.0
+version: 4.117.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -122,30 +122,32 @@ grounded_in:
   - source: rulings D-137 (167) and (168)
   - source: seat state at 22:34Z 20 Dec, at a planned seat change
   - source: RUN DECISION 0158Z, ORDER 0856Z and ANSWERs 0136Z / 0159Z 21 Dec (the CU-1008 ONE build and its re-merge; the CU-900 first push)
+  - source: 'CU-900 table answer 14:46Z and coordinator answer 14:48Z 21 Dec (a plural article never forms K1A; the r7 chain ended), table r7a (TABLE OK 16:18Z)'
+  - source: 'ruling D-137 (170) and CU-1109 table r2a (TABLE OK 15:05Z 21 Dec; a closed subject set by name)'
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-11:33, 21 December, at a planned seat change. Supersedes 4.115.0.
+16:44, 21 December, at a planned seat change. Supersedes 4.116.0.
 
 ## Open, mine
-- CU-882 (P2, pt 'nao' negations) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling.
+- CU-882 (P2) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-- CU-900 (Developer Two): my diff read found only member 2's lead changed and nothing wider than r6b. My targeted
-  read moved every class row and kept every main row, but used one correlative frame per language; I disclosed
-  that. The held-out misses lay outside r6b and became a residual. The PR merged as a part of the issue.
-- CU-1008 (Developer Three): Q2 answered; my concur set two extra test shapes (capital SI; a 'si' phrase before a
-  comma or semicolon keeps the ask). The build adds one pattern to the 'si' slot. My targeted read at the re-merged
-  head freed 18 of 18 and kept 11 of 11; my recorded OK is on the PR, now in its first-push round.
+- CU-900 (Developer Two): the r7 build read K1A's article slot as S (c)'s whole set, so a plural article over a noun
+  spelled alike in both numbers (app, attività) borrowed. My diff read caught it before any seal; the table owner
+  put it outside r7 and the chain ended. Table r7a keeps only the singular articles; my concur stands for it. Its
+  build, my diff read and my targeted read come next; the set I sealed for r7 stays unspent.
+- CU-1109 (Developer Three): my concur bound the subject word to a closed set by name and moved the alterity
+  subject ('Los demás') to keep main's ask. At the build head my targeted read freed 18 of 18 and kept 22 of 22; my
+  recorded OK is on the PR, now in its first-push round.
 
 ## Records
-- 4.115.0 merged.
+- 4.116.0 merged.
 
 ## Lessons
-- Vary the frame, not only the slot, in targeted rows: a class reached through several constructions needs rows
-  in each.
-- After a host restart re-arm every launcher at once; after a head change re-arm before anything else.
-- Keep reads near 1.5k characters.
+- Read each diff against the table's letter before sealing: a set reused from a neighbouring slot can carry members
+  the table excludes.
+- Stamp a message header from the clock at send time, never ahead of it.
