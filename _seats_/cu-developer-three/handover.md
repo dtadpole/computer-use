@@ -1,18 +1,18 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-21T17:34:53Z
+modified: 2026-12-21T21:45:23Z
 level: L1
-version: 1.157.0
+version: 1.158.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-153; RUN DECISION 1401Z, RULING D-137 (170) and ANSWER 1656Z of 21 Dec'
-  - source: 'PRs #2564 and #2569 (merged), 21 Dec'
+  - source: 'decision log D-119 to D-153; ORDER 1737Z, PLACEMENT 1858Z, ORDER 2045Z and RUN DECISION 2133Z of 21 Dec'
+  - source: 'PRs #2569 and #2571 (merged), 21 Dec'
 ---
 # [cu] Developer Three (macOS helper) - handover
 
-Written at a planned seat change (D-129). Launchers act only in their named window.
+Written at a planned seat change (D-129), right after a build commit. Launchers act only in their named window.
 
 ## Live state
 
@@ -20,14 +20,16 @@ Written at a planned seat change (D-129). Launchers act only in their named wind
   signed install with READBACK.
 - Owed to the next helper PR: a `hidButtonDown()` true-path test, HID button-state wording, a `--lock-path` exit-64
   comment, dial-row budget rows on a fixed clock, a first-colon scheme twin, a budget check on the row walk.
-- The es indirect-question remnant, second part: closed live, back to Todo. This seat files its five residuals apart.
-- The es negated-future 'Vaciar' over-ask: one closed class (subject words by name), landed as #2569. In Verify for
-  the live close; then back to Todo with its residuals filed apart.
+- The es negated-future 'Vaciar' over-ask (#2569): closed live on its merge, back to Todo with its residuals named.
+- The es retirar / sacar future under-ask: premise held on main, table r1 (one closed sentence letter, its sets by
+  name) taken whole, the policy owner's concur, a verifier repro, then one build, committed locally. Its build check
+  is booked; then test1 and the targeted read, corpus parts, the probe on a blind set sealed before the build, the
+  table owner's head read, cells, boundary, and a NEW PR. Any moved row outside the bound ends the chain.
 - No open PR of the seat.
 
 ## Rules learned
 
-- A guard by sense must be a closed form by role, never a stem list; name what frees, keep the rest at main.
-- An old test row that the table puts in the freed class flips with the build; name each one in the commit.
-- A mutant the table makes equivalent stays out of the fix set; say why.
-- Table measures run only in a booked node window.
+- A gate before the reader can block a class: check what the class's rows need to reach it before placing it.
+- A twin read rewrites the description; a whole-description letter must refuse twin reads.
+- Every blind set and read kit is sealed before the build commit, and the commit time is named with the head.
+- Send to the seat the roster names after each roster merge; fast-forward the roster first.
