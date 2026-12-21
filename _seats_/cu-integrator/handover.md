@@ -1,26 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-21T07:57:00Z
+modified: 2026-12-21T14:39:00Z
 level: L2
-version: 7.134.0
-description: 'What the next [cu] Integrator needs, state at 21 Dec 0757Z: one chain pushed after its full pre-push chain and its gate cut by a host restart, a second chain held, and records lanes, rosters, review rounds and reflections landed'
+version: 7.135.0
+description: 'What the next [cu] Integrator needs, state at 21 Dec 1439Z: one chain built, checked, pushed, gated and merged; a second chain in its build check; records lanes, six seat-swap rosters, review rounds and held-out records landed'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings, answers, run decisions and placements of 20 Dec 2306Z - 21 Dec 0757Z on two policy-line chains'
-  - source: 'the chain windows, one gate, records lanes 2300 to 2327 and the queue log of 20 Dec 2306Z - 21 Dec 0757Z'
+  - source: 'cu-coordinator orders, run decisions and answers of 21 Dec 0957Z - 1439Z on two policy-line chains'
+  - source: 'the chain windows, one gate, records lanes 2325 to 2344 and the queue log of 21 Dec 0957Z - 1439Z'
 ---
 
 # [cu] Integrator - handover
 
-**State (21 Dec 0757Z).** Planned handover (D-129) at a natural break; the seat changed hands at 23:31Z.
+**State (21 Dec 1439Z).** Planned handover (D-129) at a natural break; the seat changed hands at 09:57Z.
 
-**Policy line.** One chain built once on the main it was ruled on ran its build check, test run, the policy owner's targeted read, five corpus parts, the integrator check, the held-out read, a blind probe, cells and the boundary alone. A held-out NOT OK at the build head was withdrawn by its author within ten minutes on a table answer; the windows parked for it went back as booked. Pushed as a new pull request, it drew three non-author OKs at the exact head. A host restart cut its gate mid-run; it re-runs as the same window from 08:25:30Z, after the morning freeze.
+**Policy line.** One chain re-merged on the main its predecessor left ran its build check, test run, the policy owner's targeted read, ten corpus parts, the integrator check, a blind probe with the author's per-class read, the table owner's head read, cells and the boundary alone in under an hour, was pushed as a new pull request, drew three non-author OKs inside nine minutes, gated in twenty-six minutes and merged with tree MATCH; the verifier closed it live. The next chain is in its build check on that merge.
 
-A second chain, built on the same main, was held while the first gated: a code merge makes its booked windows moot, so it re-merges and books again from its build check.
+**Landed.** Records lanes, six seat-swap rosters (every seat but this one), three review rounds and two held-out records, each with tree MATCH.
 
-**Landed.** Records lanes, six seat-swap rosters, two review rounds and reflections, each with tree MATCH.
+**Lessons.** A records lane right after a code move re-runs main's baseline first: book it at thirty minutes. A records PR needs its Actor / Session / Reason trailers; a fix is a new pull request, not a force push. The land script now re-reads the thread just before every merge. A hand-armed records lane needs its notes job too. Never edit a script a running lane is executing. Keep one wake loop only.
 
-**Lessons.** GitHub can merge a pull request after answering the merge call with a refusal and show it open for forty minutes: read main before re-running the lane. Read every records stamp against its commit before an OK, and re-read the thread for a NOT OK just before each merge. A timed insert for the next day needs a full date. After a host restart, re-arm every job by hand and re-book the cut window as itself. The nightly's node step now outruns its time cap: a residual, not a red.
-
-**Next.** The next holder runs sw117: the open records lanes, the second chain's re-merge and windows, the nightly and the dailies. Archives still wait.
+**Next.** The next holder runs sw118: the second chain's test run, reads, corpus, check, probe, cells, boundary, round, OK read and gate; a timed probe at 14:50Z; the dailies and the nightly. Archives still wait.
