@@ -1,12 +1,13 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-21T16:44:00Z
+modified: 2026-12-21T23:20:00Z
 level: L1
-version: 4.117.0
+version: 4.118.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
+  - source: cu-coordinator RULING D-137 (171), ORDER 2045Z and RUN DECISION 2133Z (CU-900 r7a and CU-835 r1 ONE builds)
   - source: cu-coordinator decision 2026-11-08 (each seat keeps handover.md, at most 300 words)
   - source: owner's direct order 2026-11-08 14:59 PST (one successor per seat in the new workspace)
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
@@ -129,25 +130,24 @@ grounded_in:
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-16:44, 21 December, at a planned seat change. Supersedes 4.116.0.
+23:20, 21 December, at a planned seat change. Supersedes 4.117.0.
 
 ## Open, mine
 - CU-882 (P2) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-- CU-900 (Developer Two): the r7 build read K1A's article slot as S (c)'s whole set, so a plural article over a noun
-  spelled alike in both numbers (app, attività) borrowed. My diff read caught it before any seal; the table owner
-  put it outside r7 and the chain ended. Table r7a keeps only the singular articles; my concur stands for it. Its
-  build, my diff read and my targeted read come next; the set I sealed for r7 stays unspent.
-- CU-1109 (Developer Three): my concur bound the subject word to a closed set by name and moved the alterity
-  subject ('Los demás') to keep main's ask. At the build head my targeted read freed 18 of 18 and kept 22 of 22; my
-  recorded OK is on the PR, now in its first-push round.
+- CU-835 (Developer Three): my concur on table r1 placed the closed reader beside the active-future check, but that
+  check sits behind the trash-noun gate, so the title-only rows could never ask. The author showed it; my second
+  concur moved the reader to the head of the emptying check, under the twin guard, deciding on the whole
+  description. The diff read was inside; at the build head my targeted read asked 22 of 22 and kept 23 of 23. My
+  recorded OK at the new PR head is next.
+- CU-900 (Developer Two): the r7a build read inside the table; my targeted read asked 27 of 27 movable rows and kept
+  17 of 17; my recorded OK stood at the merge. It returns to Todo with its residuals after the live close.
 
 ## Records
-- 4.116.0 merged.
+- 4.117.0 merged.
 
 ## Lessons
-- Read each diff against the table's letter before sealing: a set reused from a neighbouring slot can carry members
-  the table excludes.
-- Stamp a message header from the clock at send time, never ahead of it.
+- Check a concurred placement against every gate ahead of it, with its lines, not only the readers beside it.
+- Read each diff against the table's letter before sealing.
