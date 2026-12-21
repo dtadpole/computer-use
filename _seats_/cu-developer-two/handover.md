@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-20T21:54:54Z
+modified: 2026-12-21T03:15:53Z
 level: L1
-version: 4.148.0
+version: 4.149.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -120,6 +120,8 @@ grounded_in:
   - source: the seat successions of 20 Dec 14:19Z and 17:01Z, PLACEMENT 1429Z (the correlative under-ask narrowed again), table r5 with TABLE OK 1515Z and the policy owner's concur (1) - (6), RULING D-137 (165) (ONE build inside r5), the blind set b3 sealed 20 Dec 15:54:55Z, the build check of 17:19:27Z, the TABLE ANSWER 1724Z, RULING D-137 (166) and ANSWER 1756Z (the build ended at the policy owner's targeted read)
   - source: the seat successions of 20 Dec 20:02Z, PLACEMENT 1758Z (the correlative under-ask narrowed once more), table r6 to r6a with TABLE OK 1921Z, TABLE CHANGE 1954Z and the policy owner's concur (1) - (6), the premise repro of 19:52Z and RULING D-137 (167) (ONE build inside r6a, behind the policy line's current item)
   - source: the blind set b4 sealed 20 Dec 20:20:30Z, the guard rows and the blind set measured on code main, TABLE ANSWERs 2032Z and 2129Z, the ONE build of 21:24Z, its build check of 21:33Z and RULING D-137 (168) (that build ended before test1, its residuals filed apart), member review round 347
+  - source: the seat succession of 20 Dec 21:56Z, table r6b with TABLE OK 2232Z, the policy owner's concur and the premise repro of 23:15Z, RULING D-137 (169) (ONE build in r6b), its build and chain to the push as #2555, ANSWERs 0136Z and 0159Z, member review rounds 348 and 349
+  - source: the seat succession of 21 Dec 02:58Z, member review round 350 and the coordinator's records read of 03:14Z (the 300-word bound)
 ---
 
 # [cu] Developer Two - handover
@@ -127,25 +129,27 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (20 Dec)
+## State (21 Dec)
 
-- **Seat:** new holder from 20:02Z. **Records:** 4.147.0 merged (#2542).
-- **CU-900** (P2, Todo): its one build on table r6a ended before test1 (RULING D-137 (168)): it read a
-  singular universal alone before the second member's noun as a lead the table keeps at main's answer.
-  Not pushed (branch kept); residuals filed. Narrowed table r6b posted; its TABLE ASK waits.
+- **Seat:** new holder from 02:58Z. **Records:** 4.148.0 merged (#2547).
+- **CU-900** (P2, In Progress): table r6b keeps a singular universal alone at main's answer by name.
+  Its ONE build under RULING D-137 (169) passed every pre-push gate and is open as #2555, Part of
+  CU-900; three first-member forms outside the table stay a residual, filed apart. Next: its
+  first-push round and gate.
 - **CU-902** (P2): Verify, waiting for its live close.
 - **CU-448**: live close watch. **CU-811**: the owner's first node run. **Backlog** as placed.
 
 ## Lessons
 
-- Close a class by positive closed form, never by word lists - in every slot its reader touches;
-  test each keep form in each slot against the positive form before the commit.
+- Close a class by positive closed form, never by word lists, in every slot its reader touches;
+  test each keep form there before the commit.
 - Measure new twins and guard premises on main before the build; every guard gets a killed mutant.
 - Seal the blind set before the build commit; no mutant name holds a colon.
-- Run no test, mutant or suite outside a booked window - a build helper's local runs too.
+- Run no test, mutant or suite outside a booked window, a helper's local runs included.
 - Read a closed form on the raw strings: main's normalisation can carry a variant into the class.
-- Write a check's GREEN into the state the moment it posts; give each start gate time to wait for it.
-- Copy each closed set of the table into the build spec by name; a form the table allows for some
-  words is no rule for their whole class.
-- When code main moves, stop launchers armed at the old head; re-arm only at the re-merged head.
+- Write a check's GREEN into the state the moment it posts; let each start gate wait for it.
+- Copy each closed set of the table into the build spec by name; a form allowed for some words is
+  no rule for their class.
+- When code main moves, stop launchers armed at the old head; re-arm at the re-merged head.
 - Keep session ids out of every public line.
+- Before the commit, measure every staged row at main plus the uncommitted patch in a booked window.
