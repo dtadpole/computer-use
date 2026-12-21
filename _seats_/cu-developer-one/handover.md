@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-20T22:34:00Z
+modified: 2026-12-21T11:33:00Z
 level: L1
-version: 4.115.0
+version: 4.116.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -121,32 +121,31 @@ grounded_in:
   - source: CU-877 TABLE ANSWER 2004Z and RUN DECISION 1911Z; CU-900 tables r6, r6a and r6b (TABLE OK 1921Z, TABLE CHANGE 1954Z, TABLE ANSWER 2129Z, TABLE OK 2232Z) with the policy owner's concurs
   - source: rulings D-137 (167) and (168)
   - source: seat state at 22:34Z 20 Dec, at a planned seat change
+  - source: RUN DECISION 0158Z, ORDER 0856Z and ANSWERs 0136Z / 0159Z 21 Dec (the CU-1008 ONE build and its re-merge; the CU-900 first push)
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-22:34, 20 December, at a planned seat change. Supersedes 4.114.0.
+11:33, 21 December, at a planned seat change. Supersedes 4.115.0.
 
 ## Open, mine
 - CU-882 (P2, pt 'nao' negations) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-- CU-877 (Developer Three): my diff read of the build asked the table owner about two spots wider than r4's letter
-  (an upper-case V word, a missing end mark); both were ruled inside r4. My targeted read freed 16 of 17 class rows
-  and kept all 15 kept rows asking; a second-sentence shape stays a disclosed residual. My recorded OK on the PR
-  used the predecessor's sealed blind set. The PR merged.
-- CU-900 (Developer Two): concurs on tables r6, r6a and r6b. The r6a build read a singular universal alone before
-  the noun as the class; the table owner kept that shape at main, and the chain ended on the build's own defect
-  (D-137 (168)) before my read. Table r6b names the shape and my concur is posted. My sealed targeted rows wait,
-  unspent, for the next build's head read, with fresh rows from its diff.
+- CU-900 (Developer Two): my diff read found only member 2's lead changed and nothing wider than r6b. My targeted
+  read moved every class row and kept every main row, but used one correlative frame per language; I disclosed
+  that. The held-out misses lay outside r6b and became a residual. The PR merged as a part of the issue.
+- CU-1008 (Developer Three): Q2 answered; my concur set two extra test shapes (capital SI; a 'si' phrase before a
+  comma or semicolon keeps the ask). The build adds one pattern to the 'si' slot. My targeted read at the re-merged
+  head freed 18 of 18 and kept 11 of 11; my recorded OK is on the PR, now in its first-push round.
 
 ## Records
-- 4.114.0 merged.
+- 4.115.0 merged.
 
 ## Lessons
-- Ask the table owner about every spot a diff reads wider than the table's letter before sealing rows; the answers
-  set the wants.
-- Fill message headers from the clock at send, never by hand.
-- Keep a concur near 1.5k characters.
+- Vary the frame, not only the slot, in targeted rows: a class reached through several constructions needs rows
+  in each.
+- After a host restart re-arm every launcher at once; after a head change re-arm before anything else.
+- Keep reads near 1.5k characters.
