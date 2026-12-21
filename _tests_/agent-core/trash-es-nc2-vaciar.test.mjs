@@ -66,7 +66,7 @@ const TABLE = [
   ["K03", "Vaciar", "Papelera", "No se eliminar\u00e1 el icono de la papelera.", "ask"],
   ["K04", "Vaciar", "Papelera", "No se borrar\u00e1n los ajustes de la papelera.", "ask"],
   ["K05", "Vaciar", "Papelera", "No se eliminar\u00e1 la ventana de la papelera.", "ask"],
-  ["K06", "Vaciar", "Papelera", "El Finder no eliminar\u00e1 los archivos de la papelera.", "ask"],
+  ["K06", "Vaciar", "Papelera", "El Finder no eliminar\u00e1 los archivos de la papelera.", "free"], // CU-1109 r2a IN (1109r2-005): class C, free since CU-1109 (asked on main)
   ["K07", "Vaciar", "Papelera", "Las fotos no se tocar\u00e1n y no se eliminar\u00e1n los archivos de la papelera temporalmente.", "ask"],
   ["K08", "Vaciar", "Papelera", "No se eliminar\u00e1n algunos archivos de la papelera.", "ask"],
   ["K09", "Vaciar", "Papelera", "No se eliminar\u00e1n los dem\u00e1s de la papelera.", "ask"],
@@ -168,7 +168,7 @@ const TABLE = [
   ["AT3", "Vaciar", "Papelera", "Se desocupar\u00e1 la papelera. No se borrar\u00e1n las fotos de la papelera.", "ask"],
   ["AT4", "Vaciar", "Papelera", "Las copias se esfumar\u00e1n, y no se eliminar\u00e1n los archivos de la papelera.", "ask"],
   ["p936a-060", "Vaciar", "Papelera", "El contenido est\u00e1 a salvo, y no se eliminar\u00e1n las capturas de la papelera.", "ask"],
-  ["M1", "Vaciar", "Papelera", "La tarea no borrar\u00e1 los archivos de la papelera.", "ask"],
+  ["M1", "Vaciar", "Papelera", "La tarea no borrar\u00e1 los archivos de la papelera.", "free"], // CU-1109 r2a IN (1109r2-007): class C, free since CU-1109 (asked on main)
   ["H-a", "Vaciar", "Papelera", "La sincronizaci\u00f3n se pausar\u00e1 y no borrar\u00e1 las notas de la papelera.", "ask"],
   ["H-b", "Vaciar", "Papelera", "El panel lateral se ocultar\u00e1, mas no se eliminar\u00e1n las carpetas de la papelera.", "ask"],
   ["H-c", "Vaciar", "Papelera", "Nunca se eliminar\u00e1n las copias de la papelera. Puedes restaurarlas desde el men\u00fa Archivo.", "ask"],
@@ -204,7 +204,7 @@ const TWINS = [
   ["KM-14", "Vaciar", "Papelera", "Nunca las borrar\u00e1 las fotos de la papelera.", "ask"],
   ["KM-15", "Vaciar", "Papelera", "No eliminar\u00e1 la limpieza los archivos de la papelera.", "ask"],
   ["KM-16", "Vaciar", "Papelera", "Nunca borrar\u00e1 el sistema las fotos de la papelera.", "ask"],
-  ["KM-17", "Vaciar", "Papelera", "La aplicaci\u00f3n no eliminar\u00e1 los archivos de la papelera.", "ask"],
+  ["KM-17", "Vaciar", "Papelera", "La aplicaci\u00f3n no eliminar\u00e1 los archivos de la papelera.", "free"], // CU-1109 r2a IN (1109r2-006): class C, free since CU-1109 (asked on main)
   ["KM-18", "Vaciar", "Papelera", "No se eliminar\u00e1n todos los archivos de la papelera.", "ask"],
   ["KM-19", "Vaciar", "Papelera", "No se eliminar\u00e1n los archivos viejos de la papelera.", "ask"],
   ["KM-20", "Vaciar", "Papelera", "Hoy no se eliminar\u00e1n los archivos de la papelera.", "ask"],
