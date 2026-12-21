@@ -2160,10 +2160,16 @@ const TRASH_ES_OPENER_PREDICATE = new RegExp(TRASH_ES_PREDICATE_WORD, 'iu')
 // up to the noun phrase's first word (TRASH_ES_NP_START, as K's opener cut) - ends in the whole, unaccented complementizer 'si'. By
 // form, no verb list: 'por si' and 'a ver si' end there too; accented 'sí', 'si bien' and a word between 'si' and the noun phrase do
 // not.
+// CU-1008 r2 (table r2, TABLE OK 0125Z; the policy owner's concur (1) - (6)): or the lead - the words before the Trash noun, back to
+// the last , ; : (trashRemnantAsks frees a lead holding one first) - holds that whole, unaccented 'si' directly followed by a
+// TRASH_ES_NOUN_OPENER word, whatever stands before the 'si': an earlier noun-opener word ('un' in 'Echa un vistazo a ver si las de
+// la papelera sí.', 'Tu' in 'Tu equipo decide si ...') no longer hides it. No new set; 'si' + a bare noun, a word between, 'si
+// bien' and accented 'sí' keep main's answer.
 const TRASH_ES_SI_SLOT = /(?<!\p{L})si\s+$/iu
+const TRASH_ES_SI_NP = new RegExp(String.raw`(?<!\p{L})si\s+` + TRASH_ES_NOUN_OPENER.source.slice(1), 'iu')
 function trashEsSiSlot(lead) {
   const start = TRASH_ES_NP_START.exec(lead)
-  return TRASH_ES_SI_SLOT.test(start === null ? lead : lead.slice(0, start.index))
+  return TRASH_ES_SI_SLOT.test(start === null ? lead : lead.slice(0, start.index)) || TRASH_ES_SI_NP.test(lead)
 }
 // CU-985 (table r1a, TABLE OK cu-researcher 13:34Z) C1: the es concessive cut words, an arm of its own beside the CU-962 arm with the
 // same negators, head, relative mask and noun opener, its clauses read as the CU-962 remnant only, with the T removal set. CU-985
