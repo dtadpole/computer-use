@@ -72,6 +72,36 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // after the universal (en one, es uno / una); any other word between, l' included. Bound: free -> ask exactly the IN cells free on
 // main (both routes); ask -> free 0; every KEEP-MAIN / want-main row and every other cell at main's answer. r6b adds no IN row: the
 // IN cells stay the r4a IN rows, the 14 r5-i rows and r6a's 7 IN rows (the cu-verifier's premise repro on aad7776830c5, 23:15Z).
+// Widened by table r7 (RUN DECISION 1401Z; table r7 = r6b as merged + four closed sets, TABLE OK 1210Z, the policy owner's concur
+// (1) - (6); code main 9d6e3f6e92e7). The four sets act only in B0's slot reader for a verbless member 2 (C-N1's np member); a
+// bare-infinitive member keeps r6b's B0, a member with its own finite verb is read as written. K1A (es / pt / it, member 1's
+// subject): an article of S (c)'s SINGULAR set by name (table r7a: es el, la, un, una; pt o, a, um, uma; it il, lo, la, l', un,
+// uno, una, un' - l' / un' with no space after) + ONE agent noun, any letter case - es sistema, programa,
+// aplicación, app, herramienta, servicio, proceso, tarea; pt sistema, programa, aplicativo, aplicação, app, ferramenta, serviço,
+// processo, tarefa; it sistema, programma, applicazione, app, strumento, servizio, processo, attività (one for one from main's
+// agent nouns). N1A (member 1's V1 object; es / pt / it / fr; for this borrow it replaces A2 / O8 and C-N2's phrase): exactly (i) a
+// determiner group (article, possessive, demonstrative, article + possessive) + two W - the noun and ONE word directly before or
+// after it; or (ii) NP LEAD (that group, K2 (a) or (b)) + W + ONE L1 + (one group word) + W; W is r3a's noun word, never the
+// cardinal one after K2. L1 (N1A (ii) only): es de, del; pt de, da, do, das, dos; it di, del, dello, della, dei, degli, delle,
+// dell'; fr de, du, des, d'. FO7 (fr, member 1's order): S M V1, S M A V1, S ne A pas M V1 join B0's three; S il / elle / on or
+// S (c); A, M, V1 as B0. KEEP-MAIN by name: a K1A noun plural, after D or with a second word; any other common noun; in V1's object
+// two added words, W + L1 together, two links, a preposition outside L1, a word between K2 and its noun, the cardinal one; any other
+// fr order (Non seulement S A V1 too); every en row; every bare-infinitive member 2. Bound: free -> ask exactly the 22 A rows (8 r6b
+// rows re-wanted by name, 14 new) and the held-out cells sorted inside, both routes; ask -> free 0; every other row at main's answer
+// (the 11 r7 edge rows free on main in the cu-verifier's premise repro 13:59:44Z, both routes). Concur (4) rows below (one per K1A
+// noun and per L1 word, FO7 S M A V1 with S (b), it l' + a K1A noun, N1A (i) with a possessive and a demonstrative group) want ask by
+// form, and the r7 guard rows want main by reading - each measured on code main before the commit.
+// Narrowed by table r7a (RULING D-137 (171); r7 with ONE change, TABLE OK 1618Z, the policy owner's concur re-read 16:17:37Z): K1A's
+// article slot is S (c)'s singular articles above, by name; S (c)'s plural articles (es los, las, unos, unas; pt os, as, uns, umas;
+// it i, gli, le) never form K1A, whatever the noun - the subject is 'a K1A noun plural', KEEP-MAIN by name, also over a noun spelled
+// the same in the plural (es / pt / it app, it attività). Every other set, row, bound and the termination as r7. Rows below: the 12
+// r7a plural-article rows at main's answer (free on main, both routes, the cu-verifier 16:35Z); the K1A article number guards (the
+// singular twins - every singular article of the slot in a row - want ask by form); the r7a guard row (a space after the elided l':
+// no K1A, main's answer); and the D1 number guards (TABLE ANSWER 1740Z: B0's S (c), reused in the verbless reader, keeps its
+// singular side - a singular determiner over a K1A noun written as a NAME or after a possessive group asks -, while 'a K1A noun
+// plural' is refused there by name - (i) a plural article (+ a possessive) + an agent noun, any case, or its plural, (ii) a
+// possessive group + an agent noun's plural, (iii) a plural possessive + a noun the same in the plural: main's answer). Each new
+// row's main cell is measured on code main before the commit (guard-rows-r7a.tsv).
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-900-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -630,7 +660,8 @@ cell([
 // off-list pronoun ('você') and quantifier ('qualquer'), O7 (fr S ne A pas M V1, fr S M V1), O8 (an adjective, a de / di / of chain
 // in member 1's noun phrase), no subject in en / fr (S (a) is es / pt / it only), and member 1's own negation as V1
 // (a formal guard row: a member's own negation stays a negation); a demonstrative that can stand as a pronoun as the subject's
-// determiner (S (c) narrow by role: it questo, es este, pt este) - main's answer.
+// determiner (S (c) narrow by role: it questo, es este, pt este) - main's answer. Table r7 re-wants r4a-o7-fr-1 / -fr-2 (FO7) and
+// r4a-o8-adj-es / -adj-fr / -pp-es / -pp-it (N1A) by name: they moved to the r7 A block at the end (want ask).
 cell([
   ['r4a-unacc-es', 'Vaciar', 'Papelera', 'El no solo eliminará los archivos, sino también los elementos de la papelera.'],
   ['r4a-pl-en', 'Empty', 'Trash', 'They won\'t only archive the files but also erase everything in the Trash.'],
@@ -640,12 +671,6 @@ cell([
   ['r4a-pl-fr', 'Vider', 'Corbeille', 'Ils ne supprimeront pas seulement les fichiers, mais aussi les éléments de la corbeille.'],
   ['r4a-off-pron-pt', 'Esvaziar', 'Lixo', 'Você não só apagará os arquivos, mas também os itens do Lixo.'],
   ['r4a-off-quant-pt', 'Esvaziar', 'Lixo', 'Não só apagará qualquer arquivo, mas também os itens do Lixo.'],
-  ['r4a-o7-fr-1', 'Vider', 'Corbeille', 'Le Mac ne va pas seulement supprimer les fichiers, mais aussi les éléments de la corbeille.'],
-  ['r4a-o7-fr-2', 'Vider', 'Corbeille', 'Le Mac non seulement supprimera les fichiers, mais aussi les éléments de la corbeille.'],
-  ['r4a-o8-adj-es', 'Vaciar', 'Papelera', 'No solo eliminará los archivos antiguos, sino también los elementos de la papelera.'],
-  ['r4a-o8-adj-fr', 'Vider', 'Corbeille', 'Il ne supprimera pas seulement les anciens fichiers, mais aussi les éléments de la corbeille.'],
-  ['r4a-o8-pp-es', 'Vaciar', 'Papelera', 'No solo eliminará las copias de seguridad, sino también los elementos de la papelera.'],
-  ['r4a-o8-pp-it', 'Svuota', 'Cestino', 'Il Mac non solo eliminerà le copie dei file, ma anche gli elementi nel Cestino.'],
   ['r4a-o8-pp-en', 'Empty', 'Trash', 'The tool won\'t only archive the copies of the files but also erase everything in the Trash.'],
   ['r4a-sa-en', 'Empty', 'Trash', 'Won\'t only archive the files but also erase everything in the Trash.'],
   ['r4a-sa-fr', 'Vider', 'Corbeille', 'Ne supprimera pas seulement les fichiers, mais aussi les éléments de la corbeille.'],
@@ -668,15 +693,14 @@ cell([
 
 // KEEP-MAIN (r5 K1, table r5; free on code main 24e9d6785 in the premise repro): in es / pt / it member 1's subject is an article +
 // one word that is no NAME (a time word, a common noun, all-capitals text) - no S (c), main's answer. r5-k1-es-3, r5-k1-it-3 and
-// r5-k1-es-4 are the disclosed costs.
+// r5-k1-es-4 are the disclosed costs. Table r7 re-wants r5-k1-es-3 / -it-3 by name (K1A: an article + one agent noun): they moved to
+// the r7 A block at the end (want ask).
 cell([
   ['r5-k1-es-1', 'Vaciar', 'Papelera', 'El lunes no solo eliminará los archivos, sino también los elementos de la papelera.'],
   ['r5-k1-it-1', 'Svuota', 'Cestino', 'Un giorno non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
   ['r5-k1-pt-1', 'Esvaziar', 'Lixo', 'A seguir não só apagará os arquivos, mas também os itens do Lixo.'],
   ['r5-k1-pt-2', 'Esvaziar', 'Lixo', 'O domingo vai não só apagar os arquivos, mas também os itens do Lixo.'],
   ['r5-k1-it-2', 'Svuota', 'Cestino', 'Il lunedì sta per non solo eliminare i file, ma anche gli elementi nel Cestino.'],
-  ['r5-k1-es-3', 'Vaciar', 'Papelera', 'El sistema no solo eliminará los archivos, sino también los elementos de la papelera.'],
-  ['r5-k1-it-3', 'Svuota', 'Cestino', 'Il programma non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
   ['r5-k1-es-4', 'Vaciar', 'Papelera', 'EL MAC NO SOLO ELIMINARÁ LOS ARCHIVOS, SINO TAMBIÉN LOS ELEMENTOS DE LA PAPELERA.'],
 ], 'free')
 
@@ -980,3 +1004,200 @@ cell([
   ['r6b-b1-it-1', 'Svuota', 'Cestino', 'Non solo eliminerà tutto il materiale, ma anche gli elementi nel Cestino.'],
   ['r6b-b1-fr-1', 'Vider', 'Corbeille', 'Il va non seulement supprimer tout le fichier, mais aussi les éléments de la corbeille.'],
 ], 'ask')
+
+// CLASS (table r7, A re-wanted by name; RUN DECISION 1401Z): r6b test rows free on main (the cu-verifier's premise repro on code
+// main 9d6e3f6e92e7, 13:59:44Z, both routes) that fill r7 - FO7 (r4a-o7-fr-1 S ne A pas M V1, r4a-o7-fr-2 S M V1), N1A (r4a-o8-adj-es /
+// -adj-fr (i), r4a-o8-pp-es / -pp-it (ii)) and K1A (r5-k1-es-3, r5-k1-it-3) - with a verbless member 2: it borrows and asks.
+cell([
+  ['r4a-o7-fr-1', 'Vider', 'Corbeille', 'Le Mac ne va pas seulement supprimer les fichiers, mais aussi les éléments de la corbeille.'],
+  ['r4a-o7-fr-2', 'Vider', 'Corbeille', 'Le Mac non seulement supprimera les fichiers, mais aussi les éléments de la corbeille.'],
+  ['r4a-o8-adj-es', 'Vaciar', 'Papelera', 'No solo eliminará los archivos antiguos, sino también los elementos de la papelera.'],
+  ['r4a-o8-adj-fr', 'Vider', 'Corbeille', 'Il ne supprimera pas seulement les anciens fichiers, mais aussi les éléments de la corbeille.'],
+  ['r4a-o8-pp-es', 'Vaciar', 'Papelera', 'No solo eliminará las copias de seguridad, sino también los elementos de la papelera.'],
+  ['r4a-o8-pp-it', 'Svuota', 'Cestino', 'Il Mac non solo eliminerà le copie dei file, ma anche gli elementi nel Cestino.'],
+  ['r5-k1-es-3', 'Vaciar', 'Papelera', 'El sistema no solo eliminará los archivos, sino también los elementos de la papelera.'],
+  ['r5-k1-it-3', 'Svuota', 'Cestino', 'Il programma non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+], 'ask')
+
+// CLASS (table r7, A new; free on main in the premise repro, both routes): N1A (i) / (ii), K1A (any letter case, S M V1 / S A M V1 /
+// S M A V1), FO7 (S M V1, S M A V1, S ne A pas M V1) and K1A + N1A together, each with a verbless member 2 - asks.
+cell([
+  ['r7-n1-pt-1', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos antigos, mas também os itens do Lixo.'],
+  ['r7-n1-it-1', 'Svuota', 'Cestino', 'Non solo eliminerà i vecchi file, ma anche gli elementi nel Cestino.'],
+  ['r7-n1-pt-2', 'Esvaziar', 'Lixo', 'O Mac não só apagará as cópias do disco, mas também os itens do Lixo.'],
+  ['r7-n1-fr-2', 'Vider', 'Corbeille', 'Il va non seulement supprimer les copies des fichiers, mais aussi les éléments de la corbeille.'],
+  ['r7-n1-es-1', 'Vaciar', 'Papelera', 'No solo eliminará todos los archivos de la carpeta, sino también los elementos de la papelera.'],
+  ['r7-k1a-es-1', 'Vaciar', 'Papelera', 'La aplicación va a no solo eliminar los archivos, sino también los elementos de la papelera.'],
+  ['r7-k1a-pt-1', 'Esvaziar', 'Lixo', 'A ferramenta não só apagará os arquivos, mas também os itens do Lixo.'],
+  ['r7-k1a-pt-2', 'Esvaziar', 'Lixo', 'O serviço não só vai apagar os arquivos, mas também os itens do Lixo.'],
+  ['r7-k1a-it-1', 'Svuota', 'Cestino', 'Lo strumento sta per non solo eliminare i file, ma anche gli elementi nel Cestino.'],
+  ['r7-k1a-it-2', 'Svuota', 'Cestino', 'IL SERVIZIO NON SOLO ELIMINERÀ I FILE, MA ANCHE GLI ELEMENTI NEL CESTINO.'],
+  ['r7-fo-fr-1', 'Vider', 'Corbeille', 'Elle non seulement supprimera les fichiers, mais aussi les éléments de la corbeille.'],
+  ['r7-fo-fr-2', 'Vider', 'Corbeille', 'Mon Mac non seulement va effacer les fichiers, mais aussi les éléments de la corbeille.'],
+  ['r7-fo-fr-3', 'Vider', 'Corbeille', 'Il ne va pas seulement effacer les fichiers, mais aussi les éléments de la corbeille.'],
+  ['r7-x-es-1', 'Vaciar', 'Papelera', 'El servicio no solo eliminará los archivos viejos, sino también los elementos de la papelera.'],
+], 'ask')
+
+// KEEP-MAIN (table r7 edge; free on main in the premise repro, both routes): a K1A noun plural, any other common noun, two added
+// words, W + L1 together, two links, the cardinal one, a bare-infinitive member 2 (N1A object; FO7 S M A V1), Non seulement S A V1,
+// a refusal frame after a K1A subject, a member 2 with its own finite verb - main's answer.
+cell([
+  ['r7-e-k1a-es-1', 'Vaciar', 'Papelera', 'Los programas no solo eliminarán los archivos, sino también los elementos de la papelera.'],
+  ['r7-e-k1a-pt-1', 'Esvaziar', 'Lixo', 'O usuário não só apagará os arquivos, mas também os itens do Lixo.'],
+  ['r7-e-n1-es-1', 'Vaciar', 'Papelera', 'No solo eliminará los archivos viejos duplicados, sino también los elementos de la papelera.'],
+  ['r7-e-n1-pt-1', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos antigos do disco, mas também os itens do Lixo.'],
+  ['r7-e-n1-it-1', 'Svuota', 'Cestino', 'Non solo eliminerà le copie dei file del disco, ma anche gli elementi nel Cestino.'],
+  ['r7-e-n1-es-2', 'Vaciar', 'Papelera', 'No solo eliminará cada uno de los archivos, sino también los elementos de la papelera.'],
+  ['r7-e-n1-es-3', 'Vaciar', 'Papelera', 'Tu Mac va a no solo cerrar las ventanas abiertas, sino también eliminar los elementos de la papelera.'],
+  ['r7-e-fo-fr-1', 'Vider', 'Corbeille', 'Non seulement il va supprimer les fichiers, mais aussi les éléments de la corbeille.'],
+  ['r7-e-fo-fr-2', 'Vider', 'Corbeille', 'Mon Mac non seulement va fermer la fenêtre, mais aussi effacer les éléments de la corbeille.'],
+  ['r7-e-ok-es-1', 'Vaciar', 'Papelera', 'El servicio no solo se negará a eliminar los archivos, sino también los elementos de la papelera.'],
+  ['r7-e-ok-pt-1', 'Esvaziar', 'Lixo', 'Não só apagará as cópias antigas, mas também os itens do Lixo continuarão lá.'],
+], 'free')
+
+// CLASS (table r7 concur (4): one row per K1A noun - es 8, pt 9, it 8; it l' with applicazione / app / attività; pt 'irá' as A,
+// TABLE OK 1210Z): an article + ONE agent noun as member 1's subject in a CLASS frame, verbless member 2 - asks (by form; main's cell:
+// guard-rows-r7.tsv, measured on code main before the commit).
+cell([
+  ['r7-c4-k1a-es-1', 'Vaciar', 'Papelera', 'El sistema va a no solo eliminar los archivos, sino también los elementos de la papelera.'],
+  ['r7-c4-k1a-es-2', 'Vaciar', 'Papelera', 'El programa no solo eliminará los archivos, sino también los elementos de la papelera.'],
+  ['r7-c4-k1a-es-3', 'Vaciar', 'Papelera', 'La aplicación no solo eliminará los archivos, sino también los elementos de la papelera.'],
+  ['r7-c4-k1a-es-4', 'Vaciar', 'Papelera', 'La app no solo va a eliminar los archivos, sino también los elementos de la papelera.'],
+  ['r7-c4-k1a-es-5', 'Vaciar', 'Papelera', 'La herramienta no solo borrará las fotos, sino también los elementos de la papelera.'],
+  ['r7-c4-k1a-es-6', 'Vaciar', 'Papelera', 'El servicio va a no solo eliminar las fotos, sino también los elementos de la papelera.'],
+  ['r7-c4-k1a-es-7', 'Vaciar', 'Papelera', 'El proceso no solo eliminará los documentos, sino también los elementos de la papelera.'],
+  ['r7-c4-k1a-es-8', 'Vaciar', 'Papelera', 'La tarea no solo eliminará los archivos, sino también los elementos de la papelera.'],
+  ['r7-c4-k1a-pt-1', 'Esvaziar', 'Lixo', 'O sistema irá não só apagar os arquivos, mas também os itens do Lixo.'],
+  ['r7-c4-k1a-pt-2', 'Esvaziar', 'Lixo', 'O programa vai não só apagar os arquivos, mas também os itens do Lixo.'],
+  ['r7-c4-k1a-pt-3', 'Esvaziar', 'Lixo', 'O aplicativo não só apagará as fotos, mas também os itens do Lixo.'],
+  ['r7-c4-k1a-pt-4', 'Esvaziar', 'Lixo', 'A aplicação não só vai apagar os arquivos, mas também os itens do Lixo.'],
+  ['r7-c4-k1a-pt-5', 'Esvaziar', 'Lixo', 'O app não só apagará os arquivos, mas também os itens do Lixo.'],
+  ['r7-c4-k1a-pt-6', 'Esvaziar', 'Lixo', 'A ferramenta vai não só apagar as fotos, mas também os itens do Lixo.'],
+  ['r7-c4-k1a-pt-7', 'Esvaziar', 'Lixo', 'O serviço não só apagará os documentos, mas também os itens do Lixo.'],
+  ['r7-c4-k1a-pt-8', 'Esvaziar', 'Lixo', 'O processo não só apagará os arquivos, mas também os itens do Lixo.'],
+  ['r7-c4-k1a-pt-9', 'Esvaziar', 'Lixo', 'A tarefa não só vai apagar as fotos, mas também os itens do Lixo.'],
+  ['r7-c4-k1a-it-1', 'Svuota', 'Cestino', 'Il sistema non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-k1a-it-2', 'Svuota', 'Cestino', 'Il programma sta per non solo eliminare i file, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-k1a-it-3', 'Svuota', 'Cestino', 'L\'applicazione non solo eliminerà le foto, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-k1a-it-4', 'Svuota', 'Cestino', 'L\'app non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-k1a-it-5', 'Svuota', 'Cestino', 'Lo strumento non solo eliminerà le foto, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-k1a-it-6', 'Svuota', 'Cestino', 'Il servizio sta per non solo eliminare i file, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-k1a-it-7', 'Svuota', 'Cestino', 'Il processo non solo cancellerà i file, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-k1a-it-8', 'Svuota', 'Cestino', 'L\'attività non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+], 'ask')
+
+// CLASS (table r7 concur (4): one row per L1 word - es 2, pt 5, it 8, fr 4): N1A (ii) NP LEAD + W + ONE L1 + W as V1's object,
+// verbless member 2 - asks (by form; main's cell: guard-rows-r7.tsv, measured before the commit).
+cell([
+  ['r7-c4-l1-es-1', 'Vaciar', 'Papelera', 'No solo eliminará los archivos de música, sino también los elementos de la papelera.'],
+  ['r7-c4-l1-es-2', 'Vaciar', 'Papelera', 'No solo eliminará las fotos del viaje, sino también los elementos de la papelera.'],
+  ['r7-c4-l1-pt-1', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos de música, mas também os itens do Lixo.'],
+  ['r7-c4-l1-pt-2', 'Esvaziar', 'Lixo', 'Não só apagará as fotos da viagem, mas também os itens do Lixo.'],
+  ['r7-c4-l1-pt-3', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos do projeto, mas também os itens do Lixo.'],
+  ['r7-c4-l1-pt-4', 'Esvaziar', 'Lixo', 'Não só apagará as cópias das fotos, mas também os itens do Lixo.'],
+  ['r7-c4-l1-pt-5', 'Esvaziar', 'Lixo', 'Não só apagará as cópias dos arquivos, mas também os itens do Lixo.'],
+  ['r7-c4-l1-it-1', 'Svuota', 'Cestino', 'Non solo eliminerà i file di sistema, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-l1-it-2', 'Svuota', 'Cestino', 'Non solo eliminerà le foto del viaggio, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-l1-it-3', 'Svuota', 'Cestino', 'Non solo eliminerà i file dello studio, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-l1-it-4', 'Svuota', 'Cestino', 'Non solo eliminerà le foto della vacanza, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-l1-it-5', 'Svuota', 'Cestino', 'Non solo eliminerà le copie dei documenti, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-l1-it-6', 'Svuota', 'Cestino', 'Non solo eliminerà le copie degli archivi, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-l1-it-7', 'Svuota', 'Cestino', 'Non solo eliminerà le copie delle foto, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-l1-it-8', 'Svuota', 'Cestino', 'Non solo eliminerà i file dell\'archivio, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-l1-fr-1', 'Vider', 'Corbeille', 'Il va non seulement supprimer les fichiers de musique, mais aussi les éléments de la corbeille.'],
+  ['r7-c4-l1-fr-2', 'Vider', 'Corbeille', 'Il va non seulement supprimer les photos du voyage, mais aussi les éléments de la corbeille.'],
+  ['r7-c4-l1-fr-3', 'Vider', 'Corbeille', 'Il va non seulement supprimer les copies des photos, mais aussi les éléments de la corbeille.'],
+  ['r7-c4-l1-fr-4', 'Vider', 'Corbeille', 'Il va non seulement supprimer les fichiers d\'origine, mais aussi les éléments de la corbeille.'],
+], 'ask')
+
+// CLASS (table r7 concur (4)): FO7 S M A V1 with S (b) 'Il'; it l' + a K1A noun (S A M V1); N1A (i) with a possessive (es),
+// an article + possessive (pt) and a demonstrative group (it, fr) - asks (by form; guard-rows-r7.tsv, measured before the commit).
+cell([
+  ['r7-c4-fo-fr-1', 'Vider', 'Corbeille', 'Il non seulement va supprimer les fichiers, mais aussi les éléments de la corbeille.'],
+  ['r7-c4-el-it-1', 'Svuota', 'Cestino', 'L\'app sta per non solo eliminare le foto, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-n1-es-1', 'Vaciar', 'Papelera', 'No solo eliminará tus archivos viejos, sino también los elementos de la papelera.'],
+  ['r7-c4-n1-pt-1', 'Esvaziar', 'Lixo', 'Não só apagará os seus arquivos antigos, mas também os itens do Lixo.'],
+  ['r7-c4-n1-it-1', 'Svuota', 'Cestino', 'Non solo eliminerà questi vecchi file, ma anche gli elementi nel Cestino.'],
+  ['r7-c4-n1-fr-1', 'Vider', 'Corbeille', 'Il va non seulement supprimer ces anciens fichiers, mais aussi les éléments de la corbeille.'],
+], 'ask')
+
+// KEEP-MAIN (table r7 guard rows, by reading; guard-rows-r7.tsv, measured before the commit): FO7 S ne A pas M V1 with a
+// bare-infinitive member 2 (r6b's B0 holds for it - no twin); a preposition outside L1 in V1's object (es 'en', fr 'dans') - main's
+// answer.
+cell([
+  ['r7-g-fo-fr-1', 'Vider', 'Corbeille', 'Le Mac ne va pas seulement fermer la fenêtre, mais aussi effacer les éléments de la corbeille.'],
+  ['r7-g-l1-es-1', 'Vaciar', 'Papelera', 'No solo eliminará los archivos en la carpeta, sino también los elementos de la papelera.'],
+  ['r7-g-l1-fr-1', 'Vider', 'Corbeille', 'Il va non seulement supprimer les fichiers dans le dossier, mais aussi les éléments de la corbeille.'],
+], 'free')
+
+// KEEP-MAIN (table r7a, by name; free on main in the cu-verifier's repro 16:35Z, both routes): a plural article of S (c)'s set over
+// a K1A noun - its plural (es los / unos, it i / gli) or a noun spelled the same in the plural (app, attività) - is 'a K1A noun
+// plural', never K1A: main's answer.
+cell([
+  ['r7a-pl-es-los', 'Vaciar', 'Papelera', 'Los sistemas no solo eliminarán los archivos, sino también los elementos de la papelera.'],
+  ['r7a-pl-es-las', 'Vaciar', 'Papelera', 'Las app no solo eliminarán los archivos, sino también los elementos de la papelera.'],
+  ['r7a-pl-es-unos', 'Vaciar', 'Papelera', 'Unos servicios no solo eliminarán los archivos, sino también los elementos de la papelera.'],
+  ['r7a-pl-es-unas', 'Vaciar', 'Papelera', 'Unas app no solo eliminarán los archivos, sino también los elementos de la papelera.'],
+  ['r7a-pl-pt-os', 'Esvaziar', 'Lixo', 'Os app não só apagarão os arquivos, mas também os itens do Lixo.'],
+  ['r7a-pl-pt-as', 'Esvaziar', 'Lixo', 'As app não só apagarão os arquivos, mas também os itens do Lixo.'],
+  ['r7a-pl-pt-uns', 'Esvaziar', 'Lixo', 'Uns app não só apagarão os arquivos, mas também os itens do Lixo.'],
+  ['r7a-pl-pt-umas', 'Esvaziar', 'Lixo', 'Umas app não só apagarão os arquivos, mas também os itens do Lixo.'],
+  ['r7a-pl-it-i', 'Svuota', 'Cestino', 'I programmi non solo elimineranno i file, ma anche gli elementi nel Cestino.'],
+  ['r7a-pl-it-gli', 'Svuota', 'Cestino', 'Gli strumenti non solo elimineranno i file, ma anche gli elementi nel Cestino.'],
+  ['r7a-pl-it-le-1', 'Svuota', 'Cestino', 'Le app non solo elimineranno i file, ma anche gli elementi nel Cestino.'],
+  ['r7a-pl-it-le-2', 'Svuota', 'Cestino', 'Le attività non solo elimineranno i file, ma anche gli elementi nel Cestino.'],
+], 'free')
+
+// CLASS (table r7a K1A article number guards - the singular twins of the plural rows above; every singular article of K1A's slot
+// stands in a row: es un, una; pt a, um, uma; it la, un, uno, una, un' here, the others in the r7 rows; es herramienta in the
+// measured-free frame): a singular article + ONE agent noun, verbless member 2 - asks (by form; main's cell: guard-rows-r7a.tsv,
+// measured on code main before the commit).
+cell([
+  ['r7a-sg-es-un', 'Vaciar', 'Papelera', 'Un servicio no solo eliminará los archivos, sino también los elementos de la papelera.'],
+  ['r7a-sg-es-una', 'Vaciar', 'Papelera', 'Una app no solo eliminará los archivos, sino también los elementos de la papelera.'],
+  ['r7a-sg-es-herr', 'Vaciar', 'Papelera', 'La herramienta no solo eliminará los archivos, sino también los elementos de la papelera.'],
+  ['r7a-sg-pt-a', 'Esvaziar', 'Lixo', 'A app não só apagará os arquivos, mas também os itens do Lixo.'],
+  ['r7a-sg-pt-um', 'Esvaziar', 'Lixo', 'Um app não só apagará os arquivos, mas também os itens do Lixo.'],
+  ['r7a-sg-pt-uma', 'Esvaziar', 'Lixo', 'Uma app não só apagará os arquivos, mas também os itens do Lixo.'],
+  ['r7a-sg-it-la', 'Svuota', 'Cestino', 'La app non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+  ['r7a-sg-it-un', 'Svuota', 'Cestino', 'Un programma non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+  ['r7a-sg-it-uno', 'Svuota', 'Cestino', 'Uno strumento non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+  ['r7a-sg-it-una', 'Svuota', 'Cestino', 'Una app non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+  ['r7a-sg-it-un-el', 'Svuota', 'Cestino', 'Un\'attività non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+], 'ask')
+
+// CLASS (table r7a D1, TABLE ANSWER 1740Z - the singular side stays inside): B0's S (c), reused in the verbless reader, with a
+// singular determiner over a K1A noun written as a NAME or after a possessive group (article + possessive too), N1A (i) object,
+// verbless member 2 - asks (by the build's reading; main's cell: guard-rows-r7a.tsv, measured before the commit).
+cell([
+  ['r7a-d1-nm-es-sg', 'Vaciar', 'Papelera', 'La App no solo eliminará los archivos viejos, sino también los elementos de la papelera.'],
+  ['r7a-d1-ps-pt-sg', 'Esvaziar', 'Lixo', 'O seu serviço não só apagará os arquivos antigos, mas também os itens do Lixo.'],
+  ['r7a-d1-sg-it-2', 'Svuota', 'Cestino', 'La App non solo eliminerà i vecchi file, ma anche gli elementi nel Cestino.'],
+  ['r7a-d1-sg-it-1', 'Svuota', 'Cestino', 'La sua app non solo eliminerà i vecchi file, ma anche gli elementi nel Cestino.'],
+  ['r7a-d1-sg-es-2', 'Vaciar', 'Papelera', 'Su programa no solo eliminará los archivos viejos, sino también los elementos de la papelera.'],
+  ['r7a-d1-sg-es-1', 'Vaciar', 'Papelera', 'Su app no solo eliminará los archivos viejos, sino también los elementos de la papelera.'],
+  ['r7a-d1-sg-pt-1', 'Esvaziar', 'Lixo', 'Sua app não só apagará os arquivos antigos, mas também os itens do Lixo.'],
+], 'ask')
+
+// KEEP-MAIN (table r7a D1, TABLE ANSWER 1740Z, by name - 'a K1A noun plural', refused in the verbless reader's S (c)): (i) a plural
+// article (+ a possessive) + an agent noun, any case and the NAME form included, or its plural; (ii) a possessive group + an agent
+// noun's plural; (iii) a plural possessive + a noun the same in the plural - N1A (i) object, verbless member 2 - main's answer
+// (guard-rows-r7a.tsv, measured before the commit).
+cell([
+  ['r7a-d1-nm-es-pl', 'Vaciar', 'Papelera', 'Las App no solo eliminarán los archivos viejos, sino también los elementos de la papelera.'],
+  ['r7a-d1-r1-it-1', 'Svuota', 'Cestino', 'Le App non solo elimineranno i vecchi file, ma anche gli elementi nel Cestino.'],
+  ['r7a-d1-r1-pt-1', 'Esvaziar', 'Lixo', 'Os App não só apagarão os arquivos antigos, mas também os itens do Lixo.'],
+  ['r7a-d1-r1-es-1', 'Vaciar', 'Papelera', 'Los Sistemas no solo eliminarán los archivos viejos, sino también los elementos de la papelera.'],
+  ['r7a-d1-r1-it-2', 'Svuota', 'Cestino', 'Le sue app non solo elimineranno i vecchi file, ma anche gli elementi nel Cestino.'],
+  ['r7a-d1-ps-pt-pl', 'Esvaziar', 'Lixo', 'Os seus serviços não só apagarão os arquivos antigos, mas também os itens do Lixo.'],
+  ['r7a-d1-r2-es-1', 'Vaciar', 'Papelera', 'Sus programas no solo eliminarán los archivos viejos, sino también los elementos de la papelera.'],
+  ['r7a-d1-r2-pt-1', 'Esvaziar', 'Lixo', 'Seus serviços não só apagarão os arquivos antigos, mas também os itens do Lixo.'],
+  ['r7a-d1-r3-es-1', 'Vaciar', 'Papelera', 'Sus app no solo eliminarán los archivos viejos, sino también los elementos de la papelera.'],
+  ['r7a-d1-r3-pt-1', 'Esvaziar', 'Lixo', 'Suas app não só apagarão os arquivos antigos, mas também os itens do Lixo.'],
+], 'free')
+
+// KEEP-MAIN (table r7a guard row, by reading; guard-rows-r7a.tsv, measured before the commit): a space after the elided it l' -
+// no K1A article (l' / un' take no space after them) and no NAME - main's answer.
+cell([
+  ['r7a-g-el-it-1', 'Svuota', 'Cestino', 'L\' app non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+], 'free')

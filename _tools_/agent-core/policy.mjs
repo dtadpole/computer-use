@@ -7528,6 +7528,37 @@ const CORRELATIVE_AUX_AT = new RegExp(CORRELATIVE_AUX_SOURCE, 'iuy')
 // before the marker, 'going to' after it). V1: one word - r3a's V1, read by correlativeDirectVerb and C-N2. V1's noun phrase:
 // exactly NP LEAD + one noun (A2 / O8: no adjective, no de / di / of chain). An en contracted marker (won't, isn't) restores its
 // auxiliary as A, as correlativePairTwins does.
+// CU-900 r7 (table r7, TABLE OK 1210Z, the policy owner's concur (1) - (6), RUN DECISION 1401Z): four closed sets that act only in
+// B0's slot reader for a verbless member 2 (arm.verbless, correlativeVerblessSlot), written as tabled, never derived from a
+// normalised class; nothing joins from a probe or a test. K1A (es / pt / it, S (c)): an article of S (c)'s SINGULAR set by name
+// (CORRELATIVE_AGENT_ARTICLE; table r7a, TABLE OK 1618Z, RULING D-137 (171) - no shared article set: S (c)'s plural articles es
+// los / las / unos / unas, pt os / as / uns / umas, it i / gli / le never form K1A, whatever the noun; the elided it l' / un' take no
+// space after them) + ONE agent noun of CORRELATIVE_AGENT_NOUN, any letter case - one for one from main's agent nouns
+// (ADJUNCT_EN_SUBJECT service / system / app / application / process / task / tool / program, ADJUNCT_FR_SUBJECT), pt aplicativo /
+// aplicação one entry. L1 (CORRELATIVE_LINK, N1A (ii) only): the de / di link words, the elided dell' / d' written as main writes
+// elision.
+const CORRELATIVE_AGENT_NOUN = {
+  es: 'sistema|programa|aplicación|app|herramienta|servicio|proceso|tarea',
+  pt: 'sistema|programa|aplicativo|aplicação|app|ferramenta|serviço|processo|tarefa',
+  it: 'sistema|programma|applicazione|app|strumento|servizio|processo|attività',
+}
+const CORRELATIVE_AGENT_ARTICLE = { es: 'el|la|un|una', pt: 'o|a|um|uma', it: String.raw`il|lo|la|l['’]|un|uno|una|un['’]` }
+// CU-900 r7a D1 (TABLE ANSWER 1740Z): 'a K1A noun plural' refused by name in the verbless reader's S (c) - the distinct plural forms
+// of the agent nouns (app's -s plural 'apps' included), the nouns the same in the plural, S (c)'s plural articles, and the plural
+// members of CORRELATIVE_SLOT's possessives (it 'loro', number-free, is none of them).
+const CORRELATIVE_AGENT_PLURAL = {
+  es: 'sistemas|programas|aplicaciones|apps|herramientas|servicios|procesos|tareas',
+  pt: 'sistemas|programas|aplicativos|aplicações|apps|ferramentas|serviços|processos|tarefas',
+  it: 'sistemi|programmi|applicazioni|apps|strumenti|servizi|processi',
+}
+const CORRELATIVE_AGENT_SAME = { es: 'app', pt: 'app', it: 'app|attività' }
+const CORRELATIVE_PLURAL_ARTICLE = { es: 'los|las|unos|unas', pt: 'os|as|uns|umas', it: 'i|gli|le' }
+const CORRELATIVE_PLURAL_POSSESSIVE = {
+  es: 'mis|tus|sus|nuestros|nuestras|vuestros|vuestras',
+  pt: 'meus|minhas|teus|tuas|seus|suas|nossos|nossas|vossos|vossas',
+  it: 'miei|mie|tuoi|tue|suoi|sue|nostri|nostre|vostri|vostre',
+}
+const CORRELATIVE_LINK = { es: 'de|del', pt: 'de|da|do|das|dos', it: String.raw`di|del|dello|della|dei|degli|delle|dell['’]`, fr: String.raw`de|du|des|d['’]` }
 for (const arm of CORRELATIVE_ARMS) {
   const slot = CORRELATIVE_SLOT[arm.arm], gap = String.raw`(?:(?<=['’])|\s+)`, noun = arm.word
   const group = String.raw`(?:(?:${slot.article})${gap}(?:${slot.possessive})|${correlativeAny(slot.article, slot.possessive, slot.demonstrative)})`
@@ -7558,6 +7589,38 @@ for (const arm of CORRELATIVE_ARMS) {
   }
   // CU-900 r5 K1: a form that captures S (c)'s article-only noun reads its letter case after the match (correlativeSlotName).
   for (const [key, form] of Object.entries(arm.slot)) arm.slot[key] = correlativeSlotName(form)
+  // CU-900 r7: B0's forms for a verbless member 2 (es / pt / it / fr; no class is en). The subject adds K1A (r7a: a singular article
+  // of CORRELATIVE_AGENT_ARTICLE, then whitespace - none after an elided l' / un' -, then the agent noun) ahead of B0's S, so an
+  // agent noun is read before the NAME test; V1's object is NP LEAD + one noun or N1A - (i) the determiner
+  // group + two W (the noun and ONE word directly before or after it), or (ii) NP LEAD (the group, K2 (a) / (b), the cardinal one
+  // refused after K2) + W + ONE L1 + (one word of the group) + W; W is r3a's noun word (arm.word). frAux reads FO7's S M A V1 and
+  // S ne A pas M V1 as member 1 with M (and ne) set aside: S + A as B0's S A M V1 reads them, then V1 and its object.
+  if (arm.arm === 'en') continue
+  const agent = CORRELATIVE_AGENT_NOUN[arm.arm]
+  // r7a D1 (TABLE ANSWER 1740Z, es / pt / it): B0's S (c) stays as r6b reads it here except 'a K1A noun plural', refused by name -
+  // (i) a plural article (+ a possessive) + an agent noun (any case, NAME form included) or its plural, (ii) a possessive group + an
+  // agent noun's plural, (iii) a plural possessive + a noun the same in the plural; the singular stays inside.
+  const plural = CORRELATIVE_AGENT_PLURAL[arm.arm], same = CORRELATIVE_AGENT_SAME[arm.arm]
+  const refuseArticle = String.raw`(?:${CORRELATIVE_PLURAL_ARTICLE[arm.arm]})${gap}(?:(?:${slot.possessive})${gap})?(?:${agent}|${plural})`
+  const refuseGroup = String.raw`(?:(?:${slot.article})${gap})?(?:${slot.possessive})${gap}(?:${plural})`
+  const refuseSame = String.raw`(?:${CORRELATIVE_PLURAL_POSSESSIVE[arm.arm]})${gap}(?:${same})`
+  const wideSubject = agent === undefined ? subject : String.raw`(?:(?:${CORRELATIVE_AGENT_ARTICLE[arm.arm]})(?:(?<=['’])|(?<!['’])\s+)(?:${agent})|(?!(?:${refuseArticle}|${refuseGroup}|${refuseSame})(?![\p{L}\p{N}'’-]))${subject})`
+  const n1a = String.raw`${group}${gap}${noun}\s+${noun}|${lead}${gap}${noun}\s+(?:${CORRELATIVE_LINK[arm.arm]})${gap}(?:(?:${correlativeAny(slot.article, slot.possessive, slot.demonstrative)})${gap})?${noun}`
+  const wideObject = String.raw`(?:${np}|${n1a})`
+  const ws = String.raw`(?:${wideSubject}\s+)${none}`
+  arm.verbless = {
+    pre: new RegExp(String.raw`^(?:${wideSubject})${none}$`, 'iu'),
+    preAux: new RegExp(String.raw`^${ws}${aux}$`, 'iu'),
+    post: new RegExp(String.raw`^${verb}\s+${wideObject}$`, 'iu'),
+    postAux: new RegExp(String.raw`^${aux}\s+${verb}\s+${wideObject}$`, 'iu'),
+    np: new RegExp(String.raw`^${wideObject}$`, 'iu'),
+    frNe: new RegExp(String.raw`^${ws}(?:ne\s+|n['’])${verb}$`, 'iu'),
+    frNon: new RegExp(String.raw`^${ws}${verb}\s+${wideObject}$`, 'iu'),
+    frAux: new RegExp(String.raw`^${ws}${aux}\s+${verb}\s+${wideObject}$`, 'iu'),
+    // C-N2's phrase for this borrow only (table r7: N1A replaces A2 / O8 and C-N2's phrase): V1's complement as written.
+    object: new RegExp(String.raw`^\s+${wideObject}\s*$`, 'iu'),
+  }
+  for (const [key, form] of Object.entries(arm.verbless)) arm.verbless[key] = correlativeSlotName(form)
 }
 // A removal by main's classes: an en pending auxiliary + TRASH_DELETE_VERB, TRASH_ACTIVE_FUTURE (the Romance futures, es 'va a',
 // pt 'vai' + infinitive), TRASH_MOTION_FUTURE_ALL (fr 'va' + infinitive) and TRASH_ACTIVE_IMMINENT_ALL (it 'sta per').
@@ -7593,9 +7656,10 @@ function correlativeDirectVerb(arm, after) {
 }
 // CU-900 C-N2 (table r3a): a borrow only where V1's complement, from V1 up to the 'but' form, is ONE determiner/quantifier-led noun
 // phrase (arm.object): no pronoun object - free (you / te / vous / ti / lhe ...: no determiner leads it) or attached to V1
-// (arm.enclitic) -, no second verb, no infinitive, no determinerless complement.
-function correlativeObject(arm, verb, complement) {
-  return !arm.enclitic?.test(verb) && arm.object.test(complement)
+// (arm.enclitic) -, no second verb, no infinitive, no determinerless complement. phrase: arm.object; table r7's borrow (a verbless
+// member 2 under the 'np' verdict of correlativeBorrowSlot) reads arm.verbless.object in its place.
+function correlativeObject(arm, verb, complement, phrase = arm.object) {
+  return !arm.enclitic?.test(verb) && phrase.test(complement)
 }
 // CU-900 Q2 (table r3a): V1 stands directly after the negation + focus adverb or directly under r2a's auxiliary - a preposition
 // (de / di / a / per / of / to ...) as the first word after the first marker means no borrow ('va no solo a eliminar').
@@ -7642,11 +7706,33 @@ function correlativeBorrowSlot(arm, text, m, butStart) {
     const head = aux === undefined ? pre : `${pre} ${CORRELATIVE_EN_AUXILIARY[aux.toLowerCase()] ?? aux}`.trim()
     return (slot.preAux.test(head) && slot.post.test(post)) || (slot.enBe.test(head) && slot.enGoing.test(post))
   }
+  // CU-900 r7: where B0 does not hold, member 1 is read once more for a verbless member 2 only (correlativeVerblessSlot): 'np' or
+  // false. true stays B0's answer for every member.
   if (arm.arm === 'fr') {
-    if (m.groups?.pas !== undefined) return slot.frNe.test(pre) && slot.np.test(post)
-    return (pre === '' && slot.frNon.test(post)) || (slot.preAux.test(pre) && slot.post.test(post))
+    if (m.groups?.pas !== undefined) return (slot.frNe.test(pre) && slot.np.test(post)) || correlativeVerblessSlot(arm, pre, post, m)
+    return (pre === '' && slot.frNon.test(post)) || (slot.preAux.test(pre) && slot.post.test(post)) || correlativeVerblessSlot(arm, pre, post, m)
   }
   return (slot.preAux.test(pre) && slot.post.test(post)) || (slot.pre.test(pre) && (slot.postAux.test(post) || slot.post.test(post)))
+    || correlativeVerblessSlot(arm, pre, post, m)
+}
+// CU-900 r7 (table r7; concur (2): K1A, N1A, L1 and FO7 act only here): B0's slot reader for a verbless member 2 - member 1 (pre /
+// post as correlativeBorrowSlot folds them) in B0's listed orders with arm.verbless's subject (K1A) and object (N1A), and in fr the
+// FO7 orders S M V1, S M A V1 and S ne A pas M V1 beside B0's three. 'np' - lent by correlativeSecondTwin to C-N1's np member
+// alone; a bare-infinitive member keeps r6b's B0 - or false. S M A V1 and S ne A pas M V1 read S + A as B0's S A M V1 reads them,
+// with M set aside and the clause's ne set aside as correlativePairTwins sets it aside (frAux).
+function correlativeVerblessSlot(arm, pre, post, m) {
+  const wide = arm.verbless
+  if (wide === undefined) return false
+  if (arm.arm === 'fr') {
+    if (m.groups?.pas !== undefined) {
+      const ne = [...pre.matchAll(/(?<!\p{L})(?:ne\s+|n['’](?=\p{L}))/giu)].pop()
+      return ((wide.frNe.test(pre) && wide.np.test(post)) || (ne !== undefined && wide.pre.test(pre.slice(0, ne.index).trim())
+        && wide.frAux.test(`${pre.slice(0, ne.index)}${pre.slice(ne.index + ne[0].length)} ${post}`))) && 'np'
+    }
+    return ((pre === '' && wide.frNon.test(post)) || (wide.preAux.test(pre) && wide.post.test(post))
+      || (wide.pre.test(pre) && (wide.post.test(post) || wide.frAux.test(`${pre} ${post}`)))) && 'np'
+  }
+  return ((wide.preAux.test(pre) && wide.post.test(post)) || (wide.pre.test(pre) && (wide.postAux.test(post) || wide.post.test(post)))) && 'np'
 }
 // The second member's twin (concur (2)): as written for a member of its own; a bare infinitive takes the auxiliary heading the
 // first member's verb, and a verbless member that auxiliary + the first member's removal verb (or the removal's finite future),
@@ -7659,6 +7745,9 @@ function correlativeSecondTwin(arm, pre, first, member, slot) {
   // CU-900 r4a B0: a borrow (a verbless or a bare-infinitive member) only when member 1 fills B0's slots in a listed order; else no
   // twin, main's answer. A member of its own (Q3) borrows nothing and is read as written above, unchanged.
   if (!slot) return null
+  // CU-900 r7: the 'np' verdict (B0's slot reader for a verbless member 2) lends to C-N1's np member only; a bare-infinitive member
+  // keeps r6b's B0 - no twin, main's answer.
+  if (slot === 'np' && role !== 'np') return null
   const joined = `${pre}${first}`, joint = pre.length
   const touches = (s, e) => (e <= joint && /^\s*$/u.test(joined.slice(e, joint))) || (s < joint && joint < e)
     || (s >= joint && (/^\s*$/u.test(joined.slice(joint, s)) || (arm.arm === 'fr' && CORRELATIVE_FR_SUBJECT.test(joined.slice(joint, s)))))
@@ -7671,7 +7760,9 @@ function correlativeSecondTwin(arm, pre, first, member, slot) {
         const aux = CORRELATIVE_AUX_AT.exec(joined)
         const verbAt = aux !== null && aux.index + aux[0].length < to ? aux.index + aux[0].length : from
         // C-N2 and Q2 (table r3a): V1's complement is one noun phrase, and V1 after the marker stands directly after it.
-        if (!correlativeObject(arm, joined.slice(verbAt, to).trim(), joined.slice(to)) || (to > joint && correlativeLeadPreposition(arm, joined, joint))) continue
+        // r7: under the 'np' verdict V1's complement is read by r7's object form (NP LEAD + one noun or N1A) in C-N2's place.
+        const phrase = slot === 'np' ? arm.verbless.object : arm.object
+        if (!correlativeObject(arm, joined.slice(verbAt, to).trim(), joined.slice(to), phrase) || (to > joint && correlativeLeadPreposition(arm, joined, joint))) continue
         if (!/\s/u.test(joined.slice(verbAt, to).trim())) return `${joined.slice(0, to)} ${member}`
       }
     }
