@@ -137,7 +137,8 @@ test("CU-889: main's answer outside the class - es 'no' + verb, clitic or adverb
   asks([
     lixeira('El servicio no eliminará los elementos de la papelera.'),
     ['Vaciar', 'Papelera', 'El servicio en el panel no eliminará los elementos de la papelera.'],
-    ['Vaciar', 'Papelera', 'La tarea no borrará los archivos de la papelera.'],
+    // CU-1109 r2a: 'La tarea no borrará los archivos de la papelera.' under Vaciar | Papelera is class C (IN 1109r2-007) and free
+    // since CU-1109 - its row is in trash-es-c1109-vaciar.test.mjs.
     ['Empty', 'Trash', 'The service will delete no items in the Trash.'],
     ['Vaciar', 'Papelera', 'Un proceso no autorizado eliminará los archivos de la papelera.'],
   ])
