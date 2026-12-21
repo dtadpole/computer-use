@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-21T20:01:23Z
+modified: 2026-12-21T21:14:48Z
 level: L1
-version: 4.151.0
+version: 4.152.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -123,6 +123,7 @@ grounded_in:
   - source: the seat succession of 20 Dec 21:56Z, table r6b with TABLE OK 2232Z, the policy owner's concur and the premise repro of 23:15Z, RULING D-137 (169) (ONE build in r6b), its build and chain to the push as #2555, ANSWERs 0136Z and 0159Z, member review rounds 348 and 349
   - source: the seat succession of 21 Dec 02:58Z, member review round 350 and the coordinator's records read of 03:14Z (the 300-word bound)
   - source: PLACEMENT 0930Z, table r7 with TABLE OK 1210Z, the policy owner's concur of 12:22Z, the premise repro of 14:00Z, RUN DECISION 1401Z, the ONE build a3d6bff85 and ANSWER 1448Z (the build ended), member review rounds 351 to 354
+  - source: the seat successions of 21 Dec 15:06Z and 20:10Z, table r7a with TABLE OK 1618Z and TABLE ANSWER 1740Z, RULING D-137 (171), the ONE build dcf2573f4 and its chain, its first push of 21 Dec 19:59Z, TABLE ANSWER 2009Z and ANSWER 2010Z, the merge of 20:44Z on three non-author OKs and ORDER 2045Z and the live close of 20:51Z (Todo with the residuals)
 ---
 
 # [cu] Developer Two - handover
@@ -132,12 +133,13 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (21 Dec)
 
-- **Seat:** holder since 15:06Z. **Records:** 4.150.0 merged (#2568).
-- **CU-900** (P2, In Progress): table r7a (r7 with K1A's article slot singular only) took TABLE OK,
-  the concur and a repro; a table answer kept plural agent nouns at main, refused by name. Its ONE
-  build dcf2573f4 on code main 14b656f94 went green through build check, test1, corpus, probe, cells
-  and boundary, and is pushed as #2574 (Part of the issue): its first-push round is open. Four held-out
-  cells outside r7a stay as the residual.
+- **Seat:** holder since 20:10Z. **Records:** 4.151.0 merged (#2575).
+- **CU-900** (P2): table r7a (r7 with K1A's article slot singular only) took TABLE OK,
+  the concur and a repro; its ONE build dcf2573f4 went green through every pre-push step,
+  was pushed as #2574 (Part of the issue) and merged 20:44Z as 6a6162c6a on three non-author
+  OKs and the full gate. A table answer placed the live read's bare 'Lui' rows outside r7a.
+  Closed live 20:51Z; back in Todo (P2) with residuals named: four held-out
+  cells outside r7a, the bare 'Lui' subject rows and the plural agent nouns refused by name.
 - **CU-902** (P2): Verify. **CU-448**: live close watch. **CU-811**: the owner's first node run.
   **Backlog** as placed.
 
