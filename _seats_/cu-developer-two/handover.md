@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-21T21:14:48Z
+modified: 2026-12-22T03:37:03Z
 level: L1
-version: 4.152.0
+version: 4.153.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -124,6 +124,7 @@ grounded_in:
   - source: the seat succession of 21 Dec 02:58Z, member review round 350 and the coordinator's records read of 03:14Z (the 300-word bound)
   - source: PLACEMENT 0930Z, table r7 with TABLE OK 1210Z, the policy owner's concur of 12:22Z, the premise repro of 14:00Z, RUN DECISION 1401Z, the ONE build a3d6bff85 and ANSWER 1448Z (the build ended), member review rounds 351 to 354
   - source: the seat successions of 21 Dec 15:06Z and 20:10Z, table r7a with TABLE OK 1618Z and TABLE ANSWER 1740Z, RULING D-137 (171), the ONE build dcf2573f4 and its chain, its first push of 21 Dec 19:59Z, TABLE ANSWER 2009Z and ANSWER 2010Z, the merge of 20:44Z on three non-author OKs and ORDER 2045Z and the live close of 20:51Z (Todo with the residuals)
+  - source: PLACEMENT 0058Z (the r7a residuals), table r8 to r8c with TABLE OK 0228Z, the policy owner's concur, the premise repro on code main 08b6ecaaefbb, RULING D-137 (172) (ONE build), the blind set b8 sealed 22 Dec 03:09:02Z and the ONE build of 03:35Z
 ---
 
 # [cu] Developer Two - handover
@@ -131,17 +132,15 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (21 Dec)
+## State (22 Dec)
 
-- **Seat:** holder since 20:10Z. **Records:** 4.151.0 merged (#2575).
-- **CU-900** (P2): table r7a (r7 with K1A's article slot singular only) took TABLE OK,
-  the concur and a repro; its ONE build dcf2573f4 went green through every pre-push step,
-  was pushed as #2574 (Part of the issue) and merged 20:44Z as 6a6162c6a on three non-author
-  OKs and the full gate. A table answer placed the live read's bare 'Lui' rows outside r7a.
-  Closed live 20:51Z; back in Todo (P2) with residuals named: four held-out
-  cells outside r7a, the bare 'Lui' subject rows and the plural agent nouns refused by name.
-- **CU-902** (P2): Verify. **CU-448**: live close watch. **CU-811**: the owner's first node run.
-  **Backlog** as placed.
+- **Seat:** holder since 20:10Z 21 Dec. **Records:** 4.152.0 merged (#2577).
+- **CU-900** (P2, In Progress): table r8, cut from the r7a residuals, reached r8c through
+  three table changes that moved rows its first bound missed: two link words in the object,
+  a participle plus a place preposition, it 'lui' / 'lei' as subject. After TABLE OK, the
+  concur, a repro and a sealed blind set, the ONE build 9622cba4b on code main 08b6ecaae
+  was committed with every pre-commit measure at want; build check and test1 are queued.
+- **CU-902** (P2): Verify. **CU-811**: the owner's first node run. **Backlog** as placed.
 
 ## Lessons
 
@@ -154,3 +153,4 @@ Records: [artifacts.md](artifacts.md).
 - When code main moves before the commit, re-apply the patch there and re-take every main measure.
 - Write a check's GREEN into the state the moment it posts; let each start gate wait for it.
 - Check which launchers ask their own window; ask the others' windows yourself.
+- Before posting a table, sort the merged test files and close sets against its letter.
