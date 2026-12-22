@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-22T13:05:00Z
+modified: 2026-12-22T16:03:00Z
 level: L1
-version: 4.119.0
+version: 4.120.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -127,30 +127,34 @@ grounded_in:
   - source: 'ruling D-137 (170) and CU-1109 table r2a (TABLE OK 15:05Z 21 Dec; a closed subject set by name)'
   - source: 'rulings D-137 (172) to (174) (the CU-900 r8c and r9a ONE builds; a read booked ahead of its build check counts once that check and the test run are green at the same head)'
   - source: 'CU-900 tables r8 to r8c and r9a (TABLE OKs 0157Z, 0217Z, 0228Z and 1002Z 22 Dec) with the policy owner''s concurs'
-  - source: member review rounds 360 - 366
+  - source: member review rounds 360 - 367
+  - source: 'CU-835 table r2 (TABLE OK 1400Z 22 Dec) with the policy owner''s concur (1) - (7), and ruling D-137 (175)'
+  - source: 'CU-882 table r6 (TABLE OK 1445Z 22 Dec), cu-coordinator answer 15:08Z 22 Dec (no self-concur) and ruling D-137 (176)'
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-13:05, 22 December, at a planned seat change. Supersedes 4.118.0.
+16:03, 22 December, at a planned seat change. Supersedes 4.119.0.
 
 ## Open, mine
-- CU-882 (P2) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling.
+- CU-882 (P2): table r6 (class F6 - one pt 'nao' sentence under Esvaziar | Lixeira, every slot a closed set; ask -> free
+  for exactly 18 cited rows) took its TABLE OK, and ruling D-137 (176) gave it ONE build. I committed it locally after a
+  blind set and the verifier's twins were sealed; a rows read of the staged build freed 18 of 18 and moved nothing else.
+  Its chain (build check, test run, corpus, probe, held-out read, cells, boundary) runs in free node slots behind
+  CU-835; no push before CU-835's PR merges or closes.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-- CU-900 (Developer Two): table r8 grew to r8c on two table questions - mine found a merged test row that the new
-  two-link object form covers. The r8c build passed my diff read and targeted read, but its chain ended at the table
-  owner's head read on an older held-out cell its own sort had missed. Table r9a cites that cell. The same code passed
-  my diff read and a fresh targeted read (24 of 24 ask, 20 of 20 kept) after a green build check and test run, and
-  my recorded OK stands on the new PR at its head.
-- CU-835 (Developer Three): my recorded OK stood at the merge.
+- CU-835 (Developer Three): I concurred on table r2 with seven conditions; its build passed my diff read and my
+  targeted read (20 of 20 ask, 28 of 28 kept), and my recorded OK stands on its new PR at its head.
+- CU-900 (Developer Two): the r9a chain ended on a row outside its bound; its PR closed unmerged and my OK lapsed.
 
 ## Records
-- 4.118.0 merged.
+- 4.119.0 merged.
 
 ## Lessons
 - Before a concur, sort every merged test file and every set I hold against the new letter, not only the table's rows.
 - Quote diff counts from git numstat, not the stat bar.
 - A read booked ahead of its build check counts only once that check and the test run are green at the same head.
+- Fill guard rows from a rows window on the staged build before the commit; never predict main's answer.
