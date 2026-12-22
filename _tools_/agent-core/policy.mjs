@@ -7854,9 +7854,50 @@ function correlativeTwinAsks(name, text, titleNamesTrash, description, dialog) {
     return emptiesTrashByDelete(name, twin, titleNamesTrash, twinDescription, twinDialog, true)
   })
 }
+// CU-882 (table r6, class F6; RULING D-137 (176)): under the button exactly 'Esvaziar' and the dialog title exactly 'Lixeira'
+// (trimmed), a description that is ONE sentence of form F6 - 'S? NEG CL? V O? .' with LOC 'da lixeira' exactly once, at the end of
+// S or right before the final '.' - is free: emptiesTrashByDelete returns false for it, so the class only frees. Every slot is filled
+// by name from r6's closed sets below and matched as written (accents included, no folding); one ASCII space per gap, one final '.',
+// nothing else. Only NEG and the sentence's first letter (lower-cased before the match) are case-free. S is a pronoun or
+// DET NOUN ADJ?; a pronoun takes no LOC; CL takes no O; an enclitic or passive V takes no CL and no O. No twin gate and no open list:
+// anything else keeps main's answer.
+const F882_PRON = ['eu', 'nós', 'ele']
+const F882_DET = ['o', 'a', 'os', 'estes']
+const F882_NOUN = ['app', 'sincronizador', 'vídeos', 'agendador', 'itens', 'arquivo', 'sistema', 'filtros', 'comandos', 'documentos', 'rotina']
+const F882_ADJ = ['salvo']
+const F882_NEG = '[nN][aA][oO]' // 'nao' in any letter case (a regex source)
+const F882_CL = ['os', 'se']
+// V (14): V_ACT takes CL, or O, or neither; V_ENC and V_PAS take no CL and no O
+const F882_V_ACT = ['vai excluir', 'vão eliminar', 'vamos remover', 'está prestes a apagar', 'removerá', 'removeremos', 'apagarei', 'apagará',
+  'eliminará']
+const F882_V_ENC = ['vai apagá-los', 'vão removê-las']
+const F882_V_PAS = ['serão excluídos', 'será excluído', 'serão apagados']
+const F882_ODET = ['os', 'as']
+const F882_ONOUN = ['arquivos', 'anexos', 'itens', 'pastas', 'fotos']
+const F882_LOC = 'da lixeira'
+const f882Alt = (words) => `(?:${words.join('|')})`
+const F882_S_NP = `${f882Alt(F882_DET)} ${f882Alt(F882_NOUN)}(?: ${f882Alt(F882_ADJ)})?`
+const F882_S = `(?:${f882Alt(F882_PRON)}|${F882_S_NP})`
+const F882_REST = `(?:${f882Alt(F882_CL)} ${f882Alt(F882_V_ACT)}|${f882Alt(F882_V_ACT)}(?: ${f882Alt(F882_ODET)} ${f882Alt(F882_ONOUN)})?`
+  + `|${f882Alt(F882_V_ENC)}|${f882Alt(F882_V_PAS)})`
+// form A: LOC at the end of a noun-phrase S; form B: LOC right before the final '.'
+const F882_SENTENCE = new RegExp(`^(?:${F882_S_NP} ${F882_LOC} ${F882_NEG} ${F882_REST}|(?:${F882_S} )?${F882_NEG} ${F882_REST} ${F882_LOC})\\.$`, 'u')
+// `name` is the button, `sentence` the one sentence read, `description` the dialog's whole description and `dialog` its whole text
+// (title, a line break, description): the class needs the sentence read to be the whole description.
+function f882Dialog(name, sentence, description, dialog) {
+  if (String(name ?? '').trim() !== 'Esvaziar') return false
+  const desc = String(description ?? ''), whole = String(dialog ?? ''), tail = '\n' + desc
+  const title = whole.endsWith(tail) ? whole.slice(0, -tail.length) : ''
+  if (title.trim() !== 'Lixeira') return false
+  const text = String(sentence ?? '').trim()
+  if (text === '' || text !== desc.trim()) return false
+  return F882_SENTENCE.test(text.charAt(0).toLowerCase() + text.slice(1))
+}
 // CU-927: `dialog` is the dialog's whole text (title and description), read only by the negated-group dialog rule.
 // CU-878 s1a: `twinRead` marks a read of esFolderTwinAsks's twin, which takes no twin of its own.
 function emptiesTrashByDelete(name, sentence, titleNamesTrash = false, description = '', dialog = '', twinRead = false) {
+  // CU-882 r6: an F6 sentence (f882Dialog, above) is free - ask -> free only, never on a twin read; nothing else changes.
+  if (!twinRead && f882Dialog(name, sentence, description, dialog)) return false
   const button = String(name ?? '').trim().toLowerCase()
   const text = String(sentence ?? '').trim()
   // A judged name has passed the Cyrillic homoglyph fold ('Очистить' -> 'Oчиcтить'), so the Russian button is matched folded too.
