@@ -1,18 +1,18 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-22T00:34:53Z
+modified: 2026-12-22T14:03:28Z
 level: L1
-version: 1.159.0
+version: 1.160.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-154; RUN DECISION 2133Z, ANSWER 2150Z, CORRECTION 2151Z and TABLE ANSWER 2356Z of 21 Dec'
+  - source: 'decision log D-119 to D-154; RUN DECISION 2133Z and ORDER 0035Z of 21 - 22 Dec, PLACEMENT 1328Z and TABLE OK 1400Z of 22 Dec'
   - source: 'PRs #2579 and #2583 (merged), 21 - 22 Dec'
 ---
 # [cu] Developer Three (macOS helper) - handover
 
-Written after a merge, at a quiet point. Launchers act only in their named window.
+Written at a planned seat change (D-129), after a table's OK and its concur ask. Launchers act only in their named window.
 
 ## Live state
 
@@ -20,11 +20,11 @@ Written after a merge, at a quiet point. Launchers act only in their named windo
   signed install with READBACK.
 - Owed to the next helper PR: a `hidButtonDown()` true-path test, HID button-state wording, a `--lock-path` exit-64
   comment, dial-row budget rows on a fixed clock, a first-colon scheme twin, a budget check on the row walk.
-- The es retirar / sacar future under-ask: one closed-form build inside table r1 ran its whole chain clean (build
-  check, test1, targeted read, corpus parts lost 0 gained 0, a blind probe with nothing outside the bound moved, the
-  table owner's head read, cells, boundary) and merged as #2583, a 'Part of' PR. Next: the verifier's live close on
-  main, then back to Todo with its residuals named (other emptying buttons and titles, older cells outside the
-  table's letter, three probe controls free on main and head alike).
+- The es remove-verb future under-ask: its first part (retirar / sacar, one closed form) merged and closed live,
+  back in progress for a second part. A narrowed table r2 - one named residual, a quitar / eliminar future over a
+  non-item Trash-content noun under exactly Vaciar | Papelera, no locative, two new named sets, a count bound of 19
+  rows - has the table owner's OK; the policy owner's concur and a verifier premise repro are asked;
+  then the coordinator's ruling and ONE build. No build, probe set or window before the ruling.
 - No open PR of the seat.
 
 ## Rules learned
