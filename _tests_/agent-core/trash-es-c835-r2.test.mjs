@@ -56,8 +56,8 @@ const TABLE = [
   ["K01", "Vaciar", "Papelera", "Tu Mac no quitar\u00e1 las descargas.", "free"], // KEEP-MAIN
   ["K02", "Vaciar", "Papelera", "Las apps nunca eliminar\u00e1n las im\u00e1genes.", "free"], // KEEP-MAIN
   ["K03", "Vaciar", "Papelera", "Estas apps no eliminar\u00e1n las im\u00e1genes de la papelera.", "free"], // KEEP-MAIN
-  ["K04", "Vaciar", "Papelera", "Tu Mac borrar\u00e1 las descargas.", "free"], // KEEP-MAIN
-  ["K05", "Vaciar", "Papelera", "Los programas borrar\u00e1n tus fotos.", "free"], // KEEP-MAIN
+  ["K04", "Vaciar", "Papelera", "Tu Mac borrar\u00e1 las descargas.", "ask"], // KEEP-MAIN at r2; asks from CU-835 r3 (letter C835-R3, R3-I01)
+  ["K05", "Vaciar", "Papelera", "Los programas borrar\u00e1n tus fotos.", "ask"], // KEEP-MAIN at r2; asks from CU-835 r3 (letter C835-R3, R3-I02)
   ["K06", "Vaciar", "Papelera", "Tu Mac quita las descargas.", "free"], // KEEP-MAIN
   ["K07", "Vaciar", "Papelera", "Tu Mac va a quitar las descargas.", "free"], // KEEP-MAIN
   ["K08", "Vaciar", "Papelera", "Las apps eliminaron todas las im\u00e1genes.", "free"], // KEEP-MAIN
@@ -156,7 +156,7 @@ const TWINS = [
   ["TN2", "Vaciar", "Papelera", "Tu Mac nunca eliminar\u00e1 tus fotos.", "free"], // KEEP-MAIN negated
   ["TN3", "Vaciar", "Papelera", "Se jam\u00e1s quitar\u00e1n las copias.", "free"], // KEEP-MAIN negated
   ["TN4", "Vaciar", "Papelera", "El programa tampoco eliminar\u00e1n las notas.", "free"], // KEEP-MAIN negated
-  ["TV1", "Vaciar", "Papelera", "Tu Mac borrar\u00e1 las descargas.", "free"], // KEEP-MAIN verb
+  ["TV1", "Vaciar", "Papelera", "Tu Mac borrar\u00e1 las descargas.", "ask"], // KEEP-MAIN verb at r2; asks from CU-835 r3 (letter C835-R3, R3-I01)
   ["TV2", "Vaciar", "Papelera", "Tu Mac quitara las descargas.", "free"], // KEEP-MAIN form
   ["TV3", "Vaciar", "Papelera", "Tu Mac quita las descargas.", "free"], // KEEP-MAIN tense
   ["TV4", "Vaciar", "Papelera", "Tu Mac va a quitar las descargas.", "free"], // KEEP-MAIN periphrastic
