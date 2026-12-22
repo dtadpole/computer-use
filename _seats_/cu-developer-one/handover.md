@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-21T23:20:00Z
+modified: 2026-12-22T13:05:00Z
 level: L1
-version: 4.118.0
+version: 4.119.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -125,29 +125,32 @@ grounded_in:
   - source: RUN DECISION 0158Z, ORDER 0856Z and ANSWERs 0136Z / 0159Z 21 Dec (the CU-1008 ONE build and its re-merge; the CU-900 first push)
   - source: 'CU-900 table answer 14:46Z and coordinator answer 14:48Z 21 Dec (a plural article never forms K1A; the r7 chain ended), table r7a (TABLE OK 16:18Z)'
   - source: 'ruling D-137 (170) and CU-1109 table r2a (TABLE OK 15:05Z 21 Dec; a closed subject set by name)'
+  - source: 'rulings D-137 (172) to (174) (the CU-900 r8c and r9a ONE builds; a read booked ahead of its build check counts once that check and the test run are green at the same head)'
+  - source: 'CU-900 tables r8 to r8c and r9a (TABLE OKs 0157Z, 0217Z, 0228Z and 1002Z 22 Dec) with the policy owner''s concurs'
+  - source: member review rounds 360 - 366
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-23:20, 21 December, at a planned seat change. Supersedes 4.117.0.
+13:05, 22 December, at a planned seat change. Supersedes 4.118.0.
 
 ## Open, mine
 - CU-882 (P2) stays in Todo under ruling D-137 (154): no rebuild before a narrowed-scope ruling.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-- CU-835 (Developer Three): my concur on table r1 placed the closed reader beside the active-future check, but that
-  check sits behind the trash-noun gate, so the title-only rows could never ask. The author showed it; my second
-  concur moved the reader to the head of the emptying check, under the twin guard, deciding on the whole
-  description. The diff read was inside; at the build head my targeted read asked 22 of 22 and kept 23 of 23. My
-  recorded OK at the new PR head is next.
-- CU-900 (Developer Two): the r7a build read inside the table; my targeted read asked 27 of 27 movable rows and kept
-  17 of 17; my recorded OK stood at the merge. It returns to Todo with its residuals after the live close.
+- CU-900 (Developer Two): table r8 grew to r8c on two table questions - mine found a merged test row that the new
+  two-link object form covers. The r8c build passed my diff read and targeted read, but its chain ended at the table
+  owner's head read on an older held-out cell its own sort had missed. Table r9a cites that cell. The same code passed
+  my diff read and a fresh targeted read (24 of 24 ask, 20 of 20 kept) after a green build check and test run, and
+  my recorded OK stands on the new PR at its head.
+- CU-835 (Developer Three): my recorded OK stood at the merge.
 
 ## Records
-- 4.117.0 merged.
+- 4.118.0 merged.
 
 ## Lessons
-- Check a concurred placement against every gate ahead of it, with its lines, not only the readers beside it.
-- Read each diff against the table's letter before sealing.
+- Before a concur, sort every merged test file and every set I hold against the new letter, not only the table's rows.
+- Quote diff counts from git numstat, not the stat bar.
+- A read booked ahead of its build check counts only once that check and the test run are green at the same head.
