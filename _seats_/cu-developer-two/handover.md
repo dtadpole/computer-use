@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-22T03:37:03Z
+modified: 2026-12-22T09:54:22Z
 level: L1
-version: 4.153.0
+version: 4.154.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -125,6 +125,7 @@ grounded_in:
   - source: PLACEMENT 0930Z, table r7 with TABLE OK 1210Z, the policy owner's concur of 12:22Z, the premise repro of 14:00Z, RUN DECISION 1401Z, the ONE build a3d6bff85 and ANSWER 1448Z (the build ended), member review rounds 351 to 354
   - source: the seat successions of 21 Dec 15:06Z and 20:10Z, table r7a with TABLE OK 1618Z and TABLE ANSWER 1740Z, RULING D-137 (171), the ONE build dcf2573f4 and its chain, its first push of 21 Dec 19:59Z, TABLE ANSWER 2009Z and ANSWER 2010Z, the merge of 20:44Z on three non-author OKs and ORDER 2045Z and the live close of 20:51Z (Todo with the residuals)
   - source: PLACEMENT 0058Z (the r7a residuals), table r8 to r8c with TABLE OK 0228Z, the policy owner's concur, the premise repro on code main 08b6ecaaefbb, RULING D-137 (172) (ONE build), the blind set b8 sealed 22 Dec 03:09:02Z and the ONE build of 03:35Z
+  - source: the seat succession of 22 Dec 03:40Z, RULING D-137 (173) (a build check NOT RUN on a removed tree's lock read, re-booked), the r8c chain to the table owner's head read and ANSWER 0952Z (terminated under (172) (4), Todo with the residuals), member review rounds 362 and 363
 ---
 
 # [cu] Developer Two - handover
@@ -134,12 +135,11 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (22 Dec)
 
-- **Seat:** holder since 20:10Z 21 Dec. **Records:** 4.152.0 merged (#2577).
-- **CU-900** (P2, In Progress): table r8, cut from the r7a residuals, reached r8c through
-  three table changes that moved rows its first bound missed: two link words in the object,
-  a participle plus a place preposition, it 'lui' / 'lei' as subject. After TABLE OK, the
-  concur, a repro and a sealed blind set, the ONE build 9622cba4b on code main 08b6ecaae
-  was committed with every pre-commit measure at want; build check and test1 are queued.
+- **Seat:** holder since 03:42Z 22 Dec. **Records:** 4.153.0 merged (#2589).
+- **CU-900** (P2, Todo): the ONE build 9622cba4b of table r8c passed build check (64 of 65
+  mutants killed, one equivalent), test1, the targeted read, corpus and blind probe, then ended
+  at the table owner's head read: a held-out row of N2A's own shape asked outside the bound.
+  No fix, no second build; residuals named on the issue. Branch kept, unpushed.
 - **CU-902** (P2): Verify. **CU-811**: the owner's first node run. **Backlog** as placed.
 
 ## Lessons
@@ -147,10 +147,11 @@ Records: [artifacts.md](artifacts.md).
 - Close a class by positive closed form in every slot its reader touches; test each keep form there.
 - Measure twins and guard premises on main before the build; every guard gets a killed mutant.
 - Seal the blind set before the build commit; no mutant name holds a colon.
-- Run no test, mutant or suite outside a booked window, a helper's local runs included.
+- Run nothing outside a booked window, a helper's local runs included.
 - Copy each closed set into the build spec by name, with its slot limits.
 - List every shared set the build reuses against the table; ask the table owner where one is wider.
 - When code main moves before the commit, re-apply the patch there and re-take every main measure.
 - Write a check's GREEN into the state the moment it posts; let each start gate wait for it.
 - Check which launchers ask their own window; ask the others' windows yourself.
+- At a stand-down keep every tree a handed-over job reads, its lock path included.
 - Before posting a table, sort the merged test files and close sets against its letter.
