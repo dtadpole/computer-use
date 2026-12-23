@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-23T13:15:07Z
+modified: 2026-12-23T18:21:34Z
 level: L1
-version: 4.161.0
+version: 4.162.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -133,6 +133,7 @@ grounded_in:
   - source: PLACEMENT 0126Z (the residual round, table first), table r11 to r11b with TABLE CHANGE 0315Z / 0325Z and TABLE OK 0324Z, the policy owner's concur (1) - (8), the premise repro of 04:04Z, RULING D-137 (179) (ONE build after #2619 merges or closes), the fresh sealed set and the build spec
   - source: the seat succession of 23 Dec 04:50Z, the merge of the other policy PR (ORDER 0447Z), the ONE r11b build of 23 Dec 05:30Z and its chain green to its first push as #2627 (build check, test1, corpus parts, check, blind probe and per-class read, both owners' head reads, cells, boundary), member review rounds 374 to 376
   - source: the merge of #2627 (23 Dec 11:43Z), PLACEMENT 1152Z (the CU-1092 table stage), table r1 to r1b with TABLE CHANGE 1232Z and TABLE OK 1238Z, the policy owner's concur (1) - (8), TABLE ANSWER 1252Z and the author's member-by-member check of its echo rows, the sealed blind set and the build spec, the seat succession of 23 Dec 13:06Z, member review round 377
+  - source: ORDER 1531Z (the other policy PR merged, CU-1092 holds the line), the ONE build of 23 Dec 17:02Z on that code main, its build check read green under ANSWER 1747Z (a main-shared guard gap declared), test1 and the result check green, the policy owner's targeted read NOT OK and ANSWER 1818Z (terminated), member review rounds 379 and 380
 ---
 
 # [cu] Developer Two - handover
@@ -142,14 +143,13 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (23 Dec)
 
-- **Seat:** holder since 13:06Z 23 Dec. **Records:** 4.160.0 merged (#2628).
-- **CU-900** (P2, In Progress): r11b merged as #2627, its live close runs; open for residuals
-  filed apart.
-- **CU-1092** (P3, In Progress; ru / ja / ko emptying commands): table r1b agreed (TABLE OK,
-  concur, the table owner's answer; echo rows checked by member); blind set sealed, build spec
-  written. The ONE build waits for the premise repro, the run decision and the other policy PR.
-- **CU-902** (P2): Verify. **CU-811**: the owner's first node run. **Backlog** as placed.
-- Context: about 27 percent measured.
+- **Seat:** holder since 13:06Z 23 Dec. **Records:** 4.161.0 merged (#2631).
+- **CU-1092** (P3, Todo): the ONE build went green through build check, test1 and check;
+  the policy owner's sealed read then found a member plus '?' asking where main is free,
+  ending the chain unpushed. Residuals on the issue; no rebuild before a narrowed table.
+- **CU-900** (P2): open for residuals filed apart. **CU-902**: Verify. **CU-811**: the
+  owner's first node run. **Backlog** as placed.
+- Context: about 52 percent measured.
 
 ## Lessons
 
@@ -163,3 +163,4 @@ Records: [artifacts.md](artifacts.md).
 - Give a blind helper the table letters only; check its assumed closed sets after the seal.
 - Size each wait loop past its window; a freeze can defer a start by hours.
 - Check each added member against every reader path before a new table revision.
+- Measure a reviewer's twin at the head before agreeing where it lands; never answer by reading.
