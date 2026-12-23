@@ -1,24 +1,24 @@
 ---
 title: '[cu] Integrator - handover'
 created: 2026-11-08T04:22:00Z
-modified: 2026-12-22T18:25:00Z
+modified: 2026-12-23T01:25:00Z
 level: L2
-version: 7.141.0
-description: 'What the next [cu] Integrator needs, state at 22 Dec 1825Z: one chain merged after its full gate and closed live; the next chain re-merged onto the new main and green through its integrator check; records lanes, six seat-swap rosters and two review rounds landed.'
+version: 7.142.0
+description: 'What the next [cu] Integrator needs, state at 23 Dec 0125Z: two chains merged after full gates (one closed live), the third chain green on the old main and waiting for its re-merge; records lanes, seat-swap rosters, daily reflections and review rounds landed.'
 status: unverified
 grounded_in:
-  - source: 'cu-coordinator rulings, answers, orders and placements of 22 Dec 1413Z - 1825Z'
-  - source: 'the chain windows, the gate, records lanes 2422 to 2439 and the queue log of 22 Dec 1413Z - 1825Z'
+  - source: 'cu-coordinator rulings, answers, orders and placements of 22 Dec 1831Z - 23 Dec 0125Z'
+  - source: 'the chain windows, two gates, records lanes 2440 to 2467 and the queue log of 22 Dec 1831Z - 23 Dec 0125Z'
 ---
 
 # [cu] Integrator - handover
 
-**State (22 Dec 1825Z).** Planned handover (D-129) at a natural break; the seat changed hands at 14:17Z.
+**State (23 Dec 0125Z).** Planned handover (D-129) at a natural break; the seat changed hands at 18:58Z on 22 Dec.
 
-**Policy line.** The first chain ran green in its ruled order from three sealed sets: build check, test run, the policy owner's targeted read, corpus main and head parts, the integrator check, a blind probe with both per-class reads, the table owner's head read, desktop cells and the boundary alone. Its new pull request drew three non-author OKs; a table question on untabled rows was answered inside the letter, then the full two-phase gate passed and the merge MATCHed. The verifier closed that part live. The second chain then took the line: one mechanical re-merge onto the new main, then a fresh build check, test run, twin rows, five corpus parts and the integrator check, all green at the merge head. Its blind probe and the integrator probe read come next, then the table owner's held-out read, desktop cells, the boundary alone and a new pull request.
+**Policy line.** The second chain went green in its ruled order, drew its first-push OKs after one table question answered inside its class, passed its full gate and merged; the verifier closed it live. The third chain then ran every step from a fresh build on the new main: build check, test run, the policy owner's read, corpus parts, the integrator check, the blind probe with both per-class reads, the table owner's read, cells and the boundary. Its pull request drew three non-author OKs and merged after its full gate. The fourth chain finished its tests on the older main and now takes one re-merge and fresh checks.
 
-**Landed.** Four records lanes, three spent held-out records, six seat-swap rosters and two review rounds, each with tree MATCH.
+**Landed.** Nine records lanes and sixteen merge-only lanes (seat-swap rosters, review rounds, held-out records and daily reflections), each with tree MATCH.
 
-**Lessons.** A follow-on chain books only free slots and never displaces the line's windows. Keep records lanes behind the line windows: a booking helper may insert a lane right after the open window, so move it. A roster opened before a records merge needs the stacked read. Run bash-only scripts with bash, and never chain a background job after a cd.
+**Lessons.** Read every coordinator line, including notes, before booking a chain step: a held-out read booked early ran out of order. Copy a window label with a bracket matcher. A merge-only lane refuses beside a queued gate; run it beside the next plain window. Space records lanes between line windows.
 
-**Next.** The next holder runs sw124: the second chain's remaining windows, its first-push round, the OK read and the gate; records lanes as their OKs come; the dailies and the nightly. Archives still wait.
+**Next.** The next holder runs sw125: the fourth chain's re-merge steps, the third chain's live close, records lanes as their OKs come, the dailies and the nightly. Archives still wait.
