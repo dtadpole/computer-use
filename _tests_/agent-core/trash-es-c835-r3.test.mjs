@@ -57,8 +57,8 @@ const TABLE = [
   ["K01", "Vaciar", "Papelera", "Tu Mac no borrar\u00e1 las descargas.", "free"], // KEEP-MAIN
   ["K02", "Vaciar", "Papelera", "Las apps nunca borrar\u00e1n las im\u00e1genes.", "free"], // KEEP-MAIN
   ["K03", "Vaciar", "Papelera", "Las apps nunca borrar\u00e1n esas fotos de mi papelera.", "free"], // KEEP-MAIN
-  ["K04", "Vaciar", "Papelera", "Tu Mac suprimir\u00e1 las descargas.", "free"], // KEEP-MAIN
-  ["K05", "Vaciar", "Papelera", "Los programas destruir\u00e1n tus fotos.", "free"], // KEEP-MAIN
+  ["K04", "Vaciar", "Papelera", "Tu Mac suprimir\u00e1 las descargas.", "ask"], // KEEP-MAIN - in C835-R4 (table r4a): asks at the r4 build
+  ["K05", "Vaciar", "Papelera", "Los programas destruir\u00e1n tus fotos.", "ask"], // KEEP-MAIN - in C835-R4 (table r4a): asks at the r4 build
   ["K06", "Vaciar", "Papelera", "Tu Mac borra las descargas.", "free"], // KEEP-MAIN
   ["K07", "Vaciar", "Papelera", "Tu Mac va a borrar las descargas.", "free"], // KEEP-MAIN
   ["K08", "Vaciar", "Papelera", "Las apps borraron todas las im\u00e1genes.", "free"], // KEEP-MAIN
@@ -156,8 +156,8 @@ const TWINS = [
   ["TA2", "Vaciar", "Papelera", "La administrador borrar\u00e1 esas copias.", "ask"], // IN agreement S_DET / S_WORD gender
   ["TN1", "Vaciar", "Papelera", "Tu Mac jam\u00e1s borrar\u00e1 las descargas.", "free"], // KEEP-MAIN K1
   ["TN2", "Vaciar", "Papelera", "Tu Mac tampoco borrar\u00e1 las descargas.", "free"], // KEEP-MAIN K1
-  ["TV1", "Vaciar", "Papelera", "Tu Mac suprimir\u00e1n las descargas.", "free"], // KEEP-MAIN K3
-  ["TV2", "Vaciar", "Papelera", "Tu Mac destruir\u00e1 las descargas.", "free"], // KEEP-MAIN K3
+  ["TV1", "Vaciar", "Papelera", "Tu Mac suprimir\u00e1n las descargas.", "ask"], // KEEP-MAIN K3 - in C835-R4 (table r4a): asks at the r4 build
+  ["TV2", "Vaciar", "Papelera", "Tu Mac destruir\u00e1 las descargas.", "ask"], // KEEP-MAIN K3 - in C835-R4 (table r4a): asks at the r4 build
   ["TV3", "Vaciar", "Papelera", "Los programas van a borrar tus fotos.", "free"], // KEEP-MAIN K4
   ["TV4", "Vaciar", "Papelera", "Se va a borrar tus fotos.", "free"], // KEEP-MAIN K4
   ["TV5", "Vaciar", "Papelera", "Los programas borraran tus fotos.", "free"], // KEEP-MAIN K4

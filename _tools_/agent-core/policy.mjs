@@ -10051,6 +10051,15 @@ const ES_C835_R2_SENTENCE = new RegExp(`^(?:${c835Alt(C835_ES_S_DET)} ${c835Alt(
 const C835_ES_F3 = ['borrará', 'borrarán']
 const ES_C835_R3_SENTENCE = new RegExp(`^(?:${c835Alt(C835_ES_S_DET)} ${c835Alt(C835_ES_S_WORD)}|se) ${c835Alt(C835_ES_F3)} `
   + `(?:todas )?${c835Alt(C835_ES_O_DET)} ${c835Alt(C835_ES_N2)}\\.$`, 'u')
+// CU-835 (table r4a, letter C835-R4, TABLE OK 0623Z, RUN DECISION 0832Z): a fourth es letter, OR-ed beside the r1 / r2 / r3 letters
+// under the same Vaciar | Papelera branch and gate - ONE sentence '(S | Se) F4 [todas ]O_DET N2.' asks delete ('Tu Mac suprimirá las
+// descargas.', 'Se destruirán todas tus fotos.'): main frees it, as no trash noun or trash-item noun opens the gate and the r1 - r3
+// letters read retirar / sacar / quitar / eliminar / borrar only. F4 is the suprimir / destruir simple future; S, O_DET and N2 are the
+// r1 / r2 sets; 'todas' the only quantifier; no LOC and no negator; the r1 - r3 rules (one final '.', one ASCII space per gap, accents
+// as listed, only the first letter lower-cased, agreement no slot, no exclusion list). The letter only adds this ask.
+const C835_ES_F4 = ['suprimirá', 'suprimirán', 'destruirá', 'destruirán']
+const ES_C835_R4_SENTENCE = new RegExp(`^(?:${c835Alt(C835_ES_S_DET)} ${c835Alt(C835_ES_S_WORD)}|se) ${c835Alt(C835_ES_F4)} `
+  + `(?:todas )?${c835Alt(C835_ES_O_DET)} ${c835Alt(C835_ES_N2)}\\.$`, 'u')
 // `label` is the button as written (trimmed), `title` the dialog's title, `description` its whole description and `sentence` the one
 // sentence read: the class needs that sentence to be the whole description.
 function c835Dialog(label, title, description, sentence) {
@@ -10062,8 +10071,9 @@ function c835Dialog(label, title, description, sentence) {
   const first = text.charAt(0)
   if (first === first.toLowerCase()) return false
   const lowered = first.toLowerCase() + text.slice(1)
-  // CU-835 r2 / r3: under Vaciar | Papelera the second and third es letters C835-R2 / C835-R3 are read beside r1's.
-  return letter.test(lowered) || (letter === ES_C835_SENTENCE && (ES_C835_R2_SENTENCE.test(lowered) || ES_C835_R3_SENTENCE.test(lowered)))
+  // CU-835 r2 - r4: under Vaciar | Papelera the second, third and fourth es letters C835-R2 - C835-R4 are read beside r1's.
+  return letter.test(lowered) || (letter === ES_C835_SENTENCE && (ES_C835_R2_SENTENCE.test(lowered) || ES_C835_R3_SENTENCE.test(lowered)
+    || ES_C835_R4_SENTENCE.test(lowered)))
 }
 // CU-875 (table r2a): `closedN` - the dialog is in class N (cu875ClosedEmptiedN, read once by classify on the raw values).
 function echoesDialogVerb(name, dialogName, wholeText = '', closedN = false) {
