@@ -7559,6 +7559,11 @@ const CORRELATIVE_PLURAL_POSSESSIVE = {
   it: 'miei|mie|tuoi|tue|suoi|sue|nostri|nostre|vostri|vostre',
 }
 const CORRELATIVE_LINK = { es: 'de|del', pt: 'de|da|do|das|dos', it: String.raw`di|del|dello|della|dei|degli|delle|dell['’]`, fr: String.raw`de|du|des|d['’]` }
+// CU-900 r10a (table r10a, TABLE OK 1829Z, RULING D-137 (177), the policy owner's concur (1) - (8)): W_ONE_ES, the es cardinal one
+// standing alone as N2A's W token - uno, una, whole token, any letter case -, read only at N2A's three W positions in the es arm
+// (below); a W token in it makes the object no N2A (main's answer). es un / una directly before a noun stay CORRELATIVE_SLOT's
+// article (a group word); no other arm, no other word, no digit. No shared set changes.
+const W_ONE_ES = { es: 'uno|una' }
 for (const arm of CORRELATIVE_ARMS) {
   const slot = CORRELATIVE_SLOT[arm.arm], gap = String.raw`(?:(?<=['’])|\s+)`, noun = arm.word
   const group = String.raw`(?:(?:${slot.article})${gap}(?:${slot.possessive})|${correlativeAny(slot.article, slot.possessive, slot.demonstrative)})`
@@ -7606,7 +7611,13 @@ for (const arm of CORRELATIVE_ARMS) {
   const refuseSame = String.raw`(?:${CORRELATIVE_PLURAL_POSSESSIVE[arm.arm]})${gap}(?:${same})`
   const wideSubject = agent === undefined ? subject : String.raw`(?:(?:${CORRELATIVE_AGENT_ARTICLE[arm.arm]})(?:(?<=['’])|(?<!['’])\s+)(?:${agent})|(?!(?:${refuseArticle}|${refuseGroup}|${refuseSame})(?![\p{L}\p{N}'’-]))${subject})`
   const n1a = String.raw`${group}${gap}${noun}\s+${noun}|${lead}${gap}${noun}\s+(?:${CORRELATIVE_LINK[arm.arm]})${gap}(?:(?:${correlativeAny(slot.article, slot.possessive, slot.demonstrative)})${gap})?${noun}`
-  const wideObject = String.raw`(?:${np}|${n1a})`
+  // CU-900 r10a (concur (1) / (2): N2A only in this object): NP LEAD + W + exactly two links, each ONE CORRELATIVE_LINK word + (one
+  // word of the group: article, possessive or demonstrative) + W, anchored at the object's end; W is r3a's noun word (arm.word) and,
+  // in es, no W_ONE_ES token - read at each of the three W positions.
+  const groupWord = correlativeAny(slot.article, slot.possessive, slot.demonstrative)
+  const wOne = W_ONE_ES[arm.arm] === undefined ? '' : String.raw`(?!(?:${W_ONE_ES[arm.arm]})(?![\p{L}\p{N}'’-]))`
+  const n2a = String.raw`${lead}${gap}${wOne}${noun}\s+(?:${CORRELATIVE_LINK[arm.arm]})${gap}(?:(?:${groupWord})${gap})?${wOne}${noun}\s+(?:${CORRELATIVE_LINK[arm.arm]})${gap}(?:(?:${groupWord})${gap})?${wOne}${noun}`
+  const wideObject = String.raw`(?:${np}|${n1a}|${n2a})`
   const ws = String.raw`(?:${wideSubject}\s+)${none}`
   arm.verbless = {
     pre: new RegExp(String.raw`^(?:${wideSubject})${none}$`, 'iu'),

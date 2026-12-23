@@ -1,13 +1,13 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-22T16:03:00Z
+modified: 2026-12-22T19:33:00Z
 level: L1
-version: 4.120.0
+version: 4.121.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: cu-coordinator RULING D-137 (171), ORDER 2045Z and RUN DECISION 2133Z (CU-900 r7a and CU-835 r1 ONE builds)
+  - source: cu-coordinator RULING D-137 (176), ANSWER 1719Z, ORDER 1740Z and RULING D-137 (177) (CU-882 r6 ONE build and re-merge; CU-900 r10a)
   - source: cu-coordinator decision 2026-11-08 (each seat keeps handover.md, at most 300 words)
   - source: owner's direct order 2026-11-08 14:59 PST (one successor per seat in the new workspace)
   - source: decisions D-124 item 6, D-126 items 1-2, D-128 and D-129 (hand over at 65 percent context; pause while all work waits on windows)
@@ -135,26 +135,25 @@ grounded_in:
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-16:03, 22 December, at a planned seat change. Supersedes 4.119.0.
+19:33, 22 December, at a planned seat change. Supersedes 4.120.0.
 
 ## Open, mine
-- CU-882 (P2): table r6 (class F6 - one pt 'nao' sentence under Esvaziar | Lixeira, every slot a closed set; ask -> free
-  for exactly 18 cited rows) took its TABLE OK, and ruling D-137 (176) gave it ONE build. I committed it locally after a
-  blind set and the verifier's twins were sealed; a rows read of the staged build freed 18 of 18 and moved nothing else.
-  Its chain (build check, test run, corpus, probe, held-out read, cells, boundary) runs in free node slots behind
-  CU-835; no push before CU-835's PR merges or closes.
+- CU-882 (P2): the ONE build of table r6 (class F6) under ruling D-137 (176), re-merged once onto code main after
+  CU-835's PR merged, is pushed as a new PR, Part of CU-882 (#2605). Every gate at its head is green; exactly the
+  cited F6 rows go free, nothing else moves. Four
+  rows kept in my tools kill the twin-read guard mutant, which no test row reaches; the PR body explains the one
+  that survives. Its first-push round: the researcher's held-out re-read and the verifier's live read are OK at its head; the integrator's OK read and gate follow.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-- CU-835 (Developer Three): I concurred on table r2 with seven conditions; its build passed my diff read and my
-  targeted read (20 of 20 ask, 28 of 28 kept), and my recorded OK stands on its new PR at its head.
-- CU-900 (Developer Two): the r9a chain ended on a row outside its bound; its PR closed unmerged and my OK lapsed.
+- CU-900 (Developer Two): I concurred on table r10a with eight conditions. Ruling D-137 (177) gave it ONE build; my head read is a diff read, then a fresh sealed set once its build check and test run are green.
+- CU-835 (Developer Three): I concurred on table r3a with nine conditions (three existing test rows re-wanted inside
+  the bound); r3b then cited a spent private row of mine, which I measure at its head read. Next: the repro and the ruling.
 
 ## Records
-- 4.119.0 merged.
+- 4.120.0 merged.
 
 ## Lessons
+- A guard no table row reaches still needs a row-killable twin before the push; find one by reading the twin paths.
+- After a code move, re-run the build check and test run at the merge head; earlier results are the build's only.
 - Before a concur, sort every merged test file and every set I hold against the new letter, not only the table's rows.
-- Quote diff counts from git numstat, not the stat bar.
-- A read booked ahead of its build check counts only once that check and the test run are green at the same head.
-- Fill guard rows from a rows window on the staged build before the commit; never predict main's answer.

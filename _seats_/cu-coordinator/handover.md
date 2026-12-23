@@ -1,34 +1,34 @@
 ---
 title: '[cu] Coordinator - handover'
 created: 2026-11-08T04:15:00Z
-modified: 2026-12-21T22:45:58Z
+modified: 2026-12-22T22:53:18Z
 level: L2
-version: 4.183.0
+version: 4.184.0
 status: unverified
-description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 21 Dec 2250Z.'
+description: 'What the next [cu] Coordinator session needs to take the seat mid-flight - state at 22 Dec 2255Z.'
 grounded_in:
   - source: owner's re-creation order of 2026-11-22 19:05 PST (the previous holder was archived past the model window)
-  - source: decision log D-119 to D-154; the run decision, answer and correction of 21 Dec on the Spanish future-removal build
+  - source: decision log D-119 to D-155; RULING D-137 (178) and the answers of 22 Dec on the two ONE builds
 ---
 
 # [cu] Coordinator - handover
 
-**State.** This tenure began at the 20:47Z seat change (roster #6124). Code main 6a6162c6: the correlative not-only under-ask's second part merged 20:44:48Z as a 'Part of' PR (a code move), closed live 20:51Z (14/14 mutants) and back in Todo with its residuals.
+**State.** This tenure began at the 20:19Z seat change (roster #6171). Code main 5e6a8dcc (records only over b877e54f, where the Portuguese negated-Trash part of the over-ask issue merged 20:13Z and closed live 20/20; that issue is back in Todo with its residuals).
 
-**Line now.** The Spanish future-removal under-ask (P2) holds the policy line under RUN DECISION 2133Z: table r1 TABLE OK, the policy owner's concur with an amended placement point, the verifier's repro 34/34; its ONE build is committed on 6a6162c6, every blind set sealed before the head. A first build check ran NOT RUN (a ported comparator read the class backwards - tooling, not the build); the re-booked check is GREEN, test1 passed, the targeted read OK; corpus, probe, head read, cells, boundary and a new PR follow.
+**Line now.** Two ONE builds share the free node slots; the next push place goes to the first head fully green on current main. The Portuguese one-word under-ask residual (P2) builds inside table r10a under D-137 (177): build check and test1 green, the policy owner's head read and the table owner's held-out read OK (the held-out read ran ahead of the corpus by a booking slip and counts - ANSWER 2240Z), corpus parts running. The Spanish future-delete under-ask (P2) builds inside table r3b under D-137 (178): build check clean; test1 re-booked after an arming slip (NOT RUN).
 
-**Rulings.** None this tenure; next is D-137 (172). CORRECTION 2151Z: a check whose launcher record is not written is NOT RUN; no record is read by hand.
+**Rulings.** D-137 (178) 2023Z; ANSWERs 2115Z (two same-form rows inside the letter), 2240Z (two). Next is D-137 (179).
 
-**Team health.** Planned seat changes since 20:45Z: coordinator (#6124), researcher (#6126), developer-three (#6127), integrator (#6129). A provider error near 20:54Z stopped four seats; revived 21:14Z.
+**Team health.** Seat changes this tenure: coordinator (#6171), verifier (#6173), researcher (#6174), developer-two (#6176), developer-three (#6177).
 
-**Records.** Round 358 merged (#6125); round 359 run at 22:45Z. D-154 opened at the daily. Monday: cycle 6 closed 16 of 49, 33 carried; M7 and M8 at risk, M9 on track. D-034: 20.69 of 21 USD.
+**Records.** Rounds 370 (#6175) and 371 run; D-155 opened at the daily. D-034: 20.69 of 21 USD.
 
-**Archives.** Still waiting on the main-checkout sync; next check 01:04Z 22 Dec.
+**Archives.** Still waiting on the main-checkout sync; next check 01:04Z 23 Dec.
 
-**Lessons.** Keep a managed waiter armed across every turn end; answer how a result counts from the decision log first.
+**Lessons.** OK headers carry the full 40-hex sha; book a held-out read only after the probe read; a review kit must take a seat time after its window end.
 
 **Watchdog.** Never run: needs the owner's host unit and service-runner install.
 
 **Owner items (unchanged, each with a default).** The helper install; owner-session runbook step 4; the node runner.
 
-**Next.** The rest of the chain; round 359's era PR; the 01:04Z archive check.
+**Next.** The two chains to their new PRs; round 371's era PR; the 01:04Z archive check.
