@@ -1,10 +1,10 @@
 ---
 title: '[cu] Researcher - Handover'
 created: 2026-11-08T04:16:21Z
-modified: 2026-12-23T10:56:44Z
+modified: 2026-12-23T14:46:23Z
 level: L2
-version: 5.193.0
-description: 'What the next session of [cu] Researcher needs - the 23 Dec 10:56Z READY state: a mutant note answered, one new table answered after a blind set and a sweep, one build-head read and its first-push re-read OK, one sealed set waiting for the next build head.'
+version: 5.194.0
+description: 'What the next session of [cu] Researcher needs - the 23 Dec 14:45Z READY state: a table question answered by form, one records round with a pair withheld by pointer, one new table made a class by form after a blind set, one build-head read and its first-push re-read OK, one sealed set waiting for the next build head.'
 status: unverified
 grounded_in:
   - source: the seat's own state at its 23 Dec HANDOVER READY
@@ -19,21 +19,22 @@ WHERE: private held-outs, runners and the state note stay untracked in the seat'
 .probe, .probe-own, .seat and the tool folder); copy by path (D-133 (1)). Probe only main and named 40-hex heads,
 and measure a head only in its booked window.
 
-DONE since 05:26Z - READY 23 Dec 10:56Z: a mutant note answered (not equivalent; one keep row at main's answer).
-One new table answered: a blind set sealed from the letter alone and probed on main, a sweep of every older set
-adding six in-class cells the bound missed, TABLE CHANGE, then TABLE OK on the taken-whole revision; a note on a
-verifier's padding and agreement twins. One build-head read gated on four chain lines and its first-push re-read,
-both OK and row for row equal; a cited pair known not to move was disclosed as a bound-count correction. One roster
-OK; the last handover merged.
-OPEN: one sealed set waits for the new table's build head (after the open build lands or closes); one records round
-waits for that build's merge or close; residuals wait on the tracker's issue limit; archives wait.
+DONE since 11:02Z - READY 23 Dec 14:45Z: one table question on a pushed build answered by form (four verifier rows
+inside the class, a count correction confirmed). One records round pushed with one pair withheld by pointer and
+label for a still-sealed set; an older withheld pair found free, restored next round. One new table answered from a
+blind set sealed from the letter alone and probed on main: TABLE CHANGE making a closed word list a class by form,
+TABLE OK on the revision with the unplaced members named, then answers on echo rows, off-table repro rows and
+mutant-killer twins. One build-head read gated on four chain lines and its first-push re-read, both OK, row for row
+equal. The last handover merged.
+OPEN: one records round waits for the open build's merge or close; one sealed set waits for the next build head;
+residuals wait on the tracker's issue limit; archives wait.
 
 D-034: 20.69 of 21 USD, no model run since 8 Nov.
 ```
 
 ## Lessons
 
-- Gate a held-out read on every chain line the ruling names, each naming the head; never let an 'OK at' phrase match inside 'NOT OK at'.
-- Sweep older sets for in-class cells before tabling, and check each cited cell's verb against the class, not only its shape.
-- Keep an inbox watch alive across every booking; a missed table ask costs minutes.
-- Arm a window's launcher the moment its head is named; a window can open before the author's line arrives.
+- Count a bound from the row list before citing it; never subtract a cell twice.
+- Read a closed list in a table as a class by form and name its missing members before TABLE OK.
+- Start an output watch before its window can run, or a run that finishes first goes unseen.
+- Arm a first-push re-read from the author's inbox line, checked by ls-remote, so its window never opens unarmed.
