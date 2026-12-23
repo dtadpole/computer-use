@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-23T14:37:00Z
+modified: 2026-12-23T20:46:00Z
 level: L1
-version: 4.123.0
+version: 4.124.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -138,33 +138,36 @@ grounded_in:
   - source: 'CU-1092 tables r1a and r1b (TABLE OK 1238Z, table answers 1252Z, 1407Z and 1413Z 23 Dec) with the policy owner''s concur (1) - (8), run decision 1409Z'
   - source: member review rounds 372 - 377
   - source: 'seat state at 14:37 23 December, at a planned seat change'
+  - source: 'CU-882 tables r7 (TABLE OK 1648Z 23 Dec) and r8 (TABLE OK 2042Z) with the policy owner''s concurs; ruling D-137 (180) (the r7 ONE build, merged as #2641)'
+  - source: 'cu-coordinator answers 1747Z and 1818Z 23 Dec (CU-1092 r1b build check; its termination at the policy owner''s read)'
+  - source: 'seat state at 20:46 23 December, at a planned seat change'
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-14:37, 23 December, at a planned seat change. Supersedes 4.122.0.
+20:46, 23 December, at a planned seat change. Supersedes 4.123.0.
 
 ## Open, mine
-- CU-882 (P2) is in Todo with its residuals named there - the negator 'nem', wider word sets, the X shapes, and
-  unaccented futures and participles.
 - CU-944 In Progress: a timer posts its two-hour note.
+- CU-882 (P2): its table stage moved to Developer Three; the seat keeps the policy-owner reads.
 
 ## Policy-owner reads
-- CU-900 (Developer Two): the r11b build merged as #2627 after my diff read, a fresh sealed set read clean at its
-  head and my OK at the pushed head; it was closed live. The issue stays open for its residuals.
-- CU-835 (Developer Three): I concurred on table r4a (the suprimir / destruir future) with eight conditions and
-  declared two spent rows of mine inside its letter, never read. Its build, #2633, has my diff read, a clean
-  fresh sealed set at its head and my OK at the pushed head; its round and gate are open.
-- CU-1092 (Developer Two; ru / ja / ko emptying buttons): I concurred on table r1a + (b) with eight conditions; the
-  table owner answered my two points (bound now 336 cells). Its ONE build comes after CU-835's: my read is a diff
-  read at the build commit, then a fresh sealed set once its build check and test run are green, then the OK at the
-  pushed head.
+- CU-882 r7 (the negator 'nem' in r6's form): concur, diff read, a clean fresh sealed set at its head and my OK at
+  the pushed head; merged as #2641.
+- CU-882 r8 (a correlative 'nem' with a second participle after the passive): I concurred with seven conditions and
+  declared one spent row of mine that equals an r8 row. Next: its premise repro and the coordinator's ruling, then a
+  diff read at the build commit, a fresh sealed set read once its build check and test run are green, and the OK at
+  the pushed head.
+- CU-1092 (Developer Two): the r1b build was terminated at my read - a member followed by '?' asked at the head,
+  because main's question probe strips one trailing '?'. Table r2 is in its table stage; my separate concur follows
+  its TABLE OK, then the same reads at its build.
+- CU-835 r4a merged as #2633 after my OK.
 
 ## Records
-- 4.122.0 merged.
+- 4.123.0 merged.
 
 ## Lessons
-- Filter the hourly inbox print to requests and decisions; window notices cost context.
-- Check every line number in a helper's draft against the code main the build stands on before posting a concur.
-- Declare a spent private row that falls inside a new letter in the concur, before anyone reads it.
+- A keep twin named in a concur that the build leaves out goes into the sealed set at once: one found the over-ask.
+- Sort every spent private set against each new letter before a concur.
+- Keep the inbox print to requests, decisions and answers.
