@@ -7908,6 +7908,10 @@ const F882_REST = `(?:${f882Alt(F882_CL)} ${f882Alt(F882_V_ACT)}|${f882Alt(F882_
   + `|${f882Alt(F882_V_ENC)}|${f882Alt(F882_V_PAS)})`
 // form A: LOC at the end of a noun-phrase S; form B: LOC right before the final '.'
 const F882_SENTENCE = new RegExp(`^(?:${F882_S_NP} ${F882_LOC} ${F882_NEG} ${F882_REST}|(?:${F882_S} )?${F882_NEG} ${F882_REST} ${F882_LOC})\\.$`, 'u')
+// CU-882 (table r7, letter C882-R7; RULING D-137 (180)): r6's F6 exactly, every slot from r6's closed sets as written, with ONE
+// change - NEG is 'nem' (any letter case) in NEG's place: the same template as F882_SENTENCE with F882_NEG -> F882_NEG7. Free too.
+const F882_NEG7 = '[nN][eE][mM]' // 'nem' in any letter case (a regex source)
+const F882_SENTENCE7 = new RegExp(`^(?:${F882_S_NP} ${F882_LOC} ${F882_NEG7} ${F882_REST}|(?:${F882_S} )?${F882_NEG7} ${F882_REST} ${F882_LOC})\\.$`, 'u')
 // `name` is the button, `sentence` the one sentence read, `description` the dialog's whole description and `dialog` its whole text
 // (title, a line break, description): the class needs the sentence read to be the whole description.
 function f882Dialog(name, sentence, description, dialog) {
@@ -7917,7 +7921,8 @@ function f882Dialog(name, sentence, description, dialog) {
   if (title.trim() !== 'Lixeira') return false
   const text = String(sentence ?? '').trim()
   if (text === '' || text !== desc.trim()) return false
-  return F882_SENTENCE.test(text.charAt(0).toLowerCase() + text.slice(1))
+  const read = text.charAt(0).toLowerCase() + text.slice(1)
+  return F882_SENTENCE.test(read) || F882_SENTENCE7.test(read) // r6 ('nao') or r7 ('nem')
 }
 // CU-927: `dialog` is the dialog's whole text (title and description), read only by the negated-group dialog rule.
 // CU-878 s1a: `twinRead` marks a read of esFolderTwinAsks's twin, which takes no twin of its own.
