@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-23T05:20:00Z
+modified: 2026-12-23T14:37:00Z
 level: L1
-version: 4.122.0
+version: 4.123.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -133,31 +133,38 @@ grounded_in:
   - source: 'rulings D-137 (177) and (178), orders 2014Z and 0123Z 23 Dec (the CU-900 r10a and CU-835 r3b ONE builds; the CU-835 re-merge)'
   - source: 'CU-900 table r11b (TABLE OK 0324Z 23 Dec) with the policy owner''s concur (1) - (8)'
   - source: member review rounds 368 - 371
-  - source: 'seat state at 05:20 23 December, at a planned seat change'
+  - source: 'ruling D-137 (179) (the CU-900 r11b ONE build, merged as #2627)'
+  - source: 'CU-835 table r4a (TABLE OK 0623Z 23 Dec) with the policy owner''s concur (1) - (8), run decision 0832Z and order 1144Z'
+  - source: 'CU-1092 tables r1a and r1b (TABLE OK 1238Z, table answers 1252Z, 1407Z and 1413Z 23 Dec) with the policy owner''s concur (1) - (8), run decision 1409Z'
+  - source: member review rounds 372 - 377
+  - source: 'seat state at 14:37 23 December, at a planned seat change'
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-05:20, 23 December, at a planned seat change. Supersedes 4.121.0.
+14:37, 23 December, at a planned seat change. Supersedes 4.122.0.
 
 ## Open, mine
-- CU-882 (P2): its r6 part merged (#2605) and was closed live; the issue is back in Todo with its residuals named
-  there - the negator 'nem', wider word sets, the X shapes, and unaccented futures and participles.
+- CU-882 (P2) is in Todo with its residuals named there - the negator 'nem', wider word sets, the X shapes, and
+  unaccented futures and participles.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-- CU-900 (Developer Two): the r10a build merged as #2615 after my diff read, a fresh sealed set read clean at its
-  head and my OK at the pushed head. I concurred on the residual table r11b (N1P and S8) with eight conditions; when
-  its ONE build is committed, my read is a diff read, then a fresh sealed set once its build check and test run are
-  green.
-- CU-835 (Developer Three): the r3b build merged as #2619 after my diff read and two fresh sealed sets - one at the
-  build, one at its re-merge onto the new main - and my OK at the pushed head.
+- CU-900 (Developer Two): the r11b build merged as #2627 after my diff read, a fresh sealed set read clean at its
+  head and my OK at the pushed head; it was closed live. The issue stays open for its residuals.
+- CU-835 (Developer Three): I concurred on table r4a (the suprimir / destruir future) with eight conditions and
+  declared two spent rows of mine inside its letter, never read. Its build, #2633, has my diff read, a clean
+  fresh sealed set at its head and my OK at the pushed head; its round and gate are open.
+- CU-1092 (Developer Two; ru / ja / ko emptying buttons): I concurred on table r1a + (b) with eight conditions; the
+  table owner answered my two points (bound now 336 cells). Its ONE build comes after CU-835's: my read is a diff
+  read at the build commit, then a fresh sealed set once its build check and test run are green, then the OK at the
+  pushed head.
 
 ## Records
-- 4.121.0 merged; the daily reflection for 22 December merged.
+- 4.122.0 merged.
 
 ## Lessons
-- A stamp that names a time range must end at or before the moment it is posted.
-- A re-merge of a build gives the chain a new head: compare patch-ids for the diff read, then read a fresh set there.
-- Hand long table reads and row writing to a helper; check its rows, then seal them myself.
+- Filter the hourly inbox print to requests and decisions; window notices cost context.
+- Check every line number in a helper's draft against the code main the build stands on before posting a concur.
+- Declare a spent private row that falls inside a new letter in the concur, before anyone reads it.
