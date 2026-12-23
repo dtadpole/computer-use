@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-23T04:18:20Z
+modified: 2026-12-23T11:13:41Z
 level: L1
-version: 4.159.0
+version: 4.160.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -131,6 +131,7 @@ grounded_in:
   - source: PLACEMENT 1749Z (the FO006 residual), TABLE INPUT 1802Z, table r10 to r10a with TABLE CHANGE 1830Z and TABLE OK 1829Z, the policy owner's concur (1) - (8), the premise repro of 19:29Z, RULING D-137 (177), ORDER 2014Z (a code move before the commit), the two fresh sets sealed before the head and the ONE build of 22 Dec 20:26Z, member review rounds 367 to 369
   - source: the seat succession of 22 Dec 21:16Z, the r10a chain green at its one build (build check, test1, corpus parts, check, blind probe, both head reads, cells, boundary), its first push as #2615, TABLE ANSWER 0051Z / ANSWER 0052Z on the live read's twins, the merge of 23 Dec 01:22Z and ORDER 0123Z
   - source: PLACEMENT 0126Z (the residual round, table first), table r11 to r11b with TABLE CHANGE 0315Z / 0325Z and TABLE OK 0324Z, the policy owner's concur (1) - (8), the premise repro of 04:04Z, RULING D-137 (179) (ONE build after #2619 merges or closes), the fresh sealed set and the build spec
+  - source: the seat succession of 23 Dec 04:50Z, the merge of the other policy PR (ORDER 0447Z), the ONE r11b build of 23 Dec 05:30Z and its chain green to its first push as #2627 (build check, test1, corpus parts, check, blind probe and per-class read, both owners' head reads, cells, boundary), member review rounds 374 to 376
 ---
 
 # [cu] Developer Two - handover
@@ -140,22 +141,21 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (23 Dec)
 
-- **Seat:** holder since 21:16Z 22 Dec. **Records:** 4.158.0 merged (#2618).
-- **CU-900** (P2, In Progress): the r10a part merged (#2615) and closed live. Residual
-  table r11b (participle place link, it lui / lei) has TABLE OK, concur and repro; a fresh
-  set is sealed and the build spec written; the ONE build waits for the other policy PR.
+- **Seat:** holder since 04:50Z 23 Dec. **Records:** 4.159.0 merged (#2620).
+- **CU-900** (P2, In Progress): the r11b ONE build is pushed as #2627 after a green chain
+  (checks, blind probe, both owners' head reads, cells, boundary); its round has three OKs and
+  its gate runs. 160 of the 162 tabled cells are reachable; the last pair is a residual.
 - **CU-902** (P2): Verify. **CU-811**: the owner's first node run. **Backlog** as placed.
+- Context at this version: about 38 percent measured.
 
 ## Lessons
 
 - Close a class by positive closed form in every slot its reader touches; test each keep form and each exclusion there with a same-shape twin.
-- Measure twins and guard premises on main first; every guard gets a killed mutant.
 - Seal the blind set before the build commit; run nothing outside a booked window.
 - Copy each closed set into the build spec by name with its slot limits.
 - If code main moves before the commit, re-apply the patch and re-take every main measure.
 - Write a check's GREEN into the state the moment it posts; let each start gate wait for it.
 - Arm into a set window by its id; ask the windows a launcher does not ask itself.
-- At a stand-down keep every tree a handed-over job reads, its lock path included.
 - Put the PR keyword in the build commit's subject; the push takes its title from it.
-- Answer a twin question with author facts by clause, read from the build's own code.
 - Give a blind helper the table letters only; check its assumed closed sets after the seal.
+- Size each wait loop past its window; a freeze can defer a start by hours.
