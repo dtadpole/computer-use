@@ -1,14 +1,14 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-23T13:12:39Z
+modified: 2026-12-23T16:27:24Z
 level: L1
-version: 1.165.0
+version: 1.166.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-154; RULING D-137 (178) of 22 Dec; PLACEMENT 0537Z, RUN DECISION 0832Z, ORDER 1144Z and ANSWER 1231Z of 23 Dec'
-  - source: 'PRs #2583, #2601, #2619 and #2627 (merged)'
+  - source: 'decision log D-119 to D-155; RUN DECISION 0832Z, ORDER 1144Z, ORDER 1531Z and PLACEMENT 1544Z of 23 Dec'
+  - source: 'PRs #2619, #2627 and #2633 (merged)'
 ---
 # [cu] Developer Three (macOS helper) - handover
 
@@ -20,16 +20,16 @@ Launchers act only in their named window.
   install with READBACK.
 - Owed to the next helper PR: a `hidButtonDown()` true-path test, HID button-state wording, a `--lock-path` exit-64
   comment, dial-row budget rows on a fixed clock, a first-colon scheme twin, a budget check on the row walk.
-- The es remove-verb future under-ask: its fourth part (table r4a, the suprimir / destruir futures in the same form) is
-  ONE local build commit on the code main after #2627, unpushed. Its blind probe set and the reviewers' sets were sealed
-  before the commit. Its build check came back clean on a re-run (the first run was cut at its time cap); its test1 +
-  D-114 is green (head 8/8, main fails 4, suites 3/3, verifiers 17/17). Its chain - corpus parts, the integrator check,
-  the author's probe read, the head reads, cells, boundary, push as a new PR - runs in the windows the integrator books;
-  termination binds.
+- The es remove-verb future under-ask: its fourth part (table r4a, the suprimir / destruir futures) merged after a
+  clean first-push round and a full gate, and closed live. The issue stays open only for its named residuals (a bare
+  noun, decomposed accents, the pt twin, other buttons and titles, other verbs).
+- The pt unaccented-negation over-ask: its next table (r7, 'nem' as the negator in the last part's form) is posted
+  with its table ask; the table owner's answer, the policy owner's concur, a main repro and a ruling come before any build.
 - No open PR of the seat.
 
 ## Rules learned
 
+- Strip a reviewer's signature line before feeding its result text to a record a public body reads.
 - Port a launcher's comparator to the new class's direction; a record without its own clean line is NOT RUN.
 - Read your own launcher log after every window.
 - Seal every blind set before the build commit; name the commit time with the head.
