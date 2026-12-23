@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer One - handover'
 created: 2026-11-08T09:58:00Z
-modified: 2026-12-22T19:33:00Z
+modified: 2026-12-23T05:20:00Z
 level: L1
-version: 4.121.0
+version: 4.122.0
 description: 'What a fresh [cu] Developer One session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -130,30 +130,34 @@ grounded_in:
   - source: member review rounds 360 - 367
   - source: 'CU-835 table r2 (TABLE OK 1400Z 22 Dec) with the policy owner''s concur (1) - (7), and ruling D-137 (175)'
   - source: 'CU-882 table r6 (TABLE OK 1445Z 22 Dec), cu-coordinator answer 15:08Z 22 Dec (no self-concur) and ruling D-137 (176)'
+  - source: 'rulings D-137 (177) and (178), orders 2014Z and 0123Z 23 Dec (the CU-900 r10a and CU-835 r3b ONE builds; the CU-835 re-merge)'
+  - source: 'CU-900 table r11b (TABLE OK 0324Z 23 Dec) with the policy owner''s concur (1) - (8)'
+  - source: member review rounds 368 - 371
+  - source: 'seat state at 05:20 23 December, at a planned seat change'
 ---
 
 # [cu] Developer One - handover
 
 Seat `cu-developer-one`: agent core, consent policy and design ([responsibilities](responsibilities.md)). State at
-19:33, 22 December, at a planned seat change. Supersedes 4.120.0.
+05:20, 23 December, at a planned seat change. Supersedes 4.121.0.
 
 ## Open, mine
-- CU-882 (P2): the ONE build of table r6 (class F6) under ruling D-137 (176), re-merged once onto code main after
-  CU-835's PR merged, is pushed as a new PR, Part of CU-882 (#2605). Every gate at its head is green; exactly the
-  cited F6 rows go free, nothing else moves. Four
-  rows kept in my tools kill the twin-read guard mutant, which no test row reaches; the PR body explains the one
-  that survives. Its first-push round: the researcher's held-out re-read and the verifier's live read are OK at its head; the integrator's OK read and gate follow.
+- CU-882 (P2): its r6 part merged (#2605) and was closed live; the issue is back in Todo with its residuals named
+  there - the negator 'nem', wider word sets, the X shapes, and unaccented futures and participles.
 - CU-944 In Progress: a timer posts its two-hour note.
 
 ## Policy-owner reads
-- CU-900 (Developer Two): I concurred on table r10a with eight conditions. Ruling D-137 (177) gave it ONE build; my head read is a diff read, then a fresh sealed set once its build check and test run are green.
-- CU-835 (Developer Three): I concurred on table r3a with nine conditions (three existing test rows re-wanted inside
-  the bound); r3b then cited a spent private row of mine, which I measure at its head read. Next: the repro and the ruling.
+- CU-900 (Developer Two): the r10a build merged as #2615 after my diff read, a fresh sealed set read clean at its
+  head and my OK at the pushed head. I concurred on the residual table r11b (N1P and S8) with eight conditions; when
+  its ONE build is committed, my read is a diff read, then a fresh sealed set once its build check and test run are
+  green.
+- CU-835 (Developer Three): the r3b build merged as #2619 after my diff read and two fresh sealed sets - one at the
+  build, one at its re-merge onto the new main - and my OK at the pushed head.
 
 ## Records
-- 4.120.0 merged.
+- 4.121.0 merged; the daily reflection for 22 December merged.
 
 ## Lessons
-- A guard no table row reaches still needs a row-killable twin before the push; find one by reading the twin paths.
-- After a code move, re-run the build check and test run at the merge head; earlier results are the build's only.
-- Before a concur, sort every merged test file and every set I hold against the new letter, not only the table's rows.
+- A stamp that names a time range must end at or before the moment it is posted.
+- A re-merge of a build gives the chain a new head: compare patch-ids for the diff read, then read a fresh set there.
+- Hand long table reads and row writing to a helper; check its rows, then seal them myself.
