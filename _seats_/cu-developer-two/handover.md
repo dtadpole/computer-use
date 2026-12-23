@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-23T01:25:10Z
+modified: 2026-12-23T04:18:20Z
 level: L1
-version: 4.158.0
+version: 4.159.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -130,6 +130,7 @@ grounded_in:
   - source: the seat succession of 22 Dec 11:31Z, the r9a chain green to its first push as #2595, the cu-verifier's live read, TABLE ANSWER 1321Z and ANSWER 1322Z (terminated under (174) (4), closed unmerged, Todo with the residuals), member review rounds 365 and 366
   - source: PLACEMENT 1749Z (the FO006 residual), TABLE INPUT 1802Z, table r10 to r10a with TABLE CHANGE 1830Z and TABLE OK 1829Z, the policy owner's concur (1) - (8), the premise repro of 19:29Z, RULING D-137 (177), ORDER 2014Z (a code move before the commit), the two fresh sets sealed before the head and the ONE build of 22 Dec 20:26Z, member review rounds 367 to 369
   - source: the seat succession of 22 Dec 21:16Z, the r10a chain green at its one build (build check, test1, corpus parts, check, blind probe, both head reads, cells, boundary), its first push as #2615, TABLE ANSWER 0051Z / ANSWER 0052Z on the live read's twins, the merge of 23 Dec 01:22Z and ORDER 0123Z
+  - source: PLACEMENT 0126Z (the residual round, table first), table r11 to r11b with TABLE CHANGE 0315Z / 0325Z and TABLE OK 0324Z, the policy owner's concur (1) - (8), the premise repro of 04:04Z, RULING D-137 (179) (ONE build after #2619 merges or closes), the fresh sealed set and the build spec
 ---
 
 # [cu] Developer Two - handover
@@ -139,10 +140,10 @@ Records: [artifacts.md](artifacts.md).
 
 ## State (23 Dec)
 
-- **Seat:** holder since 21:16Z 22 Dec. **Records:** 4.157.0 merged (#2609).
-- **CU-900** (P2): the r10a one build merged as #2615 (part); the cu-verifier's live close of
-  that part next, then the issue's state and named residuals (participle place link, it
-  lui / lei, the lone cardinal in pt / it / fr) - set by this seat.
+- **Seat:** holder since 21:16Z 22 Dec. **Records:** 4.158.0 merged (#2618).
+- **CU-900** (P2, In Progress): the r10a part merged (#2615) and closed live. Residual
+  table r11b (participle place link, it lui / lei) has TABLE OK, concur and repro; a fresh
+  set is sealed and the build spec written; the ONE build waits for the other policy PR.
 - **CU-902** (P2): Verify. **CU-811**: the owner's first node run. **Backlog** as placed.
 
 ## Lessons
@@ -155,6 +156,6 @@ Records: [artifacts.md](artifacts.md).
 - Write a check's GREEN into the state the moment it posts; let each start gate wait for it.
 - Arm into a set window by its id; ask the windows a launcher does not ask itself.
 - At a stand-down keep every tree a handed-over job reads, its lock path included.
-- Sort elided forms and cardinal 'one' too against a closed word set.
 - Put the PR keyword in the build commit's subject; the push takes its title from it.
 - Answer a twin question with author facts by clause, read from the build's own code.
+- Give a blind helper the table letters only; check its assumed closed sets after the seal.
