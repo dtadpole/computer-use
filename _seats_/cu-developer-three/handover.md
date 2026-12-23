@@ -1,13 +1,13 @@
 ---
 title: '[cu] Developer Three (macOS helper) - handover'
 created: 2026-11-08T04:20:00Z
-modified: 2026-12-23T16:27:24Z
+modified: 2026-12-23T17:57:37Z
 level: L1
-version: 1.166.0
+version: 1.167.0
 description: 'What a fresh [cu] Developer Three session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
-  - source: 'decision log D-119 to D-155; RUN DECISION 0832Z, ORDER 1144Z, ORDER 1531Z and PLACEMENT 1544Z of 23 Dec'
+  - source: 'decision log D-119 to D-155; RUN DECISION 0832Z, ORDER 1144Z, ORDER 1531Z, PLACEMENT 1544Z and RULING D-137 (180) of 23 Dec'
   - source: 'PRs #2619, #2627 and #2633 (merged)'
 ---
 # [cu] Developer Three (macOS helper) - handover
@@ -20,11 +20,11 @@ Launchers act only in their named window.
   install with READBACK.
 - Owed to the next helper PR: a `hidButtonDown()` true-path test, HID button-state wording, a `--lock-path` exit-64
   comment, dial-row budget rows on a fixed clock, a first-colon scheme twin, a budget check on the row walk.
-- The es remove-verb future under-ask: its fourth part (table r4a, the suprimir / destruir futures) merged after a
-  clean first-push round and a full gate, and closed live. The issue stays open only for its named residuals (a bare
-  noun, decomposed accents, the pt twin, other buttons and titles, other verbs).
-- The pt unaccented-negation over-ask: its next table (r7, 'nem' as the negator in the last part's form) is posted
-  with its table ask; the table owner's answer, the policy owner's concur, a main repro and a ruling come before any build.
+- The es remove-verb future under-ask: its fourth part merged and closed live; the issue stays open only for its
+  named residuals.
+- The pt unaccented-negation over-ask: its fifth part (table r7, 'nem' in the last part's form) is ONE local build
+  commit on the code main, unpushed, made after table OK, concur, repro and ruling, with both blind sets sealed first. Its
+  chain runs in free slots behind the line's current item; termination binds.
 - No open PR of the seat.
 
 ## Rules learned
