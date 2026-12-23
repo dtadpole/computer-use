@@ -1,9 +1,9 @@
 ---
 title: '[cu] Developer Two - handover'
 created: 2026-11-08T04:14:00Z
-modified: 2026-12-22T20:27:26Z
+modified: 2026-12-23T01:25:10Z
 level: L1
-version: 4.157.0
+version: 4.158.0
 description: 'What a fresh [cu] Developer Two session needs to continue - current issues and PRs, open asks, live state and the next step.'
 status: unverified
 grounded_in:
@@ -129,6 +129,7 @@ grounded_in:
   - source: PLACEMENT 0952Z (the r8c residual row), table r9 to r9a with TABLE OK 1002Z, the policy owner's concur, the premise repro on code main, RULING D-137 (174) (ONE fresh build), the three fresh sets sealed before the head and the ONE build of 22 Dec 11:18Z
   - source: the seat succession of 22 Dec 11:31Z, the r9a chain green to its first push as #2595, the cu-verifier's live read, TABLE ANSWER 1321Z and ANSWER 1322Z (terminated under (174) (4), closed unmerged, Todo with the residuals), member review rounds 365 and 366
   - source: PLACEMENT 1749Z (the FO006 residual), TABLE INPUT 1802Z, table r10 to r10a with TABLE CHANGE 1830Z and TABLE OK 1829Z, the policy owner's concur (1) - (8), the premise repro of 19:29Z, RULING D-137 (177), ORDER 2014Z (a code move before the commit), the two fresh sets sealed before the head and the ONE build of 22 Dec 20:26Z, member review rounds 367 to 369
+  - source: the seat succession of 22 Dec 21:16Z, the r10a chain green at its one build (build check, test1, corpus parts, check, blind probe, both head reads, cells, boundary), its first push as #2615, TABLE ANSWER 0051Z / ANSWER 0052Z on the live read's twins, the merge of 23 Dec 01:22Z and ORDER 0123Z
 ---
 
 # [cu] Developer Two - handover
@@ -136,24 +137,24 @@ grounded_in:
 Seat `cu-developer-two`: drivers, live view, run lock, MCP, and consent fixes on the policy.mjs line.
 Records: [artifacts.md](artifacts.md).
 
-## State (22 Dec)
+## State (23 Dec)
 
-- **Seat:** holder since 11:33Z 22 Dec. **Records:** 4.156.0 merged (#2597).
-- **CU-900** (P2, In Progress): table r10a keeps one object form and bars the es cardinal one
-  from its noun slot by a closed check; after TABLE OK, concur, repro and two sealed sets, the
-  ONE build 1a108953b is committed on code main, measures at want; build check and test1 queued.
+- **Seat:** holder since 21:16Z 22 Dec. **Records:** 4.157.0 merged (#2609).
+- **CU-900** (P2): the r10a one build merged as #2615 (part); the cu-verifier's live close of
+  that part next, then the issue's state and named residuals (participle place link, it
+  lui / lei, the lone cardinal in pt / it / fr) - set by this seat.
 - **CU-902** (P2): Verify. **CU-811**: the owner's first node run. **Backlog** as placed.
 
 ## Lessons
 
 - Close a class by positive closed form in every slot its reader touches; test each keep form and each exclusion there with a same-shape twin.
 - Measure twins and guard premises on main first; every guard gets a killed mutant.
-- Seal the blind set before the build commit; no mutant name holds a colon.
-- Run nothing outside a booked window, a helper's local runs included.
-- Copy each closed set into the build spec by name with its slot limits; ask the table owner where a shared one is wider.
+- Seal the blind set before the build commit; run nothing outside a booked window.
+- Copy each closed set into the build spec by name with its slot limits.
 - If code main moves before the commit, re-apply the patch and re-take every main measure.
 - Write a check's GREEN into the state the moment it posts; let each start gate wait for it.
-- Check which launchers ask their own window; ask the others' yourself; arm into a set window by its id.
+- Arm into a set window by its id; ask the windows a launcher does not ask itself.
 - At a stand-down keep every tree a handed-over job reads, its lock path included.
-- Sort elided forms and cardinal 'one' too when you sort rows against a closed word set.
-- Before posting a table, sort the merged test files and close sets against its letter.
+- Sort elided forms and cardinal 'one' too against a closed word set.
+- Put the PR keyword in the build commit's subject; the push takes its title from it.
+- Answer a twin question with author facts by clause, read from the build's own code.
