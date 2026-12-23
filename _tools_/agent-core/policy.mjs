@@ -7912,6 +7912,11 @@ const F882_SENTENCE = new RegExp(`^(?:${F882_S_NP} ${F882_LOC} ${F882_NEG} ${F88
 // change - NEG is 'nem' (any letter case) in NEG's place: the same template as F882_SENTENCE with F882_NEG -> F882_NEG7. Free too.
 const F882_NEG7 = '[nN][eE][mM]' // 'nem' in any letter case (a regex source)
 const F882_SENTENCE7 = new RegExp(`^(?:${F882_S_NP} ${F882_LOC} ${F882_NEG7} ${F882_REST}|(?:${F882_S} )?${F882_NEG7} ${F882_REST} ${F882_LOC})\\.$`, 'u')
+// CU-882 (table r8, letter C882-R8; RULING D-137 (181)): r7's form with V = V_PAS, then right after it a correlative second member
+// 'nem P2' (P2 = V_PAS's two plural participles and 'apagado'), forms A and B, the same pieces and guards. Free too.
+const F882_P2 = ['excluídos', 'apagados', 'apagado']
+const F882_PAS2 = `${f882Alt(F882_V_PAS)} ${F882_NEG7} ${f882Alt(F882_P2)}`
+const F882_SENTENCE8 = new RegExp(`^(?:${F882_S_NP} ${F882_LOC} ${F882_NEG7} ${F882_PAS2}|(?:${F882_S} )?${F882_NEG7} ${F882_PAS2} ${F882_LOC})\\.$`, 'u')
 // `name` is the button, `sentence` the one sentence read, `description` the dialog's whole description and `dialog` its whole text
 // (title, a line break, description): the class needs the sentence read to be the whole description.
 function f882Dialog(name, sentence, description, dialog) {
@@ -7922,7 +7927,7 @@ function f882Dialog(name, sentence, description, dialog) {
   const text = String(sentence ?? '').trim()
   if (text === '' || text !== desc.trim()) return false
   const read = text.charAt(0).toLowerCase() + text.slice(1)
-  return F882_SENTENCE.test(read) || F882_SENTENCE7.test(read) // r6 ('nao') or r7 ('nem')
+  return F882_SENTENCE.test(read) || F882_SENTENCE7.test(read) || F882_SENTENCE8.test(read) // r6 ('nao'), r7 ('nem'), r8 ('nem ... nem')
 }
 // CU-927: `dialog` is the dialog's whole text (title and description), read only by the negated-group dialog rule.
 // CU-878 s1a: `twinRead` marks a read of esFolderTwinAsks's twin, which takes no twin of its own.
