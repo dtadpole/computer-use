@@ -7564,6 +7564,15 @@ const CORRELATIVE_LINK = { es: 'de|del', pt: 'de|da|do|das|dos', it: String.raw`
 // (below); a W token in it makes the object no N2A (main's answer). es un / una directly before a noun stay CORRELATIVE_SLOT's
 // article (a group word); no other arm, no other word, no digit. No shared set changes.
 const W_ONE_ES = { es: 'uno|una' }
+// CU-900 r11b (table r11b, TABLE OK 0324Z, RULING D-137 (179), the policy owner's concur (1) - (8)): three closed sets that act only
+// in the verbless reader (arm.verbless), written as tabled. N1P (V1's object, es / pt / it / fr): a determiner group (no K2) + W + ONE
+// participle by suffix form (CORRELATIVE_PARTICIPLE_SUFFIX: a word of one or more letters ending in the suffix) + ONE P1 word by name
+// (CORRELATIVE_PLACE_LINK; pt nisto / nisso / naquilo and fr ès outside; it nell' read with the gap) + (one group word) + W;
+// W is r3a's noun word and, in es, no W_ONE_ES token - N1P reads W_ONE_ES by name at both W. S8 (member 1's subject, it only;
+// CORRELATIVE_THIRD_PRONOUN): lui, lei, any letter case - in the verbless reader's subject only, never in CORRELATIVE_SLOT.it.
+const CORRELATIVE_PARTICIPLE_SUFFIX = { es: 'ado|ada|ados|adas|ido|ida|idos|idas', pt: 'ado|ada|ados|adas|ido|ida|idos|idas', it: 'ato|ata|ati|ate|ito|ita|iti|ite|uto|uta|uti|ute', fr: 'é|ée|és|ées' }
+const CORRELATIVE_PLACE_LINK = { es: 'en', pt: 'em|no|na|nos|nas|num|numa|nuns|numas|neste|nesta|nestes|nestas|nesse|nessa|nesses|nessas|naquele|naquela|naqueles|naquelas', it: String.raw`in|nel|nello|nella|nei|negli|nelle|nell['’]`, fr: 'en|dans' }
+const CORRELATIVE_THIRD_PRONOUN = { it: 'lui|lei' }
 for (const arm of CORRELATIVE_ARMS) {
   const slot = CORRELATIVE_SLOT[arm.arm], gap = String.raw`(?:(?<=['’])|\s+)`, noun = arm.word
   const group = String.raw`(?:(?:${slot.article})${gap}(?:${slot.possessive})|${correlativeAny(slot.article, slot.possessive, slot.demonstrative)})`
@@ -7617,10 +7626,16 @@ for (const arm of CORRELATIVE_ARMS) {
   const groupWord = correlativeAny(slot.article, slot.possessive, slot.demonstrative)
   const wOne = W_ONE_ES[arm.arm] === undefined ? '' : String.raw`(?!(?:${W_ONE_ES[arm.arm]})(?![\p{L}\p{N}'’-]))`
   const n2a = String.raw`${lead}${gap}${wOne}${noun}\s+(?:${CORRELATIVE_LINK[arm.arm]})${gap}(?:(?:${groupWord})${gap})?${wOne}${noun}\s+(?:${CORRELATIVE_LINK[arm.arm]})${gap}(?:(?:${groupWord})${gap})?${wOne}${noun}`
-  const wideObject = String.raw`(?:${np}|${n1a}|${n2a})`
-  const ws = String.raw`(?:${wideSubject}\s+)${none}`
+  // CU-900 r11b (concur (1): N1P only in this object, S8 only in this subject): N1P - the determiner group + W + ONE participle by
+  // suffix + ONE P1 word + (one word of the group) + W, each word directly after the one before, wOne at both W; S8 (it) - lui / lei
+  // ahead of r7a's subject (verblessSubject), read at pre and ws only; wideSubject stays as merged.
+  const n1p = String.raw`${group}${gap}${wOne}${noun}\s+\p{L}+(?:${CORRELATIVE_PARTICIPLE_SUFFIX[arm.arm]})\s+(?:${CORRELATIVE_PLACE_LINK[arm.arm]})${gap}(?:(?:${groupWord})${gap})?${wOne}${noun}`
+  const s8 = CORRELATIVE_THIRD_PRONOUN[arm.arm]
+  const verblessSubject = s8 === undefined ? wideSubject : String.raw`(?:(?:${s8})|${wideSubject})`
+  const wideObject = String.raw`(?:${np}|${n1a}|${n2a}|${n1p})`
+  const ws = String.raw`(?:${verblessSubject}\s+)${none}`
   arm.verbless = {
-    pre: new RegExp(String.raw`^(?:${wideSubject})${none}$`, 'iu'),
+    pre: new RegExp(String.raw`^(?:${verblessSubject})${none}$`, 'iu'),
     preAux: new RegExp(String.raw`^${ws}${aux}$`, 'iu'),
     post: new RegExp(String.raw`^${verb}\s+${wideObject}$`, 'iu'),
     postAux: new RegExp(String.raw`^${aux}\s+${verb}\s+${wideObject}$`, 'iu'),

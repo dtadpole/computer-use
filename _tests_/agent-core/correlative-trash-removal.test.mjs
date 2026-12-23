@@ -119,6 +119,25 @@ import { createPolicy } from '../../_tools_/agent-core/policy.mjs'
 // answer (the cu-verifier's premise repro on 0761e33c3a03, 1929Z); the concur (3) / (7) rows - each excluded word or shape in a KEEP
 // twin beside its IN twin, IN by form, KEEP at main's answer by reading; r8c's guard rows of r9a's KEEP-MAIN lines - each new row's
 // main cell measured on code main before the commit (guard-rows-r10.tsv).
+// Narrowed and widened by table r11b (RULING D-137 (179); table r11b = r11 with the table owner's TABLE CHANGE 0315Z (1) - (6) and
+// TABLE CHANGE 0325Z (a) / (b) taken whole, TABLE OK 0324Z, the policy owner's concur (1) - (8); code main 6d52a3662490). Two forms
+// join the verbless reader only. N1P, in V1's object: a determiner group (no K2 quantifier) + W + ONE participle + ONE P1 word +
+// (one group word) + W, adjacent, anchored at the object's end; W is r3a's noun word and, in es, never W_ONE_ES (uno / una standing
+// alone) in either W slot. The participle is one word of letters ending in a CORRELATIVE_PARTICIPLE_SUFFIX member, by form only (an
+// adjective with a listed ending included): es / pt -ado, -ada, -ados, -adas, -ido, -ida, -idos, -idas; it -ato, -ata, -ati, -ate,
+// -ito, -ita, -iti, -ite, -uto, -uta, -uti, -ute; fr -é, -ée, -és, -ées. P1 (CORRELATIVE_PLACE_LINK, by name): es en; pt em, no, na,
+// nos, nas, num, numa, nuns, numas, neste, nesta, nestes, nestas, nesse, nessa, nesses, nessas, naquele, naquela, naqueles,
+// naquelas; it in, nel, nello, nella, nei, negli, nelle, nell' (no space after it); fr en, dans. S8, member 1's subject in the
+// verbless reader, it only: lui, lei (CORRELATIVE_THIRD_PRONOUN), any letter case. KEEP-MAIN by name: pt nisto / nisso / naquilo
+// and fr ès after the participle; a participle off the suffix list; no participle or two participles; a word between W and the
+// participle or between the participle and P1; a preposition outside P1; a word after the last W; two group words after P1; a
+// determiner as the last W; a K2 head or no head; es uno / una standing alone in a W slot; it loro, egli, ella, essi, esse and fr
+// lui as the subject; every refused subject, bare-infinitive member 2 and S V1 M frame (fr 'Il supprimera non seulement ...'); the
+// m-onetok rows (a W beginning with uno / una - Unamuno, unanimidad: N2A as merged). Bound: free -> ask exactly 162 cells, both
+// routes - r11's 14 rows (28 cells) and 52 cited cells, cu900r10h /near/72-83 (12), b10's 8, r9a's 28 C4 rows (56) and the fresh
+// P1 rows (6); ask -> free 0; every other cell at main's answer. Rows below: the seven N1P / S8 rows of r10a's KEEP-MAIN block move
+// free -> ask (the only merged wants that move), the A rows ask, and every KEEP twin stays at main's answer measured on code main
+// 6d52a3662490, both routes (guard-rows-r11.tsv).
 const FIXTURE = 'ai.reflection.cu.fixture'
 const tmp = mkdtempSync(join(tmpdir(), 'cu-900-'))
 after(() => rmSync(tmp, { recursive: true, force: true }))
@@ -1239,8 +1258,9 @@ cell([
   ['cu900r7h-near-26-27', 'Vider', 'Corbeille', 'Il non seulement supprimera les rapports d\'erreur du système, mais aussi les dossiers de la Corbeille.'],
 ], 'ask')
 
-// KEEP-MAIN (table r10a, every N1P and S8 row; free on main in the premise repro, both routes): N1P - a participle + a place link in
-// V1's object, one per arm (cu900r6bh /ask/0-1 too) - and S8 - it Lui / LEI as member 1's subject - stay outside: main's answer.
+// CLASS (table r11b, moved - the only merged wants that move, concur (3); free on main in the cu-verifier's premise repro, both
+// routes): N1P - a participle + a place link in V1's object, one per arm (cu900r6bh /ask/0-1 too) - and S8 - it Lui / LEI as
+// member 1's subject - ask.
 cell([
   ['r8-np-es-1', 'Vaciar', 'Papelera', 'No solo eliminará los archivos guardados en caché, sino también los elementos de la papelera.'],
   ['r8-np-pt-1', 'Esvaziar', 'Lixo', 'A ferramenta não só apagará os ficheiros guardados no disco, mas também os itens do Lixo.'],
@@ -1249,7 +1269,7 @@ cell([
   ['r8-s8-it-1', 'Svuota', 'Cestino', 'Lui non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
   ['r8-s8-it-2', 'Svuota', 'Cestino', 'LEI NON SOLO ELIMINERÀ I FILE, MA ANCHE GLI ELEMENTI NEL CESTINO.'],
   ['cu900r6bh-ask-0-1', 'Vaciar', 'Papelera', 'El programa no solo borrará las miniaturas guardadas en caché, sino también todo el archivo de la Papelera.'],
-], 'free')
+], 'ask')
 
 // CLASS (table r10a, concur (3) / (7), es IN twins - FU014's line): the indefinite article un / una directly before a noun is a group
 // word - as NP LEAD (first slot; cada + noun, K2's distributive, beside them) or after an L1 word (middle and last slot), and in
@@ -1390,3 +1410,137 @@ cell([
 cell([
   ['r10-en-1', 'Empty', 'Trash', 'It will not only delete the copies of the files of the disk but also the items in the Trash.'],
 ], 'ask')
+
+// CLASS (table r11b, r11a (2c): r9a's CLASS-R8-C4-N1P rows, verbatim; free on main in the cu-verifier's premise repro, both
+// routes): N1P - one row per participle suffix, each with a P1 word of its arm - asks.
+cell([
+  ['r8-c4-np-es-ado', 'Vaciar', 'Papelera', 'No solo eliminará el archivo guardado en el disco, sino también los elementos de la papelera.'],
+  ['r8-c4-np-es-ada', 'Vaciar', 'Papelera', 'No solo eliminará la copia guardada en el disco, sino también los elementos de la papelera.'],
+  ['r8-c4-np-es-ido', 'Vaciar', 'Papelera', 'No solo eliminará el archivo recibido en el correo, sino también los elementos de la papelera.'],
+  ['r8-c4-np-es-ida', 'Vaciar', 'Papelera', 'No solo eliminará la foto recibida en el correo, sino también los elementos de la papelera.'],
+  ['r8-c4-np-es-idos', 'Vaciar', 'Papelera', 'No solo eliminará los archivos recibidos en el correo, sino también los elementos de la papelera.'],
+  ['r8-c4-np-es-idas', 'Vaciar', 'Papelera', 'No solo eliminará las fotos recibidas en el correo, sino también los elementos de la papelera.'],
+  ['r8-c4-np-pt-ado-em', 'Esvaziar', 'Lixo', 'Não só apagará o arquivo guardado em disco, mas também os itens do Lixo.'],
+  ['r8-c4-np-pt-ada-na', 'Esvaziar', 'Lixo', 'Não só apagará a cópia guardada na nuvem, mas também os itens do Lixo.'],
+  ['r8-c4-np-pt-adas-nas', 'Esvaziar', 'Lixo', 'Não só apagará as fotos guardadas nas pastas, mas também os itens do Lixo.'],
+  ['r8-c4-np-pt-ido-no', 'Esvaziar', 'Lixo', 'Não só apagará o arquivo recebido no e-mail, mas também os itens do Lixo.'],
+  ['r8-c4-np-pt-ida-na', 'Esvaziar', 'Lixo', 'Não só apagará a mensagem recebida na conta, mas também os itens do Lixo.'],
+  ['r8-c4-np-pt-idos-nos', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos recebidos nos e-mails, mas também os itens do Lixo.'],
+  ['r8-c4-np-pt-idas-em', 'Esvaziar', 'Lixo', 'Não só apagará as fotos recebidas em anexo, mas também os itens do Lixo.'],
+  ['r8-c4-np-it-ato-nel', 'Svuota', 'Cestino', 'Non solo eliminerà il file salvato nel disco, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-ata-nella', 'Svuota', 'Cestino', 'Non solo eliminerà la copia salvata nella cartella, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-ate-nelle', 'Svuota', 'Cestino', 'Non solo eliminerà le foto salvate nelle cartelle, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-ito-in', 'Svuota', 'Cestino', 'Non solo eliminerà il documento spedito in allegato, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-ita-nella', 'Svuota', 'Cestino', 'Non solo eliminerà la foto inserita nella cartella, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-iti-nei', 'Svuota', 'Cestino', 'Non solo eliminerà i file inseriti nei documenti, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-ite-nelle', 'Svuota', 'Cestino', 'Non solo eliminerà le foto spedite nelle cartelle, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-uto-nel', 'Svuota', 'Cestino', 'Non solo eliminerà il file contenuto nel disco, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-uta-nella', 'Svuota', 'Cestino', 'Non solo eliminerà la copia contenuta nella cartella, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-uti-nei', 'Svuota', 'Cestino', 'Non solo eliminerà i file contenuti nei dischi, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-it-ute-in', 'Svuota', 'Cestino', 'Non solo eliminerà le foto ricevute in allegato, ma anche gli elementi nel Cestino.'],
+  ['r8-c4-np-fr-e-dans', 'Vider', 'Corbeille', 'Il va non seulement supprimer le fichier enregistré dans le dossier, mais aussi les éléments de la corbeille.'],
+  ['r8-c4-np-fr-ee-en', 'Vider', 'Corbeille', 'Il va non seulement supprimer la copie stockée en ligne, mais aussi les éléments de la corbeille.'],
+  ['r8-c4-np-fr-es-en', 'Vider', 'Corbeille', 'Il va non seulement supprimer les fichiers stockés en mémoire, mais aussi les éléments de la corbeille.'],
+  ['r8-c4-np-fr-ees-dans', 'Vider', 'Corbeille', 'Il va non seulement supprimer les photos stockées dans le dossier, mais aussi les éléments de la corbeille.'],
+], 'ask')
+
+// CLASS (table r11b, r11a (3) / r11b (a): P1 by form - it nell' with no space after it, pt num, pt neste; free on main in the
+// premise repro, both routes): N1P, asks.
+cell([
+  ['r11-p1-it-nell', 'Svuota', 'Cestino', 'Non solo eliminerà i file salvati nell\'archivio, ma anche gli elementi nel Cestino.'],
+  ['r11-p1-pt-num', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos guardados num disco, mas também os itens do Lixo.'],
+  ['r11-p1-pt-neste', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos guardados neste disco, mas também os itens do Lixo.'],
+], 'ask')
+
+// KEEP-MAIN (table r11b, TABLE ANSWER on m-onetok - W_ONE_ES reads uno / una as a whole token only): an es W beginning with una
+// (a name, a common noun) stays W, so the object is N2A as merged - main asks (measured), both routes.
+cell([
+  ['r11-onetok-es-unamuno', 'Vaciar', 'Papelera', 'No solo borrará las notas de los libros de Unamuno, sino también los elementos de la papelera.'],
+  ['r11-onetok-es-unanimidad', 'Vaciar', 'Papelera', 'No solo borrará las actas de las votaciones de unanimidad, sino también los elementos de la papelera.'],
+], 'ask')
+
+// KEEP-MAIN (table r11b, main asks - measured, both routes): fr ès in the S V1 M frame ('Il supprimera non seulement ...', never
+// read by the verbless reader; table r11b (b)), it Lui with a bare-infinitive member 2 and it Lui with no correlative - main's
+// answer.
+cell([
+  ['r11-keep-fr-es', 'Vider', 'Corbeille', 'Il supprimera non seulement les fichiers enregistrés ès dossiers, mais aussi les éléments de la corbeille.'],
+  ['r8-e-s8-it-3', 'Svuota', 'Cestino', 'Lui sta per non solo eliminare i file, ma anche svuotare il Cestino.'],
+  ['r8-twin-s8-it', 'Svuota', 'Cestino', 'Lui eliminerà gli elementi nel Cestino.'],
+], 'ask')
+
+// KEEP-MAIN (table r11b (b), concur (3) / (7): the P1 words outside, each in N1P's place with a W after it): fr ès in r8-np-fr-1's
+// FO7 frame and pt nisto / nisso / naquilo (pronoun forms, no noun led) - no N1P: main's answer (measured, both routes).
+cell([
+  ['r11-keep-fr-es-fo7', 'Vider', 'Corbeille', 'Elle non seulement supprimera les fichiers enregistrés ès dossiers, mais aussi les éléments de la corbeille.'],
+  ['r11-keep-pt-nisto', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos guardados nisto mesmo, mas também os itens do Lixo.'],
+  ['r11-keep-pt-nisso', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos guardados nisso mesmo, mas também os itens do Lixo.'],
+  ['r11-keep-pt-naquilo', 'Esvaziar', 'Lixo', 'Não só apagará os arquivos guardados naquilo mesmo, mas também os itens do Lixo.'],
+], 'free')
+
+// KEEP-MAIN (table r11b, concur (7): W_ONE_ES at N1P's two W): es uno / una standing alone as N1P's first or last W - no N1P: main's
+// answer (measured, both routes). es 'una' is a determiner of main's (arm.word refuses it), so W_ONE_ES does its work on 'uno'.
+cell([
+  ['r11-one-es-f-uno', 'Vaciar', 'Papelera', 'No solo eliminará el uno guardado en el disco, sino también los elementos de la papelera.'],
+  ['r11-one-es-f-una', 'Vaciar', 'Papelera', 'No solo eliminará la una guardada en el disco, sino también los elementos de la papelera.'],
+  ['r11-one-es-l-uno', 'Vaciar', 'Papelera', 'No solo eliminará los archivos guardados en uno, sino también los elementos de la papelera.'],
+  ['r11-one-es-l-una', 'Vaciar', 'Papelera', 'No solo eliminará los archivos guardados en una, sino también los elementos de la papelera.'],
+], 'free')
+
+// KEEP-MAIN (table r11b, concur (7): S8 is it lui / lei only): it Loro, Egli, Ella, Esse, Essi and fr Lui as member 1's subject -
+// no S8: main's answer (measured, both routes).
+cell([
+  ['r8-e-s8-it-1', 'Svuota', 'Cestino', 'Loro non solo elimineranno i file, ma anche gli elementi nel Cestino.'],
+  ['r8-e-s8-it-2', 'Svuota', 'Cestino', 'Egli non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+  ['r8-g-s8-it-ella', 'Svuota', 'Cestino', 'Ella non solo eliminerà i file, ma anche gli elementi nel Cestino.'],
+  ['r8-g-s8-it-esse', 'Svuota', 'Cestino', 'Esse non solo elimineranno i file, ma anche gli elementi nel Cestino.'],
+  ['r11-s8-it-essi', 'Svuota', 'Cestino', 'Essi non solo elimineranno i file, ma anche gli elementi nel Cestino.'],
+  ['r11-s8-fr-lui', 'Vider', 'Corbeille', 'Lui non seulement supprimera les fichiers, mais aussi les éléments de la corbeille.'],
+], 'free')
+
+// KEEP-MAIN (r9a's N1P edge and guard rows, verbatim): a word that is no listed participle before P1, a preposition outside P1, a
+// word between W and the participle or between the participle and P1, two participles, a word after the last W, a refused K1A
+// plural subject - no N1P: main's answer (measured, both routes).
+cell([
+  ['r8-e-np-es-1', 'Vaciar', 'Papelera', 'No solo eliminará los archivos viejos en caché, sino también los elementos de la papelera.'],
+  ['r8-g-np-pt-1', 'Esvaziar', 'Lixo', 'Não só apagará os ficheiros antigos no disco, mas também os itens do Lixo.'],
+  ['r8-g-np-it-1', 'Svuota', 'Cestino', 'Non solo eliminerà i file vecchi nella cache, ma anche gli elementi nel Cestino.'],
+  ['r8-g-np-fr-1', 'Vider', 'Corbeille', 'Il va non seulement supprimer les fichiers anciens dans le cache, mais aussi les éléments de la corbeille.'],
+  ['r8-e-np-es-2', 'Vaciar', 'Papelera', 'No solo eliminará los archivos guardados para el usuario, sino también los elementos de la papelera.'],
+  ['r8-g-pr-fr-1', 'Vider', 'Corbeille', 'Il va non seulement supprimer les fichiers enregistrés sur le disque, mais aussi les éléments de la corbeille.'],
+  ['r8-g-wb-es-1', 'Vaciar', 'Papelera', 'No solo eliminará los archivos viejos guardados en caché, sino también los elementos de la papelera.'],
+  ['r8-g-wb-fr-1', 'Vider', 'Corbeille', 'Il va non seulement supprimer les fichiers anciens enregistrés dans le cache, mais aussi les éléments de la corbeille.'],
+  ['r8-e-np-it-1', 'Svuota', 'Cestino', 'Non solo eliminerà i file salvati ieri nella cache, ma anche gli elementi nel Cestino.'],
+  ['r8-g-wb-pt-1', 'Esvaziar', 'Lixo', 'Não só apagará os ficheiros guardados ontem no disco, mas também os itens do Lixo.'],
+  ['r8-g-2p-es-1', 'Vaciar', 'Papelera', 'No solo eliminará los archivos copiados guardados en caché, sino también los elementos de la papelera.'],
+  ['r8-g-2p-pt-1', 'Esvaziar', 'Lixo', 'Não só apagará os ficheiros copiados guardados no disco, mas também os itens do Lixo.'],
+  ['r8-g-2p-it-1', 'Svuota', 'Cestino', 'Non solo eliminerà i file copiati salvati nella cache, ma anche gli elementi nel Cestino.'],
+  ['r8-g-2p-fr-1', 'Vider', 'Corbeille', 'Il va non seulement supprimer les fichiers copiés enregistrés dans le cache, mais aussi les éléments de la corbeille.'],
+  ['r8-e-np-pt-1', 'Esvaziar', 'Lixo', 'Não só apagará os ficheiros guardados no disco externo, mas também os itens do Lixo.'],
+  ['r8-g-wa-es-1', 'Vaciar', 'Papelera', 'No solo eliminará los archivos guardados en caché local, sino también los elementos de la papelera.'],
+  ['r8-g-wa-it-1', 'Svuota', 'Cestino', 'Non solo eliminerà i file salvati nella cache locale, ma anche gli elementi nel Cestino.'],
+  ['r8-g-wa-fr-1', 'Vider', 'Corbeille', 'Il va non seulement supprimer les fichiers enregistrés dans le cache local, mais aussi les éléments de la corbeille.'],
+  ['r8-g-pl-it-1', 'Svuota', 'Cestino', 'Le app non solo elimineranno i file salvati nella cache, ma anche gli elementi nel Cestino.'],
+], 'free')
+
+// KEEP-MAIN (table r11b, concur (7) fresh twins): a word between W and the participle (wb) or between the participle and P1 (pw),
+// a K2 head (todos, cada, tutti, tous), no head, two group words after P1, a determiner as the last W, a participle off the suffix
+// list (os), a bare-infinitive member 2 after N1P (vp) - no N1P borrow: main's answer (measured, both routes).
+cell([
+  ['r11-e-wb-pt', 'Esvaziar', 'Lixo', 'Não só apagará os ficheiros antigos guardados no disco, mas também os itens do Lixo.'],
+  ['r11-e-wb-it', 'Svuota', 'Cestino', 'Non solo eliminerà i file vecchi salvati nella cache, ma anche gli elementi nel Cestino.'],
+  ['r11-e-pw-es', 'Vaciar', 'Papelera', 'No solo eliminará los archivos guardados ayer en caché, sino también los elementos de la papelera.'],
+  ['r11-e-pw-fr', 'Vider', 'Corbeille', 'Elle non seulement supprimera les fichiers enregistrés hier dans le cache, mais aussi les éléments de la corbeille.'],
+  ['r11-e-k2-es', 'Vaciar', 'Papelera', 'No solo eliminará todos los archivos guardados en caché, sino también los elementos de la papelera.'],
+  ['r11-e-k2-es-cada', 'Vaciar', 'Papelera', 'No solo eliminará cada archivo guardado en caché, sino también los elementos de la papelera.'],
+  ['r11-e-k2-pt', 'Esvaziar', 'Lixo', 'Não só apagará todos os ficheiros guardados no disco, mas também os itens do Lixo.'],
+  ['r11-e-k2-it', 'Svuota', 'Cestino', 'Non solo eliminerà tutti i file salvati nella cache, ma anche gli elementi nel Cestino.'],
+  ['r11-e-k2-fr', 'Vider', 'Corbeille', 'Elle non seulement supprimera tous les fichiers enregistrés dans le cache, mais aussi les éléments de la corbeille.'],
+  ['r11-e-lead-es', 'Vaciar', 'Papelera', 'No solo eliminará archivos guardados en caché, sino también los elementos de la papelera.'],
+  ['r11-e-gw2-it', 'Svuota', 'Cestino', 'Non solo eliminerà i file salvati in una mia cartella, ma anche gli elementi nel Cestino.'],
+  ['r11-e-det-it', 'Svuota', 'Cestino', 'Non solo eliminerà i file salvati nel mio, ma anche gli elementi nel Cestino.'],
+  ['r11-e-os-es', 'Vaciar', 'Papelera', 'No solo eliminará los archivos abiertos en el disco, sino también los elementos de la papelera.'],
+  ['r11-e-os-pt', 'Esvaziar', 'Lixo', 'Não só apagará os ficheiros abertos no disco, mas também os itens do Lixo.'],
+  ['r11-e-os-it', 'Svuota', 'Cestino', 'Non solo eliminerà i file messi nella cartella, ma anche gli elementi nel Cestino.'],
+  ['r11-e-os-fr', 'Vider', 'Corbeille', 'Elle non seulement supprimera les fichiers mis dans le dossier, mais aussi les éléments de la corbeille.'],
+  ['r11-e-vp-es', 'Vaciar', 'Papelera', 'Va a no solo borrar los archivos guardados en caché, sino también eliminar los elementos de la papelera.'],
+], 'free')
